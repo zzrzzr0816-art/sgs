@@ -101,8 +101,10 @@ def test_seat_unmapped_means_no_structured_action():
 def test_nullification_plan_carries_respond_structured_action():
     plan = UiPilot().plan(nullification_frame())
     structured = plan['structured_action']
-    assert structured == {'kind': 'RESPOND',
-                          'card': {'name': '无懈可击', 'suit': 'heart', 'rank': 13}}
+    assert structured['kind'] == 'RESPOND'
+    assert structured['card'] == {'name': '无懈可击', 'suit': 'heart', 'rank': 13}
+    # 同名手牌消歧：响应动作可带 card_center（来自当前帧牌位），不改变语义
+    assert structured.get('card_center') in (None, [80, 729], [200, 729])
 
 
 def test_skill_prompt_plan_carries_prompt_response():

@@ -64,6 +64,7 @@ class ActionPlan:
     kind: str
     source: str
     card: dict | None = None
+    card_center: tuple[int, int] | None = None
     as_card: str | None = None
     skill: str | None = None
     targets: tuple[int, ...] = ()
@@ -110,7 +111,16 @@ class ActionPlan:
         except (TypeError, ValueError):
             raise ActionPlanError('INVALID_TARGETS', 'targets 必须是座位号整数元组',
                                   {'targets': list(targets)})
-        return cls(kind=kind, source=source, card=card,
+        hint = action.get('card_center')
+        if hint is None and isinstance(action.get('card'), Mapping):
+            hint = action['card'].get('center')
+        card_center = None
+        if isinstance(hint, (list, tuple)) and len(hint) == 2:
+            try:
+                card_center = (int(hint[0]), int(hint[1]))
+            except (TypeError, ValueError):
+                card_center = None
+        return cls(kind=kind, source=source, card=card, card_center=card_center,
                    as_card=action.get('as_card'),
                    skill=action.get('skill'),
                    targets=targets, cost_cards=cost_cards,
@@ -127,6 +137,8 @@ class ActionPlan:
         out: dict = {'kind': self.kind}
         if self.card:
             out['card'] = dict(self.card)
+        if self.card_center:
+            out['card_center'] = list(self.card_center)
         if self.as_card:
             out['as_card'] = self.as_card
         if self.skill:

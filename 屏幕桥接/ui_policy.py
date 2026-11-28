@@ -676,6 +676,13 @@ class UiPilot:
         source = dict(source or {'kind': 'UNKNOWN'})
         source['frame_sha256'] = frame_sha
         object_id = 'target:' + str(role) if role is not None else _object_id(control, data)
+        # 同名手牌消歧：action_id 带花色/点数/坐标，避免“hand:杀”一个 ID 封禁所有杀
+        if role is None and isinstance(data.get('card'), str) and isinstance(control, dict):
+            face = _card_face(control) or {}
+            center = _clean_point(control.get('center'))
+            if center:
+                object_id = (f"hand:{data['card']}:{face.get('suit')}:{face.get('rank')}:"
+                             f"{center[0]}x{center[1]}")
         return {
             'kind': 'CLICK', 'point': list(point), 'reason_zh': reason,
             'source_sha256': frame_sha,
@@ -767,8 +774,12 @@ class UiPilot:
         face = _card_face(card)
         if face is None:
             return None
+        center = _clean_point(card.get('center')) if isinstance(card, dict) else None
         if action_kind == 'RESPOND':
-            return {'kind': 'RESPOND', 'card': face}
+            out = {'kind': 'RESPOND', 'card': face}
+            if center:
+                out['card_center'] = list(center)
+            return out
         target_role = role or data.get('target')
         targets = []
         if target_role:
@@ -776,7 +787,10 @@ class UiPilot:
             if seat is None:
                 return None
             targets = [seat]
-        return {'kind': 'USE_CARD', 'card': face, 'targets': targets}
+        out = {'kind': 'USE_CARD', 'card': face, 'targets': targets}
+        if center:
+            out['card_center'] = list(center)
+        return out
 
     # ---- skill / prompt window operations ------------------------------
     @staticmethod

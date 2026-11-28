@@ -167,6 +167,7 @@ def _same_face(card: Mapping, spec: Mapping):
 def find_hand_card(frame: Mapping, spec: Mapping) -> tuple[dict, tuple[int, int], dict]:
     """按牌面精确定位手牌；重复牌面且无选中标记时拒绝（不猜是哪一张）。"""
     hand = [card for card in (frame.get('hand') or ()) if isinstance(card, Mapping)]
+    hint = _point(spec.get('center') or spec.get('card_center'))
     candidates = []
     for card in hand:
         if card.get('status') not in (None, 'RECOGNIZED'):
@@ -188,6 +189,12 @@ def find_hand_card(frame: Mapping, spec: Mapping) -> tuple[dict, tuple[int, int]
         raise ActionClickRefused(
             'CARD_NOT_FOUND', f"手牌里没有识别到 {spec.get('name')}",
             {'spec': dict(spec), 'hand': [c.get('name') for c in hand]})
+    if len(candidates) > 1 and hint is not None:
+        near = [(card, point) for card, point in candidates
+                if abs(int(point[0]) - int(hint[0])) <= 25
+                and abs(int(point[1]) - int(hint[1])) <= 25]
+        if near:
+            candidates = near
     if len(candidates) > 1:
         selected = [row for row in candidates if row[0].get('selected')]
         if len(selected) == 1:
@@ -382,6 +389,9 @@ def plan_action_click(frame: Mapping, action: Mapping,
         card_spec = {'name': card_spec}
     if not isinstance(card_spec, Mapping) or not card_spec.get('name'):
         raise ActionClickRefused('CARD_SPEC_MISSING', '动作里没有给出要打的牌面', {'action': action})
+    card_spec = dict(card_spec)
+    if (action or {}).get('card_center'):
+        card_spec['center'] = action['card_center']
     card, card_point, card_source = find_hand_card(frame, card_spec)
     steps = [ClickStep('SELECT_CARD', card_point, card_source,
                        expect='CARD_SELECTED')]
