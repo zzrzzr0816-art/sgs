@@ -1500,7 +1500,7 @@ class LiveRunner:
             return
         self._recover_ui()
         blocked.add(action_id)
-        self.auto = False
+        # 只封禁这个动作，不关闭自动对局：后续帧换一个合法动作继续打。
         self.single_requested = False
         self.last_error = reason
         self._log({'kind': 'ACTION_BLOCKED', 'reason_code': REASON_EFFECT_UNVERIFIED,
