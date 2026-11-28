@@ -1060,6 +1060,21 @@ class LiveRunner:
             return None
         identity = self._ai_identity(row, action)
         self._ai_consume_identity(identity)
+        # 唯一动作契约：AI 建议必须先通过 ActionPlan 校验（非法不执行）
+        try:
+            from .action_plan import ActionPlan, ActionPlanError
+            contract = ActionPlan.from_mapping(
+                action, source='AI_SUGGESTION',
+                evidence_time=row.get('written_at'),
+                evidence_frame=row.get('evidence_frame'))
+            action = contract.to_click_action()
+        except ActionPlanError as error:
+            self._ai_ignore(identity, 'invalid_action', row, error=error.to_dict())
+            return None
+        except Exception as error:  # noqa: BLE001 - 契约模块异常不阻断主循环
+            self._ai_ignore(identity, 'invalid_action', row,
+                            error=f'{type(error).__name__}: {error}')
+            return None
         if identity in self._ai_consumed:
             return None
         # 新鲜度：用时间（written_at / clock）而不是影子引擎帧号；
@@ -1121,6 +1136,29 @@ class LiveRunner:
             self._ai_seen_count += 1
     def _execute_structured(self, packet, plan, action):
         action_id = plan.get('action_id')
+        # 唯一动作契约：无论来源（AI建议/贪心UI），执行前必须通过 ActionPlan 校验。
+        try:
+            from .action_plan import ActionPlan
+            source = ('AI_SUGGESTION' if str(plan.get('source') or '').upper().startswith('AI')
+                      else 'GREEDY_UI')
+            contract = ActionPlan.from_mapping(
+                action, source=source,
+                evidence_time=(packet.get('frame') or {}).get('observed_at'),
+                evidence_frame=(packet.get('frame') or {}).get('number'))
+            action = contract.to_click_action()
+        except Exception as error:  # ActionPlanError 或契约模块异常
+            code = getattr(error, 'code', 'INVALID_ACTION_PLAN')
+            reason = getattr(error, 'reason_zh', f'{type(error).__name__}: {error}')
+            self._structured_refused_count += 1
+            self._note_refusal(code)
+            if action_id:
+                self._structured_blocked.add(action_id)
+            self.single_requested = False
+            self.last_error = reason
+            self._log({'kind': 'structured_action_refused', 'reason_code': code,
+                       'reason': reason, 'action_id': action_id,
+                       'action': action, 'plan': plan})
+            return
         self._structured_action_count += 1
         self._log({'kind': 'STRUCTURED_ACTION_START', 'action_id': action_id,
                    'action': action, 'dry_run': self.dry_run,
