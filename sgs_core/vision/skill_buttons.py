@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .local_ocr import recognize_regions
+from sgs_core.vision.local_ocr import recognize_regions
 
 BAND_RECT = (0, 596, 431, 672)
 MIN_SCORE = 0.55

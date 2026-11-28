@@ -9,8 +9,8 @@ import cv2
 import numpy as np
 
 from 世界模型.card_models import registry
-from 屏幕桥接.cards import _read_spaced_face, name_positions, reading_gray, suit_bank
-from .local_ocr import recognize_regions, _winsdk_regions
+from sgs_core.common.cards import _read_spaced_face, name_positions, reading_gray, suit_bank
+from sgs_core.vision.local_ocr import recognize_regions, _winsdk_regions
 from .portrait_names import _ink
 
 

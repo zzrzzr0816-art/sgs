@@ -21,7 +21,7 @@ from PIL import Image, ImageTk
 from .live_capture import WindowCaptureSession, WindowCaptureError, list_windows
 from .live_input import ClickRefused
 from .live_runner import LiveRunner
-from 屏幕桥接.console_match import SeatStatusDisplay
+from sgs_core.common.console_match import SeatStatusDisplay
 
 ROOT = PROJECT_ROOT
 PROFILE_SIZE = (431, 788)

@@ -20,8 +20,8 @@ import traceback
 
 import cv2
 
-from 屏幕桥接.greedy_bridge import build_action_plan, build_game_view
-from 屏幕桥接.draw_watch import DrawWatcher
+from sgs_core.common.greedy_bridge import build_action_plan, build_game_view
+from sgs_core.common.draw_watch import DrawWatcher
 from .live_capture import (LockedWindow, WindowCaptureSession, WindowCaptureError,
                            resize_client)
 from .live_input import (ClickRefused, click_client, refusal_code, validate_point,

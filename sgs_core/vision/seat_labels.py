@@ -31,7 +31,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from 屏幕桥接.trial_roster import source_rows
+from sgs_core.common.trial_roster import source_rows
 
 ROOT = PROJECT_ROOT
 PROFILE_DIR = PROFILE_DIR
@@ -139,7 +139,7 @@ def _read_distance(image, role):
     canvas = cv2.copyMakeBorder(canvas, 24, 24, 24, 24, cv2.BORDER_CONSTANT,
                                 value=255)
     try:
-        from .local_ocr import _winsdk_regions
+        from sgs_core.vision.local_ocr import _winsdk_regions
         text = _winsdk_regions({'label': canvas})['label'].get('text', '')
     except Exception:
         return None

@@ -43,7 +43,7 @@ PANEL_PROMPT_REGIONS = {
 def _panel_prompt_text(gray):
     """读操作面板上的提示文字；OCR 不可用时返回空串（阶段仍回落到提示面板）。"""
     try:
-        from .local_ocr import recognize_regions
+        from sgs_core.vision.local_ocr import recognize_regions
         rows = recognize_regions(gray, PANEL_PROMPT_REGIONS)
     except Exception:
         return ''
@@ -71,7 +71,7 @@ def recognize(source, profile_path, *, match=None):
     """标定模板识别入口；返回附带 subrequest 兜底（面板级）的观测报告。"""
     report = _recognize_impl(source, profile_path, match=match)
     try:
-        from 屏幕桥接.subrequest import build_panel_subrequest
+        from sgs_core.common.subrequest import build_panel_subrequest
         report['subrequest'] = build_panel_subrequest(report)
     except Exception as error:  # 子请求识别失败不影响既有识别结果
         report['subrequest_error'] = str(error)
@@ -268,7 +268,7 @@ def parse_prompt_request(text, conversion_map=None):
                            card_names=[needed] if needed else [],
                            need={'name': needed, 'count': count or 1})
             try:
-                from .skill_prompts import acceptable_cards
+                from sgs_core.vision.skill_prompts import acceptable_cards
                 payload['acceptable'] = acceptable_cards(needed, conversion_map)
             except Exception:
                 payload['acceptable'] = ([{'name': needed}] if needed else [])
@@ -290,7 +290,7 @@ def parse_prompt_request(text, conversion_map=None):
                            card_names=[needed] if needed else [],
                            need={'name': needed, 'count': None})
             try:
-                from .skill_prompts import acceptable_cards
+                from sgs_core.vision.skill_prompts import acceptable_cards
                 payload['acceptable'] = acceptable_cards(needed, conversion_map)
             except Exception:
                 payload['acceptable'] = None
@@ -308,7 +308,7 @@ def read_prompt_evidence(image):
     if image is None or getattr(image, 'ndim', 0) not in (2, 3):
         return None
     try:
-        from .local_ocr import recognize_regions
+        from sgs_core.vision.local_ocr import recognize_regions
         rows = recognize_regions(image, PROMPT_REQUEST_REGIONS)
     except Exception:
         return None
@@ -323,7 +323,7 @@ def read_prompt_evidence(image):
     conversion_map = {}
     if banner_text:
         try:
-            from .skill_prompts import parse_skill_banner, conversion_map_for_skills
+            from sgs_core.vision.skill_prompts import parse_skill_banner, conversion_map_for_skills
             parsed_banner = parse_skill_banner(banner_text)
             # 转化技只认横幅精确命中的技能名：模糊容错（青虹→青龙）会把
             # 装备/其它技能误当成 SELF 的转化技，宁缺勿错。

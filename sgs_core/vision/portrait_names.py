@@ -8,8 +8,8 @@ import time
 import cv2
 import numpy as np
 
-from .local_ocr import recognize_regions
-from 屏幕桥接.trial_roster import source_rows
+from sgs_core.vision.local_ocr import recognize_regions
+from sgs_core.common.trial_roster import source_rows
 
 
 STRIP_ORIGINS = {'TOP':(164,115),'LEFT':(17,314),'RIGHT':(313,313),'SELF':(316,619)}

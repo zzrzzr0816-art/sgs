@@ -787,7 +787,7 @@ def _skill_allowances(generals):
     """Rule-derived allowances from the reviewed skill bindings (hypotheses)."""
     allowances = {}
     try:
-        from 屏幕桥接.skill_view import SkillView
+        from sgs_core.common.skill_view import SkillView
     except ImportError:
         return allowances
     try:

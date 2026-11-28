@@ -22,8 +22,8 @@ from collections import Counter
 from collections.abc import Mapping
 import json
 
-from 屏幕桥接.pipeline_contracts import to_dict
-from 屏幕桥接.skill_view import SkillView
+from sgs_core.common.pipeline_contracts import to_dict
+from sgs_core.common.skill_view import SkillView
 
 PHASES = ('PREPARE', 'JUDGE', 'DRAW', 'PLAY', 'DISCARD', 'FINISH')
 PLAYABLE_PHASES = ('PLAY', 'DISCARD')

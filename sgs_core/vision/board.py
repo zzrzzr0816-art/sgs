@@ -220,7 +220,7 @@ def conversion_fields(board, banner_skills=None):
     general = (board or {}).get('SELF') or {}
     fields = {}
     try:
-        from .skill_prompts import (conversion_map_for_template,
+        from sgs_core.vision.skill_prompts import (conversion_map_for_template,
                                     conversion_map_for_skills)
     except Exception:
         return fields
@@ -228,7 +228,7 @@ def conversion_fields(board, banner_skills=None):
     template_id = general.get('general_id')
     allowed_names = set()
     if template_id:
-        from .skill_prompts import character_skill_data
+        from sgs_core.vision.skill_prompts import character_skill_data
         allowed_names = {item['name'] for item in
                          (character_skill_data(template_id) or ())}
         mapping.update(conversion_map_for_template(template_id))

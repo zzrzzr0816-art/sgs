@@ -15,7 +15,7 @@ from sgs_core.paths import PROJECT_ROOT  # noqa: E402
 
 from functools import lru_cache
 
-from 屏幕桥接.skill_prompts import (normalize as prompt_normalize, parse_prompt,
+from sgs_core.vision.skill_prompts import (normalize as prompt_normalize, parse_prompt,
                             parse_skill_banner, match_description_prompt,
                             character_skill_data, is_passive_skill,
                             identify_variant)

@@ -14,27 +14,27 @@ import cv2
 import numpy as np
 
 from 决策引擎.offline_guard import no_network
-from 屏幕桥接.cards import read_hand,atlas,rank_atlas,is_equipped_preview
+from sgs_core.common.cards import read_hand,atlas,rank_atlas,is_equipped_preview
 from sgs_core.vision.board import read_board
 from sgs_core.vision.portrait_names import PortraitReader, read_self_name
 from sgs_core.vision.portrait_status import PortraitStatusReader, read_judgment_panel, read_conversion_prompt
 from sgs_core.vision.recognition import recognize,load_profile
 from sgs_core.vision.local_ocr import recognize_regions,INTERFACE_REGIONS,EXTRA_REGIONS,preload as preload_ocr
-from 屏幕桥接.state_sync import ScreenStateSync
-from 屏幕桥接.turn_context import SCREEN_PLAYERS, read_turn_context
-from 屏幕桥接.world_adapter import LiveRuleWorld
+from sgs_core.common.state_sync import ScreenStateSync
+from sgs_core.common.turn_context import SCREEN_PLAYERS, read_turn_context
+from sgs_core.common.world_adapter import LiveRuleWorld
 from sgs_core.decision.ui_policy import UiPilot
-from 屏幕桥接.template_backend import TemplateBackend
-from 屏幕桥接.public_cards import PublicCardReader
-from 屏幕桥接.subrequest import build_subrequest
-from 屏幕桥接.console_match import MatchTimeline
-from 屏幕桥接.live_draft import read_draft, draft_fingerprint
-from 屏幕桥接.pipeline_contracts import Frame, Observation, to_dict
+from sgs_core.common.template_backend import TemplateBackend
+from sgs_core.common.public_cards import PublicCardReader
+from sgs_core.common.subrequest import build_subrequest
+from sgs_core.common.console_match import MatchTimeline
+from sgs_core.common.live_draft import read_draft, draft_fingerprint
+from sgs_core.common.pipeline_contracts import Frame, Observation, to_dict
 from sgs_core.state.stable_state import StableState
-from 屏幕桥接.stable_events import StableEventAssembler
+from sgs_core.common.stable_events import StableEventAssembler
 from sgs_core.state.world_session import WorldSession
 from sgs_core.state.card_flow import CardFlowLedger
-from 屏幕桥接.card_inventory import build as build_card_inventory
+from sgs_core.common.card_inventory import build as build_card_inventory
 from sgs_core.state.situation import ROLE_PID, PHASE_ZH, SituationLog
 from sgs_core.vision.target_line import read_target_lines
 try:  # constraint layer is optional: never let its absence break capture

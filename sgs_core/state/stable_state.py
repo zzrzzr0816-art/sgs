@@ -19,8 +19,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 import json
 
-from 屏幕桥接.object_tracker import face_key, validate_local_observation
-from 屏幕桥接.pipeline_contracts import (EvidenceRef, Fact, Frame, ObservedState,
+from sgs_core.common.object_tracker import face_key, validate_local_observation
+from sgs_core.common.pipeline_contracts import (EvidenceRef, Fact, Frame, ObservedState,
                                  PLAYER_FACT_FIELDS, PlayerSlot, to_dict)
 
 LEGACY_TO_FACT = {'general_id': 'general', 'team': 'faction',
@@ -139,7 +139,7 @@ class CardBudget:
 
     def __init__(self, copies=None):
         try:
-            from 屏幕桥接.card_identity import CardIdentity
+            from sgs_core.common.card_identity import CardIdentity
             self.faces = CardIdentity(copies).faces
         except (OSError, ValueError, KeyError):
             self.faces = {}

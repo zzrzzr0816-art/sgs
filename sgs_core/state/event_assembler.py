@@ -1,7 +1,7 @@
 """Visual event assembly. HP deltas carry no invented damage causality."""
 import json
-from 屏幕桥接.object_tracker import FrameGate
-from 屏幕桥接.pipeline_contracts import EvidenceRef, ObservedEvent, to_dict
+from sgs_core.common.object_tracker import FrameGate
+from sgs_core.common.pipeline_contracts import EvidenceRef, ObservedEvent, to_dict
 
 
 class EventAssembler:
