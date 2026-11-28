@@ -293,7 +293,8 @@ def find_skill_button(frame: Mapping, skill_spec) -> tuple[dict, tuple[int, int]
 
 
 def plan_action_click(frame: Mapping, action: Mapping,
-                      skill_already_clicked: bool = False) -> list[ClickStep]:
+                      skill_already_clicked: bool = False,
+                      allow_missing_confirm: bool = False) -> list[ClickStep]:
     """纯函数：把算法动作翻译成固定的点击步骤（不执行）。
 
     kind 取值：
@@ -378,12 +379,18 @@ def plan_action_click(frame: Mapping, action: Mapping,
             steps.append(ClickStep('SELECT_TARGET', target_point,
                                    {**role_source, 'role': role, 'center': list(target_point)},
                                    expect='TARGET_SELECTED'))
-        control, control_point = find_confirm(frame)
-        steps.append(ClickStep('CONFIRM', control_point,
-                               {'kind': 'CONTROL', 'control_id': control.get('id'),
-                                'label_zh': control.get('label_zh'),
-                                'center': list(control_point)},
-                               control_id=control.get('id'), expect='EFFECT'))
+        try:
+            control, control_point = find_confirm(frame)
+        except ActionClickRefused:
+            if not allow_missing_confirm:
+                raise
+            control = None
+        if control is not None:
+            steps.append(ClickStep('CONFIRM', control_point,
+                                   {'kind': 'CONTROL', 'control_id': control.get('id'),
+                                    'label_zh': control.get('label_zh'),
+                                    'center': list(control_point)},
+                                   control_id=control.get('id'), expect='EFFECT'))
         return steps
     card_spec = (action or {}).get('card')
     if isinstance(card_spec, str):
@@ -393,21 +400,32 @@ def plan_action_click(frame: Mapping, action: Mapping,
     card_spec = dict(card_spec)
     if (action or {}).get('card_center'):
         card_spec['center'] = action['card_center']
-    card, card_point, card_source = find_hand_card(frame, card_spec)
-    steps = [ClickStep('SELECT_CARD', card_point, card_source,
-                       expect='CARD_SELECTED')]
     targets = list((action or {}).get('targets') or action.get('target_seats') or [])
+    stage = str(frame.get('stage') or '')
+    prompt_text = ' '.join(str(frame.get(key) or '') for key in ('prompt', 'ocr_combined'))
+    target_window = stage == 'SELECT_TARGET' or ('选择' in prompt_text and '目标' in prompt_text)
+    steps = []
+    if not target_window:
+        card, card_point, card_source = find_hand_card(frame, card_spec)
+        steps = [ClickStep('SELECT_CARD', card_point, card_source,
+                           expect='CARD_SELECTED')]
     for seat in targets:
         role, role_source = role_for_seat(frame, seat)
         target_point = find_target_point(frame, role)
         steps.append(ClickStep('SELECT_TARGET', target_point,
                                {**role_source, 'role': role, 'center': list(target_point)},
                                expect='TARGET_SELECTED'))
-    control, control_point = find_confirm(frame)
-    steps.append(ClickStep('CONFIRM', control_point,
-                           {'kind': 'CONTROL', 'control_id': control.get('id'),
-                            'label_zh': control.get('label_zh'), 'center': list(control_point)},
-                           control_id=control.get('id'), expect='EFFECT'))
+    try:
+        control, control_point = find_confirm(frame)
+    except ActionClickRefused:
+        if not allow_missing_confirm:
+            raise
+        control = None
+    if control is not None:
+        steps.append(ClickStep('CONFIRM', control_point,
+                               {'kind': 'CONTROL', 'control_id': control.get('id'),
+                                'label_zh': control.get('label_zh'), 'center': list(control_point)},
+                               control_id=control.get('id'), expect='EFFECT'))
     return steps
 
 
@@ -435,14 +453,15 @@ def execute_action_click(window, action: Mapping, *,
             raise ActionClickRefused('NO_FRAME', '没有可用画面')
         return frame
 
-    steps = plan_action_click(fresh(), action)
+    steps = plan_action_click(fresh(), action, allow_missing_confirm=True)
     skill_clicked = False
     results = []
     index = 0
     while index < len(steps):
         step = steps[index]
         if step.step in ('SELECT_TARGET', 'CONFIRM'):
-            steps = plan_action_click(fresh(), action, skill_already_clicked=skill_clicked)
+            steps = plan_action_click(fresh(), action, skill_already_clicked=skill_clicked,
+                                      allow_missing_confirm=True)
             if index >= len(steps):
                 break
             step = steps[index]
@@ -486,10 +505,32 @@ def execute_action_click(window, action: Mapping, *,
                 {'step': step.to_dict(), 'receipts': receipts})
         if step.step == 'SELECT_SKILL':
             skill_clicked = True
-            steps = plan_action_click(fresh(), action, skill_already_clicked=True)
+            steps = plan_action_click(fresh(), action, skill_already_clicked=True,
+                                      allow_missing_confirm=True)
             index = 0
             continue
         index += 1
+    # 确认按钮可能“选牌/选目标之后才出现”：末尾轮询并点击确认（不猜坐标）。
+    needs_confirm = str((action or {}).get('kind') or '').upper() in (
+        'USE_CARD', 'PLAY_CARD', 'RESPOND', 'USE_SKILL', 'SKILL', 'ACTIVE_SKILL')
+    if needs_confirm and not any(row.get('step') == 'CONFIRM' for row in results):
+        point = None
+        deadline = time.monotonic() + step_timeout
+        while time.monotonic() < deadline:
+            time.sleep(poll_interval)
+            try:
+                control, point = find_confirm(fresh())
+                break
+            except ActionClickRefused:
+                point = None
+        if point is None:
+            raise ActionClickRefused(
+                'CONFIRM_MISSING',
+                f'选牌/选目标后 {step_timeout:.1f}s 内未出现确定/出牌按钮',
+                {'steps': results, 'receipts': receipts})
+        receipt = clicker(*point, dry_run=dry_run)
+        receipts.append({'step': {'step': 'CONFIRM', 'point': list(point)}, 'receipt': receipt})
+        results.append({'step': 'CONFIRM', 'point': list(point)})
     return {'ok': True, 'dry_run': dry_run, 'action': dict(action),
             'steps': results, 'receipts': receipts}
 
@@ -505,13 +546,18 @@ def _skill_prompt_seen(frame: Mapping, action: Mapping) -> bool:
 
 
 def _card_selected(frame: Mapping, source: Mapping) -> bool:
-    spec = {'name': source.get('name'), 'suit': source.get('suit'), 'rank': source.get('rank')}
+    # 选牌后牌会上移/高亮，牌面读数可能变化（如“雷杀”被读成“杀”）；
+    # 因此只验证“有牌被选中”，牌面身份由点击前的计划帧确认。
+    if int(frame.get('hand_selected') or 0) > 0:
+        return True
+    spec = {'name': (source or {}).get('name'), 'suit': (source or {}).get('suit'),
+            'rank': (source or {}).get('rank')}
     for card in frame.get('hand') or ():
         if not isinstance(card, Mapping):
             continue
-        if card.get('selected') and _same_face(card, spec):
+        if card.get('selected'):
             return True
-    return bool(int(frame.get('hand_selected') or 0))
+    return False
 
 
 def _confirm_effect(frame: Mapping, action: Mapping, steps: list[ClickStep]) -> bool:

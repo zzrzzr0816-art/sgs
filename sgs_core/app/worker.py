@@ -301,6 +301,7 @@ class ScreenWorker:
     def _reset_match_state(self):
         """新对局：清空全部识别/世界/日志状态，避免上一局武将残留导致身份冲突。"""
         self._identity_seat = {}
+        self._hand_votes = {}
         self._skill_live_seen = set()
         try:
             self.skill_live_path.write_text('', encoding='utf-8')
@@ -527,12 +528,82 @@ class ScreenWorker:
             visible_seats=sum(row['relationship'] in ('ALLY','ENEMY')
                               for row in frame['board'].values())
             badge=frame['board']['SELF']['hand_count'] if visible_seats>=2 else None
+            badge_source='BOARD_BADGE' if badge is not None else None
+            if badge is None:
+                # 徽标时序投票：近 2s 内至少 2 帧读到同一张数 → 用该数（来源显式）
+                try:
+                    now_badge=time.monotonic()
+                    votes_badge=getattr(self,'_badge_votes',None)
+                    if votes_badge is None:
+                        votes_badge=self._badge_votes=[]
+                    votes_badge[:]=[item for item in votes_badge if now_badge-item[0]<=2.0]
+                    if votes_badge:
+                        counts={}
+                        for _,value in votes_badge:
+                            counts[value]=counts.get(value,0)+1
+                        voted,tally=max(counts.items(),key=lambda item:item[1])
+                        if tally>=2:
+                            badge=voted;badge_source='BADGE_VOTED'
+                except Exception:
+                    pass
+            if badge is None:
+                try:
+                    expected=self.card_flow.hand_view().get('hand_expected')
+                except Exception:
+                    expected=None
+                if isinstance(expected,int) and expected>=0:
+                    badge=expected
+                    badge_source='CARD_FLOW_EXPECTED'
+                    try:
+                        from sgs_core.vision.board import read_own_hand_count_hint
+                        hinted=read_own_hand_count_hint(image, hint=expected)
+                        if isinstance(hinted,int) and hinted==expected:
+                            badge_source='BADGE_TEMPLATE_HINT'
+                    except Exception:
+                        pass
             frame['own_hand_count_badge']=badge
+            frame['own_hand_count_badge_source']=badge_source
+            if badge_source=='BOARD_BADGE' and isinstance(badge,int):
+                try:
+                    votes_badge=getattr(self,'_badge_votes',None)
+                    if votes_badge is None:
+                        votes_badge=self._badge_votes=[]
+                    votes_badge.append((time.monotonic(),badge))
+                except Exception:
+                    pass
             cards=read_hand(image,PROFILE,expected_count=badge)
             frame['equipped_previews']=[dict(card,zone='EQUIPPED_PREVIEW') for card in cards
                                        if is_equipped_preview(gray,card)]
             preview_positions={card['left'] for card in frame['equipped_previews']}
             cards=[card for card in cards if card['left'] not in preview_positions]
+            # 时序投票：同一牌位最近 2s 内 ≥3 帧一致读到的牌面，用于补当前帧的 UNREAD 槽。
+            # 仅用“已确认读法”的重复观测，不做跨牌位猜测。
+            now_vote = time.monotonic()
+            votes = getattr(self, '_hand_votes', None)
+            if votes is None:
+                votes = self._hand_votes = {}
+            for card in cards:
+                key = (int(card.get('left') or 0) // 3, int(card.get('top') or 0) // 6)
+                slot = votes.setdefault(key, [])
+                slot[:] = [item for item in slot if now_vote - item[0] <= 2.0]
+                if card.get('status') == 'RECOGNIZED' and card.get('name'):
+                    slot.append((now_vote, (card.get('name'), card.get('suit'), card.get('rank'))))
+            for card in cards:
+                if card.get('status') == 'RECOGNIZED':
+                    continue
+                key = (int(card.get('left') or 0) // 3, int(card.get('top') or 0) // 6)
+                recent = [face for _, face in votes.get(key) or []]
+                if len(recent) < 3:
+                    continue
+                counts = {}
+                for face in recent:
+                    counts[face] = counts.get(face, 0) + 1
+                face, count = max(counts.items(), key=lambda item: item[1])
+                if count >= 3 and count / len(recent) >= 0.8:
+                    card.update({'name': face[0], 'suit': face[1], 'rank': face[2],
+                                 'status': 'RECOGNIZED',
+                                 'identity_status': 'TEMPORAL_VOTE',
+                                 'temporal_vote': count})
             if cards:
                 combat=True;frame['hand']=cards
                 try:
@@ -606,6 +677,18 @@ class ScreenWorker:
                 frame['stage']='DEAD_SPECTATING';frame['stage_zh']='阵亡观战'
             elif '空空如也' in joined or '返回房间' in joined:
                 frame['stage']='MATCH_RESULT';frame['stage_zh']='对局结算'
+            start_text=str(texts.get('room_start_btn') or '')
+            if '开始游戏' in start_text or ('开始' in start_text and '游戏' in start_text):
+                frame['stage']='HUMAN_ROOM';frame['stage_zh']='好友房'
+                if not any(c.get('id')=='human_start' for c in frame['controls']):
+                    frame['controls'].append({'id':'human_start','label_zh':'开始游戏',
+                                              'center':[214,711],'source':'LOCAL_OCR_FALLBACK'})
+            room_text=str(texts.get('return_room_btn') or '')
+            if '回' in room_text and any(ch in room_text for ch in ('房','间','同','厉','历','冋','向','问')):
+                frame['stage']='MATCH_RESULT';frame['stage_zh']='对局结算'
+                if not any(c.get('id')=='return_room' for c in frame['controls']):
+                    frame['controls'].append({'id':'return_room','label_zh':'返回房间',
+                                              'center':[215,741],'source':'LOCAL_OCR_FALLBACK'})
             elif '请选择你的武将' in joined or '请选择下方一名武将' in joined:
                 frame['stage']='SELECT_GENERAL';frame['stage_zh']='请选择武将'
             elif '当前该你在选牌' in joined:
@@ -616,7 +699,7 @@ class ScreenWorker:
                 frame['stage']='DISCARD_SELECTION';frame['stage_zh']='弃牌确认'
                 frame['discard_mode']='CONFIRM_EXISTING'
             elif ('请选择' in joined and '目' in joined) or '请选择杀的目标' in joined:
-                frame['stage']='PLAY';frame['stage_zh']='选择目标'
+                frame['stage']='SELECT_TARGET';frame['stage_zh']='选择目标'
             elif '结束出牌' in joined or '当前应当你出牌了' in joined:
                 frame['stage']='PLAY';frame['stage_zh']='出牌阶段'
             elif '火攻' in texts.get('center_title',''):
@@ -633,6 +716,28 @@ class ScreenWorker:
                     if label in ('确定','出牌','结束','结束出牌','取消'):
                         if not any(control['label_zh']==label for control in frame['controls']):
                             ensure(key,label,point)
+        # 按钮宽区域兜底：灰字/位置漂移时按 OCR 词框中心落点（不依赖固定坐标）
+        needed_stages = ('PLAY', 'PROMPT_PANEL', 'SKILL_PROMPT', 'SELECT_TARGET',
+                         'SELECT_CARD', 'DISCARD_SELECTION')
+        have_labels = {c.get('label_zh') for c in frame['controls']}
+        if frame['stage'] in needed_stages and not ({'确定', '出牌', '结束', '结束出牌'} & have_labels):
+            try:
+                wide = recognize_regions(image, {'play_buttons_wide': {'rect': [60, 486, 380, 552]}})
+                row = wide.get('play_buttons_wide') or {}
+                for line in row.get('lines') or ():
+                    for word in line.get('words') or ():
+                        text = str(word.get('text') or '').strip()
+                        if text not in ('确定', '取消', '出牌', '结束', '结束出牌', '弃牌', '不发动'):
+                            continue
+                        if any(c.get('label_zh') == text for c in frame['controls']):
+                            continue
+                        cx = int(round(word.get('x', 0) + word.get('width', 0) / 2))
+                        cy = int(round(word.get('y', 0) + word.get('height', 0) / 2))
+                        frame['controls'].append({'id': 'ocr_wide_' + str(len(frame['controls'])),
+                                                  'label_zh': text, 'center': [cx, cy],
+                                                  'source': 'LOCAL_OCR_WIDE'})
+            except Exception as error:
+                frame['controls_wide_error'] = f'{type(error).__name__}: {error}'
         hsv_all=cv2.cvtColor(image,cv2.COLOR_BGR2HSV)
         now=time.monotonic()
         patch=hsv_all[734:761,156:275]
@@ -778,8 +883,17 @@ class ScreenWorker:
                 # The panel proves this delayed trick was in the judge zone.
                 # It disappears when the effect resolves, so later readable
                 # frames clear it again.
-                frame['board'][panel['seat_role']]['judge_zone']=[
-                    {'name':panel['title'],'source':'DELAYED_CARD_PANEL'}]
+                seat_role=panel['seat_role']
+                row=frame['board'].get(seat_role) if isinstance(seat_role,str) else None
+                if row is None and isinstance(seat_role,str) and seat_role[:1]=='P' and seat_role[1:].isdigit():
+                    seat_no=int(seat_role[1:])
+                    for role,label in (frame.get('seat_labels') or {}).items():
+                        if (label or {}).get('seat')==seat_no and role in frame['board']:
+                            row=frame['board'][role];break
+                if row is not None:
+                    row['judge_zone']=[{'name':panel['title'],'source':'DELAYED_CARD_PANEL'}]
+                else:
+                    frame['judge_zone_panel_unmapped']=seat_role
             player_map=SCREEN_PLAYERS
             observed=self._observed_players(frame, player_map)
             # Clue ledger: resolve each card's destination across frames so a
@@ -789,6 +903,16 @@ class ScreenWorker:
                 frame['card_flow']=flow
                 frame['flow_hand']=flow.get('hand') or []
                 frame['flow_hand_complete']=bool(flow.get('hand_complete'))
+                # 事件流（已确认的来源/去向）判定手牌完整且张数与期望一致：
+                # 仅当徽标未知时才用它兜底，并显式标记来源，避免假完整。
+                if (not frame.get('hand_complete') and frame.get('hand')
+                        and frame.get('flow_hand_complete')
+                        and isinstance(flow.get('hand_expected'),int)
+                        and flow.get('hand_expected')==len(frame['hand'])
+                        and all(card.get('status')=='RECOGNIZED' for card in frame['hand'])):
+                    frame['hand_complete']=True
+                    frame['hand_complete_reason']=None
+                    frame['hand_complete_source']='CARD_FLOW_VERIFIED'
             except Exception as error:
                 frame['card_flow_error']=str(error)
             stable_snapshot=None

@@ -51,9 +51,28 @@ def _read_hand_count(gray,x,y,search=0):
                         for glyph in variants),count)
                    for count,variants in _count_digits().items()),reverse=True)
     score,count=scores[0]
-    if score<.81 or score-scores[1][0]<.10:
+    if score<.75 or score-scores[1][0]<.10:
         return None
     return count
+
+
+def read_own_hand_count_hint(image, hint=None):
+    """徽标数字宽松读取：仅在模板分数足够且与事件流期望一致时接受（不猜）。"""
+    if image.shape[:2]!=(788,431):
+        return None
+    x,_,y=STATUS_ORIGINS['SELF']
+    gray=cv2.cvtColor(image,cv2.COLOR_BGR2GRAY)
+    crop=gray[max(0,y-15):y+13,max(0,x-15):x+18]
+    if crop.shape[0]<28 or crop.shape[1]<33:
+        return None
+    scores=sorted(((max(float(cv2.matchTemplate(crop,glyph,cv2.TM_CCOEFF_NORMED).max())
+                        for glyph in variants),count)
+                   for count,variants in _count_digits().items()),reverse=True)
+    if hint is not None:
+        picked=[item for item in scores if item[1]==hint]
+        if picked and picked[0][0]>=0.60:
+            return hint
+    return None
 
 
 def read_own_hand_count(image):

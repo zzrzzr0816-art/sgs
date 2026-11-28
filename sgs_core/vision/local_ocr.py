@@ -163,4 +163,6 @@ EXTRA_REGIONS={
     'play_left_button_dark':{'rect':[98,500,205,532],'dark_text':True},
     'play_right_button_dark':{'rect':[215,500,342,532],'dark_text':True},
     'death_prompt':{'rect':[20,625,410,715],'white_text':True},
+    'return_room_btn':{'rect':[150,718,290,765],'white_text':True},
+    'room_start_btn':{'rect':[100,690,330,740]},
 }
