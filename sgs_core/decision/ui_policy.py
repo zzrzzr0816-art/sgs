@@ -1147,6 +1147,23 @@ class UiPilot:
         self.proposed_pending = None
         controls = {c.get('id'): c for c in frame.get('controls') or () if isinstance(c, dict)}
         stage = frame['stage']
+        # 阶段以“局面叙述/事件”为准：出牌阶段与弃牌阶段互斥；
+        # 被乐不思蜀/兵粮寸断跳过出牌阶段时，不能把弃牌阶段当作可出牌。
+        phase_auth = ((frame.get('situation') or {}).get('phase') or {}).get('code')
+        early_prompt = str(frame.get('prompt') or '')
+        disc_prompt = ('请弃牌' in early_prompt or '点击确定弃牌' in early_prompt
+                       or isinstance(frame.get('discard_count'), int))
+        if phase_auth == 'DISCARD' and stage in ('PLAY', 'DISCARD_SELECTION'):
+            stage = 'DISCARD_SELECTION'
+        elif phase_auth in ('PREPARE', 'JUDGE', 'DRAW', 'FINISH') and stage in (
+                'PLAY', 'DISCARD_SELECTION'):
+            stage = 'WAIT_PHASE'
+        elif phase_auth == 'PLAY' and stage == 'DISCARD_SELECTION' and not disc_prompt:
+            stage = 'PLAY'
+        if stage == 'WAIT_PHASE':
+            return _wait(f'当前为 {phase_auth} 阶段，等待出牌/弃牌窗口', ['phase'])
+        frame['stage'] = stage
+        frame['phase_authoritative'] = phase_auth
         hand = [c for c in frame.get('hand') or () if isinstance(c, dict)]
         board = frame.get('board') or {}
         self.proposed_draft_slot = None
