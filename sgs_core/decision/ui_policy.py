@@ -1283,8 +1283,9 @@ class UiPilot:
                 return _wait('世界状态确认当前不是自己的回合，暂停弃牌点击')
             if visible_timing and phase not in (None, 'DISCARD'):
                 return _wait('世界状态确认当前不是弃牌阶段，暂停弃牌点击')
-            if not _hand_readable(frame):
-                return _wait('手牌未全部识别或有未识别槽位，暂停按数量弃牌')
+            # 弃牌只要求“知道该弃几张 + 有位置的牌够选”，不要求牌面全部识别
+            # （弃牌动作本身不需要牌面身份）。
+            selectable = [c for c in hand if _clean_point(c.get('center'))]
             own_hp = board.get('SELF', {}).get('hp')
             request = frame.get('prompt_request') or {}
             required = frame.get('discard_count')
@@ -1302,8 +1303,8 @@ class UiPilot:
                 required = max(0, len(hand) - own_hp)
             if required is None:
                 return _wait('未读准弃牌数量或体力，暂停弃牌')
-            if len(hand) < required:
-                return _wait('弃牌数量超过已识别手牌，等待更完整画面')
+            if len(selectable) < required:
+                return _wait('弃牌数量超过已识别手牌位置，等待更完整画面')
             selected = [c for c in hand if c.get('selected')]
             evidence = {'hand': [(c.get('name'), c.get('status')) for c in hand],
                         'hand_complete': frame.get('hand_complete'),
@@ -1329,9 +1330,11 @@ class UiPilot:
                              f'多选了 {len(selected) - required} 张，取消选择保留价值最高的牌',
                              'DISCARD', 'SELECT_CARD', required + 1,
                              card=chosen.get('name'), discard_evidence=evidence)
-            options = [c for c in hand if not c.get('selected')
-                       and c.get('status') == 'RECOGNIZED'
-                       and _clean_point(c.get('center'))]
+            options = [c for c in selectable if not c.get('selected')
+                       and c.get('status') == 'RECOGNIZED']
+            if not options:
+                # 已识别的牌不够时，才考虑牌面未知但位置已知的牌（弃牌不需要读牌面）
+                options = [c for c in selectable if not c.get('selected')]
             if not options:
                 return _wait('弃牌选择与数量不一致，等待画面更新')
             chosen = min(options, key=_keep_value)

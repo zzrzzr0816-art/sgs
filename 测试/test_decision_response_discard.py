@@ -197,9 +197,18 @@ def test_discard_zero_and_unknown_requirements():
     assert plan['kind'] == 'WAIT'
 
 
-def test_discard_with_unrecognized_hand_slot_waits():
+def test_discard_with_unrecognized_hand_slot_still_selects_known_cards():
+    # 弃牌不需要牌面身份：有未知槽位时，仍可按应弃张数从已识别/已知位置的牌里选。
     frame = discard_frame()
     frame['hand'].append(card(None, None, None, (260, 729), status='UNKNOWN'))
+    plan = UiPilot().plan(frame)
+    assert plan['kind'] == 'CLICK' and plan['step'] == 'SELECT_CARD'
+    assert plan.get('card')
+
+
+def test_discard_waits_when_not_enough_selectable_slots():
+    frame = discard_frame()
+    frame['hand'] = [c for c in frame['hand'] if not c.get('center')]
     plan = UiPilot().plan(frame)
     assert plan['kind'] == 'WAIT'
 

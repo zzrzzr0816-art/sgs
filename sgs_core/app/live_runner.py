@@ -545,6 +545,7 @@ class LiveRunner:
         if self.hand_only:
             return
         analysis = packet['analysis'] or {}
+        self._last_analysis_frame = packet.get('frame') or analysis.get('frame') or {}
         plan = analysis.get('plan') or {}
         if not analysis.get('ok'):
             self.single_requested = False
@@ -1463,10 +1464,38 @@ class LiveRunner:
             self._block_action(action_id,
                                '同一动作连续 2 次点击后效果未验证，停止重试')
 
+    def _recover_ui(self):
+        """动作无效果导致界面卡在弹窗/目标窗口时：点一次取消复位（有冷却）。"""
+        frame = getattr(self, '_last_analysis_frame', None) or {}
+        controls = [c for c in frame.get('controls') or () if isinstance(c, dict)]
+        labels = {c.get('label_zh'): c for c in controls if c.get('label_zh')}
+        cancel = labels.get('取消') or labels.get('不发动') or labels.get('放弃')
+        point = (cancel or {}).get('center')
+        if not point:
+            return False
+        now = time.monotonic()
+        if now - getattr(self, '_last_recovery_at', 0.0) < 2.0:
+            return False
+        if getattr(self, '_recovery_count', 0) >= 5:
+            return False
+        try:
+            from sgs_core.app.live_input import click_client
+            click_client(self.window, int(point[0]), int(point[1]), dry_run=self.dry_run)
+        except Exception as error:  # noqa: BLE001 - 恢复失败不阻断主循环
+            self._log({'kind': 'RECOVERY_FAILED', 'reason': f'{type(error).__name__}: {error}'})
+            return False
+        self._last_recovery_at = now
+        self._recovery_count = getattr(self, '_recovery_count', 0) + 1
+        self._log({'kind': 'RECOVERY_CANCEL', 'point': [int(point[0]), int(point[1])],
+                   'reason': '动作无效果，点击取消复位界面',
+                   'recovery_count': self._recovery_count})
+        return True
+
     def _block_action(self, action_id, reason):
         _attempts, _unverified, blocked, _logged = self._guard_state()
         if not action_id or action_id in blocked:
             return
+        self._recover_ui()
         blocked.add(action_id)
         self.auto = False
         self.single_requested = False
