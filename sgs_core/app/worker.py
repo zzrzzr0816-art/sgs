@@ -1210,8 +1210,11 @@ class ScreenWorker:
         gaps=stable_snapshot.critical_gaps if stable_snapshot is not None else ()
         # 身份类的缺口（某座位 general 未确认）不阻止基础出牌点击；会改变
         # “能不能点/点哪里”的手牌/装备/阶段/回合缺口才阻断。
+        # 只让“影响本方操作”的缺口阻断：自己的手牌/装备，或阶段/回合。
+        # 其他座位的 hand_count/equipment 缺口属于对手信息，不该卡住自己出牌。
         motion_gaps=[gap for gap in gaps if any(
-            key in gap for key in ('hand','equipment','judge','stage','phase','turn'))]
+            key in gap for key in ('hand','equipment','judge','stage','phase','turn'))
+            and ('SELF' in gap or any(key in gap for key in ('stage','phase','turn')))]
         combat_stages = ('PLAY','SELECT_TARGET','SELECT_CARD','DISCARD_SELECTION',
                          'PROMPT_PANEL','SKILL_PROMPT')
         if (motion_gaps and frame.get('stage') in combat_stages

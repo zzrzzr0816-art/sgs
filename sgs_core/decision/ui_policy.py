@@ -1376,7 +1376,13 @@ class UiPilot:
         turn = world_view.get('current_turn_player')
         phase = world_view.get('current_phase')
         if visible_timing and turn not in (None, 'P3'):
-            return _wait('世界状态确认当前不是自己的行动回合，暂停点击')
+            # 画面证据优先：有“结束出牌”按钮/“当前应当你出牌了”提示时，
+            # 即使世界回合信息暂时滞后，也按自己回合处理。
+            screen_own_turn = ('结束出牌' in labels
+                               or '应当你出牌' in str(frame.get('prompt') or '')
+                               or '请选择' in str(frame.get('prompt') or ''))
+            if not screen_own_turn:
+                return _wait('世界状态确认当前不是自己的行动回合，暂停点击')
         if visible_timing and phase not in (None, 'PLAY'):
             return _wait('世界状态确认当前不是出牌阶段，暂停点击')
         self_turn = bool(frame.get('self_turn'))
