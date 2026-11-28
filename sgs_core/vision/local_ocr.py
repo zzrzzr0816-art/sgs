@@ -165,4 +165,5 @@ EXTRA_REGIONS={
     'death_prompt':{'rect':[20,625,410,715],'white_text':True},
     'return_room_btn':{'rect':[150,718,290,765],'white_text':True},
     'room_start_btn':{'rect':[100,690,330,740]},
+    'lobby_bar':{'rect':[0,535,431,645]},
 }

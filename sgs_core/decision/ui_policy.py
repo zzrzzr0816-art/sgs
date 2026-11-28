@@ -1200,6 +1200,11 @@ class UiPilot:
             if keep is None:
                 return _wait('换牌界面未识别到“保留手牌”按钮，暂停点击', ['control:keep_hand'])
             return click(keep, '保留初始手牌；不使用换牌资源', 'KEEP_HAND', 'KEEP_HAND', 1)
+        if stage == 'LOBBY':
+            room = controls.get('open_friend_room')
+            if room:
+                return click(room, '大厅：进入好友房', 'OPEN_ROOM', 'OPEN_ROOM', 1)
+            return _wait('大厅未识别到好友房按钮', ['control:open_friend_room'])
         if stage == 'HUMAN_ROOM':
             start = controls.get('human_start') or next(
                 (c for c in frame['controls'] if '开始' in c.get('label_zh', '')), None)

@@ -681,6 +681,13 @@ class ScreenWorker:
                 frame['stage']='DEAD_SPECTATING';frame['stage_zh']='阵亡观战'
             elif '空空如也' in joined or '返回房间' in joined:
                 frame['stage']='MATCH_RESULT';frame['stage_zh']='对局结算'
+            lobby_text=str(texts.get('lobby_bar') or '')
+            if ('好友房' in lobby_text and '开始游戏' not in joined
+                    and frame.get('stage') in ('UNKNOWN', 'HUMAN_ROOM')):
+                frame['stage']='LOBBY';frame['stage_zh']='游戏大厅'
+                if not any(c.get('id')=='open_friend_room' for c in frame['controls']):
+                    frame['controls'].append({'id':'open_friend_room','label_zh':'好友房',
+                                              'center':[42,609],'source':'LOCAL_OCR_FALLBACK'})
             start_text=str(texts.get('room_start_btn') or '')
             if '开始游戏' in start_text or ('开始' in start_text and '游戏' in start_text):
                 frame['stage']='HUMAN_ROOM';frame['stage_zh']='好友房'
@@ -1177,7 +1184,10 @@ class ScreenWorker:
         # “能不能点/点哪里”的手牌/装备/阶段/回合缺口才阻断。
         motion_gaps=[gap for gap in gaps if any(
             key in gap for key in ('hand','equipment','judge','stage','phase','turn'))]
-        if motion_gaps and (frame.get('plan') or {}).get('kind')=='CLICK':
+        combat_stages = ('PLAY','SELECT_TARGET','SELECT_CARD','DISCARD_SELECTION',
+                         'PROMPT_PANEL','SKILL_PROMPT')
+        if (motion_gaps and frame.get('stage') in combat_stages
+                and (frame.get('plan') or {}).get('kind')=='CLICK'):
             frame['plan']={'kind':'WAIT','reason_zh':'等待稳定识别：'+'、'.join(
                 gap.replace('.',' ') for gap in motion_gaps[:4]),'blocked_by':motion_gaps}
         constraints=getattr(self,'constraint_report',None)
