@@ -1259,7 +1259,9 @@ class ScreenWorker:
         if not self.ui_fallback:
             return False
         status=str(world_result.get('status') or '')
-        if status in ('DESYNC','DECISION_ERROR','WORLD_ACTION','UNSUPPORTED_TEMPLATE'):
+        # WORLD_ACTION 表示“世界给了合法动作但界面映射失败”：这时应回退到
+        # UI 贪心计划（有画面证据的牌/目标/按钮），而不是一直 WAIT。
+        if status in ('DESYNC','DECISION_ERROR','UNSUPPORTED_TEMPLATE'):
             return False
         if str(session_status or '') in ('DESYNC','UNSUPPORTED_TEMPLATE'):
             return False

@@ -48,8 +48,9 @@ def test_ui_fallback_requires_explicit_opt_in_and_clean_frames(tmp_path):
     worker.ui_fallback = True
     assert worker._ui_fallback_allowed({'status': 'UNBOUND'}, _Snapshot()) is True
     assert worker._ui_fallback_allowed({'status': 'WAITING_TURN'}, _Snapshot()) is True
-    # A ready world action is never replaced by a UI guess.
-    assert worker._ui_fallback_allowed({'status': 'WORLD_ACTION'}, _Snapshot()) is False
+    # 世界动作无法映射到界面时，允许回退 UI 贪心计划（有画面证据）；
+    # 真正的失步/模板不支持仍然禁止回退。
+    assert worker._ui_fallback_allowed({'status': 'WORLD_ACTION'}, _Snapshot()) is True
     # Conflicts block the fallback; identity gaps do not (basic card clicks still
     # come from confirmed screen facts, while movement gaps are checked later).
     assert worker._ui_fallback_allowed({'status': 'DESYNC'}, _Snapshot()) is False
