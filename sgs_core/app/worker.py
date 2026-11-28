@@ -673,7 +673,7 @@ class ScreenWorker:
                 if not frame.get('hand') and not frame.get('controls'):
                     # 大厅/结算等非战斗帧：只读必要区域，避免动画背景让 OCR 缓存
                     # 全部失效（每帧 3–6 秒延迟会导致点击被判过期）。
-                    minimal=('lobby_bar','room_start_btn','return_room_btn','play_prompt')
+                    minimal=('lobby_bar','room_start_btn','return_room_btn','play_prompt','mode_list')
                     regions={key:EXTRA_REGIONS[key] for key in minimal if key in EXTRA_REGIONS}
                     regions['prompt']=INTERFACE_REGIONS['prompt']
                 else:
@@ -688,6 +688,15 @@ class ScreenWorker:
                 frame['stage']='DEAD_SPECTATING';frame['stage_zh']='阵亡观战'
             elif '空空如也' in joined or '返回房间' in joined:
                 frame['stage']='MATCH_RESULT';frame['stage_zh']='对局结算'
+            mode_text=str(texts.get('mode_list') or '')
+            if any(word in mode_text for word in ('自建赛', '八人军争', '五人身份')):
+                frame['stage']='LOBBY_MODE';frame['stage_zh']='好友房模式选择'
+                if not any(c.get('id')=='mode_card_5p' for c in frame['controls']):
+                    frame['controls'].append({'id':'mode_card_5p','label_zh':'五人身份',
+                                              'center':[215,525],'source':'MODE_CARD'})
+                if '2V2' in mode_text and not any(c.get('id')=='mode_card_2v2' for c in frame['controls']):
+                    frame['controls'].append({'id':'mode_card_2v2','label_zh':'好友房2V2',
+                                              'center':[215,660],'source':'MODE_CARD'})
             lobby_text=str(texts.get('lobby_bar') or '')
             if ('好友房' in lobby_text and '开始游戏' not in joined
                     and frame.get('stage') in ('UNKNOWN', 'HUMAN_ROOM')):
@@ -701,6 +710,18 @@ class ScreenWorker:
                 if not any(c.get('id')=='human_start' for c in frame['controls']):
                     frame['controls'].append({'id':'human_start','label_zh':'开始游戏',
                                               'center':[214,711],'source':'LOCAL_OCR_FALLBACK'})
+                room_list=str(texts.get('room_list') or '')
+                # 就位人数 = “准备”字样数量 + 房主/自己（OCR 可能把 已/准 读成 己/淮）
+                filled=len(re.findall(r'[备俻]', room_list))
+                if re.search(r'房主|自己', room_list):
+                    filled+=1
+                filled=min(filled,5)
+                frame['room_slots_filled']=filled
+                if filled<5 and not any(c.get('id')=='fill_room' for c in frame['controls']):
+                    # “一键填满”用机器人补齐空位（底部左侧，图标+文字）
+                    frame['controls'].append({'id':'fill_room','label_zh':'一键填满',
+                                              'center':[50,648],'source':'ROOM_FILL_BUTTON'})
+
             room_text=str(texts.get('return_room_btn') or '')
             if '回' in room_text and any(ch in room_text for ch in ('房','间','同','厉','历','冋','向','问')):
                 frame['stage']='MATCH_RESULT';frame['stage_zh']='对局结算'

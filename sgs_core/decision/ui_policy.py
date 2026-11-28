@@ -1200,12 +1200,23 @@ class UiPilot:
             if keep is None:
                 return _wait('换牌界面未识别到“保留手牌”按钮，暂停点击', ['control:keep_hand'])
             return click(keep, '保留初始手牌；不使用换牌资源', 'KEEP_HAND', 'KEEP_HAND', 1)
+        if stage == 'LOBBY_MODE':
+            card = controls.get('mode_card_2v2') or controls.get('mode_card_5p')
+            if card:
+                return click(card, f"好友房：进入 {card.get('label_zh')} 模式",
+                             'OPEN_ROOM', 'OPEN_ROOM', 1)
+            return _wait('好友房模式列表未识别到可用模式', ['control:mode_card'])
         if stage == 'LOBBY':
             room = controls.get('open_friend_room')
             if room:
                 return click(room, '大厅：进入好友房', 'OPEN_ROOM', 'OPEN_ROOM', 1)
             return _wait('大厅未识别到好友房按钮', ['control:open_friend_room'])
         if stage == 'HUMAN_ROOM':
+            filled = frame.get('room_slots_filled')
+            fill = controls.get('fill_room')
+            if fill and isinstance(filled, int) and filled < 5:
+                return click(fill, f'房间空位未满（已就位 {filled}/5），先一键填满',
+                             'FILL_ROOM', 'FILL_ROOM', 1)
             start = controls.get('human_start') or next(
                 (c for c in frame['controls'] if '开始' in c.get('label_zh', '')), None)
             if start:
