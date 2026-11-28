@@ -1183,11 +1183,16 @@ class ScreenWorker:
         constraints=getattr(self,'constraint_report',None)
         if (frame.get('plan') or {}).get('kind')=='CLICK' and constraints is not None:
             blocked=constraints.get('blocked_fields') or {}
-            if constraints.get('status')=='CONFLICT' or blocked:
+            # 牌面身份（face:）冲突只让该牌退化为 UNKNOWN，不阻断整个回合的出牌；
+            # 手牌/装备/回合/阶段类冲突才阻断。
+            hard=[key for key in blocked if not str(key).startswith('face:')]
+            if constraints.get('status')=='CONFLICT' and hard:
                 frame['plan']={'kind':'WAIT',
                                'reason_zh':'世界模型约束冲突，已阻断点击',
-                               'blocked_by':sorted(blocked)[:8],
+                               'blocked_by':sorted(hard)[:8],
                                'constraint_status':constraints.get('status')}
+            elif constraints.get('status')=='CONFLICT':
+                frame['constraint_face_conflicts']=sorted(blocked)[:8]
         history=self.pilot.history
         frame['match_timeline']=self.timeline.observe(frame,time.monotonic(),history[self.history_cursor:])
         self.history_cursor=len(history)
