@@ -498,6 +498,30 @@ def execute_action_click(window, action: Mapping, *,
                 if _confirm_effect(frame, action, steps):
                     verified = True
                     break
+        if not verified and step.step == 'SELECT_CARD':
+            # 重叠手牌的可见条带可能被点偏：用牌框中心再试一次（仍以画面证据为准）。
+            bbox = (step.source or {}).get('bbox')
+            if isinstance(bbox, (list, tuple)) and len(bbox) == 4:
+                cx = int(round((bbox[0] + bbox[2]) / 2))
+                cy = int(round((bbox[1] + bbox[3]) / 2))
+                if abs(cx - point[0]) > 6 or abs(cy - point[1]) > 6:
+                    try:
+                        receipt = clicker(cx, cy, dry_run=dry_run)
+                    except Exception:
+                        receipt = None
+                    if receipt is not None:
+                        receipts.append({'step': {'step': 'SELECT_CARD',
+                                                  'point': [cx, cy], 'retry': 'BBOX_CENTER'},
+                                         'receipt': receipt})
+                        deadline = time.monotonic() + step_timeout
+                        while time.monotonic() < deadline:
+                            time.sleep(poll_interval)
+                            frame = fresh()
+                            if _card_selected(frame, step.source):
+                                verified = True
+                                results.append({'step': 'SELECT_CARD', 'point': [cx, cy],
+                                                'retry': 'BBOX_CENTER'})
+                                break
         if not verified:
             raise ActionClickRefused(
                 f'{step.step}_NOT_VERIFIED',
