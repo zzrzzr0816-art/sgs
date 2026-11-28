@@ -13,3 +13,8 @@ sgs-algorithm = "决策引擎.algorithm:main"
 
 [tool.pytest.ini_options]
 testpaths = ["测试"]
+markers = [
+    "unit: fast deterministic unit tests (default CI suite)",
+    "slow: heavy replay/simulation tests (run before release)",
+    "live: requires a real game window / recorded live data",
+]
