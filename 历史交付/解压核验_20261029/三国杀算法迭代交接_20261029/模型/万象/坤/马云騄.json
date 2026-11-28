@@ -1,0 +1,123 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "万象/坤/马云騄",
+  "general_id": "myriad.马云騄",
+  "display_name": "马云騄",
+  "package": "万象",
+  "category": "坤",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "万象",
+      "sub": "坤",
+      "name": "马云騄",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/万象/坤/马云騄.txt",
+    "sha256": "aa6aa21f1ab0752f9af779c62e97bfe8aaa65c2f4236182ade64656da5c71af6",
+    "raw_text": "马云騄\r\n\r\n【凤魄】 你每回合使用第一张【杀】或【决斗】指定唯一目标后，若其有手牌，你可以观看之，并选择一项：1.你摸X张牌；2.此牌的伤害+X。（X为其方块手牌数且最小为1）\r\n【马术】 锁定技，你计算与其他角色的距离-1。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.马云騄.skill_1",
+      "name": "凤魄",
+      "source_text": "你每回合使用第一张【杀】或【决斗】指定唯一目标后，若其有手牌，你可以观看之，并选择一项：1.你摸X张牌；2.此牌的伤害+X。（X为其方块手牌数且最小为1）",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/坤/马云騄.txt",
+          "source_sha256": "aa6aa21f1ab0752f9af779c62e97bfe8aaa65c2f4236182ade64656da5c71af6",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "damage",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myriad.马云騄.skill_2",
+      "name": "马术",
+      "source_text": "锁定技，你计算与其他角色的距离-1。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/坤/马云騄.txt",
+          "source_sha256": "aa6aa21f1ab0752f9af779c62e97bfe8aaa65c2f4236182ade64656da5c71af6",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

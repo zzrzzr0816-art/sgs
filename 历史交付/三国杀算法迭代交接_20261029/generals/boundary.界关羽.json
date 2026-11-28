@@ -1,0 +1,95 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "boundary.界关羽",
+  "display_name": "界关羽",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "界限",
+  "source_category": "标界",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将文本/界限/标界/界关羽.txt",
+    "sha256": "b4de75761b34121c7f4ae6135abb3ab7f56a6360ad72829b599f8bc3da82b1ed",
+    "raw_text": "界关羽\r\n\r\n【武圣】 你可以将一张红色牌当【杀】使用或打出。你使用方块杀无距离限制。\r\n【义绝】 出牌阶段限一次，你可以弃置一张牌，然后令一名其他角色展示一张手牌。若此牌为：黑色，其本回合非锁定技失效且不能使用或打出手牌，你对其使用的红桃【杀】伤害+1；红色，你获得此牌，然后你可令该角色回复一点体力。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "boundary.界关羽.skill_1",
+      "display_name": "武圣",
+      "rule_text": "你可以将一张红色牌当【杀】使用或打出。你使用方块杀无距离限制。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "use_declared",
+          "play_declared"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/界限/标界/界关羽.txt",
+          "source_sha256": "b4de75761b34121c7f4ae6135abb3ab7f56a6360ad72829b599f8bc3da82b1ed",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "boundary.界关羽.skill_2",
+      "display_name": "义绝",
+      "rule_text": "出牌阶段限一次，你可以弃置一张牌，然后令一名其他角色展示一张手牌。若此牌为：黑色，其本回合非锁定技失效且不能使用或打出手牌，你对其使用的红桃【杀】伤害+1；红色，你获得此牌，然后你可令该角色回复一点体力。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": true,
+        "phase_once_explicit": true,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/界限/标界/界关羽.txt",
+          "source_sha256": "b4de75761b34121c7f4ae6135abb3ab7f56a6360ad72829b599f8bc3da82b1ed",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [],
+  "source_issues": []
+}

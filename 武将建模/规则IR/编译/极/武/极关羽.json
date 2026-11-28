@@ -1,0 +1,644 @@
+{
+  "schema_version": "structured-character-rules/1.0",
+  "template_id": "极/武/极关羽",
+  "general_id": "ji.关羽",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "mechanism_contracts": {
+    "FENWU": {
+      "evidence_sha256": "0683311e895e082cac78ad201beac1fa5cbd40c056f1a9599301e0c6e0c98d60",
+      "contract": {
+        "usage_limit": {
+          "scope": "ROUND",
+          "count": {
+            "op": "MIN",
+            "args": [
+              5,
+              {
+                "op": "ADD",
+                "args": [
+                  1,
+                  {
+                    "ref": "round.owner_damage_dealt"
+                  },
+                  {
+                    "ref": "round.owner_damage_received"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "quota_recheck": "BEFORE_EACH_ACTIVATION",
+        "reset": "ROUND_BOUNDARY"
+      }
+    }
+  },
+  "modeling_status": "STRUCTURED",
+  "execution_status": "NOT_INSTALLED",
+  "game_runtime_compatible": false,
+  "runtime_requirements": [
+    "RULE_IR_INTERPRETER",
+    "EVENT_CONTINUATIONS",
+    "SCOPED_HISTORY_AND_CHOICES"
+  ],
+  "skills": [
+    {
+      "skill_id": "ji.关羽.skill_1",
+      "name": "翊汉",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "ref": "owner"
+                    }
+                  ],
+                  "min": 1,
+                  "max": 1,
+                  "requires_hand": true
+                }
+              },
+              {
+                "id": "revealed",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "CARDS",
+                "optional": false,
+                "selector": {
+                  "owner": {
+                    "ref": "choice.target"
+                  },
+                  "zones": [
+                    "HAND"
+                  ],
+                  "min": 1,
+                  "max": 1,
+                  "attributes": "EFFECTIVE"
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "REVEAL",
+                "cards": {
+                  "ref": "choice.revealed"
+                },
+                "visible_to": "ALL"
+              },
+              {
+                "op": "CHOOSE",
+                "id": "mode",
+                "player": {
+                  "ref": "choice.target"
+                },
+                "cases": {
+                  "GIVE": [
+                    {
+                      "op": "MOVE_CARDS",
+                      "cards": {
+                        "ref": "choice.revealed"
+                      },
+                      "zone": "HAND",
+                      "owner": {
+                        "ref": "owner"
+                      }
+                    }
+                  ],
+                  "SLASH": [
+                    {
+                      "op": "USE_CARD",
+                      "player": {
+                        "ref": "owner"
+                      },
+                      "name": "杀",
+                      "targets": {
+                        "ref": "choice.target"
+                      },
+                      "virtual": true,
+                      "validation": [
+                        "SKILL_GRANTED_USE_WINDOW",
+                        "NORMAL_TARGETS",
+                        "NORMAL_DISTANCE",
+                        "NORMAL_QUOTA"
+                      ],
+                      "overrides": {
+                        "quota_unlimited": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "mechanisms": [
+          "FENWU"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.关羽.skill_1",
+        "source_sha256": "aad92820b1fbaedfba06c6e1e1c12f9a4045d243c7956585924ca55f81ed27cd"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "OTHER_PLAYER_SELECTION",
+            "selector": {
+              "owner": {
+                "ref": "choice.target"
+              },
+              "zones": [
+                "HAND"
+              ],
+              "min": 1,
+              "max": 1,
+              "attributes": "EFFECTIVE"
+            },
+            "ir_path": [
+              "branches",
+              0,
+              "choices",
+              1
+            ],
+            "resource_direction": "SELECTOR_OWNER_DEFINED"
+          }
+        ]
+      }
+    },
+    {
+      "skill_id": "ji.关羽.skill_2",
+      "name": "武威",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [],
+                  "min": 1,
+                  "max": 1
+                }
+              },
+              {
+                "id": "cards",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "CARDS",
+                "optional": false,
+                "selector": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT"
+                  ],
+                  "min": {
+                    "op": "ADD",
+                    "args": [
+                      1,
+                      {
+                        "op": "COUNTER",
+                        "args": [
+                          {
+                            "ref": "owner"
+                          },
+                          "武威",
+                          "PHASE",
+                          "BEFORE_CURRENT_ACTIVATION"
+                        ]
+                      }
+                    ]
+                  },
+                  "max": {
+                    "op": "ADD",
+                    "args": [
+                      1,
+                      {
+                        "op": "COUNTER",
+                        "args": [
+                          {
+                            "ref": "owner"
+                          },
+                          "武威",
+                          "PHASE",
+                          "BEFORE_CURRENT_ACTIVATION"
+                        ]
+                      }
+                    ]
+                  },
+                  "attributes": "EFFECTIVE"
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "LET",
+                "name": "n",
+                "value": {
+                  "op": "COUNT",
+                  "args": [
+                    {
+                      "ref": "choice.cards"
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "LET",
+                "name": "mine_sum",
+                "value": {
+                  "op": "SUM",
+                  "args": [
+                    {
+                      "op": "CARD_PROPERTY",
+                      "args": [
+                        {
+                          "ref": "choice.cards"
+                        },
+                        "rank"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "DISCARD",
+                "cards": {
+                  "ref": "choice.cards"
+                },
+                "actor": {
+                  "ref": "owner"
+                },
+                "destination": "DISCARD_PILE"
+              },
+              {
+                "op": "SELECT_CARDS",
+                "choice": {
+                  "id": "theirs",
+                  "player": {
+                    "ref": "owner"
+                  },
+                  "type": "CARDS",
+                  "optional": false,
+                  "selector": {
+                    "owner": {
+                      "ref": "choice.target"
+                    },
+                    "zones": [
+                      "HAND",
+                      "EQUIPMENT"
+                    ],
+                    "min": {
+                      "op": "MIN",
+                      "args": [
+                        {
+                          "ref": "local.n"
+                        },
+                        {
+                          "op": "COUNT",
+                          "args": [
+                            {
+                              "op": "PLAYER_CARDS",
+                              "args": [
+                                {
+                                  "ref": "choice.target"
+                                },
+                                [
+                                  "HAND",
+                                  "EQUIPMENT"
+                                ]
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "max": {
+                      "ref": "local.n"
+                    },
+                    "attributes": "EFFECTIVE"
+                  }
+                },
+                "player": {
+                  "ref": "owner"
+                }
+              },
+              {
+                "op": "LET",
+                "name": "their_sum",
+                "value": {
+                  "op": "SUM",
+                  "args": [
+                    {
+                      "op": "CARD_PROPERTY",
+                      "args": [
+                        {
+                          "ref": "choice.theirs"
+                        },
+                        "rank"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "DISCARD",
+                "cards": {
+                  "ref": "choice.theirs"
+                },
+                "actor": {
+                  "ref": "owner"
+                },
+                "destination": "DISCARD_PILE"
+              },
+              {
+                "op": "IF",
+                "condition": {
+                  "op": "LE",
+                  "args": [
+                    {
+                      "ref": "local.mine_sum"
+                    },
+                    {
+                      "ref": "local.their_sum"
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "op": "DAMAGE",
+                    "source": {
+                      "ref": "owner"
+                    },
+                    "target": {
+                      "ref": "choice.target"
+                    },
+                    "amount": 1,
+                    "nature": "THUNDER"
+                  }
+                ],
+                "otherwise": []
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": {
+                  "op": "MIN",
+                  "args": [
+                    5,
+                    {
+                      "op": "ADD",
+                      "args": [
+                        1,
+                        {
+                          "op": "ROUND_DAMAGE",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "DEALT"
+                          ]
+                        },
+                        {
+                          "op": "ROUND_DAMAGE",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "RECEIVED"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "scope": "ROUND",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "mechanisms": [
+          "FENWU"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.关羽.skill_2",
+        "source_sha256": "5c05cb46bdeec13154328f89ce15869c0af3dadecc0ba2a4f9f248d96b3b5872"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "MATERIAL_SELECTION",
+            "selector": {
+              "owner": {
+                "ref": "owner"
+              },
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "min": {
+                "op": "ADD",
+                "args": [
+                  1,
+                  {
+                    "op": "COUNTER",
+                    "args": [
+                      {
+                        "ref": "owner"
+                      },
+                      "武威",
+                      "PHASE",
+                      "BEFORE_CURRENT_ACTIVATION"
+                    ]
+                  }
+                ]
+              },
+              "max": {
+                "op": "ADD",
+                "args": [
+                  1,
+                  {
+                    "op": "COUNTER",
+                    "args": [
+                      {
+                        "ref": "owner"
+                      },
+                      "武威",
+                      "PHASE",
+                      "BEFORE_CURRENT_ACTIVATION"
+                    ]
+                  }
+                ]
+              },
+              "attributes": "EFFECTIVE"
+            },
+            "ir_path": [
+              "branches",
+              0,
+              "choices",
+              1
+            ],
+            "resource_direction": "SELECTOR_OWNER_DEFINED"
+          },
+          {
+            "role": "OTHER_PLAYER_SELECTION",
+            "selector": {
+              "owner": {
+                "ref": "choice.target"
+              },
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "min": {
+                "op": "MIN",
+                "args": [
+                  {
+                    "ref": "local.n"
+                  },
+                  {
+                    "op": "COUNT",
+                    "args": [
+                      {
+                        "op": "PLAYER_CARDS",
+                        "args": [
+                          {
+                            "ref": "choice.target"
+                          },
+                          [
+                            "HAND",
+                            "EQUIPMENT"
+                          ]
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "max": {
+                "ref": "local.n"
+              },
+              "attributes": "EFFECTIVE"
+            },
+            "ir_path": [
+              "branches",
+              0,
+              "effects",
+              3,
+              "choice"
+            ],
+            "resource_direction": "SELECTOR_OWNER_DEFINED"
+          }
+        ]
+      }
+    }
+  ]
+}

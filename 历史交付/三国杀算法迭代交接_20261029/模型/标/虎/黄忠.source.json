@@ -1,0 +1,229 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "标/虎/黄忠",
+  "general_id": "standard.huang_zhong",
+  "display_name": "黄忠",
+  "package": "标",
+  "category": "虎",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": "male",
+    "gender_evidence": "user_confirmed_20261007",
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "标",
+      "sub": "虎",
+      "name": "黄忠",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/标/虎/黄忠.txt",
+    "sha256": "a0b971b09a991f9f9de856859a7b7b8edf11cd580488e1ae63de99507da784d1",
+    "raw_text": "黄忠\r\n\r\n【烈弓】 你使用【杀】无距离限制。当你使用【杀】指定目标后，若你的手牌数大于等于其手牌数，该角色不能使用【闪】。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.huang_zhong.skill_1",
+      "name": "烈弓",
+      "source_text": "你使用【杀】无距离限制。当你使用【杀】指定目标后，若你的手牌数大于等于其手牌数，该角色不能使用【闪】。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/虎/黄忠.txt",
+          "source_sha256": "a0b971b09a991f9f9de856859a7b7b8edf11cd580488e1ae63de99507da784d1",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "queries": [
+          {
+            "property": "slash_distance_unlimited",
+            "value": true
+          }
+        ],
+        "stage": "TARGET_CONFIRMED",
+        "optional": false,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "IN",
+              "args": [
+                {
+                  "ref": "event.payload.card_view.name"
+                },
+                [
+                  "杀",
+                  "火杀",
+                  "雷杀"
+                ]
+              ]
+            },
+            {
+              "op": "GE",
+              "args": [
+                {
+                  "op": "HAND_COUNT",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "HAND_COUNT",
+                  "args": [
+                    {
+                      "ref": "event.target"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "TARGET_FLAG",
+            "field": "no_dodge",
+            "value": true
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_MANDATORY",
+      "timing": [
+        {
+          "event": "TARGET_CONFIRMED"
+        },
+        {
+          "event": "RULE_QUERY"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "mechanism_candidates": [
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "LOCKED",
+        "triggers": [
+          "TARGET_CONFIRMED",
+          "RULE_QUERY"
+        ],
+        "conditions": [
+          "owner slash"
+        ],
+        "costs": [],
+        "targets": [],
+        "effects": [
+          "ignore slash distance",
+          "if owner hand count >= target hand count: prohibit dodge"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "a0b971b09a991f9f9de856859a7b7b8edf11cd580488e1ae63de99507da784d1",
+        "activation_type": "TRIGGERED_MANDATORY",
+        "timing": [
+          {
+            "event": "TARGET_CONFIRMED"
+          },
+          {
+            "event": "RULE_QUERY"
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "TARGET_CONFIRMED"
+          },
+          "ir_path": [],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "slash_distance_unlimited"
+          },
+          "ir_path": [
+            "queries",
+            0
+          ],
+          "optional": false
+        }
+      ],
+      "rule_notes": [
+        "杀无距离限制与指定杀目标后比较手牌数是两个分支；自己手牌数不小于目标时该目标不能出闪，仍不免除出杀次数限制。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "5b685d7bd40f2529ec5faa537bc26c307aaf8fca1fd75eb255ac3396e10aef9f",
+        "notes_sha256": "49e8fee944d20bcb74b07ca028f74a712c2547599c4bbc8713decfb695d67114"
+      },
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

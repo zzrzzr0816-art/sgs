@@ -1,0 +1,398 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "极/武/极太史慈",
+  "general_id": "ji.太史慈",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将原始信息/极/武/极太史慈.txt",
+    "sha256": "6c855c142a136113bf824836564b8964d7f8db34d948c0321c7375d8cc92b472",
+    "raw_text": "极太史慈\r\n\r\n【绞锋】 出牌阶段开始时，你可以选择一名其他角色并选择至多两项：1.你获得一张【杀】并与其各视为使用一张【酒】；2.本回合其成为你使用的【杀】和【决斗】的额外目标。然后若你选择了所有项，其可以使用一张无距离限制的【杀】。\r\n【赍志】 当你使用的【杀】或【决斗】造成伤害后，你可以令一名角色于其的下个摸牌阶段摸牌数和出牌阶段使用【杀】的次数+2（每轮每名角色限一次）。当你死亡后，你可以令一名其他角色获得此技能。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.太史慈.skill_1",
+      "name": "绞锋",
+      "source_text": "出牌阶段开始时，你可以选择一名其他角色并选择至多两项：1.你获得一张【杀】并与其各视为使用一张【酒】；2.本回合其成为你使用的【杀】和【决斗】的额外目标。然后若你选择了所有项，其可以使用一张无距离限制的【杀】。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "PHASE_START_PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "ref": "owner"
+                    }
+                  ],
+                  "min": 1,
+                  "max": 1
+                }
+              },
+              {
+                "id": "modes",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM_SET",
+                "optional": false,
+                "selector": {
+                  "values": [
+                    "GAIN_WINE",
+                    "EXTRA_TARGET"
+                  ],
+                  "min": 1,
+                  "max": 2
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "CHOOSE",
+                "id": "modes",
+                "multiple": true,
+                "cases": {
+                  "GAIN_WINE": [
+                    {
+                      "op": "FIND_GAIN",
+                      "player": {
+                        "ref": "owner"
+                      },
+                      "zones": [
+                        "DRAW_PILE"
+                      ],
+                      "selector": {
+                        "names": [
+                          "杀"
+                        ]
+                      },
+                      "count": 1,
+                      "selection": "RULE_CHOICE_UNRESOLVED",
+                      "on_shortage": "GAIN_AVAILABLE",
+                      "result": "gained"
+                    },
+                    {
+                      "op": "USE_CARD",
+                      "player": {
+                        "ref": "owner"
+                      },
+                      "name": "酒",
+                      "targets": [
+                        {
+                          "ref": "owner"
+                        }
+                      ],
+                      "virtual": true,
+                      "validation": [
+                        "SKILL_GRANTED_USE_WINDOW",
+                        "NORMAL_TARGETS",
+                        "NORMAL_DISTANCE",
+                        "NORMAL_QUOTA"
+                      ]
+                    },
+                    {
+                      "op": "USE_CARD",
+                      "player": {
+                        "ref": "choice.target"
+                      },
+                      "name": "酒",
+                      "targets": [
+                        {
+                          "ref": "choice.target"
+                        }
+                      ],
+                      "virtual": true,
+                      "validation": [
+                        "SKILL_GRANTED_USE_WINDOW",
+                        "NORMAL_TARGETS",
+                        "NORMAL_DISTANCE",
+                        "NORMAL_QUOTA"
+                      ]
+                    }
+                  ],
+                  "EXTRA_TARGET": [
+                    {
+                      "op": "MODIFIER",
+                      "property": "required_extra_target",
+                      "operation": "SET",
+                      "value": {
+                        "ref": "choice.target"
+                      },
+                      "player": {
+                        "ref": "owner"
+                      },
+                      "expires": "TURN_END",
+                      "card_names": [
+                        "杀",
+                        "火杀",
+                        "雷杀",
+                        "决斗"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "IF",
+                "condition": {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "op": "COUNT",
+                      "args": [
+                        {
+                          "ref": "choice.modes"
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                "then": [
+                  {
+                    "op": "USE_CARD",
+                    "player": {
+                      "ref": "choice.target"
+                    },
+                    "name": {
+                      "ref": "choice.slash"
+                    },
+                    "virtual": false,
+                    "optional": true,
+                    "targets": {
+                      "ref": "choice.slash_targets"
+                    },
+                    "validation": [
+                      "NORMAL_TIMING",
+                      "NORMAL_TARGETS",
+                      "NORMAL_DISTANCE",
+                      "NORMAL_QUOTA"
+                    ],
+                    "overrides": {
+                      "distance_unlimited": true
+                    }
+                  }
+                ],
+                "otherwise": []
+              }
+            ],
+            "usage_limits": [],
+            "duration": "TURN_END",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.太史慈.skill_1",
+        "source_sha256": "8cee4f0b0be7b10f6d6567d1ce2dd2f031b19403304ac8ef2d722a222f569810"
+      },
+      "rule_ir_sha256": "c31fe1764253926b53b6c2e475425436a73efd7429672125a6a60fb7a0c1f583"
+    },
+    {
+      "skill_id": "ji.太史慈.skill_2",
+      "name": "赍志",
+      "source_text": "当你使用的【杀】或【决斗】造成伤害后，你可以令一名角色于其的下个摸牌阶段摸牌数和出牌阶段使用【杀】的次数+2（每轮每名角色限一次）。当你死亡后，你可以令一名其他角色获得此技能。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "AFTER_DAMAGE_CAUSED"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "CARD_IN",
+                  "args": [
+                    {
+                      "op": "EVENT_CARD",
+                      "args": []
+                    },
+                    [
+                      "杀",
+                      "火杀",
+                      "雷杀",
+                      "决斗"
+                    ]
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [],
+                  "min": 1,
+                  "max": 1
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "MODIFIER",
+                "property": "phase_draw_count",
+                "operation": "ADD",
+                "value": 2,
+                "player": {
+                  "ref": "choice.target"
+                },
+                "expires": "TARGET_NEXT_DRAW_PHASE"
+              },
+              {
+                "op": "MODIFIER",
+                "property": "slash_limit",
+                "operation": "ADD",
+                "value": 2,
+                "player": {
+                  "ref": "choice.target"
+                },
+                "expires": "TARGET_NEXT_PLAY_PHASE"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "ROUND",
+                "key": [
+                  "owner",
+                  "skill_id",
+                  "choice.target"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "DEATH_END"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "ref": "owner"
+                    }
+                  ],
+                  "min": 1,
+                  "max": 1
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "GRANT_SKILL",
+                "player": {
+                  "ref": "choice.target"
+                },
+                "skill": "赍志",
+                "expires": "MATCH_END",
+                "transferable": true
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.太史慈.skill_2",
+        "source_sha256": "1e771bcb742b31a3c806e8c0b31c99edf2a57eb7b0f886cebcc7e4c2d88cfd45"
+      },
+      "rule_ir_sha256": "0ed6c95831083f6d55ccfc6f3df2fb54a3819417d1b4956e4e61215a53f17b8f"
+    }
+  ],
+  "mechanism_contracts": {}
+}

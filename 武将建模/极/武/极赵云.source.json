@@ -1,0 +1,625 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "极/武/极赵云",
+  "general_id": "ji.赵云",
+  "display_name": "极赵云",
+  "package": "极",
+  "category": "武",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "极",
+      "sub": "武",
+      "name": "极赵云",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/极/武/极赵云.txt",
+    "sha256": "3cbb130072695bd183c9dc33fb57eb184c1e09bdfafcbb0a7a394ed9d035b4f0",
+    "raw_text": "极赵云\r\n\r\n【龙翊】 [奋武技]，当你使用或打出牌时，你可以展示牌堆顶至多X张牌，若展示牌的花色均与你使用或打出的牌不同，你令一名角色获得展示的牌（X为存活角色数的一半向上取整）。\r\n【踏澜】 锁定技，你使用于自己出牌阶段从牌堆中获得的牌不计入次数且无次数限制。你于出牌阶段首次使用武器牌后，本回合你使用的下一张【杀】不可被响应。\r\n【绝涯】 限定技，当你进入濒死状态时，你可以将所有手牌以任意顺序置于牌堆顶并将体力值回复至1点，然后获得令你进入濒死状态的角色的一张牌。若如此做，当前回合结束后，你执行一个额外的回合。\r\n（技能标签：奋武技——牌面以此标记一类技能，未附该标签的单独总说明。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.赵云.skill_1",
+      "name": "龙翊",
+      "source_text": "[奋武技]，当你使用或打出牌时，你可以展示牌堆顶至多X张牌，若展示牌的花色均与你使用或打出的牌不同，你令一名角色获得展示的牌（X为存活角色数的一半向上取整）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/极/武/极赵云.txt",
+          "source_sha256": "3cbb130072695bd183c9dc33fb57eb184c1e09bdfafcbb0a7a394ed9d035b4f0",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "round_budget": {
+          "base": 1,
+          "damage_dealt": true,
+          "damage_received": true,
+          "maximum": 5
+        },
+        "reveal_grant": {
+          "minimum": 0,
+          "maximum": "CEIL_LIVING_HALF",
+          "suit": "DIFFERENT_FROM_USED_OR_PLAYED_CARD"
+        },
+        "listeners": [
+          {
+            "stage": "CARD_USING",
+            "optional": true,
+            "continue_after_owner_death": true,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "ROUND_SKILL_AVAILABLE",
+                  "args": []
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "ZHAO_CHARGE"
+              },
+              {
+                "op": "ZHAO_CHOOSE_COUNT"
+              },
+              {
+                "op": "ZHAO_REVEAL"
+              },
+              {
+                "op": "ZHAO_GIVE_REVEALED"
+              },
+              {
+                "op": "ZHAO_CLEANUP_REVEALED"
+              }
+            ]
+          },
+          {
+            "stage": "CARD_PLAYING",
+            "optional": true,
+            "continue_after_owner_death": true,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "ROUND_SKILL_AVAILABLE",
+                  "args": []
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "ZHAO_CHARGE"
+              },
+              {
+                "op": "ZHAO_CHOOSE_COUNT"
+              },
+              {
+                "op": "ZHAO_REVEAL"
+              },
+              {
+                "op": "ZHAO_GIVE_REVEALED"
+              },
+              {
+                "op": "ZHAO_CLEANUP_REVEALED"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "CARD_USING"
+        },
+        {
+          "event": "CARD_PLAYING"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_property",
+        "card_move",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
+        "（技能标签：奋武技——牌面以此标记一类技能，未附该标签的单独总说明。）"
+      ],
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "CARD_USING"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "CARD_PLAYING"
+          },
+          "ir_path": [
+            "listeners",
+            1
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              1,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              1,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "ji.赵云.skill_2",
+      "name": "踏澜",
+      "source_text": "锁定技，你使用于自己出牌阶段从牌堆中获得的牌不计入次数且无次数限制。你于出牌阶段首次使用武器牌后，本回合你使用的下一张【杀】不可被响应。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/极/武/极赵云.txt",
+          "source_sha256": "3cbb130072695bd183c9dc33fb57eb184c1e09bdfafcbb0a7a394ed9d035b4f0",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "provenance_quota": {
+          "from": [
+            "DRAW_PILE"
+          ],
+          "through_temporary_zones": [
+            "PROCESSING",
+            "TABLE"
+          ],
+          "to": [
+            "HAND"
+          ],
+          "phase": "OWNER_PLAY",
+          "duration": "PERMANENT",
+          "requires_enabled": true
+        },
+        "public_turn_marks": [
+          "next_slash_no_response"
+        ],
+        "listeners": [
+          {
+            "stage": "AFTER_CARD_MOVE",
+            "optional": false,
+            "when": {
+              "op": "ZHAO_OWN_PLAY_GAIN_FROM_DECK",
+              "args": []
+            },
+            "effects": [
+              {
+                "op": "ZHAO_TAG_GAINED"
+              }
+            ]
+          },
+          {
+            "stage": "CARD_USE_END",
+            "optional": false,
+            "when": {
+              "op": "ZHAO_FIRST_WEAPON_IN_PHASE",
+              "args": []
+            },
+            "effects": [
+              {
+                "op": "ZHAO_ARM_NO_RESPONSE"
+              }
+            ]
+          },
+          {
+            "stage": "CARD_USING",
+            "optional": false,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "IN",
+                  "args": [
+                    {
+                      "ref": "event.payload.name"
+                    },
+                    [
+                      "杀",
+                      "火杀",
+                      "雷杀"
+                    ]
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "ZHAO_CONSUME_NO_RESPONSE"
+              }
+            ]
+          },
+          {
+            "stage": "TARGET_CONFIRMED",
+            "optional": false,
+            "when": {
+              "op": "ZHAO_PARENT_NO_RESPONSE",
+              "args": []
+            },
+            "effects": [
+              {
+                "op": "TARGET_FLAG",
+                "field": "no_response",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "PASSIVE_MODIFIER",
+      "timing": [
+        {
+          "event": "AFTER_CARD_MOVE"
+        },
+        {
+          "event": "CARD_USE_END"
+        },
+        {
+          "event": "CARD_USING"
+        },
+        {
+          "event": "TARGET_CONFIRMED"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_move",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
+        "（技能标签：奋武技——牌面以此标记一类技能，未附该标签的单独总说明。）"
+      ],
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "AFTER_CARD_MOVE"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "CARD_USE_END"
+          },
+          "ir_path": [
+            "listeners",
+            1
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              1,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              1,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B02",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "CARD_USING"
+          },
+          "ir_path": [
+            "listeners",
+            2
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              2,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              2,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B03",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "TARGET_CONFIRMED"
+          },
+          "ir_path": [
+            "listeners",
+            3
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              3,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              3,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "ji.赵云.skill_3",
+      "name": "绝涯",
+      "source_text": "限定技，当你进入濒死状态时，你可以将所有手牌以任意顺序置于牌堆顶并将体力值回复至1点，然后获得令你进入濒死状态的角色的一张牌。若如此做，当前回合结束后，你执行一个额外的回合。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/极/武/极赵云.txt",
+          "source_sha256": "3cbb130072695bd183c9dc33fb57eb184c1e09bdfafcbb0a7a394ed9d035b4f0",
+          "line_start": 5
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "limited": true,
+        "limit": 1,
+        "limit_scope": "MATCH",
+        "stage": "DYING_ENTER",
+        "optional": true,
+        "when": {
+          "op": "EQ",
+          "args": [
+            {
+              "ref": "event.target"
+            },
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "rescue_sequence": {
+          "all_hand_order": "ANY_PERMUTATION",
+          "recover_to": 1,
+          "source_zones": [
+            "HAND",
+            "EQUIPMENT"
+          ],
+          "extra_turn": 1
+        },
+        "effects": [
+          {
+            "op": "ZHAO_RECORD_DYING_SOURCE"
+          },
+          {
+            "op": "ZHAO_HAND_TO_TOP"
+          },
+          {
+            "op": "ZHAO_RECOVER_TO_ONE"
+          },
+          {
+            "op": "ZHAO_GAIN_DYING_SOURCE_CARD"
+          },
+          {
+            "op": "ZHAO_QUEUE_EXTRA_TURN"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "DYING_ENTER"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "special_zone",
+        "card_move",
+        "hp"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
+        "（技能标签：奋武技——牌面以此标记一类技能，未附该标签的单独总说明。）"
+      ],
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "DYING_ENTER"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "MATCH",
+            "increment": "ON_ACCEPTED_ACTIVATION"
+          }
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "effects",
+            1
+          ],
+          "flow": "DYING_ORDER_EXTRA_TURN"
+        },
+        {
+          "ir_path": [
+            "effects",
+            4
+          ],
+          "flow": "DYING_ORDER_EXTRA_TURN"
+        }
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

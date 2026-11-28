@@ -1,0 +1,15 @@
+{
+  "version": "20261006.1",
+  "evidence_status": "strategy_draft_not_rule_text",
+  "principles": [
+    {"id":"TEAM_OUTCOME","windows":["all"],"text":"比较团队胜机；资源没有固定兑换率，保命、控牌、爆发取决于当前局面。"},
+    {"id":"RESPONSE_CHAIN","windows":["play","response"],"text":"允许对方响应的动作，需要核对响应是否触发反击、摸牌、回复或额外资源；未知防御不能当作没有。"},
+    {"id":"REACHABLE_REWARD","windows":["all"],"text":"依赖未来阶段收益时，先检查当前结算与濒死能否撑过；死亡前不可预支回合结束收益。"},
+    {"id":"STEP_REVALIDATION","windows":["play"],"text":"复杂技能计划只描述条件路线；执行一步后重读手牌、血量、响应和次数，再判断下一步是否成立。"}
+  ],
+  "mistake_patterns": [
+    {"id":"RESPONSE_COUNTER_OMISSION","check":"把逼掉防御视为收益前，比较防御触发的反击链与团队救援成本。","provenance":"张飞对界张角固定题；推广为响应触发后果遗漏，不存单题答案。"},
+    {"id":"FUTURE_REWARD_UNREACHABLE","check":"未来收益对应什么时点？自己能否活到该时点？当前支付与当前伤害先于未来触发。","provenance":"极张春华弃唯一闪等待绝决；实际错误是弃闪而非保留闪。"},
+    {"id":"RECOVERY_RESOURCE_ALREADY_USED","check":"限定自救是否已用？谁可以使用救援牌？不能把已耗尽技能、队友酒或伤害后摸牌当作当前救援。","provenance":"极张春华固定题中清绝已用仍被当作可自救。"}
+  ]
+}

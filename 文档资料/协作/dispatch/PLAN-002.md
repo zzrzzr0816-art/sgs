@@ -1,0 +1,7 @@
+# PLAN-002 真实算法评分适配（代码槽2）
+用户明确要求继续所有对话任务。用现有模型与线程，不升级/改provider，依旧只本地纯算法。VISION-003持槽1。
+只写决策引擎/local_policy_adapter.py、测试/test_local_policy_adapter.py及自己的报告/证据。不改旧play_policy/realtime_search、世界模型、公共合同、任务表或别人的文件。
+为现有PrecomputeScheduler接可用本地评分器，复用play_policy.evaluate_play/choose_action的结构化可解释启发式（先读实现），保留全部GameWorld.legal_actions根动作及完整内容ID。输入必须为可信规则世界的observe(actor)和全部合法动作，不能从UNKNOWN视觉状态造默认世界；V01自身谋周瑜尚未安装，必须拒绝用普通周瑜替代。
+适配器绑定世界revision/规则版本/actor/window、原始canonical action和完整动作ID；本地evaluate结果逐项映射，保留terms/unknowns/UNASSESSED。若任一根缺评分或未评，不能伪称全根完成或选部分排名赢家。切勿复制choose_play的部分可评分候选筛选作为全根完成。
+评分准备与逐候选读取都纳入统一token/deadline；单个旧评估函数可能不可中断，迟到结果必须拒绝。没有概率/全局最优/策略收益保证。不新增固定牌型蒙猜规则，不引入LLM。
+至少两个真实GameWorld有限局面：全量根评分提交、未支持根/状态变化/超时拒绝、所选当前一步可执行与回放一致，原世界未被污染。模拟可见局面不算实战策略收益。测试offline_test明确文件。完成READY_FOR_REVIEW写API与缺口，释放槽。

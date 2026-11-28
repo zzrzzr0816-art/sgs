@@ -1,0 +1,1384 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>真实录像时间线与规则可接性</title>
+<style>
+:root{--ink:#23382e;--muted:#627267;--line:#d4dfd7;--green:#246149;--soft:#eaf1eb;--amber:#80571f;--unknown:#8a2f27;--unknownbg:#fff1ee;--cand:#8a6a1f;--candbg:#fff8e4}
+*{box-sizing:border-box}body{margin:0;padding:18px;background:#f4f6f2;color:var(--ink);font:14px/1.6 system-ui,"Microsoft YaHei"}h1{font-size:21px;margin:0}h2{font-size:15px;margin:0 0 8px}h3{font-size:13px;margin:0 0 6px}p{margin:4px 0}.muted,small{color:var(--muted)}.top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.banner{margin:12px 0;padding:10px 14px;border:1px solid #cebb96;background:#fff8e9;border-radius:7px;font-size:13px}
+a{color:#1f4f8f}
+.steps{margin:10px 0;padding:12px 14px;border:1px solid #b6ceb6;background:#f0f7f1;border-radius:8px}
+.steps ol{margin:6px 0 0;padding-left:22px}.steps li{margin:3px 0;font-size:13px}
+.steps .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:9px}
+a.jump{display:inline-block;padding:7px 14px;border:1px solid var(--green);border-radius:6px;background:var(--green);color:white;text-decoration:none;font:13px/1.4 system-ui,"Microsoft YaHei"}
+a.work{display:inline-block;padding:7px 14px;border:1px solid #1f4f8f;border-radius:6px;background:#1f4f8f;color:white;text-decoration:none;font-weight:650}
+/* advice zone */
+.advice{margin-top:14px;border:1px solid var(--line);border-radius:8px;padding:14px;background:white}
+.agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:12px;margin-top:10px}
+.acard{border:1px solid var(--line);border-radius:7px;padding:11px;background:#fbfcfa;min-width:0}
+.acard .phead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.arow{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.arow label{font-size:12px;color:var(--muted);min-width:72px}
+.arow input[type=number]{max-width:110px}
+.arow select{max-width:230px}
+.adviceout{margin-top:12px;border:1px solid #a9c9b4;border-radius:8px;padding:12px;background:#f4faf6}
+.adviceout h3{margin-top:0}
+.recline{font-size:16px;font-weight:700;margin:2px 0 6px}
+.recline.stale{color:var(--muted)}
+.expired{margin-top:12px;border:1px dashed #ddc9a0;border-radius:8px;padding:10px 12px;background:#fdf9ef;font-size:13px;color:var(--amber)}
+.alt{margin-top:7px;padding:7px 9px;border:1px solid #dfe7e0;border-radius:6px;background:white;font-size:13px}
+.warnwrap{margin-top:9px;padding:8px 10px;border:1px solid #e8d9b6;background:#fdf6e8;border-radius:6px;font-size:12.5px}
+.warnwrap ul{margin:4px 0 0;padding-left:18px}
+.handrow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.8fr) 74px auto;gap:5px;align-items:center;margin-top:5px;min-width:0}
+.handrow select,.handrow input{max-width:none;width:100%;min-width:0}
+.handrow button{padding:5px 9px}
+.prov{font:12px/1.5 Consolas,monospace;color:var(--muted);overflow-wrap:anywhere}
+.qbad{font-size:12px;color:var(--amber)}
+.rawblock{margin-top:8px}
+.rawblock summary{cursor:pointer;font-size:12px;color:var(--muted)}
+.rawblock pre{max-height:230px;overflow:auto;background:#f7f9f6;border:1px solid var(--line);border-radius:6px;padding:8px;font:11.5px/1.45 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.range{margin-top:12px;padding:11px 12px;border:1px solid #cfe0d3;border-radius:7px;background:#f5faf6}
+.range h3{margin-top:0}
+.scope{font-size:12px;color:var(--muted)}
+.scope .cur{color:var(--green);font-weight:650}
+.scope .exp{color:var(--amber);font-weight:650}
+.skillzone{margin-top:14px;border:1px solid var(--line);border-radius:8px;padding:14px;background:white}
+.skillzone>summary{cursor:pointer;font-size:15px;font-weight:700;color:var(--ink)}
+.skillzone>summary .muted{font-weight:400;font-size:12px}
+.skillgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:12px;margin-top:10px}
+.skillout{margin-top:12px;border:1px solid #a9c9b4;border-radius:8px;padding:12px;background:#f4faf6}
+.skillout.blocked{border-color:#ddc9a0;background:#fdf9ef}
+.skillout h3{margin-top:0}
+.intent{margin-top:8px;padding:9px;border:1px solid #dfe7e0;border-radius:6px;background:white;font-size:13px}
+.intent .ihead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.badge{font-size:11px;padding:1px 7px;border-radius:4px;border:1px solid #b9d2c2;background:var(--soft);color:var(--green)}
+.badge.cand{background:var(--candbg);border-color:#e3d19a;color:var(--cand)}
+.idxcell{display:flex;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.idxcell label{font-size:12px;color:var(--muted);min-width:auto}
+.banner.bad{border-color:#d9b3ad;background:var(--unknownbg)}
+.layout{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:white;border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
+.timeline{max-width:100%}
+video{width:100%;background:#000;border-radius:6px;display:block}
+.meta{font-size:12px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+.unknown{color:var(--unknown);font-weight:650;background:var(--unknownbg);border:1px solid #e6c3bd;border-radius:4px;padding:0 5px;display:inline-block}
+.candidate{color:var(--cand);font-weight:650;background:var(--candbg);border:1px solid #e3d19a;border-radius:4px;padding:0 5px;display:inline-block}
+.candbox{margin-top:12px;padding:10px;background:var(--candbg);border:1px solid #e3d19a;border-radius:6px}
+.candbox .head{font-weight:650;color:var(--cand);font-size:13px}
+.candbox ul{margin:6px 0 0;padding-left:18px}.candbox li{font-size:13px}
+.timeline{display:flex;gap:5px;overflow-x:auto;padding:10px 4px 6px;margin-top:12px;border:1px solid var(--line);border-radius:6px;background:#fbfcfa}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:white;border-radius:5px;padding:6px 9px;font:12px/1.2 Consolas,monospace;cursor:pointer;color:var(--ink);min-width:52px;text-align:center}
+.chip b{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+.chip:hover{border-color:var(--green)}
+.chip.active{background:var(--green);border-color:var(--green);color:white}.chip.active b{color:#d7e8de}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:6px 7px;border-bottom:1px solid #e9eee9;vertical-align:top}th{font-size:12px;color:var(--muted);font-weight:600}
+.q{border:1px solid var(--line);border-radius:6px;padding:9px;margin-top:8px;background:#fbfcfa}
+.q .qhead{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.q .qname{font-weight:650}.q.avail{border-color:#a9c9b4;background:#f1f8f3}.q.miss{border-color:#ddc9a0;background:#fdf9ef}
+.qvalue{font:13px/1.4 Consolas,monospace}.qmiss{font-size:12px;color:var(--amber)}
+.players{display:grid;gap:10px;margin-top:10px}
+.pcard{border:1px solid var(--line);border-radius:7px;padding:11px;background:#fbfcfa}
+.pcard .phead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.pcard .pid{font-weight:700}
+.fmt{font-size:13px;margin-top:6px}.fmt span{display:inline-block;margin-right:10px;margin-top:3px}
+.events{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.ev{font-size:12px;padding:5px 7px;background:#fdf6e8;border:1px solid #e8d9b6;border-radius:5px;margin-top:5px}
+/* correction area */
+.correct{margin-top:14px;border:1px solid var(--line);border-radius:8px;padding:14px;background:white}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:12px;margin-top:10px}
+.cplayer{border:1px solid var(--line);border-radius:7px;padding:11px;background:#fbfcfa}
+.cplayer .crow{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.cplayer label{font-size:12px;color:var(--muted);min-width:74px}
+input[type=text],input[type=number],select{font:13px/1.4 system-ui,"Microsoft YaHei";padding:5px 7px;border:1px solid var(--line);border-radius:5px;background:white;color:var(--ink);max-width:190px}
+input:disabled,select:disabled{background:#f1f2f0;color:#9aa79f}
+input[type=checkbox]{width:16px;height:16px}
+.statusTag{font-size:11px;padding:1px 7px;border-radius:4px;background:var(--soft);color:var(--green);border:1px solid #b9d2c2}
+.statusTag.unknown{background:var(--unknownbg);color:var(--unknown);border-color:#e6c3bd}
+.statusTag.user{background:#e8efff;color:#2b4d94;border-color:#c2d2f2}
+.statusTag.stale{background:#fdf6e8;color:var(--amber);border-color:#e8d9b6}
+button{font:inherit;padding:7px 14px;border:1px solid var(--line);border-radius:6px;background:white;color:var(--ink);cursor:pointer}
+button.primary{background:var(--green);color:white;border-color:var(--green)}
+button:disabled{opacity:.5;cursor:wait}
+.hint{font-size:12px;color:var(--muted);margin-top:5px}
+#correctError{color:#9b352e;font-size:13px;overflow-wrap:anywhere}
+#correctOk{color:var(--green);font-size:13px;overflow-wrap:anywhere}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.agrid{grid-template-columns:1fr}}
+@media(max-width:640px){body{padding:11px}.cgrid{grid-template-columns:1fr}.steps,.advice,.correct{padding:11px}}
+@media(max-width:520px){.handrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.handrow .rowend{grid-column:1/-1}}
+</style></head><body>
+<div class="top"><div><h1>真实录像时间线：核对牌局 → 得到出牌建议</h1>
+<p class="muted">数据源：本地解码取帧（无远端模型）。自动读取一律是<strong>候选</strong>；未确认字段一律显示<strong>未知</strong>。建议只根据你亲手核对的事实计算。</p></div>
+<small id="source"></small><a class="work" href="/work">查看双方工作状态（/work）</a></div>
+<div id="banner" class="banner" role="status" aria-live="polite"><strong id="bannerTitle">正在读取时间线</strong><p id="bannerDetail"></p></div>
+
+<div class="steps" aria-label="怎么用三步">
+ <strong>三步就能用：</strong>
+ <ol>
+  <li><strong>播放录像</strong>：点下方时间线里的任意样本，视频会跳到那一秒，右侧显示对应截图。</li>
+  <li><strong>核对未知项</strong>：画面里的字段如果标着“未知”，只有在你自己看清并填写后才会被当成事实；没填的一律保持未知。</li>
+  <li><strong>查看建议</strong>：填完当前画面的事实，点“给出牌建议”，就能看到这一手该出什么牌、为什么。</li>
+ </ol>
+ <div class="controls">
+  <button id="jumpChange" type="button">看真实变化（跳到 72 秒）</button>
+  <span class="hint" id="jumpHint">已人工复核：右侧玩家体力 3→2 发生在 68.5–71.5 秒之间，原因未确认。</span>
+ </div>
+</div>
+
+<div class="layout">
+ <section class="panel" aria-label="录像与当前样本">
+  <h2>录像与当前样本</h2>
+  <video id="video" src="/video?id=V01" controls preload="metadata"></video>
+  <p class="meta" id="videoMeta"></p>
+  <div class="timeline" id="timeline" role="group" aria-label="样本时间线，点击跳转到对应秒"></div>
+  <p class="meta" id="sampleMeta"></p>
+  <p class="meta" id="warnings"></p>
+ </section>
+
+ <section class="panel" aria-label="当前样本详情">
+  <h2>当前样本</h2>
+  <img id="frame" alt="当前样本截图" style="width:100%;border-radius:6px;border:1px solid var(--line);display:none">
+  <p class="meta" id="frameMeta"></p>
+  <div class="candbox"><div class="head">候选牌（识别候选，非事实）</div><ul id="candidates"></ul>
+   <p class="hint">候选来自模板匹配手牌区域，未复核前不得当作事实；空、无候选也照实显示。</p></div>
+  <div id="players" class="players" aria-label="四人状态"></div>
+  <div class="events"><h3>检测到的变化</h3><div id="events"></div></div>
+  <div class="events"><h3>规则查询（按 P1..P4，hand_limit / attack_range / slash_limit）</h3><div id="queries"></div></div>
+ </section>
+</div>
+
+<section class="advice" id="adviceSection" aria-label="当前画面的出牌建议">
+ <h2>当前画面的出牌建议</h2>
+ <p class="muted">这一块不要求你读懂 JSON：下面每个输入框对应画面里你自己能看清的一件事。带“已由当前画面确认”标记的值来自时间线里已经核对过的事实（会自动预填并随请求发送）；标着“待你核对”的必须由你亲手填写，没填后端会挡住并告诉你差哪一项。</p>
+ <div class="agrid" id="adviceStatus"></div>
+ <h3 style="margin-top:12px">我的局面</h3>
+ <div class="acard">
+  <div class="arow"><label>现在是我的出牌阶段</label>
+   <input type="checkbox" id="advPhase"><small>勾选表示画面确认轮到自己在出牌阶段</small></div>
+  <div class="arow"><label>本阶段已用杀</label><input type="number" id="advSlash" min="0" max="99" placeholder="次数"><small>0 表示还没用过</small></div>
+  <div class="arow"><label>本回合已用酒</label><input type="number" id="advWine" min="0" max="99" placeholder="次数"><small>0 表示还没用过</small></div>
+ </div>
+ <h3 style="margin-top:12px">我的手牌（逐行填写；牌名必填，花色和点数未知可以留空）</h3>
+ <div class="acard"><div id="handRows"></div>
+  <div class="arow"><button id="handAdd" type="button">加一行牌</button>
+   <small id="handCountNote">牌名必填；花色、点数留空表示未知。行数必须等于自己的手牌数量。</small></div>
+  <div class="arow" style="margin-top:8px"><label style="min-width:auto"><input type="checkbox" id="handFull">
+   <strong>这是完整手牌</strong>，并已核对所选区间无变化（勾选后才把下面每一张牌随“提交纠正”写入 P1.hand）</label></div>
+  <p class="hint" id="handFullHint">只填数量不等于已确认牌面身份；不勾选这一项，提交纠正时不会写入手牌，未确认的行也不会被补值。到期后请按新画面重新核对，未知的新摸牌不要替它补值。</p>
+ </div>
+ <h3 style="margin-top:12px">四人公开状态（自己=P1）</h3>
+ <p class="hint">队伍：我方选 0，对方选 1（2v2 需要两名我方、两名对方）。距离：只有你确认对手在攻击范围内才勾选，不勾选就不建议出杀。装备：勾选表示已确认空装备，未勾选且不填牌名即保持未知。手牌数：对手只填数量，不填身份。</p>
+ <div class="agrid" id="advPlayers"></div>
+ <div class="arow" style="margin-top:12px">
+  <button id="advSubmit" class="primary">给出牌建议</button>
+  <button id="advClear" type="button">清空本样本的建议输入</button>
+  <label style="min-width:auto"><input type="checkbox" id="advConfirmed" checked>我已按画面核对这些事实</label>
+ </div>
+ <p id="advError" role="alert" style="color:#9b352e;font-size:13px;overflow-wrap:anywhere"></p>
+ <p class="hint">提交 POST /api/timeline/recommend。返回的建议只是<strong>部分基础牌用法的比较</strong>，武将技能还没有接完，也不能当成完整合法动作或最优解。</p>
+ <div id="advOutput"></div>
+</section>
+
+<details class="skillzone" id="skillZone" aria-label="谋周瑜技能建议（可选）">
+ <summary>谋周瑜技能建议（英姿 · 反间）— 可选，不填就只算基础牌 <span class="muted">（点这里展开/收起）</span></summary>
+ <p class="hint">这一段只在你确实要评估<strong>谋周瑜</strong>的英姿/反间时才填，普通基础牌流程不必填。技能快照只跟你亲手核对的事实走：
+  英姿加成是<strong>本回合摸牌时实际结算</strong>的 0～3，不能从当前手牌回推；反间次数是本回合<strong>实际已发动</strong>的 0～4。
+  武将身份必须用本录像真实出现的完整 ID（<code>限定/谋/谋周瑜</code>、<code>标/虎/关羽</code>、<code>标/主/孙权</code>、<code>标/虎/张飞</code>），普通版不能冒充。
+  反间的目标实际选到什么由对方决定，本页<strong>不说一定掉血</strong>，也<strong>不执行任何游戏输入</strong>。
+  序号按你手牌列表<strong>从上到下 1 起</strong>数：新摸牌算作最后一张（例如原有 2 张、本次摸 1 张，新牌就是第 3 张）。
+  上面的手牌列表在服务端只认第 1 张到已填张数：<strong>要把新摸的那张一起提交，就得先在“当前画面的出牌建议”里为它加一行并填上牌名</strong>，
+  否则服务端会提示“实际新摸牌”缺失并阻止，不会替你补一张新牌。</p>
+ <div class="arow"><label style="min-width:auto"><input type="checkbox" id="skillHistory">
+  我已核对本回合技能历史与技能可用状态（勾选后技能快照才带 skill_state_confirmed:true）</label></div>
+ <div class="skillgrid">
+  <div class="acard">
+   <div class="arow"><label>本回合摸牌时已结算的英姿加成</label><input type="number" id="skillYingzi" min="0" max="3" step="1" placeholder="0～3，未知留空"><small>0～3，默认空；不能用当前手牌推算</small></div>
+   <div class="arow"><label>本回合已发动反间次数</label><input type="number" id="skillUsed" min="0" max="4" step="1" placeholder="0～4，未知留空"><small>0～4，默认空；含本次</small></div>
+  </div>
+  <div class="acard">
+   <div class="arow"><label>反间步骤</label>
+    <select id="skillStage">
+     <option value="">（未选择，不提交技能建议）</option>
+     <option value="DECLARE">DECLARE（普通出牌时考虑发动；新牌未知，不编造）</option>
+     <option value="REVEAL">REVEAL（实际摸了一张后展示已核对的两张）</option>
+    </select></div>
+   <div class="arow" id="skillTargetRow"><label>本次反间目标</label>
+    <select id="skillTarget">
+     <option value="">（未选择）</option><option value="P2">P2</option><option value="P3">P3</option><option value="P4">P4</option>
+    </select><small>目标实际选牌结果未知</small></div>
+   <div class="arow" id="skillNewRow"><label>实际新摸的牌是第几张</label><input type="number" id="skillNewCard" min="1" step="1" placeholder="新摸牌的 1 起序号"><small>按 1 起填写本次新摸牌</small></div>
+   <div class="arow" id="skillRevealRow"><label>展示哪两张手牌</label><input type="text" id="skillReveal" placeholder="例如 1,2"><small>两张不同的 1 起序号，必须含新摸的那张</small></div>
+  </div>
+ </div>
+ <div class="arow" style="margin-top:12px">
+  <button id="skillSubmit" class="primary">给出技能建议</button>
+  <button id="skillClear" type="button">清空技能区</button>
+ </div>
+ <p id="skillError" role="alert" style="color:#9b352e;font-size:13px;overflow-wrap:anywhere"></p>
+ <div id="skillOutput"></div>
+</details>
+
+<section class="correct" aria-label="人工纠正区">
+ <h2>人工纠正区（仅写已确认字段，未知留空）</h2>
+ <p class="muted">要接上规则查询，需要为某位玩家显式给出规则相关事实：<code>general_id</code>、<code>hp</code>，并显式勾选"装备为空"、选择技能开关、勾选"无临时修饰"。这四类事实缺任何一个，查询都会照实返回 <code>MISSING_FACTS</code> 并列出缺失项。<code>max_hp</code> 与 <code>hand_count</code> 保持未知，留空即不写入。空装备、无临时修饰、技能开关都必须<strong>显式</strong>勾选才会写入，不会默认确认。</p>
+ <div class="range" id="rangeBox" aria-label="确认范围">
+  <h3>这次确认管到哪一秒（确认范围）</h3>
+  <p class="hint"><strong>当前确认值</strong>＝你现在选的这一秒画面里你亲手核对过的值，只对这一秒有效，除非你明确圈定一个区间。
+   <strong>最后已知值</strong>＝录像里更早某处观察到的旧值，可能已经变化，只作参考，<strong>不是</strong>当前确认。
+   新录到的观察会覆盖旧值；区间一到期，这些字段就会显示为<strong>过期</strong>。</p>
+  <div class="arow" style="flex-wrap:wrap">
+   <label style="min-width:auto"><input type="radio" name="rangeMode" id="rangeCurrent" value="current" checked>仅当前样本（默认）</label>
+   <label style="min-width:auto"><input type="radio" name="rangeMode" id="rangeUntil" value="until">我已看过并核对，到 <input type="number" id="rangeEnd" min="40" max="110" step="1" style="max-width:96px" placeholder="X"> 秒这些字段没有变化</label>
+  </div>
+  <p class="hint" id="rangeHint"></p>
+ </div>
+ <div class="cgrid" id="correctGrid"></div>
+ <div class="crow" style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+  <button id="submit" class="primary">提交纠正</button><button id="clear">清空本样本输入</button>
+  <span id="correctOk" role="status"></span>
+ </div>
+ <p id="correctError" role="alert"></p>
+ <p class="hint">提交 POST /api/timeline/correct，写入字段来源标记 <code>USER_CORRECTION</code>。U（技能）在规则查询中可返回 <code>slash_limit: null</code>，表示本回合无限次数，这不是未知。</p>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+const STATUS_CN={CONFIRMED:'已确认',UNKNOWN:'未知',CANDIDATE:'候选',STALE:'过期'};
+let data=null,samples=[],current=-1,selected={},applying=false,busy=false;
+// Confirmation scope for the correction form. Default is the current sample
+// only; a broader interval is written only after the operator explicitly ticks
+// "I have watched and checked that these fields did not change until X seconds".
+let range={mode:'current',end:'',seen:null};
+const GENERAL_OPTIONS=['标/虎/张飞','张飞','极张飞','界张飞','谋张飞'];
+// This trial only covers the four characters that really appear in the one
+// recording, so identity is chosen from that exact list. A普通/极/谋 variant is
+// a different character and must never be offered as a replacement.
+const TRIAL_GENERALS=['限定/谋/谋周瑜','标/虎/关羽','标/主/孙权','标/虎/张飞'];
+// The equipment picker only offers cards the advisor's rule contract treats as
+// equipment; the six basic cards are names for the hand rows, not equipment.
+const BASIC_CARD_NAMES=['杀','火杀','雷杀','桃','无中生有','酒'];
+let CARD_OPTIONS=['杀','火杀','雷杀','桃','无中生有','酒','闪','无懈可击','决斗','南蛮入侵','万箭齐发','桃园结义','五谷丰登','过河拆桥','顺手牵羊','铁索连环','火攻','乐不思蜀','兵粮寸断','闪电','借刀杀人','诸葛连弩','青釭剑','雌雄双股剑','青龙偃月刀','丈八蛇矛','贯石斧','方天画戟','麒麟弓','寒冰剑','古锭刀','朱雀羽扇','八卦阵','仁王盾','藤甲','白银狮子','赤兔','大宛','紫骍','绝影','的卢','骅骝','爪黄飞电'];
+let CARD_CHOICES=CARD_OPTIONS,CARD_EQUIP_CHOICES=CARD_OPTIONS;
+let GENERAL_CHOICES=[];
+const SUIT_CN={heart:'红桃（heart）',diamond:'方块（diamond）',spade:'黑桃（spade）',club:'梅花（club）'};
+const ADV_FIELDS=['hp','max_hp','hand_count','general_id','team','equipment','in_range'];
+// The advice block keeps its own inputs. They are cleared when the sample
+// changes and never pre-filled from a value the timeline has not confirmed.
+let advice=blankAdvice();
+// The advice that was rendered for one exact sample stays in memory; when the
+// operator moves to another sample it is shown as expired instead of being
+// passed off as advice for the new picture.
+const adviceBySample={};
+// 谋周瑜 skill block. Optional and collapsed by default: the ordinary basic-card
+// flow never has to fill it. Skill history is per attempt and is withdrawn when
+// the sample changes.
+let skill=blankSkill();
+function blankSkill(){
+ return {open:false,historyConfirmed:false,yingzi:'',used:'',stage:'',target:'',
+  newIndex:'',reveal:'',result:null,error:''};
+}
+
+function blankAdvice(){
+ const players={};
+ for(let i=1;i<=4;i++)players['P'+i]={equipment:[''],inRange:false};
+ // 已核对 starts unchecked: confirming the picture is the operator's explicit act.
+ return {phase:false,slash:'',wine:'',hand:[{name:'',suit:'',rank:''}],players,confirmed:false,result:null,error:''};
+}
+
+function confirmedFact(field){
+ // Only a CONFIRMED value may be pre-filled; a STALE value is a historical
+ // observation and must stay an empty, to-be-checked input.
+ return field&&field.status==='CONFIRMED'&&!isUnknown(field.value)?field.value:null;
+}
+function confirmedPlayer(pid){
+ const session=(samples[current]||{}).session||{};
+ return ((session.players||{})[pid])||{};
+}
+function hintNode(text){return el('small',text,'hint');}
+function selectFrom(values,chosen,unknownLabel){
+ const sel=el('select');
+ const unknown=el('option',unknownLabel);unknown.value='';sel.append(unknown);
+ values.forEach(v=>{const o=el('option',v);o.value=v;sel.append(o);});
+ if(chosen&&!values.includes(chosen)){const o=el('option',chosen+'（已填）');o.value=chosen;sel.append(o);}
+ sel.value=chosen||'';
+ return sel;
+}
+// Card names and compiled character ids come from the running server so the
+// form cannot drift from the rule registry. The literal lists above are only a
+// fallback for the case where /api/catalog is unreachable.
+async function loadCatalog(){
+ try{
+  const r=await fetch('/api/catalog',{cache:'no-store'});
+  if(!r.ok)return;
+  const body=await r.json();
+  if(Array.isArray(body.cards)&&body.cards.length){
+   CARD_OPTIONS=body.cards.map(c=>c.name);
+   CARD_CHOICES=CARD_OPTIONS;
+   CARD_EQUIP_CHOICES=Array.isArray(body.supported_cards)&&body.supported_cards.length
+    ?body.supported_cards.filter(n=>!BASIC_CARD_NAMES.includes(n)):CARD_OPTIONS;
+  }
+  if(Array.isArray(body.generals)&&body.generals.length){
+   const executable=body.generals.filter(g=>g.executable).map(g=>g.id);
+   GENERAL_CHOICES=(executable.includes('限定/谋/谋周瑜')?executable:body.generals.map(g=>g.id));
+  }
+ }catch(e){/* keep the fallback lists */}
+ if(samples.length){renderPlayers();renderCorrect();renderAdvice();}
+}
+
+function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
+function isUnknown(v){return v===null||v===undefined||v==='';}
+function unknownNode(label){return el('span',label||'未知','unknown');}
+function unknownCell(){return el('span','未知','unknown');}
+function fmtSeconds(v){const n=Number(v);if(!isFinite(n))return String(v);return (Math.round(n*1000)/1000).toFixed(2).replace(/\.00$/,'')+' 秒';}
+function fieldText(field){
+ if(!field||!field.value&&field.status!=='CONFIRMED')return null;
+ const v=field.value;
+ if(isUnknown(v))return null;
+ if(Array.isArray(v))return v.length?JSON.stringify(v):'空';
+ if(typeof v==='boolean')return v?'是':'否';
+ return String(v);
+}
+function statusTag(status){
+ const cls=status==='UNKNOWN'?'statusTag unknown':status==='STALE'?'statusTag stale':status==='CONFIRMED'?'statusTag user':'statusTag';
+ return el('span',STATUS_CN[status]||status||'未知',cls);
+}
+
+function setBanner(title,detail,bad){$('bannerTitle').textContent=title;$('bannerDetail').textContent=detail||'';$('banner').classList.toggle('bad',!!bad);}
+
+function renderSource(){
+ const bits=[];
+ if(data.schema)bits.push('schema '+data.schema);
+ if(data.video_id)bits.push('录像 '+data.video_id);
+ if(data.source_video)bits.push('文件 '+data.source_video);
+ if(data.source_kind)bits.push('来源 '+data.source_kind);
+ if(typeof data.model_api_calls==='number')bits.push('远端模型调用 '+data.model_api_calls);
+ $('source').textContent=bits.join(' · ');
+}
+
+function renderTimeline(){
+ const box=$('timeline');box.replaceChildren();
+ samples.forEach((s,i)=>{
+  const b=el('button',undefined,'chip'+(i===current?' active':''));
+  b.type='button';b.dataset.index=String(i);
+  b.append(el('span',fmtSeconds(s.time_seconds).replace(' 秒','s')),el('b',(s.observations||[]).length+'条'));
+  b.title='跳到 '+fmtSeconds(s.time_seconds)+'，候选 '+(s.observation_counts?s.observation_counts.candidates:0)+' 条';
+  b.addEventListener('click',()=>selectSample(i));
+  box.append(b);
+ });
+ const active=box.querySelector('.chip.active');if(active)active.scrollIntoView({block:'nearest',inline:'center'});
+}
+
+function renderSample(){
+ if(current<0||!samples[current]){$('sampleMeta').textContent='';return;}
+ const s=samples[current];
+ $('sampleMeta').textContent='样本 '+(current+1)+'/'+samples.length+' · 样本时间 '+fmtSeconds(s.time_seconds)
+  +' · 解码器报告定位 '+fmtSeconds(s.actual_seconds)+' · frame_key '+(s.frame_key||'无');
+ $('warnings').textContent=(s.warnings||[]).length?('画面提示：'+s.warnings.join(' / ')):'';
+ const img=$('frame');
+ if(s.image_url){img.src=s.image_url;img.style.display='block';img.alt='样本 '+fmtSeconds(s.time_seconds)+' 截图';}
+ else{img.removeAttribute('src');img.style.display='none';}
+ $('frameMeta').textContent=s.image_url?('截图来源 image_url='+s.image_url+'（原样本字段）'):'该样本没有截图字段。';
+
+ const list=$('candidates');list.replaceChildren();
+ const obs=s.observations||[];
+ if(!obs.length)list.append(el('li','本样本没有读到候选观测。'));
+ obs.forEach(o=>{
+  const li=el('li');
+  const card=(o.name||'名称未知')+' / '+(o.suit||'花色未知')+' '+(o.rank===null||o.rank===undefined?'点数未知':o.rank);
+  li.append(document.createTextNode(card+' '));
+  li.append(o.status==='CANDIDATE'?el('span','候选（非事实）','candidate'):unknownNode('未知（观察状态 '+(o.status||'无')+'）'));
+  li.append(el('span',' · 框 '+(o.bbox||[]).join(','),'muted'));
+  list.append(li);
+ });
+}
+function renderPlayers(){
+ const box=$('players');box.replaceChildren();
+ const session=(samples[current]||{}).session||{};
+ const players=session.players||{};
+ const ids=Object.keys(players);
+ if(!ids.length){box.append(el('p','当前样本没有 session.players 字段。','muted'));return;}
+ const sampleSeats=(samples[current].players||[]);
+ ids.sort();
+ ids.forEach(pid=>{
+  const fields=players[pid]||{},seat=sampleSeats.find(x=>x.id===pid)||{};
+  const card=el('div',undefined,'pcard');
+  const head=el('div',undefined,'phead');
+  const title=el('div');title.append(el('span',pid,'pid'),document.createTextNode(' '+(seat.label||('座位'+pid.slice(1)))));
+  head.append(title,statusTag(seat.identity_status));
+  card.append(head);
+  if(seat.identity_status==='UNKNOWN'){
+   const line=el('p');line.append(document.createTextNode('身份：'),unknownNode('未知'),document.createTextNode('（依据 '+(seat.identity_basis||'未给依据')+'）'));
+   card.append(line);
+  }
+  const row=el('div',undefined,'fmt');
+  const add=(label,field)=>{
+   const span=el('span');span.append(document.createTextNode(label+'：'));
+   const text=field?fieldText(field):null;
+   if(text===null)span.append(unknownNode('未知'));
+   else span.append(document.createTextNode(text+' '),statusTag(field.status),(field.source?el('span',' ('+field.source+')','muted'):document.createTextNode('')));
+   row.append(span);
+  };
+  add('general_id',fields.general_id);
+  add('hp',fields.hp);
+  add('手牌数',fields.hand_count);
+  card.append(row);
+  const row2=el('div',undefined,'fmt');
+  ['max_hp','equipment','skills_enabled','turn_modifiers'].forEach(k=>{
+   const span=el('span');span.append(document.createTextNode(k+'：'));
+   const text=fields[k]?fieldText(fields[k]):null;
+   if(text===null&&!(fields[k]&&fields[k].status==='CONFIRMED'))span.append(unknownNode('未知'));
+   else if(text===null)span.append(document.createTextNode('空 '),statusTag(fields[k].status));
+   else span.append(document.createTextNode(text+' '),statusTag(fields[k].status));
+   row2.append(span);
+  });
+  card.append(row2);
+  box.append(card);
+ });
+}
+// Human-reviewed real changes arrive both as the top-level reviewed_events list
+// and, from the reviewed second on, inside the sample's own session.events (with
+// an annotation_id). Both are shown in plain Chinese. A reviewed change happened
+// in the past: it is a历史事实 and is never used as the player's current HP.
+function reviewedChangeLabel(e){
+ const seat=e.player||'？';
+ const side=seat==='P4'?'右侧':seat==='P3'?'左侧':seat;
+ const field=e.field==='hp'?'体力':e.field;
+ const before=JSON.stringify(e.before),after=JSON.stringify(e.after);
+ const cause=(e.cause&&e.cause!=='UNKNOWN')?e.cause:'未确认';
+ return side+field+before+'→'+after+'，原因'+cause;
+}
+function renderEvents(){
+ const box=$('events');box.replaceChildren();
+ const sample=samples[current]||{},session=sample.session||{};
+ const events=session.events||[];
+ const reviewed=(data&&data.reviewed_events)||[];
+ const reviewedIds=new Set(events.filter(e=>e.annotation_id).map(e=>e.annotation_id));
+ if(!events.length){
+  const known=reviewed.filter(r=>Number(r.time_seconds)<=Number(sample.time_seconds)+1e-6);
+  if(!known.length){box.append(el('p','本样本没有检测到字段变化事件，也没有已复核的真实变化。','muted'));return;}
+  known.forEach(r=>{
+   const row=el('div',undefined,'ev');
+   row.append(el('strong','已人工复核：'+reviewedChangeLabel(r)));
+   row.append(el('span','（复核时间点 '+fmtSeconds(r.time_seconds)+'，来源 '+(r.source||'REVIEWED_REAL_VIDEO_ENDPOINTS')+'）','muted'));
+   box.append(row);
+  });
+  box.append(el('p','这些是历史复核结论，不能当成之后画面的当前体力。','hint'));
+  return;
+ }
+ events.forEach(e=>{
+  const row=el('div',undefined,'ev');
+  if(e.annotation_id||reviewedIds.has(e.annotation_id)){
+   row.append(el('strong','已人工复核：'+reviewedChangeLabel(e)));
+   row.append(el('span','（复核时间点 '+fmtSeconds(e.time_seconds)+'，来自 68.5–71.5 秒的复核，原因未确认）','muted'));
+  }else{
+   row.append(document.createTextNode((e.type||'事件')+' · '+e.player+'.'+e.field+'：'+JSON.stringify(e.before)+' → '+JSON.stringify(e.after)+' · 时间 '+fmtSeconds(e.time_seconds)+' · 原因 '));
+   row.append(unknownNode(e.cause||'UNKNOWN'));
+   row.append(el('span','（原因仍为 UNKNOWN，不做推断）','muted'));
+  }
+  box.append(row);
+ });
+ box.append(el('p','历史复核事件只是过去发生过的变化；之后样本里的体力必须以那一秒的画面重新核对，不能沿用这里的数字。','hint'));
+}
+function renderQueryPanel(){
+ const box=$('queries');
+ if(!box)return;
+ box.replaceChildren();
+ const session=(samples[current]||{}).session||{},queries=session.queries||{};
+ const ids=Object.keys(queries).sort();
+ if(!ids.length){box.append(el('p','当前样本没有规则查询结果。','muted'));return;}
+ ids.forEach(pid=>{
+  const wrap=el('div');
+  wrap.append(el('h3',pid+' 的规则查询'));
+  const per=queries[pid]||{};
+  ['hand_limit','attack_range','slash_limit'].forEach(name=>{
+   const q=per[name],avail=!!q&&q.status==='RULE_QUERY_AVAILABLE';
+   const card=el('div',undefined,'q '+(avail?'avail':'miss'));
+   const head=el('div',undefined,'qhead');
+   head.append(el('span',name,'qname'),el('span',q?q.status:'无结果','muted'));
+   card.append(head);
+   if(avail){
+    if(q.value===null){
+     const line=el('div',undefined,'qvalue');
+     line.append(document.createTextNode('value: null '),el('span','（无限次数，不是未知）','candidate'));
+     card.append(line);
+    }else{
+     card.append(el('div','value: '+JSON.stringify(q.value),'qvalue'));
+    }
+    if(q.template_id)card.append(el('p','规则模板 '+q.template_id+' · 来源 '+q.source,'hint'));
+   }else{
+    card.append(el('p','缺事实：'+(((q&&q.missing)||[]).join('、')||'未说明'),'qmiss'));
+   }
+   wrap.append(card);
+  });
+  box.append(wrap);
+ });
+}
+function selectSample(index,syncVideo=true){
+ if(index<0||index>=samples.length)return;
+ current=index;selected=selected||{};
+ // Inputs refer to one picture; a different sample starts from a blank,
+ // unknown state and any earlier advice is kept only as expired.
+ advice=blankAdvice();
+ resetRange();
+ renderTimeline();renderSample();renderPlayers();renderEvents();renderQueryPanel();renderCorrect();renderAdvice();
+ const s=samples[index];
+ if(syncVideo&&video&&isFinite(Number(s.time_seconds))){
+  try{video.currentTime=Number(s.time_seconds);}catch(e){}
+ }
+}
+// A new sample means a new confirmation scope: back to "current sample only".
+function resetRange(){
+ range={mode:'current',end:'',seen:null};
+ const end=$('rangeEnd');if(end)end.value='';
+ // Skill history and the whole skill attempt belong to one picture too; only
+ // the open/closed state of the optional zone is remembered.
+ const wasOpen=$('skillZone')?$('skillZone').open:false;
+ skill=blankSkill();skill.open=wasOpen;
+ // The full-hand confirmation belongs to one picture: a new sample must be
+ // re-checked, so the tick (and any stale interval scope) is withdrawn.
+ const hf=$('handFull');if(hf)hf.checked=false;
+}
+const video=$('video');
+// During playback pick the latest sample whose time is not after the current time.
+function syncFromVideo(){
+ if(!samples.length)return;
+ const t=video.currentTime,idx=nearestIndex(t);if(idx<0)return;
+ if(idx!==current){
+  current=idx;advice=blankAdvice();resetRange();
+  renderTimeline();renderSample();renderPlayers();renderEvents();renderQueryPanel();renderCorrect();renderAdvice();
+ }
+}
+video.addEventListener('timeupdate',()=>{if(!applying)syncFromVideo();});
+
+// One player's fields split into "confirmed right now" and "last known, may be
+// expired". The service marks carried-over facts STALE once their confirmed
+// interval ends or a new observation overwrites them.
+function scopeLine(pid,fields){
+ const line=el('p',undefined,'scope');
+ const confirmed=[],expired=[];
+ ['general_id','hp','max_hp','hand_count'].forEach(key=>{
+  const f=fields[key];if(!f)return;
+  const text=fieldText(f);
+  if(text===null&&f.status!=='CONFIRMED')return;
+  const value=text===null?'空':text;
+  if(f.status==='CONFIRMED')confirmed.push(key+'='+value);
+  else if(f.status==='STALE'){
+   const until=isUnknown(f.valid_until_seconds)?'':('（到'+fmtSeconds(f.valid_until_seconds)+'为止）');
+   expired.push(key+'='+value+until);
+  }
+ });
+ line.append(el('span','当前确认值：'+(confirmed.length?confirmed.join('、'):'（本样本还没有确认值）'),'cur'));
+ line.append(document.createTextNode(' · '));
+ line.append(el('span','最后已知（可能已过期）：'+(expired.length?expired.join('、'):'（无）'),'exp'));
+ return line;
+}
+function renderRange(){
+ const until=range.mode==='until';
+ const rb=$('rangeUntil'),rc=$('rangeCurrent');
+ if(rc)rc.checked=!until;
+ if(rb)rb.checked=until;
+ const last=samples.length?Number(samples[samples.length-1].time_seconds):110;
+ const end=$('rangeEnd');
+ if(end){end.min=String(samples.length?Number(samples[current]?.time_seconds):40);end.max=String(last);}
+ const hint=$('rangeHint');
+ if(!hint)return;
+ if(current<0){hint.textContent='选择一个样本后，这里会显示这一秒能确认到的范围。';return;}
+ const now=fmtSeconds(samples[current].time_seconds);
+ if(!until){hint.textContent='当前选择：仅当前样本（'+now+'）。提交后这些字段只在这一秒被当成已确认；更晚的样本会显示为未知/过期。';return;}
+ const x=range.end===''?'还没填秒数':('到 '+fmtSeconds(Number(range.end)));
+ hint.textContent='当前选择：从当前样本（'+now+'）'+x+'。只有你已经实际播放/查看过这段区间、确认这些字段没有变化，后端才会接受；'
+  +'一旦录到新观察，旧值会被覆盖，区间结束后这些字段会显示过期。';
+}
+function rangeSeconds(){
+ // Returns the top-level valid_until_seconds only when the operator explicitly
+ // chose the "checked up to X" scope; otherwise undefined (per-frame confirm).
+ if(range.mode!=='until')return undefined;
+ const n=Number(range.end);
+ return range.end===''||!isFinite(n)?undefined:n;
+}
+function renderCorrect(){
+ const grid=$('correctGrid');grid.replaceChildren();
+ renderRange();
+ if(current<0||!samples[current]){grid.append(el('p','选择样本后可填写纠正。','muted'));return;}
+ const cur=selected[current]||{};
+ const players=(samples[current].session||{}).players||{};
+ const ids=Object.keys(players).sort();
+ (ids.length?ids:['P1','P2','P3','P4']).forEach(pid=>{
+  const mine=cur[pid]||{};
+  const card=el('div',undefined,'cplayer');
+  const head=el('div',undefined,'phead');
+  head.append(el('span',pid,'pid'));
+  const touched=['hp','general_id','eqExplicit','skills','modExplicit'].some(k=>mine[k]!==undefined&&mine[k]!=='');
+  const headTag=statusTag(touched?'（有输入）':'（未填写）');
+  head.append(headTag);
+  card.append(head);
+  // Distinguish the current confirmed values of this sample from last-known
+  // (STALE/expired) observations. Both are shown in plain Chinese so a历史值 is
+  // never mistaken for the value that is confirmed right now.
+  card.append(scopeLine(pid,players[pid]||{}));
+  // hp (this input carries no data-key, so the checkbox selector cannot reach it)
+  const hpRow=el('div',undefined,'crow');hpRow.append(el('label','hp'));
+  const hp=el('input');hp.type='number';hp.min='0';hp.max='99';hp.placeholder='留空=未知';
+  hp.value=mine.hp===undefined?'':mine.hp;
+  hp.addEventListener('input',()=>{setInput(pid,'hp',hp.value);headTag.textContent='（有输入）';});hpRow.append(hp);
+  hpRow.append(el('small','未知留空；仅 0-99 整数','muted'));
+  card.append(hpRow);
+  // general_id
+  const gRow=el('div',undefined,'crow');gRow.append(el('label','general_id'));
+  const gsel=el('select');
+  const gUnknown=el('option','（未知，不填写）');gUnknown.value='';gsel.append(gUnknown);
+  GENERAL_OPTIONS.forEach(name=>{const o=el('option',name);o.value=name;gsel.append(o);});
+  if(mine.general_id&&!GENERAL_OPTIONS.includes(mine.general_id)){const o=el('option',mine.general_id);o.value=mine.general_id;o.textContent=mine.general_id+'（已填）';gsel.append(o);}
+  gsel.value=mine.general_id||'';
+  gsel.dataset.pid=pid;gsel.dataset.key='general_id';
+  gsel.addEventListener('change',()=>{setInput(pid,'general_id',gsel.value);headTag.textContent='（有输入）';});
+  gRow.append(gsel);gRow.append(el('small','留空=未知', 'muted'));
+  card.append(gRow);
+  // explicit empty equipment
+  const eRow=el('div',undefined,'crow');eRow.append(el('label','equipment'));
+  const echk=el('input');echk.type='checkbox';echk.dataset.pid=pid;echk.dataset.key='eqExplicit';echk.checked=!!mine.eqExplicit;
+  echk.addEventListener('change',()=>{setInput(pid,'eqExplicit',echk.checked);headTag.textContent='（有输入）';});
+  eRow.append(echk,el('small','显式确认：装备为空（不勾选即不写该字段）', 'muted'));
+  card.append(eRow);
+  // skills_enabled explicit flag
+  const sRow=el('div',undefined,'crow');sRow.append(el('label','skills_enabled'));
+  const ssel=el('select');
+  const sUnknown=el('option','（未知，不填写）');sUnknown.value='';ssel.append(sUnknown);
+  const sOn=el('option','已启用');sOn.value='true';ssel.append(sOn);
+  const sOff=el('option','已禁用');sOff.value='false';ssel.append(sOff);
+  ssel.value=mine.skills===undefined?'':String(mine.skills);
+  ssel.dataset.pid=pid;ssel.dataset.key='skills';
+  ssel.addEventListener('change',()=>{setInput(pid,'skills',ssel.value);headTag.textContent='（有输入）';});
+  sRow.append(ssel,el('small','需显式选择才会写入', 'muted'));
+  card.append(sRow);
+  // turn_modifiers: only an explicit empty list is written; unknown modifiers are never invented.
+  const tRow=el('div',undefined,'crow');tRow.append(el('label','turn_modifiers'));
+  const tchk=el('input');tchk.type='checkbox';tchk.dataset.pid=pid;tchk.dataset.key='modExplicit';tchk.checked=!!mine.modExplicit;
+  tchk.addEventListener('change',()=>{setInput(pid,'modExplicit',tchk.checked);headTag.textContent='（有输入）';});
+  tRow.append(tchk,el('small','显式确认：本回合无临时修饰（不勾选即不写）', 'muted'));
+  card.append(tRow);
+  card.append(el('p','max_hp / hand_count 保持未知，本页不写入；临时修饰只支持显式“无”，不会自动推断加成。','hint'));
+  grid.append(card);
+ });
+}
+function setInput(pid,key,value){
+ selected[current]=selected[current]||{};selected[current][pid]=selected[current][pid]||{};
+ selected[current][pid][key]=value;
+}
+// Only fields the operator typed or explicitly ticked are sent; unticked boxes
+// and blank inputs stay out of the payload so the server keeps them unknown.
+function buildCorrections(){
+ const mine=selected[current]||{},corrections={};
+ Object.keys(mine).forEach(pid=>{
+  const src=mine[pid],out={};
+  ['hp','general_id','eqExplicit','skills','modExplicit'].forEach(k=>{
+   const value=src[k];
+   if(k==='eqExplicit'){if(value===true)out.equipment=[];return;}
+   if(k==='modExplicit'){if(value===true)out.turn_modifiers=[];return;}
+   if(value===undefined||value==='')return;
+   if(k==='hp'){const n=Number(value);out.hp=Number.isInteger(n)?n:value;}
+   else if(k==='general_id')out.general_id=value;
+   else out.skills_enabled=value==='true';
+  });
+  if(Object.keys(out).length)corrections[pid]=out;
+ });
+ // A confirmed hand count says nothing about card identities. The complete
+ // P1.hand is written only when the operator ticked "这是完整手牌"; the server
+ // then derives hand_count. Faces never carry a physical uid.
+ if($('handFull')&&$('handFull').checked){
+  const rows=advice.hand.filter(r=>r.name).map(r=>({name:r.name,
+   suit:r.suit||null,rank:r.rank===''||r.rank===undefined?null:Number(r.rank)}));
+  corrections.P1=corrections.P1||{};
+  corrections.P1.hand=rows;
+ }
+ return corrections;
+}
+$('clear').addEventListener('click',()=>{if(current<0)return;selected[current]={};renderCorrect();$('correctOk').textContent='';$('correctError').textContent='';});
+// The interval scope is never auto-ticked by playback or by "no change seen".
+// It starts as "current sample only" and is only broadened by an explicit click.
+$('rangeCurrent').addEventListener('change',()=>{if($('rangeCurrent').checked){range.mode='current';renderRange();}});
+$('rangeUntil').addEventListener('change',()=>{if($('rangeUntil').checked){range.mode='until';renderRange();}});
+$('rangeEnd').addEventListener('input',()=>{range.end=$('rangeEnd').value;renderRange();});
+$('submit').addEventListener('click',async()=>{
+ if(busy||current<0)return;
+ const corrections=buildCorrections();
+ $('correctOk').textContent='';$('correctError').textContent='';
+ if(!Object.keys(corrections).length){$('correctError').textContent='没有可提交的已确认字段：请填写 hp 或 general_id，或显式勾选空装备/技能开关。';return;}
+ if($('handFull')&&$('handFull').checked&&(!corrections.P1||!Array.isArray(corrections.P1.hand)||!corrections.P1.hand.length)){
+  $('correctError').textContent='你勾选了“这是完整手牌”，但下方手牌行一张牌名都没填：请逐张填写完整手牌，或取消该勾选。';return;
+ }
+ const until=rangeSeconds();
+ if(range.mode==='until'&&until===undefined){$('correctError').textContent='你选择了区间确认，请填写“到 X 秒”的具体秒数。';return;}
+ busy=true;$('submit').disabled=true;
+ try{
+  const payload={video_id:data.video_id||'V01',sample_index:current,corrections};
+  if(until!==undefined)payload.valid_until_seconds=until;
+  const r=await fetch('/api/timeline/correct',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const body=await r.json();
+  if(!r.ok)throw Error(body.error||('HTTP '+r.status));
+  data=body;
+  samples=Array.isArray(body.samples)?body.samples:[];
+  // Keep the operator's typed values: the response only echoes server state.
+  renderSource();renderTimeline();renderSample();renderPlayers();renderEvents();renderQueryPanel();renderCorrect();
+  const avail=document.querySelectorAll('#queries .q.avail').length;
+  const miss=document.querySelectorAll('#queries .q.miss').length;
+  const scope=until===undefined?('仅当前样本（'+fmtSeconds(samples[current].time_seconds)+'）')
+   :('从 '+fmtSeconds(samples[current].time_seconds)+' 到 '+fmtSeconds(until)+' 的已核对区间');
+  $('correctOk').textContent='已提交并刷新：'+JSON.stringify(corrections)
+   +'（来源标记 USER_CORRECTION）· 确认范围 '+scope+' · 规则查询可接 '+avail+' 项，缺事实 '+miss+' 项';
+  $('correctError').textContent='';
+ }catch(e){$('correctError').textContent='提交失败：'+e.message;}
+ finally{busy=false;$('submit').disabled=false;}
+});
+
+function renderEmpty(status){
+ const waiting=status==='WAITING_DATA';
+ setBanner(waiting?'时间线数据尚未生成（WAITING_DATA）':'时间线为空',
+  '接口 /api/timeline 返回 samples=[]，本页不显示任何样本。录像未抽取成功前不会标记为完成：请先生成本地样本再回到本页。',true);
+ const players=waiting?['P1','P2','P3','P4']:[];
+ $('videoMeta').textContent='video src=/video?id=V01（数据缺失时无法核对时间点）';
+ $('timeline').replaceChildren(el('p','没有样本可显示。','muted'));
+ $('sampleMeta').textContent='';$('frame').style.display='none';$('frameMeta').textContent='没有截图可显示。';
+ $('candidates').replaceChildren(el('li','没有候选数据。'));
+ $('players').replaceChildren(...(players.length?players.map(pid=>{
+  const line=el('p');line.append(document.createTextNode(pid+'：身份、'));
+  ['general_id','hp'].forEach((k,i)=>{if(i)line.append(document.createTextNode('、'));line.append(unknownNode(k+' 未知'));});
+  line.append(document.createTextNode('；整个样本未生成，不是已确认的空状态。'));
+  return line;
+ }):[el('p','没有四人状态数据。','muted')]));
+ $('events').replaceChildren(el('p','没有变化数据。','muted'));
+ $('queries').replaceChildren(el('p','没有规则查询结果：没有样本就没有可查询的事实。','muted'));
+ $('correctGrid').replaceChildren(el('p','没有样本可纠正。','muted'));
+ $('correctOk').textContent='';$('correctError').textContent='';
+ if($('rangeHint'))$('rangeHint').textContent='没有样本，无法确认任何区间。';
+ if($('adviceStatus')){
+  current=-1;advice=blankAdvice();skill=blankSkill();
+  renderAdvice();
+  $('advError').textContent='没有样本，无法核对，也不会给出建议。';
+ }
+}
+
+function nearestIndex(t){
+ // samples are ascending; choose the latest sample with time_seconds <= t; before the first, use the first.
+ let best=0;
+ for(let i=0;i<samples.length;i++){if(samples[i].time_seconds<=t+1e-6)best=i;else break;}
+ return best;
+}
+
+function applyData(payload,opts){
+ opts=opts||{};data=payload;
+ samples=Array.isArray(payload.samples)?payload.samples:[];
+ if(!samples.length){renderEmpty(payload.status||'EMPTY');return;}
+ renderSource();
+ $('videoMeta').textContent='video src=/video?id='+(payload.video_id||'V01')+' · 采样 '+fmtSeconds(payload.start_seconds)+'–'+fmtSeconds(payload.end_seconds)+' 每 '+fmtSeconds(payload.step_seconds)+' · 期望 '+payload.expected_samples+' 个样本，实际 '+samples.length+' 个 · 取帧失败 '+(payload.failures||[]).length+' 次';
+ $('timeline').dataset.count=String(samples.length);
+ setBanner('时间线已加载：'+samples.length+' 个真实样本',
+  '来源 '+(payload.source_kind||'未知')+'。自动读取是候选，未确认字段为未知；规则查询显示能否接上现有规则运行。',false);
+ const idx=opts.keepCurrent&&current>=0&&current<samples.length?current:0;
+ if(!opts.keepSelected)selected={};
+ selectSample(idx,false);
+ playable();
+}
+
+// The page opens on the first sample. Only start following playback once the
+// video can play and is not already parked on that same second.
+function playable(){
+ if(!samples.length)return;
+ const first=Number(samples[0].time_seconds);
+ const start=()=>{
+  if(!isFinite(video.currentTime)||Math.abs(video.currentTime-first)>0.25||video.currentTime===0)return;
+  syncFromVideo();
+ };
+ if(video.readyState>=1)start();else video.addEventListener('loadedmetadata',start,{once:true});
+}
+
+async function load(){
+ setBanner('正在读取时间线','GET /api/timeline?video_id=V01',false);
+ try{
+  const r=await fetch('/api/timeline?video_id=V01',{cache:'no-store'});
+  const payload=await r.json();
+  if(!r.ok)throw Error(payload.error||('HTTP '+r.status));
+  applyData(payload);
+  loadCatalog();
+ }catch(e){
+  setBanner('读取时间线失败',e.message,true);
+  renderEmpty('ERROR');
+ }
+}
+load();
+</script>
+<script>
+// ---------- advice module: 核对当前画面 -> POST /api/timeline/recommend ----------
+function renderAdvice(){
+ if(!$('adviceStatus'))return;
+ renderAdviceStatus();
+ renderAdviceHand();
+ renderAdvicePlayers();
+ $('advPhase').checked=advice.phase;
+ $('advSlash').value=advice.slash;
+ $('advWine').value=advice.wine;
+ $('advConfirmed').checked=advice.confirmed;
+ $('advError').textContent=advice.error||'';
+ renderAdviceOutput();
+ renderSkill();
+}
+
+// Confirming the picture is per attempt: changing a fact, or moving to another
+// sample, withdraws the confirmation instead of carrying it over silently.
+function unconfirm(message){
+ if(!advice.confirmed)return;
+ advice.confirmed=false;
+ const box=$('advConfirmed');
+ if(box)box.checked=false;
+ if(message){advice.error=message;const err=$('advError');if(err)err.textContent=message;}
+}
+function setAdviceFact(mutate){
+ mutate();
+ if(advice.result){advice.result=null;renderAdviceOutput();}
+ unconfirm('你改动了核对内容，请重新勾选“我已按画面核对这些事实”。');
+}
+
+function factBadge(pid,key){
+ const fact=confirmedPlayer(pid)[key];
+ if(fact&&fact.status==='CONFIRMED'&&!isUnknown(fact.value)){
+  return el('span','已由当前画面确认（自动预填，来源 '+fact.source+'）','statusTag user');
+ }
+ if(fact&&fact.status==='STALE'){
+  return el('span','画面里的历史值已过期，请重新核对后填写','statusTag stale');
+ }
+ return el('span','待你核对（未填即保持未知）','statusTag unknown');
+}
+
+function renderAdviceStatus(){
+ const box=$('adviceStatus');box.replaceChildren();
+ if(current<0||!samples[current]){box.append(el('p','先选择时间线里的一个样本，再核对当前画面。','muted'));return;}
+ const sample=samples[current];
+ box.append(el('p','当前样本时间：'+fmtSeconds(sample.time_seconds)+' · frame_key '+(sample.frame_key||'无')+'（建议会绑定到这一秒和这一帧）','hint'));
+ const confirmLine=el('p');
+ confirmLine.append(el('span',advice.confirmed?'已勾选：这些事实按画面核对过':'未勾选：右侧“我已按画面核对这些事实”还没确认，后端会挡住建议','statusTag '+(advice.confirmed?'user':'unknown')));
+ box.append(confirmLine);
+ ['P1','P2','P3','P4'].forEach(pid=>{
+  const card=el('div',undefined,'acard');
+  const head=el('div',undefined,'phead');
+  head.append(el('span',pid,'pid'));
+  const confirmedFields=ADV_FIELDS.filter(k=>confirmedFact(confirmedPlayer(pid)[k])!==null);
+  head.append(el('span',confirmedFields.length?('当前画面已确认 '+confirmedFields.join('、')):'当前画面未确认任何字段',confirmedFields.length?'statusTag user':'statusTag unknown'));
+  card.append(head);
+  const known=[],pending=[];
+  ADV_FIELDS.forEach(k=>{
+   const value=confirmedFact(confirmedPlayer(pid)[k]);
+   if(value===null)pending.push(k);
+   else known.push(k+'='+(Array.isArray(value)?(value.length?value.join('、'):'空'):String(value)));
+  });
+  card.append(el('p',known.length?('自动预填：'+known.join(' · ')):'未确认的值不会自动填入，请自己看清后再填。','hint'));
+  card.append(el('p','仍需你核对：'+(pending.join('、')||'无'),'hint'));
+  box.append(card);
+ });
+}
+
+function renderAdviceHand(){
+ const box=$('handRows');box.replaceChildren();
+ advice.hand.forEach((row,index)=>{
+  const line=el('div',undefined,'handrow');
+  const name=selectFrom(CARD_CHOICES,row.name,'（选择牌名，必填）');
+  name.dataset.role='card-name';name.dataset.index=String(index);
+  name.addEventListener('change',()=>{setAdviceFact(()=>{advice.hand[index].name=name.value;});renderAdviceHand();});
+  const suit=selectFrom(Object.keys(SUIT_CN),row.suit,'（花色未知）');
+  suit.dataset.role='card-suit';suit.dataset.index=String(index);
+  suit.addEventListener('change',()=>{setAdviceFact(()=>{advice.hand[index].suit=suit.value;});});
+  const rank=el('input');rank.type='number';rank.min='1';rank.max='13';rank.placeholder='点数未知';
+  rank.value=row.rank;rank.dataset.role='card-rank';rank.dataset.index=String(index);
+  rank.addEventListener('input',()=>{setAdviceFact(()=>{advice.hand[index].rank=rank.value;});});
+  const del=el('button','删除');del.type='button';del.className='rowend';
+  del.addEventListener('click',()=>{setAdviceFact(()=>{advice.hand.splice(index,1);if(!advice.hand.length)advice.hand.push({name:'',suit:'',rank:''});});renderAdviceHand();});
+  line.append(name,suit,rank,del);
+  box.append(line);
+ });
+ const mine=advice.players.P1||{};
+ const fact=confirmedFact(confirmedPlayer('P1').hand_count);
+ const raw=mine.hand_count;
+ const handCount=raw===''||raw===undefined?(fact===null?null:fact):Number(raw);
+ const rows=advice.hand.filter(r=>r.name).length;
+ const note=$('handCountNote');
+ note.textContent='牌名必填；花色、点数留空表示未知。已选 '+rows+' 张牌，自己的手牌数量要填成同样的数字'
+  +(handCount===null?'（现在还没填数量）':('（现在填的是 '+handCount+'）'));
+ note.className=handCount!==null&&handCount===rows?'hint':'qbad';
+ renderHandFullHint();
+}
+// The full-hand confirmation is per attempt and is only about identity: the
+// count alone never substitutes for the complete faces.
+function renderHandFullHint(){
+ const hint=$('handFullHint');if(!hint)return;
+ const chk=$('handFull');
+ const rows=advice.hand.filter(r=>r.name).length;
+ if(chk&&chk.checked){
+  hint.textContent='已勾选：提交纠正时会写入 P1.hand 的 '+rows+' 张已核对牌面（服务器自动推导 hand_count='+rows
+   +'）；牌面不含实物 uid。切样本或到期后请重新核对，未知的新摸牌不要替它补值。';
+  hint.className='hint';
+ }else{
+  hint.textContent='只填数量不等于已确认牌面身份；不勾选这一项，提交纠正时不会写入手牌，未确认的行也不会被补值。到期后请按新画面重新核对，未知的新摸牌不要替它补值。';
+  hint.className='hint';
+ }
+}
+
+function renderAdvicePlayers(){
+ const box=$('advPlayers');box.replaceChildren();
+ ['P1','P2','P3','P4'].forEach(pid=>{
+  const mine=advice.players[pid];
+  const card=el('div',undefined,'acard');
+  const head=el('div',undefined,'phead');
+  head.append(el('span',pid+(pid==='P1'?'（自己）':'')+' · 座位'+pid.slice(1),'pid'));
+  card.append(head);
+  const addRow=(label,key,labelMinWidth)=>{
+   const line=el('div',undefined,'arow');
+   const lab=el('label',label);if(labelMinWidth)lab.style.minWidth=labelMinWidth;
+   line.append(lab);
+   const hint=el('span');hint.append(factBadge(pid,key));line.append(hint);
+   card.append(line);return line;
+  };
+  const generalLine=addRow('general_id','general_id');
+  const generalFact=confirmedFact(confirmedPlayer(pid).general_id);
+  const preferred=(mine.general_id===''||mine.general_id===undefined)?(generalFact||''):mine.general_id;
+  const gsel=selectFrom(TRIAL_GENERALS,preferred,'（未知，不填写）');
+  gsel.dataset.pid=pid;gsel.dataset.key='general_id';
+  gsel.addEventListener('change',()=>{setAdviceFact(()=>{mine.general_id=gsel.value;});});
+  generalLine.append(gsel,el('small','只列本录像真正出现的四个角色；普通/极/谋版本是不同的武将，不能互相替换','hint'));
+  ['hp','max_hp','hand_count'].forEach(key=>{
+   const line=addRow(key,key);
+   const fact=confirmedFact(confirmedPlayer(pid)[key]);
+   const input=el('input');input.type='number';input.min='0';input.max='99';
+   input.dataset.pid=pid;input.dataset.key=key;
+   const stored=mine[key];
+   input.value=(stored===''||stored===undefined)?(fact===null?'':String(fact)):String(stored);
+   input.placeholder=fact===null?'留空=未知':String(fact);
+   input.addEventListener('input',()=>{setAdviceFact(()=>{mine[key]=input.value;});if(key==='hand_count')renderAdviceHand();});
+   line.append(input);
+   if(key==='hand_count'&&pid!=='P1')line.append(el('small','对手只填数量，不填身份','hint'));
+  });
+  const teamLine=addRow('team','team');
+  const teamFact=confirmedFact(confirmedPlayer(pid).team);
+  const tsel=el('select');
+  const tUnknown=el('option','（未知，不填写）');tUnknown.value='';tsel.append(tUnknown);
+  const tOurs=el('option','我方（0）');tOurs.value='0';tsel.append(tOurs);
+  const tTheirs=el('option','对方（1）');tTheirs.value='1';tsel.append(tTheirs);
+  tsel.dataset.pid=pid;tsel.dataset.key='team';
+  tsel.value=(mine.team===''||mine.team===undefined)?(teamFact===null?'':String(teamFact)):String(mine.team);
+  tsel.addEventListener('change',()=>{setAdviceFact(()=>{mine.team=tsel.value;});});
+  teamLine.append(tsel);
+  // equipment: each row is one equipped card name; the checkbox explicitly
+  // confirms "no equipment" and is the only way this page writes an empty list.
+  const equipLine=el('div',undefined,'arow');
+  equipLine.append(el('label','equipment'));
+  if(!Array.isArray(mine.equipment)||!mine.equipment.length)mine.equipment=[''];
+  const list=el('div');
+  const drawEquip=()=>{
+   list.replaceChildren();
+   mine.equipment.forEach((name,index)=>{
+    const line=el('div',undefined,'arow');
+    const sel=selectFrom(CARD_EQUIP_CHOICES,name,'（不填写=保持未知）');
+    sel.dataset.pid=pid;sel.dataset.key='equipment';sel.dataset.equipIndex=String(index);
+    sel.addEventListener('change',()=>{setAdviceFact(()=>{mine.equipment[index]=sel.value;});});
+    const del=el('button','删除');del.type='button';
+    del.addEventListener('click',()=>{setAdviceFact(()=>{mine.equipment.splice(index,1);if(!mine.equipment.length)mine.equipment=[''];});drawEquip();});
+    line.append(sel,del);list.append(line);
+   });
+  };
+  drawEquip();
+  const addEquip=el('button','加一件装备');addEquip.type='button';
+  addEquip.addEventListener('click',()=>{setAdviceFact(()=>{mine.equipment.push('');});drawEquip();});
+  const equipBox=el('div');equipBox.append(list,addEquip);
+  const emptyChk=el('input');emptyChk.type='checkbox';emptyChk.dataset.pid=pid;emptyChk.dataset.key='equipment_empty';
+  emptyChk.checked=!!mine.emptyEquipment;
+  emptyChk.addEventListener('change',()=>{setAdviceFact(()=>{mine.emptyEquipment=emptyChk.checked;});});
+  const emptyLine=el('div',undefined,'arow');
+  emptyLine.append(emptyChk,el('small','显式确认：装备为空（要先清空上面的装备牌名；勾选后上面的牌名不提交）','hint'));
+  equipBox.append(emptyLine);
+  const equipHint=el('div');equipHint.append(factBadge(pid,'equipment'));equipBox.append(equipHint);
+  equipLine.append(equipBox);card.append(equipLine);
+  const rangeLine=el('div',undefined,'arow');
+  rangeLine.append(el('label','距离'));
+  if(pid==='P1'){
+   rangeLine.append(el('small','自己不需要确认距离','hint'));
+  }else{
+   const chk=el('input');chk.type='checkbox';chk.dataset.pid=pid;chk.dataset.key='in_range';
+   chk.checked=!!mine.inRange;
+   chk.addEventListener('change',()=>{setAdviceFact(()=>{mine.inRange=chk.checked;});});
+   rangeLine.append(chk,el('small','显式确认：这名对手在自己攻击范围内（不勾选就不建议出杀）','hint'));  }
+  card.append(rangeLine);
+  box.append(card);
+ });
+}
+
+function renderAdviceOutput(){
+ const box=$('advOutput');box.replaceChildren();
+ const stale=Object.keys(adviceBySample).map(Number).filter(i=>i!==current&&adviceBySample[i]&&adviceBySample[i].text);
+ if(stale.length){
+  const para=el('div',undefined,'expired');
+  para.append(el('strong','已切换样本：下面这条建议已过期，不是当前画面的建议。'));
+  stale.sort((a,b)=>a-b).forEach(i=>{
+   const entry=adviceBySample[i];
+   const line=el('p');
+   line.append(document.createTextNode(entry.text));
+   line.append(el('span','（来自样本 '+fmtSeconds(entry.time_seconds)+'、frame_key '+entry.frame_key+'，你已经切到别的样本）','muted'));
+   para.append(line);
+  });
+  const hide=el('button','隐藏过期建议');hide.type='button';
+  hide.addEventListener('click',()=>{stale.forEach(i=>delete adviceBySample[i]);advice.result=null;renderAdviceOutput();});
+  para.append(hide);
+  box.append(para);
+ }
+ if(!advice.result){
+  box.append(el('p','还没有当前画面的建议：核对上面的未知项后点“给出牌建议”。','muted'));
+  return;
+ }
+ const result=advice.result,rec=result.recommendation||{};
+ const out=el('div',undefined,'adviceout');
+ out.append(el('h3','当前画面的出牌建议（样本时间 '+fmtSeconds(result.provenance.time_seconds)+'）'));
+ out.append(el('div','建议：'+(rec.text||'（没有可比较的用法）'),'recline'));
+ if(rec.reason)out.append(el('p','为什么：'+rec.reason));
+ if(rec.targets&&rec.targets.length)out.append(el('p','涉及：'+rec.targets.join('、')));
+ if(typeof rec.score==='number')out.append(el('p','局部比较分：'+rec.score+'（启发式分数，不是胜率）','hint'));
+ (result.alternatives||[]).forEach(alt=>{
+  const row=el('div',undefined,'alt');
+  row.append(el('strong','其他可选：'+alt.text));
+  if(typeof alt.score==='number')row.append(el('span','（分 '+alt.score+'）','muted'));
+  if(alt.reason)row.append(el('p',alt.reason,'hint'));
+  out.append(row);
+ });
+ out.append(el('p','这条建议不能直接执行（executable=false），也不是完整合法动作或最优解；武将技能的完整决策还没接完，只比较了部分基础牌用法。'));
+ if((result.excluded||[]).length){
+  const ex=el('div',undefined,'warnwrap');
+  ex.append(el('strong','没有纳入比较的牌或用法：'));
+  const ul=el('ul');
+  result.excluded.forEach(item=>ul.append(el('li',item.name+'：'+item.reason)));
+  ex.append(ul);out.append(ex);
+ }
+ if((result.warnings||[]).length){
+  const warn=el('div',undefined,'warnwrap');
+  warn.append(el('strong','需要你知道的限制：'));
+  const ul=el('ul');result.warnings.forEach(w=>ul.append(el('li',w)));
+  warn.append(ul);out.append(warn);
+ }
+ const queries=((result.world_model||{}).queries)||{};
+ if(Object.keys(queries).length){
+  const q=el('div');q.append(el('h3','规则查询（按已确认事实）'));
+  Object.keys(queries).sort().forEach(pid=>{
+   const per=queries[pid]||{};
+   if(per.status==='UNAVAILABLE'){q.append(el('p',pid+'：暂时查不了（'+per.reason+'）','qbad'));return;}
+   ['hand_limit','attack_range','slash_limit'].forEach(key=>{
+    const item=per[key];if(!item)return;
+    const available=item.status==='RULE_QUERY_AVAILABLE';
+    const row=el('div',undefined,'q '+(available?'avail':'miss'));
+    const headRow=el('div',undefined,'qhead');
+    headRow.append(el('span',pid+' · '+key,'qname'),el('span',item.status,'muted'));
+    row.append(headRow);
+    row.append(el('p',available?('值：'+(item.value===null?'无限次数（不是未知）':JSON.stringify(item.value))):('缺事实：'+((item.missing||[]).join('、')||'未说明')),available?'qvalue':'qmiss'));
+    q.append(row);
+   });
+  });
+  out.append(q);
+ }
+ const prov=el('div',undefined,'prov');
+ prov.textContent='来源：'+(result.provenance.source||'')+' · 录像 '+(result.provenance.video_id||'')+' · 样本序号 '+result.provenance.sample_index
+  +' · 时间 '+fmtSeconds(result.provenance.time_seconds)+' · frame_key '+(result.provenance.frame_key||'无');
+ out.append(prov);
+ const raw=el('details',undefined,'rawblock');
+ raw.append(el('summary','查看原始返回（JSON，给你核对，不要求理解）'));
+ raw.append(el('pre',JSON.stringify(result,null,2)));
+ out.append(raw);
+ box.append(out);
+}
+
+// Only facts the operator typed or explicitly confirmed are sent. Values this
+// sample already confirmed are sent as-is, so the server can refuse any silent
+// disagreement with the timeline.
+function buildSnapshot(){
+ const players=[];
+ for(let i=1;i<=4;i++){
+  const pid='P'+i,mine=advice.players[pid],out={id:pid};
+  ADV_FIELDS.forEach(key=>{
+   const fact=confirmedFact(confirmedPlayer(pid)[key]);
+   if(fact!==null){out[key]=fact;return;}
+   if(key==='equipment'){
+    if(mine.emptyEquipment){out.equipment=[];return;}
+    const names=(mine.equipment||[]).filter(n=>n);
+    if(names.length)out.equipment=names;
+    return;
+   }
+   if(key==='in_range'){out.in_range=!!mine.inRange;return;}
+   const value=mine[key];
+   if(value===''||value===undefined)return;
+   out[key]=key==='general_id'?value:Number(value);
+  });
+  players.push(out);
+ }
+ const snapshot={confirmed:!!advice.confirmed,phase:advice.phase?'PLAY':'',players};
+ if(advice.slash!=='')snapshot.slash_used=Number(advice.slash);
+ if(advice.wine!=='')snapshot.wine_used=Number(advice.wine);
+ // A confirmed count says nothing about identities. Always send the complete
+ // typed faces, or use an explicitly confirmed full-hand observation.
+ const hand=advice.hand.filter(row=>row.name).map(row=>({name:row.name,suit:row.suit||null,
+  rank:row.rank===''||row.rank===undefined?null:Number(row.rank),confirmed:true}));
+ const knownHand=confirmedFact(confirmedPlayer('P1').hand);
+ snapshot.hand=hand.length||knownHand===null?hand:knownHand;
+ // 谋周瑜 skill snapshot is written only when the operator engages that zone, so
+ // the ordinary basic-card flow never becomes a skill request by accident.
+ if(skillEngaged())applySkillSnapshot(snapshot);
+ return snapshot;
+}
+// The skill snapshot is attached whenever the operator has confirmed skill
+// history or chosen a step; otherwise the recommend call stays basic-card only.
+function skillEngaged(){
+ return skill.historyConfirmed||skill.stage!==''||skill.yingzi!==''||skill.used!=='';
+}
+function applySkillSnapshot(snapshot){
+ snapshot.skill_mode=true;
+ snapshot.skill_state_confirmed=skill.historyConfirmed===true;
+ snapshot.yingzi_bonus=intOrNull(skill.yingzi,0,3);
+ snapshot.fanjian_used=intOrNull(skill.used,0,4);
+ snapshot.fanjian_stage=(skill.stage==='DECLARE'||skill.stage==='REVEAL')?skill.stage:null;
+ snapshot.fanjian_target=(['P2','P3','P4'].includes(skill.target))?skill.target:null;
+ // The UI shows 1-based hand rows; the接口 expects 0-based indices.
+ snapshot.new_card_index=skill.newIndex===''?null:Number(skill.newIndex)-1;
+ snapshot.reveal_indices=parseReveal(skill.reveal);
+ return snapshot;
+}
+function intOrNull(raw,low,high){
+ if(raw===''||raw===null||raw===undefined)return null;
+ const n=Number(raw);
+ return Number.isInteger(n)&&n>=low&&n<=high?n:null;
+}
+function parseReveal(text){
+ const parts=String(text||'').split(/[,，\s]+/).filter(x=>x!=='');
+ if(!parts.length)return null;
+ const nums=[];
+ for(const p of parts){const n=Number(p);if(!Number.isInteger(n))return null;nums.push(n-1);}
+ return nums;
+}
+
+function resetAdvice(){
+ // Start a new attempt from blank inputs; any earlier advice stays only as expired.
+ advice=blankAdvice();
+ renderAdvice();
+}
+
+// 看真实变化: jump to the first sample at or after the reviewed 72 second mark.
+$('jumpChange').addEventListener('click',()=>{
+ if(!samples.length){$('jumpHint').textContent='时间线还没加载，无法跳转。';return;}
+ const target=nearestIndex(72);
+ selectSample(target,true);
+ $('jumpHint').textContent='已跳到样本 '+(target+1)+'（'+fmtSeconds(samples[target].time_seconds)
+  +'）。右侧玩家体力在这一段从 3 变成 2，原因未确认；更早的样本里这个体力是历史值，不能当成当前确认。';
+});
+
+$('advPhase').addEventListener('change',()=>setAdviceFact(()=>{advice.phase=$('advPhase').checked;}));
+$('advSlash').addEventListener('input',()=>setAdviceFact(()=>{advice.slash=$('advSlash').value;}));
+$('advWine').addEventListener('input',()=>setAdviceFact(()=>{advice.wine=$('advWine').value;}));
+$('advConfirmed').addEventListener('change',()=>{
+ advice.confirmed=$('advConfirmed').checked;
+ if(!advice.confirmed){advice.result=null;renderAdviceOutput();}
+ advice.error='';$('advError').textContent='';renderAdviceStatus();
+});
+$('handAdd').addEventListener('click',()=>{setAdviceFact(()=>advice.hand.push({name:'',suit:'',rank:''}));renderAdviceHand();});
+$('handFull').addEventListener('change',()=>renderHandFullHint());
+$('advClear').addEventListener('click',()=>{
+ if(current<0)return;
+ delete adviceBySample[current];
+ resetAdvice();
+});
+$('advSubmit').addEventListener('click',async()=>{
+ if(busy||current<0)return;
+ const snapshot=buildSnapshot();
+ const context=advice,index=current,frameKey=samples[current].frame_key,requestBody=JSON.stringify(snapshot);
+ const stillCurrent=()=>advice===context&&current===index&&samples[current].frame_key===frameKey
+  &&JSON.stringify(buildSnapshot())===requestBody;
+ advice.error='';$('advError').textContent='';
+ busy=true;$('advSubmit').disabled=true;
+ try{
+  const r=await fetch('/api/timeline/recommend',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({video_id:(data&&data.video_id)||'V01',sample_index:index,snapshot})});
+  const body=await r.json();
+  if(!stillCurrent())return;
+  if(!r.ok)throw Error(body.error||('HTTP '+r.status));
+  advice.result=body;advice.error='';
+  adviceBySample[current]={text:(body.recommendation||{}).text||'（没有可比较的用法）',
+   time_seconds:body.provenance.time_seconds,frame_key:body.provenance.frame_key};
+ }catch(e){
+  if(!stillCurrent())return;
+  advice.result=null;
+  advice.error='建议没有生成：'+e.message;
+ }finally{
+  busy=false;$('advSubmit').disabled=false;
+  renderAdvice();
+ }
+});
+
+// ---------- 谋周瑜 skill advice module (optional, collapsed) ----------
+function renderSkill(){
+ if(!$('skillZone'))return;
+ $('skillZone').open=skill.open===true;
+ $('skillHistory').checked=skill.historyConfirmed===true;
+ $('skillYingzi').value=skill.yingzi;
+ $('skillUsed').value=skill.used;
+ $('skillStage').value=skill.stage;
+ $('skillTarget').value=skill.target;
+ $('skillNewCard').value=skill.newIndex;
+ $('skillReveal').value=skill.reveal;
+ const reveal=skill.stage==='REVEAL';
+ $('skillTargetRow').style.display=skill.stage?'':'none';
+ $('skillNewRow').style.display=reveal?'':'none';
+ $('skillRevealRow').style.display=reveal?'':'none';
+ $('skillError').textContent=skill.error||'';
+ renderSkillOutput();
+}
+function clearSkillResult(){if(skill.result){skill.result=null;renderSkillOutput();}}
+$('skillZone').addEventListener('toggle',()=>{skill.open=$('skillZone').open;});
+$('skillHistory').addEventListener('change',()=>{skill.historyConfirmed=$('skillHistory').checked;skill.error='';$('skillError').textContent='';clearSkillResult();});
+$('skillYingzi').addEventListener('input',()=>{skill.yingzi=$('skillYingzi').value;clearSkillResult();});
+$('skillUsed').addEventListener('input',()=>{skill.used=$('skillUsed').value;clearSkillResult();});
+$('skillStage').addEventListener('change',()=>{skill.stage=$('skillStage').value;clearSkillResult();renderSkill();});
+$('skillTarget').addEventListener('change',()=>{skill.target=$('skillTarget').value;clearSkillResult();});
+$('skillNewCard').addEventListener('input',()=>{skill.newIndex=$('skillNewCard').value;clearSkillResult();});
+$('skillReveal').addEventListener('input',()=>{skill.reveal=$('skillReveal').value;clearSkillResult();});
+$('skillClear').addEventListener('click',()=>{
+ if(current<0)return;
+ skill=blankSkill();skill.open=$('skillZone').open;renderSkill();
+});
+// The rows the operator checked are the whole hand the server can see. A REVEAL
+// step needs the newly drawn card among them, so a typed number past the last
+// filled row is caught here with the exact reason instead of a bare index error.
+function skillRowCheck(){
+ if(skill.stage!=='REVEAL')return '';
+ const rows=advice.hand.filter(r=>r.name).length;
+ const nums=[Number(skill.newIndex),...parseReveal(skill.reveal)].filter(n=>isFinite(n));
+ if(nums.some(n=>n+1>rows)){
+  return '你填的序号超过了已填牌名的手牌行：服务端只能读到你已填写牌名的 '+rows+' 张。'
+   +'本次新摸的牌要先在“当前画面的出牌建议”手牌里加一行并填上牌名，再按 1 起数它的序号。';
+ }
+ return '';
+}
+$('skillSubmit').addEventListener('click',async()=>{
+ if(busy||current<0)return;
+ const rowProblem=skillRowCheck();
+ if(rowProblem){skill.result=null;skill.error=rowProblem;$('skillError').textContent=rowProblem;renderSkillOutput();return;}
+ const snapshot=buildSnapshot();
+ const context=advice,index=current,frameKey=samples[current].frame_key,requestBody=JSON.stringify(snapshot);
+ const stillCurrent=()=>advice===context&&current===index&&samples[current].frame_key===frameKey
+  &&JSON.stringify(buildSnapshot())===requestBody;
+ skill.error='';$('skillError').textContent='';
+ busy=true;$('skillSubmit').disabled=true;
+ try{
+  const r=await fetch('/api/timeline/recommend',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({video_id:(data&&data.video_id)||'V01',sample_index:index,snapshot})});
+  const body=await r.json();
+  if(!stillCurrent())return;
+  if(!r.ok)throw Error(body.error||('HTTP '+r.status));
+  skill.result=body.skill_advice||null;skill.error='';
+ }catch(e){
+  if(!stillCurrent())return;
+  skill.result=null;
+  skill.error='技能建议没有生成：'+e.message;
+ }finally{
+  busy=false;$('skillSubmit').disabled=false;
+  renderSkill();
+ }
+});
+function handLabelByRef(ref){
+ const m=/^manual:(\d+)$/.exec(String(ref||''));
+ if(!m)return String(ref||'未提供');
+ const i=Number(m[1]);
+ const row=advice.hand[i];
+ return '第 '+(i+1)+' 张'+(row&&row.name?('（'+row.name+'）'):'（未填牌名）');
+}
+// Service indices are 0-based; keep one shared note so a number in the output
+// always reads as the interface's 1-based position too.
+function idxNote(i){return '（界面第 '+(i+1)+' 张，接口 index '+(i)+'）';}
+function renderSkillOutput(){
+ const box=$('skillOutput');if(!box)return;
+ box.replaceChildren();
+ const sa=skill.result;
+ if(!sa){
+  box.append(el('p','还没有技能建议：先勾选技能历史确认，选好反间步骤，再点“给出技能建议”。','muted'));
+  return;
+ }
+ const ok=sa.status==='CONDITIONAL_SKILL_ADVICE';
+ const out=el('div',undefined,'skillout'+(ok?'':' blocked'));
+ const head=el('h3');
+ head.append(document.createTextNode('谋周瑜技能建议（英姿 · 反间）'));
+ head.append(el('span',ok?'有条件技能建议':'已阻止',ok?'badge':'badge cand'));
+ out.append(head);
+ if(!ok){
+  out.append(el('p','当前信息不足，技能建议被阻止。武将身份或技能历史缺失时必须明示，不会替你补。'));
+  const miss=sa.missing;
+  if(Array.isArray(miss)&&miss.length){
+   const ul=el('ul');miss.forEach(m=>ul.append(el('li',String(m))));out.append(ul);
+  }else if(miss){out.append(el('p',String(miss)));}
+  out.append(el('p','这不是自动识别出的技能阶段；请按真实画面人工补齐技能区后重新确认。','hint'));
+  box.append(out);
+  return;
+ }
+ if(sa.skill_id)out.append(el('p','技能：反间 · '+sa.skill_id,'hint'));
+ if(sa.source)out.append(el('p','来源：'+sa.source+(sa.runtime_sha256?('（运行模型摘要 '+String(sa.runtime_sha256).slice(0,12)+'…）'):''),'hint'));
+ if(sa.yingzi){
+  const y=sa.yingzi;
+  out.append(el('p','英姿（本回合）：摸牌加成 '+numText(y.captured_bonus)+'、手牌上限加成 '+numText(y.hand_limit_bonus)
+   +'、额外反间可用次数 '+numText(y.extra_fanjian_uses)+'（'+(y.expires||'')+' 到期，不带到未知后续回合）'));
+ }
+ out.append(el('p','反间次数：上限 '+numText(sa.quota)+'，已发动 '+numText(sa.used)+'，剩余 '+numText(sa.remaining)));
+ (sa.intents||[]).forEach(it=>{
+  const card=el('div',undefined,'intent');
+  const h=el('div',undefined,'ihead');
+  h.append(el('span',it.text||'（无文本）'),el('span','目标 '+(it.target||'未提供')+'）','muted'));
+  card.append(h);
+  if(it.timing)card.append(el('p','时机：'+timingText(it.timing),'hint'));
+  if(it.kind==='DECLARE_SKILL'){
+   card.append(el('p','预计摸 '+numText(it.draws)+' 张、展示 '+numText(it.reveal_count)+' 张。','hint'));
+   if(it.new_card_unknown)card.append(el('p','新摸到的牌此刻未知：先实际摸牌，再读下一画面确认新牌，本页不编造。','hint'));
+  }else if(it.kind==='REVEAL_SKILL_CARDS'){
+   const cards=Array.isArray(it.cards)?it.cards:[];
+   card.append(el('p','展示：'+(cards.map(handLabelByRef).join('、')||'未提供')));
+   if(cards.length)card.append(el('p','展示序号：'+cards.map(ref=>String(Number(String(ref).replace('manual:',''))+1)).join('、')+'（界面按 1 起编号，接口用 0 起）','hint'));
+   const newIdx=String(it.new_card||'').startsWith('manual:')?Number(String(it.new_card).replace('manual:','')):null;
+   if(it.new_card)card.append(el('p','本次新摸到：'+handLabelByRef(it.new_card)+(newIdx===null?'':idxNote(newIdx))));
+   const choices=it.recipient_choices||[];
+   if(choices.length){
+    card.append(el('p','目标可选分支（皆为失去体力，非伤害；实际选哪张由对方决定，不能说一定掉血）：'));
+    const ul=el('ul');
+    choices.forEach(b=>ul.append(el('li','选择 '+handLabelByRef(b.card)+'（'+(b.name||'未填牌名')+'）：失去体力 '+numText(b.lose_hp)+'，伤害 '+(b.is_damage===false?'否':String(b.is_damage)))));
+    card.append(ul);
+   }
+   if(it.continuation)card.append(el('p','后续：'+linkText(it.continuation),'hint'));
+  }
+  out.append(card);
+ });
+ out.append(el('p','这条技能建议基于你人工确认的技能历史与公开材料，是有条件的，不是完整的技能决策链，也没有和基础牌算成一份“全量最优策略”。','hint'));
+ const raw=el('details',undefined,'rawblock');
+ raw.append(el('summary','查看技能建议原始返回（JSON）'));
+ raw.append(el('pre',JSON.stringify(sa,null,2)));
+ out.append(raw);
+ box.append(out);
+}
+function numText(v){const n=Number(v);return isFinite(n)?String(n):'未提供';}
+// Timing and continuation come back as structured rule nodes; render them as
+// short readable Chinese fragments instead of "[object Object]".
+function timingText(t){
+ if(t===null||t===undefined)return '未提供';
+ if(typeof t==='string')return t;
+ const list=Array.isArray(t)?t:[t];
+ const parts=list.map(node=>{
+  if(!node||typeof node!=='object')return String(node);
+  if(node.event==='PHASE_ACTIVE_WINDOW')return '出牌阶段可发动'+(node.phase?('（'+node.phase+'）'):'');
+  return node.event||node.phase||JSON.stringify(node);
+ }).filter(Boolean);
+ return parts.join('、')||'未提供';
+}
+function linkText(c){
+ if(c===null||c===undefined)return '未提供';
+ if(typeof c==='string')return c;
+ const list=Array.isArray(c)?c:[c];
+ const parts=list.map(node=>{
+  if(!node||typeof node!=='object')return String(node);
+  if(node.flow)return '编译流程 '+node.flow;
+  return JSON.stringify(node);
+ }).filter(Boolean);
+ return parts.join('、')||'未提供';
+}
+</script>
+</body></html>

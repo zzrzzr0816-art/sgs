@@ -1,0 +1,287 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/谋/谋孟获",
+  "general_id": "limited.谋孟获",
+  "display_name": "谋孟获",
+  "package": "限定",
+  "category": "谋",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "限定",
+      "sub": "谋",
+      "name": "谋孟获",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/限定/谋/谋孟获.txt",
+    "sha256": "70cb4984aa0495f82d832356b18f4a0affcc7fc820a34e258cfb6fa51f5d013e",
+    "raw_text": "谋孟获\r\n\r\n【祸首】 锁定技，【南蛮入侵】对你无效；其他角色使用【南蛮入侵】指定目标后，你代替其成为此牌的伤害来源。出牌阶段开始时，你令一名角色本回合不可响应【南蛮入侵】，然后你选择一项：1.将手中所有【杀】和【闪】当做一张【南蛮入侵】使用；2.随机获得弃牌堆中一张【南蛮入侵】。\r\n【再起】 弃牌阶段结束时，你可以令至多X名角色依次选择一项：1.令你摸一张牌；2.弃置一张红桃牌，然后你回复1点体力。（X为你本回合造成过的伤害值，且至多为3）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.谋孟获.skill_1",
+      "name": "祸首",
+      "source_text": "锁定技，【南蛮入侵】对你无效；其他角色使用【南蛮入侵】指定目标后，你代替其成为此牌的伤害来源。出牌阶段开始时，你令一名角色本回合不可响应【南蛮入侵】，然后你选择一项：1.将手中所有【杀】和【闪】当做一张【南蛮入侵】使用；2.随机获得弃牌堆中一张【南蛮入侵】。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/谋/谋孟获.txt",
+          "source_sha256": "70cb4984aa0495f82d832356b18f4a0affcc7fc820a34e258cfb6fa51f5d013e",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "queries": [
+          {
+            "property": "prohibited_names",
+            "value": [
+              "南蛮入侵"
+            ]
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "DAMAGE_CAUSING",
+            "optional": false,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.payload.card_view.name"
+                    },
+                    "南蛮入侵"
+                  ]
+                },
+                {
+                  "op": "NE",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "HUOSHOU_SOURCE"
+              }
+            ]
+          },
+          {
+            "stage": "PHASE_START_PLAY",
+            "optional": false,
+            "when": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "HUOSHOU_PLAY"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "PASSIVE_MODIFIER",
+      "timing": [
+        {
+          "event": "RULE_QUERY"
+        },
+        {
+          "event": "DAMAGE_CAUSING"
+        },
+        {
+          "event": "PHASE_START_PLAY"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "DAMAGE_CAUSING"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "PHASE_START_PLAY"
+          },
+          "ir_path": [
+            "listeners",
+            1
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              1,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              1,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B02",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "prohibited_names"
+          },
+          "ir_path": [
+            "queries",
+            0
+          ],
+          "optional": false
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "limited.谋孟获.skill_2",
+      "name": "再起",
+      "source_text": "弃牌阶段结束时，你可以令至多X名角色依次选择一项：1.令你摸一张牌；2.弃置一张红桃牌，然后你回复1点体力。（X为你本回合造成过的伤害值，且至多为3）",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/谋/谋孟获.txt",
+          "source_sha256": "70cb4984aa0495f82d832356b18f4a0affcc7fc820a34e258cfb6fa51f5d013e",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "PHASE_END_DISCARD",
+        "optional": true,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "GT",
+              "args": [
+                {
+                  "op": "TURN_DAMAGE_DEALT_TOTAL",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                0
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "ZAIQI"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "PHASE_END_DISCARD"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_END_DISCARD"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

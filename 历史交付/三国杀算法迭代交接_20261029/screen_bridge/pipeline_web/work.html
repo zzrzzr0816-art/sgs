@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>十模块项目进度与工作日志</title>
+<style>
+:root{--ink:#23382e;--muted:#627267;--line:#d4dfd7;--green:#246149;--soft:#eaf1eb;--amber:#80571f}*{box-sizing:border-box}body{margin:0;padding:22px;background:#f4f6f2;color:var(--ink);font:14px/1.65 system-ui,"Microsoft YaHei"}h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 10px}p{margin:4px 0}.muted,small{color:var(--muted)}.top{display:flex;justify-content:space-between;gap:18px;align-items:center}.controls{display:flex;gap:8px;flex-wrap:wrap}button{font:inherit;padding:7px 14px;border:1px solid var(--line);border-radius:6px;background:white;color:var(--ink);cursor:pointer}button.primary{background:var(--green);color:white;border-color:var(--green)}button:disabled{opacity:.5;cursor:wait}.banner{margin:14px 0;padding:12px 15px;border:1px solid #cebb96;background:#fff8e9;border-radius:7px}.banner strong{display:block}.definitions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.definitions span{padding:4px 9px;background:white;border:1px solid var(--line);border-radius:4px}.counts{margin-bottom:12px;color:var(--muted)}.modules{display:grid;gap:9px}.module{display:grid;grid-template-columns:220px 230px minmax(250px,1fr) 170px;gap:16px;align-items:center;padding:15px;background:white;border:1px solid var(--line);border-radius:8px}.number{font-size:12px;color:var(--muted);letter-spacing:.07em}.module h3{font-size:15px;margin:0}.module .scope{font-size:12px;color:var(--muted)}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.step{text-align:center;font-size:12px;padding:6px 0;background:#eff2ee;color:#839087;border-bottom:3px solid #d9e2da}.step.past{color:var(--green);border-color:#9cbea6}.step.current{background:var(--green);border-color:var(--green);color:white;font-weight:650}.evidence{font-size:13px}.gap{color:var(--amber);font-size:12px}.person{display:block;margin:4px 0;padding:4px 8px;background:var(--soft);border-radius:4px;font-size:12px}.person.stopped{background:#fff3e1;color:#775321}.none{font-size:12px;color:var(--muted)}.agents{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}.agent{border:1px solid var(--line);border-radius:8px;background:white;padding:16px;min-width:0}.agenthead{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.agenthead h2{margin:0}.status{font-size:13px;padding:2px 8px;border-radius:4px;background:var(--soft)}.status.warn{background:#fff0dc;color:#775321}.agent .position{font-weight:600;margin-top:8px}.agent small{display:block}.logs{max-height:260px;overflow:auto;margin-top:12px;border-top:1px solid var(--line)}.event{padding:9px 0;border-bottom:1px solid #e9eee9;font-size:13px;overflow-wrap:anywhere}.event time{display:block;font-size:11px;color:var(--muted)}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:230px;overflow:auto;font:12px/1.6 Consolas,monospace;background:#f3f5f2;padding:10px;border-radius:5px}summary{cursor:pointer;color:var(--muted);font-size:13px}details{margin-top:10px}.watch{margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:white}#error{color:#9b352e;overflow-wrap:anywhere}#updated{font-size:12px;margin-top:6px}@media(max-width:1050px){.module{grid-template-columns:190px 200px 1fr}.people{grid-column:1/-1;display:flex;gap:8px}.person{margin:0}.module{gap:10px}}@media(max-width:650px){body{padding:12px}.top{align-items:flex-start;flex-direction:column}h1{font-size:20px}.module{grid-template-columns:1fr;gap:9px}.steps{max-width:none}.people{grid-column:auto}.agents{grid-template-columns:1fr}.definitions{font-size:12px}.agenthead{align-items:flex-start}.evidence{overflow-wrap:anywhere}}
+</style></head><body>
+<div class="top"><div><h1>项目十模块进度</h1><p class="muted">看模块做到哪一级，也看谁现在在做什么。</p></div><div class="controls"><button id="pause">暂停主线开发</button><button id="resume" class="primary">恢复已排主线任务</button></div></div>
+<div id="banner" class="banner" role="status"><strong id="live">正在读取实际状态</strong><p id="liveDetail"></p><p id="updated" class="muted"></p></div>
+<div class="definitions"><span>0 · 尚无实现</span><span>基础 · 已有代码或原型</span><span>可用 · 限定范围已跑通</span><span>成熟 · 多场景长期验收</span></div>
+<p class="counts" id="counts"></p><p class="muted">四档是能力阶段，不是工时百分比。单个模块可用，不代表完整系统已交付。</p>
+<div id="modules" class="modules" aria-label="十模块能力进度"></div>
+<div id="agents" class="agents"></div>
+<div class="watch"><h2>Grok 独立巡检与恢复</h2><p id="watchState">尚无巡检记录</p><p id="watchDetail"></p><small id="watchTime"></small><p class="muted">每1分钟本地检查。当前Grok任务以完成为目标，不设尝试次数、工具步数、总耗时上限；无进展自动催办并从检查点续做，临时断线持续恢复。用户暂停仍优先，鉴权或余额等必须人工处理的问题会明确显示。不会自动扩大任务范围。</p></div>
+<p id="error" role="alert"></p>
+<script>
+const $=id=>document.getElementById(id),levels=['0','基础','可用','成熟'];let busy=false;
+const loadedRevision=document.querySelector('meta[name="ui-revision"]')?.content;
+let refreshing=false,refreshTimer,lastSuccess=0,lastData=null,disconnected=false;
+const freshness=node('small','等待首次成功同步');$('updated').after(freshness);
+function disconnectedState(message){
+ disconnected=true;$('live').textContent='页面状态连接中断';$('liveDetail').textContent='下方为上次记录，不能确认双方仍在工作。连接恢复后自动同步。';$('error').textContent=message;
+ document.querySelectorAll('.status,.person').forEach(n=>{if(!n.textContent.includes('旧记录'))n.textContent=n.textContent.replace('工作中','状态待确认')+'（旧记录）';});
+}
+function node(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
+function stamp(epoch){return epoch?new Date(typeof epoch==='number'?epoch*1000:epoch).toLocaleString('zh-CN',{hour12:false}):'没有记录';}
+function positions(agent,items){return (agent.module_ids||[]).map(id=>items.find(m=>m.id===id)).filter(Boolean).map(m=>m.id+'. '+m.title).join('、')||'当前没有登记的模块';}
+function render(d){
+ const items=d.modules?.items||[],agents=d.agents||[];
+ $('live').textContent=d.paused?'主线开发已暂停':'主线允许按已排任务执行';
+ $('liveDetail').textContent=d.paused?'Grok不会被自动重启开发。获准进行的进度页维护会单独显示。':'下面分别显示实际工作状态；排队或进程存在不等于完成。';
+ $('updated').textContent='页面连接：'+stamp(d.time)+' · 模块盘点：'+stamp(d.modules?.updated_at)+' · 每3秒自动同步';
+ $('counts').textContent=levels.map((label,i)=>label+' '+items.filter(m=>m.level===i).length+'项').join('　／　');
+ $('modules').replaceChildren(...items.map(m=>{
+  const row=node('article',undefined,'module'),name=node('div');name.append(node('div',String(m.id).padStart(2,'0'),'number'),node('h3',m.title),node('div',m.scope,'scope'));
+  const steps=node('div',undefined,'steps');steps.setAttribute('aria-label',m.title+'：'+levels[m.level]);levels.forEach((label,i)=>steps.append(node('span',label,'step'+(i===m.level?' current':i<m.level?' past':''))));
+  const facts=node('div');facts.append(node('p',m.evidence,'evidence'),node('p','还差：'+m.gap,'gap'));
+  const people=node('div',undefined,'people'),here=agents.filter(a=>(a.module_ids||[]).includes(m.id));
+  here.forEach(a=>people.append(node('span',a.name+' · '+a.state,'person'+(a.state==='工作中'?'':' stopped'))));if(!here.length)people.append(node('span','当前无人执行','none'));
+  row.append(name,steps,facts,people);return row;
+ }));
+ const reader=new Map([...document.querySelectorAll('.agent')].map(n=>[n.dataset.name,{open:n.querySelector('details')?.open,top:n.querySelector('.logs').scrollTop,height:n.querySelector('.logs').scrollHeight}]));
+ $('agents').replaceChildren(...agents.map(a=>{
+  const section=node('section',undefined,'agent'),head=node('div',undefined,'agenthead');section.dataset.name=a.name;head.append(node('h2',a.name+' 工作与日志'),node('span',a.state,'status'+(a.state==='工作中'?'':' warn')));
+  section.append(head,node('p',positions(a,items),'position'),node('p',a.activity||a.reason),node('p',a.activity?a.reason:''),node('small','最近工作记录：'+stamp(a.last_update)+(a.task_id?' · '+a.task_id:'')));
+  const logs=node('div',undefined,'logs');logs.setAttribute('aria-label',a.name+'最近事件日志');
+  if(!(a.logs||[]).length)logs.append(node('p','尚无工作事件记录','muted'));
+  [...(a.logs||[])].reverse().forEach(e=>{const entry=node('div',undefined,'event');entry.append(node('time',stamp(e.time)+(e.task?' · '+e.task:'')),node('div',e.text));logs.append(entry);});section.append(logs);
+  if(a.name==='Grok'){const detail=node('details'),summary=node('summary','查看最近模型实际输出（保留原文）');detail.open=!!reader.get(a.name)?.open;detail.append(summary,node('pre',a.output||'当前任务没有输出记录'));section.append(detail);}
+  return section;
+ }));
+ for(const section of document.querySelectorAll('.agent')){const prior=reader.get(section.dataset.name),logs=section.querySelector('.logs');if(prior?.top>0)logs.scrollTop=prior.top+Math.max(0,logs.scrollHeight-prior.height);}
+ const w=d.watchdog||{},labels={PAUSED:'巡检中 · 尊重用户暂停',HEALTHY:'守护进程正常',RESTARTED:'已请求重启',IDLE:'空闲',BLOCKED:'自动恢复已停止',RESTART_LIMIT:'短时间重启次数到上限',RESTART_FAILED:'重启失败',CHECK_FAILED:'巡检失败'};
+ $('watchState').textContent=w.fresh?(labels[w.state]||w.state):'巡检记录过期或尚未启动，不能确认守护在运行';$('watchDetail').textContent=w.detail||'尚无记录';$('watchTime').textContent='上次巡检：'+stamp(w.checked_epoch)+' · '+(w.fresh?'下一次计划：'+stamp(w.next_check_epoch):'请检查本地巡检任务');
+}
+async function refresh(){if(refreshing)return;refreshing=true;clearTimeout(refreshTimer);const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),4000);try{const r=await fetch('/api/work',{cache:'no-store',signal:controller.signal});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(loadedRevision&&d.ui_revision&&loadedRevision!==d.ui_revision){location.reload();return;}lastSuccess=Date.now();lastData=d;disconnected=false;render(d);$('error').textContent='';}catch(e){disconnectedState(e.name==='AbortError'?'同步超过4秒，正在自动重连。':e.message);}finally{clearTimeout(timeout);refreshing=false;refreshTimer=setTimeout(refresh,3000);}}
+async function control(action){if(busy)return;busy=true;$('pause').disabled=$('resume').disabled=true;try{const r=await fetch('/api/work/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action})});const data=await r.json();if(!r.ok)throw Error(data.error);await refresh();}catch(e){$('error').textContent=e.message;}finally{busy=false;$('pause').disabled=$('resume').disabled=false;}}
+$('pause').onclick=()=>control('pause');$('resume').onclick=()=>control('resume');refresh();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});window.addEventListener('online',refresh);window.addEventListener('pageshow',refresh);window.addEventListener('focus',refresh);
+setInterval(()=>{const age=lastSuccess?Math.floor((Date.now()-lastSuccess)/1000):null;freshness.textContent=age===null?'等待首次成功同步':(disconnected?'尚未恢复连接；':'')+'上次成功同步 '+age+' 秒前';if(age!==null&&age>10&&!disconnected)disconnectedState('超过10秒没有成功同步，当前显示旧记录，正在自动重连。');},1000);
+if(window.frameElement)new ResizeObserver(()=>{window.frameElement.style.height=Math.ceil(document.body.getBoundingClientRect().height+8)+'px';}).observe(document.body);
+</script></body></html>

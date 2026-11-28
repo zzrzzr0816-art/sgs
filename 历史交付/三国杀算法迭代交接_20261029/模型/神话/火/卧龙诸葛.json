@@ -1,0 +1,163 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "神话/火/卧龙诸葛",
+  "general_id": "myth.卧龙诸葛",
+  "display_name": "卧龙诸葛",
+  "package": "神话",
+  "category": "火",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "神话",
+      "sub": "火",
+      "name": "卧龙诸葛",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/神话/火/卧龙诸葛.txt",
+    "sha256": "fdc3dbe1574ba5b878de771d405a2077c26c0f07981ec08bf0cbd8801e986598",
+    "raw_text": "卧龙诸葛\r\n\r\n【八阵】 锁定技，当你没装备防具时，始终视为你装备着【八卦阵】。\r\n【火计】 你可以将一张红色手牌当【火攻】使用。\r\n【看破】 你可以将一张黑色手牌当作【无懈可击】使用。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myth.卧龙诸葛.skill_1",
+      "name": "八阵",
+      "source_text": "锁定技，当你没装备防具时，始终视为你装备着【八卦阵】。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/神话/火/卧龙诸葛.txt",
+          "source_sha256": "fdc3dbe1574ba5b878de771d405a2077c26c0f07981ec08bf0cbd8801e986598",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myth.卧龙诸葛.skill_2",
+      "name": "火计",
+      "source_text": "你可以将一张红色手牌当【火攻】使用。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/神话/火/卧龙诸葛.txt",
+          "source_sha256": "fdc3dbe1574ba5b878de771d405a2077c26c0f07981ec08bf0cbd8801e986598",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myth.卧龙诸葛.skill_3",
+      "name": "看破",
+      "source_text": "你可以将一张黑色手牌当作【无懈可击】使用。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/神话/火/卧龙诸葛.txt",
+          "source_sha256": "fdc3dbe1574ba5b878de771d405a2077c26c0f07981ec08bf0cbd8801e986598",
+          "line_start": 5
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

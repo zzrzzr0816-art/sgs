@@ -1,0 +1,398 @@
+{
+  "schema_version": "structured-character-rules/1.0",
+  "template_id": "极/智/极诸葛亮",
+  "general_id": "ji.诸葛亮",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "mechanism_contracts": {},
+  "modeling_status": "STRUCTURED",
+  "execution_status": "NOT_INSTALLED",
+  "game_runtime_compatible": false,
+  "runtime_requirements": [
+    "RULE_IR_INTERPRETER",
+    "EVENT_CONTINUATIONS",
+    "SCOPED_HISTORY_AND_CHOICES"
+  ],
+  "skills": [
+    {
+      "skill_id": "ji.诸葛亮.skill_1",
+      "name": "三顾",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "AFTER_BECOME_TARGET"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "ADD_STATE",
+                "name": "targeted_card_count",
+                "value": 1
+              },
+              {
+                "op": "IF",
+                "condition": {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "op": "MOD",
+                      "args": [
+                        {
+                          "op": "STATE",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "targeted_card_count"
+                          ]
+                        },
+                        3
+                      ]
+                    },
+                    0
+                  ]
+                },
+                "then": [
+                  {
+                    "op": "ADD_MARK",
+                    "player": {
+                      "ref": "owner"
+                    },
+                    "mark": "谋略值",
+                    "value": 3
+                  },
+                  {
+                    "op": "PRIVATE_VIEW",
+                    "player": {
+                      "ref": "owner"
+                    },
+                    "cards": {
+                      "op": "TOP_CARDS",
+                      "args": [
+                        3
+                      ]
+                    },
+                    "result": "viewed"
+                  },
+                  {
+                    "op": "REORDER_DECK",
+                    "cards": {
+                      "ref": "local.viewed"
+                    },
+                    "top": {
+                      "ref": "choice.top"
+                    },
+                    "bottom": {
+                      "ref": "choice.bottom"
+                    },
+                    "partition": "ALL_DISTINCT_UIDS_EXACTLY_ONCE",
+                    "visibility": [
+                      {
+                        "ref": "owner"
+                      }
+                    ]
+                  }
+                ],
+                "otherwise": []
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {
+          "targeted_card_count": {
+            "initial": 0,
+            "scope": "MATCH"
+          }
+        },
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.诸葛亮.skill_1",
+        "source_sha256": "8323c869f492e5ace98a0cf5e1bb27debfa31a7e881a58e4fedfc068ef047a41"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    },
+    {
+      "skill_id": "ji.诸葛亮.skill_2",
+      "name": "演势",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "endpoint",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": [
+                    "TOP",
+                    "BOTTOM"
+                  ]
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "DRAW",
+                "player": {
+                  "ref": "owner"
+                },
+                "count": 1,
+                "endpoint": {
+                  "ref": "choice.endpoint"
+                },
+                "result": "drawn"
+              },
+              {
+                "op": "ANNOTATE_CARD",
+                "cards": {
+                  "ref": "local.drawn"
+                },
+                "tag": "演势",
+                "endpoint": {
+                  "ref": "choice.endpoint"
+                },
+                "duration": "PHASE_END"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "CARD_USE_END"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "PHASE_IS",
+                  "args": [
+                    "PLAY"
+                  ]
+                },
+                {
+                  "op": "HISTORY",
+                  "args": [
+                    "THIS_CARD_DRAWN_BY_YANSHI_IN_PHASE",
+                    {
+                      "ref": "owner"
+                    },
+                    "EVENT"
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "cards",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "CARDS",
+                "optional": false,
+                "selector": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT"
+                  ],
+                  "min": 1,
+                  "max": 1,
+                  "attributes": "EFFECTIVE"
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "DISCARD",
+                "cards": {
+                  "ref": "choice.cards"
+                },
+                "actor": {
+                  "ref": "owner"
+                },
+                "destination": "DISCARD_PILE"
+              },
+              {
+                "op": "DRAW",
+                "player": {
+                  "ref": "owner"
+                },
+                "count": 1,
+                "endpoint": {
+                  "op": "ENDPOINT",
+                  "args": [
+                    {
+                      "op": "EVENT_CARD",
+                      "args": []
+                    },
+                    "OPPOSITE"
+                  ]
+                }
+              },
+              {
+                "op": "ANNOTATE_CARD",
+                "cards": {
+                  "ref": "local.drawn"
+                },
+                "tag": "演势",
+                "endpoint": {
+                  "op": "ENDPOINT",
+                  "args": [
+                    {
+                      "op": "EVENT_CARD",
+                      "args": []
+                    },
+                    "OPPOSITE"
+                  ]
+                },
+                "duration": "PHASE_END"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "CARD_USE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.诸葛亮.skill_2",
+        "source_sha256": "e862e58e7d52a52ef6dab429a9b51e15fc2a71bce81bc504c35eed01571ca281"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "MATERIAL_SELECTION",
+            "selector": {
+              "owner": {
+                "ref": "owner"
+              },
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "min": 1,
+              "max": 1,
+              "attributes": "EFFECTIVE"
+            },
+            "ir_path": [
+              "branches",
+              1,
+              "choices",
+              0
+            ],
+            "resource_direction": "SELECTOR_OWNER_DEFINED"
+          }
+        ]
+      }
+    }
+  ]
+}

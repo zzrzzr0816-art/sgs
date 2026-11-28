@@ -1,0 +1,1071 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "志/悖/志曹操",
+  "general_id": "zhi.曹操",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将原始信息/志/悖/志曹操.txt",
+    "sha256": "0c75ca6d899fa2322acb224f15f6c2d436eb220951266a8e644b15dcec2cf868",
+    "raw_text": "志曹操\r\n\r\n【贰材】 [移志技]，每轮每名角色限一次，你使用的牌，昔：令体力值小于你的角色回复体力时，此回复值+1；今：对手牌数小于你的角色造成伤害时，此伤害值+1。你使用牌结算结束后，若你已失去所有游戏开始时或上次移志时拥有的手牌，你可以令“济时”增加一个基本牌牌名，然后摸两张牌并移志（你的移志不受次数限制）。\r\n【权时】 每回合限一次，当你受到伤害后，你可以获得X张点数为6~9的牌（X为“济时”描述中的基本牌名数）。若如此做，你可以交给伤害来源其中任意张牌，然后获得造成此伤害的牌（交出牌的牌名字数总和须不小于此牌的字数）。\r\n【济时】 每轮每种牌名限一次，你可以弃置一张牌并视为使用一张【桃】。若如此做，本轮你下次以此法使用牌时，失去1点体力。\r\n（机制说明·移志技：移志技具有“昔”和“今”两种技能状态及其对应效果，同一时间只有一种效果生效；游戏开始时，移志技处于“昔”状态，当你执行“移志”后，会切换到另一种状态；如无额外说明，每局游戏仅可执行一次“移志”。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "zhi.曹操.skill_1",
+      "name": "贰材",
+      "source_text": "[移志技]，每轮每名角色限一次，你使用的牌，昔：令体力值小于你的角色回复体力时，此回复值+1；今：对手牌数小于你的角色造成伤害时，此伤害值+1。你使用牌结算结束后，若你已失去所有游戏开始时或上次移志时拥有的手牌，你可以令“济时”增加一个基本牌牌名，然后摸两张牌并移志（你的移志不受次数限制）。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "RECOVER_MODIFY"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "op": "STATE",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "will"
+                      ]
+                    },
+                    "XI"
+                  ]
+                },
+                {
+                  "op": "OWNER_USED_CARD",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "LT",
+                  "args": [
+                    {
+                      "op": "HP",
+                      "args": [
+                        {
+                          "ref": "event.target"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "HP",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "EVENT_ADD",
+                "field": "amount",
+                "value": 1
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "ROUND",
+                "key": [
+                  "owner",
+                  "skill_id",
+                  "event.target"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "DAMAGE_CAUSING"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "op": "STATE",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "will"
+                      ]
+                    },
+                    "JIN"
+                  ]
+                },
+                {
+                  "op": "OWNER_USED_CARD",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "LT",
+                  "args": [
+                    {
+                      "op": "HAND_COUNT",
+                      "args": [
+                        {
+                          "ref": "event.target"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "HAND_COUNT",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "EVENT_ADD",
+                "field": "amount",
+                "value": 1
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "ROUND",
+                "key": [
+                  "owner",
+                  "skill_id",
+                  "event.target"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          },
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "CARD_USE_END"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "op": "COUNT",
+                      "args": [
+                        {
+                          "op": "SET_INTERSECTION",
+                          "args": [
+                            {
+                              "op": "PLAYER_CARDS",
+                              "args": [
+                                {
+                                  "ref": "owner"
+                                },
+                                [
+                                  "HAND"
+                                ]
+                              ]
+                            },
+                            {
+                              "op": "STATE",
+                              "args": [
+                                {
+                                  "ref": "owner"
+                                },
+                                "will_hand_snapshot"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    0
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "name",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": {
+                    "op": "AVAILABLE_NAMES",
+                    "args": [
+                      "BASIC"
+                    ]
+                  }
+                },
+                "exclude": {
+                  "op": "STATE",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "jishi_names"
+                  ]
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "SET_SKILL_OUTPUTS",
+                "skill": "济时",
+                "operation": "ADD_UNIQUE",
+                "name": {
+                  "ref": "choice.name"
+                }
+              },
+              {
+                "op": "DRAW",
+                "player": {
+                  "ref": "owner"
+                },
+                "count": 2,
+                "endpoint": "TOP"
+              },
+              {
+                "op": "SWITCH_STATE",
+                "name": "will",
+                "states": [
+                  "XI",
+                  "JIN"
+                ]
+              },
+              {
+                "op": "SNAPSHOT_HAND",
+                "player": {
+                  "ref": "owner"
+                },
+                "state": "will_hand_snapshot"
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B02"
+          },
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "MATCH_START"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": true,
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "SNAPSHOT_HAND",
+                "player": {
+                  "ref": "owner"
+                },
+                "state": "will_hand_snapshot"
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B03"
+          }
+        ],
+        "state": {
+          "will": {
+            "initial": "XI",
+            "scope": "MATCH"
+          },
+          "will_hand_snapshot": {
+            "initial": [],
+            "scope": "MATCH"
+          },
+          "jishi_names": {
+            "initial": [
+              "桃"
+            ],
+            "scope": "MATCH"
+          }
+        },
+        "rule_dependencies": [],
+        "mechanisms": [
+          "YIZHI"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "zhi.曹操.skill_1",
+        "source_sha256": "270b5f8c3c35e4afc94a366cbdc786006e505561fe3cf7d040121112cddcf896"
+      },
+      "rule_ir_sha256": "ae762d5436f4c5cb368fa60585e0a9e66d2ac3c336b72755567ea8159c081ac7"
+    },
+    {
+      "skill_id": "zhi.曹操.skill_2",
+      "name": "权时",
+      "source_text": "每回合限一次，当你受到伤害后，你可以获得X张点数为6~9的牌（X为“济时”描述中的基本牌名数）。若如此做，你可以交给伤害来源其中任意张牌，然后获得造成此伤害的牌（交出牌的牌名字数总和须不小于此牌的字数）。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "AFTER_DAMAGE"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "FIND_GAIN",
+                "player": {
+                  "ref": "owner"
+                },
+                "zones": [
+                  "DRAW_PILE"
+                ],
+                "selector": {
+                  "rank_min": 6,
+                  "rank_max": 9
+                },
+                "count": {
+                  "op": "COUNT",
+                  "args": [
+                    {
+                      "op": "STATE",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "jishi_names"
+                      ]
+                    }
+                  ]
+                },
+                "selection": "RULE_CHOICE_UNRESOLVED",
+                "on_shortage": "GAIN_AVAILABLE",
+                "result": "quanshi"
+              },
+              {
+                "op": "SELECT_CARDS",
+                "choice": {
+                  "id": "give",
+                  "player": {
+                    "ref": "owner"
+                  },
+                  "type": "CARDS",
+                  "optional": false,
+                  "selector": {
+                    "owner": {
+                      "ref": "owner"
+                    },
+                    "zones": [
+                      "HAND"
+                    ],
+                    "min": 0,
+                    "max": {
+                      "op": "COUNT",
+                      "args": [
+                        {
+                          "ref": "local.quanshi"
+                        }
+                      ]
+                    },
+                    "attributes": "EFFECTIVE",
+                    "allowed": {
+                      "ref": "local.quanshi"
+                    }
+                  }
+                },
+                "player": {
+                  "ref": "owner"
+                },
+                "optional": true
+              },
+              {
+                "op": "IF",
+                "condition": {
+                  "op": "AND",
+                  "args": [
+                    {
+                      "op": "LIVING_SOURCE",
+                      "args": []
+                    },
+                    {
+                      "op": "GE",
+                      "args": [
+                        {
+                          "op": "SUM",
+                          "args": [
+                            {
+                              "op": "NAME_LENGTH",
+                              "args": [
+                                {
+                                  "ref": "choice.give"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "op": "NAME_LENGTH",
+                          "args": [
+                            {
+                              "op": "EVENT_CARD",
+                              "args": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "op": "MOVE_CARDS",
+                    "cards": {
+                      "ref": "choice.give"
+                    },
+                    "zone": "HAND",
+                    "owner": {
+                      "ref": "event.source"
+                    }
+                  },
+                  {
+                    "op": "MOVE_CARDS",
+                    "cards": {
+                      "op": "OBTAINABLE",
+                      "args": [
+                        {
+                          "op": "CARD_SUBCARDS",
+                          "args": [
+                            {
+                              "op": "EVENT_CARD",
+                              "args": []
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "zone": "HAND",
+                    "owner": {
+                      "ref": "owner"
+                    }
+                  }
+                ],
+                "otherwise": []
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "zhi.曹操.skill_2",
+        "source_sha256": "e64c255e16a309d7dd99d65c0c14898cc2704d1f60ed9f629a7b66ab3df202dc"
+      },
+      "rule_ir_sha256": "f6ec7ab6152d8dfcbc6ccfdf9efd583f0e88305cae9edf67ee93697905bc4cc9"
+    },
+    {
+      "skill_id": "zhi.曹操.skill_3",
+      "name": "济时",
+      "source_text": "每轮每种牌名限一次，你可以弃置一张牌并视为使用一张【桃】。若如此做，本轮你下次以此法使用牌时，失去1点体力。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [
+              {
+                "op": "DISCARD",
+                "cards": {
+                  "ref": "choice.cards"
+                },
+                "actor": {
+                  "ref": "owner"
+                },
+                "destination": "DISCARD_PILE"
+              }
+            ],
+            "choices": [
+              {
+                "id": "name",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": {
+                    "op": "STATE",
+                    "args": [
+                      {
+                        "ref": "owner"
+                      },
+                      "jishi_names"
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "cards",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "CARDS",
+                "optional": false,
+                "selector": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT"
+                  ],
+                  "min": 1,
+                  "max": 1,
+                  "attributes": "EFFECTIVE"
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "CHOOSE",
+                "id": "pay_hp",
+                "value": {
+                  "op": "STATE",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "jishi_pay_hp_next"
+                  ]
+                },
+                "cases": {
+                  "true": [
+                    {
+                      "op": "LOSE_HP",
+                      "target": {
+                        "ref": "owner"
+                      },
+                      "amount": 1
+                    }
+                  ],
+                  "false": []
+                }
+              },
+              {
+                "op": "USE_CARD",
+                "player": {
+                  "ref": "owner"
+                },
+                "name": {
+                  "ref": "choice.name"
+                },
+                "targets": {
+                  "ref": "choice.target"
+                },
+                "virtual": true,
+                "validation": [
+                  "SKILL_GRANTED_USE_WINDOW",
+                  "NORMAL_TARGETS",
+                  "NORMAL_DISTANCE",
+                  "NORMAL_QUOTA"
+                ]
+              },
+              {
+                "op": "SET_STATE",
+                "name": "jishi_pay_hp_next",
+                "value": true,
+                "scope": "ROUND"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "ROUND",
+                "key": [
+                  "owner",
+                  "skill_id",
+                  "choice.name"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "DYING_RESPONSE"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": true,
+            "costs": [
+              {
+                "op": "DISCARD",
+                "cards": {
+                  "ref": "choice.cards"
+                },
+                "actor": {
+                  "ref": "owner"
+                },
+                "destination": "DISCARD_PILE"
+              }
+            ],
+            "choices": [
+              {
+                "id": "name",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": {
+                    "op": "STATE",
+                    "args": [
+                      {
+                        "ref": "owner"
+                      },
+                      "jishi_names"
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "cards",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "CARDS",
+                "optional": false,
+                "selector": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT"
+                  ],
+                  "min": 1,
+                  "max": 1,
+                  "attributes": "EFFECTIVE"
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "IF",
+                "condition": {
+                  "op": "STATE",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "jishi_pay_hp_next"
+                  ]
+                },
+                "then": [
+                  {
+                    "op": "LOSE_HP",
+                    "target": {
+                      "ref": "owner"
+                    },
+                    "amount": 1
+                  }
+                ],
+                "otherwise": []
+              },
+              {
+                "op": "USE_CARD",
+                "player": {
+                  "ref": "owner"
+                },
+                "name": {
+                  "ref": "choice.name"
+                },
+                "targets": [
+                  {
+                    "ref": "event.dying_player"
+                  }
+                ],
+                "virtual": true,
+                "validation": [
+                  "SKILL_GRANTED_USE_WINDOW",
+                  "NORMAL_TARGETS",
+                  "NORMAL_DISTANCE",
+                  "NORMAL_QUOTA"
+                ]
+              },
+              {
+                "op": "SET_STATE",
+                "name": "jishi_pay_hp_next",
+                "value": true,
+                "scope": "ROUND"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "ROUND",
+                "key": [
+                  "owner",
+                  "skill_id",
+                  "choice.name"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          },
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "RESPONSE_WINDOW_OPEN",
+                "responses": [
+                  "闪"
+                ]
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "IN",
+                  "args": [
+                    {
+                      "ref": "choice.name"
+                    },
+                    {
+                      "op": "STATE",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "jishi_names"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "choice.name"
+                    },
+                    {
+                      "ref": "event.requested_response"
+                    }
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.response_action"
+                    },
+                    "USE_CARD"
+                  ]
+                }
+              ]
+            },
+            "costs": [
+              {
+                "op": "DISCARD",
+                "cards": {
+                  "ref": "choice.cards"
+                },
+                "actor": {
+                  "ref": "owner"
+                },
+                "destination": "DISCARD_PILE"
+              }
+            ],
+            "choices": [
+              {
+                "id": "name",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": {
+                    "op": "STATE",
+                    "args": [
+                      {
+                        "ref": "owner"
+                      },
+                      "jishi_names"
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "cards",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "CARDS",
+                "optional": false,
+                "selector": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT"
+                  ],
+                  "min": 1,
+                  "max": 1,
+                  "attributes": "EFFECTIVE"
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "CHOOSE",
+                "id": "pay_hp",
+                "value": {
+                  "op": "STATE",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "jishi_pay_hp_next"
+                  ]
+                },
+                "cases": {
+                  "true": [
+                    {
+                      "op": "LOSE_HP",
+                      "target": {
+                        "ref": "owner"
+                      },
+                      "amount": 1
+                    }
+                  ],
+                  "false": []
+                }
+              },
+              {
+                "op": "USE_CARD",
+                "player": {
+                  "ref": "owner"
+                },
+                "name": {
+                  "ref": "choice.name"
+                },
+                "targets": {
+                  "ref": "choice.target"
+                },
+                "virtual": true,
+                "validation": [
+                  "SKILL_GRANTED_USE_WINDOW",
+                  "NORMAL_TARGETS",
+                  "NORMAL_DISTANCE",
+                  "NORMAL_QUOTA"
+                ]
+              },
+              {
+                "op": "SET_STATE",
+                "name": "jishi_pay_hp_next",
+                "value": true,
+                "scope": "ROUND"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "ROUND",
+                "key": [
+                  "owner",
+                  "skill_id",
+                  "choice.name"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B02"
+          }
+        ],
+        "state": {
+          "jishi_pay_hp_next": {
+            "initial": false,
+            "scope": "ROUND"
+          }
+        },
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "zhi.曹操.skill_3",
+        "source_sha256": "8c6f2c7382cf5c2fd01f06e3157484baec549090dc68c4dc177733f8c546265c"
+      },
+      "rule_ir_sha256": "62e6c390b13d018a3702ae0b9178e8eb0d7b3ad7aa11b83428d3356b795e30b3"
+    }
+  ],
+  "mechanism_contracts": {
+    "YIZHI": {
+      "evidence_sha256": "346885bd14187a6bf716dd51bec5295a1e49f05fad6815ebc7c51f3ba08d6790",
+      "contract": {
+        "states": [
+          "XI",
+          "JIN"
+        ],
+        "initial": "XI",
+        "simultaneous_active_states": 1,
+        "switch": "TO_OTHER_STATE",
+        "usage_limit": {
+          "scope": "MATCH",
+          "count": 1,
+          "skill_override_allowed": true
+        },
+        "activation_window": {
+          "ref": "skill.will_shift_timing"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "limited.徐氏",
+  "display_name": "徐氏",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "限定",
+  "source_category": "杰",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将原始信息/限定/杰/徐氏.txt",
+    "sha256": "e8ba3e9c2ae8769b22989b6cb61f78e4a08d7077b913794afdd4a3522f25269c",
+    "raw_text": "徐氏\r\n\r\n【问卦】 任意角色的出牌阶段限一次，其可以交给你一张牌，然后你可以将一张牌置于牌堆顶或牌堆底，你与其从另一端各摸一张牌。\r\n【伏诛】 一名角色的结束阶段，若牌堆剩余牌数不大于\"问卦\"发动次数的二十倍，则你可以依次对其使用牌堆中所有的【杀】（不能超过游戏人数），然后重新记录【问卦】的发动次数，并将牌堆重新洗牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.徐氏.skill_1",
+      "display_name": "问卦",
+      "rule_text": "任意角色的出牌阶段限一次，其可以交给你一张牌，然后你可以将一张牌置于牌堆顶或牌堆底，你与其从另一端各摸一张牌。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": true,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/杰/徐氏.txt",
+          "source_sha256": "e8ba3e9c2ae8769b22989b6cb61f78e4a08d7077b913794afdd4a3522f25269c",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "limited.徐氏.skill_2",
+      "display_name": "伏诛",
+      "rule_text": "一名角色的结束阶段，若牌堆剩余牌数不大于\"问卦\"发动次数的二十倍，则你可以依次对其使用牌堆中所有的【杀】（不能超过游戏人数），然后重新记录【问卦】的发动次数，并将牌堆重新洗牌。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/杰/徐氏.txt",
+          "source_sha256": "e8ba3e9c2ae8769b22989b6cb61f78e4a08d7077b913794afdd4a3522f25269c",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [],
+  "source_issues": []
+}

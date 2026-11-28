@@ -1,0 +1,38 @@
+{
+  "scope": "Current executable standard rule slice, not all 351 generals or exhaustive combination certification",
+  "general_count": 26,
+  "skill_count": 41,
+  "interface_tests": 22,
+  "full_regression_tests": 507,
+  "all_passed": true,
+  "external_model_calls": 0,
+  "training_performed": false,
+  "closed_loop": {
+    "turns": 34,
+    "steps": 580,
+    "winner_team": 1,
+    "replay_equal": true,
+    "current_engine_log_replay_equal": true
+  },
+  "privacy_checks": [
+    "Hidden enemy hand ids/attributes excluded",
+    "Deck order and RNG excluded",
+    "Enemy hand reorder and identity replacement leave observer/action list unchanged",
+    "Hidden selection uses opaque slots",
+    "Private Yiji cards visible only to decision owner"
+  ],
+  "remaining": [
+    "Other 325 generals uncompiled",
+    "Virtual rank rules remain unresolved where no concrete source",
+    "Extra-turn and general skill lifecycle coverage not added",
+    "Legacy LLM player migration not implemented",
+    "Exhaustive cost-subset generation is a correctness reference; training throughput not benchmarked"
+  ],
+  "source_sha256": {
+    "世界模型/agent_api.py": "95bb303383068306e5e8676dca6aad7ae6c0f6e256091ad2275e94ad33888892",
+    "世界模型/virtual_policy.py": "adb6a809bb5105358cdea05475a169ac110fa081535c8d3b977303fda177681b",
+    "世界模型/core.py": "7a531ec9407b0c2fd8abeb10aa0b547cf494d46bc7f2dbb09e95d1881a18f9a0",
+    "世界模型/standard_runtime.py": "3c808ca023865c38d506acbd8ef780f2d0b9605f85ecb916f963dda38b1252d7",
+    "测试/test_agent_api.py": "f25c419bb0ec55d8f8b52203a58a363e0d69db9840de4350b66890b9f6a09b5f"
+  }
+}

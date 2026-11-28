@@ -1,0 +1,85 @@
+{
+  "version": "v2.0",
+  "search": {
+    "algorithm": "AL_ISMCTS",
+    "uctConstant": 0.7,
+    "puctConstant": 1.0,
+    "progressiveWideningK": 2.5,
+    "progressiveWideningAlpha": 0.5,
+    "maxDecisionDepth": 12,
+    "maxForcedTransitions": 128,
+    "rolloutHorizon": 24,
+    "iterationLimit": 64
+  },
+  "belief": {
+    "particleCount": 64,
+    "essResampleRatio": 0.5,
+    "systematicResampling": true,
+    "strictInformationBoundary": true
+  },
+  "evaluation": {
+    "aliveWeight": 0.35,
+    "hpWeight": 0.6,
+    "cardWeight": 0.05,
+    "equipmentWeight": 0.06,
+    "initiativeWeight": 0.06,
+    "deathThreatWeight": 0.15,
+    "resourceWeight": 0.15,
+    "synergyWeight": 0.1
+  },
+  "risk": {
+    "riskWeight": 0.15,
+    "cvarAlpha": 0.10
+  },
+  "runtime": {
+    "normalBudgetMs": 200,
+    "complexBudgetMs": 500,
+    "fallbackEnabled": true,
+    "anytimeSearch": true
+  },
+  "debug": {
+    "traceEnabled": true,
+    "deterministicSeed": true,
+    "hiddenCardLogging": false
+  },
+  "draft": {
+    "wStrength": 0.4,
+    "wSynergy": 0.3,
+    "wSeat": 0.15,
+    "wCounter": 0.15,
+    "delta": 0.02,
+    "kStrength": 200,
+    "budgetMs": 60000
+  },
+  "mulligan": {
+    "wOpen": 0.5,
+    "wNeed": 0.3,
+    "wCurve": 0.2,
+    "kOpen": 20,
+    "curveActions": 4
+  },
+  "htn": {
+    "tauAttack": 0.0,
+    "tauSkill": 0.0,
+    "tauEnd": 0.5,
+    "tauKeep": 1.0,
+    "maxCandidates": 24,
+    "simulationMaxSteps": 600,
+    "unknownResponsePrior": 0.15,
+    "responseProbabilityFloor": 0.01,
+    "keepWUse": 1.0,
+    "keepWOptional": 0.6,
+    "keepWNeed": 0.8,
+    "keepWCost": 0.7
+  },
+  "tactical": {
+    "maxStates": 2048,
+    "maxMs": 500,
+    "responseDepth": 8,
+    "killDepth": 8,
+    "branchDepth": 6,
+    "rescueDepth": 12,
+    "tieEpsilon": 0.000001,
+    "irreversibleCost": 0.02
+  }
+}

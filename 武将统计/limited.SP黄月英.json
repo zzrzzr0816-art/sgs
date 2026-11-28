@@ -1,0 +1,125 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "limited.SP黄月英",
+  "display_name": "SP黄月英",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "限定",
+  "source_category": "SP",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将原始信息/限定/SP/SP黄月英.txt",
+    "sha256": "d5ae169177e663360e8ba718f739e339055de2e0b2aab67b2055a88f2c27efd5",
+    "raw_text": "SP黄月英\r\n\r\n【机巧】 出牌阶段开始时，你可以弃置任意张装备牌，然后你亮出牌堆顶两倍数量的牌，获得其中的非装备牌。\r\n【玲珑】 锁定技，若你的装备区：1.没有防具牌，你视为装备着【八卦阵】；2.没有坐骑牌，你的手牌上限+2；3.没有装备牌，你使用的【杀】和普通锦囊牌不能被响应。\r\n【奇才】 锁定技，你使用锦囊牌无距离限制。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.SP黄月英.skill_1",
+      "display_name": "机巧",
+      "rule_text": "出牌阶段开始时，你可以弃置任意张装备牌，然后你亮出牌堆顶两倍数量的牌，获得其中的非装备牌。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/SP/SP黄月英.txt",
+          "source_sha256": "d5ae169177e663360e8ba718f739e339055de2e0b2aab67b2055a88f2c27efd5",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "limited.SP黄月英.skill_2",
+      "display_name": "玲珑",
+      "rule_text": "锁定技，若你的装备区：1.没有防具牌，你视为装备着【八卦阵】；2.没有坐骑牌，你的手牌上限+2；3.没有装备牌，你使用的【杀】和普通锦囊牌不能被响应。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/SP/SP黄月英.txt",
+          "source_sha256": "d5ae169177e663360e8ba718f739e339055de2e0b2aab67b2055a88f2c27efd5",
+          "line_start": 4
+        }
+      ]
+    },
+    {
+      "skill_id": "limited.SP黄月英.skill_3",
+      "display_name": "奇才",
+      "rule_text": "锁定技，你使用锦囊牌无距离限制。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "distance_check"
+        ],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/SP/SP黄月英.txt",
+          "source_sha256": "d5ae169177e663360e8ba718f739e339055de2e0b2aab67b2055a88f2c27efd5",
+          "line_start": 5
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [],
+  "source_issues": []
+}

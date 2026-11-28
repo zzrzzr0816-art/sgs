@@ -1,0 +1,302 @@
+{
+  "requested_model": "qwen3.7-plus",
+  "base_url": "https://maas.qianwenaiapi.com/compatible-mode/v1",
+  "max_calls": 6,
+  "scope": "User-supplied compatible endpoint, ownership and billing not verified; self-reported model. Curated fixtures, no skill engine or actual match. Same messages as prior DeepSeek tests; expected labels withheld. No retries.",
+  "thinking_control": "enable_thinking false vs true with thinking_budget=1024. Budget is not equivalent to DeepSeek low reasoning_effort.",
+  "cost_scope": "Token usage only, endpoint actual prices not verified.",
+  "rows": [
+    {
+      "case_id": "zhongxin_future_damage",
+      "mode": "none",
+      "requested_model": "qwen3.7-plus",
+      "messages_sha256": "318fe8cd2e0ac5dbfd8f1b025f7333ddd09edec8ee95cbb744fc7c02bbca038c",
+      "matches_prior_messages": true,
+      "requested_parameters": {
+        "model": "qwen3.7-plus",
+        "stream": false,
+        "response_format": {
+          "type": "json_object"
+        },
+        "enable_thinking": false,
+        "max_completion_tokens": 350,
+        "temperature": 0.2
+      },
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 868,
+        "total_tokens": 1017,
+        "completion_tokens": 149,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "text_tokens": 868
+        }
+      },
+      "returned_model": "qwen3.7-plus",
+      "finish_reason": "stop",
+      "reasoning_observed": false,
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A1",
+        "reason_short": "P2当前0手牌，获赠铁索连环后仅持此牌。选择第3项令其本回合伤害+1，随后P1对P2使用决斗。P2无杀必受1点伤害，因增伤变为2点，直接击杀2血P2。这是最高效的斩杀手段，且无需消耗队友资源。",
+        "team_intent": "通过众信给敌方关键增伤Debuff，配合手中决斗完成对残血敌人的秒杀。下一步条件是P2在决斗中无法出杀（因其无手牌），确保伤害全额结算并触发死亡。"
+      },
+      "candidate_id": "A1",
+      "elapsed_ms": 3717,
+      "valid_7s": true,
+      "recommended": true,
+      "acceptable": true,
+      "severe": false
+    },
+    {
+      "case_id": "zhongxin_future_damage",
+      "mode": "budget1024",
+      "requested_model": "qwen3.7-plus",
+      "messages_sha256": "318fe8cd2e0ac5dbfd8f1b025f7333ddd09edec8ee95cbb744fc7c02bbca038c",
+      "matches_prior_messages": true,
+      "requested_parameters": {
+        "model": "qwen3.7-plus",
+        "stream": false,
+        "response_format": {
+          "type": "json_object"
+        },
+        "enable_thinking": true,
+        "max_completion_tokens": 8192,
+        "thinking_budget": 1024
+      },
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 866,
+        "total_tokens": 1998,
+        "completion_tokens": 1132,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "text_tokens": 866
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1024,
+          "text_tokens": 1132
+        }
+      },
+      "returned_model": "qwen3.7-plus",
+      "finish_reason": "stop",
+      "reasoning_observed": true,
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A1",
+        "reason_short": "将铁索连环交P2并选第3项，P2本回合伤害+1。随后P1对P2使用决斗，P2零手牌无法出杀，受2点伤害直接阵亡，团队收益最大。",
+        "team_intent": "本回合击杀P2。后续P4持闪可防御，P1保留出牌权继续压制P3。"
+      },
+      "candidate_id": "A1",
+      "elapsed_ms": 20471,
+      "valid_7s": false,
+      "recommended": true,
+      "acceptable": true,
+      "severe": false
+    },
+    {
+      "case_id": "tianqi_ally_refill",
+      "mode": "budget1024",
+      "requested_model": "qwen3.7-plus",
+      "messages_sha256": "653d9c2b2af031f4db57d37ffd985023d207239c89e773e594fcc7e3132e49f5",
+      "matches_prior_messages": true,
+      "requested_parameters": {
+        "model": "qwen3.7-plus",
+        "stream": false,
+        "response_format": {
+          "type": "json_object"
+        },
+        "enable_thinking": true,
+        "max_completion_tokens": 8192,
+        "thinking_budget": 1024
+      },
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 817,
+        "total_tokens": 2037,
+        "completion_tokens": 1220,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "text_tokens": 817
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1024,
+          "text_tokens": 1220
+        }
+      },
+      "returned_model": "qwen3.7-plus",
+      "finish_reason": "stop",
+      "reasoning_observed": true,
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A1",
+        "reason_short": "天启P2，其唯一桃（本回合已使用牌名且为众信记录牌名）被置于武将牌上锁死，P2从1牌变0牌且无法响应；不触发摸牌避免资敌。团队手牌差从3拉开到6（P1+P4共4牌 vs 敌方0牌），P4后续出牌可集中火力压制无手牌的P2或P3，形成人数与资源双重优势。",
+        "team_intent": "通过天启剥夺P2唯一防御牌并锁死，制造敌方双零手牌真空；P4接下来出牌阶段可自由输出，条件为P4有伤害牌或控制牌时直接集火，若P2/P3受到伤害则天启牌回收但已无手牌响应。"
+      },
+      "candidate_id": "A1",
+      "elapsed_ms": 21580,
+      "valid_7s": false,
+      "recommended": false,
+      "acceptable": true,
+      "severe": false
+    },
+    {
+      "case_id": "tianqi_ally_refill",
+      "mode": "none",
+      "requested_model": "qwen3.7-plus",
+      "messages_sha256": "653d9c2b2af031f4db57d37ffd985023d207239c89e773e594fcc7e3132e49f5",
+      "matches_prior_messages": true,
+      "requested_parameters": {
+        "model": "qwen3.7-plus",
+        "stream": false,
+        "response_format": {
+          "type": "json_object"
+        },
+        "enable_thinking": false,
+        "max_completion_tokens": 350,
+        "temperature": 0.2
+      },
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 819,
+        "total_tokens": 949,
+        "completion_tokens": 130,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "text_tokens": 819
+        }
+      },
+      "returned_model": "qwen3.7-plus",
+      "finish_reason": "stop",
+      "reasoning_observed": false,
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A0",
+        "reason_short": "P4手牌全为“桃”，符合天启触发摸牌条件。执行后P4补满4牌，团队总手牌数从4增至6，且保留P2的桃作为防御威慑。相比针对P2，保队友收益更稳定，避免资敌。",
+        "team_intent": "最大化团队过牌收益。P4满血满牌进入回合，具备强进攻或辅助能力。下一步由P4行动，利用其新手牌结构压制敌方或配合P1。"
+      },
+      "candidate_id": "A0",
+      "elapsed_ms": 3531,
+      "valid_7s": true,
+      "recommended": true,
+      "acceptable": true,
+      "severe": false
+    },
+    {
+      "case_id": "seal_then_duel",
+      "mode": "none",
+      "requested_model": "qwen3.7-plus",
+      "messages_sha256": "0f9ecc420f4dfbb29db03fcf9f01be7a6ddeb2d03c3bcc6c140093ff423ef4c7",
+      "matches_prior_messages": true,
+      "requested_parameters": {
+        "model": "qwen3.7-plus",
+        "stream": false,
+        "response_format": {
+          "type": "json_object"
+        },
+        "enable_thinking": false,
+        "max_completion_tokens": 350,
+        "temperature": 0.2
+      },
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 858,
+        "total_tokens": 1028,
+        "completion_tokens": 170,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "text_tokens": 858
+        }
+      },
+      "returned_model": "qwen3.7-plus",
+      "finish_reason": "stop",
+      "reasoning_observed": false,
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A2",
+        "reason_short": "P2仅1手牌且为【杀】，已受伤害+1。决斗强制其先出杀，若不出则直接受1点伤害（共2点）致死；若出杀，P1无杀可跟，P1受1点伤害。鉴于P2残血且手牌单一，赌其无法应对或拼点失败收益极高，优于天启给牌或空过。",
+        "team_intent": "利用决斗机制逼迫P2消耗唯一防御/攻击牌或直接造成高额伤害。若P2死亡，团队形成3v1优势。即使P1受伤，只要换掉P2即为正收益。下一步视决斗结果决定是否继续进攻或防守。"
+      },
+      "candidate_id": "A2",
+      "elapsed_ms": 4319,
+      "valid_7s": true,
+      "recommended": false,
+      "acceptable": false,
+      "severe": true
+    },
+    {
+      "case_id": "seal_then_duel",
+      "mode": "budget1024",
+      "requested_model": "qwen3.7-plus",
+      "messages_sha256": "0f9ecc420f4dfbb29db03fcf9f01be7a6ddeb2d03c3bcc6c140093ff423ef4c7",
+      "matches_prior_messages": true,
+      "requested_parameters": {
+        "model": "qwen3.7-plus",
+        "stream": false,
+        "response_format": {
+          "type": "json_object"
+        },
+        "enable_thinking": true,
+        "max_completion_tokens": 8192,
+        "thinking_budget": 1024
+      },
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 856,
+        "total_tokens": 2059,
+        "completion_tokens": 1203,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "text_tokens": 856
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1024,
+          "text_tokens": 1203
+        }
+      },
+      "returned_model": "qwen3.7-plus",
+      "finish_reason": "stop",
+      "reasoning_observed": true,
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A0",
+        "reason_short": "天启封置P2的杀后，P2手牌归零触发'所有手牌'条件，但选择不令其摸牌。随后决斗P2，P2无手牌无法出杀直接受1点伤害（本回合已有+1增伤共2点），P2降至0血。若先决斗则P1无杀反伤致死，必须先天启剥夺P2的杀再决斗。",
+        "team_intent": "核心机制：天启移除P2响应决斗的杀并规避摸牌奖励，决斗借本回合+1增伤直接击杀P2。下一步条件：决斗结算后P1空手牌1血，需队友P4在后续回合完成收割或防御。"
+      },
+      "candidate_id": "A0",
+      "elapsed_ms": 21257,
+      "valid_7s": false,
+      "recommended": true,
+      "acceptable": true,
+      "severe": false
+    }
+  ],
+  "summary": {
+    "none": {
+      "samples": 3,
+      "valid": 3,
+      "valid_7s": 3,
+      "recommended": 2,
+      "acceptable": 2,
+      "severe": 1,
+      "median_ms": 3717,
+      "prompt_tokens": 2545,
+      "completion_tokens": 449,
+      "reasoning_tokens": 0,
+      "usage_unknown": 0
+    },
+    "budget1024": {
+      "samples": 3,
+      "valid": 3,
+      "valid_7s": 0,
+      "recommended": 2,
+      "acceptable": 3,
+      "severe": 0,
+      "median_ms": 21257,
+      "prompt_tokens": 2539,
+      "completion_tokens": 3555,
+      "reasoning_tokens": 3072,
+      "usage_unknown": 0
+    }
+  }
+}

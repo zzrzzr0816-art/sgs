@@ -1,0 +1,226 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "万象/坎/糜竺",
+  "general_id": "myriad.糜竺",
+  "display_name": "糜竺",
+  "package": "万象",
+  "category": "坎",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "万象",
+      "sub": "坎",
+      "name": "糜竺",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/万象/坎/糜竺.txt",
+    "sha256": "852c0a5c990163d72b2d5f88c3f65fd8ea0cf93500393577c61677cc05475490",
+    "raw_text": "糜竺\r\n\r\n【资援】 出牌阶段限一次，你可以将任意张点数之和为13的手牌交给一名其他角色，然后该角色回复1点体力。\r\n【巨贾】 巨贾[gǔ]，锁定技，你的手牌上限+X；游戏开始时，你多摸X张牌。（X为你的体力上限数）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.糜竺.skill_1",
+      "name": "资援",
+      "source_text": "出牌阶段限一次，你可以将任意张点数之和为13的手牌交给一名其他角色，然后该角色回复1点体力。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/坎/糜竺.txt",
+          "source_sha256": "852c0a5c990163d72b2d5f88c3f65fd8ea0cf93500393577c61677cc05475490",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "limit": 1,
+        "limit_scope": "PHASE",
+        "kan_ziyuan": true,
+        "cards": {
+          "zones": [
+            "HAND"
+          ],
+          "min": 1,
+          "max": "AVAILABLE"
+        },
+        "target": {
+          "other": true
+        },
+        "effects": [
+          {
+            "op": "ZIYUAN"
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "SELECTED_TARGETS_LIVING"
+          ],
+          "bindings": {
+            "cards": [
+              "cards"
+            ],
+            "target": [
+              "target"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "PHASE"
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "myriad.糜竺.skill_2",
+      "name": "巨贾",
+      "source_text": "巨贾[gǔ]，锁定技，你的手牌上限+X；游戏开始时，你多摸X张牌。（X为你的体力上限数）",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/坎/糜竺.txt",
+          "source_sha256": "852c0a5c990163d72b2d5f88c3f65fd8ea0cf93500393577c61677cc05475490",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "queries": [
+          {
+            "property": "hand_limit",
+            "operation": "ADD",
+            "value": {
+              "op": "MAX_HP",
+              "args": [
+                {
+                  "ref": "owner"
+                }
+              ]
+            }
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "MATCH_START",
+            "optional": false,
+            "when": {
+              "op": "JVGU_START",
+              "args": [
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "JVGU"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "PASSIVE_MODIFIER",
+      "timing": [
+        {
+          "event": "RULE_QUERY"
+        },
+        {
+          "event": "MATCH_START"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "MATCH_START"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "hand_limit"
+          },
+          "ir_path": [
+            "queries",
+            0
+          ],
+          "optional": false
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

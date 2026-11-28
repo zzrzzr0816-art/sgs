@@ -1,0 +1,10 @@
+{
+  "schema_version": "runtime-character/1.0",
+  "template_id": "标/猛/许褚",
+  "general_id": "standard.xu_chu",
+  "execution_status": "EXECUTABLE",
+  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":"male","faction":null},
+  "skills": [
+    {"skill_id":"standard.xu_chu.skill_1","name":"裸衣","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"DAMAGE_CAUSING"}],"optional":true,"priority":0,"executable_ir":{"stage":"DAMAGE_CAUSING","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"OWNER_USED_DAMAGE_CARD","args":[]},{"op":"IN","args":[{"op":"DAMAGE_CARD_NAME","args":[]},["杀","火杀","雷杀","决斗"]]},{"op":"GT","args":[{"op":"OWN_CARD_COUNT","args":[{"ref":"owner"}]},0]}]},"choice_cards":{"zones":["HAND","EQUIPMENT"],"min":1,"max":1},"effects":[{"op":"DISCARD_SELECTED"},{"op":"EVENT_ADD","field":"amount","value":1}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"DAMAGE_CAUSING"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"choice_cards":["choice_cards"],"effects":["effects"]}}],"resolution_links":[],"rule_notes":["本项目版本在 DAMAGE_MODIFY 节点弃1张手牌或装备牌，令自己使用杀类或决斗造成的当前伤害增加1；不是传统摸牌阶段裸衣。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_SELECTION","selector":{"zones":["HAND","EQUIPMENT"],"min":1,"max":1},"ir_path":["choice_cards"]}]}}
+  ]
+}

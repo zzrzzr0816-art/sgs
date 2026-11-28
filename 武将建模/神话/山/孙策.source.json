@@ -1,0 +1,499 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "神话/山/孙策",
+  "general_id": "myth.孙策",
+  "display_name": "孙策",
+  "package": "神话",
+  "category": "山",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "神话",
+      "sub": "山",
+      "name": "孙策",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/神话/山/孙策.txt",
+    "sha256": "07e1399d4481a67080085661ff9d32d8d3794afe578cbe462230a2cc00f84508",
+    "raw_text": "孙策\r\n\r\n【激昂】 当你使用【决斗】或红色【杀】指定目标后，或成为【决斗】或红色【杀】的目标后，你可以摸一张牌。\r\n【魂姿】 觉醒技，准备阶段，若你的体力值为1，你减1点体力上限，然后获得技能[英姿]和[英魂]。\r\n【英姿】 摸牌阶段，你可以多摸一张牌。\r\n【英魂】 准备阶段，若你已受伤，你可以选择一名其他角色并选择一项：1.令其摸X张牌，然后弃置一张牌；2.令其摸一张牌，然后弃置X张牌。（X为你已损失的体力值）\r\n（注：[英姿]、[英魂]为【魂姿】觉醒后获得的技能，描述取自单独技能浮窗截图。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myth.孙策.skill_1",
+      "name": "激昂",
+      "source_text": "当你使用【决斗】或红色【杀】指定目标后，或成为【决斗】或红色【杀】的目标后，你可以摸一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/山/孙策.txt",
+          "source_sha256": "07e1399d4481a67080085661ff9d32d8d3794afe578cbe462230a2cc00f84508",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "listeners": [
+          {
+            "stage": "TARGET_CONFIRMED",
+            "optional": true,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "RED_SLASH_OR_DUEL"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "DRAW",
+                "player": {
+                  "ref": "owner"
+                },
+                "count": 1
+              }
+            ]
+          },
+          {
+            "stage": "AFTER_BECOME_TARGET",
+            "optional": true,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.target"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "RED_SLASH_OR_DUEL"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "DRAW",
+                "player": {
+                  "ref": "owner"
+                },
+                "count": 1
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "TARGET_CONFIRMED"
+        },
+        {
+          "event": "AFTER_BECOME_TARGET"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "TARGET_CONFIRMED"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "AFTER_BECOME_TARGET"
+          },
+          "ir_path": [
+            "listeners",
+            1
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              1,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              1,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [],
+      "rule_notes": [
+        "按目标逐个触发：一张【杀】指定两名目标时摸两张牌。",
+        "红色按生效花色判定；【决斗】不看颜色，指定目标即触发。",
+        "作为使用者与作为目标分别对应两个时机，同一张牌不会同时满足两者（【杀】不能指定自己）。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "4a138c16c15730d9c25f9f882cfa801d7faafb33862d3e2dcd00f8ddc0a141bb",
+        "notes_sha256": "18a1e2c26fd1669912c3a6e6e1f0f671a9fa0d6db193285c4c324b0770b72ec0"
+      }
+    },
+    {
+      "skill_id": "myth.孙策.skill_2",
+      "name": "魂姿",
+      "source_text": "觉醒技，准备阶段，若你的体力值为1，你减1点体力上限，然后获得技能[英姿]和[英魂]。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/山/孙策.txt",
+          "source_sha256": "07e1399d4481a67080085661ff9d32d8d3794afe578cbe462230a2cc00f84508",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "PHASE_START_PREPARE",
+        "optional": false,
+        "limit": 1,
+        "limit_scope": "MATCH",
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "op": "HP",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                1
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "AWAKEN_GRANT",
+            "max_hp": -1,
+            "skills": [
+              "myth.孙策.skill_3",
+              "myth.孙策.skill_4"
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_MANDATORY",
+      "timing": [
+        {
+          "event": "PHASE_START_PREPARE"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "PHASE_START_PREPARE"
+          },
+          "ir_path": [],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "MATCH",
+            "increment": "ON_ACCEPTED_ACTIVATION"
+          }
+        }
+      ],
+      "resolution_links": [],
+      "rule_notes": [
+        "觉醒为强制触发且每局一次；体力值恰为1时发动，减1点体力上限后若体力高于上限则按新上限收敛。",
+        "英姿、英魂在觉醒前只存在于模板中，未获得前不可用、也不参与任何查询。",
+        "觉醒后获得的技能按各自原文独立计时，不额外占用觉醒技的次数。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "1d27bdd5d5f56a2eb14b3b21819366a1026be52264b3d0a704e2e17f4b290bb1",
+        "notes_sha256": "45181b50d3f79e9727b017fcf329a2c3cd9288ea0d18f84086425f467a4f142e"
+      }
+    },
+    {
+      "skill_id": "myth.孙策.skill_3",
+      "name": "英姿",
+      "source_text": "摸牌阶段，你可以多摸一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/山/孙策.txt",
+          "source_sha256": "07e1399d4481a67080085661ff9d32d8d3794afe578cbe462230a2cc00f84508",
+          "line_start": 5
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "DRAW_MODIFY",
+        "optional": true,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.payload.reason"
+                },
+                "phase_draw"
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "EVENT_ADD",
+            "field": "count",
+            "value": 1
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "DRAW_MODIFY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "DRAW_MODIFY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [],
+      "granted_only": true,
+      "rule_notes": [
+        "只加算自己摸牌阶段的摸牌数，其他来源的摸牌不受影响。",
+        "可拒绝；拒绝后按基础摸牌数结算。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "b0645cccb69347e42faaca61f81100e8c73ba581f8cad54447ea2a23ac390667",
+        "notes_sha256": "289ef1f7ab22a332e0e94b296b74ff772fd4146319de96a3b643c577e4554b61"
+      }
+    },
+    {
+      "skill_id": "myth.孙策.skill_4",
+      "name": "英魂",
+      "source_text": "准备阶段，若你已受伤，你可以选择一名其他角色并选择一项：1.令其摸X张牌，然后弃置一张牌；2.令其摸一张牌，然后弃置X张牌。（X为你已损失的体力值）",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/山/孙策.txt",
+          "source_sha256": "07e1399d4481a67080085661ff9d32d8d3794afe578cbe462230a2cc00f84508",
+          "line_start": 6
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "PHASE_START_PREPARE",
+        "optional": true,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "GT",
+              "args": [
+                {
+                  "op": "LOST_HP",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                0
+              ]
+            }
+          ]
+        },
+        "choice_target": {
+          "living": true,
+          "other": true
+        },
+        "effects": [
+          {
+            "op": "YINGHUN_RESOLVE",
+            "target": {
+              "ref": "args.target"
+            },
+            "lost_hp": {
+              "op": "LOST_HP",
+              "args": [
+                {
+                  "ref": "owner"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "PHASE_START_PREPARE"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_PREPARE"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "choice_target": [
+              "choice_target"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [],
+      "granted_only": true,
+      "rule_notes": [
+        "X为触发时的已损失体力值，因此未受伤时不提供该技能。",
+        "选项一令其摸X张再弃1张，选项二令其摸1张再弃X张；弃牌由该角色自己选择，牌不足时弃置其全部手牌与装备。",
+        "目标必须是另一名存活角色。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "ac153c7d1002d966cfbca1afcc13a79752e81b4c15c1b64b241830042923156a",
+        "notes_sha256": "3bbdd96a2234515f3fe435c7642bb3a013595d7fbb6ffea986d979e6b11d80aa"
+      }
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "神话/神/神刘备",
+  "general_id": "myth.神刘备",
+  "display_name": "神刘备",
+  "package": "神话",
+  "category": "神",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 6,
+    "max_hp": 6,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "神话",
+      "sub": "神",
+      "name": "神刘备",
+      "hp": 6,
+      "max": 6,
+      "armor": 0,
+      "marks": "",
+      "note": "6/6格式显示，开局6血上限6"
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/神话/神/神刘备.txt",
+    "sha256": "0f7f5a8eebec6891e67d20a671dd7882fb4adb8a22e6db92ef81328c7425c51f",
+    "raw_text": "神刘备\r\n\r\n【龙怒】 锁定技，出牌阶段开始时，你选择1项执行：1.失去1点体力并摸两张牌，然后本回合你的红色手牌均视为火【杀】且无距离限制；2.减1点体力上限，然后本回合你的黑色手牌均视为雷【杀】且无次数限制。\r\n【结营】 锁定技，你始终处于连环状态，且受到属性伤害时摸一张牌；处于连环状态的角色手牌上限+2；结束阶段，你选择一名其他角色进入连环状态。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myth.神刘备.skill_1",
+      "name": "龙怒",
+      "source_text": "锁定技，出牌阶段开始时，你选择1项执行：1.失去1点体力并摸两张牌，然后本回合你的红色手牌均视为火【杀】且无距离限制；2.减1点体力上限，然后本回合你的黑色手牌均视为雷【杀】且无次数限制。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/神话/神/神刘备.txt",
+          "source_sha256": "0f7f5a8eebec6891e67d20a671dd7882fb4adb8a22e6db92ef81328c7425c51f",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property",
+        "hp"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myth.神刘备.skill_2",
+      "name": "结营",
+      "source_text": "锁定技，你始终处于连环状态，且受到属性伤害时摸一张牌；处于连环状态的角色手牌上限+2；结束阶段，你选择一名其他角色进入连环状态。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/神话/神/神刘备.txt",
+          "source_sha256": "0f7f5a8eebec6891e67d20a671dd7882fb4adb8a22e6db92ef81328c7425c51f",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "damage"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "标/猛/甘宁",
+  "general_id": "standard.gan_ning",
+  "display_name": "甘宁",
+  "package": "标",
+  "category": "猛",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": "male",
+    "gender_evidence": "user_confirmed_20261007",
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "标",
+      "sub": "猛",
+      "name": "甘宁",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/标/猛/甘宁.txt",
+    "sha256": "860cc3f32fd7c9a41ddcfc74bb9b3c3b2cfa64ec060bbd128f586559fb68f107",
+    "raw_text": "甘宁\r\n\r\n【奇袭】 你可以将一张黑色牌当【过河拆桥】使用。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.gan_ning.skill_1",
+      "name": "奇袭",
+      "source_text": "你可以将一张黑色牌当【过河拆桥】使用。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/猛/甘宁.txt",
+          "source_sha256": "860cc3f32fd7c9a41ddcfc74bb9b3c3b2cfa64ec060bbd128f586559fb68f107",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "conversion": {
+          "zones": [
+            "HAND",
+            "EQUIPMENT"
+          ],
+          "count": 1,
+          "color": "black",
+          "outputs": [
+            "过河拆桥"
+          ],
+          "category": "锦囊牌",
+          "attribute_policy": {
+            "suit_policy": "NONE",
+            "rank_policy": "UNRESOLVED",
+            "color_policy": "MATERIAL_COLOR_AGREEMENT"
+          }
+        }
+      },
+      "activation_type": "TRANSFORMATION",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "CONVERSION",
+        "triggers": [
+          "PHASE_ACTIVE_WINDOW"
+        ],
+        "conditions": [
+          "one black own card"
+        ],
+        "costs": [
+          "one own card subcard"
+        ],
+        "targets": [
+          "过河拆桥 target query"
+        ],
+        "effects": [
+          "virtual 过河拆桥"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "860cc3f32fd7c9a41ddcfc74bb9b3c3b2cfa64ec060bbd128f586559fb68f107",
+        "activation_type": "TRANSFORMATION",
+        "timing": [
+          {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRANSFORMATION",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [
+            "conversion"
+          ],
+          "optional": true,
+          "outputs": [
+            "过河拆桥"
+          ],
+          "guards": [
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "NORMAL_CARD_USE_VALIDATION"
+          ]
+        }
+      ],
+      "rule_notes": [
+        "选择1张有效黑色手牌或装备牌转化为过河拆桥；目标牌范围由过河拆桥规则确定。",
+        "本版转化牌无花色，点数标记未裁定；颜色按有效材料颜色一致性计算，不从实体材料自动继承花色或点数。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "39cf27c892c8ee7cefbb00117ddac2a0c50d5ac2075fcc9faf84f5645d47521b",
+        "notes_sha256": "c64fa08926e2ced1a12c447977a95cc5bb7be6586dd2b30579fc7a9d04fa9b9f"
+      },
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

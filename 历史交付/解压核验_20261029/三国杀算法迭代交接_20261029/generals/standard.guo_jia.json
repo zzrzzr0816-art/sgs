@@ -1,0 +1,95 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "standard.guo_jia",
+  "display_name": "郭嘉",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "标",
+  "source_category": "谋",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将文本/标/谋/郭嘉.txt",
+    "sha256": "0bfe340363008c9226afce8b469a4b2501f4ee460fa7c20bb29e718ba0d1ef16",
+    "raw_text": "郭嘉\r\n\r\n【天妒】 当你的判定牌生效后，你可以获得此牌。\r\n【遗计】 当你受到1点伤害后，你可以观看牌堆顶的两张牌，然后将这些牌交给任意角色。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.guo_jia.skill_1",
+      "display_name": "天妒",
+      "rule_text": "当你的判定牌生效后，你可以获得此牌。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "judge_effect_after"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/谋/郭嘉.txt",
+          "source_sha256": "0bfe340363008c9226afce8b469a4b2501f4ee460fa7c20bb29e718ba0d1ef16",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "standard.guo_jia.skill_2",
+      "display_name": "遗计",
+      "rule_text": "当你受到1点伤害后，你可以观看牌堆顶的两张牌，然后将这些牌交给任意角色。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "damage_after"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "每点伤害触发粒度和分配流程待确认",
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/谋/郭嘉.txt",
+          "source_sha256": "0bfe340363008c9226afce8b469a4b2501f4ee460fa7c20bb29e718ba0d1ef16",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  }
+}

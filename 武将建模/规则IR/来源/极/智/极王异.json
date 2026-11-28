@@ -1,0 +1,349 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "极/智/极王异",
+  "general_id": "ji.王异",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将原始信息/极/智/极王异.txt",
+    "sha256": "64b05463981b349e05bf5743d33dfe7136f172adf39f33e0d4b2971df69c09cb",
+    "raw_text": "极王异\r\n\r\n【佐卿】 出牌阶段每名角色限一次，你可失去1点体力或弃置一张装备牌，然后令一名角色从牌堆中获得一张【杀】并选择一项：1.其接下来使用前X张【杀】时，摸两张牌；2.其接下来打出前X张【杀】时，摸两张牌。（X为你已损失体力值，且至少为1）\r\n【谏仇】 每轮限两次，一名角色受到【杀】或【决斗】造成的伤害后，你可令其于此牌结算结束后，视为对伤害来源使用一张【决斗】。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.王异.skill_1",
+      "name": "佐卿",
+      "source_text": "出牌阶段每名角色限一次，你可失去1点体力或弃置一张装备牌，然后令一名角色从牌堆中获得一张【杀】并选择一项：1.其接下来使用前X张【杀】时，摸两张牌；2.其接下来打出前X张【杀】时，摸两张牌。（X为你已损失体力值，且至少为1）",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [
+              {
+                "op": "CHOOSE",
+                "id": "cost",
+                "cases": {
+                  "LOSE_HP": [
+                    {
+                      "op": "LOSE_HP",
+                      "target": {
+                        "ref": "owner"
+                      },
+                      "amount": 1
+                    }
+                  ],
+                  "DISCARD_EQUIPMENT": [
+                    {
+                      "op": "SELECT_CARDS",
+                      "choice": {
+                        "id": "cards",
+                        "player": {
+                          "ref": "owner"
+                        },
+                        "type": "CARDS",
+                        "optional": false,
+                        "selector": {
+                          "owner": {
+                            "ref": "owner"
+                          },
+                          "zones": [
+                            "HAND",
+                            "EQUIPMENT"
+                          ],
+                          "min": 1,
+                          "max": 1,
+                          "attributes": "EFFECTIVE",
+                          "categories": [
+                            "装备牌"
+                          ]
+                        }
+                      },
+                      "player": {
+                        "ref": "owner"
+                      }
+                    },
+                    {
+                      "op": "DISCARD",
+                      "cards": {
+                        "ref": "choice.cards"
+                      },
+                      "actor": {
+                        "ref": "owner"
+                      },
+                      "destination": "DISCARD_PILE"
+                    }
+                  ]
+                }
+              }
+            ],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [],
+                  "min": 1,
+                  "max": 1
+                }
+              },
+              {
+                "id": "cost",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": [
+                    "LOSE_HP",
+                    "DISCARD_EQUIPMENT"
+                  ]
+                }
+              },
+              {
+                "id": "trigger",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": [
+                    "CARD_USING",
+                    "CARD_PLAYING"
+                  ]
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "FIND_GAIN",
+                "player": {
+                  "ref": "choice.target"
+                },
+                "zones": [
+                  "DRAW_PILE"
+                ],
+                "selector": {
+                  "names": [
+                    "杀"
+                  ]
+                },
+                "count": 1,
+                "selection": "RULE_CHOICE_UNRESOLVED",
+                "on_shortage": "GAIN_AVAILABLE",
+                "result": "gained"
+              },
+              {
+                "op": "LET",
+                "name": "x",
+                "value": {
+                  "op": "MAX",
+                  "args": [
+                    1,
+                    {
+                      "op": "LOST_HP",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "SUBSCRIBE",
+                "node": {
+                  "ref": "choice.trigger"
+                },
+                "player": {
+                  "ref": "choice.target"
+                },
+                "condition": {
+                  "op": "CARD_IS",
+                  "args": [
+                    {
+                      "op": "EVENT_CARD",
+                      "args": []
+                    },
+                    "杀"
+                  ]
+                },
+                "effects": [
+                  {
+                    "op": "DRAW",
+                    "player": {
+                      "ref": "choice.target"
+                    },
+                    "count": 2,
+                    "endpoint": "TOP"
+                  }
+                ],
+                "remaining": {
+                  "ref": "local.x"
+                },
+                "expires": "NEXT_MATCHING_EVENT"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id",
+                  "choice.target"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.王异.skill_1",
+        "source_sha256": "78d5cb9fca89631dd80bdad8c89b9eca61444380f48a8389d9890ba2b6d15ead"
+      },
+      "rule_ir_sha256": "88c6be5e4141e5f01b54b7f844728947eaf99bd79801848c51c681c290329880"
+    },
+    {
+      "skill_id": "ji.王异.skill_2",
+      "name": "谏仇",
+      "source_text": "每轮限两次，一名角色受到【杀】或【决斗】造成的伤害后，你可令其于此牌结算结束后，视为对伤害来源使用一张【决斗】。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "AFTER_DAMAGE"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "CARD_IN",
+                  "args": [
+                    {
+                      "op": "EVENT_CARD",
+                      "args": []
+                    },
+                    [
+                      "杀",
+                      "火杀",
+                      "雷杀",
+                      "决斗"
+                    ]
+                  ]
+                },
+                {
+                  "op": "LIVING_SOURCE",
+                  "args": []
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "SUBSCRIBE",
+                "node": "CARD_USE_END",
+                "key": {
+                  "ref": "event.payload.card_use"
+                },
+                "consume": "ONCE",
+                "expires": "CARD_USE_END",
+                "effects": [
+                  {
+                    "op": "USE_CARD",
+                    "player": {
+                      "ref": "event.target"
+                    },
+                    "name": "决斗",
+                    "targets": [
+                      {
+                        "ref": "event.source"
+                      }
+                    ],
+                    "virtual": true,
+                    "validation": [
+                      "SKILL_GRANTED_USE_WINDOW",
+                      "NORMAL_TARGETS",
+                      "NORMAL_DISTANCE",
+                      "NORMAL_QUOTA"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 2,
+                "scope": "ROUND",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.王异.skill_2",
+        "source_sha256": "54708529681be2f9f3c851d4f68a4a3e6dae2dfded03dab80c9ef0ee89d61874"
+      },
+      "rule_ir_sha256": "3f4b1cbd8df5d0edb5fe8d799e3464c10dcee96f72d93f7f62bdd99571b872e7"
+    }
+  ],
+  "mechanism_contracts": {}
+}

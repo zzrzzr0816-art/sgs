@@ -1,0 +1,10 @@
+{
+  "schema_version": "runtime-character/1.0",
+  "template_id": "神话/火/颜良文丑",
+  "general_id": "myth.颜良文丑",
+  "execution_status": "EXECUTABLE",
+  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
+  "skills": [
+    {"skill_id":"myth.颜良文丑.skill_1","name":"双雄","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRANSFORMATION","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},{"event":"PHASE_START_DRAW"}],"optional":true,"priority":0,"executable_ir":{"stage":"PHASE_START_DRAW","optional":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"SHUANGXIONG_REPLACE","reveal":2}],"conversion":{"zones":["HAND"],"count":1,"outputs":["决斗"],"active_outputs":["决斗"],"category":"锦囊牌","active_phase":true,"attribute_policy":{"suit_policy":"NONE","rank_policy":"UNRESOLVED","color_policy":"MATERIAL_COLOR_AGREEMENT"}},"dynamic_conversion":{"kind":"DIFFERENT_COLOR_FROM_RECORDED"}},"event_branches":[{"branch_id":"B00","activation_type":"TRANSFORMATION","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":["conversion"],"optional":true,"outputs":["决斗"],"guards":["OWNER_TURN","UNBLOCKED_PLAY_WINDOW","NORMAL_CARD_USE_VALIDATION"]},{"branch_id":"B01","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_DRAW"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"rule_notes":["摸牌阶段可以放弃摸牌，改为展示牌堆顶两张牌并获得其中一张，另一张放回牌堆顶。","此回合可将与该牌颜色不同的手牌当【决斗】使用，次数不限，每次消耗一张手牌。","颜色按获得牌的实际花色判定；只有本回合摸牌阶段发动过才可转化，未发动时该转化不可用。","转化出的【决斗】按正常【决斗】流程结算，仍受目标合法性约束。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"CONVERSION_MATERIAL","selector":{"zones":["HAND"],"count":1},"mandatory":true,"ir_path":["conversion"],"outputs":["决斗"]}]}}
+  ]
+}

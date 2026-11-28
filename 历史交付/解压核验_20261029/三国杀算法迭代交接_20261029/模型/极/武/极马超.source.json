@@ -1,0 +1,294 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "极/武/极马超",
+  "general_id": "ji.马超",
+  "display_name": "极马超",
+  "package": "极",
+  "category": "武",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "极",
+      "sub": "武",
+      "name": "极马超",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/极/武/极马超.txt",
+    "sha256": "6576231fb5b894e86d1b31e6bbb58a1d0f46368a24d4dcb5d7781c732acbc0fe",
+    "raw_text": "极马超\r\n\r\n【弃袍】 当你使用【杀】指定一个目标后，你可以令其选择一项：1.弃置装备区内的所有牌（至少一张）；2.本回合内非锁定技失效且不能响应此【杀】。\r\n【追袭】 结束阶段，若场上其他角色均处于你的攻击范围内，则你可以选择一名角色，视为对其使用一张【杀】。你计算与坐骑栏内没有装备的角色的距离视为1。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.马超.skill_1",
+      "name": "弃袍",
+      "source_text": "当你使用【杀】指定一个目标后，你可以令其选择一项：1.弃置装备区内的所有牌（至少一张）；2.本回合内非锁定技失效且不能响应此【杀】。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/极/武/极马超.txt",
+          "source_sha256": "6576231fb5b894e86d1b31e6bbb58a1d0f46368a24d4dcb5d7781c732acbc0fe",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "TARGET_CONFIRMED",
+        "optional": true,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "IN",
+              "args": [
+                {
+                  "ref": "event.payload.card_view.name"
+                },
+                [
+                  "杀",
+                  "火杀",
+                  "雷杀"
+                ]
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "DISCARD_EQUIPMENT_OR_SUPPRESS_RESPONSE",
+            "zones": [
+              "EQUIPMENT"
+            ],
+            "disable_class": "NON_LOCKED",
+            "expires": "TURN_END"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "TARGET_CONFIRMED"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_move",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "TARGET_CONFIRMED"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "effects",
+            0
+          ],
+          "flow": "TARGET_RESPONSE_SUPPRESSION"
+        }
+      ]
+    },
+    {
+      "skill_id": "ji.马超.skill_2",
+      "name": "追袭",
+      "source_text": "结束阶段，若场上其他角色均处于你的攻击范围内，则你可以选择一名角色，视为对其使用一张【杀】。你计算与坐骑栏内没有装备的角色的距离视为1。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/极/武/极马超.txt",
+          "source_sha256": "6576231fb5b894e86d1b31e6bbb58a1d0f46368a24d4dcb5d7781c732acbc0fe",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "distance_rules": [
+          {
+            "target_no_mount": true,
+            "value": 1
+          }
+        ],
+        "stage": "PHASE_START_FINISH",
+        "optional": true,
+        "choice_target": {
+          "other": true
+        },
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "ALL_OTHER_LIVING_IN_ATTACK_RANGE",
+              "args": []
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "USE_DECLARED_VIRTUAL_CARD",
+            "name": "杀",
+            "target": {
+              "ref": "args.target"
+            },
+            "authorized_stage": "PHASE_START_FINISH",
+            "ignore_limit": false
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "PHASE_START_FINISH"
+        },
+        {
+          "event": "RULE_QUERY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_property",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_FINISH"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "choice_target": [
+              "choice_target"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "distance"
+          },
+          "ir_path": [
+            "distance_rules",
+            0
+          ],
+          "optional": false
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "effects",
+            0
+          ],
+          "flow": "VIRTUAL_CARD_CHOICE"
+        }
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

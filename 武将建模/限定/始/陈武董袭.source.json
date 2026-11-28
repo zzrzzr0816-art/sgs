@@ -1,0 +1,243 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/始/陈武董袭",
+  "general_id": "limited.陈武董袭",
+  "display_name": "陈武董袭",
+  "package": "限定",
+  "category": "始",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "限定",
+      "sub": "始",
+      "name": "陈武董袭",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/限定/始/陈武董袭.txt",
+    "sha256": "eaae6fb9950a0854bbaf834c53c57ca2ad46b95101662599278594177613d059",
+    "raw_text": "陈武董袭\r\n\r\n【毅烈】 出牌阶段开始时，你可以选择此阶段内：1.你可以额外使用一张【杀】；2.本回合你使用的【杀】被【闪】抵消时，你摸一张牌。3.背水：流失一点体力。\r\n【奋命】 出牌阶段限一次，你可以令一名体力值不大于你的角色进入连环状态，若其已处于连环状态，则改为你获得其一张牌。\r\n（机制说明·背水：一种特殊的选项，在执行代价后，可同时拥有其他所有选项的效果。这里特指，选择背水后，以流失1点体力作为代价，然后同时拥有选项1和选项2的效果。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.陈武董袭.skill_1",
+      "name": "毅烈",
+      "source_text": "出牌阶段开始时，你可以选择此阶段内：1.你可以额外使用一张【杀】；2.本回合你使用的【杀】被【闪】抵消时，你摸一张牌。3.背水：流失一点体力。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/始/陈武董袭.txt",
+          "source_sha256": "eaae6fb9950a0854bbaf834c53c57ca2ad46b95101662599278594177613d059",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "PHASE_START_PLAY",
+        "optional": true,
+        "when": {
+          "op": "EQ",
+          "args": [
+            {
+              "ref": "event.source"
+            },
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "YILIE"
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "SLASH_DODGED",
+            "optional": false,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "YILIE_DODGE_READY",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "DRAW",
+                "player": {
+                  "ref": "owner"
+                },
+                "count": 1
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "PHASE_START_PLAY"
+        },
+        {
+          "event": "SLASH_DODGED"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "SLASH_DODGED"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "limited.陈武董袭.skill_2",
+      "name": "奋命",
+      "source_text": "出牌阶段限一次，你可以令一名体力值不大于你的角色进入连环状态，若其已处于连环状态，则改为你获得其一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/始/陈武董袭.txt",
+          "source_sha256": "eaae6fb9950a0854bbaf834c53c57ca2ad46b95101662599278594177613d059",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "limit": 1,
+        "limit_scope": "PHASE",
+        "target": {
+          "other": true
+        },
+        "effects": [
+          {
+            "op": "FENMING"
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "SELECTED_TARGETS_LIVING"
+          ],
+          "bindings": {
+            "target": [
+              "target"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "PHASE"
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

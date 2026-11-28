@@ -1,0 +1,379 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "神话/林/贾诩",
+  "general_id": "myth.贾诩",
+  "display_name": "贾诩",
+  "package": "神话",
+  "category": "林",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "神话",
+      "sub": "林",
+      "name": "贾诩",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/神话/林/贾诩.txt",
+    "sha256": "1b8a2cdf467fbd9cc0e8a412464528be949ab5ba60cccf4f9c7eb4d50506f895",
+    "raw_text": "贾诩\r\n\r\n【完杀】 锁定技，你的回合内，不处于濒死状态的其他角色，不能使用【桃】。出牌阶段开始时，你令一名体力值大于1的角色失去1点体力，出牌阶段结束时，其回复一点体力。\r\n【乱武】 限定技，出牌阶段，你可以获得1张【杀】，然后令所有角色选择一项：1.对除你以外距离最小的另一名角色使用一张【杀】；2.失去1点体力。\r\n【帷幕】 锁定技，你不能被选择为黑色锦囊牌的目标。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myth.贾诩.skill_1",
+      "name": "完杀",
+      "source_text": "锁定技，你的回合内，不处于濒死状态的其他角色，不能使用【桃】。出牌阶段开始时，你令一名体力值大于1的角色失去1点体力，出牌阶段结束时，其回复一点体力。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/林/贾诩.txt",
+          "source_sha256": "1b8a2cdf467fbd9cc0e8a412464528be949ab5ba60cccf4f9c7eb4d50506f895",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "queries": [
+          {
+            "property": "turn_card_use_prohibited",
+            "value": {
+              "op": "WANSHA_PROHIBITION"
+            }
+          }
+        ],
+        "stage": "PHASE_START_PLAY",
+        "optional": false,
+        "when": {
+          "op": "EQ",
+          "args": [
+            {
+              "ref": "event.source"
+            },
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "WANSHA_LOSE_HP"
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "PHASE_END_PLAY",
+            "optional": false,
+            "when": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "WANSHA_RECOVER"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_MANDATORY",
+      "timing": [
+        {
+          "event": "PHASE_START_PLAY"
+        },
+        {
+          "event": "RULE_QUERY"
+        },
+        {
+          "event": "PHASE_END_PLAY"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "PHASE_START_PLAY"
+          },
+          "ir_path": [],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "PHASE_END_PLAY"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B02",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "turn_card_use_prohibited"
+          },
+          "ir_path": [
+            "queries",
+            0
+          ],
+          "optional": false
+        }
+      ],
+      "resolution_links": [],
+      "rule_notes": [
+        "锁定技。贾诩的回合内，除贾诩外不处于濒死状态的角色不能使用【桃】；濒死角色仍可对自己使用【桃】。",
+        "该禁止只限制“使用”，不影响其他牌的操作。",
+        "出牌阶段开始时，贾诩令一名体力值大于1的角色失去1点体力；出牌阶段结束时，同一角色回复1点体力。",
+        "若该角色在阶段结束前死亡，则不再回复。没有体力值大于1的角色时不选择目标。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "962759b8c3bd32cb813359ed55f9ee144f3334818ae06dda5bdbdaa8e57c7bd2",
+        "notes_sha256": "080bde4fd43e0e9566ea2e2a4b63ba83136d400a687a72715f18c333c30d1e0b"
+      }
+    },
+    {
+      "skill_id": "myth.贾诩.skill_2",
+      "name": "乱武",
+      "source_text": "限定技，出牌阶段，你可以获得1张【杀】，然后令所有角色选择一项：1.对除你以外距离最小的另一名角色使用一张【杀】；2.失去1点体力。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/林/贾诩.txt",
+          "source_sha256": "1b8a2cdf467fbd9cc0e8a412464528be949ab5ba60cccf4f9c7eb4d50506f895",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "limited": true,
+        "limit": 1,
+        "limit_scope": "MATCH",
+        "effects": [
+          {
+            "op": "FIND_GAIN",
+            "zones": [
+              "DRAW_PILE"
+            ],
+            "selection": "FIRST_IN_ZONE_ORDER",
+            "selector": {
+              "names": [
+                "杀"
+              ]
+            },
+            "count": 1,
+            "player": {
+              "ref": "owner"
+            }
+          },
+          {
+            "op": "LUANWU_RESOLVE"
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "CARD_USE_END",
+            "optional": false,
+            "when": {
+              "op": "LUANWU_PENDING"
+            },
+            "effects": [
+              {
+                "op": "LUANWU_RESOLVE"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "LIMITED",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        },
+        {
+          "event": "CARD_USE_END"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "LIMITED",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "bindings": {
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "MATCH"
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "CARD_USE_END"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [],
+      "rule_notes": [
+        "限定技，每局一次。发动时先从牌堆获得1张【杀】，再令所有其他角色依次选择。",
+        "选项一：对除贾诩以外距离最小的一名角色使用一张【杀】；若距离最小的角色有多个，由该角色选择其一。",
+        "选项二：失去1点体力。没有可用【杀】的角色只能选择失去体力。",
+        "源文写“所有角色”，按其他角色实现，贾诩本人不参与选择。",
+        "源文未写【杀】的来源，按从牌堆检索实现；牌堆无【杀】时跳过获得，仍继续令其他角色选择。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "3007926b8ab36f2528bf528fcce8f23c7548efbe5cd2519d639e25348fb7905e",
+        "notes_sha256": "9f3a16c6b61109a582e04a5767a41f36441dd2b4267bdd661010b42086787587"
+      }
+    },
+    {
+      "skill_id": "myth.贾诩.skill_3",
+      "name": "帷幕",
+      "source_text": "锁定技，你不能被选择为黑色锦囊牌的目标。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/林/贾诩.txt",
+          "source_sha256": "1b8a2cdf467fbd9cc0e8a412464528be949ab5ba60cccf4f9c7eb4d50506f895",
+          "line_start": 5
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "kernel_constraints": {
+          "black_trick_target_prohibited": true
+        },
+        "queries": [
+          {
+            "property": "black_trick_target_prohibited",
+            "value": true
+          }
+        ]
+      },
+      "activation_type": "PASSIVE_MODIFIER",
+      "timing": [
+        {
+          "event": "RULE_QUERY"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "black_trick_target_prohibited"
+          },
+          "ir_path": [
+            "queries",
+            0
+          ],
+          "optional": false
+        }
+      ],
+      "resolution_links": [],
+      "rule_notes": [
+        "锁定技。贾诩不能被选择为黑色锦囊牌的目标；黑色锦囊牌指定贾诩时属于非法指定，不进入结算。",
+        "红色锦囊牌与黑色非锦囊牌不受影响。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "5087bfda829b586b978bf22398cc97c2d30835899a6a413e42a3dc0b3c0961d4",
+        "notes_sha256": "85e60a5eaba061c2adca605d70b114cd56c31e3030ce1fc34ce248f6bf268d66"
+      }
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

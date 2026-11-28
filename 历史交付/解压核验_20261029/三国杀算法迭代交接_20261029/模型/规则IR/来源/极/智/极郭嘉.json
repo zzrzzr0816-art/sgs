@@ -1,0 +1,579 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "极/智/极郭嘉",
+  "general_id": "ji.郭嘉",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将文本/极/智/极郭嘉.txt",
+    "sha256": "8e87858f17df1eeaf61ab813116612a6ba2805e9fdda855b7d484dfab0ad43ff",
+    "raw_text": "极郭嘉\r\n\r\n【算略】 每回合限一次，你可以消耗1点谋略值，将一张牌当作你本回合使用的上一张基本牌或普通锦囊牌使用。\r\n【定策】 游戏开始时，你获得3点[谋略值]。任意角色回合结束后，你获得X点谋略值（X为你本回合使用的牌的类型数）。\r\n（注：本武将技能涉及牌面未单独给出总说明的机制资源——谋略值。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.郭嘉.skill_1",
+      "name": "算略",
+      "source_text": "每回合限一次，你可以消耗1点谋略值，将一张牌当作你本回合使用的上一张基本牌或普通锦囊牌使用。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRANSFORMATION",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                {
+                  "op": "AND",
+                  "args": [
+                    {
+                      "op": "GE",
+                      "args": [
+                        {
+                          "op": "MARK",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "谋略值"
+                          ]
+                        },
+                        1
+                      ]
+                    },
+                    {
+                      "op": "CARD_IN",
+                      "args": [
+                        {
+                          "op": "LAST_CARD",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "TURN"
+                          ]
+                        },
+                        [
+                          "BASIC",
+                          "NORMAL_TRICK"
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "costs": [
+              {
+                "op": "ADD_MARK",
+                "player": {
+                  "ref": "owner"
+                },
+                "mark": "谋略值",
+                "value": -1
+              }
+            ],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "TRANSFORM_CARD",
+                "materials": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT"
+                  ],
+                  "count": 1
+                },
+                "outputs": [
+                  "LAST_BASIC_OR_NORMAL_TRICK"
+                ],
+                "output_name": {
+                  "op": "CARD_PROPERTY",
+                  "args": [
+                    {
+                      "op": "LAST_CARD",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "TURN"
+                      ]
+                    },
+                    "name"
+                  ]
+                },
+                "attribute_policy": {
+                  "suit": "NONE",
+                  "rank": "UNRESOLVED",
+                  "color": "MATERIAL_AGREEMENT"
+                },
+                "validation": [
+                  "NORMAL_TIMING",
+                  "NORMAL_TARGETS",
+                  "NORMAL_DISTANCE",
+                  "NORMAL_QUOTA"
+                ],
+                "targets": {
+                  "ref": "choice.targets"
+                }
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRANSFORMATION",
+            "timing": [
+              {
+                "event": "RESPONSE_WINDOW_OPEN",
+                "responses": [
+                  "闪",
+                  "无懈可击"
+                ]
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "AND",
+                  "args": [
+                    {
+                      "op": "GE",
+                      "args": [
+                        {
+                          "op": "MARK",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "谋略值"
+                          ]
+                        },
+                        1
+                      ]
+                    },
+                    {
+                      "op": "CARD_IN",
+                      "args": [
+                        {
+                          "op": "LAST_CARD",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "TURN"
+                          ]
+                        },
+                        [
+                          "BASIC",
+                          "NORMAL_TRICK"
+                        ]
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "IN",
+                  "args": [
+                    {
+                      "op": "CARD_PROPERTY",
+                      "args": [
+                        {
+                          "op": "LAST_CARD",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "TURN"
+                          ]
+                        },
+                        "name"
+                      ]
+                    },
+                    [
+                      "闪",
+                      "无懈可击"
+                    ]
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.response_action"
+                    },
+                    "USE_CARD"
+                  ]
+                }
+              ]
+            },
+            "costs": [
+              {
+                "op": "ADD_MARK",
+                "player": {
+                  "ref": "owner"
+                },
+                "mark": "谋略值",
+                "value": -1
+              }
+            ],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "TRANSFORM_CARD",
+                "materials": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT"
+                  ],
+                  "count": 1
+                },
+                "outputs": [
+                  "LAST_BASIC_OR_NORMAL_TRICK"
+                ],
+                "output_name": {
+                  "op": "CARD_PROPERTY",
+                  "args": [
+                    {
+                      "op": "LAST_CARD",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "TURN"
+                      ]
+                    },
+                    "name"
+                  ]
+                },
+                "attribute_policy": {
+                  "suit": "NONE",
+                  "rank": "UNRESOLVED",
+                  "color": "MATERIAL_AGREEMENT"
+                },
+                "validation": [
+                  "NORMAL_TIMING",
+                  "NORMAL_TARGETS",
+                  "NORMAL_DISTANCE",
+                  "NORMAL_QUOTA"
+                ],
+                "targets": {
+                  "ref": "choice.targets"
+                }
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          },
+          {
+            "activation_type": "TRANSFORMATION",
+            "timing": [
+              {
+                "event": "DYING_RESPONSE",
+                "responses": [
+                  "桃",
+                  "酒"
+                ]
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "AND",
+                  "args": [
+                    {
+                      "op": "GE",
+                      "args": [
+                        {
+                          "op": "MARK",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "谋略值"
+                          ]
+                        },
+                        1
+                      ]
+                    },
+                    {
+                      "op": "CARD_IN",
+                      "args": [
+                        {
+                          "op": "LAST_CARD",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "TURN"
+                          ]
+                        },
+                        [
+                          "BASIC",
+                          "NORMAL_TRICK"
+                        ]
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "IN",
+                  "args": [
+                    {
+                      "op": "CARD_PROPERTY",
+                      "args": [
+                        {
+                          "op": "LAST_CARD",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "TURN"
+                          ]
+                        },
+                        "name"
+                      ]
+                    },
+                    [
+                      "桃",
+                      "酒"
+                    ]
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.response_action"
+                    },
+                    "USE_CARD"
+                  ]
+                }
+              ]
+            },
+            "costs": [
+              {
+                "op": "ADD_MARK",
+                "player": {
+                  "ref": "owner"
+                },
+                "mark": "谋略值",
+                "value": -1
+              }
+            ],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "TRANSFORM_CARD",
+                "materials": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT"
+                  ],
+                  "count": 1
+                },
+                "outputs": [
+                  "LAST_BASIC_OR_NORMAL_TRICK"
+                ],
+                "output_name": {
+                  "op": "CARD_PROPERTY",
+                  "args": [
+                    {
+                      "op": "LAST_CARD",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "TURN"
+                      ]
+                    },
+                    "name"
+                  ]
+                },
+                "attribute_policy": {
+                  "suit": "NONE",
+                  "rank": "UNRESOLVED",
+                  "color": "MATERIAL_AGREEMENT"
+                },
+                "validation": [
+                  "NORMAL_TIMING",
+                  "NORMAL_TARGETS",
+                  "NORMAL_DISTANCE",
+                  "NORMAL_QUOTA"
+                ],
+                "targets": {
+                  "ref": "choice.targets"
+                }
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B02"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.郭嘉.skill_1",
+        "source_sha256": "a5cb36f8750efcfc2d7881bac01e1a6f432752d22221790e171b8db5f0738a60"
+      },
+      "rule_ir_sha256": "34bf3dadc2f961888aac0565c7fd7735daaf6ee5bdbc30aba4054cce22c82d56"
+    },
+    {
+      "skill_id": "ji.郭嘉.skill_2",
+      "name": "定策",
+      "source_text": "游戏开始时，你获得3点[谋略值]。任意角色回合结束后，你获得X点谋略值（X为你本回合使用的牌的类型数）。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "MATCH_START"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": true,
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "ADD_MARK",
+                "player": {
+                  "ref": "owner"
+                },
+                "mark": "谋略值",
+                "value": 3
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "TURN_END"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": true,
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "ADD_MARK",
+                "player": {
+                  "ref": "owner"
+                },
+                "mark": "谋略值",
+                "value": {
+                  "op": "COUNT",
+                  "args": [
+                    {
+                      "op": "USED_CATEGORIES",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "TURN"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.郭嘉.skill_2",
+        "source_sha256": "cc0de41d121d972f0f2f0e31421b0028b624d471ee8bd35a43a2d8057c72d1e6"
+      },
+      "rule_ir_sha256": "68a5225d4297aba977e8c535375e8c614e61b95de6119302e881593d142feb79"
+    }
+  ],
+  "mechanism_contracts": {}
+}

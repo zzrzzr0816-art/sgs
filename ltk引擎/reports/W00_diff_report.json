@@ -1,0 +1,6307 @@
+{
+ "schema_version": "ltk-oracle-diff/1.0",
+ "generated_at": "2026-11-27T23:41:55",
+ "ltk_startup_ms": 295,
+ "scenarios": 10,
+ "scenarios_without_diff": 8,
+ "diff_counts": {
+  "legal_targets": 3
+ },
+ "results": [
+  {
+   "id": "W00",
+   "seed": 11,
+   "differences": [],
+   "checks": {
+    "ltk_hand_counts": {
+     "1": 5,
+     "2": 4,
+     "3": 4,
+     "4": 5
+    },
+    "ltk_teams": {
+     "1": 0,
+     "2": 1,
+     "3": 1,
+     "4": 0
+    },
+    "ltk_legal": {
+     "cards": {
+      "杀": [
+       [
+        2,
+        4
+       ]
+      ],
+      "过河拆桥": [
+       [
+        2,
+        3,
+        4
+       ]
+      ]
+     },
+     "skills": [
+      "rende"
+     ],
+     "end_phase_available": true,
+     "buttons": {
+      "OK": false,
+      "End": true,
+      "Cancel": false
+     },
+     "command": "PlayCard",
+     "total_ui_cards": 3
+    },
+    "our_legal": {
+     "cards": {
+      "杀": [
+       [
+        2
+       ],
+       [
+        4
+       ]
+      ],
+      "过河拆桥": [
+       [
+        2
+       ],
+       [
+        3
+       ],
+       [
+        4
+       ]
+      ]
+     },
+     "skills": [
+      "standard.liu_bei.skill_1"
+     ],
+     "end_phase_available": true,
+     "other_actions": {},
+     "total": 101
+    }
+   },
+   "ltk_new_match": {
+    "ok": true,
+    "phase": "action",
+    "boundary": true,
+    "hand_counts": {
+     "1": 5,
+     "2": 4,
+     "3": 4,
+     "4": 5
+    }
+   },
+   "import": {
+    "ok": true,
+    "patches": {
+     "generals": [],
+     "hp": [
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 1
+      },
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 2
+      },
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 3
+      },
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 4
+      }
+     ]
+    },
+    "diffs": []
+   },
+   "ltk_state": {
+    "current": {
+     "player_id": 4,
+     "seat": 1
+    },
+    "discard_pile": [],
+    "draw_pile_count": 621,
+    "hidden": {
+     "draw_order": "HIDDEN",
+     "enemy_hand": "HIDDEN"
+    },
+    "match": {
+     "ended": false,
+     "started": true
+    },
+    "mode": "m_2v2_mode",
+    "phase": 5,
+    "players": [
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "liubei",
+      "general_name": "刘备",
+      "hand": [
+       {
+        "id": 1,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 7,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 31,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 2,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 46,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 54,
+        "name": "过河拆桥",
+        "name_key": "dismantlement",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 3,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 5,
+      "hp": 4,
+      "judge": [],
+      "marks": {
+       "#m_2v2_rule&": 1,
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 4,
+      "player_id": 4,
+      "role": "loyalist",
+      "seat": 1,
+      "team": 0
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "zhangfei",
+      "general_name": "张飞",
+      "hand": [
+       {
+        "id": 32,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 2,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 145,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 47,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 4,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 2,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 4,
+      "hp": 4,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 4,
+      "player_id": 3,
+      "role": "rebel",
+      "seat": 2,
+      "team": 1
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "zhaoyun",
+      "general_name": "赵云",
+      "hand": [
+       {
+        "id": 4,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 146,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 74,
+        "name": "无懈可击",
+        "name_key": "nullification",
+        "number": 11,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 154,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 5,
+        "sub_type": 1,
+        "suit": 3
+       }
+      ],
+      "hand_count": 4,
+      "hp": 4,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 4,
+      "player_id": 1,
+      "role": "rebel",
+      "seat": 3,
+      "team": 1
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "sunquan",
+      "general_name": "孙权",
+      "hand": [
+       {
+        "id": 5,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 123,
+        "name": "酒",
+        "name_key": "analeptic",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 147,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 11,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 48,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 6,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 6,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 10,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 5,
+      "hp": 4,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 4,
+      "player_id": 2,
+      "role": "loyalist",
+      "seat": 4,
+      "team": 0
+     }
+    ],
+    "schema": "ltk-oracle-state/1.0",
+    "seat_order": [
+     {
+      "player_id": 4,
+      "seat": 1
+     },
+     {
+      "player_id": 3,
+      "seat": 2
+     },
+     {
+      "player_id": 1,
+      "seat": 3
+     },
+     {
+      "player_id": 2,
+      "seat": 4
+     }
+    ]
+   },
+   "ltk_legal": {
+    "command": "PlayCard",
+    "pending": true
+   },
+   "our_state": {
+    "players": {
+     "P1": {
+      "seat": 1,
+      "template_id": "标/主/刘备",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 0,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 7
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 2
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 3
+       },
+       {
+        "name": "过河拆桥",
+        "suit": "spade",
+        "number": 3
+       },
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 8
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P2": {
+      "seat": 2,
+      "template_id": "标/虎/张飞",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 1,
+      "hand": [
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 2
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 8
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 4
+       },
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 8
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P3": {
+      "seat": 3,
+      "template_id": "标/虎/赵云",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 1,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 9
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 9
+       },
+       {
+        "name": "无懈可击",
+        "suit": "spade",
+        "number": 11
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 5
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P4": {
+      "seat": 4,
+      "template_id": "标/主/孙权",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 0,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 9
+       },
+       {
+        "name": "酒",
+        "suit": "spade",
+        "number": 3
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 11
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 6
+       },
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 10
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     }
+    },
+    "turn": {
+     "actor": "P1",
+     "number": 1,
+     "extra": false,
+     "skip_phases": [],
+     "skipped": false,
+     "phases": [
+      "PREPARE",
+      "JUDGE",
+      "DRAW",
+      "PLAY",
+      "DISCARD",
+      "FINISH"
+     ],
+     "phase_profile_id": "default.six_phase",
+     "phase_records": {
+      "PREPARE": {
+       "status": "PENDING"
+      },
+      "JUDGE": {
+       "status": "PENDING"
+      },
+      "DRAW": {
+       "status": "PENDING"
+      },
+      "PLAY": {
+       "status": "ACTIVE",
+       "event_id": "E000024"
+      },
+      "DISCARD": {
+       "status": "PENDING"
+      },
+      "FINISH": {
+       "status": "PENDING"
+      }
+     },
+     "skip_reasons": {}
+    },
+    "phase": {
+     "phase": "PLAY",
+     "number": 1
+    },
+    "seat_order": [
+     "P1",
+     "P2",
+     "P3",
+     "P4"
+    ],
+    "draw_pile_count": 142,
+    "discard": [],
+    "match": {
+     "started": true,
+     "ended": false,
+     "winner": null,
+     "coverage": "RULE_SLICE"
+    }
+   },
+   "our_legal": {
+    "cards": {
+     "杀": [
+      [
+       2
+      ],
+      [
+       4
+      ]
+     ],
+     "过河拆桥": [
+      [
+       2
+      ],
+      [
+       3
+      ],
+      [
+       4
+      ]
+     ]
+    },
+    "skills": [
+     "standard.liu_bei.skill_1"
+    ],
+    "end_phase_available": true,
+    "other_actions": {},
+    "total": 101
+   }
+  },
+  {
+   "id": "W01",
+   "seed": 12,
+   "differences": [],
+   "checks": {
+    "ltk_hand_counts": {
+     "1": 5,
+     "2": 4,
+     "3": 4,
+     "4": 5
+    },
+    "ltk_teams": {
+     "1": 0,
+     "2": 1,
+     "3": 1,
+     "4": 0
+    },
+    "ltk_legal": {
+     "cards": {
+      "决斗": [
+       [
+        2,
+        3,
+        4
+       ]
+      ],
+      "杀": [
+       [
+        2,
+        4
+       ]
+      ]
+     },
+     "skills": [],
+     "end_phase_available": true,
+     "buttons": {
+      "OK": false,
+      "End": true,
+      "Cancel": false
+     },
+     "command": "PlayCard",
+     "total_ui_cards": 3
+    },
+    "our_legal": {
+     "cards": {
+      "决斗": [
+       [
+        2
+       ],
+       [
+        3
+       ],
+       [
+        4
+       ]
+      ],
+      "杀": [
+       [
+        2
+       ],
+       [
+        4
+       ]
+      ]
+     },
+     "skills": [],
+     "end_phase_available": true,
+     "other_actions": {},
+     "total": 8
+    }
+   },
+   "ltk_new_match": {
+    "ok": true,
+    "phase": "action",
+    "boundary": true,
+    "hand_counts": {
+     "1": 5,
+     "2": 4,
+     "3": 4,
+     "4": 5
+    }
+   },
+   "import": {
+    "ok": true,
+    "patches": {
+     "generals": [],
+     "hp": [
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 1
+      },
+      {
+       "hp": 3,
+       "max_hp": 3,
+       "seat": 2
+      },
+      {
+       "hp": 3,
+       "max_hp": 3,
+       "seat": 3
+      },
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 4
+      }
+     ]
+    },
+    "diffs": []
+   },
+   "ltk_state": {
+    "current": {
+     "player_id": 2,
+     "seat": 1
+    },
+    "discard_pile": [],
+    "draw_pile_count": 621,
+    "hidden": {
+     "draw_order": "HIDDEN",
+     "enemy_hand": "HIDDEN"
+    },
+    "match": {
+     "ended": false,
+     "started": true
+    },
+    "mode": "m_2v2_mode",
+    "phase": 5,
+    "players": [
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "caocao",
+      "general_name": "曹操",
+      "hand": [
+       {
+        "id": 1,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 7,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 31,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 2,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 65,
+        "name": "决斗",
+        "name_key": "duel",
+        "number": 1,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 46,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 3,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 5,
+      "hp": 4,
+      "judge": [],
+      "marks": {
+       "#m_2v2_rule&": 1,
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 4,
+      "player_id": 2,
+      "role": "loyalist",
+      "seat": 1,
+      "team": 0
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "simayi",
+      "general_name": "司马懿",
+      "hand": [
+       {
+        "id": 32,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 2,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 47,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 4,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 2,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 54,
+        "name": "过河拆桥",
+        "name_key": "dismantlement",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 4,
+      "hp": 3,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 3,
+      "player_id": 3,
+      "role": "rebel",
+      "seat": 2,
+      "team": 1
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 2,
+      "general": "zhenji",
+      "general_name": "甄姬",
+      "hand": [
+       {
+        "id": 4,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 145,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 70,
+        "name": "无中生有",
+        "name_key": "ex_nihilo",
+        "number": 7,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 154,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 5,
+        "sub_type": 1,
+        "suit": 3
+       }
+      ],
+      "hand_count": 4,
+      "hp": 3,
+      "judge": [],
+      "marks": [],
+      "max_hp": 3,
+      "player_id": 4,
+      "role": "rebel",
+      "seat": 3,
+      "team": 1
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "xuchu",
+      "general_name": "许褚",
+      "hand": [
+       {
+        "id": 5,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 146,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 48,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 6,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 123,
+        "name": "酒",
+        "name_key": "analeptic",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 66,
+        "name": "决斗",
+        "name_key": "duel",
+        "number": 1,
+        "sub_type": 1,
+        "suit": 2
+       }
+      ],
+      "hand_count": 5,
+      "hp": 4,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 4,
+      "player_id": 1,
+      "role": "loyalist",
+      "seat": 4,
+      "team": 0
+     }
+    ],
+    "schema": "ltk-oracle-state/1.0",
+    "seat_order": [
+     {
+      "player_id": 2,
+      "seat": 1
+     },
+     {
+      "player_id": 3,
+      "seat": 2
+     },
+     {
+      "player_id": 4,
+      "seat": 3
+     },
+     {
+      "player_id": 1,
+      "seat": 4
+     }
+    ]
+   },
+   "ltk_legal": {
+    "command": "PlayCard",
+    "pending": true
+   },
+   "our_state": {
+    "players": {
+     "P1": {
+      "seat": 1,
+      "template_id": "标/主/曹操",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 0,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 7
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 2
+       },
+       {
+        "name": "决斗",
+        "suit": "spade",
+        "number": 1
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 3
+       },
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 8
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P2": {
+      "seat": 2,
+      "template_id": "标/谋/司马懿",
+      "hp": 3,
+      "max_hp": 3,
+      "alive": true,
+      "team": 1,
+      "hand": [
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 2
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 4
+       },
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 8
+       },
+       {
+        "name": "过河拆桥",
+        "suit": "spade",
+        "number": 3
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P3": {
+      "seat": 3,
+      "template_id": "标/华/甄姬",
+      "hp": 3,
+      "max_hp": 3,
+      "alive": true,
+      "team": 1,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 9
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 8
+       },
+       {
+        "name": "无中生有",
+        "suit": "heart",
+        "number": 7
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 5
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P4": {
+      "seat": 4,
+      "template_id": "标/猛/许褚",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 0,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 9
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 9
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 6
+       },
+       {
+        "name": "酒",
+        "suit": "spade",
+        "number": 3
+       },
+       {
+        "name": "决斗",
+        "suit": "club",
+        "number": 1
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     }
+    },
+    "turn": {
+     "actor": "P1",
+     "number": 1,
+     "extra": false,
+     "skip_phases": [],
+     "skipped": false,
+     "phases": [
+      "PREPARE",
+      "JUDGE",
+      "DRAW",
+      "PLAY",
+      "DISCARD",
+      "FINISH"
+     ],
+     "phase_profile_id": "default.six_phase",
+     "phase_records": {
+      "PREPARE": {
+       "status": "PENDING"
+      },
+      "JUDGE": {
+       "status": "PENDING"
+      },
+      "DRAW": {
+       "status": "PENDING"
+      },
+      "PLAY": {
+       "status": "ACTIVE",
+       "event_id": "E000024"
+      },
+      "DISCARD": {
+       "status": "PENDING"
+      },
+      "FINISH": {
+       "status": "PENDING"
+      }
+     },
+     "skip_reasons": {}
+    },
+    "phase": {
+     "phase": "PLAY",
+     "number": 1
+    },
+    "seat_order": [
+     "P1",
+     "P2",
+     "P3",
+     "P4"
+    ],
+    "draw_pile_count": 142,
+    "discard": [],
+    "match": {
+     "started": true,
+     "ended": false,
+     "winner": null,
+     "coverage": "RULE_SLICE"
+    }
+   },
+   "our_legal": {
+    "cards": {
+     "决斗": [
+      [
+       2
+      ],
+      [
+       3
+      ],
+      [
+       4
+      ]
+     ],
+     "杀": [
+      [
+       2
+      ],
+      [
+       4
+      ]
+     ]
+    },
+    "skills": [],
+    "end_phase_available": true,
+    "other_actions": {},
+    "total": 8
+   }
+  },
+  {
+   "id": "W02",
+   "seed": 13,
+   "differences": [],
+   "checks": {
+    "ltk_hand_counts": {
+     "1": 5,
+     "2": 4,
+     "3": 4,
+     "4": 5
+    },
+    "ltk_teams": {
+     "1": 0,
+     "2": 1,
+     "3": 1,
+     "4": 0
+    },
+    "ltk_legal": {
+     "cards": {
+      "杀": [
+       [
+        2,
+        4
+       ]
+      ],
+      "顺手牵羊": [
+       [
+        2
+       ]
+      ]
+     },
+     "skills": [
+      "zhiheng"
+     ],
+     "end_phase_available": true,
+     "buttons": {
+      "OK": false,
+      "End": true,
+      "Cancel": false
+     },
+     "command": "PlayCard",
+     "total_ui_cards": 2
+    },
+    "our_legal": {
+     "cards": {
+      "杀": [
+       [
+        2
+       ],
+       [
+        4
+       ]
+      ],
+      "顺手牵羊": [
+       [
+        2
+       ]
+      ]
+     },
+     "skills": [
+      "standard.sun_quan.skill_1"
+     ],
+     "end_phase_available": true,
+     "other_actions": {},
+     "total": 35
+    }
+   },
+   "ltk_new_match": {
+    "ok": true,
+    "phase": "action",
+    "boundary": true,
+    "hand_counts": {
+     "1": 5,
+     "2": 4,
+     "3": 4,
+     "4": 5
+    }
+   },
+   "import": {
+    "ok": true,
+    "patches": {
+     "generals": [],
+     "hp": [
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 1
+      },
+      {
+       "hp": 3,
+       "max_hp": 3,
+       "seat": 2
+      },
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 3
+      },
+      {
+       "hp": 3,
+       "max_hp": 3,
+       "seat": 4
+      }
+     ]
+    },
+    "diffs": []
+   },
+   "ltk_state": {
+    "current": {
+     "player_id": 4,
+     "seat": 1
+    },
+    "discard_pile": [],
+    "draw_pile_count": 621,
+    "hidden": {
+     "draw_order": "HIDDEN",
+     "enemy_hand": "HIDDEN"
+    },
+    "match": {
+     "ended": false,
+     "started": true
+    },
+    "mode": "m_2v2_mode",
+    "phase": 5,
+    "players": [
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "sunquan",
+      "general_name": "孙权",
+      "hand": [
+       {
+        "id": 1,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 7,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 31,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 2,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 46,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 60,
+        "name": "顺手牵羊",
+        "name_key": "snatch",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 32,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 2,
+        "sub_type": 1,
+        "suit": 3
+       }
+      ],
+      "hand_count": 5,
+      "hp": 4,
+      "judge": [],
+      "marks": {
+       "#m_2v2_rule&": 1,
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 4,
+      "player_id": 4,
+      "role": "loyalist",
+      "seat": 1,
+      "team": 0
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "zhouyu",
+      "general_name": "周瑜",
+      "hand": [
+       {
+        "id": 2,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 145,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 47,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 4,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 74,
+        "name": "无懈可击",
+        "name_key": "nullification",
+        "number": 11,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 4,
+      "hp": 3,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 3,
+      "player_id": 1,
+      "role": "rebel",
+      "seat": 2,
+      "team": 1
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "huanggai",
+      "general_name": "黄盖",
+      "hand": [
+       {
+        "id": 3,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 146,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 154,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 5,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 123,
+        "name": "酒",
+        "name_key": "analeptic",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 4,
+      "hp": 4,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 4,
+      "player_id": 2,
+      "role": "rebel",
+      "seat": 3,
+      "team": 1
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "luxun",
+      "general_name": "陆逊",
+      "hand": [
+       {
+        "id": 4,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 147,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 11,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 48,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 6,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 70,
+        "name": "无中生有",
+        "name_key": "ex_nihilo",
+        "number": 7,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 5,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 5,
+      "hp": 3,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 3,
+      "player_id": 3,
+      "role": "loyalist",
+      "seat": 4,
+      "team": 0
+     }
+    ],
+    "schema": "ltk-oracle-state/1.0",
+    "seat_order": [
+     {
+      "player_id": 4,
+      "seat": 1
+     },
+     {
+      "player_id": 1,
+      "seat": 2
+     },
+     {
+      "player_id": 2,
+      "seat": 3
+     },
+     {
+      "player_id": 3,
+      "seat": 4
+     }
+    ]
+   },
+   "ltk_legal": {
+    "command": "PlayCard",
+    "pending": true
+   },
+   "our_state": {
+    "players": {
+     "P1": {
+      "seat": 1,
+      "template_id": "标/主/孙权",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 0,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 7
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 2
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 3
+       },
+       {
+        "name": "顺手牵羊",
+        "suit": "spade",
+        "number": 3
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 2
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P2": {
+      "seat": 2,
+      "template_id": "标/谋/周瑜",
+      "hp": 3,
+      "max_hp": 3,
+      "alive": true,
+      "team": 1,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 8
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 8
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 4
+       },
+       {
+        "name": "无懈可击",
+        "suit": "spade",
+        "number": 11
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P3": {
+      "seat": 3,
+      "template_id": "标/猛/黄盖",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 1,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 8
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 9
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 5
+       },
+       {
+        "name": "酒",
+        "suit": "spade",
+        "number": 3
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P4": {
+      "seat": 4,
+      "template_id": "标/谋/陆逊",
+      "hp": 3,
+      "max_hp": 3,
+      "alive": true,
+      "team": 0,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 9
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 11
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 6
+       },
+       {
+        "name": "无中生有",
+        "suit": "heart",
+        "number": 7
+       },
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 9
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     }
+    },
+    "turn": {
+     "actor": "P1",
+     "number": 1,
+     "extra": false,
+     "skip_phases": [],
+     "skipped": false,
+     "phases": [
+      "PREPARE",
+      "JUDGE",
+      "DRAW",
+      "PLAY",
+      "DISCARD",
+      "FINISH"
+     ],
+     "phase_profile_id": "default.six_phase",
+     "phase_records": {
+      "PREPARE": {
+       "status": "PENDING"
+      },
+      "JUDGE": {
+       "status": "PENDING"
+      },
+      "DRAW": {
+       "status": "PENDING"
+      },
+      "PLAY": {
+       "status": "ACTIVE",
+       "event_id": "E000024"
+      },
+      "DISCARD": {
+       "status": "PENDING"
+      },
+      "FINISH": {
+       "status": "PENDING"
+      }
+     },
+     "skip_reasons": {}
+    },
+    "phase": {
+     "phase": "PLAY",
+     "number": 1
+    },
+    "seat_order": [
+     "P1",
+     "P2",
+     "P3",
+     "P4"
+    ],
+    "draw_pile_count": 142,
+    "discard": [],
+    "match": {
+     "started": true,
+     "ended": false,
+     "winner": null,
+     "coverage": "RULE_SLICE"
+    }
+   },
+   "our_legal": {
+    "cards": {
+     "杀": [
+      [
+       2
+      ],
+      [
+       4
+      ]
+     ],
+     "顺手牵羊": [
+      [
+       2
+      ]
+     ]
+    },
+    "skills": [
+     "standard.sun_quan.skill_1"
+    ],
+    "end_phase_available": true,
+    "other_actions": {},
+    "total": 35
+   }
+  },
+  {
+   "id": "W03",
+   "seed": 14,
+   "differences": [],
+   "checks": {
+    "ltk_hand_counts": {
+     "1": 5,
+     "2": 4,
+     "3": 4,
+     "4": 5
+    },
+    "ltk_teams": {
+     "1": 0,
+     "2": 1,
+     "3": 1,
+     "4": 0
+    },
+    "ltk_legal": {
+     "cards": {
+      "杀": [
+       [
+        2,
+        4
+       ]
+      ],
+      "过河拆桥": [
+       [
+        2,
+        3,
+        4
+       ]
+      ]
+     },
+     "skills": [
+      "jieyin"
+     ],
+     "end_phase_available": true,
+     "buttons": {
+      "OK": false,
+      "End": true,
+      "Cancel": false
+     },
+     "command": "PlayCard",
+     "total_ui_cards": 3
+    },
+    "our_legal": {
+     "cards": {
+      "杀": [
+       [
+        2
+       ],
+       [
+        4
+       ]
+      ],
+      "过河拆桥": [
+       [
+        2
+       ],
+       [
+        3
+       ],
+       [
+        4
+       ]
+      ]
+     },
+     "skills": [
+      "standard.sun_shangxiang.skill_2"
+     ],
+     "end_phase_available": true,
+     "other_actions": {},
+     "total": 13
+    }
+   },
+   "ltk_new_match": {
+    "ok": true,
+    "phase": "action",
+    "boundary": true,
+    "hand_counts": {
+     "1": 5,
+     "2": 4,
+     "3": 4,
+     "4": 5
+    }
+   },
+   "import": {
+    "ok": true,
+    "patches": {
+     "generals": [],
+     "hp": [
+      {
+       "hp": 3,
+       "max_hp": 3,
+       "seat": 1
+      },
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 2
+      },
+      {
+       "hp": 3,
+       "max_hp": 3,
+       "seat": 3
+      },
+      {
+       "hp": 3,
+       "max_hp": 3,
+       "seat": 4
+      }
+     ]
+    },
+    "diffs": []
+   },
+   "ltk_state": {
+    "current": {
+     "player_id": 1,
+     "seat": 1
+    },
+    "discard_pile": [],
+    "draw_pile_count": 621,
+    "hidden": {
+     "draw_order": "HIDDEN",
+     "enemy_hand": "HIDDEN"
+    },
+    "match": {
+     "ended": false,
+     "started": true
+    },
+    "mode": "m_2v2_mode",
+    "phase": 5,
+    "players": [
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 2,
+      "general": "sunshangxiang",
+      "general_name": "孙尚香",
+      "hand": [
+       {
+        "id": 1,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 7,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 31,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 2,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 46,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 54,
+        "name": "过河拆桥",
+        "name_key": "dismantlement",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 3,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 5,
+      "hp": 3,
+      "judge": [],
+      "marks": {
+       "#m_2v2_rule&": 1,
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 3,
+      "player_id": 1,
+      "role": "loyalist",
+      "seat": 1,
+      "team": 0
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "ganning",
+      "general_name": "甘宁",
+      "hand": [
+       {
+        "id": 2,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 32,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 2,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 47,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 4,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 60,
+        "name": "顺手牵羊",
+        "name_key": "snatch",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 4,
+      "hp": 4,
+      "judge": [],
+      "marks": [],
+      "max_hp": 4,
+      "player_id": 2,
+      "role": "rebel",
+      "seat": 2,
+      "team": 1
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 2,
+      "general": "daqiao",
+      "general_name": "大乔",
+      "hand": [
+       {
+        "id": 145,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 146,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 154,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 5,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 4,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 4,
+      "hp": 3,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 3,
+      "player_id": 3,
+      "role": "rebel",
+      "seat": 3,
+      "team": 1
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 2,
+      "general": "xiaoqiao",
+      "general_name": "小乔",
+      "hand": [
+       {
+        "id": 5,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 48,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 6,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 123,
+        "name": "酒",
+        "name_key": "analeptic",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 147,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 11,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 74,
+        "name": "无懈可击",
+        "name_key": "nullification",
+        "number": 11,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 5,
+      "hp": 3,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 3,
+      "player_id": 4,
+      "role": "loyalist",
+      "seat": 4,
+      "team": 0
+     }
+    ],
+    "schema": "ltk-oracle-state/1.0",
+    "seat_order": [
+     {
+      "player_id": 1,
+      "seat": 1
+     },
+     {
+      "player_id": 2,
+      "seat": 2
+     },
+     {
+      "player_id": 3,
+      "seat": 3
+     },
+     {
+      "player_id": 4,
+      "seat": 4
+     }
+    ]
+   },
+   "ltk_legal": {
+    "command": "PlayCard",
+    "pending": true
+   },
+   "our_state": {
+    "players": {
+     "P1": {
+      "seat": 1,
+      "template_id": "标/华/孙尚香",
+      "hp": 3,
+      "max_hp": 3,
+      "alive": true,
+      "team": 0,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 7
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 2
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 3
+       },
+       {
+        "name": "过河拆桥",
+        "suit": "spade",
+        "number": 3
+       },
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 8
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P2": {
+      "seat": 2,
+      "template_id": "标/猛/甘宁",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 1,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 8
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 2
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 4
+       },
+       {
+        "name": "顺手牵羊",
+        "suit": "spade",
+        "number": 3
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P3": {
+      "seat": 3,
+      "template_id": "标/华/大乔",
+      "hp": 3,
+      "max_hp": 3,
+      "alive": true,
+      "team": 1,
+      "hand": [
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 8
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 9
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 5
+       },
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 9
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P4": {
+      "seat": 4,
+      "template_id": "标/华/小乔",
+      "hp": 3,
+      "max_hp": 3,
+      "alive": true,
+      "team": 0,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 9
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 6
+       },
+       {
+        "name": "酒",
+        "suit": "spade",
+        "number": 3
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 11
+       },
+       {
+        "name": "无懈可击",
+        "suit": "spade",
+        "number": 11
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     }
+    },
+    "turn": {
+     "actor": "P1",
+     "number": 1,
+     "extra": false,
+     "skip_phases": [],
+     "skipped": false,
+     "phases": [
+      "PREPARE",
+      "JUDGE",
+      "DRAW",
+      "PLAY",
+      "DISCARD",
+      "FINISH"
+     ],
+     "phase_profile_id": "default.six_phase",
+     "phase_records": {
+      "PREPARE": {
+       "status": "PENDING"
+      },
+      "JUDGE": {
+       "status": "PENDING"
+      },
+      "DRAW": {
+       "status": "PENDING"
+      },
+      "PLAY": {
+       "status": "ACTIVE",
+       "event_id": "E000024"
+      },
+      "DISCARD": {
+       "status": "PENDING"
+      },
+      "FINISH": {
+       "status": "PENDING"
+      }
+     },
+     "skip_reasons": {}
+    },
+    "phase": {
+     "phase": "PLAY",
+     "number": 1
+    },
+    "seat_order": [
+     "P1",
+     "P2",
+     "P3",
+     "P4"
+    ],
+    "draw_pile_count": 142,
+    "discard": [],
+    "match": {
+     "started": true,
+     "ended": false,
+     "winner": null,
+     "coverage": "RULE_SLICE"
+    }
+   },
+   "our_legal": {
+    "cards": {
+     "杀": [
+      [
+       2
+      ],
+      [
+       4
+      ]
+     ],
+     "过河拆桥": [
+      [
+       2
+      ],
+      [
+       3
+      ],
+      [
+       4
+      ]
+     ]
+    },
+    "skills": [
+     "standard.sun_shangxiang.skill_2"
+    ],
+    "end_phase_available": true,
+    "other_actions": {},
+    "total": 13
+   }
+  },
+  {
+   "id": "W04",
+   "seed": 15,
+   "differences": [
+    {
+     "category": "legal_targets",
+     "card": "杀",
+     "only_ours": [
+      3
+     ],
+     "only_ltk": []
+    },
+    {
+     "category": "legal_targets",
+     "card": "酒",
+     "only_ours": [
+      1
+     ],
+     "only_ltk": []
+    }
+   ],
+   "checks": {
+    "ltk_hand_counts": {
+     "1": 5,
+     "2": 4,
+     "3": 4,
+     "4": 5
+    },
+    "ltk_teams": {
+     "1": 0,
+     "2": 1,
+     "3": 1,
+     "4": 0
+    },
+    "ltk_legal": {
+     "cards": {
+      "杀": [
+       [
+        2,
+        4
+       ]
+      ],
+      "酒": [
+       []
+      ]
+     },
+     "skills": [
+      "wusheng"
+     ],
+     "end_phase_available": true,
+     "buttons": {
+      "OK": false,
+      "End": true,
+      "Cancel": false
+     },
+     "command": "PlayCard",
+     "total_ui_cards": 4
+    },
+    "our_legal": {
+     "cards": {
+      "杀": [
+       [
+        2
+       ],
+       [
+        3
+       ],
+       [
+        4
+       ]
+      ],
+      "酒": [
+       [
+        1
+       ]
+      ]
+     },
+     "skills": [],
+     "end_phase_available": true,
+     "other_actions": {
+      "USE_SKILL_CARD:use_skill_card": 3
+     },
+     "total": 14
+    }
+   },
+   "ltk_new_match": {
+    "ok": true,
+    "phase": "action",
+    "boundary": true,
+    "hand_counts": {
+     "1": 5,
+     "2": 4,
+     "3": 4,
+     "4": 5
+    }
+   },
+   "import": {
+    "ok": true,
+    "patches": {
+     "generals": [],
+     "hp": [
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 1
+      },
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 2
+      },
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 3
+      },
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 4
+      }
+     ]
+    },
+    "diffs": []
+   },
+   "ltk_state": {
+    "current": {
+     "player_id": 3,
+     "seat": 1
+    },
+    "discard_pile": [],
+    "draw_pile_count": 621,
+    "hidden": {
+     "draw_order": "HIDDEN",
+     "enemy_hand": "HIDDEN"
+    },
+    "match": {
+     "ended": false,
+     "started": true
+    },
+    "mode": "m_2v2_mode",
+    "phase": 5,
+    "players": [
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "guanyu",
+      "general_name": "关羽",
+      "hand": [
+       {
+        "id": 1,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 7,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 2,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 31,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 2,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 123,
+        "name": "酒",
+        "name_key": "analeptic",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 3,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 5,
+      "hp": 4,
+      "judge": [],
+      "marks": {
+       "#m_2v2_rule&": 1,
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 4,
+      "player_id": 3,
+      "role": "loyalist",
+      "seat": 1,
+      "team": 0
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "machao",
+      "general_name": "马超",
+      "hand": [
+       {
+        "id": 32,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 2,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 46,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 4,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 5,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 4,
+      "hp": 4,
+      "judge": [],
+      "marks": [],
+      "max_hp": 4,
+      "player_id": 1,
+      "role": "rebel",
+      "seat": 2,
+      "team": 1
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "lvbu",
+      "general_name": "吕布",
+      "hand": [
+       {
+        "id": 145,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 47,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 4,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 6,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 10,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 146,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 3
+       }
+      ],
+      "hand_count": 4,
+      "hp": 4,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 4,
+      "player_id": 4,
+      "role": "rebel",
+      "seat": 3,
+      "team": 1
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "zhangfei",
+      "general_name": "张飞",
+      "hand": [
+       {
+        "id": 7,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 10,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 147,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 11,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 154,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 5,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 65,
+        "name": "决斗",
+        "name_key": "duel",
+        "number": 1,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 22,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 10,
+        "sub_type": 1,
+        "suit": 3
+       }
+      ],
+      "hand_count": 5,
+      "hp": 4,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 4,
+      "player_id": 2,
+      "role": "loyalist",
+      "seat": 4,
+      "team": 0
+     }
+    ],
+    "schema": "ltk-oracle-state/1.0",
+    "seat_order": [
+     {
+      "player_id": 3,
+      "seat": 1
+     },
+     {
+      "player_id": 1,
+      "seat": 2
+     },
+     {
+      "player_id": 4,
+      "seat": 3
+     },
+     {
+      "player_id": 2,
+      "seat": 4
+     }
+    ]
+   },
+   "ltk_legal": {
+    "command": "PlayCard",
+    "pending": true
+   },
+   "our_state": {
+    "players": {
+     "P1": {
+      "seat": 1,
+      "template_id": "标/虎/关羽",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 0,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 7
+       },
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 8
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 2
+       },
+       {
+        "name": "酒",
+        "suit": "spade",
+        "number": 3
+       },
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 8
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P2": {
+      "seat": 2,
+      "template_id": "标/虎/马超",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 1,
+      "hand": [
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 2
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 3
+       },
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 9
+       },
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 9
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P3": {
+      "seat": 3,
+      "template_id": "标/名/吕布",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 1,
+      "hand": [
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 8
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 4
+       },
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 10
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 9
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P4": {
+      "seat": 4,
+      "template_id": "标/虎/张飞",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 0,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 10
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 11
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 5
+       },
+       {
+        "name": "决斗",
+        "suit": "spade",
+        "number": 1
+       },
+       {
+        "name": "杀",
+        "suit": "heart",
+        "number": 10
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     }
+    },
+    "turn": {
+     "actor": "P1",
+     "number": 1,
+     "extra": false,
+     "skip_phases": [],
+     "skipped": false,
+     "phases": [
+      "PREPARE",
+      "JUDGE",
+      "DRAW",
+      "PLAY",
+      "DISCARD",
+      "FINISH"
+     ],
+     "phase_profile_id": "default.six_phase",
+     "phase_records": {
+      "PREPARE": {
+       "status": "PENDING"
+      },
+      "JUDGE": {
+       "status": "PENDING"
+      },
+      "DRAW": {
+       "status": "PENDING"
+      },
+      "PLAY": {
+       "status": "ACTIVE",
+       "event_id": "E000024"
+      },
+      "DISCARD": {
+       "status": "PENDING"
+      },
+      "FINISH": {
+       "status": "PENDING"
+      }
+     },
+     "skip_reasons": {}
+    },
+    "phase": {
+     "phase": "PLAY",
+     "number": 1
+    },
+    "seat_order": [
+     "P1",
+     "P2",
+     "P3",
+     "P4"
+    ],
+    "draw_pile_count": 142,
+    "discard": [],
+    "match": {
+     "started": true,
+     "ended": false,
+     "winner": null,
+     "coverage": "RULE_SLICE"
+    }
+   },
+   "our_legal": {
+    "cards": {
+     "杀": [
+      [
+       2
+      ],
+      [
+       3
+      ],
+      [
+       4
+      ]
+     ],
+     "酒": [
+      [
+       1
+      ]
+     ]
+    },
+    "skills": [],
+    "end_phase_available": true,
+    "other_actions": {
+     "USE_SKILL_CARD:use_skill_card": 3
+    },
+    "total": 14
+   }
+  },
+  {
+   "id": "W05",
+   "seed": 16,
+   "differences": [],
+   "checks": {
+    "ltk_hand_counts": {
+     "1": 5,
+     "2": 4,
+     "3": 4,
+     "4": 5
+    },
+    "ltk_teams": {
+     "1": 0,
+     "2": 1,
+     "3": 1,
+     "4": 0
+    },
+    "ltk_legal": {
+     "cards": {
+      "杀": [
+       [
+        2,
+        4
+       ]
+      ],
+      "铁索连环": [
+       [
+        1,
+        2,
+        3,
+        4
+       ]
+      ]
+     },
+     "skills": [
+      "rende"
+     ],
+     "end_phase_available": true,
+     "buttons": {
+      "OK": false,
+      "End": true,
+      "Cancel": false
+     },
+     "command": "PlayCard",
+     "total_ui_cards": 3
+    },
+    "our_legal": {
+     "cards": {
+      "杀": [
+       [
+        2
+       ],
+       [
+        4
+       ]
+      ],
+      "铁索连环": [
+       [],
+       [
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        2
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        2,
+        4
+       ],
+       [
+        3
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        4
+       ],
+       [
+        4,
+        1
+       ],
+       [
+        4,
+        2
+       ],
+       [
+        4,
+        3
+       ]
+      ]
+     },
+     "skills": [
+      "standard.liu_bei.skill_1"
+     ],
+     "end_phase_available": true,
+     "other_actions": {},
+     "total": 115
+    }
+   },
+   "ltk_new_match": {
+    "ok": true,
+    "phase": "action",
+    "boundary": true,
+    "hand_counts": {
+     "1": 5,
+     "2": 4,
+     "3": 4,
+     "4": 5
+    }
+   },
+   "import": {
+    "ok": true,
+    "patches": {
+     "generals": [],
+     "hp": [
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 1
+      },
+      {
+       "hp": 3,
+       "max_hp": 3,
+       "seat": 2
+      },
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 3
+      },
+      {
+       "hp": 3,
+       "max_hp": 3,
+       "seat": 4
+      }
+     ]
+    },
+    "diffs": []
+   },
+   "ltk_state": {
+    "current": {
+     "player_id": 1,
+     "seat": 1
+    },
+    "discard_pile": [],
+    "draw_pile_count": 621,
+    "hidden": {
+     "draw_order": "HIDDEN",
+     "enemy_hand": "HIDDEN"
+    },
+    "match": {
+     "ended": false,
+     "started": true
+    },
+    "mode": "m_2v2_mode",
+    "phase": 5,
+    "players": [
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "liubei",
+      "general_name": "刘备",
+      "hand": [
+       {
+        "id": 1,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 7,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 31,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 2,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 46,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 128,
+        "name": "铁索连环",
+        "name_key": "iron_chain",
+        "number": 11,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 3,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 5,
+      "hp": 4,
+      "judge": [],
+      "marks": {
+       "#m_2v2_rule&": 1,
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 4,
+      "player_id": 1,
+      "role": "loyalist",
+      "seat": 1,
+      "team": 0
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 2,
+      "general": "huangyueying",
+      "general_name": "黄月英",
+      "hand": [
+       {
+        "id": 32,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 2,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 47,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 4,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 74,
+        "name": "无懈可击",
+        "name_key": "nullification",
+        "number": 11,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 2,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 4,
+      "hp": 3,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 3,
+      "player_id": 3,
+      "role": "rebel",
+      "seat": 2,
+      "team": 1
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "caocao",
+      "general_name": "曹操",
+      "hand": [
+       {
+        "id": 4,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 145,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 154,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 5,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 134,
+        "name": "火攻",
+        "name_key": "fire_attack",
+        "number": 2,
+        "sub_type": 1,
+        "suit": 3
+       }
+      ],
+      "hand_count": 4,
+      "hp": 4,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 4,
+      "player_id": 4,
+      "role": "rebel",
+      "seat": 3,
+      "team": 1
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "simayi",
+      "general_name": "司马懿",
+      "hand": [
+       {
+        "id": 5,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 146,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 48,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 6,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 70,
+        "name": "无中生有",
+        "name_key": "ex_nihilo",
+        "number": 7,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 147,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 11,
+        "sub_type": 1,
+        "suit": 3
+       }
+      ],
+      "hand_count": 5,
+      "hp": 3,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 3,
+      "player_id": 2,
+      "role": "loyalist",
+      "seat": 4,
+      "team": 0
+     }
+    ],
+    "schema": "ltk-oracle-state/1.0",
+    "seat_order": [
+     {
+      "player_id": 1,
+      "seat": 1
+     },
+     {
+      "player_id": 3,
+      "seat": 2
+     },
+     {
+      "player_id": 4,
+      "seat": 3
+     },
+     {
+      "player_id": 2,
+      "seat": 4
+     }
+    ]
+   },
+   "ltk_legal": {
+    "command": "PlayCard",
+    "pending": true
+   },
+   "our_state": {
+    "players": {
+     "P1": {
+      "seat": 1,
+      "template_id": "标/主/刘备",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 0,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 7
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 2
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 3
+       },
+       {
+        "name": "铁索连环",
+        "suit": "spade",
+        "number": 11
+       },
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 8
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P2": {
+      "seat": 2,
+      "template_id": "标/华/黄月英",
+      "hp": 3,
+      "max_hp": 3,
+      "alive": true,
+      "team": 1,
+      "hand": [
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 2
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 4
+       },
+       {
+        "name": "无懈可击",
+        "suit": "spade",
+        "number": 11
+       },
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 8
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P3": {
+      "seat": 3,
+      "template_id": "标/主/曹操",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 1,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 9
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 8
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 5
+       },
+       {
+        "name": "火攻",
+        "suit": "heart",
+        "number": 2
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P4": {
+      "seat": 4,
+      "template_id": "标/谋/司马懿",
+      "hp": 3,
+      "max_hp": 3,
+      "alive": true,
+      "team": 0,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 9
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 9
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 6
+       },
+       {
+        "name": "无中生有",
+        "suit": "heart",
+        "number": 7
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 11
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     }
+    },
+    "turn": {
+     "actor": "P1",
+     "number": 1,
+     "extra": false,
+     "skip_phases": [],
+     "skipped": false,
+     "phases": [
+      "PREPARE",
+      "JUDGE",
+      "DRAW",
+      "PLAY",
+      "DISCARD",
+      "FINISH"
+     ],
+     "phase_profile_id": "default.six_phase",
+     "phase_records": {
+      "PREPARE": {
+       "status": "PENDING"
+      },
+      "JUDGE": {
+       "status": "PENDING"
+      },
+      "DRAW": {
+       "status": "PENDING"
+      },
+      "PLAY": {
+       "status": "ACTIVE",
+       "event_id": "E000024"
+      },
+      "DISCARD": {
+       "status": "PENDING"
+      },
+      "FINISH": {
+       "status": "PENDING"
+      }
+     },
+     "skip_reasons": {}
+    },
+    "phase": {
+     "phase": "PLAY",
+     "number": 1
+    },
+    "seat_order": [
+     "P1",
+     "P2",
+     "P3",
+     "P4"
+    ],
+    "draw_pile_count": 142,
+    "discard": [],
+    "match": {
+     "started": true,
+     "ended": false,
+     "winner": null,
+     "coverage": "RULE_SLICE"
+    }
+   },
+   "our_legal": {
+    "cards": {
+     "杀": [
+      [
+       2
+      ],
+      [
+       4
+      ]
+     ],
+     "铁索连环": [
+      [],
+      [
+       1
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       1,
+       4
+      ],
+      [
+       2
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       2,
+       4
+      ],
+      [
+       3
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       4
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       4,
+       3
+      ]
+     ]
+    },
+    "skills": [
+     "standard.liu_bei.skill_1"
+    ],
+    "end_phase_available": true,
+    "other_actions": {},
+    "total": 115
+   }
+  },
+  {
+   "id": "W06",
+   "seed": 17,
+   "differences": [],
+   "checks": {
+    "ltk_hand_counts": {
+     "1": 5,
+     "2": 4,
+     "3": 4,
+     "4": 5
+    },
+    "ltk_teams": {
+     "1": 0,
+     "2": 1,
+     "3": 1,
+     "4": 0
+    },
+    "ltk_legal": {
+     "cards": {
+      "乐不思蜀": [
+       [
+        2,
+        3,
+        4
+       ]
+      ],
+      "杀": [
+       [
+        2,
+        4
+       ]
+      ]
+     },
+     "skills": [
+      "zhiheng"
+     ],
+     "end_phase_available": true,
+     "buttons": {
+      "OK": false,
+      "End": true,
+      "Cancel": false
+     },
+     "command": "PlayCard",
+     "total_ui_cards": 2
+    },
+    "our_legal": {
+     "cards": {
+      "乐不思蜀": [
+       [
+        2
+       ],
+       [
+        3
+       ],
+       [
+        4
+       ]
+      ],
+      "杀": [
+       [
+        2
+       ],
+       [
+        4
+       ]
+      ]
+     },
+     "skills": [
+      "standard.sun_quan.skill_1"
+     ],
+     "end_phase_available": true,
+     "other_actions": {},
+     "total": 37
+    }
+   },
+   "ltk_new_match": {
+    "ok": true,
+    "phase": "action",
+    "boundary": true,
+    "hand_counts": {
+     "1": 5,
+     "2": 4,
+     "3": 4,
+     "4": 5
+    }
+   },
+   "import": {
+    "ok": true,
+    "patches": {
+     "generals": [],
+     "hp": [
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 1
+      },
+      {
+       "hp": 3,
+       "max_hp": 3,
+       "seat": 2
+      },
+      {
+       "hp": 3,
+       "max_hp": 3,
+       "seat": 3
+      },
+      {
+       "hp": 3,
+       "max_hp": 3,
+       "seat": 4
+      }
+     ]
+    },
+    "diffs": []
+   },
+   "ltk_state": {
+    "current": {
+     "player_id": 2,
+     "seat": 1
+    },
+    "discard_pile": [],
+    "draw_pile_count": 621,
+    "hidden": {
+     "draw_order": "HIDDEN",
+     "enemy_hand": "HIDDEN"
+    },
+    "match": {
+     "ended": false,
+     "started": true
+    },
+    "mode": "m_2v2_mode",
+    "phase": 5,
+    "players": [
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "sunquan",
+      "general_name": "孙权",
+      "hand": [
+       {
+        "id": 1,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 7,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 31,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 2,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 46,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 87,
+        "name": "乐不思蜀",
+        "name_key": "indulgence",
+        "number": 6,
+        "sub_type": 2,
+        "suit": 1
+       },
+       {
+        "id": 32,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 2,
+        "sub_type": 1,
+        "suit": 3
+       }
+      ],
+      "hand_count": 5,
+      "hp": 4,
+      "judge": [],
+      "marks": {
+       "#m_2v2_rule&": 1,
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 4,
+      "player_id": 2,
+      "role": "loyalist",
+      "seat": 1,
+      "team": 0
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 2,
+      "general": "sunshangxiang",
+      "general_name": "孙尚香",
+      "hand": [
+       {
+        "id": 2,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 145,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 47,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 4,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 137,
+        "name": "兵粮寸断",
+        "name_key": "supply_shortage",
+        "number": 10,
+        "sub_type": 2,
+        "suit": 1
+       }
+      ],
+      "hand_count": 4,
+      "hp": 3,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 3,
+      "player_id": 4,
+      "role": "rebel",
+      "seat": 2,
+      "team": 1
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 2,
+      "general": "daqiao",
+      "general_name": "大乔",
+      "hand": [
+       {
+        "id": 3,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 146,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 154,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 5,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 85,
+        "name": "闪电",
+        "name_key": "lightning",
+        "number": 1,
+        "sub_type": 2,
+        "suit": 1
+       }
+      ],
+      "hand_count": 4,
+      "hp": 3,
+      "judge": [],
+      "marks": [],
+      "max_hp": 3,
+      "player_id": 3,
+      "role": "rebel",
+      "seat": 3,
+      "team": 1
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 2,
+      "general": "xiaoqiao",
+      "general_name": "小乔",
+      "hand": [
+       {
+        "id": 4,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 147,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 11,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 48,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 6,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 74,
+        "name": "无懈可击",
+        "name_key": "nullification",
+        "number": 11,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 5,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 5,
+      "hp": 3,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 3,
+      "player_id": 1,
+      "role": "loyalist",
+      "seat": 4,
+      "team": 0
+     }
+    ],
+    "schema": "ltk-oracle-state/1.0",
+    "seat_order": [
+     {
+      "player_id": 2,
+      "seat": 1
+     },
+     {
+      "player_id": 4,
+      "seat": 2
+     },
+     {
+      "player_id": 3,
+      "seat": 3
+     },
+     {
+      "player_id": 1,
+      "seat": 4
+     }
+    ]
+   },
+   "ltk_legal": {
+    "command": "PlayCard",
+    "pending": true
+   },
+   "our_state": {
+    "players": {
+     "P1": {
+      "seat": 1,
+      "template_id": "标/主/孙权",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 0,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 7
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 2
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 3
+       },
+       {
+        "name": "乐不思蜀",
+        "suit": "spade",
+        "number": 6
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 2
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P2": {
+      "seat": 2,
+      "template_id": "标/华/孙尚香",
+      "hp": 3,
+      "max_hp": 3,
+      "alive": true,
+      "team": 1,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 8
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 8
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 4
+       },
+       {
+        "name": "兵粮寸断",
+        "suit": "spade",
+        "number": 10
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P3": {
+      "seat": 3,
+      "template_id": "标/华/大乔",
+      "hp": 3,
+      "max_hp": 3,
+      "alive": true,
+      "team": 1,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 8
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 9
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 5
+       },
+       {
+        "name": "闪电",
+        "suit": "spade",
+        "number": 1
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P4": {
+      "seat": 4,
+      "template_id": "标/华/小乔",
+      "hp": 3,
+      "max_hp": 3,
+      "alive": true,
+      "team": 0,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 9
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 11
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 6
+       },
+       {
+        "name": "无懈可击",
+        "suit": "spade",
+        "number": 11
+       },
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 9
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     }
+    },
+    "turn": {
+     "actor": "P1",
+     "number": 1,
+     "extra": false,
+     "skip_phases": [],
+     "skipped": false,
+     "phases": [
+      "PREPARE",
+      "JUDGE",
+      "DRAW",
+      "PLAY",
+      "DISCARD",
+      "FINISH"
+     ],
+     "phase_profile_id": "default.six_phase",
+     "phase_records": {
+      "PREPARE": {
+       "status": "PENDING"
+      },
+      "JUDGE": {
+       "status": "PENDING"
+      },
+      "DRAW": {
+       "status": "PENDING"
+      },
+      "PLAY": {
+       "status": "ACTIVE",
+       "event_id": "E000024"
+      },
+      "DISCARD": {
+       "status": "PENDING"
+      },
+      "FINISH": {
+       "status": "PENDING"
+      }
+     },
+     "skip_reasons": {}
+    },
+    "phase": {
+     "phase": "PLAY",
+     "number": 1
+    },
+    "seat_order": [
+     "P1",
+     "P2",
+     "P3",
+     "P4"
+    ],
+    "draw_pile_count": 142,
+    "discard": [],
+    "match": {
+     "started": true,
+     "ended": false,
+     "winner": null,
+     "coverage": "RULE_SLICE"
+    }
+   },
+   "our_legal": {
+    "cards": {
+     "乐不思蜀": [
+      [
+       2
+      ],
+      [
+       3
+      ],
+      [
+       4
+      ]
+     ],
+     "杀": [
+      [
+       2
+      ],
+      [
+       4
+      ]
+     ]
+    },
+    "skills": [
+     "standard.sun_quan.skill_1"
+    ],
+    "end_phase_available": true,
+    "other_actions": {},
+    "total": 37
+   }
+  },
+  {
+   "id": "W07",
+   "seed": 18,
+   "differences": [],
+   "checks": {
+    "ltk_hand_counts": {
+     "1": 5,
+     "2": 4,
+     "3": 4,
+     "4": 5
+    },
+    "ltk_teams": {
+     "1": 0,
+     "2": 1,
+     "3": 1,
+     "4": 0
+    },
+    "ltk_legal": {
+     "cards": {
+      "决斗": [
+       [
+        2,
+        3,
+        4
+       ]
+      ],
+      "杀": [
+       [
+        2,
+        4
+       ]
+      ]
+     },
+     "skills": [
+      "rende"
+     ],
+     "end_phase_available": true,
+     "buttons": {
+      "OK": false,
+      "End": true,
+      "Cancel": false
+     },
+     "command": "PlayCard",
+     "total_ui_cards": 3
+    },
+    "our_legal": {
+     "cards": {
+      "决斗": [
+       [
+        2
+       ],
+       [
+        3
+       ],
+       [
+        4
+       ]
+      ],
+      "杀": [
+       [
+        2
+       ],
+       [
+        4
+       ]
+      ]
+     },
+     "skills": [
+      "standard.liu_bei.skill_1"
+     ],
+     "end_phase_available": true,
+     "other_actions": {},
+     "total": 101
+    }
+   },
+   "ltk_new_match": {
+    "ok": true,
+    "phase": "action",
+    "boundary": true,
+    "hand_counts": {
+     "1": 5,
+     "2": 4,
+     "3": 4,
+     "4": 5
+    }
+   },
+   "import": {
+    "ok": true,
+    "patches": {
+     "generals": [],
+     "hp": [
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 1
+      },
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 2
+      },
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 3
+      },
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 4
+      }
+     ]
+    },
+    "diffs": []
+   },
+   "ltk_state": {
+    "current": {
+     "player_id": 4,
+     "seat": 1
+    },
+    "discard_pile": [],
+    "draw_pile_count": 621,
+    "hidden": {
+     "draw_order": "HIDDEN",
+     "enemy_hand": "HIDDEN"
+    },
+    "match": {
+     "ended": false,
+     "started": true
+    },
+    "mode": "m_2v2_mode",
+    "phase": 5,
+    "players": [
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "liubei",
+      "general_name": "刘备",
+      "hand": [
+       {
+        "id": 1,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 7,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 31,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 2,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 46,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 65,
+        "name": "决斗",
+        "name_key": "duel",
+        "number": 1,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 3,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 5,
+      "hp": 4,
+      "judge": [],
+      "marks": {
+       "#m_2v2_rule&": 1,
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 4,
+      "player_id": 4,
+      "role": "loyalist",
+      "seat": 1,
+      "team": 0
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "zhangfei",
+      "general_name": "张飞",
+      "hand": [
+       {
+        "id": 2,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 32,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 2,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 47,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 4,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 70,
+        "name": "无中生有",
+        "name_key": "ex_nihilo",
+        "number": 7,
+        "sub_type": 1,
+        "suit": 3
+       }
+      ],
+      "hand_count": 4,
+      "hp": 4,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 4,
+      "player_id": 1,
+      "role": "rebel",
+      "seat": 2,
+      "team": 1
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "zhaoyun",
+      "general_name": "赵云",
+      "hand": [
+       {
+        "id": 4,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 145,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 154,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 5,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 54,
+        "name": "过河拆桥",
+        "name_key": "dismantlement",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 4,
+      "hp": 4,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 4,
+      "player_id": 3,
+      "role": "rebel",
+      "seat": 3,
+      "team": 1
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "sunquan",
+      "general_name": "孙权",
+      "hand": [
+       {
+        "id": 5,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 146,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 48,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 6,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 60,
+        "name": "顺手牵羊",
+        "name_key": "snatch",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 6,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 10,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 5,
+      "hp": 4,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 4,
+      "player_id": 2,
+      "role": "loyalist",
+      "seat": 4,
+      "team": 0
+     }
+    ],
+    "schema": "ltk-oracle-state/1.0",
+    "seat_order": [
+     {
+      "player_id": 4,
+      "seat": 1
+     },
+     {
+      "player_id": 1,
+      "seat": 2
+     },
+     {
+      "player_id": 3,
+      "seat": 3
+     },
+     {
+      "player_id": 2,
+      "seat": 4
+     }
+    ]
+   },
+   "ltk_legal": {
+    "command": "PlayCard",
+    "pending": true
+   },
+   "our_state": {
+    "players": {
+     "P1": {
+      "seat": 1,
+      "template_id": "标/主/刘备",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 0,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 7
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 2
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 3
+       },
+       {
+        "name": "决斗",
+        "suit": "spade",
+        "number": 1
+       },
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 8
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P2": {
+      "seat": 2,
+      "template_id": "标/虎/张飞",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 1,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 8
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 2
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 4
+       },
+       {
+        "name": "无中生有",
+        "suit": "heart",
+        "number": 7
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P3": {
+      "seat": 3,
+      "template_id": "标/虎/赵云",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 1,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 9
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 8
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 5
+       },
+       {
+        "name": "过河拆桥",
+        "suit": "spade",
+        "number": 3
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P4": {
+      "seat": 4,
+      "template_id": "标/主/孙权",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 0,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 9
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 9
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 6
+       },
+       {
+        "name": "顺手牵羊",
+        "suit": "spade",
+        "number": 3
+       },
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 10
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     }
+    },
+    "turn": {
+     "actor": "P1",
+     "number": 1,
+     "extra": false,
+     "skip_phases": [],
+     "skipped": false,
+     "phases": [
+      "PREPARE",
+      "JUDGE",
+      "DRAW",
+      "PLAY",
+      "DISCARD",
+      "FINISH"
+     ],
+     "phase_profile_id": "default.six_phase",
+     "phase_records": {
+      "PREPARE": {
+       "status": "PENDING"
+      },
+      "JUDGE": {
+       "status": "PENDING"
+      },
+      "DRAW": {
+       "status": "PENDING"
+      },
+      "PLAY": {
+       "status": "ACTIVE",
+       "event_id": "E000024"
+      },
+      "DISCARD": {
+       "status": "PENDING"
+      },
+      "FINISH": {
+       "status": "PENDING"
+      }
+     },
+     "skip_reasons": {}
+    },
+    "phase": {
+     "phase": "PLAY",
+     "number": 1
+    },
+    "seat_order": [
+     "P1",
+     "P2",
+     "P3",
+     "P4"
+    ],
+    "draw_pile_count": 142,
+    "discard": [],
+    "match": {
+     "started": true,
+     "ended": false,
+     "winner": null,
+     "coverage": "RULE_SLICE"
+    }
+   },
+   "our_legal": {
+    "cards": {
+     "决斗": [
+      [
+       2
+      ],
+      [
+       3
+      ],
+      [
+       4
+      ]
+     ],
+     "杀": [
+      [
+       2
+      ],
+      [
+       4
+      ]
+     ]
+    },
+    "skills": [
+     "standard.liu_bei.skill_1"
+    ],
+    "end_phase_available": true,
+    "other_actions": {},
+    "total": 101
+   }
+  },
+  {
+   "id": "W08",
+   "seed": 19,
+   "differences": [
+    {
+     "category": "legal_targets",
+     "card": "酒",
+     "only_ours": [
+      1
+     ],
+     "only_ltk": []
+    }
+   ],
+   "checks": {
+    "ltk_hand_counts": {
+     "1": 5,
+     "2": 4,
+     "3": 4,
+     "4": 5
+    },
+    "ltk_teams": {
+     "1": 0,
+     "2": 1,
+     "3": 1,
+     "4": 0
+    },
+    "ltk_legal": {
+     "cards": {
+      "杀": [
+       [
+        2,
+        4
+       ]
+      ],
+      "酒": [
+       []
+      ]
+     },
+     "skills": [
+      "kurou"
+     ],
+     "end_phase_available": true,
+     "buttons": {
+      "OK": false,
+      "End": true,
+      "Cancel": false
+     },
+     "command": "PlayCard",
+     "total_ui_cards": 3
+    },
+    "our_legal": {
+     "cards": {
+      "杀": [
+       [
+        2
+       ],
+       [
+        4
+       ]
+      ],
+      "酒": [
+       [
+        1
+       ]
+      ]
+     },
+     "skills": [
+      "standard.huang_gai.skill_1"
+     ],
+     "end_phase_available": true,
+     "other_actions": {},
+     "total": 7
+    }
+   },
+   "ltk_new_match": {
+    "ok": true,
+    "phase": "action",
+    "boundary": true,
+    "hand_counts": {
+     "1": 5,
+     "2": 4,
+     "3": 4,
+     "4": 5
+    }
+   },
+   "import": {
+    "ok": true,
+    "patches": {
+     "generals": [],
+     "hp": [
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 1
+      },
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 2
+      },
+      {
+       "hp": 3,
+       "max_hp": 3,
+       "seat": 3
+      },
+      {
+       "hp": 3,
+       "max_hp": 3,
+       "seat": 4
+      }
+     ]
+    },
+    "diffs": []
+   },
+   "ltk_state": {
+    "current": {
+     "player_id": 1,
+     "seat": 1
+    },
+    "discard_pile": [],
+    "draw_pile_count": 621,
+    "hidden": {
+     "draw_order": "HIDDEN",
+     "enemy_hand": "HIDDEN"
+    },
+    "match": {
+     "ended": false,
+     "started": true
+    },
+    "mode": "m_2v2_mode",
+    "phase": 5,
+    "players": [
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "huanggai",
+      "general_name": "黄盖",
+      "hand": [
+       {
+        "id": 1,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 7,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 31,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 2,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 46,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 123,
+        "name": "酒",
+        "name_key": "analeptic",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 3,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 5,
+      "hp": 4,
+      "judge": [],
+      "marks": {
+       "#m_2v2_rule&": 1,
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 4,
+      "player_id": 1,
+      "role": "loyalist",
+      "seat": 1,
+      "team": 0
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "caocao",
+      "general_name": "曹操",
+      "hand": [
+       {
+        "id": 2,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 32,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 2,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 47,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 4,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 65,
+        "name": "决斗",
+        "name_key": "duel",
+        "number": 1,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 4,
+      "hp": 4,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 4,
+      "player_id": 4,
+      "role": "rebel",
+      "seat": 2,
+      "team": 1
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "simayi",
+      "general_name": "司马懿",
+      "hand": [
+       {
+        "id": 4,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 145,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 154,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 5,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 74,
+        "name": "无懈可击",
+        "name_key": "nullification",
+        "number": 11,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 4,
+      "hp": 3,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 3,
+      "player_id": 2,
+      "role": "rebel",
+      "seat": 3,
+      "team": 1
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 2,
+      "general": "zhenji",
+      "general_name": "甄姬",
+      "hand": [
+       {
+        "id": 5,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 146,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 48,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 6,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 70,
+        "name": "无中生有",
+        "name_key": "ex_nihilo",
+        "number": 7,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 6,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 10,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 5,
+      "hp": 3,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 3,
+      "player_id": 3,
+      "role": "loyalist",
+      "seat": 4,
+      "team": 0
+     }
+    ],
+    "schema": "ltk-oracle-state/1.0",
+    "seat_order": [
+     {
+      "player_id": 1,
+      "seat": 1
+     },
+     {
+      "player_id": 4,
+      "seat": 2
+     },
+     {
+      "player_id": 2,
+      "seat": 3
+     },
+     {
+      "player_id": 3,
+      "seat": 4
+     }
+    ]
+   },
+   "ltk_legal": {
+    "command": "PlayCard",
+    "pending": true
+   },
+   "our_state": {
+    "players": {
+     "P1": {
+      "seat": 1,
+      "template_id": "标/猛/黄盖",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 0,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 7
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 2
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 3
+       },
+       {
+        "name": "酒",
+        "suit": "spade",
+        "number": 3
+       },
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 8
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P2": {
+      "seat": 2,
+      "template_id": "标/主/曹操",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 1,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 8
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 2
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 4
+       },
+       {
+        "name": "决斗",
+        "suit": "spade",
+        "number": 1
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P3": {
+      "seat": 3,
+      "template_id": "标/谋/司马懿",
+      "hp": 3,
+      "max_hp": 3,
+      "alive": true,
+      "team": 1,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 9
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 8
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 5
+       },
+       {
+        "name": "无懈可击",
+        "suit": "spade",
+        "number": 11
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P4": {
+      "seat": 4,
+      "template_id": "标/华/甄姬",
+      "hp": 3,
+      "max_hp": 3,
+      "alive": true,
+      "team": 0,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 9
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 9
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 6
+       },
+       {
+        "name": "无中生有",
+        "suit": "heart",
+        "number": 7
+       },
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 10
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     }
+    },
+    "turn": {
+     "actor": "P1",
+     "number": 1,
+     "extra": false,
+     "skip_phases": [],
+     "skipped": false,
+     "phases": [
+      "PREPARE",
+      "JUDGE",
+      "DRAW",
+      "PLAY",
+      "DISCARD",
+      "FINISH"
+     ],
+     "phase_profile_id": "default.six_phase",
+     "phase_records": {
+      "PREPARE": {
+       "status": "PENDING"
+      },
+      "JUDGE": {
+       "status": "PENDING"
+      },
+      "DRAW": {
+       "status": "PENDING"
+      },
+      "PLAY": {
+       "status": "ACTIVE",
+       "event_id": "E000024"
+      },
+      "DISCARD": {
+       "status": "PENDING"
+      },
+      "FINISH": {
+       "status": "PENDING"
+      }
+     },
+     "skip_reasons": {}
+    },
+    "phase": {
+     "phase": "PLAY",
+     "number": 1
+    },
+    "seat_order": [
+     "P1",
+     "P2",
+     "P3",
+     "P4"
+    ],
+    "draw_pile_count": 142,
+    "discard": [],
+    "match": {
+     "started": true,
+     "ended": false,
+     "winner": null,
+     "coverage": "RULE_SLICE"
+    }
+   },
+   "our_legal": {
+    "cards": {
+     "杀": [
+      [
+       2
+      ],
+      [
+       4
+      ]
+     ],
+     "酒": [
+      [
+       1
+      ]
+     ]
+    },
+    "skills": [
+     "standard.huang_gai.skill_1"
+    ],
+    "end_phase_available": true,
+    "other_actions": {},
+    "total": 7
+   }
+  },
+  {
+   "id": "W09",
+   "seed": 20,
+   "differences": [],
+   "checks": {
+    "ltk_hand_counts": {
+     "1": 5,
+     "2": 4,
+     "3": 4,
+     "4": 5
+    },
+    "ltk_teams": {
+     "1": 0,
+     "2": 1,
+     "3": 1,
+     "4": 0
+    },
+    "ltk_legal": {
+     "cards": {
+      "杀": [
+       [
+        2,
+        4
+       ]
+      ],
+      "过河拆桥": [
+       [
+        2,
+        3,
+        4
+       ]
+      ]
+     },
+     "skills": [
+      "rende"
+     ],
+     "end_phase_available": true,
+     "buttons": {
+      "OK": false,
+      "End": true,
+      "Cancel": false
+     },
+     "command": "PlayCard",
+     "total_ui_cards": 3
+    },
+    "our_legal": {
+     "cards": {
+      "杀": [
+       [
+        2
+       ],
+       [
+        4
+       ]
+      ],
+      "过河拆桥": [
+       [
+        2
+       ],
+       [
+        3
+       ],
+       [
+        4
+       ]
+      ]
+     },
+     "skills": [
+      "standard.liu_bei.skill_1"
+     ],
+     "end_phase_available": true,
+     "other_actions": {},
+     "total": 101
+    }
+   },
+   "ltk_new_match": {
+    "ok": true,
+    "phase": "action",
+    "boundary": true,
+    "hand_counts": {
+     "1": 5,
+     "2": 4,
+     "3": 4,
+     "4": 5
+    }
+   },
+   "import": {
+    "ok": true,
+    "patches": {
+     "generals": [],
+     "hp": [
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 1
+      },
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 2
+      },
+      {
+       "hp": 4,
+       "max_hp": 4,
+       "seat": 3
+      },
+      {
+       "hp": 3,
+       "max_hp": 3,
+       "seat": 4
+      }
+     ]
+    },
+    "diffs": []
+   },
+   "ltk_state": {
+    "current": {
+     "player_id": 3,
+     "seat": 1
+    },
+    "discard_pile": [],
+    "draw_pile_count": 621,
+    "hidden": {
+     "draw_order": "HIDDEN",
+     "enemy_hand": "HIDDEN"
+    },
+    "match": {
+     "ended": false,
+     "started": true
+    },
+    "mode": "m_2v2_mode",
+    "phase": 5,
+    "players": [
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "liubei",
+      "general_name": "刘备",
+      "hand": [
+       {
+        "id": 1,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 7,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 31,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 2,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 46,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 54,
+        "name": "过河拆桥",
+        "name_key": "dismantlement",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 3,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 5,
+      "hp": 4,
+      "judge": [],
+      "marks": {
+       "#m_2v2_rule&": 1,
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 4,
+      "player_id": 3,
+      "role": "loyalist",
+      "seat": 1,
+      "team": 0
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "guanyu",
+      "general_name": "关羽",
+      "hand": [
+       {
+        "id": 2,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 32,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 2,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 47,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 4,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 134,
+        "name": "火攻",
+        "name_key": "fire_attack",
+        "number": 2,
+        "sub_type": 1,
+        "suit": 3
+       }
+      ],
+      "hand_count": 4,
+      "hp": 4,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 4,
+      "player_id": 2,
+      "role": "rebel",
+      "seat": 2,
+      "team": 1
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "xuchu",
+      "general_name": "许褚",
+      "hand": [
+       {
+        "id": 4,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 145,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 8,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 154,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 5,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 74,
+        "name": "无懈可击",
+        "name_key": "nullification",
+        "number": 11,
+        "sub_type": 1,
+        "suit": 1
+       }
+      ],
+      "hand_count": 4,
+      "hp": 4,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 4,
+      "player_id": 1,
+      "role": "rebel",
+      "seat": 3,
+      "team": 1
+     },
+     {
+      "alive": true,
+      "equipment": [],
+      "gender": 1,
+      "general": "huatuo",
+      "general_name": "华佗",
+      "hand": [
+       {
+        "id": 5,
+        "name": "杀",
+        "name_key": "slash",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 146,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 9,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 48,
+        "name": "桃",
+        "name_key": "peach",
+        "number": 6,
+        "sub_type": 1,
+        "suit": 3
+       },
+       {
+        "id": 123,
+        "name": "酒",
+        "name_key": "analeptic",
+        "number": 3,
+        "sub_type": 1,
+        "suit": 1
+       },
+       {
+        "id": 147,
+        "name": "闪",
+        "name_key": "jink",
+        "number": 11,
+        "sub_type": 1,
+        "suit": 3
+       }
+      ],
+      "hand_count": 5,
+      "hp": 3,
+      "judge": [],
+      "marks": {
+       "ExtraAttachedSkills": [],
+       "InvalidSkills": [],
+       "InvalidSkills-noclear": [],
+       "InvalidSkills-round": []
+      },
+      "max_hp": 3,
+      "player_id": 4,
+      "role": "loyalist",
+      "seat": 4,
+      "team": 0
+     }
+    ],
+    "schema": "ltk-oracle-state/1.0",
+    "seat_order": [
+     {
+      "player_id": 3,
+      "seat": 1
+     },
+     {
+      "player_id": 2,
+      "seat": 2
+     },
+     {
+      "player_id": 1,
+      "seat": 3
+     },
+     {
+      "player_id": 4,
+      "seat": 4
+     }
+    ]
+   },
+   "ltk_legal": {
+    "command": "PlayCard",
+    "pending": true
+   },
+   "our_state": {
+    "players": {
+     "P1": {
+      "seat": 1,
+      "template_id": "标/主/刘备",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 0,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 7
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 2
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 3
+       },
+       {
+        "name": "过河拆桥",
+        "suit": "spade",
+        "number": 3
+       },
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 8
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P2": {
+      "seat": 2,
+      "template_id": "标/虎/关羽",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 1,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 8
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 2
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 4
+       },
+       {
+        "name": "火攻",
+        "suit": "heart",
+        "number": 2
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P3": {
+      "seat": 3,
+      "template_id": "标/猛/许褚",
+      "hp": 4,
+      "max_hp": 4,
+      "alive": true,
+      "team": 1,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 9
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 8
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 5
+       },
+       {
+        "name": "无懈可击",
+        "suit": "spade",
+        "number": 11
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     },
+     "P4": {
+      "seat": 4,
+      "template_id": "标/名/华佗",
+      "hp": 3,
+      "max_hp": 3,
+      "alive": true,
+      "team": 0,
+      "hand": [
+       {
+        "name": "杀",
+        "suit": "spade",
+        "number": 9
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 9
+       },
+       {
+        "name": "桃",
+        "suit": "heart",
+        "number": 6
+       },
+       {
+        "name": "酒",
+        "suit": "spade",
+        "number": 3
+       },
+       {
+        "name": "闪",
+        "suit": "heart",
+        "number": 11
+       }
+      ],
+      "equipment": [],
+      "judge": []
+     }
+    },
+    "turn": {
+     "actor": "P1",
+     "number": 1,
+     "extra": false,
+     "skip_phases": [],
+     "skipped": false,
+     "phases": [
+      "PREPARE",
+      "JUDGE",
+      "DRAW",
+      "PLAY",
+      "DISCARD",
+      "FINISH"
+     ],
+     "phase_profile_id": "default.six_phase",
+     "phase_records": {
+      "PREPARE": {
+       "status": "PENDING"
+      },
+      "JUDGE": {
+       "status": "PENDING"
+      },
+      "DRAW": {
+       "status": "PENDING"
+      },
+      "PLAY": {
+       "status": "ACTIVE",
+       "event_id": "E000024"
+      },
+      "DISCARD": {
+       "status": "PENDING"
+      },
+      "FINISH": {
+       "status": "PENDING"
+      }
+     },
+     "skip_reasons": {}
+    },
+    "phase": {
+     "phase": "PLAY",
+     "number": 1
+    },
+    "seat_order": [
+     "P1",
+     "P2",
+     "P3",
+     "P4"
+    ],
+    "draw_pile_count": 142,
+    "discard": [],
+    "match": {
+     "started": true,
+     "ended": false,
+     "winner": null,
+     "coverage": "RULE_SLICE"
+    }
+   },
+   "our_legal": {
+    "cards": {
+     "杀": [
+      [
+       2
+      ],
+      [
+       4
+      ]
+     ],
+     "过河拆桥": [
+      [
+       2
+      ],
+      [
+       3
+      ],
+      [
+       4
+      ]
+     ]
+    },
+    "skills": [
+     "standard.liu_bei.skill_1"
+    ],
+    "end_phase_available": true,
+    "other_actions": {},
+    "total": 101
+   }
+  }
+ ]
+}

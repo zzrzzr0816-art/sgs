@@ -1,0 +1,10 @@
+{
+  "schema_version": "runtime-character/1.0",
+  "template_id": "标/谋/吕蒙",
+  "general_id": "standard.lv_meng",
+  "execution_status": "EXECUTABLE",
+  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":"male","faction":null},
+  "skills": [
+    {"skill_id":"standard.lv_meng.skill_1","name":"克己","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_MANDATORY","timing":[{"event":"CARD_USING"}],"optional":false,"priority":0,"executable_ir":{"stage":"CARD_USING","optional":false,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"world.turn_state.actor"},{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"world.phase_state.phase"},"PLAY"]},{"op":"EQ","args":[{"ref":"event.payload.card_view.category"},"基本牌"]}]},"effects":[{"op":"DRAW","player":{"ref":"owner"},"count":1},{"op":"MODIFIER","property":"hand_limit","operation":"ADD","value":1,"expires":"TURN_END","player":{"ref":"owner"}}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"CARD_USING"},"ir_path":[],"optional":false,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"rule_notes":["本项目版本在自己出牌阶段使用基本牌的 CARD_USING 节点，自动摸1张且手牌上限+1至回合结束；不是传统未出杀跳过弃牌。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
+  ]
+}

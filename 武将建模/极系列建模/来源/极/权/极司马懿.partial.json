@@ -1,0 +1,398 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "极/权/极司马懿",
+  "general_id": "ji.司马懿",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将原始信息/极/权/极司马懿.txt",
+    "sha256": "307dabfcfb7eb247dc58d9daf187cd1ab0a883a182865ebd72c22559a16788fb",
+    "raw_text": "极司马懿\r\n\r\n【隐忍】 回合开始时，你可以跳过本回合的出牌阶段和弃牌阶段。若如此做，你依次获得以下一个技能：“[奸雄]”、“[行殇]”、“[明鉴]”。\r\n【夺权】 结束阶段，你可以观看一名角色的手牌并选择一种牌的类型，该角色使用下一张牌时，若此牌与你选择的类型相同，则你令其无效，然后当此牌进入弃牌堆时，你可以使用之。\r\n（注：【隐忍】可依次获得的 [奸雄]、[行殇]、[明鉴] 三个技能，牌面未在本武将处附其具体描述。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "mechanism_contracts": {},
+  "skills": [
+    {
+      "skill_id": "ji.司马懿.skill_1",
+      "name": "隐忍",
+      "source_text": "回合开始时，你可以跳过本回合的出牌阶段和弃牌阶段。若如此做，你依次获得以下一个技能：“[奸雄]”、“[行殇]”、“[明鉴]”。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "TURN_START"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "LT",
+                  "args": [
+                    {
+                      "op": "STATE",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "grant_index"
+                      ]
+                    },
+                    3
+                  ]
+                }
+              ]
+            },
+            "costs": [
+              {
+                "op": "SKIP_PHASE",
+                "player": {
+                  "ref": "owner"
+                },
+                "phase": "PLAY",
+                "turn": "CURRENT_TURN"
+              },
+              {
+                "op": "SKIP_PHASE",
+                "player": {
+                  "ref": "owner"
+                },
+                "phase": "DISCARD",
+                "turn": "CURRENT_TURN"
+              }
+            ],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "LET",
+                "name": "next_grant",
+                "value": {
+                  "op": "SELECT",
+                  "args": [
+                    [
+                      {
+                        "name": "奸雄",
+                        "source_variant": null,
+                        "execution_status": "BLOCKED_SOURCE"
+                      },
+                      {
+                        "name": "行殇",
+                        "source_variant": null,
+                        "execution_status": "BLOCKED_SOURCE"
+                      },
+                      {
+                        "name": "明鉴",
+                        "source_variant": null,
+                        "execution_status": "BLOCKED_SOURCE"
+                      }
+                    ],
+                    {
+                      "index": {
+                        "op": "STATE",
+                        "args": [
+                          {
+                            "ref": "owner"
+                          },
+                          "grant_index"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "GRANT_SKILL",
+                "player": {
+                  "ref": "owner"
+                },
+                "skill": {
+                  "ref": "local.next_grant"
+                },
+                "expires": "MATCH_END",
+                "require_bound_executable_source": true,
+                "on_missing_source": "BLOCK_ACTIVATION"
+              },
+              {
+                "op": "ADD_STATE",
+                "name": "grant_index",
+                "value": 1
+              }
+            ],
+            "usage_limits": [],
+            "duration": "MATCH_END",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {
+          "grant_index": {
+            "initial": 0,
+            "scope": "MATCH"
+          }
+        },
+        "rule_dependencies": [
+          "GRANTED_JIANXIONG_VARIANT_SOURCE_MISSING",
+          "GRANTED_XINGSHANG_VARIANT_SOURCE_MISSING",
+          "GRANTED_MINGJIAN_VARIANT_SOURCE_MISSING"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.司马懿.skill_1",
+        "source_sha256": "6624b4a803cd762f84321f79e37846045b8d7ca86be0be7600174f0a6e724b58"
+      },
+      "rule_ir_sha256": "e7920326d7978aece29d59daf1b112e81457524fbf41a2d6182aa1e67c8834c4"
+    },
+    {
+      "skill_id": "ji.司马懿.skill_2",
+      "name": "夺权",
+      "source_text": "结束阶段，你可以观看一名角色的手牌并选择一种牌的类型，该角色使用下一张牌时，若此牌与你选择的类型相同，则你令其无效，然后当此牌进入弃牌堆时，你可以使用之。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "PHASE_START_FINISH"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [],
+                  "min": 1,
+                  "max": 1
+                }
+              },
+              {
+                "id": "category",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": [
+                    "基本牌",
+                    "锦囊牌",
+                    "装备牌"
+                  ]
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "PRIVATE_VIEW",
+                "player": {
+                  "ref": "owner"
+                },
+                "cards": {
+                  "op": "PLAYER_CARDS",
+                  "args": [
+                    {
+                      "ref": "choice.target"
+                    },
+                    [
+                      "HAND"
+                    ]
+                  ]
+                },
+                "visible_to": [
+                  {
+                    "ref": "owner"
+                  }
+                ],
+                "result": "viewed_hand"
+              },
+              {
+                "op": "SUBSCRIBE",
+                "node": "CARD_USING",
+                "condition": {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "captured.target"
+                    }
+                  ]
+                },
+                "duration": "NEXT_MATCHING_EVENT",
+                "consume": "FIRST_USE_BY_CAPTURED_PLAYER_EVEN_CATEGORY_MISMATCH",
+                "captured": {
+                  "target": {
+                    "ref": "choice.target"
+                  },
+                  "category": {
+                    "ref": "choice.category"
+                  }
+                },
+                "effects": [
+                  {
+                    "op": "IF",
+                    "condition": {
+                      "op": "EQ",
+                      "args": [
+                        {
+                          "op": "CARD_PROPERTY",
+                          "args": [
+                            {
+                              "op": "EVENT_CARD",
+                              "args": []
+                            },
+                            "category"
+                          ]
+                        },
+                        {
+                          "ref": "captured.category"
+                        }
+                      ]
+                    },
+                    "then": [
+                      {
+                        "op": "NULLIFY_CARD_EFFECT",
+                        "card": {
+                          "op": "EVENT_CARD",
+                          "args": []
+                        },
+                        "targets": "ALL_CARD_TARGETS",
+                        "preserve_paid_cost": true
+                      },
+                      {
+                        "op": "SUBSCRIBE",
+                        "node": "AFTER_CARD_MOVE",
+                        "duration": "MATCH_END",
+                        "captured": {
+                          "watched_card": {
+                            "op": "EVENT_CARD",
+                            "args": []
+                          },
+                          "card_subcards": {
+                            "op": "CARD_SUBCARDS",
+                            "args": [
+                              {
+                                "op": "EVENT_CARD",
+                                "args": []
+                              }
+                            ]
+                          }
+                        },
+                        "condition": {
+                          "op": "IN",
+                          "args": [
+                            {
+                              "ref": "captured.watched_card"
+                            },
+                            {
+                              "op": "GAINED_CARDS",
+                              "args": [
+                                "DISCARD_PILE",
+                                "EVENT"
+                              ]
+                            }
+                          ]
+                        },
+                        "consume": "ONCE_WHEN_WATCHED_CARD_ENTERS_DISCARD",
+                        "effects": [
+                          {
+                            "op": "CHOOSE",
+                            "id": "reuse",
+                            "player": {
+                              "ref": "owner"
+                            },
+                            "optional": true,
+                            "cases": {
+                              "true": [
+                                {
+                                  "op": "REPLAY_CARD_EFFECTS",
+                                  "player": {
+                                    "ref": "owner"
+                                  },
+                                  "card": {
+                                    "ref": "captured.watched_card"
+                                  },
+                                  "materials": "ACTUAL_WATCHED_CARD_IN_DISCARD",
+                                  "targets": {
+                                    "ref": "choice.reuse_targets"
+                                  },
+                                  "validation": [
+                                    "SKILL_GRANTED_USE_WINDOW",
+                                    "NORMAL_TARGETS",
+                                    "NORMAL_DISTANCE",
+                                    "NORMAL_QUOTA"
+                                  ],
+                                  "on_illegal": "DO_NOT_USE"
+                                }
+                              ],
+                              "false": []
+                            }
+                          }
+                        ]
+                      }
+                    ],
+                    "otherwise": []
+                  }
+                ]
+              }
+            ],
+            "usage_limits": [],
+            "duration": "NEXT_MATCHING_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [
+          "DUOQUAN_VIRTUAL_OR_MULTI_MATERIAL_CARD_REUSE_NOT_SPECIFIED"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.司马懿.skill_2",
+        "source_sha256": "754ad8106cf1a78294ee6bf38195bcb1291ae18523ce1f06ff701f1fdd6fa8bf"
+      },
+      "rule_ir_sha256": "2caa8d50b198863edc19c0bf584445cb646dfb946c66acd481a14bef41ce0f01"
+    }
+  ]
+}

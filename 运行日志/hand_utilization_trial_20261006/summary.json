@@ -1,0 +1,154 @@
+{
+  "model": "deepseek-flash",
+  "thinking": false,
+  "action_budget_seconds": 7,
+  "fixed_snapshot": {
+    "baseline": {
+      "case_id": "zhangfei_first_attack_team_risk",
+      "runs": [
+        {
+          "candidate_id": "A002",
+          "source": "llm",
+          "decision": {
+            "source": "llm",
+            "candidate_id": "A002",
+            "reason_short": "张飞咆哮可多刀，先杀张角逼闪：若其出闪触发雷击，我方P2仅2血可能被黑桃/梅花雷击打入濒死，风险高；但张角3血且无防具，命中可压血线，为后续连杀创造击杀窗口。",
+            "team_intent": "先试探张角是否出闪并消耗其防御，再根据雷击结果决定是否继续集火或转火P1。",
+            "chosen_action_id": "ACTION_6994a53ae12bacab23b9",
+            "action_type": "use_card",
+            "target_ids": [
+              "P4"
+            ],
+            "avoid_actions": [
+              "A020",
+              "A022",
+              "A032",
+              "A034",
+              "A041",
+              "A043",
+              "A047",
+              "A049",
+              "A050",
+              "A052"
+            ],
+            "requested_model": "deepseek-flash",
+            "returned_model": "deepseek-flash",
+            "thinking_enabled": false,
+            "reasoning_observed": false,
+            "reasoning_effort": null,
+            "request_number": 1,
+            "elapsed_ms": 5767,
+            "usage": {
+              "prompt_tokens": 27281,
+              "completion_tokens": 182,
+              "total_tokens": 27463
+            },
+            "action_elapsed_ms": 5779,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 5779.046700001345
+        },
+        {
+          "candidate_id": "A000",
+          "source": "deadline_fallback",
+          "decision": {
+            "source": "deadline_fallback",
+            "candidate_id": "A000",
+            "reason_short": "限时内未取得有效模型决策，提交合法应急动作。",
+            "team_intent": "",
+            "error": "action_deadline_exceeded",
+            "usage_unknown": true,
+            "action_elapsed_ms": 6254,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 6254.75219999862
+        },
+        {
+          "candidate_id": "A000",
+          "source": "deadline_fallback",
+          "decision": {
+            "source": "deadline_fallback",
+            "candidate_id": "A000",
+            "reason_short": "限时内未取得有效模型决策，提交合法应急动作。",
+            "team_intent": "",
+            "error": "action_deadline_exceeded",
+            "usage_unknown": true,
+            "action_elapsed_ms": 6261,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 6262.225200000103
+        }
+      ],
+      "metrics": {
+        "severe_error_rate": 0.3333333333333333,
+        "recommended_rate": 0.0,
+        "acceptable_rate": 0.0,
+        "decision_consistency": 0.3333333333333333,
+        "failure_or_fallback_rate": 0.6666666666666666,
+        "p50_ms": 6254.75219999862,
+        "p95_ms": 6262.225200000103
+      }
+    },
+    "new": {
+      "case_id": "zhangfei_first_attack_team_risk",
+      "runs": [
+        {
+          "candidate_id": "A000",
+          "source": "deadline_fallback",
+          "decision": {
+            "source": "deadline_fallback",
+            "candidate_id": "A000",
+            "reason_short": "限时内未取得有效模型决策，提交合法应急动作。",
+            "team_intent": "",
+            "error": "action_deadline_exceeded",
+            "usage_unknown": true,
+            "action_elapsed_ms": 6263,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 6264.057499996852
+        },
+        {
+          "candidate_id": "A000",
+          "source": "deadline_fallback",
+          "decision": {
+            "source": "deadline_fallback",
+            "candidate_id": "A000",
+            "reason_short": "限时内未取得有效模型决策，提交合法应急动作。",
+            "team_intent": "",
+            "error": "action_deadline_exceeded",
+            "usage_unknown": true,
+            "action_elapsed_ms": 6254,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 6255.094500000268
+        },
+        {
+          "candidate_id": "A000",
+          "source": "deadline_fallback",
+          "decision": {
+            "source": "deadline_fallback",
+            "candidate_id": "A000",
+            "reason_short": "限时内未取得有效模型决策，提交合法应急动作。",
+            "team_intent": "",
+            "error": "provider_unavailable_or_timeout",
+            "usage_unknown": true,
+            "action_elapsed_ms": 5050,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 5050.910800000565
+        }
+      ],
+      "metrics": {
+        "severe_error_rate": 0.0,
+        "recommended_rate": 0.0,
+        "acceptable_rate": 0.0,
+        "decision_consistency": 0.0,
+        "failure_or_fallback_rate": 1.0,
+        "p50_ms": 6255.094500000268,
+        "p95_ms": 6264.057499996852
+      }
+    }
+  },
+  "matches": [],
+  "scope": "small pilot; two swapped-team matches at one seed, not a win-rate estimate; one-step scoring, not exhaustive topology"
+}

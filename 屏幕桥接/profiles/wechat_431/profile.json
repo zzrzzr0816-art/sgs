@@ -1,0 +1,271 @@
+{
+ "schema_version": "screen-profile/1.0",
+ "reference_size": [
+  431,
+  788
+ ],
+ "method": "GRAYSCALE_TEMPLATE_MATCH_NO_MODEL",
+ "templates": [
+  {
+   "id": "keep_hand",
+   "label_zh": "保留手牌",
+   "role": "button",
+   "file": "keep_hand.png",
+   "search_rect": [
+    75,
+    475,
+    345,
+    574
+   ],
+   "threshold": 0.94,
+   "minimum_margin": 0.03
+  },
+  {
+   "id": "change_hand",
+   "label_zh": "更换手牌",
+   "role": "button",
+   "file": "change_hand.png",
+   "search_rect": [
+    75,
+    475,
+    345,
+    574
+   ],
+   "threshold": 0.94,
+   "minimum_margin": 0.03
+  },
+  {
+   "id": "confirm",
+   "label_zh": "确定",
+   "role": "button",
+   "file": "confirm.png",
+   "search_rect": [
+    75,
+    475,
+    345,
+    574
+   ],
+   "threshold": 0.94,
+   "minimum_margin": 0.03
+  },
+  {
+   "id": "cancel",
+   "label_zh": "取消",
+   "role": "button",
+   "file": "cancel.png",
+   "search_rect": [
+    75,
+    475,
+    345,
+    574
+   ],
+   "threshold": 0.94,
+   "minimum_margin": 0.03
+  },
+  {
+   "id": "discard_prompt",
+   "label_zh": "请弃牌提示",
+   "role": "indicator",
+   "file": "discard_prompt.png",
+   "search_rect": [
+    75,
+    475,
+    345,
+    574
+   ],
+   "threshold": 0.94,
+   "minimum_margin": 0.03
+  },
+  {
+   "id": "dead_notice",
+   "label_zh": "阵亡提示",
+   "role": "indicator",
+   "file": "dead_notice.png",
+   "search_rect": [
+    20,
+    665,
+    140,
+    715
+   ],
+   "threshold": 0.97,
+   "minimum_margin": 0.03
+  },
+  {
+   "id": "qicai_details",
+   "label_zh": "奇才技能说明",
+   "role": "button",
+   "file": "qicai_details.png",
+   "search_rect": [
+    215,
+    599,
+    307,
+    650
+   ],
+   "threshold": 0.97,
+   "minimum_margin": 0.03
+  },
+  {
+   "id": "return_room",
+   "label_zh": "返回房间",
+   "role": "button",
+   "file": "return_room.png",
+   "search_rect": [
+    130,
+    705,
+    310,
+    770
+   ],
+   "threshold": 0.9,
+   "minimum_margin": 0.03
+  },
+  {
+   "id": "reward_header",
+   "label_zh": "奖励标题",
+   "role": "indicator",
+   "file": "reward_header.png",
+   "search_rect": [
+    160,
+    620,
+    280,
+    675
+   ],
+   "threshold": 0.9,
+   "minimum_margin": 0.03
+  },
+  {
+   "id": "human_start",
+   "label_zh": "开始游戏",
+   "role": "button",
+   "file": "human_start.png",
+   "search_rect": [
+    140,
+    678,
+    290,
+    730
+   ],
+   "threshold": 0.96,
+   "minimum_margin": 0.03
+  },
+  {
+   "id": "robot_ally",
+   "label_zh": "简单电脑队友",
+   "role": "indicator",
+   "file": "robot_ally.png",
+   "search_rect": [
+    105,
+    330,
+    207,
+    366
+   ],
+   "threshold": 0.92,
+   "minimum_margin": 0.03
+  },
+  {
+   "id": "robot_enemy1",
+   "label_zh": "简单电脑对手一",
+   "role": "indicator",
+   "file": "robot_enemy1.png",
+   "search_rect": [
+    105,
+    466,
+    207,
+    506
+   ],
+   "threshold": 0.93,
+   "minimum_margin": 0.03
+  },
+  {
+   "id": "robot_enemy2",
+   "label_zh": "简单电脑对手二",
+   "role": "indicator",
+   "file": "robot_enemy2.png",
+   "search_rect": [
+    105,
+    536,
+    207,
+    576
+   ],
+   "threshold": 0.9,
+   "minimum_margin": 0.03
+  },
+  {
+   "id": "panel_confirm",
+   "label_zh": "确定",
+   "role": "button",
+   "file": "panel_confirm.png",
+   "search_rect": [
+    60,
+    480,
+    370,
+    580
+   ],
+   "threshold": 0.92,
+   "minimum_margin": 0.03
+  },
+  {
+   "id": "panel_cancel",
+   "label_zh": "取消",
+   "role": "button",
+   "file": "panel_cancel.png",
+   "search_rect": [
+    60,
+    480,
+    370,
+    580
+   ],
+   "threshold": 0.92,
+   "minimum_margin": 0.03
+  }
+ ],
+ "stages": [
+  {
+   "id": "MULLIGAN",
+   "label_zh": "更换或保留初始手牌",
+   "requires": [
+    "change_hand",
+    "keep_hand"
+   ]
+  },
+  {
+   "id": "DISCARD_SELECTION",
+   "label_zh": "弃牌选择界面",
+   "requires": [
+    "confirm",
+    "cancel",
+    "discard_prompt"
+   ]
+  },
+  {
+   "id": "DEAD_SPECTATING",
+   "label_zh": "已阵亡、观战中",
+   "requires": [
+    "dead_notice",
+    "qicai_details"
+   ]
+  },
+  {
+   "id": "MATCH_RESULT",
+   "label_zh": "对局结算界面",
+   "requires": [
+    "return_room",
+    "reward_header"
+   ]
+  },
+  {
+   "id": "HUMAN_ROOM",
+   "label_zh": "三个简单电脑的好友房",
+   "requires": [
+    "human_start",
+    "robot_ally",
+    "robot_enemy1",
+    "robot_enemy2"
+   ]
+  }
+ ],
+ "suit_templates": {
+  "diamond": "diamond.png",
+  "club": "club.png",
+  "heart": "heart.png",
+  "spade": "spade.png"
+ }
+}

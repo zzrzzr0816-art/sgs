@@ -1,0 +1,2991 @@
+{
+  "spec": "§24.2 代表性样本（14 个语义维度）",
+  "generated_by": "tools/extract_samples.py",
+  "total_skills": 701,
+  "parsed": 27,
+  "unsupported": 674,
+  "coverage": 0.038516,
+  "dimension_counts": {
+    "Effect": 559,
+    "Trigger": 431,
+    "Condition": 324,
+    "MultiBranch": 317,
+    "UsageLimit": 240,
+    "Cost": 212,
+    "RuleModifier": 187,
+    "DynamicX": 148,
+    "PersistentEffect": 144,
+    "MultiCondition": 106,
+    "Transformation": 106,
+    "NestedEvent": 76,
+    "Duration": 57,
+    "CharacterMutation": 36
+  },
+  "dimensions": {
+    "Trigger": {
+      "description": "事件触发时机（当…时/后/前、每当）",
+      "cue_regex": "当|每当|(?:时|后|前)(?:,|$)|因",
+      "count": 431,
+      "examples": [
+        {
+          "skill_id": "g114:急盟",
+          "name": "急盟",
+          "general": "g114",
+          "text": "出牌阶段开始时，你可以获得一名其他角色的一张牌，然后交给该角色x张牌（x为你当前体力值）。",
+          "dimensions": [
+            "Trigger",
+            "Cost",
+            "Effect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g151:清忠",
+          "name": "清忠",
+          "general": "g151",
+          "text": "出牌阶段开始时，你可以摸两张牌，若如此做，本阶段结束时，你与场上手牌数最少的角色交换手牌。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g207:节命",
+          "name": "节命",
+          "general": "g207",
+          "text": "当你受到1点伤害后，你可以令一名角色摸两张牌，然后若其手牌数小于其体力上限，则你摸一张牌。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect",
+            "RuleModifier"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "RuleModifier（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g237:雷击",
+          "name": "雷击",
+          "general": "g237",
+          "text": "每当你使用或打出一张【闪】时，可令任意一名角色判定，若为黑桃，你对该角色造成2点雷电伤害。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "ResourceMutation（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g280:逢亮",
+          "name": "逢亮",
+          "general": "g280",
+          "text": "觉醒技，当你进入濒死状态时，你减1点体力上限并将体力回复至3点，然后获得技能\"[挑衅]\"。",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "RuleModifier"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "RuleModifier（模式库未覆盖该子句）",
+            "SkillMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g289:机巧",
+          "name": "机巧",
+          "general": "g289",
+          "text": "出牌阶段开始时，你可以弃置任意张装备牌，然后你亮出牌堆顶两倍数量的牌，获得其中的非装备牌。",
+          "dimensions": [
+            "Trigger",
+            "Cost",
+            "Effect",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g044:算略",
+          "name": "算略",
+          "general": "g044",
+          "text": "每回合限一次，你可以消耗1点谋略值，将一张牌当作你本回合使用的上一张基本牌或普通锦囊牌使用。",
+          "dimensions": [
+            "Trigger",
+            "UsageLimit",
+            "Transformation",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "Transformation（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g054:盟首",
+          "name": "盟首",
+          "general": "g054",
+          "text": "每轮限一次，当你受到其他角色造成的伤害时，若其本轮造成的伤害值不大于你，则你可以防止之。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect",
+            "UsageLimit"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "UsageLimit（使用次数限制未收录）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g125:逊贤",
+          "name": "逊贤",
+          "general": "g125",
+          "text": "每名其他角色的回合限一次，你使用或打出的牌置入弃牌堆时，你可以将之交给一名手牌比你多的角色。",
+          "dimensions": [
+            "Trigger",
+            "Cost",
+            "UsageLimit",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "UsageLimit（使用次数限制未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g131:巨贾",
+          "name": "巨贾",
+          "general": "g131",
+          "text": "巨贾[gǔ]，锁定技，你的手牌上限+X；游戏开始时，你多摸X张牌。（X为你的体力上限数）",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "RuleModifier",
+            "PersistentEffect",
+            "MultiBranch",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "RuleModifier（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g134:戚乱",
+          "name": "戚乱",
+          "general": "g134",
+          "text": "一名其他角色死亡后，你可以在当前回合结束后摸一张牌，若该角色是你杀死的，则改为摸三张牌。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g138:骑射",
+          "name": "骑射",
+          "general": "g138",
+          "text": "你可以将一张装备牌当【酒】或任意类型的【杀】使用。你的手牌上限+X（X为你装备区牌的数量）。",
+          "dimensions": [
+            "Trigger",
+            "RuleModifier",
+            "MultiBranch",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "RuleModifier（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        }
+      ]
+    },
+    "Condition": {
+      "description": "发动条件（若/如果/除非/只要）",
+      "cue_regex": "若|如果|除非|只要|仅当|须",
+      "count": 324,
+      "examples": [
+        {
+          "skill_id": "g099:秉壹",
+          "name": "秉壹",
+          "general": "g099",
+          "text": "结束阶段，你可以展示所有手牌，若颜色均相同，你令至多X名角色各摸一张牌（X为你的手牌数）。",
+          "dimensions": [
+            "Condition",
+            "Effect",
+            "UsageLimit",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g114:率言",
+          "name": "率言",
+          "general": "g114",
+          "text": "弃牌阶段开始时，若你手牌数大于1，则你可以展示所有手牌，然后你令一名其他角色交给你一张牌。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Cost"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g151:清忠",
+          "name": "清忠",
+          "general": "g151",
+          "text": "出牌阶段开始时，你可以摸两张牌，若如此做，本阶段结束时，你与场上手牌数最少的角色交换手牌。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g207:节命",
+          "name": "节命",
+          "general": "g207",
+          "text": "当你受到1点伤害后，你可以令一名角色摸两张牌，然后若其手牌数小于其体力上限，则你摸一张牌。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect",
+            "RuleModifier"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "RuleModifier（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g237:雷击",
+          "name": "雷击",
+          "general": "g237",
+          "text": "每当你使用或打出一张【闪】时，可令任意一名角色判定，若为黑桃，你对该角色造成2点雷电伤害。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "ResourceMutation（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g054:盟首",
+          "name": "盟首",
+          "general": "g054",
+          "text": "每轮限一次，当你受到其他角色造成的伤害时，若其本轮造成的伤害值不大于你，则你可以防止之。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect",
+            "UsageLimit"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "UsageLimit（使用次数限制未收录）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g111:输粮",
+          "name": "输粮",
+          "general": "g111",
+          "text": "一名角色的结束阶段，若其手牌数小于体力值，你可以将一张“粮”置入弃牌堆，然后该角色摸两张牌。",
+          "dimensions": [
+            "Condition",
+            "Effect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g112:尚俭",
+          "name": "尚俭",
+          "general": "g112",
+          "text": "锁定技，任一角色的结束阶段，若你于此回合失去的牌不大于你的体力值，则你摸等同于失去数量的牌。",
+          "dimensions": [
+            "Condition",
+            "Effect",
+            "PersistentEffect",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g134:戚乱",
+          "name": "戚乱",
+          "general": "g134",
+          "text": "一名其他角色死亡后，你可以在当前回合结束后摸一张牌，若该角色是你杀死的，则改为摸三张牌。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g212:享乐",
+          "name": "享乐",
+          "general": "g212",
+          "text": "锁定技，当你成为一名角色使用【杀】的目标后，除非该角色弃置一张基本牌，否则此【杀】对你无效。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Cost",
+            "Effect",
+            "PersistentEffect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g214:魂姿",
+          "name": "魂姿",
+          "general": "g214",
+          "text": "觉醒技，准备阶段，若你的体力值不大于2，则你减1点体力上限，然后获得技能[英姿]和[英魂]。",
+          "dimensions": [
+            "Condition",
+            "Effect",
+            "RuleModifier"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "RuleModifier（模式库未覆盖该子句）",
+            "SkillMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g250:享乐",
+          "name": "享乐",
+          "general": "g250",
+          "text": "锁定技，当你成为一名角色使用【杀】的目标后，除非该角色弃置一张基本牌，否则此【杀】对你无效。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Cost",
+            "Effect",
+            "PersistentEffect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        }
+      ]
+    },
+    "Cost": {
+      "description": "发动代价（弃置/失去/交给…作为代价）",
+      "cue_regex": "你可以弃置|失去\\d?[一二两三四五六七八九十X]*点体力|作为代价|弃置.{0,6}(?:张|枚)|交给",
+      "count": 212,
+      "examples": [
+        {
+          "skill_id": "g114:急盟",
+          "name": "急盟",
+          "general": "g114",
+          "text": "出牌阶段开始时，你可以获得一名其他角色的一张牌，然后交给该角色x张牌（x为你当前体力值）。",
+          "dimensions": [
+            "Trigger",
+            "Cost",
+            "Effect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g192:离间",
+          "name": "离间",
+          "general": "g192",
+          "text": "出牌阶段限一次，你可弃置一张牌并依次选择两名其他男性角色，视为后者对前者使用一张【决斗】。",
+          "dimensions": [
+            "Cost",
+            "Effect",
+            "UsageLimit",
+            "Transformation",
+            "NestedEvent"
+          ],
+          "diagnosed_missing_primitives": [
+            "Transformation（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g289:机巧",
+          "name": "机巧",
+          "general": "g289",
+          "text": "出牌阶段开始时，你可以弃置任意张装备牌，然后你亮出牌堆顶两倍数量的牌，获得其中的非装备牌。",
+          "dimensions": [
+            "Trigger",
+            "Cost",
+            "Effect",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g125:逊贤",
+          "name": "逊贤",
+          "general": "g125",
+          "text": "每名其他角色的回合限一次，你使用或打出的牌置入弃牌堆时，你可以将之交给一名手牌比你多的角色。",
+          "dimensions": [
+            "Trigger",
+            "Cost",
+            "UsageLimit",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "UsageLimit（使用次数限制未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g131:资援",
+          "name": "资援",
+          "general": "g131",
+          "text": "出牌阶段限一次，你可以将任意张点数之和为13的手牌交给一名其他角色，然后该角色回复1点体力。",
+          "dimensions": [
+            "Cost",
+            "Effect",
+            "UsageLimit",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "ResourceMutation（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g212:享乐",
+          "name": "享乐",
+          "general": "g212",
+          "text": "锁定技，当你成为一名角色使用【杀】的目标后，除非该角色弃置一张基本牌，否则此【杀】对你无效。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Cost",
+            "Effect",
+            "PersistentEffect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g226:秘计",
+          "name": "秘计",
+          "general": "g226",
+          "text": "结束阶段，你可以摸至多X张牌（X为你已损失体力值），然后你可以将等量的手牌交给其他角色。",
+          "dimensions": [
+            "Cost",
+            "Effect",
+            "UsageLimit",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g240:祸首",
+          "name": "祸首",
+          "general": "g240",
+          "text": "【南蛮入侵】对你无效；其他角色受到【南蛮入侵】伤害时，你可以弃置1张手牌，令此伤害+1。",
+          "dimensions": [
+            "Trigger",
+            "Cost",
+            "Effect",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "ResourceMutation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g250:享乐",
+          "name": "享乐",
+          "general": "g250",
+          "text": "锁定技，当你成为一名角色使用【杀】的目标后，除非该角色弃置一张基本牌，否则此【杀】对你无效。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Cost",
+            "Effect",
+            "PersistentEffect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g256:进趋",
+          "name": "进趋",
+          "general": "g256",
+          "text": "结束阶段，你可以摸两张牌，然后将手牌弃置至X张（X为你于此回合内发动过“奇制”的次数）。",
+          "dimensions": [
+            "Cost",
+            "Effect",
+            "Duration",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g006:天香",
+          "name": "天香",
+          "general": "g006",
+          "text": "你受到伤害时，可弃置一张红桃手牌，并将此伤害转移给一名其他角色，然后其摸等于已损失体力值的牌。",
+          "dimensions": [
+            "Trigger",
+            "Cost",
+            "Effect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "ResourceMutation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g073:甘露",
+          "name": "甘露",
+          "general": "g073",
+          "text": "出牌阶段限一次，你可以弃置一张手牌，然后在你的装备栏里随机置入一张装备牌或移动场上一张装备牌。",
+          "dimensions": [
+            "Cost",
+            "Effect",
+            "UsageLimit",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "UsageLimit（使用次数限制未收录）",
+            "ZoneMutation（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        }
+      ]
+    },
+    "Effect": {
+      "description": "效果（摸/弃/获得/伤害/回复/置于）",
+      "cue_regex": "摸|弃置|获得|造成|受到|回复|置于|移出|移入|放入",
+      "count": 559,
+      "examples": [
+        {
+          "skill_id": "g099:秉壹",
+          "name": "秉壹",
+          "general": "g099",
+          "text": "结束阶段，你可以展示所有手牌，若颜色均相同，你令至多X名角色各摸一张牌（X为你的手牌数）。",
+          "dimensions": [
+            "Condition",
+            "Effect",
+            "UsageLimit",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g114:急盟",
+          "name": "急盟",
+          "general": "g114",
+          "text": "出牌阶段开始时，你可以获得一名其他角色的一张牌，然后交给该角色x张牌（x为你当前体力值）。",
+          "dimensions": [
+            "Trigger",
+            "Cost",
+            "Effect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g151:清忠",
+          "name": "清忠",
+          "general": "g151",
+          "text": "出牌阶段开始时，你可以摸两张牌，若如此做，本阶段结束时，你与场上手牌数最少的角色交换手牌。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g192:离间",
+          "name": "离间",
+          "general": "g192",
+          "text": "出牌阶段限一次，你可弃置一张牌并依次选择两名其他男性角色，视为后者对前者使用一张【决斗】。",
+          "dimensions": [
+            "Cost",
+            "Effect",
+            "UsageLimit",
+            "Transformation",
+            "NestedEvent"
+          ],
+          "diagnosed_missing_primitives": [
+            "Transformation（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g207:节命",
+          "name": "节命",
+          "general": "g207",
+          "text": "当你受到1点伤害后，你可以令一名角色摸两张牌，然后若其手牌数小于其体力上限，则你摸一张牌。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect",
+            "RuleModifier"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "RuleModifier（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g237:雷击",
+          "name": "雷击",
+          "general": "g237",
+          "text": "每当你使用或打出一张【闪】时，可令任意一名角色判定，若为黑桃，你对该角色造成2点雷电伤害。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "ResourceMutation（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g280:逢亮",
+          "name": "逢亮",
+          "general": "g280",
+          "text": "觉醒技，当你进入濒死状态时，你减1点体力上限并将体力回复至3点，然后获得技能\"[挑衅]\"。",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "RuleModifier"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "RuleModifier（模式库未覆盖该子句）",
+            "SkillMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g289:机巧",
+          "name": "机巧",
+          "general": "g289",
+          "text": "出牌阶段开始时，你可以弃置任意张装备牌，然后你亮出牌堆顶两倍数量的牌，获得其中的非装备牌。",
+          "dimensions": [
+            "Trigger",
+            "Cost",
+            "Effect",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g054:盟首",
+          "name": "盟首",
+          "general": "g054",
+          "text": "每轮限一次，当你受到其他角色造成的伤害时，若其本轮造成的伤害值不大于你，则你可以防止之。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect",
+            "UsageLimit"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "UsageLimit（使用次数限制未收录）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g055:相知",
+          "name": "相知",
+          "general": "g055",
+          "text": "[韵律技]，出牌阶段限一次，平：你可以摸一张牌。仄：你可以回复一点体力。转韵：你发动节烈后。",
+          "dimensions": [
+            "Effect",
+            "UsageLimit"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "ResourceMutation（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "ZoneMutation（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g111:输粮",
+          "name": "输粮",
+          "general": "g111",
+          "text": "一名角色的结束阶段，若其手牌数小于体力值，你可以将一张“粮”置入弃牌堆，然后该角色摸两张牌。",
+          "dimensions": [
+            "Condition",
+            "Effect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g112:尚俭",
+          "name": "尚俭",
+          "general": "g112",
+          "text": "锁定技，任一角色的结束阶段，若你于此回合失去的牌不大于你的体力值，则你摸等同于失去数量的牌。",
+          "dimensions": [
+            "Condition",
+            "Effect",
+            "PersistentEffect",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        }
+      ]
+    },
+    "UsageLimit": {
+      "description": "次数限制（限一次/每回合/至多）",
+      "cue_regex": "限一次|限[一二两三四五六七八九十\\dX]+次|每回合|每阶段|每轮|至多|每名角色",
+      "count": 240,
+      "examples": [
+        {
+          "skill_id": "g099:秉壹",
+          "name": "秉壹",
+          "general": "g099",
+          "text": "结束阶段，你可以展示所有手牌，若颜色均相同，你令至多X名角色各摸一张牌（X为你的手牌数）。",
+          "dimensions": [
+            "Condition",
+            "Effect",
+            "UsageLimit",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g192:离间",
+          "name": "离间",
+          "general": "g192",
+          "text": "出牌阶段限一次，你可弃置一张牌并依次选择两名其他男性角色，视为后者对前者使用一张【决斗】。",
+          "dimensions": [
+            "Cost",
+            "Effect",
+            "UsageLimit",
+            "Transformation",
+            "NestedEvent"
+          ],
+          "diagnosed_missing_primitives": [
+            "Transformation（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g044:算略",
+          "name": "算略",
+          "general": "g044",
+          "text": "每回合限一次，你可以消耗1点谋略值，将一张牌当作你本回合使用的上一张基本牌或普通锦囊牌使用。",
+          "dimensions": [
+            "Trigger",
+            "UsageLimit",
+            "Transformation",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "Transformation（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g054:盟首",
+          "name": "盟首",
+          "general": "g054",
+          "text": "每轮限一次，当你受到其他角色造成的伤害时，若其本轮造成的伤害值不大于你，则你可以防止之。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect",
+            "UsageLimit"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "UsageLimit（使用次数限制未收录）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g055:相知",
+          "name": "相知",
+          "general": "g055",
+          "text": "[韵律技]，出牌阶段限一次，平：你可以摸一张牌。仄：你可以回复一点体力。转韵：你发动节烈后。",
+          "dimensions": [
+            "Effect",
+            "UsageLimit"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "ResourceMutation（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "ZoneMutation（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g125:逊贤",
+          "name": "逊贤",
+          "general": "g125",
+          "text": "每名其他角色的回合限一次，你使用或打出的牌置入弃牌堆时，你可以将之交给一名手牌比你多的角色。",
+          "dimensions": [
+            "Trigger",
+            "Cost",
+            "UsageLimit",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "UsageLimit（使用次数限制未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g131:资援",
+          "name": "资援",
+          "general": "g131",
+          "text": "出牌阶段限一次，你可以将任意张点数之和为13的手牌交给一名其他角色，然后该角色回复1点体力。",
+          "dimensions": [
+            "Cost",
+            "Effect",
+            "UsageLimit",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "ResourceMutation（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g166:治严",
+          "name": "治严",
+          "general": "g166",
+          "text": "出牌阶段限一次，你可以将手牌数摸至体力上限，然后直至本阶段结束时，不能对其他角色使用牌。",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "UsageLimit",
+            "RuleModifier"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "RuleModifier（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g226:秘计",
+          "name": "秘计",
+          "general": "g226",
+          "text": "结束阶段，你可以摸至多X张牌（X为你已损失体力值），然后你可以将等量的手牌交给其他角色。",
+          "dimensions": [
+            "Cost",
+            "Effect",
+            "UsageLimit",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g073:甘露",
+          "name": "甘露",
+          "general": "g073",
+          "text": "出牌阶段限一次，你可以弃置一张手牌，然后在你的装备栏里随机置入一张装备牌或移动场上一张装备牌。",
+          "dimensions": [
+            "Cost",
+            "Effect",
+            "UsageLimit",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "UsageLimit（使用次数限制未收录）",
+            "ZoneMutation（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g041:先识",
+          "name": "先识",
+          "general": "g041",
+          "text": "每轮限一次，一名其他角色的摸牌阶段开始时，你可以观看牌堆顶三张牌并用任意张手牌替换其中等量的牌。",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "UsageLimit",
+            "CharacterMutation",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "CharacterMutation（模式库未覆盖该子句）",
+            "Event（触发时机未收录）",
+            "UsageLimit（使用次数限制未收录）"
+          ]
+        },
+        {
+          "skill_id": "g147:亦算",
+          "name": "亦算",
+          "general": "g147",
+          "text": "出牌阶段限一次，当你使用的锦囊牌进入弃牌堆时，你可以减1点体力上限，从弃牌堆获得之。",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "UsageLimit",
+            "RuleModifier"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "RuleModifier（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        }
+      ]
+    },
+    "Duration": {
+      "description": "持续时间（直到/本回合内/永久）",
+      "cue_regex": "直到|本回合内|此回合内|持续|永久|本局|始终|一直",
+      "count": 57,
+      "examples": [
+        {
+          "skill_id": "g256:进趋",
+          "name": "进趋",
+          "general": "g256",
+          "text": "结束阶段，你可以摸两张牌，然后将手牌弃置至X张（X为你于此回合内发动过“奇制”的次数）。",
+          "dimensions": [
+            "Cost",
+            "Effect",
+            "Duration",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g078:智迟",
+          "name": "智迟",
+          "general": "g078",
+          "text": "锁定技，当你于回合外受到伤害后，直到当前回合结束，【杀】和普通锦囊牌对你无效。",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "Duration",
+            "PersistentEffect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g331:刚烈",
+          "name": "刚烈",
+          "general": "g331",
+          "text": "出牌阶段限一次，你可以选择任意名本局游戏中对你造成过伤害的角色，对其造成2点伤害（每局每名角色限一次）。",
+          "dimensions": [
+            "Effect",
+            "UsageLimit",
+            "Duration",
+            "PersistentEffect"
+          ],
+          "diagnosed_missing_primitives": [
+            "ResourceMutation（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）"
+          ]
+        },
+        {
+          "skill_id": "g110:枪舞",
+          "name": "枪舞",
+          "general": "g110",
+          "text": "出牌阶段限一次，你可以弃置一张手牌，然后直到回合结束，你使用点数大于弃置牌的【杀】不计入次数且无距离限制。",
+          "dimensions": [
+            "Cost",
+            "Effect",
+            "UsageLimit",
+            "Duration",
+            "RuleModifier",
+            "MultiCondition"
+          ],
+          "diagnosed_missing_primitives": [
+            "PhaseMutation（模式库未覆盖该子句）",
+            "RuleModifier（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g283:诛害",
+          "name": "诛害",
+          "general": "g283",
+          "text": "其他角色的结束阶段，若该角色于此回合内造成过伤害，则你可以弃置一张牌，视为对其使用一张无距离限制的【杀】。",
+          "dimensions": [
+            "Condition",
+            "Cost",
+            "Effect",
+            "Duration",
+            "Transformation",
+            "RuleModifier"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "Transformation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g344:积著",
+          "name": "积著",
+          "general": "g344",
+          "text": "觉醒技，结束阶段，若你本回合造成过至少2点伤害，或本局游戏有其他角色进入过濒死状态，你将“龙胆”由一级升为二级。",
+          "dimensions": [
+            "Condition",
+            "Effect",
+            "Duration",
+            "PersistentEffect",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "PersistentEffect（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g177:宽释",
+          "name": "宽释",
+          "general": "g177",
+          "text": "结束阶段，你可以选择一名角色。直到你的下回合开始，该角色受到伤害时，若不是其本回合第一次受到伤害，则你防止此伤害。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect",
+            "Duration"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "ResourceMutation（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g070:纾隤",
+          "name": "纾隤",
+          "general": "g070",
+          "text": "限定技，出牌阶段，你可以令一名角色不能成为其他角色使用普通锦囊牌的目标，直到其下次回复体力。你死亡后，其失去此效果。",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "Duration",
+            "RuleModifier"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "ResourceMutation（模式库未覆盖该子句）",
+            "RuleModifier（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g019:青釭",
+          "name": "青釭",
+          "general": "g019",
+          "text": "锁定技，当你没装备武器时，始终视为你装备着【青釭剑】（当你使用【杀】指定一个目标后，无视其防具，且你的攻击距离+1）。",
+          "dimensions": [
+            "Trigger",
+            "Duration",
+            "Transformation",
+            "RuleModifier",
+            "PersistentEffect",
+            "MultiCondition"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "RuleModifier（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g154:雀颂",
+          "name": "雀颂",
+          "general": "g154",
+          "text": "一名角色的结束阶段，若你于此回合内受到过伤害，则你可令一名角色选择一项执行：1.摸三张牌并复原武将牌；2.回复1点体力。",
+          "dimensions": [
+            "Condition",
+            "Effect",
+            "Duration",
+            "CharacterMutation",
+            "PersistentEffect",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "CharacterMutation（模式库未覆盖该子句）",
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "ResourceMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g190:裸衣",
+          "name": "裸衣",
+          "general": "g190",
+          "text": "摸牌阶段，先亮出牌堆顶三张牌，然后可改为获得其中基本牌、武器牌和【决斗】，且你造成【杀】和【决斗】的伤害+1，持续一轮。",
+          "dimensions": [
+            "Effect",
+            "Duration",
+            "MultiCondition"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "PersistentEffect（模式库未覆盖该子句）",
+            "ResourceMutation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g253:断肠",
+          "name": "断肠",
+          "general": "g253",
+          "text": "锁定技，当你死亡时，你令杀死你的角色本局无法使用【桃】。",
+          "dimensions": [
+            "Trigger",
+            "Duration",
+            "PersistentEffect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "PersistentEffect（模式库未覆盖该子句）"
+          ]
+        }
+      ]
+    },
+    "Transformation": {
+      "description": "手牌/牌转化（视为/当作/重铸）",
+      "cue_regex": "视为|当作|当做|作为|转化|重铸",
+      "count": 106,
+      "examples": [
+        {
+          "skill_id": "g192:离间",
+          "name": "离间",
+          "general": "g192",
+          "text": "出牌阶段限一次，你可弃置一张牌并依次选择两名其他男性角色，视为后者对前者使用一张【决斗】。",
+          "dimensions": [
+            "Cost",
+            "Effect",
+            "UsageLimit",
+            "Transformation",
+            "NestedEvent"
+          ],
+          "diagnosed_missing_primitives": [
+            "Transformation（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g044:算略",
+          "name": "算略",
+          "general": "g044",
+          "text": "每回合限一次，你可以消耗1点谋略值，将一张牌当作你本回合使用的上一张基本牌或普通锦囊牌使用。",
+          "dimensions": [
+            "Trigger",
+            "UsageLimit",
+            "Transformation",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "Transformation（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g278:怒斩",
+          "name": "怒斩",
+          "general": "g278",
+          "text": "锁定技，你使用锦囊牌转化的【杀】不计入次数；当你使用装备牌转化的【杀】造成伤害时，此伤害+1。",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "Transformation",
+            "PersistentEffect",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "ResourceMutation（模式库未覆盖该子句）",
+            "Transformation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g288:追击",
+          "name": "追击",
+          "general": "g288",
+          "text": "锁定技，你计算与体力值小于等于你的角色的距离视为1，体力值大于等于你的角色无法响应你的【杀】。",
+          "dimensions": [
+            "Transformation",
+            "RuleModifier",
+            "PersistentEffect",
+            "NestedEvent",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "ResourceMutation（模式库未覆盖该子句）",
+            "Transformation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g293:乡害",
+          "name": "乡害",
+          "general": "g293",
+          "text": "锁定技，场上所有其他角色的手牌上限-1。你手牌区的所有装备牌只能当做【酒】使用。",
+          "dimensions": [
+            "Trigger",
+            "Transformation",
+            "RuleModifier",
+            "PersistentEffect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "Transformation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g060:思怨",
+          "name": "思怨",
+          "general": "g060",
+          "text": "当你受到伤害后，你可以选择一名其他角色，令伤害来源视为对其造成过1点伤害。若如此做，你与其各摸一张牌。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect",
+            "Transformation"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "Transformation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g078:明策",
+          "name": "明策",
+          "general": "g078",
+          "text": "出牌阶段限一次，你可交给一名其他角色一张装备或【杀】，其视为对你指定的另一名角色使用【杀】或摸一张牌。",
+          "dimensions": [
+            "Cost",
+            "Effect",
+            "UsageLimit",
+            "Transformation",
+            "MultiBranch",
+            "MultiCondition"
+          ],
+          "diagnosed_missing_primitives": [
+            "Transformation（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g290:统度",
+          "name": "统度",
+          "general": "g290",
+          "text": "每回合限一次，你成为其他角色使用牌的唯一目标时，你可以令一名角色重铸一张牌。",
+          "dimensions": [
+            "Trigger",
+            "UsageLimit",
+            "Transformation"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "Transformation（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）"
+          ]
+        },
+        {
+          "skill_id": "g283:诛害",
+          "name": "诛害",
+          "general": "g283",
+          "text": "其他角色的结束阶段，若该角色于此回合内造成过伤害，则你可以弃置一张牌，视为对其使用一张无距离限制的【杀】。",
+          "dimensions": [
+            "Condition",
+            "Cost",
+            "Effect",
+            "Duration",
+            "Transformation",
+            "RuleModifier"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "Transformation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g068:济时",
+          "name": "济时",
+          "general": "g068",
+          "text": "每轮每种牌名限一次，你可以弃置一张牌并视为使用一张【桃】。若如此做，本轮你下次以此法使用牌时，失去1点体力。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Cost",
+            "Effect",
+            "UsageLimit",
+            "Transformation"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "ResourceMutation（模式库未覆盖该子句）",
+            "Transformation（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）"
+          ]
+        },
+        {
+          "skill_id": "g103:燕语",
+          "name": "燕语",
+          "general": "g103",
+          "text": "出牌阶段，你可以重铸【杀】；出牌阶段结束时，你可以令一名男性角色摸X张牌。（X为重铸【杀】的次数且至多为2）",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "UsageLimit",
+            "Transformation",
+            "MultiBranch",
+            "MultiCondition",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "Transformation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g107:活墨",
+          "name": "活墨",
+          "general": "g107",
+          "text": "当你需要使用基本牌时（你本回合使用过的基本牌除外），你可以将一张黑色的非基本牌置于牌堆顶，视为使用此基本牌。",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "Transformation"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "Transformation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        }
+      ]
+    },
+    "RuleModifier": {
+      "description": "规则修正（距离/范围/上限/合法性）",
+      "cue_regex": "距离|攻击范围|手牌上限|不能成为|无法成为|无距离|无视|上限|合法|目标数|不能使用|不能被",
+      "count": 187,
+      "examples": [
+        {
+          "skill_id": "g207:节命",
+          "name": "节命",
+          "general": "g207",
+          "text": "当你受到1点伤害后，你可以令一名角色摸两张牌，然后若其手牌数小于其体力上限，则你摸一张牌。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect",
+            "RuleModifier"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "RuleModifier（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g280:逢亮",
+          "name": "逢亮",
+          "general": "g280",
+          "text": "觉醒技，当你进入濒死状态时，你减1点体力上限并将体力回复至3点，然后获得技能\"[挑衅]\"。",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "RuleModifier"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "RuleModifier（模式库未覆盖该子句）",
+            "SkillMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g131:巨贾",
+          "name": "巨贾",
+          "general": "g131",
+          "text": "巨贾[gǔ]，锁定技，你的手牌上限+X；游戏开始时，你多摸X张牌。（X为你的体力上限数）",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "RuleModifier",
+            "PersistentEffect",
+            "MultiBranch",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "RuleModifier（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g138:骑射",
+          "name": "骑射",
+          "general": "g138",
+          "text": "你可以将一张装备牌当【酒】或任意类型的【杀】使用。你的手牌上限+X（X为你装备区牌的数量）。",
+          "dimensions": [
+            "Trigger",
+            "RuleModifier",
+            "MultiBranch",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "RuleModifier（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g166:治严",
+          "name": "治严",
+          "general": "g166",
+          "text": "出牌阶段限一次，你可以将手牌数摸至体力上限，然后直至本阶段结束时，不能对其他角色使用牌。",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "UsageLimit",
+            "RuleModifier"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "RuleModifier（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g172:咆哮",
+          "name": "咆哮",
+          "general": "g172",
+          "text": "锁定技，你使用【杀】无次数限制。你的出牌阶段使用过【杀】后，你于此阶段使用【杀】无距离限制。",
+          "dimensions": [
+            "Trigger",
+            "RuleModifier",
+            "PersistentEffect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "RuleModifier（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g188:咆哮",
+          "name": "咆哮",
+          "general": "g188",
+          "text": "锁定技，你使用【杀】无次数限制。你的出牌阶段使用过【杀】后，你于此阶段使用【杀】无距离限制。",
+          "dimensions": [
+            "Trigger",
+            "RuleModifier",
+            "PersistentEffect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "RuleModifier（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g214:魂姿",
+          "name": "魂姿",
+          "general": "g214",
+          "text": "觉醒技，准备阶段，若你的体力值不大于2，则你减1点体力上限，然后获得技能[英姿]和[英魂]。",
+          "dimensions": [
+            "Condition",
+            "Effect",
+            "RuleModifier"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "RuleModifier（模式库未覆盖该子句）",
+            "SkillMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g221:咆哮",
+          "name": "咆哮",
+          "general": "g221",
+          "text": "锁定技，你使用【杀】无次数限制。你的出牌阶段使用过【杀】后，你于此阶段使用【杀】无距离限制。",
+          "dimensions": [
+            "Trigger",
+            "RuleModifier",
+            "PersistentEffect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "RuleModifier（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g171:图射",
+          "name": "图射",
+          "general": "g171",
+          "text": "当你使用非装备牌指定目标后，若你没有基本牌，则你可以摸X张牌（X为此牌指定的目标数）。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect",
+            "RuleModifier",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "RuleModifier（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g251:魂姿",
+          "name": "魂姿",
+          "general": "g251",
+          "text": "觉醒技，准备阶段，若你的体力值为1，你减1点体力上限，然后获得技能[英姿]和[英魂]。",
+          "dimensions": [
+            "Condition",
+            "Effect",
+            "RuleModifier"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "RuleModifier（模式库未覆盖该子句）",
+            "SkillMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g288:追击",
+          "name": "追击",
+          "general": "g288",
+          "text": "锁定技，你计算与体力值小于等于你的角色的距离视为1，体力值大于等于你的角色无法响应你的【杀】。",
+          "dimensions": [
+            "Transformation",
+            "RuleModifier",
+            "PersistentEffect",
+            "NestedEvent",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "ResourceMutation（模式库未覆盖该子句）",
+            "Transformation（模式库未覆盖该子句）"
+          ]
+        }
+      ]
+    },
+    "CharacterMutation": {
+      "description": "角色变更（变身/替换/翻面/势力）",
+      "cue_regex": "变身为|替换|变身|复活|翻面|改变性别|变更势力|变更武将|武将牌|将武将",
+      "count": 36,
+      "examples": [
+        {
+          "skill_id": "g261:箜声",
+          "name": "箜声",
+          "general": "g261",
+          "text": "准备阶段，你可以将任意张牌置于武将牌上。结束阶段，你使用其中的装备牌，并获得剩余的牌。",
+          "dimensions": [
+            "Effect",
+            "CharacterMutation",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "CharacterMutation（模式库未覆盖该子句）",
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g041:先识",
+          "name": "先识",
+          "general": "g041",
+          "text": "每轮限一次，一名其他角色的摸牌阶段开始时，你可以观看牌堆顶三张牌并用任意张手牌替换其中等量的牌。",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "UsageLimit",
+            "CharacterMutation",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "CharacterMutation（模式库未覆盖该子句）",
+            "Event（触发时机未收录）",
+            "UsageLimit（使用次数限制未收录）"
+          ]
+        },
+        {
+          "skill_id": "g333:整辎",
+          "name": "整辎",
+          "general": "g333",
+          "text": "回合结束时，若你本回合造成的伤害大于等于X点（X为你的体力值），你可以回复1点体力并复原武将牌。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect",
+            "CharacterMutation",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "CharacterMutation（模式库未覆盖该子句）",
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）"
+          ]
+        },
+        {
+          "skill_id": "g274:归心",
+          "name": "归心",
+          "general": "g274",
+          "text": "当你受到1点伤害后，你可以获得每名其他角色区域里的一张牌，然后若你以此法获得的牌数大于3，你翻面。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect",
+            "CharacterMutation"
+          ],
+          "diagnosed_missing_primitives": [
+            "CharacterMutation（模式库未覆盖该子句）",
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g195:谦逊",
+          "name": "谦逊",
+          "general": "g195",
+          "text": "当一张锦囊牌对你生效时，若你是此牌唯一目标，则你可以将任意张手牌扣置于武将牌上，此回合结束后，你获得这些牌。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect",
+            "CharacterMutation",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "CharacterMutation（模式库未覆盖该子句）",
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g314:通博",
+          "name": "通博",
+          "general": "g314",
+          "text": "摸牌阶段结束后，你可以用任意张牌替换等量的\"书\"，然后若你的\"书\"包含四种花色，你将所有\"书\"交给任意名角色",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Cost",
+            "Effect",
+            "CharacterMutation",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "CharacterMutation（模式库未覆盖该子句）",
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g086:权计",
+          "name": "权计",
+          "general": "g086",
+          "text": "每当你受到1点伤害后，你可以摸一张牌。若如此做，你将一张手牌置于武将牌上，称为“权”；你的手牌上限+X（X为权的数量）。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect",
+            "RuleModifier",
+            "CharacterMutation",
+            "MultiBranch",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "CharacterMutation（模式库未覆盖该子句）",
+            "Condition DSL（条件谓词未收录）",
+            "RuleModifier（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "ZoneMutation（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g116:许身",
+          "name": "许身",
+          "general": "g116",
+          "text": "限定技，你脱离濒死状态后，你可以回复1点体力，然后若关索不在场，你可令一名其他角色选择是否用关索代替其武将牌并摸三张牌。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect",
+            "CharacterMutation"
+          ],
+          "diagnosed_missing_primitives": [
+            "CharacterMutation（模式库未覆盖该子句）",
+            "Event（触发时机未收录）",
+            "ResourceMutation（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g154:雀颂",
+          "name": "雀颂",
+          "general": "g154",
+          "text": "一名角色的结束阶段，若你于此回合内受到过伤害，则你可令一名角色选择一项执行：1.摸三张牌并复原武将牌；2.回复1点体力。",
+          "dimensions": [
+            "Condition",
+            "Effect",
+            "Duration",
+            "CharacterMutation",
+            "PersistentEffect",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "CharacterMutation（模式库未覆盖该子句）",
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "ResourceMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g165:屯军",
+          "name": "屯军",
+          "general": "g165",
+          "text": "限定技，出牌阶段，你可以选择一名角色，令其随机使用牌堆中的X张不同类型的装备牌（不替换原有装备，X为你发动掠命的次数）。",
+          "dimensions": [
+            "CharacterMutation",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "CharacterMutation（模式库未覆盖该子句）",
+            "Event（触发时机未收录）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g201:鬼道",
+          "name": "鬼道",
+          "general": "g201",
+          "text": "当一名角色的判定牌生效前，你可以打出一张黑色牌替换之。",
+          "dimensions": [
+            "Trigger",
+            "CharacterMutation"
+          ],
+          "diagnosed_missing_primitives": [
+            "CharacterMutation（模式库未覆盖该子句）",
+            "Event（触发时机未收录）"
+          ]
+        },
+        {
+          "skill_id": "g237:鬼道",
+          "name": "鬼道",
+          "general": "g237",
+          "text": "当一名角色的判定牌生效前，你可以打出一张黑色牌替换之。",
+          "dimensions": [
+            "Trigger",
+            "CharacterMutation"
+          ],
+          "diagnosed_missing_primitives": [
+            "CharacterMutation（模式库未覆盖该子句）",
+            "Event（触发时机未收录）"
+          ]
+        }
+      ]
+    },
+    "PersistentEffect": {
+      "description": "持续效果（锁定技式常驻）",
+      "cue_regex": "锁定技|执行|永久|始终|一直|本局",
+      "count": 144,
+      "examples": [
+        {
+          "skill_id": "g011:无双",
+          "name": "无双",
+          "general": "g011",
+          "text": "锁定技，你使用的【杀】需两张【闪】才能抵消；与你进行【决斗】的角色每次需打出两张【杀】。",
+          "dimensions": [
+            "PersistentEffect",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g029:无双",
+          "name": "无双",
+          "general": "g029",
+          "text": "锁定技，你使用的【杀】需两张【闪】才能抵消；与你进行【决斗】的角色每次需打出两张【杀】。",
+          "dimensions": [
+            "PersistentEffect",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g112:尚俭",
+          "name": "尚俭",
+          "general": "g112",
+          "text": "锁定技，任一角色的结束阶段，若你于此回合失去的牌不大于你的体力值，则你摸等同于失去数量的牌。",
+          "dimensions": [
+            "Condition",
+            "Effect",
+            "PersistentEffect",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g131:巨贾",
+          "name": "巨贾",
+          "general": "g131",
+          "text": "巨贾[gǔ]，锁定技，你的手牌上限+X；游戏开始时，你多摸X张牌。（X为你的体力上限数）",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "RuleModifier",
+            "PersistentEffect",
+            "MultiBranch",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "RuleModifier（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g152:虎啸",
+          "name": "虎啸",
+          "general": "g152",
+          "text": "锁定技，当你对一名角色造成火焰伤害后，你与其各摸一张牌，且本回合你对其使用牌无次数限制。",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "PersistentEffect",
+            "MultiCondition"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g172:咆哮",
+          "name": "咆哮",
+          "general": "g172",
+          "text": "锁定技，你使用【杀】无次数限制。你的出牌阶段使用过【杀】后，你于此阶段使用【杀】无距离限制。",
+          "dimensions": [
+            "Trigger",
+            "RuleModifier",
+            "PersistentEffect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "RuleModifier（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g181:无双",
+          "name": "无双",
+          "general": "g181",
+          "text": "锁定技，你使用的【杀】需两张【闪】才能抵消；与你进行【决斗】的角色每次需打出两张【杀】。",
+          "dimensions": [
+            "PersistentEffect",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g188:咆哮",
+          "name": "咆哮",
+          "general": "g188",
+          "text": "锁定技，你使用【杀】无次数限制。你的出牌阶段使用过【杀】后，你于此阶段使用【杀】无距离限制。",
+          "dimensions": [
+            "Trigger",
+            "RuleModifier",
+            "PersistentEffect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "RuleModifier（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g212:享乐",
+          "name": "享乐",
+          "general": "g212",
+          "text": "锁定技，当你成为一名角色使用【杀】的目标后，除非该角色弃置一张基本牌，否则此【杀】对你无效。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Cost",
+            "Effect",
+            "PersistentEffect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g221:咆哮",
+          "name": "咆哮",
+          "general": "g221",
+          "text": "锁定技，你使用【杀】无次数限制。你的出牌阶段使用过【杀】后，你于此阶段使用【杀】无距离限制。",
+          "dimensions": [
+            "Trigger",
+            "RuleModifier",
+            "PersistentEffect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "RuleModifier（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g250:享乐",
+          "name": "享乐",
+          "general": "g250",
+          "text": "锁定技，当你成为一名角色使用【杀】的目标后，除非该角色弃置一张基本牌，否则此【杀】对你无效。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Cost",
+            "Effect",
+            "PersistentEffect"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g269:无双",
+          "name": "无双",
+          "general": "g269",
+          "text": "锁定技，你使用的【杀】需两张【闪】才能抵消；与你进行【决斗】的角色每次需打出两张【杀】。",
+          "dimensions": [
+            "PersistentEffect",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "（未识别子句语义，需人工标注）"
+          ]
+        }
+      ]
+    },
+    "MultiBranch": {
+      "description": "多分支（；分隔的并列效果 或 或…或）",
+      "cue_regex": ";|或",
+      "count": 317,
+      "examples": [
+        {
+          "skill_id": "g237:雷击",
+          "name": "雷击",
+          "general": "g237",
+          "text": "每当你使用或打出一张【闪】时，可令任意一名角色判定，若为黑桃，你对该角色造成2点雷电伤害。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "ResourceMutation（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g011:无双",
+          "name": "无双",
+          "general": "g011",
+          "text": "锁定技，你使用的【杀】需两张【闪】才能抵消；与你进行【决斗】的角色每次需打出两张【杀】。",
+          "dimensions": [
+            "PersistentEffect",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g029:无双",
+          "name": "无双",
+          "general": "g029",
+          "text": "锁定技，你使用的【杀】需两张【闪】才能抵消；与你进行【决斗】的角色每次需打出两张【杀】。",
+          "dimensions": [
+            "PersistentEffect",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g044:算略",
+          "name": "算略",
+          "general": "g044",
+          "text": "每回合限一次，你可以消耗1点谋略值，将一张牌当作你本回合使用的上一张基本牌或普通锦囊牌使用。",
+          "dimensions": [
+            "Trigger",
+            "UsageLimit",
+            "Transformation",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "Transformation（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g125:逊贤",
+          "name": "逊贤",
+          "general": "g125",
+          "text": "每名其他角色的回合限一次，你使用或打出的牌置入弃牌堆时，你可以将之交给一名手牌比你多的角色。",
+          "dimensions": [
+            "Trigger",
+            "Cost",
+            "UsageLimit",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "UsageLimit（使用次数限制未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g131:巨贾",
+          "name": "巨贾",
+          "general": "g131",
+          "text": "巨贾[gǔ]，锁定技，你的手牌上限+X；游戏开始时，你多摸X张牌。（X为你的体力上限数）",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "RuleModifier",
+            "PersistentEffect",
+            "MultiBranch",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "RuleModifier（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g138:骑射",
+          "name": "骑射",
+          "general": "g138",
+          "text": "你可以将一张装备牌当【酒】或任意类型的【杀】使用。你的手牌上限+X（X为你装备区牌的数量）。",
+          "dimensions": [
+            "Trigger",
+            "RuleModifier",
+            "MultiBranch",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "RuleModifier（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g181:无双",
+          "name": "无双",
+          "general": "g181",
+          "text": "锁定技，你使用的【杀】需两张【闪】才能抵消；与你进行【决斗】的角色每次需打出两张【杀】。",
+          "dimensions": [
+            "PersistentEffect",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g214:激昂",
+          "name": "激昂",
+          "general": "g214",
+          "text": "当你使用【决斗】或红色【杀】指定目标后，或成为【决斗】或红色【杀】的目标后，你可以摸一张牌。",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g240:祸首",
+          "name": "祸首",
+          "general": "g240",
+          "text": "【南蛮入侵】对你无效；其他角色受到【南蛮入侵】伤害时，你可以弃置1张手牌，令此伤害+1。",
+          "dimensions": [
+            "Trigger",
+            "Cost",
+            "Effect",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "ResourceMutation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g251:激昂",
+          "name": "激昂",
+          "general": "g251",
+          "text": "当你使用【决斗】或红色【杀】指定目标后，或成为【决斗】或红色【杀】的目标后，你可以摸一张牌。",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g269:无双",
+          "name": "无双",
+          "general": "g269",
+          "text": "锁定技，你使用的【杀】需两张【闪】才能抵消；与你进行【决斗】的角色每次需打出两张【杀】。",
+          "dimensions": [
+            "PersistentEffect",
+            "MultiBranch"
+          ],
+          "diagnosed_missing_primitives": [
+            "（未识别子句语义，需人工标注）"
+          ]
+        }
+      ]
+    },
+    "MultiCondition": {
+      "description": "多段条件（且/并且/同时满足多条件）",
+      "cue_regex": "且|并且|同时|另一|其他角色也",
+      "count": 106,
+      "examples": [
+        {
+          "skill_id": "g152:虎啸",
+          "name": "虎啸",
+          "general": "g152",
+          "text": "锁定技，当你对一名角色造成火焰伤害后，你与其各摸一张牌，且本回合你对其使用牌无次数限制。",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "PersistentEffect",
+            "MultiCondition"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g193:龙胆",
+          "name": "龙胆",
+          "general": "g193",
+          "text": "你可以将一张【杀】当【闪】、【闪】当【杀】使用或打出。你以此法使用的【杀】不计入次数且无次数限制。",
+          "dimensions": [
+            "Trigger",
+            "MultiBranch",
+            "MultiCondition"
+          ],
+          "diagnosed_missing_primitives": [
+            "RuleModifier（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g302:俭衣",
+          "name": "俭衣",
+          "general": "g302",
+          "text": "锁定技，其他角色的回合结束后，若本回合有防具牌被弃置，且此牌仍在弃牌堆中，则你选择其中一张获得之。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect",
+            "PersistentEffect",
+            "MultiCondition"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g247:节命",
+          "name": "节命",
+          "general": "g247",
+          "text": "当你受到1点伤害后，你可以令一名角色将手牌摸至X张（X为其体力上限且最多为5）。",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "RuleModifier",
+            "MultiCondition",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "RuleModifier（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g319:侍守",
+          "name": "侍守",
+          "general": "g319",
+          "text": "锁定技，若佐佑技能选择其他角色为目标，则在其执行佐佑的效果后，你执行另一个效果。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "PersistentEffect",
+            "MultiCondition"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g350:集智",
+          "name": "集智",
+          "general": "g350",
+          "text": "当你使用锦囊牌时，你摸一张牌。本回合你以此法获得的牌不计入手牌数，且无次数限制。",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "MultiCondition"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "RuleModifier（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g078:明策",
+          "name": "明策",
+          "general": "g078",
+          "text": "出牌阶段限一次，你可交给一名其他角色一张装备或【杀】，其视为对你指定的另一名角色使用【杀】或摸一张牌。",
+          "dimensions": [
+            "Cost",
+            "Effect",
+            "UsageLimit",
+            "Transformation",
+            "MultiBranch",
+            "MultiCondition"
+          ],
+          "diagnosed_missing_primitives": [
+            "Transformation（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g260:整论",
+          "name": "整论",
+          "general": "g260",
+          "text": "若你没有“橘”，且你拥有技能“怀橘”，你可以跳过摸牌阶段然后获得一个“橘”。",
+          "dimensions": [
+            "Condition",
+            "Effect",
+            "MultiCondition"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "SkillMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g110:枪舞",
+          "name": "枪舞",
+          "general": "g110",
+          "text": "出牌阶段限一次，你可以弃置一张手牌，然后直到回合结束，你使用点数大于弃置牌的【杀】不计入次数且无距离限制。",
+          "dimensions": [
+            "Cost",
+            "Effect",
+            "UsageLimit",
+            "Duration",
+            "RuleModifier",
+            "MultiCondition"
+          ],
+          "diagnosed_missing_primitives": [
+            "PhaseMutation（模式库未覆盖该子句）",
+            "RuleModifier（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g103:燕语",
+          "name": "燕语",
+          "general": "g103",
+          "text": "出牌阶段，你可以重铸【杀】；出牌阶段结束时，你可以令一名男性角色摸X张牌。（X为重铸【杀】的次数且至多为2）",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "UsageLimit",
+            "Transformation",
+            "MultiBranch",
+            "MultiCondition",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "Transformation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g198:奇才",
+          "name": "奇才",
+          "general": "g198",
+          "text": "锁定技，你使用锦囊牌无距离限制，且你回合内使用的第一张锦囊牌不能被响应。",
+          "dimensions": [
+            "RuleModifier",
+            "PersistentEffect",
+            "MultiCondition",
+            "NestedEvent"
+          ],
+          "diagnosed_missing_primitives": [
+            "PhaseMutation（模式库未覆盖该子句）",
+            "RuleModifier（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g265:谦节",
+          "name": "谦节",
+          "general": "g265",
+          "text": "锁定技，你不能进入连环状态，且不能成为延时类锦囊牌或其他角色拼点的目标。",
+          "dimensions": [
+            "RuleModifier",
+            "PersistentEffect",
+            "MultiBranch",
+            "MultiCondition"
+          ],
+          "diagnosed_missing_primitives": [
+            "RuleModifier（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        }
+      ]
+    },
+    "NestedEvent": {
+      "description": "嵌套事件（结算中再次触发/响应/连锁）",
+      "cue_regex": "结算|响应|连锁|再次|额外结算|嵌套|依次",
+      "count": 76,
+      "examples": [
+        {
+          "skill_id": "g192:离间",
+          "name": "离间",
+          "general": "g192",
+          "text": "出牌阶段限一次，你可弃置一张牌并依次选择两名其他男性角色，视为后者对前者使用一张【决斗】。",
+          "dimensions": [
+            "Cost",
+            "Effect",
+            "UsageLimit",
+            "Transformation",
+            "NestedEvent"
+          ],
+          "diagnosed_missing_primitives": [
+            "Transformation（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g323:激慨",
+          "name": "激慨",
+          "general": "g323",
+          "text": "锁定技，你的回合外，其他角色不能响应你使用的牌；你的回合内，你不能响应其他角色使用的牌。",
+          "dimensions": [
+            "PersistentEffect",
+            "MultiBranch",
+            "NestedEvent"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（模式库未覆盖该子句）",
+            "PhaseMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g288:追击",
+          "name": "追击",
+          "general": "g288",
+          "text": "锁定技，你计算与体力值小于等于你的角色的距离视为1，体力值大于等于你的角色无法响应你的【杀】。",
+          "dimensions": [
+            "Transformation",
+            "RuleModifier",
+            "PersistentEffect",
+            "NestedEvent",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "ResourceMutation（模式库未覆盖该子句）",
+            "Transformation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g010:耀武",
+          "name": "耀武",
+          "general": "g010",
+          "text": "锁定技，当你成为杀的目标后，若此杀为红色，你不可响应；若此杀不为红色，你摸一张牌。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect",
+            "PersistentEffect",
+            "MultiBranch",
+            "NestedEvent"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（模式库未覆盖该子句）",
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g109:问计",
+          "name": "问计",
+          "general": "g109",
+          "text": "出牌阶段开始时，你可以令一名其他角色交给你一张牌。你于此阶段使用与该牌同名的牌不能被其他角色响应。",
+          "dimensions": [
+            "Trigger",
+            "Cost",
+            "RuleModifier",
+            "NestedEvent"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g211:巨象",
+          "name": "巨象",
+          "general": "g211",
+          "text": "锁定技，【南蛮入侵】对你无效；当其他角色使用的【南蛮入侵】结算结束后，你获得之。",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "PersistentEffect",
+            "MultiBranch",
+            "NestedEvent"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g259:恃才",
+          "name": "恃才",
+          "general": "g259",
+          "text": "当你使用一张牌结算结束后，若此牌与你本回合使用的牌类型均不同，你可以将此牌置于牌堆顶，然后摸一张牌。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect",
+            "NestedEvent"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g091:焚城",
+          "name": "焚城",
+          "general": "g091",
+          "text": "限定技，出牌阶段，你可令所有其他角色依次选择一项：1.弃置大于上家弃置牌数的牌；2.受到2点火焰伤害。",
+          "dimensions": [
+            "Effect",
+            "MultiBranch",
+            "NestedEvent"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "ResourceMutation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g230:焚城",
+          "name": "焚城",
+          "general": "g230",
+          "text": "限定技，出牌阶段，你可令所有其他角色依次选择一项：1.弃置大于上家弃置牌数的牌；2.受到2点火焰伤害。",
+          "dimensions": [
+            "Effect",
+            "MultiBranch",
+            "NestedEvent"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "ResourceMutation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g198:奇才",
+          "name": "奇才",
+          "general": "g198",
+          "text": "锁定技，你使用锦囊牌无距离限制，且你回合内使用的第一张锦囊牌不能被响应。",
+          "dimensions": [
+            "RuleModifier",
+            "PersistentEffect",
+            "MultiCondition",
+            "NestedEvent"
+          ],
+          "diagnosed_missing_primitives": [
+            "PhaseMutation（模式库未覆盖该子句）",
+            "RuleModifier（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g351:诈降",
+          "name": "诈降",
+          "general": "g351",
+          "text": "锁定技，你于回合内使用的前X张牌无距离和次数限制且不可被响应，摸牌阶段，你多摸X张牌。（X为你已损失体力值）",
+          "dimensions": [
+            "Effect",
+            "RuleModifier",
+            "PersistentEffect",
+            "MultiCondition",
+            "NestedEvent",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "ResourceMutation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g040:谏仇",
+          "name": "谏仇",
+          "general": "g040",
+          "text": "每轮限两次，一名角色受到【杀】或【决斗】造成的伤害后，你可令其于此牌结算结束后，视为对伤害来源使用一张【决斗】。",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "UsageLimit",
+            "Transformation",
+            "MultiBranch",
+            "NestedEvent"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "Transformation（模式库未覆盖该子句）",
+            "UsageLimit（使用次数限制未收录）"
+          ]
+        }
+      ]
+    },
+    "DynamicX": {
+      "description": "动态变量（X / 任意张 / 等量 / 等同于）",
+      "cue_regex": "X|任意张|等量|等同于|一半|等于其|等于你",
+      "count": 148,
+      "examples": [
+        {
+          "skill_id": "g099:秉壹",
+          "name": "秉壹",
+          "general": "g099",
+          "text": "结束阶段，你可以展示所有手牌，若颜色均相同，你令至多X名角色各摸一张牌（X为你的手牌数）。",
+          "dimensions": [
+            "Condition",
+            "Effect",
+            "UsageLimit",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g289:机巧",
+          "name": "机巧",
+          "general": "g289",
+          "text": "出牌阶段开始时，你可以弃置任意张装备牌，然后你亮出牌堆顶两倍数量的牌，获得其中的非装备牌。",
+          "dimensions": [
+            "Trigger",
+            "Cost",
+            "Effect",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g112:尚俭",
+          "name": "尚俭",
+          "general": "g112",
+          "text": "锁定技，任一角色的结束阶段，若你于此回合失去的牌不大于你的体力值，则你摸等同于失去数量的牌。",
+          "dimensions": [
+            "Condition",
+            "Effect",
+            "PersistentEffect",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g131:巨贾",
+          "name": "巨贾",
+          "general": "g131",
+          "text": "巨贾[gǔ]，锁定技，你的手牌上限+X；游戏开始时，你多摸X张牌。（X为你的体力上限数）",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "RuleModifier",
+            "PersistentEffect",
+            "MultiBranch",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "RuleModifier（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g138:骑射",
+          "name": "骑射",
+          "general": "g138",
+          "text": "你可以将一张装备牌当【酒】或任意类型的【杀】使用。你的手牌上限+X（X为你装备区牌的数量）。",
+          "dimensions": [
+            "Trigger",
+            "RuleModifier",
+            "MultiBranch",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "RuleModifier（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g226:秘计",
+          "name": "秘计",
+          "general": "g226",
+          "text": "结束阶段，你可以摸至多X张牌（X为你已损失体力值），然后你可以将等量的手牌交给其他角色。",
+          "dimensions": [
+            "Cost",
+            "Effect",
+            "UsageLimit",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g256:进趋",
+          "name": "进趋",
+          "general": "g256",
+          "text": "结束阶段，你可以摸两张牌，然后将手牌弃置至X张（X为你于此回合内发动过“奇制”的次数）。",
+          "dimensions": [
+            "Cost",
+            "Effect",
+            "Duration",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "PhaseMutation（模式库未覆盖该子句）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g171:图射",
+          "name": "图射",
+          "general": "g171",
+          "text": "当你使用非装备牌指定目标后，若你没有基本牌，则你可以摸X张牌（X为此牌指定的目标数）。",
+          "dimensions": [
+            "Trigger",
+            "Condition",
+            "Effect",
+            "RuleModifier",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Condition DSL（条件谓词未收录）",
+            "Event（触发时机未收录）",
+            "RuleModifier（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g261:箜声",
+          "name": "箜声",
+          "general": "g261",
+          "text": "准备阶段，你可以将任意张牌置于武将牌上。结束阶段，你使用其中的装备牌，并获得剩余的牌。",
+          "dimensions": [
+            "Effect",
+            "CharacterMutation",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "CharacterMutation（模式库未覆盖该子句）",
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）",
+            "（未识别子句语义，需人工标注）"
+          ]
+        },
+        {
+          "skill_id": "g288:追击",
+          "name": "追击",
+          "general": "g288",
+          "text": "锁定技，你计算与体力值小于等于你的角色的距离视为1，体力值大于等于你的角色无法响应你的【杀】。",
+          "dimensions": [
+            "Transformation",
+            "RuleModifier",
+            "PersistentEffect",
+            "NestedEvent",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "ResourceMutation（模式库未覆盖该子句）",
+            "Transformation（模式库未覆盖该子句）"
+          ]
+        },
+        {
+          "skill_id": "g041:先识",
+          "name": "先识",
+          "general": "g041",
+          "text": "每轮限一次，一名其他角色的摸牌阶段开始时，你可以观看牌堆顶三张牌并用任意张手牌替换其中等量的牌。",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "UsageLimit",
+            "CharacterMutation",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "CharacterMutation（模式库未覆盖该子句）",
+            "Event（触发时机未收录）",
+            "UsageLimit（使用次数限制未收录）"
+          ]
+        },
+        {
+          "skill_id": "g090:称象",
+          "name": "称象",
+          "general": "g090",
+          "text": "当你受到伤害后，你可以亮出牌堆顶的四张牌，然后获得其中任意张点数之和不大于13的牌。",
+          "dimensions": [
+            "Trigger",
+            "Effect",
+            "DynamicX"
+          ],
+          "diagnosed_missing_primitives": [
+            "Event（触发时机未收录）",
+            "ZoneMutation（模式库未覆盖该子句）"
+          ]
+        }
+      ]
+    }
+  },
+  "multi_dimension_note": "一条技能可命中多个维度（14 个维度并非互斥切分）；维度计数的总和大于 UNSUPPORTED 总数属预期。"
+}

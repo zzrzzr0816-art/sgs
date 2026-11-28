@@ -1,0 +1,204 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "标/主/曹操",
+  "general_id": "standard.cao_cao",
+  "display_name": "曹操",
+  "package": "标",
+  "category": "主",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": "male",
+    "gender_evidence": "user_confirmed_20261007",
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "标",
+      "sub": "主",
+      "name": "曹操",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/标/主/曹操.txt",
+    "sha256": "9d4d3387965bd0c831788ec84c1c4d82f9836423ac5410b88af1aaa15d4e102a",
+    "raw_text": "曹操\r\n\r\n【奸雄】 回合内，你使用的牌造成伤害后，你可以获得此牌（相同牌名限一次）。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.cao_cao.skill_1",
+      "name": "奸雄",
+      "source_text": "回合内，你使用的牌造成伤害后，你可以获得此牌（相同牌名限一次）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/标/主/曹操.txt",
+          "source_sha256": "9d4d3387965bd0c831788ec84c1c4d82f9836423ac5410b88af1aaa15d4e102a",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "AFTER_DAMAGE",
+        "optional": true,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "world.turn_state.actor"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "OWNER_USED_DAMAGE_CARD",
+              "args": []
+            },
+            {
+              "op": "NOT_SAME_NAME_USED",
+              "args": []
+            },
+            {
+              "op": "GT",
+              "args": [
+                {
+                  "op": "OBTAINABLE_DAMAGE_CARD_COUNT",
+                  "args": []
+                },
+                0
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "GAIN_DAMAGE_SUBCARDS"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "AFTER_DAMAGE"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_move",
+        "damage",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "OPTIONAL_TRIGGER",
+        "triggers": [
+          "AFTER_DAMAGE"
+        ],
+        "conditions": [
+          "source=owner",
+          "current_turn_actor=owner",
+          "damage originates from owner used card"
+        ],
+        "costs": [],
+        "targets": [
+          "physical subcards still obtainable"
+        ],
+        "effects": [
+          "gain damage card"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "9d4d3387965bd0c831788ec84c1c4d82f9836423ac5410b88af1aaa15d4e102a",
+        "activation_type": "TRIGGERED_OPTIONAL",
+        "timing": [
+          {
+            "event": "AFTER_DAMAGE"
+          }
+        ]
+      },
+      "rule_notes": [
+        "本项目标曹操版本在自己回合使用伤害牌造成伤害后获得可获得的材料牌；不是普通版本的受到伤害后获得伤害牌。",
+        "相同牌名的限制按每个出牌阶段刷新；虚拟牌按其实际牌名判断，获得对象是实体材料。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "ceb1e626397463bb051ffd101e6aeafa6aa59c572b9c9c35287cdbd6757336cf",
+        "notes_sha256": "e6e27215e2e6cefc255a3cea5ce3fce455af70484e49669e2d25919da0013571"
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "AFTER_DAMAGE"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

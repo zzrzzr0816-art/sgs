@@ -1,0 +1,11 @@
+{
+  "schema_version": "runtime-character/1.0",
+  "template_id": "万象/坤/马云騄",
+  "general_id": "myriad.马云騄",
+  "execution_status": "EXECUTABLE",
+  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
+  "skills": [
+    {"skill_id":"myriad.马云騄.skill_1","name":"凤魄","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"TARGET_CONFIRMED"},{"event":"DAMAGE_CAUSING"}],"optional":true,"priority":0,"executable_ir":{"stage":"TARGET_CONFIRMED","optional":true,"limit":1,"limit_scope":"TURN","when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"FENGPO_READY","args":[]}]},"effects":[{"op":"FENGPO"}],"listeners":[{"stage":"DAMAGE_CAUSING","optional":false,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"FENGPO_BONUS_READY","args":[{"ref":"owner"},"myriad.马云騄.skill_1"]}]},"effects":[{"op":"FENGPO_BONUS"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"TARGET_CONFIRMED"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]},"usage_limit":{"count":1,"scope":"TURN","increment":"ON_ACCEPTED_ACTIVATION"}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"DAMAGE_CAUSING"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
+    {"skill_id":"myriad.马云騄.skill_2","name":"马术","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"RULE_QUERY"}],"optional":false,"priority":0,"executable_ir":{"queries":[{"property":"distance","operation":"ADD","value":-1}]},"event_branches":[{"branch_id":"B00","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"distance"},"ir_path":["queries",0],"optional":false}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": "runtime-character/1.0",
+  "template_id": "万象/乾/刘琦",
+  "general_id": "myriad.刘琦",
+  "execution_status": "EXECUTABLE",
+  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
+  "skills": [
+    {"skill_id":"myriad.刘琦.skill_1","name":"问计","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PHASE_START_PLAY"},{"event":"CARD_USING"}],"optional":true,"priority":0,"executable_ir":{"stage":"PHASE_START_PLAY","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"WENJI_READY","args":[{"ref":"owner"}]}]},"effects":[{"op":"WENJI"}],"listeners":[{"stage":"CARD_USING","optional":false,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"WENJI_NAME","args":[{"ref":"owner"},"myriad.liuqi.wenji",{"ref":"event.payload.card_view.name"}]}]},"effects":[{"op":"WENJI_MARK"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_PLAY"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"CARD_USING"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
+    {"skill_id":"myriad.刘琦.skill_2","name":"屯江","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PHASE_START_FINISH"}],"optional":true,"priority":0,"executable_ir":{"stage":"PHASE_START_FINISH","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"TUNJIANG_READY","args":[{"ref":"owner"},"myriad.liuqi.tunjiang"]}]},"effects":[{"op":"TUNJIANG"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_FINISH"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
+  ]
+}

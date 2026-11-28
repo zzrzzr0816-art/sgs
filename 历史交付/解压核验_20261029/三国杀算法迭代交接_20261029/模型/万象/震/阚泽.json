@@ -1,0 +1,124 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "万象/震/阚泽",
+  "general_id": "myriad.阚泽",
+  "display_name": "阚泽",
+  "package": "万象",
+  "category": "震",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "万象",
+      "sub": "震",
+      "name": "阚泽",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/万象/震/阚泽.txt",
+    "sha256": "a33f75c3b1fa3f7a7c6213235491257c7f646f3491dfc4a74c8b373245c6c83e",
+    "raw_text": "阚泽\r\n\r\n【下书】 出牌阶段开始时，你可以将所有手牌交给一名其他角色，然后该角色亮出任意数量的手牌，令你选择一项：1.获得其亮出的手牌；2.获得其未亮出的手牌。\r\n【宽释】 结束阶段，你可以选择一名角色。直到你的下回合开始，该角色受到伤害时，若不是其本回合第一次受到伤害，则你防止此伤害。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.阚泽.skill_1",
+      "name": "下书",
+      "source_text": "出牌阶段开始时，你可以将所有手牌交给一名其他角色，然后该角色亮出任意数量的手牌，令你选择一项：1.获得其亮出的手牌；2.获得其未亮出的手牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/震/阚泽.txt",
+          "source_sha256": "a33f75c3b1fa3f7a7c6213235491257c7f646f3491dfc4a74c8b373245c6c83e",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myriad.阚泽.skill_2",
+      "name": "宽释",
+      "source_text": "结束阶段，你可以选择一名角色。直到你的下回合开始，该角色受到伤害时，若不是其本回合第一次受到伤害，则你防止此伤害。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/震/阚泽.txt",
+          "source_sha256": "a33f75c3b1fa3f7a7c6213235491257c7f646f3491dfc4a74c8b373245c6c83e",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "damage"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

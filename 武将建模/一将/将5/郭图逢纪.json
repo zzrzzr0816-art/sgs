@@ -1,0 +1,127 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "一将/将5/郭图逢纪",
+  "general_id": "annual.郭图逢纪",
+  "display_name": "郭图逢纪",
+  "package": "一将",
+  "category": "将5",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "一将",
+      "sub": "将5",
+      "name": "郭图逢纪",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/一将/将5/郭图逢纪.txt",
+    "sha256": "e9d16a74b38a764c513d9d7a47bb985a113d6f860ef4c239d011a557e87b2493",
+    "raw_text": "郭图逢纪\r\n\r\n【急攻】 出牌阶段开始时，你可以摸两张牌，若如此做，此回合你的手牌上限为X(X为你此回合造成的伤害点数)。\r\n【饰非】 当你需要使用或打出【闪】时，你可以令当前回合角色摸一张牌，然后若其手牌数不为全场唯一最多，则你弃置全场手牌数最多的角色的一张牌，视为你使用或打出一张【闪】。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "annual.郭图逢纪.skill_1",
+      "name": "急攻",
+      "source_text": "出牌阶段开始时，你可以摸两张牌，若如此做，此回合你的手牌上限为X(X为你此回合造成的伤害点数)。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/一将/将5/郭图逢纪.txt",
+          "source_sha256": "e9d16a74b38a764c513d9d7a47bb985a113d6f860ef4c239d011a557e87b2493",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property",
+        "damage"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "annual.郭图逢纪.skill_2",
+      "name": "饰非",
+      "source_text": "当你需要使用或打出【闪】时，你可以令当前回合角色摸一张牌，然后若其手牌数不为全场唯一最多，则你弃置全场手牌数最多的角色的一张牌，视为你使用或打出一张【闪】。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/一将/将5/郭图逢纪.txt",
+          "source_sha256": "e9d16a74b38a764c513d9d7a47bb985a113d6f860ef4c239d011a557e87b2493",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property",
+        "card_move",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

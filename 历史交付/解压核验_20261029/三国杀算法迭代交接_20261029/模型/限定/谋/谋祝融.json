@@ -1,0 +1,127 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/谋/谋祝融",
+  "general_id": "limited.谋祝融",
+  "display_name": "谋祝融",
+  "package": "限定",
+  "category": "谋",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "限定",
+      "sub": "谋",
+      "name": "谋祝融",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/限定/谋/谋祝融.txt",
+    "sha256": "6839f2c430e67081ce2743770b017e4926d1c274ae2b8a14e445ba33a1785adf",
+    "raw_text": "谋祝融\r\n\r\n【烈刃】 当你使用【杀】指定一名其他角色为唯一目标后，你可以摸一张牌，然后与其拼点，若你赢，此【杀】结算结束后，你可对另一名其他角色造成1点伤害。\r\n【巨象】 锁定技，【南蛮入侵】对你无效；当其他角色使用的【南蛮入侵】结算结束后，你获得之。结束阶段，若你本回合未使用过【南蛮入侵】，你从游戏外（游戏外共有2张【南蛮入侵】）将一张【南蛮入侵】交给一名角色。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.谋祝融.skill_1",
+      "name": "烈刃",
+      "source_text": "当你使用【杀】指定一名其他角色为唯一目标后，你可以摸一张牌，然后与其拼点，若你赢，此【杀】结算结束后，你可对另一名其他角色造成1点伤害。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/谋/谋祝融.txt",
+          "source_sha256": "6839f2c430e67081ce2743770b017e4926d1c274ae2b8a14e445ba33a1785adf",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "pindian",
+        "damage",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "limited.谋祝融.skill_2",
+      "name": "巨象",
+      "source_text": "锁定技，【南蛮入侵】对你无效；当其他角色使用的【南蛮入侵】结算结束后，你获得之。结束阶段，若你本回合未使用过【南蛮入侵】，你从游戏外（游戏外共有2张【南蛮入侵】）将一张【南蛮入侵】交给一名角色。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/谋/谋祝融.txt",
+          "source_sha256": "6839f2c430e67081ce2743770b017e4926d1c274ae2b8a14e445ba33a1785adf",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

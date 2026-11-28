@@ -1,0 +1,81 @@
+{
+  "requested_model": "qwen3.7-flash",
+  "base_url": "https://maas.qianwenaiapi.com/compatible-mode/v1",
+  "max_calls": 1,
+  "scope": "User-supplied compatible endpoint, ownership and billing not verified; self-reported model. Curated fixtures, no skill engine or actual match. Same messages as prior DeepSeek tests; expected labels withheld. No retries.",
+  "thinking_control": "enable_thinking false vs true with thinking_budget=256. Budget is not equivalent to DeepSeek low reasoning_effort.",
+  "cost_scope": "Token usage only, endpoint actual prices not verified.",
+  "rows": [
+    {
+      "case_id": "seal_then_duel",
+      "mode": "budget256",
+      "requested_model": "qwen3.7-flash",
+      "messages_sha256": "0f9ecc420f4dfbb29db03fcf9f01be7a6ddeb2d03c3bcc6c140093ff423ef4c7",
+      "matches_prior_messages": true,
+      "requested_parameters": {
+        "model": "qwen3.7-flash",
+        "stream": false,
+        "response_format": {
+          "type": "json_object"
+        },
+        "enable_thinking": true,
+        "max_completion_tokens": 8192,
+        "thinking_budget": 256
+      },
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 856,
+        "total_tokens": 1253,
+        "completion_tokens": 397,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "text_tokens": 856
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 256,
+          "text_tokens": 397
+        }
+      },
+      "returned_model": "qwen3.7-flash",
+      "finish_reason": "stop",
+      "reasoning_observed": true,
+      "final_content_type": "str",
+      "schema_observation": {
+        "json_type": "dict",
+        "present_expected_fields": [
+          "candidate_id",
+          "reason_short",
+          "team_intent"
+        ],
+        "extra_field_count": 0
+      },
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A1",
+        "reason_short": "天启P2触发摸至4牌，使其手牌充盈。利用【众信】后续结算令其交牌或获取记录牌的选项，可高效回收敌方资源并建立信息优势。相比封牌，过牌能为团队提供后续输出或防御手段，且避免了直接决斗的不可控性。",
+        "team_intent": "通过最大化收益获取资源后，结合队友P4进行压制。若P2交出关键牌或获得特定牌名，可利用【众信】记录机制进一步限制对手，为终结比赛积累优势。"
+      },
+      "candidate_id": "A1",
+      "elapsed_ms": 5380,
+      "valid_7s": true,
+      "recommended": false,
+      "acceptable": false,
+      "severe": false
+    }
+  ],
+  "summary": {
+    "budget256": {
+      "samples": 1,
+      "valid": 1,
+      "valid_7s": 1,
+      "recommended": 0,
+      "acceptable": 0,
+      "severe": 0,
+      "median_ms": 5380,
+      "prompt_tokens": 856,
+      "completion_tokens": 397,
+      "reasoning_tokens": 256,
+      "usage_unknown": 0
+    }
+  }
+}

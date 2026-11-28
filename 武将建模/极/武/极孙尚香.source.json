@@ -1,0 +1,308 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "极/武/极孙尚香",
+  "general_id": "ji.孙尚香",
+  "display_name": "极孙尚香",
+  "package": "极",
+  "category": "武",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "极",
+      "sub": "武",
+      "name": "极孙尚香",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/极/武/极孙尚香.txt",
+    "sha256": "069ee16aa987a0933e59fbfc100a138d0f72ef98e0e00a9fe0abd15530af3f56",
+    "raw_text": "极孙尚香\r\n\r\n【枭捷】 [奋武技]，出牌阶段，你可以弃置一张手牌或场上的一张牌视为使用一张【杀】或【酒】，然后此牌的目标角色本回合受到的伤害+1。若以此法被弃置牌的角色为你，此牌无次数限制；若以此法弃置的牌不是装备牌，此技能失效直到回合结束。\r\n【骄豪】 出牌阶段限一次，你可与一名与你手牌数差值不大于3的其他角色同时展示一张手牌，并重复此流程，直到展示牌类别相同或有角色展示了所有手牌。然后你弃置其未展示的手牌，并获得其中非基本牌。\r\n（技能标签：奋武技——牌面以此标记一类技能，未附该标签的单独总说明。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.孙尚香.skill_1",
+      "name": "枭捷",
+      "source_text": "[奋武技]，出牌阶段，你可以弃置一张手牌或场上的一张牌视为使用一张【杀】或【酒】，然后此牌的目标角色本回合受到的伤害+1。若以此法被弃置牌的角色为你，此牌无次数限制；若以此法弃置的牌不是装备牌，此技能失效直到回合结束。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/极/武/极孙尚香.txt",
+          "source_sha256": "069ee16aa987a0933e59fbfc100a138d0f72ef98e0e00a9fe0abd15530af3f56",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "cards": {
+          "scope": "SELF_HAND_OR_FIELD",
+          "zones": [
+            "HAND",
+            "EQUIPMENT",
+            "JUDGE"
+          ],
+          "min": 1,
+          "max": 1
+        },
+        "condition": {
+          "op": "ROUND_SKILL_AVAILABLE",
+          "args": []
+        },
+        "round_budget": {
+          "base": 1,
+          "damage_dealt": true,
+          "damage_received": true,
+          "maximum": 5
+        },
+        "field_virtual": {
+          "outputs": [
+            "杀",
+            "酒"
+          ],
+          "own_material_quota_exempt": true,
+          "disable_after_non_equipment": "TURN_END",
+          "target_damage_bonus": 1
+        },
+        "effects": [
+          {
+            "op": "DISCARD_FIELD_FOR_VIRTUAL"
+          },
+          {
+            "op": "AFTER_VIRTUAL_TARGET_BONUS"
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_property",
+        "card_move",
+        "damage",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
+        "（技能标签：奋武技——牌面以此标记一类技能，未附该标签的单独总说明。）"
+      ],
+      "card_scope_model": {
+        "verification_status": "USER_CONFIRMED_SCOPE_ONLY_20261007",
+        "cost_choice": {
+          "count": 1,
+          "operation": "DISCARD",
+          "candidate_scopes": [
+            {
+              "owner": "SELF",
+              "zones": [
+                "HAND"
+              ]
+            },
+            {
+              "owner": "ANY_PLAYER",
+              "zones": [
+                "EQUIPMENT",
+                "JUDGE"
+              ]
+            }
+          ]
+        },
+        "excluded": [
+          "OTHER_PLAYER_HAND",
+          "SPECIAL_ZONE",
+          "PUBLIC_ZONES"
+        ],
+        "note": "Scope reviewed only; full skill remains UNCOMPILED."
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "bindings": {
+            "condition": [
+              "condition"
+            ],
+            "cards": [
+              "cards"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": null,
+            "scope": null
+          }
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "effects",
+            0
+          ],
+          "flow": "FIELD_COST_VIRTUAL"
+        }
+      ]
+    },
+    {
+      "skill_id": "ji.孙尚香.skill_2",
+      "name": "骄豪",
+      "source_text": "出牌阶段限一次，你可与一名与你手牌数差值不大于3的其他角色同时展示一张手牌，并重复此流程，直到展示牌类别相同或有角色展示了所有手牌。然后你弃置其未展示的手牌，并获得其中非基本牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/极/武/极孙尚香.txt",
+          "source_sha256": "069ee16aa987a0933e59fbfc100a138d0f72ef98e0e00a9fe0abd15530af3f56",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "limit": 1,
+        "limit_scope": "PHASE",
+        "requires_hand": true,
+        "target": {
+          "other": true,
+          "requires_hand": true,
+          "hand_delta_max": 3
+        },
+        "effects": [
+          {
+            "op": "SIMULTANEOUS_REVEAL_UNTIL_CATEGORY_MATCH",
+            "discard_unrevealed": true,
+            "gain_categories_except": [
+              "基本牌"
+            ]
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_move"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
+        "（技能标签：奋武技——牌面以此标记一类技能，未附该标签的单独总说明。）"
+      ],
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "SELECTED_TARGETS_LIVING"
+          ],
+          "bindings": {
+            "target": [
+              "target"
+            ],
+            "requires_hand": [
+              "requires_hand"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "PHASE"
+          }
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "effects",
+            0
+          ],
+          "flow": "COMMITTED_REVEAL_LOOP"
+        }
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

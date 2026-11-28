@@ -1,0 +1,126 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "万象/坎/糜竺",
+  "general_id": "myriad.糜竺",
+  "display_name": "糜竺",
+  "package": "万象",
+  "category": "坎",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "万象",
+      "sub": "坎",
+      "name": "糜竺",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/万象/坎/糜竺.txt",
+    "sha256": "852c0a5c990163d72b2d5f88c3f65fd8ea0cf93500393577c61677cc05475490",
+    "raw_text": "糜竺\r\n\r\n【资援】 出牌阶段限一次，你可以将任意张点数之和为13的手牌交给一名其他角色，然后该角色回复1点体力。\r\n【巨贾】 巨贾[gǔ]，锁定技，你的手牌上限+X；游戏开始时，你多摸X张牌。（X为你的体力上限数）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.糜竺.skill_1",
+      "name": "资援",
+      "source_text": "出牌阶段限一次，你可以将任意张点数之和为13的手牌交给一名其他角色，然后该角色回复1点体力。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/坎/糜竺.txt",
+          "source_sha256": "852c0a5c990163d72b2d5f88c3f65fd8ea0cf93500393577c61677cc05475490",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property",
+        "card_move",
+        "hp"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myriad.糜竺.skill_2",
+      "name": "巨贾",
+      "source_text": "巨贾[gǔ]，锁定技，你的手牌上限+X；游戏开始时，你多摸X张牌。（X为你的体力上限数）",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/坎/糜竺.txt",
+          "source_sha256": "852c0a5c990163d72b2d5f88c3f65fd8ea0cf93500393577c61677cc05475490",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "hp"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

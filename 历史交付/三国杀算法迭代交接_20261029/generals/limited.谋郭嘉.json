@@ -1,0 +1,96 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "limited.谋郭嘉",
+  "display_name": "谋郭嘉",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "限定",
+  "source_category": "谋",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将文本/限定/谋/谋郭嘉.txt",
+    "sha256": "9698b1cd80f585ac801218095acdb9f1195190e2849994441b6fc65a343fcd55",
+    "raw_text": "谋郭嘉\r\n\r\n【天妒】 [转换技]，出牌阶段开始时，阳：你可弃置两张牌，然后视为使用一张普通锦囊牌；阴：你进行判定并于判定牌生效后获得此判定牌；若结果与你本局游戏发动“天妒”弃置过的牌花色相同，你受到1点无来源伤害。\r\n【遗计】 当你受到1点伤害后，你可以摸两张牌，然后你可以将至多等量张手牌交给任意名其他角色。当你每轮首次进入濒死状态时，你可以摸一张牌，然后你可以将此牌交给一名其他角色。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.谋郭嘉.skill_1",
+      "display_name": "天妒",
+      "rule_text": "[转换技]，出牌阶段开始时，阳：你可弃置两张牌，然后视为使用一张普通锦囊牌；阴：你进行判定并于判定牌生效后获得此判定牌；若结果与你本局游戏发动“天妒”弃置过的牌花色相同，你受到1点无来源伤害。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "judge_effect_after"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/谋/谋郭嘉.txt",
+          "source_sha256": "9698b1cd80f585ac801218095acdb9f1195190e2849994441b6fc65a343fcd55",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "limited.谋郭嘉.skill_2",
+      "display_name": "遗计",
+      "rule_text": "当你受到1点伤害后，你可以摸两张牌，然后你可以将至多等量张手牌交给任意名其他角色。当你每轮首次进入濒死状态时，你可以摸一张牌，然后你可以将此牌交给一名其他角色。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "damage_after"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/谋/谋郭嘉.txt",
+          "source_sha256": "9698b1cd80f585ac801218095acdb9f1195190e2849994441b6fc65a343fcd55",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [],
+  "source_issues": []
+}

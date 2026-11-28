@@ -1,0 +1,253 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/竹/王戎",
+  "general_id": "limited.王戎",
+  "display_name": "王戎",
+  "package": "限定",
+  "category": "竹",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "限定",
+      "sub": "竹",
+      "name": "王戎",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/限定/竹/王戎.txt",
+    "sha256": "f8706fbfda324c12ec4f429e2530ab09095f3120dff077cbea19ea13f5ccc33c",
+    "raw_text": "王戎\r\n\r\n【俭吝】 任意角色回合结束后，若本回合你有基本牌因使用或打出而进入弃牌堆，你可以选择其中一张牌获得之。\r\n【死孝】 游戏开始时，你选择一名其他角色。每回合限一次，该角色需要使用牌时（无懈可击除外），其可以观看你的手牌，并可以选择其中一张牌使用之，然后你摸一张牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.王戎.skill_1",
+      "name": "俭吝",
+      "source_text": "任意角色回合结束后，若本回合你有基本牌因使用或打出而进入弃牌堆，你可以选择其中一张牌获得之。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/竹/王戎.txt",
+          "source_sha256": "f8706fbfda324c12ec4f429e2530ab09095f3120dff077cbea19ea13f5ccc33c",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "TURN_END",
+        "optional": true,
+        "when": {
+          "op": "JIANLIN_AVAILABLE",
+          "args": [
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "JIANLIN"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "TURN_END"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "TURN_END"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "limited.王戎.skill_2",
+      "name": "死孝",
+      "source_text": "游戏开始时，你选择一名其他角色。每回合限一次，该角色需要使用牌时（无懈可击除外），其可以观看你的手牌，并可以选择其中一张牌使用之，然后你摸一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/竹/王戎.txt",
+          "source_sha256": "f8706fbfda324c12ec4f429e2530ab09095f3120dff077cbea19ea13f5ccc33c",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "listeners": [
+          {
+            "stage": "MATCH_START",
+            "optional": false,
+            "when": {
+              "op": "LIVING",
+              "args": [
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "SIXIAO_CHOOSE"
+              }
+            ]
+          },
+          {
+            "stage": "PHASE_START_PLAY",
+            "optional": true,
+            "limit": 1,
+            "limit_scope": "TURN",
+            "choice_player": {
+              "ref": "event.source"
+            },
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "SIXIAO_TARGET",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "limited.wangrong.sixiao",
+                    {
+                      "ref": "event.source"
+                    }
+                  ]
+                },
+                {
+                  "op": "LIVING",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    }
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "SIXIAO_USE"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "MATCH_START"
+        },
+        {
+          "event": "PHASE_START_PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "MATCH_START"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_PLAY"
+          },
+          "ir_path": [
+            "listeners",
+            1
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              1,
+              "when"
+            ],
+            "choice_player": [
+              "listeners",
+              1,
+              "choice_player"
+            ],
+            "effects": [
+              "listeners",
+              1,
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "TURN",
+            "increment": "ON_ACCEPTED_ACTIVATION"
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

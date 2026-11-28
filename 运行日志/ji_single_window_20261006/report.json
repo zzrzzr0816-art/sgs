@@ -1,0 +1,413 @@
+{
+  "model": "deepseek-flash",
+  "maximum_api_calls": 6,
+  "background": [
+    {
+      "case_id": "attack_strip_all_defense",
+      "audit": [
+        {
+          "actor": "P1",
+          "source_snapshot": {
+            "actor": "P1",
+            "team": [
+              "P1",
+              "P4"
+            ],
+            "players": {
+              "P1": {
+                "gender": "male",
+                "alive": true,
+                "hp": 2,
+                "max_hp": 4,
+                "hand_count": 1,
+                "general_id": "ji.张春华",
+                "skill_revision": "user_text_20261005",
+                "skill_state": "user_text_enabled",
+                "equipment": [],
+                "judgment": [],
+                "chained": false,
+                "initial_position": 1,
+                "turn_disabled_nonlocked": false,
+                "zhichi_active": false,
+                "ji_qingshi_used": 0,
+                "ji_empty_hand_seen": false,
+                "ji_qingjue_used": false,
+                "ji_skip_draw": false
+              },
+              "P2": {
+                "gender": "male",
+                "alive": true,
+                "hp": 1,
+                "max_hp": 4,
+                "hand_count": 2,
+                "general_id": "standard.zhang_fei",
+                "skill_revision": "user_text_20261005",
+                "skill_state": "none_confirmed_fixture",
+                "equipment": [],
+                "judgment": [],
+                "chained": false,
+                "initial_position": 2,
+                "turn_disabled_nonlocked": false,
+                "zhichi_active": false
+              },
+              "P3": {
+                "gender": "male",
+                "alive": true,
+                "hp": 4,
+                "max_hp": 4,
+                "hand_count": 0,
+                "general_id": "standard.huang_gai",
+                "skill_revision": "user_text_20261005",
+                "skill_state": "none_confirmed_fixture",
+                "equipment": [],
+                "judgment": [],
+                "chained": false,
+                "initial_position": 3,
+                "turn_disabled_nonlocked": false,
+                "zhichi_active": false
+              },
+              "P4": {
+                "gender": "male",
+                "alive": true,
+                "hp": 4,
+                "max_hp": 4,
+                "hand_count": 0,
+                "general_id": "standard.huang_zhong",
+                "skill_revision": "user_text_20261005",
+                "skill_state": "none_confirmed_fixture",
+                "equipment": [],
+                "judgment": [],
+                "chained": false,
+                "initial_position": 4,
+                "turn_disabled_nonlocked": false,
+                "zhichi_active": false
+              }
+            },
+            "visible_hands": {
+              "P1": [
+                {
+                  "uid": "peach",
+                  "name": "桃",
+                  "suit": "heart",
+                  "rank": 2
+                }
+              ],
+              "P4": []
+            },
+            "seat_order": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "teams": [
+              [
+                "P1",
+                "P4"
+              ],
+              [
+                "P2",
+                "P3"
+              ]
+            ],
+            "current_player": "P1",
+            "current_phase": "play",
+            "phase_id": "initial",
+            "slash_used": 1,
+            "alcohol_used": 0,
+            "drunk": {},
+            "skill_counters": {
+              "zhiheng": 0,
+              "shemao": 0
+            },
+            "phase_skill_used": {
+              "P1": [],
+              "P2": [],
+              "P3": [],
+              "P4": []
+            },
+            "round_skill_used": {},
+            "round_id": 1,
+            "turn_damaged_roles": [],
+            "response_window": {
+              "active": true,
+              "window_id": "W10",
+              "actor": "P1",
+              "source": "P1",
+              "target": "P2",
+              "required_operation": "use_card",
+              "card_name": "杀",
+              "remaining": 1,
+              "kind": "skill_choice",
+              "source_hand_count_at_target_specified": 0,
+              "target_hand_count_at_target_specified": 0,
+              "ignore_armor": false,
+              "armor_attempted": false,
+              "skill_choice": "ji_zch_offer",
+              "source_skill": "ji.张春华.skill_2",
+              "qingshi_card_targets": [
+                "P2"
+              ],
+              "qingshi_timing": "单目标牌已使用并指定目标，响应前；弃牌不会撤销该次用牌",
+              "qingshi_x": 2,
+              "qingshi_other": "P2"
+            },
+            "public_history": [],
+            "harvest_pool": [],
+            "turn_skips": {},
+            "hidden_information": [
+              "enemy_hands",
+              "deck_order",
+              "future_draws"
+            ]
+          },
+          "analysis_scope": "next_window",
+          "single_question": "当前单目标牌已指定目标，响应前：发动或不发动情逝，哪种条件下更有利？只比较当前费用、响应与伤害结算，不规划后续回合。",
+          "status": "failed",
+          "error": "AIError: model_output_incomplete",
+          "elapsed_ms": 12783
+        }
+      ],
+      "provider_observation": {
+        "request": {
+          "max_tokens": 2048,
+          "thinking": {
+            "type": "enabled"
+          },
+          "reasoning_effort": "low",
+          "input_chars": 3888
+        },
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 1518,
+          "completion_tokens": 2048,
+          "total_tokens": 3566,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 2048
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 1518
+        },
+        "finish_reason": "length",
+        "reasoning_observed": true,
+        "returned_json": null,
+        "elapsed_ms": 12780
+      }
+    },
+    {
+      "case_id": "defend_keep_only_dodge",
+      "audit": [
+        {
+          "actor": "P1",
+          "source_snapshot": {
+            "actor": "P1",
+            "team": [
+              "P1",
+              "P4"
+            ],
+            "players": {
+              "P1": {
+                "gender": "male",
+                "alive": true,
+                "hp": 1,
+                "max_hp": 4,
+                "hand_count": 1,
+                "general_id": "ji.张春华",
+                "skill_revision": "user_text_20261005",
+                "skill_state": "user_text_enabled",
+                "equipment": [],
+                "judgment": [],
+                "chained": false,
+                "initial_position": 1,
+                "turn_disabled_nonlocked": false,
+                "zhichi_active": false,
+                "ji_qingshi_used": 0,
+                "ji_empty_hand_seen": false,
+                "ji_qingjue_used": true,
+                "ji_skip_draw": false
+              },
+              "P2": {
+                "gender": "male",
+                "alive": true,
+                "hp": 1,
+                "max_hp": 4,
+                "hand_count": 0,
+                "general_id": "standard.zhang_fei",
+                "skill_revision": "user_text_20261005",
+                "skill_state": "none_confirmed_fixture",
+                "equipment": [],
+                "judgment": [],
+                "chained": false,
+                "initial_position": 2,
+                "turn_disabled_nonlocked": false,
+                "zhichi_active": false
+              },
+              "P3": {
+                "gender": "male",
+                "alive": true,
+                "hp": 4,
+                "max_hp": 4,
+                "hand_count": 0,
+                "general_id": "standard.huang_gai",
+                "skill_revision": "user_text_20261005",
+                "skill_state": "none_confirmed_fixture",
+                "equipment": [],
+                "judgment": [],
+                "chained": false,
+                "initial_position": 3,
+                "turn_disabled_nonlocked": false,
+                "zhichi_active": false
+              },
+              "P4": {
+                "gender": "male",
+                "alive": true,
+                "hp": 4,
+                "max_hp": 4,
+                "hand_count": 0,
+                "general_id": "standard.huang_zhong",
+                "skill_revision": "user_text_20261005",
+                "skill_state": "none_confirmed_fixture",
+                "equipment": [],
+                "judgment": [],
+                "chained": false,
+                "initial_position": 4,
+                "turn_disabled_nonlocked": false,
+                "zhichi_active": false
+              }
+            },
+            "visible_hands": {
+              "P1": [
+                {
+                  "uid": "flash",
+                  "name": "闪",
+                  "suit": "heart",
+                  "rank": 2
+                }
+              ],
+              "P4": []
+            },
+            "seat_order": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "teams": [
+              [
+                "P1",
+                "P4"
+              ],
+              [
+                "P2",
+                "P3"
+              ]
+            ],
+            "current_player": "P2",
+            "current_phase": "play",
+            "phase_id": "initial",
+            "slash_used": 1,
+            "alcohol_used": 0,
+            "drunk": {},
+            "skill_counters": {
+              "zhiheng": 0,
+              "shemao": 0
+            },
+            "phase_skill_used": {
+              "P1": [],
+              "P2": [],
+              "P3": [],
+              "P4": []
+            },
+            "round_skill_used": {},
+            "round_id": 1,
+            "turn_damaged_roles": [],
+            "response_window": {
+              "active": true,
+              "window_id": "W10",
+              "actor": "P1",
+              "source": "P2",
+              "target": "P2",
+              "required_operation": "use_card",
+              "card_name": "杀",
+              "remaining": 1,
+              "kind": "skill_choice",
+              "source_hand_count_at_target_specified": 0,
+              "target_hand_count_at_target_specified": 0,
+              "ignore_armor": false,
+              "armor_attempted": false,
+              "skill_choice": "ji_zch_offer",
+              "source_skill": "ji.张春华.skill_2",
+              "qingshi_card_targets": [
+                "P1"
+              ],
+              "qingshi_timing": "单目标牌已使用并指定目标，响应前；弃牌不会撤销该次用牌",
+              "qingshi_x": 3,
+              "qingshi_other": "P2"
+            },
+            "public_history": [],
+            "harvest_pool": [],
+            "turn_skips": {},
+            "hidden_information": [
+              "enemy_hands",
+              "deck_order",
+              "future_draws"
+            ]
+          },
+          "analysis_scope": "next_window",
+          "single_question": "当前单目标牌已指定目标，响应前：发动或不发动情逝，哪种条件下更有利？只比较当前费用、响应与伤害结算，不规划后续回合。",
+          "status": "failed",
+          "error": "AIError: model_output_incomplete",
+          "elapsed_ms": 12252
+        }
+      ],
+      "provider_observation": {
+        "request": {
+          "max_tokens": 2048,
+          "thinking": {
+            "type": "enabled"
+          },
+          "reasoning_effort": "low",
+          "input_chars": 3887
+        },
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 1517,
+          "completion_tokens": 2048,
+          "total_tokens": 3565,
+          "prompt_tokens_details": {
+            "cached_tokens": 512
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 2048
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 1005
+        },
+        "finish_reason": "length",
+        "reasoning_observed": true,
+        "returned_json": null,
+        "elapsed_ms": 12251
+      }
+    }
+  ],
+  "rows": [],
+  "configuration": {
+    "scope": "one current Qing Shi window",
+    "reasoning_effort": "low",
+    "generation_cap": 2048,
+    "request_timeout_s": 20,
+    "foreground_budget_s": 7
+  },
+  "scope": "Two fixed windows, one background job each, two foreground choices each. Offline prewarming; not an opponent-turn scheduling or winrate test. No automatic retries.",
+  "summary": {
+    "background_ready": 0,
+    "actual_api_attempts": 2,
+    "foreground_choices": 0,
+    "valid_within_7s": 0,
+    "recommended": 0,
+    "severe": 0
+  }
+}

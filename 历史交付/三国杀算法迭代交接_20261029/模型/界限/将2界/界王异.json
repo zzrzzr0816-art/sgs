@@ -1,0 +1,127 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "界限/将2界/界王异",
+  "general_id": "boundary.界王异",
+  "display_name": "界王异",
+  "package": "界限",
+  "category": "将2界",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "界限",
+      "sub": "将2界",
+      "name": "界王异",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/界限/将2界/界王异.txt",
+    "sha256": "03d32d6f41e954ced835a1f71783cb1ca7d74d276e710f67dbe712a515f7fbf1",
+    "raw_text": "界王异\r\n\r\n【贞烈】 当你成为其他角色使用【杀】或普通锦囊牌的目标后，你可以失去1点体力，令此牌对你无效。然后你弃置该角色一张牌。\r\n【秘计】 结束阶段，你可以摸至多X张牌（X为你已损失体力值），然后你可以将等量的手牌交给其他角色。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "boundary.界王异.skill_1",
+      "name": "贞烈",
+      "source_text": "当你成为其他角色使用【杀】或普通锦囊牌的目标后，你可以失去1点体力，令此牌对你无效。然后你弃置该角色一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/界限/将2界/界王异.txt",
+          "source_sha256": "03d32d6f41e954ced835a1f71783cb1ca7d74d276e710f67dbe712a515f7fbf1",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move",
+        "hp",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "boundary.界王异.skill_2",
+      "name": "秘计",
+      "source_text": "结束阶段，你可以摸至多X张牌（X为你已损失体力值），然后你可以将等量的手牌交给其他角色。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/界限/将2界/界王异.txt",
+          "source_sha256": "03d32d6f41e954ced835a1f71783cb1ca7d74d276e710f67dbe712a515f7fbf1",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move",
+        "hp"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

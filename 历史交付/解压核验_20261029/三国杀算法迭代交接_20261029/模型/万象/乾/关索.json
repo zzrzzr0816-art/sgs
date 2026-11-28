@@ -1,0 +1,237 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "万象/乾/关索",
+  "general_id": "myriad.关索",
+  "display_name": "关索",
+  "package": "万象",
+  "category": "乾",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "万象",
+      "sub": "乾",
+      "name": "关索",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/万象/乾/关索.txt",
+    "sha256": "6ff4971dee6a5dfd2cd2f8970dd31650ae1cad428fbb6e10df8445839b53332f",
+    "raw_text": "关索\r\n\r\n【征南】 每名角色限一次，当一名角色进入濒死状态时，你可以摸三张牌。若如此做，你获得下列技能中的任意一个：“[武圣]”、“[当先]”、“[制蛮]”。\r\n【撷芳】 锁定技，你计算与其他角色的距离-X（X为女性角色数）。\r\n【武圣】 你可以将一张红色牌当【杀】使用或打出。你使用方块杀无距离限制。\r\n【当先】 锁定技，回合开始时，你从弃牌堆获得一张【杀】并执行一个额外的出牌阶段。\r\n【制蛮】 当你对其他角色造成伤害时，你可以防止此伤害，然后获得其区域内的一张牌。\r\n（注：[武圣]、[当先]、[制蛮]为【征南】触发后可获得的技能，描述取自单独技能浮窗截图。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.关索.skill_1",
+      "name": "征南",
+      "source_text": "每名角色限一次，当一名角色进入濒死状态时，你可以摸三张牌。若如此做，你获得下列技能中的任意一个：“[武圣]”、“[当先]”、“[制蛮]”。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/乾/关索.txt",
+          "source_sha256": "6ff4971dee6a5dfd2cd2f8970dd31650ae1cad428fbb6e10df8445839b53332f",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myriad.关索.skill_2",
+      "name": "撷芳",
+      "source_text": "锁定技，你计算与其他角色的距离-X（X为女性角色数）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/乾/关索.txt",
+          "source_sha256": "6ff4971dee6a5dfd2cd2f8970dd31650ae1cad428fbb6e10df8445839b53332f",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myriad.关索.skill_3",
+      "name": "武圣",
+      "source_text": "你可以将一张红色牌当【杀】使用或打出。你使用方块杀无距离限制。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/乾/关索.txt",
+          "source_sha256": "6ff4971dee6a5dfd2cd2f8970dd31650ae1cad428fbb6e10df8445839b53332f",
+          "line_start": 5
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myriad.关索.skill_4",
+      "name": "当先",
+      "source_text": "锁定技，回合开始时，你从弃牌堆获得一张【杀】并执行一个额外的出牌阶段。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/乾/关索.txt",
+          "source_sha256": "6ff4971dee6a5dfd2cd2f8970dd31650ae1cad428fbb6e10df8445839b53332f",
+          "line_start": 6
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myriad.关索.skill_5",
+      "name": "制蛮",
+      "source_text": "当你对其他角色造成伤害时，你可以防止此伤害，然后获得其区域内的一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/乾/关索.txt",
+          "source_sha256": "6ff4971dee6a5dfd2cd2f8970dd31650ae1cad428fbb6e10df8445839b53332f",
+          "line_start": 7
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move",
+        "damage"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

@@ -1,0 +1,289 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "极/武/极关羽",
+  "general_id": "ji.关羽",
+  "display_name": "极关羽",
+  "package": "极",
+  "category": "武",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "极",
+      "sub": "武",
+      "name": "极关羽",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/极/武/极关羽.txt",
+    "sha256": "d55c4cfbf00d39d0e3889e603586d2cb94f06a153a5091dd9069cebb6a268672",
+    "raw_text": "极关羽\r\n\r\n【翊汉】 出牌阶段限一次，你可以展示一名其他角色的一张手牌，然后令其选择一项：1.将此牌交给你；2.令你视为对其使用一张无次数限制的【杀】。\r\n【武威】 [奋武技]，出牌阶段，你可以弃置X+1张牌，然后弃置一名角色等量张牌（不足则全弃）。若你因此弃置的牌点数之和不大于其被弃置的牌点数之和，你对其造成1点雷电伤害。（X为此阶段“武威”的发动次数）\r\n（技能标签：奋武技——牌面以此标记一类技能，未附该标签的单独总说明。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.关羽.skill_1",
+      "name": "翊汉",
+      "source_text": "出牌阶段限一次，你可以展示一名其他角色的一张手牌，然后令其选择一项：1.将此牌交给你；2.令你视为对其使用一张无次数限制的【杀】。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/极/武/极关羽.txt",
+          "source_sha256": "d55c4cfbf00d39d0e3889e603586d2cb94f06a153a5091dd9069cebb6a268672",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "limit": 1,
+        "limit_scope": "PHASE",
+        "target": {
+          "other": true,
+          "requires_hand": true
+        },
+        "hand_offer": {
+          "zones": [
+            "HAND"
+          ],
+          "choice": [
+            "GIVE",
+            "SLASH"
+          ],
+          "slash_ignore_limit": true
+        },
+        "effects": [
+          {
+            "op": "REVEAL_ONE_THEN_OFFER_OR_SLASH"
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_property",
+        "card_move",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
+        "（技能标签：奋武技——牌面以此标记一类技能，未附该标签的单独总说明。）"
+      ],
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "SELECTED_TARGETS_LIVING"
+          ],
+          "bindings": {
+            "target": [
+              "target"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "PHASE"
+          }
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "effects",
+            0
+          ],
+          "flow": "HAND_OFFER_SLASH"
+        }
+      ]
+    },
+    {
+      "skill_id": "ji.关羽.skill_2",
+      "name": "武威",
+      "source_text": "[奋武技]，出牌阶段，你可以弃置X+1张牌，然后弃置一名角色等量张牌（不足则全弃）。若你因此弃置的牌点数之和不大于其被弃置的牌点数之和，你对其造成1点雷电伤害。（X为此阶段“武威”的发动次数）",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/极/武/极关羽.txt",
+          "source_sha256": "d55c4cfbf00d39d0e3889e603586d2cb94f06a153a5091dd9069cebb6a268672",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "target": {
+          "other": false
+        },
+        "condition": {
+          "op": "ROUND_SKILL_AVAILABLE",
+          "args": []
+        },
+        "round_budget": {
+          "base": 1,
+          "damage_dealt": true,
+          "damage_received": true,
+          "maximum": 5
+        },
+        "escalating_discard": {
+          "zones": [
+            "HAND",
+            "EQUIPMENT"
+          ],
+          "base": 1,
+          "increment": 1,
+          "scope": "PHASE",
+          "target_zones": [
+            "HAND",
+            "EQUIPMENT"
+          ],
+          "damage": 1,
+          "nature": "THUNDER"
+        },
+        "effects": [
+          {
+            "op": "PAY_ESCALATING_DISCARD"
+          },
+          {
+            "op": "DISCARD_TARGET_THEN_COMPARE_RANKS"
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_property",
+        "card_move",
+        "damage"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
+        "（技能标签：奋武技——牌面以此标记一类技能，未附该标签的单独总说明。）"
+      ],
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "SELECTED_TARGETS_LIVING"
+          ],
+          "bindings": {
+            "condition": [
+              "condition"
+            ],
+            "target": [
+              "target"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": null,
+            "scope": null
+          }
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "effects",
+            0
+          ],
+          "flow": "ESCALATING_DISCARD"
+        },
+        {
+          "ir_path": [
+            "effects",
+            1
+          ],
+          "flow": "ESCALATING_DISCARD"
+        }
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

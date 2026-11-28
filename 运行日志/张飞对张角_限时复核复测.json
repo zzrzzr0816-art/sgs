@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "case_index": 0,
+      "before": {
+        "source": "llm",
+        "candidate_id": "A002",
+        "reason_short": "张飞咆哮可连续出杀，先杀张角逼其交闪或掉血，为后续连杀创造击杀窗口，且不消耗桃和寒冰剑。",
+        "team_intent": "集中火力先击杀张角，再处理甄姬，同时保留桃和闪应对敌方反击。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": false,
+        "reasoning_observed": false,
+        "reasoning_effort": null,
+        "request_number": 1,
+        "elapsed_ms": 1648,
+        "usage": {
+          "prompt_tokens": 7567,
+          "completion_tokens": 76,
+          "total_tokens": 7643
+        }
+      },
+      "after": {
+        "source": "deadline_fallback",
+        "candidate_id": "A000",
+        "reason_short": "限时内未取得有效模型决策，提交合法应急动作。",
+        "team_intent": "",
+        "error": "action_deadline_exceeded",
+        "usage_unknown": true,
+        "action_elapsed_ms": 6253,
+        "action_deadline_ms": 7000
+      },
+      "action": {
+        "candidate_id": "A000",
+        "type": "end_play_phase",
+        "actor": "P3",
+        "targets": []
+      },
+      "attack_jiao": false,
+      "audit": {
+        "actor": "P3",
+        "decision": {
+          "source": "deadline_fallback",
+          "candidate_id": "A000",
+          "reason_short": "限时内未取得有效模型决策，提交合法应急动作。",
+          "team_intent": "",
+          "error": "action_deadline_exceeded",
+          "usage_unknown": true
+        }
+      }
+    }
+  ],
+  "scope": "three exact prior observations; independent choices, not a new match"
+}

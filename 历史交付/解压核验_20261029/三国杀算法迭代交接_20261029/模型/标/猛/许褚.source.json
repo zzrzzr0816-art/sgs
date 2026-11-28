@@ -1,0 +1,222 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "标/猛/许褚",
+  "general_id": "standard.xu_chu",
+  "display_name": "许褚",
+  "package": "标",
+  "category": "猛",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": "male",
+    "gender_evidence": "user_confirmed_20261007",
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "标",
+      "sub": "猛",
+      "name": "许褚",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/标/猛/许褚.txt",
+    "sha256": "192ffc53b5bae21a3fe47ba3eee4ea2508cca48dc94abf739979a24ab928d45e",
+    "raw_text": "许褚\r\n\r\n【裸衣】 你使用的【杀】或【决斗】造成伤害时，你可弃置一张牌，令此伤害+1。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.xu_chu.skill_1",
+      "name": "裸衣",
+      "source_text": "你使用的【杀】或【决斗】造成伤害时，你可弃置一张牌，令此伤害+1。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/猛/许褚.txt",
+          "source_sha256": "192ffc53b5bae21a3fe47ba3eee4ea2508cca48dc94abf739979a24ab928d45e",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "DAMAGE_CAUSING",
+        "optional": true,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "OWNER_USED_DAMAGE_CARD",
+              "args": []
+            },
+            {
+              "op": "IN",
+              "args": [
+                {
+                  "op": "DAMAGE_CARD_NAME",
+                  "args": []
+                },
+                [
+                  "杀",
+                  "火杀",
+                  "雷杀",
+                  "决斗"
+                ]
+              ]
+            },
+            {
+              "op": "GT",
+              "args": [
+                {
+                  "op": "OWN_CARD_COUNT",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                0
+              ]
+            }
+          ]
+        },
+        "choice_cards": {
+          "zones": [
+            "HAND",
+            "EQUIPMENT"
+          ],
+          "min": 1,
+          "max": 1
+        },
+        "effects": [
+          {
+            "op": "DISCARD_SELECTED"
+          },
+          {
+            "op": "EVENT_ADD",
+            "field": "amount",
+            "value": 1
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "DAMAGE_CAUSING"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_move",
+        "damage",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "OPTIONAL_TRIGGER",
+        "triggers": [
+          "DAMAGE_MODIFY"
+        ],
+        "conditions": [
+          "source=owner",
+          "source card slash or duel"
+        ],
+        "costs": [
+          "discard 1 own hand/equipment card"
+        ],
+        "targets": [],
+        "effects": [
+          "damage amount +1"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "192ffc53b5bae21a3fe47ba3eee4ea2508cca48dc94abf739979a24ab928d45e",
+        "activation_type": "TRIGGERED_OPTIONAL",
+        "timing": [
+          {
+            "event": "DAMAGE_MODIFY"
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "DAMAGE_CAUSING"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "choice_cards": [
+              "choice_cards"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "rule_notes": [
+        "本项目版本在 DAMAGE_MODIFY 节点弃1张手牌或装备牌，令自己使用杀类或决斗造成的当前伤害增加1；不是传统摸牌阶段裸衣。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "e3f1644c65a31aed472ba6028b77d29ddfb97cff8e00ab1e26908c88d3f70b56",
+        "notes_sha256": "a2be433388bc85c2c7243d03995303893b3b7c144a039a529596a6b268d28eb6"
+      },
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

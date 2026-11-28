@@ -1,0 +1,398 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "极/武/极张飞",
+  "general_id": "ji.张飞",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将文本/极/武/极张飞.txt",
+    "sha256": "90dc9b6ce0aab61d979fc6a3afa443df51643301942c6fcdcf329f56749b31f8",
+    "raw_text": "极张飞\r\n\r\n【酣兴】 锁定技，每回合你首次对自己使用牌后，你下一次造成的伤害+1。\r\n【虎魄】 出牌阶段各限一次，你可以展示你与一名其他角色的手牌，然后你选择一项：1.弃置你与其均拥有的一个牌名的所有牌；2.弃置其一张你没有的牌名的牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.张飞.skill_1",
+      "name": "酣兴",
+      "source_text": "锁定技，每回合你首次对自己使用牌后，你下一次造成的伤害+1。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "CARD_USE_END"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "IN",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    {
+                      "op": "CARD_TARGETS",
+                      "args": [
+                        {
+                          "op": "EVENT_CARD",
+                          "args": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "FIRST_EVENT",
+                  "args": [
+                    "SELF_TARGET_CARD_USE",
+                    {
+                      "ref": "owner"
+                    },
+                    "TURN"
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "MODIFIER",
+                "property": "next_damage_bonus",
+                "operation": "ADD",
+                "value": 1,
+                "player": {
+                  "ref": "owner"
+                },
+                "expires": "TURN_END",
+                "consume": "NEXT_DAMAGE_CAUSED"
+              }
+            ],
+            "usage_limits": [],
+            "duration": "NEXT_MATCHING_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.张飞.skill_1",
+        "source_sha256": "3acd5af2a28de5c449cd4ba7789b085e1a7946afcf73af5e4df09596da482b37"
+      },
+      "rule_ir_sha256": "017bfb8868d50265582d695de7c7462ec19d0786e0729b84616bdcc4ab8fb543"
+    },
+    {
+      "skill_id": "ji.张飞.skill_2",
+      "name": "虎魄",
+      "source_text": "出牌阶段各限一次，你可以展示你与一名其他角色的手牌，然后你选择一项：1.弃置你与其均拥有的一个牌名的所有牌；2.弃置其一张你没有的牌名的牌。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "ref": "owner"
+                    }
+                  ],
+                  "min": 1,
+                  "max": 1
+                }
+              },
+              {
+                "id": "mode",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": [
+                    "COMMON_NAME",
+                    "OTHER_UNIQUE"
+                  ]
+                }
+              },
+              {
+                "id": "name",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": {
+                    "op": "SET_INTERSECTION",
+                    "args": [
+                      {
+                        "op": "CARD_PROPERTY",
+                        "args": [
+                          {
+                            "op": "PLAYER_CARDS",
+                            "args": [
+                              {
+                                "ref": "owner"
+                              },
+                              [
+                                "HAND"
+                              ]
+                            ]
+                          },
+                          "name"
+                        ]
+                      },
+                      {
+                        "op": "CARD_PROPERTY",
+                        "args": [
+                          {
+                            "op": "PLAYER_CARDS",
+                            "args": [
+                              {
+                                "ref": "choice.target"
+                              },
+                              [
+                                "HAND"
+                              ]
+                            ]
+                          },
+                          "name"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "when": {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "choice.mode"
+                    },
+                    "COMMON_NAME"
+                  ]
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "REVEAL",
+                "cards": {
+                  "op": "SET_UNION",
+                  "args": [
+                    {
+                      "op": "PLAYER_CARDS",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        [
+                          "HAND"
+                        ]
+                      ]
+                    },
+                    {
+                      "op": "PLAYER_CARDS",
+                      "args": [
+                        {
+                          "ref": "choice.target"
+                        },
+                        [
+                          "HAND"
+                        ]
+                      ]
+                    }
+                  ]
+                },
+                "visible_to": "ALL"
+              },
+              {
+                "op": "CHOOSE",
+                "id": "mode",
+                "cases": {
+                  "COMMON_NAME": [
+                    {
+                      "op": "DISCARD",
+                      "cards": {
+                        "op": "SELECT",
+                        "args": [
+                          {
+                            "op": "SET_UNION",
+                            "args": [
+                              {
+                                "op": "PLAYER_CARDS",
+                                "args": [
+                                  {
+                                    "ref": "owner"
+                                  },
+                                  [
+                                    "HAND"
+                                  ]
+                                ]
+                              },
+                              {
+                                "op": "PLAYER_CARDS",
+                                "args": [
+                                  {
+                                    "ref": "choice.target"
+                                  },
+                                  [
+                                    "HAND"
+                                  ]
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "name": {
+                              "ref": "choice.name"
+                            }
+                          }
+                        ]
+                      },
+                      "actor": {
+                        "ref": "owner"
+                      },
+                      "destination": "DISCARD_PILE"
+                    }
+                  ],
+                  "OTHER_UNIQUE": [
+                    {
+                      "op": "SELECT_CARDS",
+                      "choice": {
+                        "id": "cards",
+                        "player": {
+                          "ref": "owner"
+                        },
+                        "type": "CARDS",
+                        "optional": false,
+                        "selector": {
+                          "owner": {
+                            "ref": "choice.target"
+                          },
+                          "zones": [
+                            "HAND"
+                          ],
+                          "min": 1,
+                          "max": 1,
+                          "attributes": "EFFECTIVE",
+                          "name_not_in": {
+                            "op": "CARD_PROPERTY",
+                            "args": [
+                              {
+                                "op": "PLAYER_CARDS",
+                                "args": [
+                                  {
+                                    "ref": "owner"
+                                  },
+                                  [
+                                    "HAND"
+                                  ]
+                                ]
+                              },
+                              "name"
+                            ]
+                          }
+                        }
+                      },
+                      "player": {
+                        "ref": "owner"
+                      }
+                    },
+                    {
+                      "op": "DISCARD",
+                      "cards": {
+                        "ref": "choice.cards"
+                      },
+                      "actor": {
+                        "ref": "owner"
+                      },
+                      "destination": "DISCARD_PILE"
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id",
+                  "choice.mode"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.张飞.skill_2",
+        "source_sha256": "562c8278a1c283abd87688d833907ac7314adb5305a76db2653d6c06339eacf5"
+      },
+      "rule_ir_sha256": "40bfb71c8acdcb2fc53eed7d6671c732f3d7f2a950969189a63f88df45888572"
+    }
+  ],
+  "mechanism_contracts": {}
+}

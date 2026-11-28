@@ -1,0 +1,10 @@
+{
+  "schema_version": "runtime-character/1.0",
+  "template_id": "界限/将1界/界于禁",
+  "general_id": "boundary.界于禁",
+  "execution_status": "EXECUTABLE",
+  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
+  "skills": [
+    {"skill_id":"boundary.界于禁.skill_1","name":"节钺","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PHASE_START_FINISH"}],"optional":true,"priority":0,"executable_ir":{"stage":"PHASE_START_FINISH","optional":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"choice_cards":{"zones":["HAND","EQUIPMENT"],"min":1,"max":1},"choice_target":{"living":true,"other":true},"effects":[{"op":"TRANSFER_SELECTED","player":{"ref":"args.target"}},{"op":"JIEYUE_RESOLVE"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_FINISH"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"choice_cards":["choice_cards"],"choice_target":["choice_target"],"effects":["effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_SELECTION","selector":{"zones":["HAND","EQUIPMENT"],"min":1,"max":1},"mandatory":true,"ir_path":["choice_cards"]},{"role":"TRANSFER_RESOURCE","selector":{"zones":["HAND"],"min":1},"mandatory":false,"ir_path":["effects",0],"conditions":["RECIPIENT_CARD_NEEDS_AND_DEFENSE_RESERVE"]}]}}
+  ]
+}

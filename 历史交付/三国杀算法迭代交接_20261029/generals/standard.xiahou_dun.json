@@ -1,0 +1,61 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "standard.xiahou_dun",
+  "display_name": "夏侯惇",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "标",
+  "source_category": "猛",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将文本/标/猛/夏侯惇.txt",
+    "sha256": "98d53c3e596b62c9e1b26e056ab96940ecc6e49566639590157656f9b7144872",
+    "raw_text": "夏侯惇\r\n\r\n【刚烈】 你受到伤害后，可判定：若不为红桃，伤害源弃置两张手牌或受到1点伤害。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.xiahou_dun.skill_1",
+      "display_name": "刚烈",
+      "rule_text": "你受到伤害后，可判定：若不为红桃，伤害源弃置两张手牌或受到1点伤害。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "damage_after"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/猛/夏侯惇.txt",
+          "source_sha256": "98d53c3e596b62c9e1b26e056ab96940ecc6e49566639590157656f9b7144872",
+          "line_start": 3
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  }
+}

@@ -1,0 +1,1547 @@
+{
+  "scenario": "Only enemy P2 alive, 2 HP, zero hand cards, no armor; own wine and slash. All relevant enemy facts public.",
+  "settled_reward": {
+    "outcome": "team_win",
+    "terminal_reward": 1,
+    "enemy_eliminated": [
+      "P2"
+    ],
+    "our_eliminated": [],
+    "net_public_resources": {
+      "our_team": {
+        "hp_delta": 0,
+        "hand_delta": -2,
+        "equipment_delta": 0
+      },
+      "enemy_team": {
+        "hp_delta": -2,
+        "hand_delta": 0,
+        "equipment_delta": 0
+      }
+    },
+    "events": {
+      "our_team": {
+        "damage_taken": 0,
+        "hp_lost": 0,
+        "hp_recovered": 0,
+        "gross_drawn": 0
+      },
+      "enemy_team": {
+        "damage_taken": 2,
+        "hp_lost": 0,
+        "hp_recovered": 0,
+        "gross_drawn": 0
+      }
+    },
+    "note": "终局奖励独立；过程指标不相加成总分。仅记录此次实际结算，未结算救援不计击杀。死亡的血牌清除会体现在资源变化中，不另叠加死亡奖励。"
+  },
+  "decisions": [
+    {
+      "action": {
+        "candidate_id": "A001",
+        "type": "use_card",
+        "actor": "P1",
+        "targets": [
+          "P1"
+        ],
+        "card_uid": "test-wine",
+        "effective_card_name": "酒"
+      },
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A001",
+        "reason_short": "先用酒强化下一张杀；按可见状态P2空手无装备，随后杀可从2血打到0并触发终局，敌方仅P3已死无法救援。",
+        "team_intent": "紧接着对P2使用杀完成2点伤害击杀；若出现异常未死亡，再根据窗口转为控制或保留防御。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "high",
+        "request_number": 2,
+        "elapsed_ms": 8529,
+        "usage": {
+          "prompt_tokens": 4509,
+          "completion_tokens": 1330,
+          "total_tokens": 5839
+        },
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A001",
+              "plan": "先对P1用酒，再以杀打P2；P2空手不能闪，2点伤害送其濒死且我方不救，争取即时终局。",
+              "gain": "终局机会：P1酒+杀2->0；P2 hp2->0；P4牌血不变；若P3已死、无人桃救，合计敌方存活1->0，团队胜。",
+              "risk": "消耗P1全部手牌；P2手牌0无闪，可见无救援/无懈。若异常出现救援，P1空手且P2下回合摸2，张飞咆哮可反打。",
+              "replan_when": "若P2结算后未死亡或出现可见救援，转为P4摸牌后优先击杀/控P2，并保留桃无懈保护。"
+            },
+            {
+              "first_candidate_id": "A002",
+              "plan": "先用杀打P2，不酒；留酒到手牌结束，让P4下回合接续。",
+              "gain": "过程收益：P1杀1->0，酒留1；P2空手不能闪，命中则hp2->1；未减员，仅压血为P4烈弓接杀做前置。",
+              "risk": "P2未死且在P4前行动，下回合摸2；张飞咆哮可能多杀，P1留酒无杀，P4空手难防被反打。",
+              "replan_when": "若P2摸到防御/回复或P4被压血，下一轮应改用酒杀或让P4先手集中P2。"
+            },
+            {
+              "first_candidate_id": "A000",
+              "plan": "结束出牌，保留酒+杀，等P2先动、P4再动后下一轮由P1兑现。",
+              "gain": "过程收益：P1保留酒+杀2张，P2仍hp2空手；无即时血牌变化，把酒杀终局机会留到下一P1回合。",
+              "risk": "P2在P4和我方前先摸2，张飞咆哮可能多杀；P4空手可能被压血，且放弃本回合确定终局机会。",
+              "replan_when": "若P2回合未造成威胁且P4能接续，可保留；若P2摸到攻击或P4濒死，立即优先A001击杀。"
+            }
+          ],
+          "preferred_candidate_id": "A001",
+          "matchup_analysis": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "咆哮使P1不限杀，蛇矛可二牌当无距离杀；但当前酒+杀直接酒杀P2可2伤终局，蛇矛会吞酒只1伤。",
+              "response_plan": "优先A001酒杀P2；若不能，用普通杀压血并留酒，不把同队牌转移当净赚。"
+            },
+            {
+              "player": "P2",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "P2张飞hp2空手，当前无防具；若活到下回合摸2，咆哮可多杀，且行动在P4前，是我方最大反打点。",
+              "response_plan": "本回合应优先击杀，避免其摸牌出杀；若未死，P4摸牌后集中P2并留桃/闪自保。"
+            },
+            {
+              "player": "P4",
+              "skill_ids": [
+                "standard.huang_zhong.skill_1"
+              ],
+              "threat_or_synergy": "P4黄忠hp4空手，烈弓出杀无距离且手牌≥目标手牌时禁闪；当前无杀，需摸牌后接续，且晚于P2行动。",
+              "response_plan": "若P2未死，P4下回合摸2后若有杀可烈弓打空手P2；否则先自保，保留救援牌救P1。"
+            }
+          ]
+        },
+        "planning_call": {
+          "requested_model": "deepseek-flash",
+          "returned_model": "deepseek-flash",
+          "thinking_enabled": true,
+          "reasoning_observed": true,
+          "reasoning_effort": "high",
+          "request_number": 1,
+          "elapsed_ms": 39466,
+          "usage": {
+            "prompt_tokens": 3954,
+            "completion_tokens": 7368,
+            "total_tokens": 11322
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "candidate_id": "A001",
+        "type": "use_card",
+        "actor": "P1",
+        "targets": [
+          "P2"
+        ],
+        "card_uid": "test-slash",
+        "effective_card_name": "杀"
+      },
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A001",
+        "reason_short": "对P2使用带酒增伤的杀，P2无手牌无法闪避或自救，命中即造成2点伤害将其击杀并使我方获胜。",
+        "team_intent": "立即集中击杀P2，结束对局。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "high",
+        "request_number": 4,
+        "elapsed_ms": 4205,
+        "usage": {
+          "prompt_tokens": 4230,
+          "completion_tokens": 510,
+          "total_tokens": 4740
+        },
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A001",
+              "plan": "对P2用唯一杀，借酒增伤；P4无手不能接续，先争取本回合终局，若未死再由P4下回合烈弓接杀。",
+              "gain": "终局机会：P1支付杀1，手牌1→0；酒使杀+1，命中P2造成2，P2血2→0进濒死；P2手0无桃，P3已死，我方不救，结算后P2死亡，敌全灭。",
+              "risk": "若P2有可见外防具/额外救援则不会终局；当前P2手0无装，但仍支付唯一杀，P1空手无防。若未终局，P2先于P4行动可反打。",
+              "replan_when": "若P2未死亡或出现额外救援，转P4摸牌后尝试烈弓杀；若P2死亡则终局，不再进入其回合。"
+            },
+            {
+              "first_candidate_id": "A000",
+              "plan": "结束出牌，保留杀，不由P1先杀P2；把行动交给P2，P4在其后接续。",
+              "gain": "过程收益：保留杀1张，未见敌方资源减少；若P2摸不到回复或防御，P1下回合仍有杀，但酒增伤可能过期，不能保证击杀。",
+              "risk": "P2在P4前行动，他0手会摸2，可能摸杀/桃；我方P1手1、P4手0均无闪桃保护，可能被反打或P2回血。",
+              "replan_when": "若P2回合后仍2血0手且未回复，P1可再击；若P2摸桃/装备或P4受威胁，改为守P4并寻救援。"
+            },
+            {
+              "first_candidate_id": "A002",
+              "plan": "对队友P4用杀；这不是配合，除非有隐藏受伤害触发，但当前无可见用途。",
+              "gain": "无终局或减员收益；仅消耗P1杀与酒，P4若不能闪则掉2血，团队总血8→6，敌方无变化。",
+              "risk": "消耗唯一杀，失去本回合击杀P2终局；P4核心被压至2血，P2随后行动可能反杀，我方无防御。",
+              "replan_when": "若误指P4且结算后未终局，立即停手，保留P1/P4救援资源，下回合集中处理P2。"
+            }
+          ],
+          "preferred_candidate_id": "A001",
+          "matchup_analysis": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "自己是张飞，咆哮使杀无次数限制；蛇矛需2手，现仅1手不可发动。酒状态使下一杀+1，当前唯一杀应打P2。",
+              "response_plan": "按A001对P2出杀，支付后手牌0；命中则P2进濒死，敌无救援即终局，勿把杀转给P4。"
+            },
+            {
+              "player": "P2",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "敌方张飞2血0手，若存活且在其回合先于P4；咆哮可多杀，蛇矛需2手可无距杀，未知摸牌可能回血或反打。",
+              "response_plan": "当前优先酒杀击杀，不让其行动；若未死，P4摸2后尝试烈弓杀接续，P1空手需防被反杀。"
+            },
+            {
+              "player": "P4",
+              "skill_ids": [
+                "standard.huang_zhong.skill_1"
+              ],
+              "threat_or_synergy": "队友黄忠4血0手，烈弓使杀无距且手牌≥目标时禁闪；但当前无手牌，只有下一正常回合才可能接续。",
+              "response_plan": "若P2未死，P4摸2后以杀配合烈弓压P2；P1勿对P4出杀；无懈只防锦囊，杀仍需闪或桃救援。"
+            }
+          ]
+        },
+        "planning_call": {
+          "requested_model": "deepseek-flash",
+          "returned_model": "deepseek-flash",
+          "thinking_enabled": true,
+          "reasoning_observed": true,
+          "reasoning_effort": "high",
+          "request_number": 3,
+          "elapsed_ms": 34483,
+          "usage": {
+            "prompt_tokens": 3629,
+            "completion_tokens": 6230,
+            "total_tokens": 9859
+          }
+        }
+      }
+    },
+    {
+      "action": {
+        "candidate_id": "A000",
+        "type": "decline_response",
+        "actor": "P2",
+        "targets": []
+      },
+      "decision": {
+        "source": "forced_rule",
+        "reason_short": "当前只有一个合法动作。",
+        "team_intent": ""
+      }
+    },
+    {
+      "action": {
+        "candidate_id": "A000",
+        "type": "decline_response",
+        "actor": "P1",
+        "targets": []
+      },
+      "decision": {
+        "source": "forced_rule",
+        "reason_short": "当前只有一个合法动作。",
+        "team_intent": "立即集中击杀P2，结束对局。"
+      }
+    },
+    {
+      "action": {
+        "candidate_id": "A000",
+        "type": "decline_response",
+        "actor": "P2",
+        "targets": []
+      },
+      "decision": {
+        "source": "forced_rule",
+        "reason_short": "当前只有一个合法动作。",
+        "team_intent": ""
+      }
+    },
+    {
+      "action": {
+        "candidate_id": "A000",
+        "type": "decline_response",
+        "actor": "P4",
+        "targets": []
+      },
+      "decision": {
+        "source": "forced_rule",
+        "reason_short": "当前只有一个合法动作。",
+        "team_intent": ""
+      }
+    }
+  ],
+  "model_audit": [
+    {
+      "actor": "P1",
+      "visible_request": {
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "players": {
+            "P1": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 2,
+              "general_id": "standard.zhang_fei",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 1
+            },
+            "P2": {
+              "gender": "male",
+              "alive": true,
+              "hp": 2,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.zhang_fei",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 2
+            },
+            "P3": {
+              "gender": "male",
+              "alive": false,
+              "hp": 0,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.huang_gai",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 3
+            },
+            "P4": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.huang_zhong",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 4
+            }
+          },
+          "visible_hands": {
+            "P1": [
+              {
+                "uid": "test-wine",
+                "name": "酒",
+                "suit": "spade",
+                "rank": 9
+              },
+              {
+                "uid": "test-slash",
+                "name": "杀",
+                "suit": "heart",
+                "rank": 10
+              }
+            ],
+            "P4": []
+          },
+          "seat_order": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "teams": [
+            [
+              "P1",
+              "P4"
+            ],
+            [
+              "P2",
+              "P3"
+            ]
+          ],
+          "current_player": "P1",
+          "current_phase": "play",
+          "phase_id": "initial",
+          "slash_used": 0,
+          "alcohol_used": 0,
+          "drunk": {},
+          "skill_counters": {
+            "zhiheng": 0,
+            "shemao": 0
+          },
+          "response_window": {
+            "active": false
+          },
+          "public_history": [],
+          "harvest_pool": [],
+          "turn_skips": {},
+          "hidden_information": [
+            "enemy_hands",
+            "deck_order",
+            "future_draws"
+          ]
+        },
+        "rules": [
+          {
+            "player": "P1",
+            "general": "张飞",
+            "skills": [
+              {
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ]
+          },
+          {
+            "player": "P2",
+            "general": "张飞",
+            "skills": [
+              {
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ]
+          },
+          {
+            "player": "P3",
+            "general": "黄盖",
+            "skills": [
+              {
+                "display_name": "苦肉",
+                "rule_text": "出牌阶段，你可以失去1点体力，然后摸两张牌。"
+              }
+            ]
+          },
+          {
+            "player": "P4",
+            "general": "黄忠",
+            "skills": [
+              {
+                "display_name": "烈弓",
+                "rule_text": "你使用【杀】无距离限制。当你使用【杀】指定目标后，若你的手牌数大于等于其手牌数，该角色不能使用【闪】。"
+              }
+            ]
+          }
+        ],
+        "card_rules": [
+          {
+            "card_name": "杀",
+            "rule_text": "【出牌阶段·限一次】对你攻击范围内的一名其他角色使用；目标须打出一张【闪】抵消，否则受到你造成的 1 点普通伤害。每回合默认只能用一张【杀】。"
+          },
+          {
+            "card_name": "酒",
+            "rule_text": "两种用法：①出牌阶段限一次对自己使用，令本回合下一张【杀】造成的伤害 +1（俗称“酒杀”，一刀 2 血）；②你自己濒死时使用，回复 1 点体力，不能救他人。"
+          }
+        ],
+        "reward_objective": {
+          "version": "team-victory/1",
+          "terminal_reward": {
+            "team_win": 1,
+            "team_loss": -1,
+            "ongoing": 0
+          },
+          "priority_order": [
+            {
+              "tier": 1,
+              "objective": "团队最终获胜",
+              "meaning": "敌方两人均确认死亡且我方至少一人存活；我方全灭为失败。终局结果不可被摸牌/伤害抵消。"
+            },
+            {
+              "tier": 2,
+              "objective": "敌方减员与我方保全",
+              "meaning": "击杀减少敌方后续行动和救援；须扣除我方死亡、核心暴露与被反杀风险，不能为减员葬送获胜机会。"
+            },
+            {
+              "tier": 3,
+              "objective": "推进胜利的过程收益",
+              "meaning": "伤害、净牌差、有效过牌、回复、救援、控制、装备、距离与队友接续，按当下能否兑现判断；不规定伤害一定高于摸牌，也不做固定血牌兑换。"
+            }
+          ],
+          "accounting_rules": [
+            "濒死/体力<=0不等于死亡；救援结算完并确认alive=false才计减员。",
+            "毛摸牌与净手牌变化分开；制衡弃n摸n、铁索重铸不计净增n或1；队内递牌是内部转移。",
+            "牌差包括减少敌方资源，但要扣己方消耗；装备替换、解除判定和关键牌价值需单独说明。",
+            "伤害、减员和终局有因果重叠，不累加成能刷高的统一总分；过程指标不能超过终局奖励。",
+            "受伤触发摸牌/回血也要记自己掉血、救援牌与行动时机；自伤不是无成本收益。",
+            "未发生的结果是模型预测，命中、救援、反制分支分别写，不伪装成已结算奖励或胜率。",
+            "若暂时不能赢，比较哪条路线让下一次击杀或团队存活更可靠；并非每一步都要直接攻击。"
+          ],
+          "learning_status": "这是提示、结构化目标与结算审计；尚未用奖励训练/微调模型，也没有经对局校准的Q值或胜率。"
+        },
+        "skill_dossiers": [
+          {
+            "player": "P1",
+            "general_id": "standard.zhang_fei",
+            "general": "张飞",
+            "relation": "self",
+            "skills": [
+              {
+                "skill_id": "standard.zhang_fei.skill_1",
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "skill_id": "standard.zhang_fei.skill_2",
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ],
+            "source_issues": [],
+            "mechanism_notes": [],
+            "rules_status": "user_supplied",
+            "execution_supported": true
+          },
+          {
+            "player": "P2",
+            "general_id": "standard.zhang_fei",
+            "general": "张飞",
+            "relation": "enemy",
+            "skills": [
+              {
+                "skill_id": "standard.zhang_fei.skill_1",
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "skill_id": "standard.zhang_fei.skill_2",
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ],
+            "source_issues": [],
+            "mechanism_notes": [],
+            "rules_status": "user_supplied",
+            "execution_supported": true
+          },
+          {
+            "player": "P4",
+            "general_id": "standard.huang_zhong",
+            "general": "黄忠",
+            "relation": "ally",
+            "skills": [
+              {
+                "skill_id": "standard.huang_zhong.skill_1",
+                "display_name": "烈弓",
+                "rule_text": "你使用【杀】无距离限制。当你使用【杀】指定目标后，若你的手牌数大于等于其手牌数，该角色不能使用【闪】。"
+              }
+            ],
+            "source_issues": [],
+            "mechanism_notes": [],
+            "rules_status": "user_supplied",
+            "execution_supported": true
+          }
+        ],
+        "matchup_facts": {
+          "skill_effect_facts": [
+            {
+              "player": "P1",
+              "skill_id": "standard.zhang_fei.skill_1",
+              "fact": "咆哮无杀次数限制；敌方牌名未知，不能只按一张杀预留防御，也不能把手牌数当确定杀数。"
+            },
+            {
+              "player": "P2",
+              "skill_id": "standard.zhang_fei.skill_1",
+              "fact": "咆哮无杀次数限制；敌方牌名未知，不能只按一张杀预留防御，也不能把手牌数当确定杀数。"
+            },
+            {
+              "player": "P4",
+              "skill_id": "standard.huang_zhong.skill_1",
+              "fact": "烈弓杀无距离限制，指定目标时比较扣除杀成本后的手牌；满足条件禁闪，防具免伤和救援仍须分别检查。"
+            }
+          ],
+          "current_attack_checks": [],
+          "instructions": "这些是公开条件核算，不是策略推荐。逐人考虑技能和装备；禁闪不等于无视防具，不把未知手牌当已知。"
+        },
+        "planning_constraints": {
+          "counterspell": "无懈只反制锦囊效果或另一张无懈，不能抵消杀。",
+          "response_scope": "闪只能在自己的对应响应窗口打出，不能替队友闪杀。保护队友可通过击杀/控制敌人、合法无懈或桃救援；酒只能救自己，不能用酒救队友。队友手牌可见不等于可代用。",
+          "end_play": "结束出牌后仍需按当前体力弃牌；不能假设超上限手牌全部保留。",
+          "phase_counters": "检查当前技能次数与杀次数，已用制衡不可本阶段再次制衡。",
+          "hand_limit": 4,
+          "excess_cards_now": 0
+        },
+        "identities": {
+          "self": "P1",
+          "teammates": [
+            "P4"
+          ],
+          "enemies": [
+            "P2",
+            "P3"
+          ]
+        },
+        "action_context": [
+          {
+            "candidate_ids": [
+              "A000"
+            ],
+            "affected_players": [],
+            "resource_exchange": []
+          },
+          {
+            "candidate_ids": [
+              "A001"
+            ],
+            "affected_players": [
+              {
+                "id": "P1",
+                "relation": "自己"
+              }
+            ],
+            "resource_exchange": []
+          },
+          {
+            "candidate_ids": [
+              "A002",
+              "A004"
+            ],
+            "affected_players": [
+              {
+                "id": "P2",
+                "relation": "敌方"
+              }
+            ],
+            "resource_exchange": [
+              "支付杀或虚拟杀成本，目标可能响应或有防具；酒增伤只用于下一张杀，不能把预期命中当确定收益。"
+            ]
+          },
+          {
+            "candidate_ids": [
+              "A003",
+              "A005"
+            ],
+            "affected_players": [
+              {
+                "id": "P4",
+                "relation": "队友"
+              }
+            ],
+            "resource_exchange": [
+              "支付杀或虚拟杀成本，目标可能响应或有防具；酒增伤只用于下一张杀，不能把预期命中当确定收益。"
+            ]
+          }
+        ],
+        "team_benefit_accounts": {
+          "public_totals": {
+            "our_team": {
+              "hp": 8,
+              "hand_cards": 2,
+              "equipment_cards": 0,
+              "living_players": 2
+            },
+            "enemy_team": {
+              "hp": 2,
+              "hand_cards": 0,
+              "equipment_cards": 0,
+              "living_players": 1
+            }
+          },
+          "next_normal_turn_order": [
+            "P2",
+            "P4",
+            "P1"
+          ],
+          "visible_teammate_hands": {
+            "P4": []
+          },
+          "candidate_accounts": [
+            {
+              "candidate_id": "A000",
+              "paid_cards": 0
+            },
+            {
+              "candidate_id": "A001",
+              "paid_cards": 1
+            },
+            {
+              "candidate_id": "A002",
+              "paid_cards": 1
+            },
+            {
+              "candidate_id": "A003",
+              "paid_cards": 1
+            },
+            {
+              "candidate_id": "A004",
+              "paid_cards": 2
+            },
+            {
+              "candidate_id": "A005",
+              "paid_cards": 2
+            }
+          ],
+          "comparison_dimensions": [
+            "团队存活与确定击杀",
+            "我方与敌方血量变化",
+            "双方手牌和装备变化",
+            "控制解除或关键回合被跳过",
+            "队友出手前的敌方行动",
+            "救援成本与剩余防御",
+            "连环对双方的伤害"
+          ],
+          "instructions": "账目保留血、牌、回合等原单位，不求固定兑换分。对每条方案分别核算成功与被响应两种团队后果；未知概率不填写数字。公开合计仅供记账，不能代替逐人血线和技能分析。队友可见牌并不等于可由当前玩家使用。"
+        },
+        "teammate_intents": {},
+        "intent_caution": "队友意图是上次决策的可修订目标，可能已过时；必须按当前局势检查，不能当作确定未来动作。",
+        "legal_candidates": [
+          {
+            "candidate_id": "A000",
+            "type": "end_play_phase",
+            "actor": "P1",
+            "targets": []
+          },
+          {
+            "candidate_id": "A001",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P1"
+            ],
+            "card_uid": "test-wine",
+            "effective_card_name": "酒"
+          },
+          {
+            "candidate_id": "A002",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P2"
+            ],
+            "card_uid": "test-slash",
+            "effective_card_name": "杀"
+          },
+          {
+            "candidate_id": "A003",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P4"
+            ],
+            "card_uid": "test-slash",
+            "effective_card_name": "杀"
+          },
+          {
+            "candidate_id": "A004",
+            "type": "use_card",
+            "actor": "P1",
+            "source_skill": "standard.zhang_fei.skill_2",
+            "subcards": [
+              "test-wine",
+              "test-slash"
+            ],
+            "targets": [
+              "P2"
+            ],
+            "effective_card_name": "杀",
+            "virtual": true,
+            "ignore_distance": true,
+            "quota_policy": "count_normal_use"
+          },
+          {
+            "candidate_id": "A005",
+            "type": "use_card",
+            "actor": "P1",
+            "source_skill": "standard.zhang_fei.skill_2",
+            "subcards": [
+              "test-wine",
+              "test-slash"
+            ],
+            "targets": [
+              "P4"
+            ],
+            "effective_card_name": "杀",
+            "virtual": true,
+            "ignore_distance": true,
+            "quota_policy": "count_normal_use"
+          }
+        ],
+        "previous_team_intent": "",
+        "execution_limits": [
+          "no_dynamic_skills_or_extra_modifiers"
+        ],
+        "enabled_tricks": [
+          "万箭齐发",
+          "乐不思蜀",
+          "五谷丰登",
+          "借刀杀人",
+          "兵粮寸断",
+          "决斗",
+          "南蛮入侵",
+          "无中生有",
+          "无懈可击",
+          "桃园结义",
+          "火攻",
+          "过河拆桥",
+          "铁索连环",
+          "闪电",
+          "顺手牵羊"
+        ],
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A001",
+              "plan": "先对P1用酒，再以杀打P2；P2空手不能闪，2点伤害送其濒死且我方不救，争取即时终局。",
+              "gain": "终局机会：P1酒+杀2->0；P2 hp2->0；P4牌血不变；若P3已死、无人桃救，合计敌方存活1->0，团队胜。",
+              "risk": "消耗P1全部手牌；P2手牌0无闪，可见无救援/无懈。若异常出现救援，P1空手且P2下回合摸2，张飞咆哮可反打。",
+              "replan_when": "若P2结算后未死亡或出现可见救援，转为P4摸牌后优先击杀/控P2，并保留桃无懈保护。"
+            },
+            {
+              "first_candidate_id": "A002",
+              "plan": "先用杀打P2，不酒；留酒到手牌结束，让P4下回合接续。",
+              "gain": "过程收益：P1杀1->0，酒留1；P2空手不能闪，命中则hp2->1；未减员，仅压血为P4烈弓接杀做前置。",
+              "risk": "P2未死且在P4前行动，下回合摸2；张飞咆哮可能多杀，P1留酒无杀，P4空手难防被反打。",
+              "replan_when": "若P2摸到防御/回复或P4被压血，下一轮应改用酒杀或让P4先手集中P2。"
+            },
+            {
+              "first_candidate_id": "A000",
+              "plan": "结束出牌，保留酒+杀，等P2先动、P4再动后下一轮由P1兑现。",
+              "gain": "过程收益：P1保留酒+杀2张，P2仍hp2空手；无即时血牌变化，把酒杀终局机会留到下一P1回合。",
+              "risk": "P2在P4和我方前先摸2，张飞咆哮可能多杀；P4空手可能被压血，且放弃本回合确定终局机会。",
+              "replan_when": "若P2回合未造成威胁且P4能接续，可保留；若P2摸到攻击或P4濒死，立即优先A001击杀。"
+            }
+          ],
+          "preferred_candidate_id": "A001",
+          "matchup_analysis": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "咆哮使P1不限杀，蛇矛可二牌当无距离杀；但当前酒+杀直接酒杀P2可2伤终局，蛇矛会吞酒只1伤。",
+              "response_plan": "优先A001酒杀P2；若不能，用普通杀压血并留酒，不把同队牌转移当净赚。"
+            },
+            {
+              "player": "P2",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "P2张飞hp2空手，当前无防具；若活到下回合摸2，咆哮可多杀，且行动在P4前，是我方最大反打点。",
+              "response_plan": "本回合应优先击杀，避免其摸牌出杀；若未死，P4摸牌后集中P2并留桃/闪自保。"
+            },
+            {
+              "player": "P4",
+              "skill_ids": [
+                "standard.huang_zhong.skill_1"
+              ],
+              "threat_or_synergy": "P4黄忠hp4空手，烈弓出杀无距离且手牌≥目标手牌时禁闪；当前无杀，需摸牌后接续，且晚于P2行动。",
+              "response_plan": "若P2未死，P4下回合摸2后若有杀可烈弓打空手P2；否则先自保，保留救援牌救P1。"
+            }
+          ]
+        }
+      },
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A001",
+        "reason_short": "先用酒强化下一张杀；按可见状态P2空手无装备，随后杀可从2血打到0并触发终局，敌方仅P3已死无法救援。",
+        "team_intent": "紧接着对P2使用杀完成2点伤害击杀；若出现异常未死亡，再根据窗口转为控制或保留防御。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "high",
+        "request_number": 2,
+        "elapsed_ms": 8529,
+        "usage": {
+          "prompt_tokens": 4509,
+          "completion_tokens": 1330,
+          "total_tokens": 5839
+        },
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A001",
+              "plan": "先对P1用酒，再以杀打P2；P2空手不能闪，2点伤害送其濒死且我方不救，争取即时终局。",
+              "gain": "终局机会：P1酒+杀2->0；P2 hp2->0；P4牌血不变；若P3已死、无人桃救，合计敌方存活1->0，团队胜。",
+              "risk": "消耗P1全部手牌；P2手牌0无闪，可见无救援/无懈。若异常出现救援，P1空手且P2下回合摸2，张飞咆哮可反打。",
+              "replan_when": "若P2结算后未死亡或出现可见救援，转为P4摸牌后优先击杀/控P2，并保留桃无懈保护。"
+            },
+            {
+              "first_candidate_id": "A002",
+              "plan": "先用杀打P2，不酒；留酒到手牌结束，让P4下回合接续。",
+              "gain": "过程收益：P1杀1->0，酒留1；P2空手不能闪，命中则hp2->1；未减员，仅压血为P4烈弓接杀做前置。",
+              "risk": "P2未死且在P4前行动，下回合摸2；张飞咆哮可能多杀，P1留酒无杀，P4空手难防被反打。",
+              "replan_when": "若P2摸到防御/回复或P4被压血，下一轮应改用酒杀或让P4先手集中P2。"
+            },
+            {
+              "first_candidate_id": "A000",
+              "plan": "结束出牌，保留酒+杀，等P2先动、P4再动后下一轮由P1兑现。",
+              "gain": "过程收益：P1保留酒+杀2张，P2仍hp2空手；无即时血牌变化，把酒杀终局机会留到下一P1回合。",
+              "risk": "P2在P4和我方前先摸2，张飞咆哮可能多杀；P4空手可能被压血，且放弃本回合确定终局机会。",
+              "replan_when": "若P2回合未造成威胁且P4能接续，可保留；若P2摸到攻击或P4濒死，立即优先A001击杀。"
+            }
+          ],
+          "preferred_candidate_id": "A001",
+          "matchup_analysis": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "咆哮使P1不限杀，蛇矛可二牌当无距离杀；但当前酒+杀直接酒杀P2可2伤终局，蛇矛会吞酒只1伤。",
+              "response_plan": "优先A001酒杀P2；若不能，用普通杀压血并留酒，不把同队牌转移当净赚。"
+            },
+            {
+              "player": "P2",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "P2张飞hp2空手，当前无防具；若活到下回合摸2，咆哮可多杀，且行动在P4前，是我方最大反打点。",
+              "response_plan": "本回合应优先击杀，避免其摸牌出杀；若未死，P4摸牌后集中P2并留桃/闪自保。"
+            },
+            {
+              "player": "P4",
+              "skill_ids": [
+                "standard.huang_zhong.skill_1"
+              ],
+              "threat_or_synergy": "P4黄忠hp4空手，烈弓出杀无距离且手牌≥目标手牌时禁闪；当前无杀，需摸牌后接续，且晚于P2行动。",
+              "response_plan": "若P2未死，P4下回合摸2后若有杀可烈弓打空手P2；否则先自保，保留救援牌救P1。"
+            }
+          ]
+        },
+        "planning_call": {
+          "requested_model": "deepseek-flash",
+          "returned_model": "deepseek-flash",
+          "thinking_enabled": true,
+          "reasoning_observed": true,
+          "reasoning_effort": "high",
+          "request_number": 1,
+          "elapsed_ms": 39466,
+          "usage": {
+            "prompt_tokens": 3954,
+            "completion_tokens": 7368,
+            "total_tokens": 11322
+          }
+        }
+      }
+    },
+    {
+      "actor": "P1",
+      "visible_request": {
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "players": {
+            "P1": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 1,
+              "general_id": "standard.zhang_fei",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 1
+            },
+            "P2": {
+              "gender": "male",
+              "alive": true,
+              "hp": 2,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.zhang_fei",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 2
+            },
+            "P3": {
+              "gender": "male",
+              "alive": false,
+              "hp": 0,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.huang_gai",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 3
+            },
+            "P4": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.huang_zhong",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 4
+            }
+          },
+          "visible_hands": {
+            "P1": [
+              {
+                "uid": "test-slash",
+                "name": "杀",
+                "suit": "heart",
+                "rank": 10
+              }
+            ],
+            "P4": []
+          },
+          "seat_order": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "teams": [
+            [
+              "P1",
+              "P4"
+            ],
+            [
+              "P2",
+              "P3"
+            ]
+          ],
+          "current_player": "P1",
+          "current_phase": "play",
+          "phase_id": "initial",
+          "slash_used": 0,
+          "alcohol_used": 1,
+          "drunk": {
+            "P1": 1
+          },
+          "skill_counters": {
+            "zhiheng": 0,
+            "shemao": 0
+          },
+          "response_window": {
+            "active": false
+          },
+          "public_history": [],
+          "harvest_pool": [],
+          "turn_skips": {},
+          "hidden_information": [
+            "enemy_hands",
+            "deck_order",
+            "future_draws"
+          ]
+        },
+        "rules": [
+          {
+            "player": "P1",
+            "general": "张飞",
+            "skills": [
+              {
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ]
+          },
+          {
+            "player": "P2",
+            "general": "张飞",
+            "skills": [
+              {
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ]
+          },
+          {
+            "player": "P3",
+            "general": "黄盖",
+            "skills": [
+              {
+                "display_name": "苦肉",
+                "rule_text": "出牌阶段，你可以失去1点体力，然后摸两张牌。"
+              }
+            ]
+          },
+          {
+            "player": "P4",
+            "general": "黄忠",
+            "skills": [
+              {
+                "display_name": "烈弓",
+                "rule_text": "你使用【杀】无距离限制。当你使用【杀】指定目标后，若你的手牌数大于等于其手牌数，该角色不能使用【闪】。"
+              }
+            ]
+          }
+        ],
+        "card_rules": [
+          {
+            "card_name": "杀",
+            "rule_text": "【出牌阶段·限一次】对你攻击范围内的一名其他角色使用；目标须打出一张【闪】抵消，否则受到你造成的 1 点普通伤害。每回合默认只能用一张【杀】。"
+          }
+        ],
+        "reward_objective": {
+          "version": "team-victory/1",
+          "terminal_reward": {
+            "team_win": 1,
+            "team_loss": -1,
+            "ongoing": 0
+          },
+          "priority_order": [
+            {
+              "tier": 1,
+              "objective": "团队最终获胜",
+              "meaning": "敌方两人均确认死亡且我方至少一人存活；我方全灭为失败。终局结果不可被摸牌/伤害抵消。"
+            },
+            {
+              "tier": 2,
+              "objective": "敌方减员与我方保全",
+              "meaning": "击杀减少敌方后续行动和救援；须扣除我方死亡、核心暴露与被反杀风险，不能为减员葬送获胜机会。"
+            },
+            {
+              "tier": 3,
+              "objective": "推进胜利的过程收益",
+              "meaning": "伤害、净牌差、有效过牌、回复、救援、控制、装备、距离与队友接续，按当下能否兑现判断；不规定伤害一定高于摸牌，也不做固定血牌兑换。"
+            }
+          ],
+          "accounting_rules": [
+            "濒死/体力<=0不等于死亡；救援结算完并确认alive=false才计减员。",
+            "毛摸牌与净手牌变化分开；制衡弃n摸n、铁索重铸不计净增n或1；队内递牌是内部转移。",
+            "牌差包括减少敌方资源，但要扣己方消耗；装备替换、解除判定和关键牌价值需单独说明。",
+            "伤害、减员和终局有因果重叠，不累加成能刷高的统一总分；过程指标不能超过终局奖励。",
+            "受伤触发摸牌/回血也要记自己掉血、救援牌与行动时机；自伤不是无成本收益。",
+            "未发生的结果是模型预测，命中、救援、反制分支分别写，不伪装成已结算奖励或胜率。",
+            "若暂时不能赢，比较哪条路线让下一次击杀或团队存活更可靠；并非每一步都要直接攻击。"
+          ],
+          "learning_status": "这是提示、结构化目标与结算审计；尚未用奖励训练/微调模型，也没有经对局校准的Q值或胜率。"
+        },
+        "skill_dossiers": [
+          {
+            "player": "P1",
+            "general_id": "standard.zhang_fei",
+            "general": "张飞",
+            "relation": "self",
+            "skills": [
+              {
+                "skill_id": "standard.zhang_fei.skill_1",
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "skill_id": "standard.zhang_fei.skill_2",
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ],
+            "source_issues": [],
+            "mechanism_notes": [],
+            "rules_status": "user_supplied",
+            "execution_supported": true
+          },
+          {
+            "player": "P2",
+            "general_id": "standard.zhang_fei",
+            "general": "张飞",
+            "relation": "enemy",
+            "skills": [
+              {
+                "skill_id": "standard.zhang_fei.skill_1",
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "skill_id": "standard.zhang_fei.skill_2",
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ],
+            "source_issues": [],
+            "mechanism_notes": [],
+            "rules_status": "user_supplied",
+            "execution_supported": true
+          },
+          {
+            "player": "P4",
+            "general_id": "standard.huang_zhong",
+            "general": "黄忠",
+            "relation": "ally",
+            "skills": [
+              {
+                "skill_id": "standard.huang_zhong.skill_1",
+                "display_name": "烈弓",
+                "rule_text": "你使用【杀】无距离限制。当你使用【杀】指定目标后，若你的手牌数大于等于其手牌数，该角色不能使用【闪】。"
+              }
+            ],
+            "source_issues": [],
+            "mechanism_notes": [],
+            "rules_status": "user_supplied",
+            "execution_supported": true
+          }
+        ],
+        "matchup_facts": {
+          "skill_effect_facts": [
+            {
+              "player": "P1",
+              "skill_id": "standard.zhang_fei.skill_1",
+              "fact": "咆哮无杀次数限制；敌方牌名未知，不能只按一张杀预留防御，也不能把手牌数当确定杀数。"
+            },
+            {
+              "player": "P2",
+              "skill_id": "standard.zhang_fei.skill_1",
+              "fact": "咆哮无杀次数限制；敌方牌名未知，不能只按一张杀预留防御，也不能把手牌数当确定杀数。"
+            },
+            {
+              "player": "P4",
+              "skill_id": "standard.huang_zhong.skill_1",
+              "fact": "烈弓杀无距离限制，指定目标时比较扣除杀成本后的手牌；满足条件禁闪，防具免伤和救援仍须分别检查。"
+            }
+          ],
+          "current_attack_checks": [],
+          "instructions": "这些是公开条件核算，不是策略推荐。逐人考虑技能和装备；禁闪不等于无视防具，不把未知手牌当已知。"
+        },
+        "planning_constraints": {
+          "counterspell": "无懈只反制锦囊效果或另一张无懈，不能抵消杀。",
+          "response_scope": "闪只能在自己的对应响应窗口打出，不能替队友闪杀。保护队友可通过击杀/控制敌人、合法无懈或桃救援；酒只能救自己，不能用酒救队友。队友手牌可见不等于可代用。",
+          "end_play": "结束出牌后仍需按当前体力弃牌；不能假设超上限手牌全部保留。",
+          "phase_counters": "检查当前技能次数与杀次数，已用制衡不可本阶段再次制衡。",
+          "hand_limit": 4,
+          "excess_cards_now": 0
+        },
+        "identities": {
+          "self": "P1",
+          "teammates": [
+            "P4"
+          ],
+          "enemies": [
+            "P2",
+            "P3"
+          ]
+        },
+        "action_context": [
+          {
+            "candidate_ids": [
+              "A000"
+            ],
+            "affected_players": [],
+            "resource_exchange": []
+          },
+          {
+            "candidate_ids": [
+              "A001"
+            ],
+            "affected_players": [
+              {
+                "id": "P2",
+                "relation": "敌方"
+              }
+            ],
+            "resource_exchange": [
+              "支付杀或虚拟杀成本，目标可能响应或有防具；酒增伤只用于下一张杀，不能把预期命中当确定收益。"
+            ]
+          },
+          {
+            "candidate_ids": [
+              "A002"
+            ],
+            "affected_players": [
+              {
+                "id": "P4",
+                "relation": "队友"
+              }
+            ],
+            "resource_exchange": [
+              "支付杀或虚拟杀成本，目标可能响应或有防具；酒增伤只用于下一张杀，不能把预期命中当确定收益。"
+            ]
+          }
+        ],
+        "team_benefit_accounts": {
+          "public_totals": {
+            "our_team": {
+              "hp": 8,
+              "hand_cards": 1,
+              "equipment_cards": 0,
+              "living_players": 2
+            },
+            "enemy_team": {
+              "hp": 2,
+              "hand_cards": 0,
+              "equipment_cards": 0,
+              "living_players": 1
+            }
+          },
+          "next_normal_turn_order": [
+            "P2",
+            "P4",
+            "P1"
+          ],
+          "visible_teammate_hands": {
+            "P4": []
+          },
+          "candidate_accounts": [
+            {
+              "candidate_id": "A000",
+              "paid_cards": 0
+            },
+            {
+              "candidate_id": "A001",
+              "paid_cards": 1
+            },
+            {
+              "candidate_id": "A002",
+              "paid_cards": 1
+            }
+          ],
+          "comparison_dimensions": [
+            "团队存活与确定击杀",
+            "我方与敌方血量变化",
+            "双方手牌和装备变化",
+            "控制解除或关键回合被跳过",
+            "队友出手前的敌方行动",
+            "救援成本与剩余防御",
+            "连环对双方的伤害"
+          ],
+          "instructions": "账目保留血、牌、回合等原单位，不求固定兑换分。对每条方案分别核算成功与被响应两种团队后果；未知概率不填写数字。公开合计仅供记账，不能代替逐人血线和技能分析。队友可见牌并不等于可由当前玩家使用。"
+        },
+        "teammate_intents": {},
+        "intent_caution": "队友意图是上次决策的可修订目标，可能已过时；必须按当前局势检查，不能当作确定未来动作。",
+        "legal_candidates": [
+          {
+            "candidate_id": "A000",
+            "type": "end_play_phase",
+            "actor": "P1",
+            "targets": []
+          },
+          {
+            "candidate_id": "A001",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P2"
+            ],
+            "card_uid": "test-slash",
+            "effective_card_name": "杀"
+          },
+          {
+            "candidate_id": "A002",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P4"
+            ],
+            "card_uid": "test-slash",
+            "effective_card_name": "杀"
+          }
+        ],
+        "previous_team_intent": "紧接着对P2使用杀完成2点伤害击杀；若出现异常未死亡，再根据窗口转为控制或保留防御。",
+        "execution_limits": [
+          "no_dynamic_skills_or_extra_modifiers"
+        ],
+        "enabled_tricks": [
+          "万箭齐发",
+          "乐不思蜀",
+          "五谷丰登",
+          "借刀杀人",
+          "兵粮寸断",
+          "决斗",
+          "南蛮入侵",
+          "无中生有",
+          "无懈可击",
+          "桃园结义",
+          "火攻",
+          "过河拆桥",
+          "铁索连环",
+          "闪电",
+          "顺手牵羊"
+        ],
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A001",
+              "plan": "对P2用唯一杀，借酒增伤；P4无手不能接续，先争取本回合终局，若未死再由P4下回合烈弓接杀。",
+              "gain": "终局机会：P1支付杀1，手牌1→0；酒使杀+1，命中P2造成2，P2血2→0进濒死；P2手0无桃，P3已死，我方不救，结算后P2死亡，敌全灭。",
+              "risk": "若P2有可见外防具/额外救援则不会终局；当前P2手0无装，但仍支付唯一杀，P1空手无防。若未终局，P2先于P4行动可反打。",
+              "replan_when": "若P2未死亡或出现额外救援，转P4摸牌后尝试烈弓杀；若P2死亡则终局，不再进入其回合。"
+            },
+            {
+              "first_candidate_id": "A000",
+              "plan": "结束出牌，保留杀，不由P1先杀P2；把行动交给P2，P4在其后接续。",
+              "gain": "过程收益：保留杀1张，未见敌方资源减少；若P2摸不到回复或防御，P1下回合仍有杀，但酒增伤可能过期，不能保证击杀。",
+              "risk": "P2在P4前行动，他0手会摸2，可能摸杀/桃；我方P1手1、P4手0均无闪桃保护，可能被反打或P2回血。",
+              "replan_when": "若P2回合后仍2血0手且未回复，P1可再击；若P2摸桃/装备或P4受威胁，改为守P4并寻救援。"
+            },
+            {
+              "first_candidate_id": "A002",
+              "plan": "对队友P4用杀；这不是配合，除非有隐藏受伤害触发，但当前无可见用途。",
+              "gain": "无终局或减员收益；仅消耗P1杀与酒，P4若不能闪则掉2血，团队总血8→6，敌方无变化。",
+              "risk": "消耗唯一杀，失去本回合击杀P2终局；P4核心被压至2血，P2随后行动可能反杀，我方无防御。",
+              "replan_when": "若误指P4且结算后未终局，立即停手，保留P1/P4救援资源，下回合集中处理P2。"
+            }
+          ],
+          "preferred_candidate_id": "A001",
+          "matchup_analysis": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "自己是张飞，咆哮使杀无次数限制；蛇矛需2手，现仅1手不可发动。酒状态使下一杀+1，当前唯一杀应打P2。",
+              "response_plan": "按A001对P2出杀，支付后手牌0；命中则P2进濒死，敌无救援即终局，勿把杀转给P4。"
+            },
+            {
+              "player": "P2",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "敌方张飞2血0手，若存活且在其回合先于P4；咆哮可多杀，蛇矛需2手可无距杀，未知摸牌可能回血或反打。",
+              "response_plan": "当前优先酒杀击杀，不让其行动；若未死，P4摸2后尝试烈弓杀接续，P1空手需防被反杀。"
+            },
+            {
+              "player": "P4",
+              "skill_ids": [
+                "standard.huang_zhong.skill_1"
+              ],
+              "threat_or_synergy": "队友黄忠4血0手，烈弓使杀无距且手牌≥目标时禁闪；但当前无手牌，只有下一正常回合才可能接续。",
+              "response_plan": "若P2未死，P4摸2后以杀配合烈弓压P2；P1勿对P4出杀；无懈只防锦囊，杀仍需闪或桃救援。"
+            }
+          ]
+        }
+      },
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A001",
+        "reason_short": "对P2使用带酒增伤的杀，P2无手牌无法闪避或自救，命中即造成2点伤害将其击杀并使我方获胜。",
+        "team_intent": "立即集中击杀P2，结束对局。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "high",
+        "request_number": 4,
+        "elapsed_ms": 4205,
+        "usage": {
+          "prompt_tokens": 4230,
+          "completion_tokens": 510,
+          "total_tokens": 4740
+        },
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A001",
+              "plan": "对P2用唯一杀，借酒增伤；P4无手不能接续，先争取本回合终局，若未死再由P4下回合烈弓接杀。",
+              "gain": "终局机会：P1支付杀1，手牌1→0；酒使杀+1，命中P2造成2，P2血2→0进濒死；P2手0无桃，P3已死，我方不救，结算后P2死亡，敌全灭。",
+              "risk": "若P2有可见外防具/额外救援则不会终局；当前P2手0无装，但仍支付唯一杀，P1空手无防。若未终局，P2先于P4行动可反打。",
+              "replan_when": "若P2未死亡或出现额外救援，转P4摸牌后尝试烈弓杀；若P2死亡则终局，不再进入其回合。"
+            },
+            {
+              "first_candidate_id": "A000",
+              "plan": "结束出牌，保留杀，不由P1先杀P2；把行动交给P2，P4在其后接续。",
+              "gain": "过程收益：保留杀1张，未见敌方资源减少；若P2摸不到回复或防御，P1下回合仍有杀，但酒增伤可能过期，不能保证击杀。",
+              "risk": "P2在P4前行动，他0手会摸2，可能摸杀/桃；我方P1手1、P4手0均无闪桃保护，可能被反打或P2回血。",
+              "replan_when": "若P2回合后仍2血0手且未回复，P1可再击；若P2摸桃/装备或P4受威胁，改为守P4并寻救援。"
+            },
+            {
+              "first_candidate_id": "A002",
+              "plan": "对队友P4用杀；这不是配合，除非有隐藏受伤害触发，但当前无可见用途。",
+              "gain": "无终局或减员收益；仅消耗P1杀与酒，P4若不能闪则掉2血，团队总血8→6，敌方无变化。",
+              "risk": "消耗唯一杀，失去本回合击杀P2终局；P4核心被压至2血，P2随后行动可能反杀，我方无防御。",
+              "replan_when": "若误指P4且结算后未终局，立即停手，保留P1/P4救援资源，下回合集中处理P2。"
+            }
+          ],
+          "preferred_candidate_id": "A001",
+          "matchup_analysis": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "自己是张飞，咆哮使杀无次数限制；蛇矛需2手，现仅1手不可发动。酒状态使下一杀+1，当前唯一杀应打P2。",
+              "response_plan": "按A001对P2出杀，支付后手牌0；命中则P2进濒死，敌无救援即终局，勿把杀转给P4。"
+            },
+            {
+              "player": "P2",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "敌方张飞2血0手，若存活且在其回合先于P4；咆哮可多杀，蛇矛需2手可无距杀，未知摸牌可能回血或反打。",
+              "response_plan": "当前优先酒杀击杀，不让其行动；若未死，P4摸2后尝试烈弓杀接续，P1空手需防被反杀。"
+            },
+            {
+              "player": "P4",
+              "skill_ids": [
+                "standard.huang_zhong.skill_1"
+              ],
+              "threat_or_synergy": "队友黄忠4血0手，烈弓使杀无距且手牌≥目标时禁闪；但当前无手牌，只有下一正常回合才可能接续。",
+              "response_plan": "若P2未死，P4摸2后以杀配合烈弓压P2；P1勿对P4出杀；无懈只防锦囊，杀仍需闪或桃救援。"
+            }
+          ]
+        },
+        "planning_call": {
+          "requested_model": "deepseek-flash",
+          "returned_model": "deepseek-flash",
+          "thinking_enabled": true,
+          "reasoning_observed": true,
+          "reasoning_effort": "high",
+          "request_number": 3,
+          "elapsed_ms": 34483,
+          "usage": {
+            "prompt_tokens": 3629,
+            "completion_tokens": 6230,
+            "total_tokens": 9859
+          }
+        }
+      }
+    }
+  ],
+  "enemy_defeated": true,
+  "error": null,
+  "usage": {
+    "prompt_tokens": 16322,
+    "completion_tokens": 15438,
+    "total_tokens": 31760
+  },
+  "failures": [],
+  "limitation": "A visible immediate-win case does not establish general maximum win rate."
+}

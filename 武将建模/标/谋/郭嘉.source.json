@@ -1,0 +1,294 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "标/谋/郭嘉",
+  "general_id": "standard.guo_jia",
+  "display_name": "郭嘉",
+  "package": "标",
+  "category": "谋",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": "male",
+    "gender_evidence": "user_confirmed_20261007",
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "标",
+      "sub": "谋",
+      "name": "郭嘉",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/标/谋/郭嘉.txt",
+    "sha256": "0bfe340363008c9226afce8b469a4b2501f4ee460fa7c20bb29e718ba0d1ef16",
+    "raw_text": "郭嘉\r\n\r\n【天妒】 当你的判定牌生效后，你可以获得此牌。\r\n【遗计】 当你受到1点伤害后，你可以观看牌堆顶的两张牌，然后将这些牌交给任意角色。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.guo_jia.skill_1",
+      "name": "天妒",
+      "source_text": "当你的判定牌生效后，你可以获得此牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/标/谋/郭嘉.txt",
+          "source_sha256": "0bfe340363008c9226afce8b469a4b2501f4ee460fa7c20bb29e718ba0d1ef16",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "JUDGMENT_RESULT",
+        "optional": true,
+        "when": {
+          "op": "EQ",
+          "args": [
+            {
+              "ref": "event.target"
+            },
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "GAIN_JUDGMENT",
+            "player": {
+              "ref": "owner"
+            }
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "JUDGMENT_RESULT"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_move",
+        "judgment"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "OPTIONAL_TRIGGER",
+        "triggers": [
+          "JUDGMENT_RESULT"
+        ],
+        "conditions": [
+          "judgment subject=owner"
+        ],
+        "costs": [],
+        "targets": [
+          "current judgment card still obtainable"
+        ],
+        "effects": [
+          "gain judgment card"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "0bfe340363008c9226afce8b469a4b2501f4ee460fa7c20bb29e718ba0d1ef16",
+        "activation_type": "TRIGGERED_OPTIONAL",
+        "timing": [
+          {
+            "event": "JUDGMENT_RESULT"
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "JUDGMENT_RESULT"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "rule_notes": [
+        "自己的判定结果确定后可获得该次当前判定牌；发生改判时，取得的是替换后的牌，不是最初亮出的牌。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "b4d8cb40448e5c598134720f3fb463a5a7f56c9b0e21623682b1abb3d790768f",
+        "notes_sha256": "f9530b9eaed8a3d0eb41f0764fa7de74aad2ae815a97dee4fe8f882f5d562c38"
+      },
+      "resolution_links": []
+    },
+    {
+      "skill_id": "standard.guo_jia.skill_2",
+      "name": "遗计",
+      "source_text": "当你受到1点伤害后，你可以观看牌堆顶的两张牌，然后将这些牌交给任意角色。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/标/谋/郭嘉.txt",
+          "source_sha256": "0bfe340363008c9226afce8b469a4b2501f4ee460fa7c20bb29e718ba0d1ef16",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "AFTER_DAMAGE",
+        "optional": true,
+        "when": {
+          "op": "EQ",
+          "args": [
+            {
+              "ref": "event.target"
+            },
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "repeat": {
+          "ref": "event.payload.final_amount"
+        },
+        "effects": [
+          {
+            "op": "ALLOCATE_TOP",
+            "count": 2
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "AFTER_DAMAGE"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_move",
+        "damage"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "OPTIONAL_TRIGGER",
+        "triggers": [
+          "AFTER_DAMAGE"
+        ],
+        "conditions": [
+          "target=owner; per actual damage point"
+        ],
+        "costs": [],
+        "targets": [
+          "any living recipients"
+        ],
+        "effects": [
+          "view top 2; allocate each to any recipient"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "0bfe340363008c9226afce8b469a4b2501f4ee460fa7c20bb29e718ba0d1ef16",
+        "activation_type": "TRIGGERED_OPTIONAL",
+        "timing": [
+          {
+            "event": "AFTER_DAMAGE"
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "AFTER_DAMAGE"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "repeat": [
+              "repeat"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "rule_notes": [
+        "自己受到伤害后按最终伤害点数逐次处理，每次取牌堆顶2张并指定存活接收者；私人查看不自动公开给所有角色。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "57d664ab175cd9873c164a74bf6a48c25ce9e096e32483adde95174f9c43c09c",
+        "notes_sha256": "c822b45ff763752ed984ce7be39b4d578c4251b0ee8f786c18348d475480a1c8"
+      },
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

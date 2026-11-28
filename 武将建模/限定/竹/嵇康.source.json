@@ -1,0 +1,361 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/竹/嵇康",
+  "general_id": "limited.嵇康",
+  "display_name": "嵇康",
+  "package": "限定",
+  "category": "竹",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "音",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "限定",
+      "sub": "竹",
+      "name": "嵇康",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "音",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/限定/竹/嵇康.txt",
+    "sha256": "924169db542e371e59a75e9c0fa1cd1b333d6a3fbfa4b2cb2f0ea7ea88548002",
+    "raw_text": "嵇康\r\n\r\n【激慨】 锁定技，你的回合外，其他角色不能响应你使用的牌；你的回合内，你不能响应其他角色使用的牌。\r\n【清狂】 出牌阶段，你可以弃置一张牌（每种颜色限一次），并摸两张牌。若如此做，结束阶段，你弃置本回合以此法获得的所有手牌。\r\n【音忆】 当你失去牌时，你获得一个\"音\"标记，音标记上限为5个。一名角色的结束阶段，你可以弃置三个\"音\"标记，并选择一项：1.弃置一张牌并视为对该角色使用一张杀。2.摸一张牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.嵇康.skill_1",
+      "name": "激慨",
+      "source_text": "锁定技，你的回合外，其他角色不能响应你使用的牌；你的回合内，你不能响应其他角色使用的牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/竹/嵇康.txt",
+          "source_sha256": "924169db542e371e59a75e9c0fa1cd1b333d6a3fbfa4b2cb2f0ea7ea88548002",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "blocked_opponent_responses": {
+          "all_responses": true,
+          "owner_when": {
+            "op": "NE",
+            "args": [
+              {
+                "ref": "world.turn_state.actor"
+              },
+              {
+                "ref": "owner"
+              }
+            ]
+          }
+        },
+        "self_response_blocked": {
+          "own_turn_only": true
+        }
+      },
+      "activation_type": "PASSIVE_MODIFIER",
+      "timing": [
+        {
+          "event": "RULE_QUERY",
+          "property": "response_permission"
+        },
+        {
+          "event": "RULE_QUERY",
+          "property": "response_permission"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "response_permission"
+          },
+          "ir_path": [
+            "blocked_opponent_responses"
+          ],
+          "optional": false
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "limited.嵇康.skill_2",
+      "name": "清狂",
+      "source_text": "出牌阶段，你可以弃置一张牌（每种颜色限一次），并摸两张牌。若如此做，结束阶段，你弃置本回合以此法获得的所有手牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/竹/嵇康.txt",
+          "source_sha256": "924169db542e371e59a75e9c0fa1cd1b333d6a3fbfa4b2cb2f0ea7ea88548002",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "cards": {
+          "zones": [
+            "HAND",
+            "EQUIPMENT"
+          ],
+          "min": 1,
+          "max": 1
+        },
+        "costs": [
+          {
+            "op": "DISCARD_SELECTED"
+          }
+        ],
+        "effects": [
+          {
+            "op": "QINGKUANG"
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "PHASE_START_FINISH",
+            "optional": false,
+            "when": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "QINGKUANG_END"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        },
+        {
+          "event": "PHASE_START_FINISH"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "bindings": {
+            "cards": [
+              "cards"
+            ],
+            "costs": [
+              "costs"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": null,
+            "scope": null
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "PHASE_START_FINISH"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "limited.嵇康.skill_3",
+      "name": "音忆",
+      "source_text": "当你失去牌时，你获得一个\"音\"标记，音标记上限为5个。一名角色的结束阶段，你可以弃置三个\"音\"标记，并选择一项：1.弃置一张牌并视为对该角色使用一张杀。2.摸一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/竹/嵇康.txt",
+          "source_sha256": "924169db542e371e59a75e9c0fa1cd1b333d6a3fbfa4b2cb2f0ea7ea88548002",
+          "line_start": 5
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "listeners": [
+          {
+            "stage": "AFTER_CARD_MOVE",
+            "optional": false,
+            "when": {
+              "op": "YINYI_LOSS",
+              "args": [
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "YINYI_MARK"
+              }
+            ]
+          },
+          {
+            "stage": "PHASE_START_FINISH",
+            "optional": true,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "GT",
+                  "args": [
+                    {
+                      "op": "CHAR_MARK",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "音"
+                      ]
+                    },
+                    2
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "YINYI"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "AFTER_CARD_MOVE"
+        },
+        {
+          "event": "PHASE_START_FINISH"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "AFTER_CARD_MOVE"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_FINISH"
+          },
+          "ir_path": [
+            "listeners",
+            1
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              1,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              1,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

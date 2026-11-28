@@ -1,0 +1,88 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "万象/艮/吕岱",
+  "general_id": "myriad.吕岱",
+  "display_name": "吕岱",
+  "package": "万象",
+  "category": "艮",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "万象",
+      "sub": "艮",
+      "name": "吕岱",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/万象/艮/吕岱.txt",
+    "sha256": "a21ca2caee8e056e9f15f9b694e3d1a42875353d6c9e45a7b27fb7798fbd7226",
+    "raw_text": "吕岱\r\n\r\n【勤国】 当你于回合内使用一张装备牌后，可以视为你使用了一张普通【杀】（不计次数且不受次数限制）；当你装备区里的牌数发生变化时，若变化后的牌数等于你的体力值，则你回复1点体力。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.吕岱.skill_1",
+      "name": "勤国",
+      "source_text": "当你于回合内使用一张装备牌后，可以视为你使用了一张普通【杀】（不计次数且不受次数限制）；当你装备区里的牌数发生变化时，若变化后的牌数等于你的体力值，则你回复1点体力。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/艮/吕岱.txt",
+          "source_sha256": "a21ca2caee8e056e9f15f9b694e3d1a42875353d6c9e45a7b27fb7798fbd7226",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property",
+        "hp",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

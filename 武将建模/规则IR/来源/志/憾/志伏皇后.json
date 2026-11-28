@@ -1,0 +1,489 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "志/憾/志伏皇后",
+  "general_id": "zhi.伏皇后",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将原始信息/志/憾/志伏皇后.txt",
+    "sha256": "22ed4009e9b7214f17e1cb770a368357f469cb324bac888de8ba5bd43625cdbe",
+    "raw_text": "志伏皇后\r\n\r\n【危鸾】 每轮开始时，你可以将摸牌阶段摸牌数、手牌上限、出杀次数、攻击范围的+1值分配至你和一名其他角色直到本轮结束。若你与其的总加值不相等，则各失去1点体力。\r\n【纾隤】 限定技，出牌阶段，你可以令一名角色不能成为其他角色使用普通锦囊牌的目标，直到其下次回复体力。你死亡后，其失去此效果。\r\n【祛僭】 出牌阶段限一次，你可以视为使用一张【杀】。若此【杀】造成伤害，你可以删除“危鸾”的一项效果，并令剩余所有效果的数值+1。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "zhi.伏皇后.skill_1",
+      "name": "危鸾",
+      "source_text": "每轮开始时，你可以将摸牌阶段摸牌数、手牌上限、出杀次数、攻击范围的+1值分配至你和一名其他角色直到本轮结束。若你与其的总加值不相等，则各失去1点体力。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "TURN_START"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "ROUND_BOUNDARY",
+              "args": [
+                "START"
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "ref": "owner"
+                    }
+                  ],
+                  "min": 1,
+                  "max": 1
+                }
+              },
+              {
+                "id": "allocation",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ALLOCATION",
+                "optional": false,
+                "selector": {
+                  "resources": {
+                    "op": "STATE",
+                    "args": [
+                      {
+                        "ref": "owner"
+                      },
+                      "weilan_effects"
+                    ]
+                  },
+                  "recipients": [
+                    {
+                      "ref": "owner"
+                    },
+                    {
+                      "ref": "choice.target"
+                    }
+                  ],
+                  "each_resource_indivisible": true
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "FOR_EACH",
+                "collection": {
+                  "op": "STATE",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "weilan_effects"
+                  ]
+                },
+                "effects": [
+                  {
+                    "op": "MODIFIER",
+                    "property": {
+                      "ref": "item.property"
+                    },
+                    "operation": "ADD",
+                    "value": {
+                      "ref": "item.value"
+                    },
+                    "player": {
+                      "ref": "choice.allocation"
+                    },
+                    "expires": "ROUND_END",
+                    "allocation": "WHOLE_BONUS_TO_ONE_OF_TWO_PLAYERS"
+                  }
+                ]
+              },
+              {
+                "op": "IF",
+                "condition": {
+                  "op": "NE",
+                  "args": [
+                    {
+                      "op": "SUM",
+                      "args": [
+                        {
+                          "op": "SELECT",
+                          "args": [
+                            {
+                              "ref": "choice.allocation"
+                            },
+                            {
+                              "player": {
+                                "ref": "owner"
+                              },
+                              "field": "value"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "op": "SUM",
+                      "args": [
+                        {
+                          "op": "SELECT",
+                          "args": [
+                            {
+                              "ref": "choice.allocation"
+                            },
+                            {
+                              "player": {
+                                "ref": "choice.target"
+                              },
+                              "field": "value"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "op": "LOSE_HP",
+                    "target": {
+                      "ref": "owner"
+                    },
+                    "amount": 1
+                  },
+                  {
+                    "op": "LOSE_HP",
+                    "target": {
+                      "ref": "choice.target"
+                    },
+                    "amount": 1
+                  }
+                ],
+                "otherwise": []
+              }
+            ],
+            "usage_limits": [],
+            "duration": "ROUND_END",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {
+          "weilan_effects": {
+            "initial": [
+              {
+                "property": "phase_draw_count",
+                "value": 1
+              },
+              {
+                "property": "hand_limit",
+                "value": 1
+              },
+              {
+                "property": "slash_limit",
+                "value": 1
+              },
+              {
+                "property": "attack_range",
+                "value": 1
+              }
+            ],
+            "scope": "MATCH"
+          }
+        },
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "zhi.伏皇后.skill_1",
+        "source_sha256": "78e730a3c25caaacec44b5ce6f7a2c722d6930394a63290151505bf8aadb0add"
+      },
+      "rule_ir_sha256": "2762fb1a6f23c5c8027764515e078403dc7e821b40fe7735d54aa35278315c27"
+    },
+    {
+      "skill_id": "zhi.伏皇后.skill_2",
+      "name": "纾隤",
+      "source_text": "限定技，出牌阶段，你可以令一名角色不能成为其他角色使用普通锦囊牌的目标，直到其下次回复体力。你死亡后，其失去此效果。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "LIMITED",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [],
+                  "min": 1,
+                  "max": 1
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "MODIFIER",
+                "property": "ordinary_trick_target_prohibited",
+                "operation": "SET",
+                "value": true,
+                "player": {
+                  "ref": "choice.target"
+                },
+                "expires": "UNTIL_RECOVER",
+                "other_users_only": true,
+                "remove_on_owner_death": true
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "MATCH",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "UNTIL_RECOVER",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "zhi.伏皇后.skill_2",
+        "source_sha256": "87a4822b09ae85685ae3fb3998b18db0a5d685d36aa5ff93f1eaab1b86a385b9"
+      },
+      "rule_ir_sha256": "a1f704a15f5835bbbc2d94fe85114cb7069b11727417bdfa60538fdc8a7ea773"
+    },
+    {
+      "skill_id": "zhi.伏皇后.skill_3",
+      "name": "祛僭",
+      "source_text": "出牌阶段限一次，你可以视为使用一张【杀】。若此【杀】造成伤害，你可以删除“危鸾”的一项效果，并令剩余所有效果的数值+1。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "ref": "owner"
+                    }
+                  ],
+                  "min": 1,
+                  "max": 1
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "DEFER",
+                "node": "CARD_USE_END",
+                "child": {
+                  "op": "USE_CARD",
+                  "player": {
+                    "ref": "owner"
+                  },
+                  "name": "杀",
+                  "targets": {
+                    "ref": "choice.target"
+                  },
+                  "virtual": true,
+                  "validation": [
+                    "SKILL_GRANTED_USE_WINDOW",
+                    "NORMAL_TARGETS",
+                    "NORMAL_DISTANCE",
+                    "NORMAL_QUOTA"
+                  ]
+                },
+                "effects": [
+                  {
+                    "op": "IF",
+                    "condition": {
+                      "op": "GT",
+                      "args": [
+                        {
+                          "ref": "child.damage_total"
+                        },
+                        0
+                      ]
+                    },
+                    "then": [
+                      {
+                        "op": "CHOOSE",
+                        "id": "remove",
+                        "player": {
+                          "ref": "owner"
+                        },
+                        "optional": true,
+                        "selector": {
+                          "op": "STATE",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "weilan_effects"
+                          ]
+                        },
+                        "effects": [
+                          {
+                            "op": "SET_STATE",
+                            "name": "weilan_effects",
+                            "value": {
+                              "op": "SELECT",
+                              "args": [
+                                {
+                                  "op": "STATE",
+                                  "args": [
+                                    {
+                                      "ref": "owner"
+                                    },
+                                    "weilan_effects"
+                                  ]
+                                },
+                                {
+                                  "exclude": {
+                                    "ref": "choice.remove"
+                                  }
+                                }
+                              ]
+                            },
+                            "scope": "MATCH"
+                          },
+                          {
+                            "op": "FOR_EACH",
+                            "collection": {
+                              "op": "STATE",
+                              "args": [
+                                {
+                                  "ref": "owner"
+                                },
+                                "weilan_effects"
+                              ]
+                            },
+                            "effects": [
+                              {
+                                "op": "ADD_STATE",
+                                "name": "weilan_effects",
+                                "key": {
+                                  "ref": "item.property"
+                                },
+                                "value": 1
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "otherwise": []
+                  }
+                ]
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "zhi.伏皇后.skill_3",
+        "source_sha256": "14e7974fa30928e4c513425beb11c0e5175e35b391add5d334dc70a0daed1e20"
+      },
+      "rule_ir_sha256": "60e7e62a19590e81a02eddea4bf2f9560eca60b3f3698426887268d602406f47"
+    }
+  ],
+  "mechanism_contracts": {}
+}

@@ -1,0 +1,222 @@
+- generic [ref=f6e1]:
+  - iframe [ref=f6e2]:
+    - generic [ref=f7e1]:
+      - main [ref=f7e2]:
+        - generic [ref=f7e3]:
+          - strong [ref=f7e4]: Grok：当前没有模型进程运行
+          - paragraph [ref=f7e5]: 当前任务：真实录像试用页面
+          - generic [ref=f7e6]: 最近输出：72秒前；本轮第2次启动
+        - generic [ref=f7e7]:
+          - strong [ref=f7e8]: Codex：工作中
+          - paragraph [ref=f7e9]: 真实录像页面联调：完整手动确认、建议和状态显示
+          - generic [ref=f7e10]: 状态刷新：17:11:36
+        - generic [ref=f7e11]:
+          - button "暂停后台开发" [ref=f7e12] [cursor=pointer]
+          - button "恢复" [ref=f7e13] [cursor=pointer]
+          - generic [ref=f7e14]: 可以随时在聊天里提问或改要求。
+      - status
+  - banner [ref=f6e3]:
+    - generic [ref=f6e4]: 本地试用 / 真实录像
+    - heading "录像牌局：读帧、纠正、看条件提示" [level=1] [ref=f6e5]
+    - paragraph [ref=f6e6]: 按“录像 → 手动纠正 → 建议”三列顺序操作。识别结果始终是候选，只有你的手动确认才作为建议依据。
+  - main [ref=f6e7]:
+    - region [ref=f6e8]:
+      - heading "一、录像与当前帧" [level=2] [ref=f6e9]
+      - generic [ref=f6e10]:
+        - generic [ref=f6e11]:
+          - generic [ref=f6e12]: 录像
+          - combobox "录像" [ref=f6e13]:
+            - option "请选择录像…"
+            - option "06b592915bd41c9602c3ab9258446797.mp4" [selected]
+            - option "1d5c3478998485b40c1f8a399d344d42.mp4"
+            - option "20e938f007c6bac42124c2837fc0ff36.mp4"
+            - option "56c547b6e0637e0501b40013c81b52cc.mp4"
+            - option "5ec1410fe2fea0918818f9c8f640273c.mp4"
+            - option "6409af2b9097366bff85d37e94dbb7ea.mp4"
+            - option "77d982182c5e2bca1d4358fc4a5683e9.mp4"
+            - option "8ad1637639f8e85c7cd60283d2a2afcf.mp4"
+            - option "a4741e4f1cf4beec8b337039cf1380c5.mp4"
+            - option "b64bd4101f38f09fb84bd00a3e08efb9.mp4"
+            - option "c93108554ad92d98e6e4a4747db7e9de.mp4"
+            - option "e3403840cbe7840ef5c5e54713ed95f3.mp4"
+        - button "刷新列表" [ref=f6e15] [cursor=pointer]
+      - generic [ref=f6e17]:
+        - generic [ref=f6e18]:
+          - generic [ref=f6e19]: 定位时间（秒）
+          - spinbutton "定位时间（秒）" [ref=f6e20]: "60"
+        - button "跳到该时间" [active] [ref=f6e22] [cursor=pointer]
+        - button "读取当前画面" [ref=f6e24] [cursor=pointer]
+      - paragraph [ref=f6e25]: 录像可用内置进度条与播放按钮自行定位；上面的定位框只用于精确跳转。重新读数会重置右侧手动表单。
+      - generic [ref=f6e26]:
+        - img "当前帧截图，读取后显示" [ref=f6e27]
+        - paragraph [ref=f6e28]: 尚未读取画面。选好录像并把进度停到要分析的瞬间，再点“读取当前画面”。
+      - status [ref=f6e29]: 已跳到 60.0 秒附近，点“读取当前画面”抓取这一帧。
+    - region [ref=f6e30]:
+      - heading "二、手动纠正" [level=2] [ref=f6e31]
+      - generic [ref=f6e32]:
+        - heading "我的手牌" [level=3] [ref=f6e33]
+        - paragraph [ref=f6e34]: 每张牌的名称须核对；花色与点数可以留空，相关限制仍需自行确认。
+        - table [ref=f6e35]:
+          - rowgroup [ref=f6e36]:
+            - row [ref=f6e37]:
+              - columnheader "名称" [ref=f6e38]
+              - columnheader "花色" [ref=f6e39]
+              - columnheader "点数" [ref=f6e40]
+              - columnheader [ref=f6e41]
+          - rowgroup [ref=f6e42]:
+            - row [ref=f6e177]:
+              - cell [ref=f6e178]:
+                - combobox "牌名" [ref=f6e179]
+              - cell "不填" [ref=f6e180]:
+                - combobox "花色" [ref=f6e181]:
+                  - option "不填" [selected]
+                  - option "黑桃"
+                  - option "梅花"
+                  - option "红桃"
+                  - option "方块"
+              - cell [ref=f6e182]:
+                - spinbutton "点数" [ref=f6e183]
+              - cell [ref=f6e184]:
+                - button "删除" [ref=f6e185] [cursor=pointer]
+        - generic [ref=f6e52]:
+          - button "添加一张" [ref=f6e53] [cursor=pointer]
+          - button "从候选逐张添加" [disabled] [ref=f6e54]
+          - generic [ref=f6e55]: 候选不会自动确认；提交前请核对所有牌名。
+      - generic [ref=f6e56]:
+        - heading "四人状态" [level=3] [ref=f6e57]
+        - paragraph [ref=f6e58]: 位置固定：P1 自己、P2 上方、P3 左侧、P4 右侧。阵营必须你自己确认，页面不会按显示顺序推断。体力、上限、手数留空表示未知，需要在出建议前补齐。
+        - table [ref=f6e59]:
+          - rowgroup [ref=f6e60]:
+            - row [ref=f6e61]:
+              - columnheader "位置 / 角色" [ref=f6e62]
+              - columnheader "武将（可编辑）" [ref=f6e63]
+              - columnheader "体力" [ref=f6e64]
+              - columnheader "上限" [ref=f6e65]
+              - columnheader "手数" [ref=f6e66]
+              - columnheader "阵营" [ref=f6e67]
+              - columnheader "范围" [ref=f6e68]
+              - columnheader "装备" [ref=f6e69]
+              - columnheader "连环" [ref=f6e70]
+          - rowgroup [ref=f6e71]:
+            - row [ref=f6e186]:
+              - cell "P1 自己" [ref=f6e187]:
+                - text: P1
+                - generic [ref=f6e188]: 自己
+              - cell [ref=f6e189]:
+                - combobox "自己武将" [ref=f6e190]
+              - cell [ref=f6e191]:
+                - spinbutton "自己体力" [ref=f6e192]
+              - cell [ref=f6e193]:
+                - spinbutton "自己上限" [ref=f6e194]
+              - cell [ref=f6e195]:
+                - spinbutton "自己手数" [ref=f6e196]
+              - cell "未确认" [ref=f6e197]:
+                - combobox "自己阵营" [ref=f6e198]:
+                  - option "未确认" [selected]
+                  - option "0 我方"
+                  - option "1 对方"
+              - cell [ref=f6e199]:
+                - checkbox "自己在你的攻击范围内" [ref=f6e201]
+              - cell [ref=f6e202]:
+                - textbox "自己装备" [ref=f6e203]:
+                  - /placeholder: 无则留空
+              - cell [ref=f6e204]:
+                - checkbox "自己连环" [ref=f6e205]
+            - row [ref=f6e206]:
+              - cell "P2 上方" [ref=f6e207]:
+                - text: P2
+                - generic [ref=f6e208]: 上方
+              - cell [ref=f6e209]:
+                - combobox "上方武将" [ref=f6e210]
+              - cell [ref=f6e211]:
+                - spinbutton "上方体力" [ref=f6e212]
+              - cell [ref=f6e213]:
+                - spinbutton "上方上限" [ref=f6e214]
+              - cell [ref=f6e215]:
+                - spinbutton "上方手数" [ref=f6e216]
+              - cell "未确认" [ref=f6e217]:
+                - combobox "上方阵营" [ref=f6e218]:
+                  - option "未确认" [selected]
+                  - option "0 我方"
+                  - option "1 对方"
+              - cell [ref=f6e219]:
+                - checkbox "上方在你的攻击范围内" [ref=f6e221]
+              - cell [ref=f6e222]:
+                - textbox "上方装备" [ref=f6e223]:
+                  - /placeholder: 无则留空
+              - cell [ref=f6e224]:
+                - checkbox "上方连环" [ref=f6e225]
+            - row [ref=f6e226]:
+              - cell "P3 左侧" [ref=f6e227]:
+                - text: P3
+                - generic [ref=f6e228]: 左侧
+              - cell [ref=f6e229]:
+                - combobox "左侧武将" [ref=f6e230]
+              - cell [ref=f6e231]:
+                - spinbutton "左侧体力" [ref=f6e232]
+              - cell [ref=f6e233]:
+                - spinbutton "左侧上限" [ref=f6e234]
+              - cell [ref=f6e235]:
+                - spinbutton "左侧手数" [ref=f6e236]
+              - cell "未确认" [ref=f6e237]:
+                - combobox "左侧阵营" [ref=f6e238]:
+                  - option "未确认" [selected]
+                  - option "0 我方"
+                  - option "1 对方"
+              - cell [ref=f6e239]:
+                - checkbox "左侧在你的攻击范围内" [ref=f6e241]
+              - cell [ref=f6e242]:
+                - textbox "左侧装备" [ref=f6e243]:
+                  - /placeholder: 无则留空
+              - cell [ref=f6e244]:
+                - checkbox "左侧连环" [ref=f6e245]
+            - row [ref=f6e246]:
+              - cell "P4 右侧" [ref=f6e247]:
+                - text: P4
+                - generic [ref=f6e248]: 右侧
+              - cell [ref=f6e249]:
+                - combobox "右侧武将" [ref=f6e250]
+              - cell [ref=f6e251]:
+                - spinbutton "右侧体力" [ref=f6e252]
+              - cell [ref=f6e253]:
+                - spinbutton "右侧上限" [ref=f6e254]
+              - cell [ref=f6e255]:
+                - spinbutton "右侧手数" [ref=f6e256]
+              - cell "未确认" [ref=f6e257]:
+                - combobox "右侧阵营" [ref=f6e258]:
+                  - option "未确认" [selected]
+                  - option "0 我方"
+                  - option "1 对方"
+              - cell [ref=f6e259]:
+                - checkbox "右侧在你的攻击范围内" [ref=f6e261]
+              - cell [ref=f6e262]:
+                - textbox "右侧装备" [ref=f6e263]:
+                  - /placeholder: 无则留空
+              - cell [ref=f6e264]:
+                - checkbox "右侧连环" [ref=f6e265]
+        - paragraph [ref=f6e152]: “范围”指该角色当前是否在你的攻击范围内。装备用逗号分隔，使用实际牌名，例如：赤兔、八卦阵；没有装备请留空。连环状态也须核对。
+      - generic [ref=f6e153]:
+        - heading "提交前确认" [level=3] [ref=f6e154]
+        - generic [ref=f6e155]:
+          - generic [ref=f6e156]:
+            - text: 本阶段已用杀次数
+            - spinbutton "本阶段已用杀次数" [ref=f6e157]
+          - generic [ref=f6e158]:
+            - text: 本回合已用酒次数
+            - spinbutton "本回合已用酒次数" [ref=f6e159]
+        - generic [ref=f6e160]:
+          - checkbox "确认手牌已核对" [ref=f6e161]
+          - generic [ref=f6e162]: 确认手牌已核对
+        - generic [ref=f6e163]:
+          - checkbox "我正在出牌；本次只分析基础牌，武将技能和装备限制需自行核对" [ref=f6e164]
+          - generic [ref=f6e165]: 我正在出牌；本次只分析基础牌，武将技能和装备限制需自行核对
+        - paragraph [ref=f6e166]: 两项确认都勾选后才能请求建议
+        - generic [ref=f6e167]:
+          - button "给出建议" [disabled] [ref=f6e168]
+          - button "放弃本次手动修改" [disabled] [ref=f6e169]
+        - paragraph [ref=f6e170]: “放弃本次手动修改”会把第二列恢复成这一帧的候选值与初始状态。修改任意字段都会让右侧已有建议标记为过期，需要重新请求。
+      - group [ref=f6e171]:
+        - generic "查看将提交的原始数据" [ref=f6e172] [cursor=pointer]
+    - region [ref=f6e173]:
+      - heading "三、建议" [level=2] [ref=f6e174]
+      - paragraph [ref=f6e266]: 已切换录像。完成确认后可重新给出建议。

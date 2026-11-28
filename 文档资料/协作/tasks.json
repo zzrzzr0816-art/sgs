@@ -1,0 +1,278 @@
+{
+  "schema_version": "sgs-team-tasks/1.0",
+  "owner": "control",
+  "phase": "GROK_CODEX_COLLABORATION_ACTIVE",
+  "source_user_authorization": "文档资料/协作/用户授权与新增约束.md",
+  "videos": "已收到D:/sgs/video内12段，2630.36秒，430199595字节；同场分组待核验",
+  "tasks": [
+    {
+      "task_id": "CONTROL-001",
+      "role": "control",
+      "status": "ACCEPTED",
+      "depends_on": [],
+      "code_write_lease": false,
+      "write_files": [
+        "屏幕桥接/pipeline_contracts.py",
+        "测试/test_pipeline_contracts.py",
+        "文档资料/协作/dispatch/*",
+        "文档资料/协作/tasks.json",
+        "文档资料/协作/threads.json",
+        "文档资料/协作/reports/control.md",
+        "屏幕桥接/pipeline.py",
+        "屏幕桥接/pipeline_viewer.py",
+        "屏幕桥接/pipeline_web/index.html",
+        "测试/test_pipeline_entry.py",
+        "文档资料/协作/05_离线入口与验收.md"
+      ],
+      "validation": "Shared contract, actual dispatch, all role integration and browser QA complete; 254 tests + 77 subtests"
+    },
+    {
+      "task_id": "VISION-001",
+      "role": "vision",
+      "status": "ACCEPTED",
+      "depends_on": [
+        "CONTROL-001"
+      ],
+      "code_write_lease": false,
+      "validation": "Integrated round1: 92 passed, 7 subtests; network 0/0"
+    },
+    {
+      "task_id": "RULES-001",
+      "role": "rules",
+      "status": "ACCEPTED",
+      "depends_on": [
+        "CONTROL-001"
+      ],
+      "code_write_lease": false,
+      "validation": "Integrated round1: 92 passed, 7 subtests; network 0/0"
+    },
+    {
+      "task_id": "STATE-001",
+      "role": "state",
+      "status": "ACCEPTED",
+      "depends_on": [
+        "CONTROL-001",
+        "VISION-001"
+      ],
+      "code_write_lease": false,
+      "validation": "round2 81 tests + 70 subtests; structured replay CLI generated 2 aligned records"
+    },
+    {
+      "task_id": "PLAN-001",
+      "role": "planner",
+      "status": "ACCEPTED",
+      "depends_on": [
+        "CONTROL-001",
+        "RULES-001"
+      ],
+      "code_write_lease": false,
+      "validation": "round2 81 tests + 70 subtests"
+    },
+    {
+      "task_id": "EXEC-001",
+      "role": "execution",
+      "status": "ACCEPTED",
+      "depends_on": [
+        "CONTROL-001",
+        "STATE-001",
+        "PLAN-001"
+      ],
+      "code_write_lease": false,
+      "validation": "Dry-run 5-step sequence; missing real-world UI mapping rejected; final aggregate passed"
+    },
+    {
+      "task_id": "VISION-002",
+      "role": "vision",
+      "status": "ACCEPTED",
+      "depends_on": [
+        "VISION-001"
+      ],
+      "code_write_lease": false,
+      "scope": [
+        "屏幕桥接/region_observer.py",
+        "屏幕桥接/frame_buffer.py",
+        "测试/test_video_source.py",
+        "屏幕桥接/vision_backends/__init__.py",
+        "测试/test_vision_backends.py"
+      ],
+      "reason": "Independent review: stream window change and duplicate frame IDs",
+      "validation": "54 tests including entry/backend/state candidate integration passed; final aggregate passed"
+    },
+    {
+      "task_id": "VISION-003",
+      "role": "vision",
+      "status": "ACCEPTED",
+      "depends_on": [
+        "VISION-002"
+      ],
+      "code_write_lease": false,
+      "scope": [
+        "屏幕桥接/scene_layout.py",
+        "屏幕桥接/vision_backends/",
+        "测试/test_real_video_layout.py",
+        "对局记录/协作开发/vision/real-video-baseline/"
+      ],
+      "partial_validation": "144 integration tests passed; saved v2 real sample results awaiting final review",
+      "validation": "144 integration tests; saved V1/V2 real sample review, no independent accuracy"
+    },
+    {
+      "task_id": "STATE-002",
+      "role": "state",
+      "status": "ACCEPTED",
+      "depends_on": [
+        "STATE-001"
+      ],
+      "code_write_lease": false,
+      "scope": [
+        "屏幕桥接/video_annotation.py",
+        "测试/test_video_annotation.py",
+        "对局记录/协作开发/state/real-video-annotation/"
+      ],
+      "validation": "144 integration tests passed; manual 3→2 HP label visually reviewed by control"
+    },
+    {
+      "task_id": "PLAN-002",
+      "role": "planner",
+      "status": "ACCEPTED",
+      "code_write_lease": false,
+      "depends_on": [
+        "PLAN-001"
+      ],
+      "scope": [
+        "决策引擎/local_policy_adapter.py",
+        "测试/test_local_policy_adapter.py",
+        "文档资料/协作/reports/planner.md"
+      ],
+      "validation": "33 role tests + 36 subtests; control local-policy CLI demo passed rule step/replay"
+    },
+    {
+      "task_id": "STATE-003-PREP",
+      "role": "state",
+      "status": "ACCEPTED",
+      "code_write_lease": false
+    },
+    {
+      "task_id": "RULES-002-PREP",
+      "role": "rules",
+      "status": "ACCEPTED",
+      "code_write_lease": false,
+      "validation": "source-bound structured gaps/8 combinations/10-node graph reviewed; no install"
+    },
+    {
+      "task_id": "EXEC-002-REVIEW",
+      "role": "execution",
+      "status": "ACCEPTED",
+      "code_write_lease": false,
+      "findings": [
+        "HP_CHANGED equal endpoints accepted",
+        "fact.frame_indices accepts float"
+      ]
+    },
+    {
+      "task_id": "STATE-003",
+      "role": "state",
+      "status": "ACCEPTED",
+      "code_write_lease": false,
+      "depends_on": [
+        "STATE-003-PREP"
+      ],
+      "scope": [
+        "屏幕桥接/semantic_state.py",
+        "屏幕桥接/video_annotation.py",
+        "测试/test_semantic_state.py",
+        "测试/test_video_annotation.py"
+      ],
+      "validation": "183 control integration tests + 28 subtests; proofs separate from scheduler until PLAN-003"
+    },
+    {
+      "task_id": "RULES-002",
+      "role": "rules",
+      "status": "PAUSED_BY_USER",
+      "code_write_lease": false,
+      "depends_on": [
+        "RULES-002-PREP"
+      ],
+      "scope": [
+        "世界模型/program_registry.py",
+        "世界模型/program_bindings.json",
+        "世界模型/runtime_compiler.py",
+        "世界模型/standard_runtime.py",
+        "世界模型/rule_capabilities.py",
+        "测试/test_program_registry.py"
+      ],
+      "status_before_pause": "READY_FOR_REVIEW"
+    },
+    {
+      "task_id": "PLAN-003",
+      "role": "planner",
+      "status": "PAUSED_BY_USER",
+      "code_write_lease": false,
+      "depends_on": [
+        "STATE-003",
+        "PLAN-002"
+      ],
+      "scope": [
+        "决策引擎/precompute_scheduler.py",
+        "测试/test_semantic_refresh.py"
+      ],
+      "status_before_pause": "RUNNING"
+    },
+    {
+      "task_id": "EXEC-003",
+      "role": "execution",
+      "status": "PAUSED_BY_USER",
+      "code_write_lease": false,
+      "depends_on": [
+        "PLAN-003",
+        "STATE-003"
+      ],
+      "scope": [
+        "屏幕桥接/action_executor.py",
+        "测试/test_execution_refresh.py"
+      ],
+      "dependency_state": "PUBLIC_API_FROZEN; PLAN_IMPLEMENTATION_FINISHING",
+      "status_before_pause": "RUNNING"
+    }
+  ],
+  "handoff_from_thread_id": "01a13ed5-1697-70d0-a823-88db2ebabdd1",
+  "contract_version": "screen-pipeline/1.0",
+  "validation": {
+    "tests_passed": 254,
+    "subtests_passed": 77,
+    "duration_seconds": 7.94,
+    "junit": "对局记录/协作开发/control/final-offline.xml",
+    "log": "对局记录/协作开发/control/final-offline.log",
+    "network_scope": "CURRENT_PYTHON_PROCESS",
+    "network_attempts": 0,
+    "successful_connections": 0,
+    "real_video_acceptance": false,
+    "live_ten_second_verified": false,
+    "real_input_sent": false
+  },
+  "next_work": [
+    {
+      "item": "真实视频分组、标注、模板/学习基线比较与独立录像准确率",
+      "input_status": "已收到12段，清单video-intake-20261016/manifest.json；V01开发，其他隔离待同场核验"
+    },
+    {
+      "item": "语义状态版本适配，保留观察revision和强失效门禁",
+      "status": "DESIGN_REQUIRED"
+    },
+    {
+      "item": "阵容/反制/起手牌与合法换牌收益评分",
+      "status": "NOT_IMPLEMENTED"
+    },
+    {
+      "item": "世界UID至视觉对象映射、技能模态与真实效果识别",
+      "status": "NOT_IMPLEMENTED"
+    },
+    {
+      "item": "真人机输入及端到端10秒验收",
+      "status": "GATED_BY_RECOGNITION_ACCEPTANCE"
+    }
+  ],
+  "latest_user_instruction": "Grok独立开发与Codex双向共同开发；30分钟接续；旧五分工暂停",
+  "phase_before_pause": "ALL_THREADS_RESUMED_20261016",
+  "pause_reason": "旧五个Codex分工保持暂停；用户已授权Grok与本总控共同开发",
+  "active_channel": "文档资料/协作/grokbuild/queue.json"
+}

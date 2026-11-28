@@ -1,0 +1,96 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "limited.谋黄盖",
+  "display_name": "谋黄盖",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "限定",
+  "source_category": "谋",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将原始信息/限定/谋/谋黄盖.txt",
+    "sha256": "80cf6b33ea30b36a522e2010b5048892d2d89f6d1ccf764b76f70c1eadd6eba7",
+    "raw_text": "谋黄盖\r\n\r\n【苦肉】 出牌阶段开始时，你可以交给其他角色一张牌，然后失去1点体力（若你交出的牌是【桃】或【酒】，则改为失去2点体力）。当你失去1点体力后，你获得2点[护甲]。\r\n【诈降】 锁定技，你于回合内使用的前X张牌无距离和次数限制且不可被响应，摸牌阶段，你多摸X张牌。（X为你已损失体力值）\r\n（机制说明·护甲：护甲是一种特殊的资源，可以帮助角色抵挡所受到的伤害，上限为5点。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.谋黄盖.skill_1",
+      "display_name": "苦肉",
+      "rule_text": "出牌阶段开始时，你可以交给其他角色一张牌，然后失去1点体力（若你交出的牌是【桃】或【酒】，则改为失去2点体力）。当你失去1点体力后，你获得2点[护甲]。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "play_phase"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/谋/谋黄盖.txt",
+          "source_sha256": "80cf6b33ea30b36a522e2010b5048892d2d89f6d1ccf764b76f70c1eadd6eba7",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "limited.谋黄盖.skill_2",
+      "display_name": "诈降",
+      "rule_text": "锁定技，你于回合内使用的前X张牌无距离和次数限制且不可被响应，摸牌阶段，你多摸X张牌。（X为你已损失体力值）",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/谋/谋黄盖.txt",
+          "source_sha256": "80cf6b33ea30b36a522e2010b5048892d2d89f6d1ccf764b76f70c1eadd6eba7",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [
+    "（机制说明·护甲：护甲是一种特殊的资源，可以帮助角色抵挡所受到的伤害，上限为5点。）"
+  ],
+  "source_issues": []
+}

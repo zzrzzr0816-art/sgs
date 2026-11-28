@@ -1,0 +1,240 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/始/刘巴",
+  "general_id": "limited.刘巴",
+  "display_name": "刘巴",
+  "package": "限定",
+  "category": "始",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "限定",
+      "sub": "始",
+      "name": "刘巴",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/限定/始/刘巴.txt",
+    "sha256": "19bd05246e450515131c1a2ad70c32ef91d8eb6d53f8d0251b1699047adf0295",
+    "raw_text": "刘巴\r\n\r\n【锻币】 限定技，出牌阶段，若所有角色手牌数之和大于场上角色数的两倍，你可以令所有其他角色弃置X张手牌（X为其手牌数的一半，向下取整，且至多为3），然后你可以选择一名角色，将随机三张被弃置的牌交给其。\r\n【统度】 每回合限一次，你成为其他角色使用牌的唯一目标时，你可以令一名角色重铸一张牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.刘巴.skill_1",
+      "name": "锻币",
+      "source_text": "限定技，出牌阶段，若所有角色手牌数之和大于场上角色数的两倍，你可以令所有其他角色弃置X张手牌（X为其手牌数的一半，向下取整，且至多为3），然后你可以选择一名角色，将随机三张被弃置的牌交给其。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/始/刘巴.txt",
+          "source_sha256": "19bd05246e450515131c1a2ad70c32ef91d8eb6d53f8d0251b1699047adf0295",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "limited": true,
+        "limit": 1,
+        "limit_scope": "MATCH",
+        "condition": {
+          "op": "GT",
+          "args": [
+            {
+              "op": "ADD",
+              "args": [
+                {
+                  "op": "HAND_COUNT",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "OTHER_HAND_TOTAL",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "MUL",
+              "args": [
+                2,
+                {
+                  "op": "LIVING_COUNT"
+                }
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "DUANBI"
+          }
+        ]
+      },
+      "activation_type": "LIMITED",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "LIMITED",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "bindings": {
+            "condition": [
+              "condition"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "MATCH"
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "limited.刘巴.skill_2",
+      "name": "统度",
+      "source_text": "每回合限一次，你成为其他角色使用牌的唯一目标时，你可以令一名角色重铸一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/始/刘巴.txt",
+          "source_sha256": "19bd05246e450515131c1a2ad70c32ef91d8eb6d53f8d0251b1699047adf0295",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "TARGET_CONFIRMED",
+        "optional": true,
+        "limit": 1,
+        "limit_scope": "TURN",
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "NE",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "SINGLE_TARGET_USE",
+              "args": [
+                {
+                  "ref": "event.payload.use_id"
+                }
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "TONGDU"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "TARGET_CONFIRMED"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "TARGET_CONFIRMED"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "TURN",
+            "increment": "ON_ACCEPTED_ACTIVATION"
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

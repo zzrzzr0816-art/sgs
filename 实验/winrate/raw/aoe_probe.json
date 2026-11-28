@@ -1,0 +1,314 @@
+{
+  "lineup": [
+    "标/虎/张飞",
+    "标/主/孙权",
+    "标/虎/赵云",
+    "标/主/刘备"
+  ],
+  "card_contract": {
+    "南蛮入侵": {
+      "target": {
+        "roles": [
+          "EFFECT_TARGET"
+        ],
+        "count": "AUTO",
+        "living": true,
+        "population": "OTHER_LIVING",
+        "order": "CURRENT_SEAT_ORDER_FROM_SOURCE"
+      },
+      "effects": [
+        {
+          "op": "DAMAGE",
+          "if": "RESPONSE_FAILED",
+          "amount": 1,
+          "nature": "NORMAL",
+          "target": "FAILED_RESPONDER",
+          "source": "CARD_USER"
+        }
+      ]
+    },
+    "万箭齐发": {
+      "target": {
+        "roles": [
+          "EFFECT_TARGET"
+        ],
+        "count": "AUTO",
+        "living": true,
+        "population": "OTHER_LIVING",
+        "order": "CURRENT_SEAT_ORDER_FROM_SOURCE"
+      },
+      "effects": [
+        {
+          "op": "DAMAGE",
+          "if": "RESPONSE_FAILED",
+          "amount": 1,
+          "nature": "NORMAL",
+          "target": "FAILED_RESPONDER",
+          "source": "CARD_USER"
+        }
+      ]
+    }
+  },
+  "scenarios": {
+    "ally_alive": {
+      "hp": {
+        "P1": 4,
+        "P2": 4,
+        "P3": 4,
+        "P4": 4
+      },
+      "alive": {
+        "P1": true,
+        "P2": true,
+        "P3": true,
+        "P4": true
+      },
+      "teams": {
+        "P1": 0,
+        "P2": 1,
+        "P3": 1,
+        "P4": 0
+      },
+      "aoe_effect_targets": [
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "aoe_hits_ally": true,
+      "scores": {
+        "play_policy": {
+          "weights": {
+            "card": 1,
+            "draw": 2,
+            "hp": 4,
+            "dying_exposure": 6,
+            "keep_dodge": 1,
+            "keep_rescue": 2,
+            "equip_empty_slot": 1
+          },
+          "rows": [
+            {
+              "type": "USE_CARD",
+              "score": 3,
+              "name": "南蛮入侵",
+              "terms": [
+                {
+                  "kind": "ASSAULT_TEAM_NET",
+                  "points": 3
+                }
+              ],
+              "unknowns": [
+                "NULLIFICATION_PER_TARGET",
+                "POST_DAMAGE_SKILLS",
+                "RESPONSES"
+              ],
+              "status": "ASSESSED"
+            },
+            {
+              "type": "END_PLAY_PHASE",
+              "score": 0,
+              "name": null,
+              "terms": [
+                {
+                  "kind": "DISCARD_EXCESS",
+                  "points": 0
+                }
+              ],
+              "unknowns": [],
+              "status": "ASSESSED"
+            }
+          ]
+        },
+        "resource_hint": [
+          {
+            "type": "END_PLAY_PHASE",
+            "name": null,
+            "hint": 0,
+            "targets": null
+          },
+          {
+            "type": "USE_CARD",
+            "name": "南蛮入侵",
+            "hint": -3.0,
+            "targets": []
+          }
+        ]
+      }
+    },
+    "ally_dead": {
+      "hp": {
+        "P1": 4,
+        "P2": 4,
+        "P3": 4,
+        "P4": 0
+      },
+      "alive": {
+        "P1": true,
+        "P2": true,
+        "P3": true,
+        "P4": false
+      },
+      "teams": {
+        "P1": 0,
+        "P2": 1,
+        "P3": 1,
+        "P4": 0
+      },
+      "aoe_effect_targets": [
+        "P2",
+        "P3"
+      ],
+      "aoe_hits_ally": false,
+      "scores": {
+        "play_policy": {
+          "weights": {
+            "card": 1,
+            "draw": 2,
+            "hp": 4,
+            "dying_exposure": 6,
+            "keep_dodge": 1,
+            "keep_rescue": 2,
+            "equip_empty_slot": 1
+          },
+          "rows": [
+            {
+              "type": "USE_CARD",
+              "score": 7,
+              "name": "南蛮入侵",
+              "terms": [
+                {
+                  "kind": "ASSAULT_TEAM_NET",
+                  "points": 7
+                }
+              ],
+              "unknowns": [
+                "NULLIFICATION_PER_TARGET",
+                "POST_DAMAGE_SKILLS",
+                "RESPONSES"
+              ],
+              "status": "ASSESSED"
+            },
+            {
+              "type": "USE_SKILL_CARD",
+              "score": 0,
+              "name": "杀",
+              "terms": [
+                {
+                  "kind": "SEQUENTIAL_SLASH_TEAM_NET",
+                  "points": 2
+                },
+                {
+                  "kind": "RESCUE_MATERIAL_OPPORTUNITY_COST",
+                  "points": -2
+                }
+              ],
+              "unknowns": [
+                "RESCUE_AND_TERMINAL_STOP",
+                "RESPONSES",
+                "RESPONSE_OUTCOME",
+                "SKILL_DAMAGE_AND_COUNTERATTACK"
+              ],
+              "status": "ASSESSED"
+            },
+            {
+              "type": "USE_SKILL_CARD",
+              "score": 0,
+              "name": "杀",
+              "terms": [
+                {
+                  "kind": "SEQUENTIAL_SLASH_TEAM_NET",
+                  "points": 2
+                },
+                {
+                  "kind": "RESCUE_MATERIAL_OPPORTUNITY_COST",
+                  "points": -2
+                }
+              ],
+              "unknowns": [
+                "RESCUE_AND_TERMINAL_STOP",
+                "RESPONSES",
+                "RESPONSE_OUTCOME",
+                "SKILL_DAMAGE_AND_COUNTERATTACK"
+              ],
+              "status": "ASSESSED"
+            },
+            {
+              "type": "END_PLAY_PHASE",
+              "score": 0,
+              "name": null,
+              "terms": [
+                {
+                  "kind": "DISCARD_EXCESS",
+                  "points": 0
+                }
+              ],
+              "unknowns": [],
+              "status": "ASSESSED"
+            }
+          ]
+        },
+        "resource_hint": [
+          {
+            "type": "END_PLAY_PHASE",
+            "name": null,
+            "hint": 0,
+            "targets": null
+          },
+          {
+            "type": "USE_SKILL_CARD",
+            "name": null,
+            "hint": -0.2,
+            "targets": [
+              "P2"
+            ]
+          },
+          {
+            "type": "USE_SKILL_CARD",
+            "name": null,
+            "hint": -0.2,
+            "targets": [
+              "P3"
+            ]
+          },
+          {
+            "type": "USE_CARD",
+            "name": "南蛮入侵",
+            "hint": -3.0,
+            "targets": []
+          }
+        ]
+      }
+    }
+  },
+  "fast_root_selection": {
+    "root_count": 2,
+    "max_root_candidates": 6,
+    "selected": [
+      {
+        "type": "END_PLAY_PHASE",
+        "name": null,
+        "targets": null
+      },
+      {
+        "type": "USE_CARD",
+        "name": "南蛮入侵",
+        "targets": []
+      }
+    ],
+    "selected_count": 2,
+    "aoe_among_selected": [
+      {
+        "type": "USE_CARD",
+        "name": "南蛮入侵",
+        "targets": []
+      }
+    ],
+    "aoe_eligible_in_root": [
+      {
+        "type": "USE_CARD",
+        "name": "南蛮入侵",
+        "targets": []
+      }
+    ]
+  }
+}

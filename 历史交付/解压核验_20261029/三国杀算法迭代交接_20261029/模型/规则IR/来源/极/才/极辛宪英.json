@@ -1,0 +1,413 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "极/才/极辛宪英",
+  "general_id": "ji.辛宪英",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将文本/极/才/极辛宪英.txt",
+    "sha256": "d48f0a9296b39a4ad983548c3669178966f6c2a01c9dcbbc5f74b62e7f02541f",
+    "raw_text": "极辛宪英\r\n\r\n【言正】 摸牌阶段，你可改为与一名其他角色各摸三张牌。若如此做，直到你的下回合开始，你或其下次造成伤害后，你弃置伤害来源区域内的一张牌。\r\n【高节】 出牌阶段开始时，你可以重铸自己区域内点数最大和最小的各一张牌。若如此做，你可以令一名角色摸两张牌或回复1点体力，然后本回合你不能对体力值小于你的角色使用此点数区间内的牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.辛宪英.skill_1",
+      "name": "言正",
+      "source_text": "摸牌阶段，你可改为与一名其他角色各摸三张牌。若如此做，直到你的下回合开始，你或其下次造成伤害后，你弃置伤害来源区域内的一张牌。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "DRAW_MODIFY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.target"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "op": "EVENT_REASON",
+                      "args": []
+                    },
+                    "phase_draw"
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "ref": "owner"
+                    }
+                  ],
+                  "min": 1,
+                  "max": 1
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "REPLACE_PHASE_DRAW",
+                "player": {
+                  "ref": "owner"
+                },
+                "draws": [
+                  {
+                    "player": {
+                      "ref": "owner"
+                    },
+                    "count": 3
+                  },
+                  {
+                    "player": {
+                      "ref": "choice.target"
+                    },
+                    "count": 3
+                  }
+                ]
+              },
+              {
+                "op": "SUBSCRIBE",
+                "node": "AFTER_DAMAGE_CAUSED",
+                "condition": {
+                  "op": "IN",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    [
+                      {
+                        "ref": "owner"
+                      },
+                      {
+                        "ref": "choice.target"
+                      }
+                    ]
+                  ]
+                },
+                "consume": "FIRST_MATCHING_EVENT",
+                "effects": [
+                  {
+                    "op": "SELECT_CARDS",
+                    "choice": {
+                      "id": "cards",
+                      "player": {
+                        "ref": "owner"
+                      },
+                      "type": "CARDS",
+                      "optional": false,
+                      "selector": {
+                        "owner": {
+                          "ref": "event.source"
+                        },
+                        "zones": [
+                          "HAND",
+                          "EQUIPMENT"
+                        ],
+                        "min": 1,
+                        "max": 1,
+                        "attributes": "EFFECTIVE"
+                      }
+                    },
+                    "player": {
+                      "ref": "owner"
+                    }
+                  },
+                  {
+                    "op": "DISCARD",
+                    "cards": {
+                      "ref": "choice.cards"
+                    },
+                    "actor": {
+                      "ref": "owner"
+                    },
+                    "destination": "DISCARD_PILE"
+                  }
+                ],
+                "expires": "OWNER_NEXT_TURN_START"
+              }
+            ],
+            "usage_limits": [],
+            "duration": "OWNER_NEXT_TURN_START",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.辛宪英.skill_1",
+        "source_sha256": "f9c813d773709c3ae4d40ee6afa5de2c07f815758fc26a619c2e0141b4a6d7f4"
+      },
+      "rule_ir_sha256": "0e2465665d3e58c8f6f272ea14aed3287aa38aa550a196a6434156111f80b237"
+    },
+    {
+      "skill_id": "ji.辛宪英.skill_2",
+      "name": "高节",
+      "source_text": "出牌阶段开始时，你可以重铸自己区域内点数最大和最小的各一张牌。若如此做，你可以令一名角色摸两张牌或回复1点体力，然后本回合你不能对体力值小于你的角色使用此点数区间内的牌。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "PHASE_START_PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "extrema",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "CARDS",
+                "optional": false,
+                "selector": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT",
+                    "JUDGE"
+                  ],
+                  "min": 1,
+                  "max": 2,
+                  "attributes": "EFFECTIVE",
+                  "ranks": "ONE_MIN_AND_ONE_MAX_DISTINCT_UIDS"
+                }
+              },
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [],
+                  "min": 1,
+                  "max": 1
+                }
+              },
+              {
+                "id": "benefit",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": [
+                    "DRAW",
+                    "RECOVER"
+                  ]
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "LET",
+                "name": "low",
+                "value": {
+                  "op": "MIN_RANK",
+                  "args": [
+                    {
+                      "op": "PLAYER_CARDS",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        [
+                          "HAND",
+                          "EQUIPMENT",
+                          "JUDGE"
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "LET",
+                "name": "high",
+                "value": {
+                  "op": "MAX_RANK",
+                  "args": [
+                    {
+                      "op": "PLAYER_CARDS",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        [
+                          "HAND",
+                          "EQUIPMENT",
+                          "JUDGE"
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "RECAST",
+                "cards": {
+                  "ref": "choice.extrema"
+                },
+                "one_physical_card_once": true
+              },
+              {
+                "op": "CHOOSE",
+                "id": "benefit",
+                "cases": {
+                  "DRAW": [
+                    {
+                      "op": "DRAW",
+                      "player": {
+                        "ref": "choice.target"
+                      },
+                      "count": 2,
+                      "endpoint": "TOP"
+                    }
+                  ],
+                  "RECOVER": [
+                    {
+                      "op": "RECOVER",
+                      "target": {
+                        "ref": "choice.target"
+                      },
+                      "amount": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "MODIFIER",
+                "property": "card_target_prohibited",
+                "operation": "SET",
+                "value": true,
+                "player": {
+                  "ref": "owner"
+                },
+                "expires": "TURN_END",
+                "predicate": {
+                  "op": "AND",
+                  "args": [
+                    {
+                      "op": "LT",
+                      "args": [
+                        {
+                          "op": "HP",
+                          "args": [
+                            {
+                              "ref": "query.target"
+                            }
+                          ]
+                        },
+                        {
+                          "op": "HP",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "op": "GE",
+                      "args": [
+                        {
+                          "ref": "query.card.rank"
+                        },
+                        {
+                          "ref": "local.low"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "LE",
+                      "args": [
+                        {
+                          "ref": "query.card.rank"
+                        },
+                        {
+                          "ref": "local.high"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [
+          "GAOJIE_COINCIDENT_MIN_MAX_CARD_SELECTION_NOT_SPECIFIED"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.辛宪英.skill_2",
+        "source_sha256": "8db8738dcd5cf0cc59deb2457ddc75b09689f49c975c98c52dbea1f178c207be"
+      },
+      "rule_ir_sha256": "2506c7ee2d318e5c21c7a58b7a8f04634f560434abe8422432c13a174fe95116"
+    }
+  ],
+  "mechanism_contracts": {}
+}

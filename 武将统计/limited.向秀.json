@@ -1,0 +1,92 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "limited.向秀",
+  "display_name": "向秀",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "限定",
+  "source_category": "竹",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将原始信息/限定/竹/向秀.txt",
+    "sha256": "db1fd57a7c87608d78fe27cf4922f5a531f294f32a9e2eac002c18bdf69d7077",
+    "raw_text": "向秀\r\n\r\n【妙析】 出牌阶段限一次，你可以选择一名其他角色，与其各展示一张手牌，若：颜色相同，你获得对方的展示牌；类型相同，其失去一点体力；点数相同，重置\"妙析\"技能的发动次数，然后移除此效果直至回合结束。\r\n【思旧】 你的回合结束时，若你本回合获得过其他角色的牌，你可以摸一张牌并观看一名其他角色的手牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.向秀.skill_1",
+      "display_name": "妙析",
+      "rule_text": "出牌阶段限一次，你可以选择一名其他角色，与其各展示一张手牌，若：颜色相同，你获得对方的展示牌；类型相同，其失去一点体力；点数相同，重置\"妙析\"技能的发动次数，然后移除此效果直至回合结束。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": true,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/竹/向秀.txt",
+          "source_sha256": "db1fd57a7c87608d78fe27cf4922f5a531f294f32a9e2eac002c18bdf69d7077",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "limited.向秀.skill_2",
+      "display_name": "思旧",
+      "rule_text": "你的回合结束时，若你本回合获得过其他角色的牌，你可以摸一张牌并观看一名其他角色的手牌。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/竹/向秀.txt",
+          "source_sha256": "db1fd57a7c87608d78fe27cf4922f5a531f294f32a9e2eac002c18bdf69d7077",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [],
+  "source_issues": []
+}

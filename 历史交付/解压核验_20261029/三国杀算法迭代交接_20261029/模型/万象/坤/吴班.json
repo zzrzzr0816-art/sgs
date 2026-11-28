@@ -1,0 +1,87 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "万象/坤/吴班",
+  "general_id": "myriad.吴班",
+  "display_name": "吴班",
+  "package": "万象",
+  "category": "坤",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "万象",
+      "sub": "坤",
+      "name": "吴班",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/万象/坤/吴班.txt",
+    "sha256": "b00293b42b7bdec5a0c2ebfcfc4fd0787fceff81bef2835c01f8dc0b50e4edf0",
+    "raw_text": "吴班\r\n\r\n【进讨】 锁定技，你使用【杀】无距离限制且出牌阶段【杀】的使用次数+1；你于出牌阶段使用的第一张【杀】不可响应，第二张【杀】伤害+1。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.吴班.skill_1",
+      "name": "进讨",
+      "source_text": "锁定技，你使用【杀】无距离限制且出牌阶段【杀】的使用次数+1；你于出牌阶段使用的第一张【杀】不可响应，第二张【杀】伤害+1。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/坤/吴班.txt",
+          "source_sha256": "b00293b42b7bdec5a0c2ebfcfc4fd0787fceff81bef2835c01f8dc0b50e4edf0",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "damage",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

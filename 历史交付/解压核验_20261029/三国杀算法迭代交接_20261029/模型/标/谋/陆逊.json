@@ -1,0 +1,11 @@
+{
+  "schema_version": "runtime-character/1.0",
+  "template_id": "标/谋/陆逊",
+  "general_id": "standard.lu_xun",
+  "execution_status": "EXECUTABLE",
+  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":"male","faction":null},
+  "skills": [
+    {"skill_id":"standard.lu_xun.skill_1","name":"谦逊","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"RULE_QUERY"}],"optional":false,"priority":0,"executable_ir":{"queries":[{"property":"prohibited_names","value":["顺手牵羊","乐不思蜀"]}]},"event_branches":[{"branch_id":"B00","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"prohibited_names"},"ir_path":["queries",0],"optional":false}],"resolution_links":[],"rule_notes":["对顺手牵羊和乐不思蜀的目标限制，不等于免疫全部锦囊或全部黑色牌。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
+    {"skill_id":"standard.lu_xun.skill_2","name":"连营","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"AFTER_CARD_MOVE"}],"optional":true,"priority":0,"executable_ir":{"stage":"AFTER_CARD_MOVE","optional":true,"when":{"op":"AND","args":[{"op":"GT","args":[{"op":"LOST_HAND_COUNT","args":[{"ref":"owner"}]},0]},{"op":"EQ","args":[{"op":"HAND_COUNT","args":[{"ref":"owner"}]},0]}]},"effects":[{"op":"DRAW","player":{"ref":"owner"},"count":1}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"AFTER_CARD_MOVE"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"rule_notes":["失去自己的手牌之后，当前手牌数为0才可摸1张；仅失去装备而手牌未发生减少不触发。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
+  ]
+}

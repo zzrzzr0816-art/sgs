@@ -1,0 +1,248 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "界限/山界/界刘禅",
+  "general_id": "boundary.界刘禅",
+  "display_name": "界刘禅",
+  "package": "界限",
+  "category": "山界",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "界限",
+      "sub": "山界",
+      "name": "界刘禅",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/界限/山界/界刘禅.txt",
+    "sha256": "dbcae29e2cdc6c072c5b35e9c57de819af988072f6175a0c31a8668232cecb5b",
+    "raw_text": "界刘禅\r\n\r\n【享乐】 锁定技，当你成为一名角色使用【杀】的目标后，除非该角色弃置一张基本牌，否则此【杀】对你无效。\r\n【放权】 你可以跳过出牌阶段，若如此做，则你本回合手牌上限等于你的体力上限值，然后此回合结束后，你可以弃置一张手牌并令一名其他角色获得一个额外的回合。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "boundary.界刘禅.skill_1",
+      "name": "享乐",
+      "source_text": "锁定技，当你成为一名角色使用【杀】的目标后，除非该角色弃置一张基本牌，否则此【杀】对你无效。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/界限/山界/界刘禅.txt",
+          "source_sha256": "dbcae29e2cdc6c072c5b35e9c57de819af988072f6175a0c31a8668232cecb5b",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "AFTER_BECOME_TARGET",
+        "optional": false,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "IN",
+              "args": [
+                {
+                  "ref": "event.payload.card_view.name"
+                },
+                [
+                  "杀",
+                  "火杀",
+                  "雷杀"
+                ]
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "XIANGLE_DEMAND"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_MANDATORY",
+      "timing": [
+        {
+          "event": "AFTER_BECOME_TARGET"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "AFTER_BECOME_TARGET"
+          },
+          "ir_path": [],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "boundary.界刘禅.skill_2",
+      "name": "放权",
+      "source_text": "你可以跳过出牌阶段，若如此做，则你本回合手牌上限等于你的体力上限值，然后此回合结束后，你可以弃置一张手牌并令一名其他角色获得一个额外的回合。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/界限/山界/界刘禅.txt",
+          "source_sha256": "dbcae29e2cdc6c072c5b35e9c57de819af988072f6175a0c31a8668232cecb5b",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "listeners": [
+          {
+            "stage": "PHASE_START_PLAY",
+            "optional": true,
+            "when": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "JIE_FANGQUAN_SKIP"
+              }
+            ]
+          },
+          {
+            "stage": "TURN_END",
+            "optional": true,
+            "when": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "owner"
+                },
+                {
+                  "ref": "world.turn_state.actor"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "JIE_FANGQUAN_GRANT"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "PHASE_START_PLAY"
+        },
+        {
+          "event": "TURN_END"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_PLAY"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "TURN_END"
+          },
+          "ir_path": [
+            "listeners",
+            1
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              1,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              1,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

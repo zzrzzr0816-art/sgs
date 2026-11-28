@@ -1,0 +1,153 @@
+{
+  "schema_version": "mechanism-evidence/1.0",
+  "mechanisms": [
+    {
+      "mechanism_id": "ZHULU",
+      "name": "逐鹿",
+      "image_path": "模型/规则IR/来源图片/1-1001033675.jpg",
+      "original_attachment_path": ".codex-remote-attachments/01a11df4-5122-7321-abc2-e0c283653067/c7e98ebd-43b2-495c-af13-0d2b3fac38aa/1-1001033675.jpg",
+      "image_sha256": "c4ff44e64a2f67562971972d247cbed92f0324c6e45333d63a28e89399497f33",
+      "transcript": "拼点的一种子类型，参与拼点的人数可以是2至X人，参与者各拿出1张手牌进行拼点，同时亮出手牌并比拼结果，点数唯一最大的角色获胜。",
+      "evidence": "USER_SUPPLIED_SCREENSHOT_20261009",
+      "contract": {
+        "type": "PINDIAN_SUBTYPE",
+        "participant_count": {
+          "min": 2,
+          "max": {
+            "ref": "skill.participant_limit"
+          }
+        },
+        "material": {
+          "owner": "EACH_PARTICIPANT",
+          "zones": [
+            "HAND"
+          ],
+          "count": 1
+        },
+        "reveal": {
+          "event": "PINDIAN_REVEAL",
+          "simultaneous": true
+        },
+        "result": {
+          "event": "PINDIAN_RESULT",
+          "winner": "UNIQUE_MAX_EFFECTIVE_RANK",
+          "tied_max_winner": null
+        },
+        "cleanup": {
+          "event": "PINDIAN_END",
+          "policy": "INHERIT_PINDIAN_AND_SKILL_OVERRIDES"
+        }
+      }
+    },
+    {
+      "mechanism_id": "QIANGGONG",
+      "name": "强攻",
+      "image_path": "模型/规则IR/来源图片/2-1001033676.jpg",
+      "original_attachment_path": ".codex-remote-attachments/01a11df4-5122-7321-abc2-e0c283653067/c7e98ebd-43b2-495c-af13-0d2b3fac38aa/2-1001033676.jpg",
+      "image_sha256": "77e84e764ddc3609e26ec0e817e8d66daf3ef785eb6f8d72266c7e6ae5abb7be",
+      "transcript": "选择强攻时，先执行强攻效果，然后依次执行其余选项，执行完毕后，须选择除强攻选项外的一项将其删除。当选项仅剩强攻和另一项时，无法选择强攻。",
+      "evidence": "USER_SUPPLIED_SCREENSHOT_20261009",
+      "contract": {
+        "activation": {
+          "event": "CHOICE_WINDOW_OPEN",
+          "minimum_remaining_options": 3
+        },
+        "order": [
+          "STRONG_OPTION",
+          "OTHER_OPTIONS_IN_DECLARED_ORDER"
+        ],
+        "post_resolution": {
+          "event": "CHOICE_WINDOW_OPEN",
+          "delete_count": 1,
+          "exclude": [
+            "STRONG_OPTION"
+          ],
+          "deletion_duration": "MATCH_END"
+        }
+      }
+    },
+    {
+      "mechanism_id": "YIZHI",
+      "name": "移志",
+      "image_path": "模型/规则IR/来源图片/3-1001033677.jpg",
+      "original_attachment_path": ".codex-remote-attachments/01a11df4-5122-7321-abc2-e0c283653067/c7e98ebd-43b2-495c-af13-0d2b3fac38aa/3-1001033677.jpg",
+      "image_sha256": "8e47c0c8ba958776cd49e31859dc4479f57222c0c1f9af273e0a6435934d52a9",
+      "transcript": "移志技具有“昔”和“今”两种技能状态及其对应效果，同一时间只有一种效果生效；游戏开始时，移志技处于“昔”状态，当你执行“移志”后，会切换到另一种状态；如无额外说明，每局游戏仅可执行一次“移志”。",
+      "evidence": "USER_SUPPLIED_SCREENSHOT_20261009",
+      "contract": {
+        "states": [
+          "XI",
+          "JIN"
+        ],
+        "initial": "XI",
+        "simultaneous_active_states": 1,
+        "switch": "TO_OTHER_STATE",
+        "usage_limit": {
+          "scope": "MATCH",
+          "count": 1,
+          "skill_override_allowed": true
+        },
+        "activation_window": {
+          "ref": "skill.will_shift_timing"
+        }
+      }
+    },
+    {
+      "mechanism_id": "CHENGQI_JINXUE",
+      "name": "成器/进学",
+      "image_path": "模型/规则IR/来源图片/4-1001033678.jpg",
+      "original_attachment_path": ".codex-remote-attachments/01a11df4-5122-7321-abc2-e0c283653067/c7e98ebd-43b2-495c-af13-0d2b3fac38aa/4-1001033678.jpg",
+      "image_sha256": "a8491c7be396f00cc289bee3af36d15b96f3852faaed8c8459dbc20da7e2ea4d",
+      "transcript": "“成器（X）”，X为该技能本局游戏发动次数上限。成器技每次发动后，必须满足“进学”条件，才可继续发动。",
+      "evidence": "USER_SUPPLIED_SCREENSHOT_20261009",
+      "contract": {
+        "usage_limit": {
+          "scope": "MATCH",
+          "count": {
+            "ref": "skill.chengqi_x"
+          }
+        },
+        "first_use_requires_advancement": false,
+        "after_each_use": "REQUIRE_ADVANCEMENT_CONDITION_SATISFACTION",
+        "advancement_condition": {
+          "ref": "skill.jinxue_condition"
+        },
+        "advancement_progress_reset": "SKILL_CONDITION_SPECIFIC_NOT_DEFINED_BY_SCREENSHOT"
+      }
+    },
+    {
+      "mechanism_id": "FENWU",
+      "name": "奋武技",
+      "image_path": "模型/规则IR/来源图片/5-1001033674.jpg",
+      "original_attachment_path": ".codex-remote-attachments/01a11df4-5122-7321-abc2-e0c283653067/c7e98ebd-43b2-495c-af13-0d2b3fac38aa/5-1001033674.jpg",
+      "image_sha256": "f720280af4ca82c4b9caca94d7952b9715ec3001b25fe7bc1748bba06a3a7b21",
+      "transcript": "奋武技的使用次数为（本轮你造成和受到的伤害值）+1，且每轮至多发动5次。",
+      "evidence": "USER_SUPPLIED_SCREENSHOT_20261009",
+      "contract": {
+        "usage_limit": {
+          "scope": "ROUND",
+          "count": {
+            "op": "MIN",
+            "args": [
+              5,
+              {
+                "op": "ADD",
+                "args": [
+                  1,
+                  {
+                    "ref": "round.owner_damage_dealt"
+                  },
+                  {
+                    "ref": "round.owner_damage_received"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "quota_recheck": "BEFORE_EACH_ACTIVATION",
+        "reset": "ROUND_BOUNDARY"
+      }
+    }
+  ]
+}

@@ -1,0 +1,337 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "标/虎/关羽",
+  "general_id": "standard.guan_yu",
+  "display_name": "关羽",
+  "package": "标",
+  "category": "虎",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": "male",
+    "gender_evidence": "user_confirmed_20261007",
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "标",
+      "sub": "虎",
+      "name": "关羽",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/标/虎/关羽.txt",
+    "sha256": "56f11b25d54144a9685b9411d8e72278c6befc161e99f0eb1d4d78d354432e0d",
+    "raw_text": "关羽\r\n\r\n【武圣】 你可以将一张红色牌当【杀】使用或打出。\r\n【青龙】 锁定技，当你没装备武器时，始终视为你装备着【青龙偃月刀】（当你使用的【杀】被【闪】抵消后，你可以继续出【杀】，且你的攻击距离+2）。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.guan_yu.skill_1",
+      "name": "武圣",
+      "source_text": "你可以将一张红色牌当【杀】使用或打出。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/标/虎/关羽.txt",
+          "source_sha256": "56f11b25d54144a9685b9411d8e72278c6befc161e99f0eb1d4d78d354432e0d",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "conversion": {
+          "zones": [
+            "HAND",
+            "EQUIPMENT"
+          ],
+          "count": 1,
+          "color": "red",
+          "outputs": [
+            "杀"
+          ],
+          "attribute_policy": {
+            "suit_policy": "NONE",
+            "rank_policy": "UNRESOLVED",
+            "color_policy": "MATERIAL_COLOR_AGREEMENT"
+          }
+        }
+      },
+      "activation_type": "TRANSFORMATION",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        },
+        {
+          "event": "RESPONSE_WINDOW_OPEN",
+          "responses": [
+            "杀"
+          ]
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "CONVERSION",
+        "triggers": [
+          "PHASE_ACTIVE_WINDOW",
+          "RESPONSE_WINDOW_OPEN"
+        ],
+        "conditions": [
+          "one red own card"
+        ],
+        "costs": [
+          "one own card subcard"
+        ],
+        "targets": [
+          "slash target query or requested response"
+        ],
+        "effects": [
+          "virtual 杀"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "56f11b25d54144a9685b9411d8e72278c6befc161e99f0eb1d4d78d354432e0d",
+        "activation_type": "TRANSFORMATION",
+        "timing": [
+          {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          {
+            "event": "RESPONSE_WINDOW_OPEN",
+            "responses": [
+              "杀"
+            ]
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRANSFORMATION",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [
+            "conversion"
+          ],
+          "optional": true,
+          "outputs": [
+            "杀"
+          ],
+          "guards": [
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "NORMAL_CARD_USE_VALIDATION"
+          ]
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRANSFORMATION",
+          "timing": {
+            "event": "RESPONSE_WINDOW_OPEN",
+            "responses": [
+              "杀"
+            ]
+          },
+          "ir_path": [
+            "conversion"
+          ],
+          "optional": true,
+          "outputs": [
+            "杀"
+          ],
+          "guards": [
+            "IS_WINDOW_RESPONDER",
+            "REQUESTED_RESPONSE_MATCHES"
+          ]
+        }
+      ],
+      "rule_notes": [
+        "选择1张有效红色手牌或装备牌转化为杀；仍须通过杀的使用或响应验证，不可用判定区的牌。",
+        "本版转化牌无花色，点数标记未裁定；颜色按有效材料颜色一致性计算，不从实体材料自动继承花色或点数。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "2de79a9c6a127538f304c1de2335840dadfc9994b5930abc5b36a554837f8604",
+        "notes_sha256": "2c0218595cf9426913d6eb2181cd540e413a327c4b7aece4a300d721a35f7ec6"
+      },
+      "resolution_links": []
+    },
+    {
+      "skill_id": "standard.guan_yu.skill_2",
+      "name": "青龙",
+      "source_text": "锁定技，当你没装备武器时，始终视为你装备着【青龙偃月刀】（当你使用的【杀】被【闪】抵消后，你可以继续出【杀】，且你的攻击距离+2）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/标/虎/关羽.txt",
+          "source_sha256": "56f11b25d54144a9685b9411d8e72278c6befc161e99f0eb1d4d78d354432e0d",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "queries": [
+          {
+            "property": "attack_range",
+            "value": 3,
+            "if_no_weapon": true
+          },
+          {
+            "property": "slash_followup_on_dodge",
+            "value": true,
+            "if_no_weapon": true
+          }
+        ]
+      },
+      "activation_type": "PASSIVE_MODIFIER",
+      "timing": [
+        {
+          "event": "RULE_QUERY"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_property",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "LOCKED_AND_OPTIONAL_TRIGGER",
+        "triggers": [
+          "RULE_QUERY"
+        ],
+        "conditions": [
+          "no physical weapon"
+        ],
+        "costs": [],
+        "targets": [
+          "legal slash target"
+        ],
+        "effects": [
+          "virtual 青龙偃月刀 weapon",
+          "optional follow-up slash",
+          "attack distance +2"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "56f11b25d54144a9685b9411d8e72278c6befc161e99f0eb1d4d78d354432e0d",
+        "activation_type": "PASSIVE_MODIFIER",
+        "timing": [
+          {
+            "event": "RULE_QUERY"
+          }
+        ]
+      },
+      "rule_notes": [
+        "没有武器时攻击范围为3；装备武器后不继续叠加这条无武器范围。",
+        "杀被闪后只能对原目标追加杀，追加不受正常杀次数限制；不是任选新目标。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "79d5426d65d5d2591758c903368ee138cca27dba1bde0f999dad728ee136e5f9",
+        "notes_sha256": "bf6ae33282cabd0d9be3e1fb6b7ec6747b9c588462be18d76ff8a3415daad0c7"
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "attack_range"
+          },
+          "ir_path": [
+            "queries",
+            0
+          ],
+          "optional": false
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "slash_followup_on_dodge"
+          },
+          "ir_path": [
+            "queries",
+            1
+          ],
+          "optional": false
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "queries",
+            1
+          ],
+          "flow": "SLASH_FOLLOWUP"
+        }
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

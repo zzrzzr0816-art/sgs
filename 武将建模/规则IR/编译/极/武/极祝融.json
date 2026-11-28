@@ -1,0 +1,441 @@
+{
+  "schema_version": "structured-character-rules/1.0",
+  "template_id": "极/武/极祝融",
+  "general_id": "ji.祝融",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "mechanism_contracts": {
+    "FENWU": {
+      "evidence_sha256": "0683311e895e082cac78ad201beac1fa5cbd40c056f1a9599301e0c6e0c98d60",
+      "contract": {
+        "usage_limit": {
+          "scope": "ROUND",
+          "count": {
+            "op": "MIN",
+            "args": [
+              5,
+              {
+                "op": "ADD",
+                "args": [
+                  1,
+                  {
+                    "ref": "round.owner_damage_dealt"
+                  },
+                  {
+                    "ref": "round.owner_damage_received"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "quota_recheck": "BEFORE_EACH_ACTIVATION",
+        "reset": "ROUND_BOUNDARY"
+      }
+    }
+  },
+  "modeling_status": "STRUCTURED",
+  "execution_status": "NOT_INSTALLED",
+  "game_runtime_compatible": false,
+  "runtime_requirements": [
+    "RULE_IR_INTERPRETER",
+    "EVENT_CONTINUATIONS",
+    "SCOPED_HISTORY_AND_CHOICES"
+  ],
+  "skills": [
+    {
+      "skill_id": "ji.祝融.skill_1",
+      "name": "象威",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "PHASE_START_PREPARE"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "DEFER",
+                "node": "CARD_USE_END",
+                "child": {
+                  "op": "USE_CARD",
+                  "player": {
+                    "ref": "owner"
+                  },
+                  "name": "南蛮入侵",
+                  "targets": [],
+                  "virtual": true,
+                  "validation": [
+                    "SKILL_GRANTED_USE_WINDOW",
+                    "NORMAL_TARGETS",
+                    "NORMAL_DISTANCE",
+                    "NORMAL_QUOTA"
+                  ]
+                },
+                "effects": [
+                  {
+                    "op": "CHOOSE",
+                    "id": "mode",
+                    "player": {
+                      "ref": "owner"
+                    },
+                    "cases": {
+                      "QUOTA": [
+                        {
+                          "op": "MODIFIER",
+                          "property": "card_quota_unlimited",
+                          "operation": "SET",
+                          "value": true,
+                          "player": {
+                            "ref": "owner"
+                          },
+                          "expires": "TURN_END",
+                          "targets": {
+                            "op": "SET_DIFFERENCE",
+                            "args": [
+                              {
+                                "op": "PLAYERS",
+                                "args": [
+                                  "LIVING_OTHER"
+                                ]
+                              },
+                              {
+                                "ref": "child.damaged_players"
+                              }
+                            ]
+                          }
+                        }
+                      ],
+                      "DAMAGE": [
+                        {
+                          "op": "MODIFIER",
+                          "property": "next_damage_bonus",
+                          "operation": "ADD",
+                          "value": 1,
+                          "player": {
+                            "ref": "owner"
+                          },
+                          "expires": "TURN_END",
+                          "consume": "NEXT_DAMAGE_CAUSED"
+                        }
+                      ]
+                    },
+                    "unavailable": {
+                      "DAMAGE": {
+                        "op": "EQ",
+                        "args": [
+                          {
+                            "op": "COUNT",
+                            "args": [
+                              {
+                                "ref": "child.damaged_players"
+                              }
+                            ]
+                          },
+                          0
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "usage_limits": [],
+            "duration": "TURN_END",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "mechanisms": [
+          "FENWU"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.祝融.skill_1",
+        "source_sha256": "c5e90940e7a916650d609bfbbd8a26faeee8d8c4164512cc4b3e94652725b19c"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    },
+    {
+      "skill_id": "ji.祝融.skill_2",
+      "name": "炎锋",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRANSFORMATION",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "TRANSFORM_CARD",
+                "materials": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT"
+                  ],
+                  "count": 1
+                },
+                "outputs": [
+                  "火杀"
+                ],
+                "targets": {
+                  "ref": "choice.targets"
+                },
+                "validation": [
+                  "NORMAL_TARGETS",
+                  "NORMAL_DISTANCE",
+                  "NORMAL_QUOTA"
+                ],
+                "attribute_policy": {
+                  "suit": "NONE",
+                  "rank": "UNRESOLVED",
+                  "color": "MATERIAL_AGREEMENT"
+                },
+                "on_card_use_end": [
+                  {
+                    "op": "IF",
+                    "condition": {
+                      "op": "AND",
+                      "args": [
+                        {
+                          "op": "EQ",
+                          "args": [
+                            {
+                              "ref": "child.damage_total"
+                            },
+                            0
+                          ]
+                        },
+                        {
+                          "op": "EQ",
+                          "args": [
+                            {
+                              "op": "COUNT",
+                              "args": [
+                                {
+                                  "ref": "child.targets"
+                                }
+                              ]
+                            },
+                            1
+                          ]
+                        }
+                      ]
+                    },
+                    "then": [
+                      {
+                        "op": "CHOOSE",
+                        "id": "mode",
+                        "player": {
+                          "ref": "child.targets.0"
+                        },
+                        "cases": {
+                          "DAMAGE": [
+                            {
+                              "op": "DAMAGE",
+                              "source": {
+                                "ref": "child.targets.0"
+                              },
+                              "target": {
+                                "ref": "owner"
+                              },
+                              "amount": 1,
+                              "nature": "NORMAL"
+                            }
+                          ],
+                          "DRAW_NULLIFY": [
+                            {
+                              "op": "DRAW",
+                              "player": {
+                                "ref": "owner"
+                              },
+                              "count": 1,
+                              "endpoint": "TOP"
+                            },
+                            {
+                              "op": "MODIFIER",
+                              "property": "next_slash_nullified",
+                              "operation": "SET",
+                              "value": true,
+                              "player": {
+                                "ref": "owner"
+                              },
+                              "expires": "TURN_END",
+                              "only_target": {
+                                "ref": "child.targets.0"
+                              },
+                              "consume": "NEXT_SLASH_TO_TARGET"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "otherwise": []
+                  }
+                ]
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": {
+                  "op": "MIN",
+                  "args": [
+                    5,
+                    {
+                      "op": "ADD",
+                      "args": [
+                        1,
+                        {
+                          "op": "ROUND_DAMAGE",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "DEALT"
+                          ]
+                        },
+                        {
+                          "op": "ROUND_DAMAGE",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "RECEIVED"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "scope": "ROUND",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "TURN_END",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "mechanisms": [
+          "FENWU"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.祝融.skill_2",
+        "source_sha256": "c40f474eef1706d8a697422ab717d89628be3c7610b115078c126ff760fecbae"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "CONVERSION_MATERIAL",
+            "selector": {
+              "owner": {
+                "ref": "owner"
+              },
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "count": 1
+            },
+            "ir_path": [
+              "branches",
+              0,
+              "effects",
+              0
+            ],
+            "outputs": [
+              "火杀"
+            ],
+            "conditions": []
+          },
+          {
+            "role": "EQUIPMENT_SYNERGY",
+            "selector": {
+              "names": [
+                "诸葛连弩"
+              ]
+            },
+            "ir_path": [
+              "branches",
+              0,
+              "effects",
+              0
+            ],
+            "mandatory": false,
+            "conditions": [
+              "CAN_EQUIP",
+              "LEGAL_TARGET_AFTER_EQUIP",
+              "SLASH_QUOTA_IS_BOTTLENECK",
+              "RECHECK_SKILL_MODIFIERS"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

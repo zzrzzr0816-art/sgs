@@ -1,0 +1,128 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/谋/谋刘赪",
+  "general_id": "limited.谋刘赪",
+  "display_name": "谋刘赪",
+  "package": "限定",
+  "category": "谋",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "椎",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "限定",
+      "sub": "谋",
+      "name": "谋刘赪",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "椎",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/限定/谋/谋刘赪.txt",
+    "sha256": "f36cca4b2246b32dd7cb6181eef65eccf965934d84be288fffcfcf209686584d",
+    "raw_text": "谋刘赪\r\n\r\n【掠影】 你使用【杀】指定一名角色为目标后，你获得一个“椎”标记。你使用【杀】结算结束后，若你拥有至少两个“椎”标记，则你移除两个“椎”标记，然后摸一张牌，且可以选择一名角色视为对其使用一张【过河拆桥】。\r\n【莺舞】 你使用普通锦囊牌指定一名角色为目标后，若你拥有技能“掠影”，则你获得一个“椎”标记。你使用普通锦囊牌结算结束后，若你拥有至少两个“椎”标记，则你移除两个“椎”标记，然后摸一张牌，且可以选择一名角色视为对其使用一张无次数限制的【杀】。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.谋刘赪.skill_1",
+      "name": "掠影",
+      "source_text": "你使用【杀】指定一名角色为目标后，你获得一个“椎”标记。你使用【杀】结算结束后，若你拥有至少两个“椎”标记，则你移除两个“椎”标记，然后摸一张牌，且可以选择一名角色视为对其使用一张【过河拆桥】。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/谋/谋刘赪.txt",
+          "source_sha256": "f36cca4b2246b32dd7cb6181eef65eccf965934d84be288fffcfcf209686584d",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property",
+        "card_move",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "limited.谋刘赪.skill_2",
+      "name": "莺舞",
+      "source_text": "你使用普通锦囊牌指定一名角色为目标后，若你拥有技能“掠影”，则你获得一个“椎”标记。你使用普通锦囊牌结算结束后，若你拥有至少两个“椎”标记，则你移除两个“椎”标记，然后摸一张牌，且可以选择一名角色视为对其使用一张无次数限制的【杀】。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/谋/谋刘赪.txt",
+          "source_sha256": "f36cca4b2246b32dd7cb6181eef65eccf965934d84be288fffcfcf209686584d",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property",
+        "card_move",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

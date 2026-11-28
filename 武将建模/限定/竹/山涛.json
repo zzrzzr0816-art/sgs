@@ -1,0 +1,11 @@
+{
+  "schema_version": "runtime-character/1.0",
+  "template_id": "限定/竹/山涛",
+  "general_id": "limited.山涛",
+  "execution_status": "EXECUTABLE",
+  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
+  "skills": [
+    {"skill_id":"limited.山涛.skill_1","name":"节身","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"TURN_START"},{"event":"PHASE_START_DISCARD"}],"optional":true,"priority":0,"executable_ir":{"stage":"TURN_START","optional":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"JIESHEN_EXTRA"}],"listeners":[{"stage":"PHASE_START_DISCARD","optional":false,"when":{"op":"JIESHEN_SKIP_READY","args":[{"ref":"owner"}]},"effects":[{"op":"JIESHEN_SKIP"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"TURN_START"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"PHASE_START_DISCARD"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
+    {"skill_id":"limited.山涛.skill_2","name":"启事","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"AFTER_CARD_MOVE"}],"optional":false,"priority":0,"executable_ir":{"listeners":[{"stage":"AFTER_CARD_MOVE","optional":false,"when":{"op":"QISHI_FIRST","args":[{"ref":"owner"}]},"effects":[{"op":"QISHI"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"AFTER_CARD_MOVE"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
+  ]
+}

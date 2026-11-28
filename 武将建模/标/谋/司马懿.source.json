@@ -1,0 +1,348 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "标/谋/司马懿",
+  "general_id": "standard.sima_yi",
+  "display_name": "司马懿",
+  "package": "标",
+  "category": "谋",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": "male",
+    "gender_evidence": "user_confirmed_20261007",
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "标",
+      "sub": "谋",
+      "name": "司马懿",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/标/谋/司马懿.txt",
+    "sha256": "7631cc1c3e01aa548ac1fc51135f104d3084c56691a2080b77297bb18d12bb3f",
+    "raw_text": "司马懿\r\n\r\n【反馈】 当你受到伤害后，你可以获得伤害来源的一张牌。\r\n【鬼才】 当一名角色的判定牌生效前，你可以打出一张手牌代替之。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.sima_yi.skill_1",
+      "name": "反馈",
+      "source_text": "当你受到伤害后，你可以获得伤害来源的一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/标/谋/司马懿.txt",
+          "source_sha256": "7631cc1c3e01aa548ac1fc51135f104d3084c56691a2080b77297bb18d12bb3f",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "AFTER_DAMAGE",
+        "optional": true,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "LIVING",
+              "args": [
+                {
+                  "ref": "event.source"
+                }
+              ]
+            },
+            {
+              "op": "GT",
+              "args": [
+                {
+                  "op": "OWN_CARD_COUNT",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    }
+                  ]
+                },
+                0
+              ]
+            }
+          ]
+        },
+        "choice_cards": {
+          "zones": [
+            "HAND",
+            "EQUIPMENT"
+          ],
+          "min": 1,
+          "max": 1,
+          "owner": {
+            "ref": "event.source"
+          }
+        },
+        "effects": [
+          {
+            "op": "GAIN_SELECTED",
+            "player": {
+              "ref": "owner"
+            }
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "AFTER_DAMAGE"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_move",
+        "damage"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "OPTIONAL_TRIGGER",
+        "triggers": [
+          "AFTER_DAMAGE"
+        ],
+        "conditions": [
+          "target=owner",
+          "living damage source with obtainable cards"
+        ],
+        "costs": [],
+        "targets": [
+          "one source hand/equipment card"
+        ],
+        "effects": [
+          "gain selected source card"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "7631cc1c3e01aa548ac1fc51135f104d3084c56691a2080b77297bb18d12bb3f",
+        "activation_type": "TRIGGERED_OPTIONAL",
+        "timing": [
+          {
+            "event": "AFTER_DAMAGE"
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "AFTER_DAMAGE"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "choice_cards": [
+              "choice_cards"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "rule_notes": [
+        "自己受到伤害后，可以从存活伤害来源的手牌或装备区获得1张牌；选择该牌是获得对象，不是自己弃牌成本。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "21d81462589da7bbd7091b72be84a971f99eb8ec109b3c933209b542666e2111",
+        "notes_sha256": "606aac9fe6e3419f9c0e62ae3a5e37b8201c00ea0dad26a44bccc5b504ff7b68"
+      },
+      "resolution_links": []
+    },
+    {
+      "skill_id": "standard.sima_yi.skill_2",
+      "name": "鬼才",
+      "source_text": "当一名角色的判定牌生效前，你可以打出一张手牌代替之。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/标/谋/司马懿.txt",
+          "source_sha256": "7631cc1c3e01aa548ac1fc51135f104d3084c56691a2080b77297bb18d12bb3f",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "JUDGMENT_REPLACE",
+        "optional": true,
+        "when": {
+          "op": "GT",
+          "args": [
+            {
+              "op": "HAND_COUNT",
+              "args": [
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            0
+          ]
+        },
+        "choice_cards": {
+          "zones": [
+            "HAND"
+          ],
+          "min": 1,
+          "max": 1
+        },
+        "effects": [
+          {
+            "op": "REPLACE_JUDGMENT_WITH_PLAYED_HAND"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "JUDGMENT_REPLACE"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "judgment",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "OPTIONAL_TRIGGER",
+        "triggers": [
+          "JUDGMENT_REPLACE"
+        ],
+        "conditions": [],
+        "costs": [
+          "play 1 hand card"
+        ],
+        "targets": [],
+        "effects": [
+          "replace current judgment card; original judgment card discarded; recalculate judgment result"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "7631cc1c3e01aa548ac1fc51135f104d3084c56691a2080b77297bb18d12bb3f",
+        "activation_type": "TRIGGERED_OPTIONAL",
+        "timing": [
+          {
+            "event": "JUDGMENT_REPLACE"
+          }
+        ]
+      },
+      "rule_notes": [
+        "使用1张手牌替换判定牌；原判定牌进入弃牌堆，不获得原判定牌，与鬼道不同。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "bf4967081f5954a6c9393ae68ba379ee16094ae5d30dd69dcb8e9873fdae123d",
+        "notes_sha256": "e5a5f51ef78a35fbb618eb3e7386c279a50cba2a282b16bbfcf9764154fcae5f"
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "JUDGMENT_REPLACE"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "choice_cards": [
+              "choice_cards"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "effects",
+            0
+          ],
+          "flow": "CARD_REPLACEMENT"
+        }
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

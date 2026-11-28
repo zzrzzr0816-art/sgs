@@ -1,0 +1,311 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "标/华/小乔",
+  "general_id": "standard.xiao_qiao",
+  "display_name": "小乔",
+  "package": "标",
+  "category": "华",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": "female",
+    "gender_evidence": "user_confirmed_20261007",
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "标",
+      "sub": "华",
+      "name": "小乔",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/标/华/小乔.txt",
+    "sha256": "1c574c78b81129493d896d312ca42c78f37bfed6d1696d4dcc377612d28ad50c",
+    "raw_text": "小乔\r\n\r\n【天香】 你受到伤害时，可弃置一张红桃手牌，并将此伤害转移给一名其他角色，然后其摸等于已损失体力值的牌。\r\n【红颜】 锁定技，你的黑桃牌只能当做红桃牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.xiao_qiao.skill_1",
+      "name": "天香",
+      "source_text": "你受到伤害时，可弃置一张红桃手牌，并将此伤害转移给一名其他角色，然后其摸等于已损失体力值的牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/标/华/小乔.txt",
+          "source_sha256": "1c574c78b81129493d896d312ca42c78f37bfed6d1696d4dcc377612d28ad50c",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "DAMAGE_RECEIVING",
+        "optional": true,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "GT",
+              "args": [
+                {
+                  "op": "HEART_HAND_COUNT",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                0
+              ]
+            }
+          ]
+        },
+        "choice_cards": {
+          "zones": [
+            "HAND"
+          ],
+          "min": 1,
+          "max": 1,
+          "suit": "heart"
+        },
+        "effects": [
+          {
+            "op": "DISCARD_SELECTED"
+          },
+          {
+            "op": "TRANSFER_DAMAGE_TO_CHOSEN_OTHER"
+          },
+          {
+            "op": "POST_DAMAGE_LOST_HP_DRAW"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "DAMAGE_RECEIVING"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_move",
+        "damage",
+        "hp"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "OPTIONAL_TRIGGER",
+        "triggers": [
+          "BEFORE_DAMAGE"
+        ],
+        "conditions": [
+          "target=owner"
+        ],
+        "costs": [
+          "discard 1 heart hand card"
+        ],
+        "targets": [
+          "one other living player"
+        ],
+        "effects": [
+          "transfer entire damage instance",
+          "after resolution target draws lost HP"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "1c574c78b81129493d896d312ca42c78f37bfed6d1696d4dcc377612d28ad50c",
+        "activation_type": "TRIGGERED_OPTIONAL",
+        "timing": [
+          {
+            "event": "BEFORE_DAMAGE"
+          }
+        ]
+      },
+      "rule_notes": [
+        "在伤害应用前弃1张有效红桃手牌并转移当前伤害；不是额外创造一份并保留原伤害。",
+        "受转移者先完成伤害及濒死救援，存活才按最终已损失体力摸牌，死亡不摸。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "48396942e2e6b702fa07d23b47a57f0c043280ecad452628a78cac6726568049",
+        "notes_sha256": "36fe3082a66ccf20c2eea79387a3e230d120fcd8dbcd838d0f3c666c9eb8a8d6"
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "DAMAGE_RECEIVING"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "choice_cards": [
+              "choice_cards"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "effects",
+            2
+          ],
+          "flow": "POST_DAMAGE_DRAW"
+        }
+      ]
+    },
+    {
+      "skill_id": "standard.xiao_qiao.skill_2",
+      "name": "红颜",
+      "source_text": "锁定技，你的黑桃牌只能当做红桃牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/标/华/小乔.txt",
+          "source_sha256": "1c574c78b81129493d896d312ca42c78f37bfed6d1696d4dcc377612d28ad50c",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "card_properties": [
+          {
+            "property": "suit",
+            "from": "spade",
+            "to": "heart"
+          }
+        ]
+      },
+      "activation_type": "LOCKED",
+      "timing": [
+        {
+          "event": "CARD_PROPERTY_QUERY"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "mechanism_candidates": [],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "LOCKED",
+        "triggers": [
+          "CARD_PROPERTY_QUERY"
+        ],
+        "conditions": [
+          "own card effective suit=spade"
+        ],
+        "costs": [],
+        "targets": [],
+        "effects": [
+          "effective suit becomes heart; color becomes red in owned zones and own judgment"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "1c574c78b81129493d896d312ca42c78f37bfed6d1696d4dcc377612d28ad50c",
+        "activation_type": "LOCKED",
+        "timing": [
+          {
+            "event": "CARD_PROPERTY_QUERY"
+          }
+        ]
+      },
+      "rule_notes": [
+        "黑桃改为红桃属于有效花色修改；读取有效属性，不能只看牌面印刷花色；以各具体技能的适用范围和例外为准。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "ee0b40aefd3236ce6dc69d06d26b0640ea2279471a0db57286ec947952f9607a",
+        "notes_sha256": "834f57b3153351fe832ed78cfe53ce6199d7202dec3e898e240b499516f8b8ca"
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "LOCKED",
+          "timing": {
+            "event": "CARD_PROPERTY_QUERY",
+            "property": "suit"
+          },
+          "ir_path": [
+            "card_properties",
+            0
+          ],
+          "optional": false
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

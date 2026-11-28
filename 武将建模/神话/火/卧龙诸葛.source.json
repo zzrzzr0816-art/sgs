@@ -1,0 +1,262 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "神话/火/卧龙诸葛",
+  "general_id": "myth.卧龙诸葛",
+  "display_name": "卧龙诸葛",
+  "package": "神话",
+  "category": "火",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "神话",
+      "sub": "火",
+      "name": "卧龙诸葛",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/神话/火/卧龙诸葛.txt",
+    "sha256": "fdc3dbe1574ba5b878de771d405a2077c26c0f07981ec08bf0cbd8801e986598",
+    "raw_text": "卧龙诸葛\r\n\r\n【八阵】 锁定技，当你没装备防具时，始终视为你装备着【八卦阵】。\r\n【火计】 你可以将一张红色手牌当【火攻】使用。\r\n【看破】 你可以将一张黑色手牌当作【无懈可击】使用。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myth.卧龙诸葛.skill_1",
+      "name": "八阵",
+      "source_text": "锁定技，当你没装备防具时，始终视为你装备着【八卦阵】。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/火/卧龙诸葛.txt",
+          "source_sha256": "fdc3dbe1574ba5b878de771d405a2077c26c0f07981ec08bf0cbd8801e986598",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "queries": [
+          {
+            "property": "virtual_armor",
+            "value": "八卦阵",
+            "when": {
+              "op": "NO_EQUIPMENT_SLOT",
+              "args": [
+                {
+                  "ref": "owner"
+                },
+                "armor"
+              ]
+            }
+          }
+        ]
+      },
+      "activation_type": "PASSIVE_MODIFIER",
+      "timing": [
+        {
+          "event": "RULE_QUERY"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "virtual_armor"
+          },
+          "ir_path": [
+            "queries",
+            0
+          ],
+          "optional": false
+        }
+      ],
+      "resolution_links": [],
+      "rule_notes": [
+        "仅在防具栏为空时视为装备【八卦阵】，由通用防具查询返回虚拟防具名。",
+        "已有实体防具时不叠加；【青釭剑】无视防具优先于虚拟防具。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "1a3b0710f7fd7b2478a27b5eceabd668f3226a7f01532c73b24b7a07e8bafe68",
+        "notes_sha256": "1bb35ebb1f01835972b39f14cbbceca8efb6faa00ffd716139cd0467db191d3e"
+      }
+    },
+    {
+      "skill_id": "myth.卧龙诸葛.skill_2",
+      "name": "火计",
+      "source_text": "你可以将一张红色手牌当【火攻】使用。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/火/卧龙诸葛.txt",
+          "source_sha256": "fdc3dbe1574ba5b878de771d405a2077c26c0f07981ec08bf0cbd8801e986598",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "conversion": {
+          "zones": [
+            "HAND"
+          ],
+          "count": 1,
+          "color": "red",
+          "outputs": [
+            "火攻"
+          ],
+          "active_outputs": [
+            "火攻"
+          ],
+          "category": "锦囊牌",
+          "attribute_policy": {
+            "suit_policy": "NONE",
+            "rank_policy": "UNRESOLVED",
+            "color_policy": "MATERIAL_COLOR_AGREEMENT"
+          }
+        }
+      },
+      "activation_type": "TRANSFORMATION",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRANSFORMATION",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [
+            "conversion"
+          ],
+          "optional": true,
+          "outputs": [
+            "火攻"
+          ],
+          "guards": [
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "NORMAL_CARD_USE_VALIDATION"
+          ]
+        }
+      ],
+      "resolution_links": [],
+      "rule_notes": [
+        "红色手牌当【火攻】使用，转化牌无花色、点数未裁定。",
+        "仅出牌阶段主动使用，不提供响应窗口分支。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "43bc23353919b9ade2cc6b0bded021d77ae675bdc1cbb35da10a6a8924b25ace",
+        "notes_sha256": "f585f03ea58b1efc52751db0df02f12e605e322251295fdc8f0360025e2c53b0"
+      }
+    },
+    {
+      "skill_id": "myth.卧龙诸葛.skill_3",
+      "name": "看破",
+      "source_text": "你可以将一张黑色手牌当作【无懈可击】使用。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/火/卧龙诸葛.txt",
+          "source_sha256": "fdc3dbe1574ba5b878de771d405a2077c26c0f07981ec08bf0cbd8801e986598",
+          "line_start": 5
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "conversion": {
+          "zones": [
+            "HAND"
+          ],
+          "count": 1,
+          "color": "black",
+          "outputs": [
+            "无懈可击"
+          ],
+          "use_only": true,
+          "category": "锦囊牌",
+          "attribute_policy": {
+            "suit_policy": "NONE",
+            "rank_policy": "UNRESOLVED",
+            "color_policy": "MATERIAL_COLOR_AGREEMENT"
+          }
+        }
+      },
+      "activation_type": "TRANSFORMATION",
+      "timing": [
+        {
+          "event": "RESPONSE_WINDOW_OPEN",
+          "responses": [
+            "无懈可击"
+          ]
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRANSFORMATION",
+          "timing": {
+            "event": "RESPONSE_WINDOW_OPEN",
+            "responses": [
+              "无懈可击"
+            ]
+          },
+          "ir_path": [
+            "conversion"
+          ],
+          "optional": true,
+          "outputs": [
+            "无懈可击"
+          ],
+          "guards": [
+            "IS_WINDOW_RESPONDER",
+            "REQUESTED_RESPONSE_MATCHES"
+          ]
+        }
+      ],
+      "resolution_links": [],
+      "rule_notes": [
+        "黑色手牌当【无懈可击】使用，只在需要无懈可击的响应窗口出现。",
+        "转化牌无花色、点数未裁定，材料颜色须一致为黑色。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "50203b4fdaffd8271288a784ecba2ac99db6c91c581534fc1165f146fa204330",
+        "notes_sha256": "b9aa7ff413ca70dab388505633c282ac57d9477d4a671765897deea47c202652"
+      }
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

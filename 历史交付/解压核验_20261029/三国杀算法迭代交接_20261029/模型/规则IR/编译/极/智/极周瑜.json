@@ -1,0 +1,424 @@
+{
+  "schema_version": "structured-character-rules/1.0",
+  "template_id": "极/智/极周瑜",
+  "general_id": "ji.周瑜",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "mechanism_contracts": {},
+  "modeling_status": "STRUCTURED",
+  "execution_status": "NOT_INSTALLED",
+  "game_runtime_compatible": false,
+  "runtime_requirements": [
+    "RULE_IR_INTERPRETER",
+    "EVENT_CONTINUATIONS",
+    "SCOPED_HISTORY_AND_CHOICES"
+  ],
+  "skills": [
+    {
+      "skill_id": "ji.周瑜.skill_1",
+      "name": "英锐",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "PHASE_END_DRAW"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "ADD_MARK",
+                "player": {
+                  "ref": "owner"
+                },
+                "mark": "谋略值",
+                "value": 4
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "DEATH_END"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.payload.killer"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "ADD_MARK",
+                "player": {
+                  "ref": "owner"
+                },
+                "mark": "谋略值",
+                "value": 4
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.周瑜.skill_1",
+        "source_sha256": "f87f3302a84a37eb0e8021d992a07970681743e724cfec1bcd8673397191df6b"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    },
+    {
+      "skill_id": "ji.周瑜.skill_2",
+      "name": "焚离",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                {
+                  "op": "GE",
+                  "args": [
+                    {
+                      "op": "MARK",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "谋略值"
+                      ]
+                    },
+                    2
+                  ]
+                }
+              ]
+            },
+            "costs": [
+              {
+                "op": "ADD_MARK",
+                "player": {
+                  "ref": "owner"
+                },
+                "mark": "谋略值",
+                "value": -2
+              }
+            ],
+            "choices": [
+              {
+                "id": "targets",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [],
+                  "min": 1,
+                  "max": 2,
+                  "pair_condition": {
+                    "op": "SEAT_ADJACENT",
+                    "args": [
+                      {
+                        "ref": "choice.targets"
+                      }
+                    ]
+                  },
+                  "require_cards": true
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "SELECT_CARDS",
+                "choice": {
+                  "id": "removed",
+                  "player": {
+                    "ref": "owner"
+                  },
+                  "type": "CARDS",
+                  "optional": false,
+                  "selector": {
+                    "owner": {
+                      "ref": "choice.targets"
+                    },
+                    "zones": [
+                      "HAND",
+                      "EQUIPMENT"
+                    ],
+                    "min": {
+                      "op": "COUNT",
+                      "args": [
+                        {
+                          "ref": "choice.targets"
+                        }
+                      ]
+                    },
+                    "max": {
+                      "op": "COUNT",
+                      "args": [
+                        {
+                          "ref": "choice.targets"
+                        }
+                      ]
+                    },
+                    "attributes": "EFFECTIVE",
+                    "each_owner_count": 1
+                  }
+                },
+                "player": {
+                  "ref": "owner"
+                }
+              },
+              {
+                "op": "DISCARD",
+                "cards": {
+                  "ref": "choice.removed"
+                },
+                "actor": {
+                  "ref": "owner"
+                },
+                "destination": "DISCARD_PILE"
+              },
+              {
+                "op": "IF",
+                "condition": {
+                  "op": "AND",
+                  "args": [
+                    {
+                      "op": "EQ",
+                      "args": [
+                        {
+                          "op": "COUNT",
+                          "args": [
+                            {
+                              "ref": "choice.removed"
+                            }
+                          ]
+                        },
+                        2
+                      ]
+                    },
+                    {
+                      "op": "EQ",
+                      "args": [
+                        {
+                          "op": "COUNT",
+                          "args": [
+                            {
+                              "op": "DISTINCT",
+                              "args": [
+                                {
+                                  "op": "CARD_PROPERTY",
+                                  "args": [
+                                    {
+                                      "ref": "choice.removed"
+                                    },
+                                    "color"
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        1
+                      ]
+                    },
+                    {
+                      "op": "GE",
+                      "args": [
+                        {
+                          "op": "MARK",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "谋略值"
+                          ]
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "op": "CHOOSE",
+                    "id": "burn",
+                    "player": {
+                      "ref": "owner"
+                    },
+                    "optional": true,
+                    "cases": {
+                      "true": [
+                        {
+                          "op": "ADD_MARK",
+                          "player": {
+                            "ref": "owner"
+                          },
+                          "mark": "谋略值",
+                          "value": -2
+                        },
+                        {
+                          "op": "FOR_EACH",
+                          "collection": {
+                            "ref": "choice.targets"
+                          },
+                          "order": "OWNER_CHOICE",
+                          "effects": [
+                            {
+                              "op": "DAMAGE",
+                              "source": {
+                                "ref": "owner"
+                              },
+                              "target": {
+                                "ref": "item"
+                              },
+                              "amount": 1,
+                              "nature": "FIRE"
+                            }
+                          ]
+                        }
+                      ],
+                      "false": []
+                    }
+                  }
+                ],
+                "otherwise": []
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.周瑜.skill_2",
+        "source_sha256": "3136665308cc1651b029d60a504c2a66ef9d5970124e4cbd1df2d9bc141ebd96"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "OTHER_PLAYER_SELECTION",
+            "selector": {
+              "owner": {
+                "ref": "choice.targets"
+              },
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "min": {
+                "op": "COUNT",
+                "args": [
+                  {
+                    "ref": "choice.targets"
+                  }
+                ]
+              },
+              "max": {
+                "op": "COUNT",
+                "args": [
+                  {
+                    "ref": "choice.targets"
+                  }
+                ]
+              },
+              "attributes": "EFFECTIVE",
+              "each_owner_count": 1
+            },
+            "ir_path": [
+              "branches",
+              0,
+              "effects",
+              0,
+              "choice"
+            ],
+            "resource_direction": "SELECTOR_OWNER_DEFINED"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "standard.xu_chu",
+  "display_name": "许褚",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "标",
+  "source_category": "猛",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将文本/标/猛/许褚.txt",
+    "sha256": "192ffc53b5bae21a3fe47ba3eee4ea2508cca48dc94abf739979a24ab928d45e",
+    "raw_text": "许褚\r\n\r\n【裸衣】 你使用的【杀】或【决斗】造成伤害时，你可弃置一张牌，令此伤害+1。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.xu_chu.skill_1",
+      "display_name": "裸衣",
+      "rule_text": "你使用的【杀】或【决斗】造成伤害时，你可弃置一张牌，令此伤害+1。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "damage_before"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "弃置牌区域、每伤害实例发动次数待确认",
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/猛/许褚.txt",
+          "source_sha256": "192ffc53b5bae21a3fe47ba3eee4ea2508cca48dc94abf739979a24ab928d45e",
+          "line_start": 3
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  }
+}

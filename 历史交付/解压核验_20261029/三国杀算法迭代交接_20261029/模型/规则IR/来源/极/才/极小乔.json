@@ -1,0 +1,450 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "极/才/极小乔",
+  "general_id": "ji.小乔",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将文本/极/才/极小乔.txt",
+    "sha256": "783715feb5412d9ffbf1f70fad6a58a07c5633d1dfb7b9c6bea331b823ffeadb",
+    "raw_text": "极小乔\r\n\r\n【同心】 [韵律技]，出牌阶段限一次，平：你可以令一名其他角色交给你一张手牌，然后若其手牌数小于等于你，则你令其摸一张牌；仄：你可以交给一名其他角色一张手牌，然后若其手牌数大于等于你，则你对其造成1点伤害。转韵：出牌阶段，使用本回合未使用过的类型的牌。\r\n【韶颜】 每回合限一次，当其他角色使用牌指定你为目标后，若其手牌数大于你，则你摸一张牌。\r\n（机制说明·韵律技：一种特殊的转换技，分为“平”和“仄”两种状态。游戏开始时，韵律技均处于“平”状态；满足“转韵”条件后，韵律技会转换到另一个状态，且重置技能发动次数。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.小乔.skill_1",
+      "name": "同心",
+      "source_text": "[韵律技]，出牌阶段限一次，平：你可以令一名其他角色交给你一张手牌，然后若其手牌数小于等于你，则你令其摸一张牌；仄：你可以交给一名其他角色一张手牌，然后若其手牌数大于等于你，则你对其造成1点伤害。转韵：出牌阶段，使用本回合未使用过的类型的牌。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "ref": "owner"
+                    }
+                  ],
+                  "min": 1,
+                  "max": 1
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "CHOOSE",
+                "id": "rhythm",
+                "value": {
+                  "op": "STATE",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "rhythm"
+                  ]
+                },
+                "cases": {
+                  "PING": [
+                    {
+                      "op": "SELECT_CARDS",
+                      "choice": {
+                        "id": "given",
+                        "player": {
+                          "ref": "owner"
+                        },
+                        "type": "CARDS",
+                        "optional": false,
+                        "selector": {
+                          "owner": {
+                            "ref": "choice.target"
+                          },
+                          "zones": [
+                            "HAND"
+                          ],
+                          "min": 1,
+                          "max": 1,
+                          "attributes": "EFFECTIVE"
+                        }
+                      },
+                      "player": {
+                        "ref": "choice.target"
+                      }
+                    },
+                    {
+                      "op": "MOVE_CARDS",
+                      "cards": {
+                        "ref": "choice.given"
+                      },
+                      "zone": "HAND",
+                      "owner": {
+                        "ref": "owner"
+                      }
+                    },
+                    {
+                      "op": "IF",
+                      "condition": {
+                        "op": "LE",
+                        "args": [
+                          {
+                            "op": "HAND_COUNT",
+                            "args": [
+                              {
+                                "ref": "choice.target"
+                              }
+                            ]
+                          },
+                          {
+                            "op": "HAND_COUNT",
+                            "args": [
+                              {
+                                "ref": "owner"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "then": [
+                        {
+                          "op": "DRAW",
+                          "player": {
+                            "ref": "choice.target"
+                          },
+                          "count": 1,
+                          "endpoint": "TOP"
+                        }
+                      ],
+                      "otherwise": []
+                    }
+                  ],
+                  "ZE": [
+                    {
+                      "op": "SELECT_CARDS",
+                      "choice": {
+                        "id": "given",
+                        "player": {
+                          "ref": "owner"
+                        },
+                        "type": "CARDS",
+                        "optional": false,
+                        "selector": {
+                          "owner": {
+                            "ref": "owner"
+                          },
+                          "zones": [
+                            "HAND"
+                          ],
+                          "min": 1,
+                          "max": 1,
+                          "attributes": "EFFECTIVE"
+                        }
+                      },
+                      "player": {
+                        "ref": "owner"
+                      }
+                    },
+                    {
+                      "op": "MOVE_CARDS",
+                      "cards": {
+                        "ref": "choice.given"
+                      },
+                      "zone": "HAND",
+                      "owner": {
+                        "ref": "choice.target"
+                      }
+                    },
+                    {
+                      "op": "IF",
+                      "condition": {
+                        "op": "GE",
+                        "args": [
+                          {
+                            "op": "HAND_COUNT",
+                            "args": [
+                              {
+                                "ref": "choice.target"
+                              }
+                            ]
+                          },
+                          {
+                            "op": "HAND_COUNT",
+                            "args": [
+                              {
+                                "ref": "owner"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "then": [
+                        {
+                          "op": "DAMAGE",
+                          "source": {
+                            "ref": "owner"
+                          },
+                          "target": {
+                            "ref": "choice.target"
+                          },
+                          "amount": 1,
+                          "nature": "NORMAL"
+                        }
+                      ],
+                      "otherwise": []
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "CARD_USING"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "PHASE_IS",
+                  "args": [
+                    "PLAY"
+                  ]
+                },
+                {
+                  "op": "AND",
+                  "args": [
+                    {
+                      "op": "EQ",
+                      "args": [
+                        {
+                          "ref": "event.source"
+                        },
+                        {
+                          "ref": "owner"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "NOT_IN",
+                      "args": [
+                        {
+                          "op": "CARD_PROPERTY",
+                          "args": [
+                            {
+                              "op": "EVENT_CARD",
+                              "args": []
+                            },
+                            "category"
+                          ]
+                        },
+                        {
+                          "op": "USED_CATEGORIES",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "TURN",
+                            "BEFORE_CURRENT_CARD"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "SWITCH_STATE",
+                "name": "rhythm",
+                "states": [
+                  "PING",
+                  "ZE"
+                ]
+              },
+              {
+                "op": "RESET_QUOTA",
+                "skill": "同心",
+                "scope": "CURRENT_LIMIT_SCOPE"
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          }
+        ],
+        "state": {
+          "rhythm": {
+            "initial": "PING",
+            "scope": "MATCH"
+          }
+        },
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.小乔.skill_1",
+        "source_sha256": "93cea7019c9c34a85c694d6fc804aa14ac16bd7540f1629bc0f59a340a45361a"
+      },
+      "rule_ir_sha256": "6889052dc59740f49a246094dfe40605525b05ab7321fb715fef4317b3847782"
+    },
+    {
+      "skill_id": "ji.小乔.skill_2",
+      "name": "韶颜",
+      "source_text": "每回合限一次，当其他角色使用牌指定你为目标后，若其手牌数大于你，则你摸一张牌。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "AFTER_BECOME_TARGET"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.target"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "NE",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "GT",
+                  "args": [
+                    {
+                      "op": "HAND_COUNT",
+                      "args": [
+                        {
+                          "ref": "event.source"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "HAND_COUNT",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "DRAW",
+                "player": {
+                  "ref": "owner"
+                },
+                "count": 1,
+                "endpoint": "TOP"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.小乔.skill_2",
+        "source_sha256": "54e919ac2d229d0cbd7e87e2c3c7c496181e4d95855f1c4d74aaf8a1af215d33"
+      },
+      "rule_ir_sha256": "dca4569dee1a15a564d466ccb79ce0e1f56dbd248fad4eb8a86aa5e0bd1b91f0"
+    }
+  ],
+  "mechanism_contracts": {}
+}

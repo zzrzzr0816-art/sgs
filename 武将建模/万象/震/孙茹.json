@@ -1,0 +1,125 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "万象/震/孙茹",
+  "general_id": "myriad.孙茹",
+  "display_name": "孙茹",
+  "package": "万象",
+  "category": "震",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "万象",
+      "sub": "震",
+      "name": "孙茹",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/万象/震/孙茹.txt",
+    "sha256": "2236439442c5e024a60605e6f208ceecf8ad05ce41eb920f5728206c7ce7e5a2",
+    "raw_text": "孙茹\r\n\r\n【影箭】 准备阶段，你可以视为使用一张无距离限制的【杀】。\r\n【释衅】 锁定技，当你受到伤害时，若此伤害为火焰伤害，则防止之。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.孙茹.skill_1",
+      "name": "影箭",
+      "source_text": "准备阶段，你可以视为使用一张无距离限制的【杀】。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/震/孙茹.txt",
+          "source_sha256": "2236439442c5e024a60605e6f208ceecf8ad05ce41eb920f5728206c7ce7e5a2",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myriad.孙茹.skill_2",
+      "name": "释衅",
+      "source_text": "锁定技，当你受到伤害时，若此伤害为火焰伤害，则防止之。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/震/孙茹.txt",
+          "source_sha256": "2236439442c5e024a60605e6f208ceecf8ad05ce41eb920f5728206c7ce7e5a2",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "damage"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

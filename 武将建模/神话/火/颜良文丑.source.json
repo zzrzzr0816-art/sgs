@@ -1,0 +1,167 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "神话/火/颜良文丑",
+  "general_id": "myth.颜良文丑",
+  "display_name": "颜良文丑",
+  "package": "神话",
+  "category": "火",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "神话",
+      "sub": "火",
+      "name": "颜良文丑",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/神话/火/颜良文丑.txt",
+    "sha256": "ce3ec57851c828ca16037cce1de782027ad246b7142912bed9406f98eba0955a",
+    "raw_text": "颜良文丑\r\n\r\n【双雄】 摸牌阶段，你可以改为展示牌堆顶两张牌，并获得其中一张牌，然后此回合你可以将任意一张与该牌不同颜色的手牌当决斗使用。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myth.颜良文丑.skill_1",
+      "name": "双雄",
+      "source_text": "摸牌阶段，你可以改为展示牌堆顶两张牌，并获得其中一张牌，然后此回合你可以将任意一张与该牌不同颜色的手牌当决斗使用。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/火/颜良文丑.txt",
+          "source_sha256": "ce3ec57851c828ca16037cce1de782027ad246b7142912bed9406f98eba0955a",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "PHASE_START_DRAW",
+        "optional": true,
+        "when": {
+          "op": "EQ",
+          "args": [
+            {
+              "ref": "event.source"
+            },
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "SHUANGXIONG_REPLACE",
+            "reveal": 2
+          }
+        ],
+        "conversion": {
+          "zones": [
+            "HAND"
+          ],
+          "count": 1,
+          "outputs": [
+            "决斗"
+          ],
+          "active_outputs": [
+            "决斗"
+          ],
+          "category": "锦囊牌",
+          "active_phase": true,
+          "attribute_policy": {
+            "suit_policy": "NONE",
+            "rank_policy": "UNRESOLVED",
+            "color_policy": "MATERIAL_COLOR_AGREEMENT"
+          }
+        },
+        "dynamic_conversion": {
+          "kind": "DIFFERENT_COLOR_FROM_RECORDED"
+        }
+      },
+      "activation_type": "TRANSFORMATION",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        },
+        {
+          "event": "PHASE_START_DRAW"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRANSFORMATION",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [
+            "conversion"
+          ],
+          "optional": true,
+          "outputs": [
+            "决斗"
+          ],
+          "guards": [
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "NORMAL_CARD_USE_VALIDATION"
+          ]
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_DRAW"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [],
+      "rule_notes": [
+        "摸牌阶段可以放弃摸牌，改为展示牌堆顶两张牌并获得其中一张，另一张放回牌堆顶。",
+        "此回合可将与该牌颜色不同的手牌当【决斗】使用，次数不限，每次消耗一张手牌。",
+        "颜色按获得牌的实际花色判定；只有本回合摸牌阶段发动过才可转化，未发动时该转化不可用。",
+        "转化出的【决斗】按正常【决斗】流程结算，仍受目标合法性约束。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "2a27255acfb1e703baa4d04632b95c9371702c78f386ac1b9a13abc66d4ee78c",
+        "notes_sha256": "0a1bd72acb277fdac04195939f5f94ce7df6adf4f6203d767659ae75f370e514"
+      }
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

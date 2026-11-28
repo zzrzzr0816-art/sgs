@@ -1,0 +1,374 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/谋/谋华雄",
+  "general_id": "limited.谋华雄",
+  "display_name": "谋华雄",
+  "package": "限定",
+  "category": "谋",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "威",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "限定",
+      "sub": "谋",
+      "name": "谋华雄",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "威",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/限定/谋/谋华雄.txt",
+    "sha256": "8ff2cb0697187e16d5e42d158cc24331552386696188791ba2f34bafd85420aa",
+    "raw_text": "谋华雄\r\n\r\n【耀武】 锁定技，当你受到【杀】造成的伤害时，你摸一张牌，然后若此【杀】为红色，伤害来源回复1点体力或摸一张牌。\r\n【扬威】 出牌阶段限一次，你可以摸两张牌并获得“威”标记直到此阶段结束，然后此技能失效直到下个回合的结束阶段。拥有“威”标记的角色出牌阶段可以额外使用一张【杀】、使用【杀】无距离限制且无视防具。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.谋华雄.skill_1",
+      "name": "耀武",
+      "source_text": "锁定技，当你受到【杀】造成的伤害时，你摸一张牌，然后若此【杀】为红色，伤害来源回复1点体力或摸一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/谋/谋华雄.txt",
+          "source_sha256": "8ff2cb0697187e16d5e42d158cc24331552386696188791ba2f34bafd85420aa",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "listeners": [
+          {
+            "stage": "AFTER_DAMAGE",
+            "optional": false,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.target"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "IN",
+                  "args": [
+                    {
+                      "ref": "event.payload.card_view.name"
+                    },
+                    [
+                      "杀",
+                      "火杀",
+                      "雷杀"
+                    ]
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "YAOWU"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "PASSIVE_MODIFIER",
+      "timing": [
+        {
+          "event": "AFTER_DAMAGE"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "AFTER_DAMAGE"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "limited.谋华雄.skill_2",
+      "name": "扬威",
+      "source_text": "出牌阶段限一次，你可以摸两张牌并获得“威”标记直到此阶段结束，然后此技能失效直到下个回合的结束阶段。拥有“威”标记的角色出牌阶段可以额外使用一张【杀】、使用【杀】无距离限制且无视防具。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/谋/谋华雄.txt",
+          "source_sha256": "8ff2cb0697187e16d5e42d158cc24331552386696188791ba2f34bafd85420aa",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "limit": 1,
+        "limit_scope": "PHASE",
+        "effects": [
+          {
+            "op": "YANGWEI"
+          }
+        ],
+        "queries": [
+          {
+            "property": "slash_limit",
+            "operation": "ADD",
+            "value": 1,
+            "when": {
+              "op": "YANGWEI_ACTIVE",
+              "args": [
+                {
+                  "ref": "owner"
+                }
+              ]
+            }
+          },
+          {
+            "property": "slash_distance_unlimited",
+            "value": true,
+            "when": {
+              "op": "YANGWEI_ACTIVE",
+              "args": [
+                {
+                  "ref": "owner"
+                }
+              ]
+            }
+          },
+          {
+            "property": "ignore_armor",
+            "value": true,
+            "when": {
+              "op": "YANGWEI_ACTIVE",
+              "args": [
+                {
+                  "ref": "owner"
+                }
+              ]
+            }
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "PHASE_END_PLAY",
+            "optional": false,
+            "when": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "YANGWEI_CLEAR"
+              }
+            ]
+          },
+          {
+            "stage": "PHASE_START_FINISH",
+            "optional": false,
+            "persistent_rule": true,
+            "when": {
+              "op": "YANGWEI_RESTORE_READY",
+              "args": [
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "YANGWEI_RESTORE"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        },
+        {
+          "event": "RULE_QUERY"
+        },
+        {
+          "event": "PHASE_END_PLAY"
+        },
+        {
+          "event": "PHASE_START_FINISH"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "bindings": {
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "PHASE"
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "PHASE_END_PLAY"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B02",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "PHASE_START_FINISH"
+          },
+          "ir_path": [
+            "listeners",
+            1
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              1,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              1,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B03",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "slash_limit"
+          },
+          "ir_path": [
+            "queries",
+            0
+          ],
+          "optional": false
+        },
+        {
+          "branch_id": "B04",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "slash_distance_unlimited"
+          },
+          "ir_path": [
+            "queries",
+            1
+          ],
+          "optional": false
+        },
+        {
+          "branch_id": "B05",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "ignore_armor"
+          },
+          "ir_path": [
+            "queries",
+            2
+          ],
+          "optional": false
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

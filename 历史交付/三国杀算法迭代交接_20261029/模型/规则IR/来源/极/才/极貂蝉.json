@@ -1,0 +1,492 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "极/才/极貂蝉",
+  "general_id": "ji.貂蝉",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将文本/极/才/极貂蝉.txt",
+    "sha256": "281813361d78d66d68ae36a19a96c0dfdcae97253412998859df535b959f498e",
+    "raw_text": "极貂蝉\r\n\r\n【箫韶】 [韵律技]，出牌阶段限一次，你可以：平：弃置一名角色一张牌，然后你令其视为使用一张【杀】（此【杀】无距离和次数限制，且不计入次数；指定你为目标时，你可以为此【杀】选择一个额外目标）；仄：令一名角色摸一张牌，然后其本回合使用的下一张牌无效。转韵：出牌阶段有角色使用【酒】结算结束后。\r\n【献觞】 出牌阶段，若场上没有处于【酒】状态的角色，你可弃置X张牌并选择一名角色（X为此技能本阶段发动次数），你摸一张牌并令其视为使用一张【酒】。\r\n【嫩妍】 锁定技，一名角色的结束阶段，若你本回合失去过牌，你摸一张牌。\r\n（机制说明·韵律技：一种特殊的转换技，分为“平”和“仄”两种状态。游戏开始时，韵律技均处于“平”状态；满足“转韵”条件后，韵律技会转换到另一个状态，且重置技能发动次数。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.貂蝉.skill_1",
+      "name": "箫韶",
+      "source_text": "[韵律技]，出牌阶段限一次，你可以：平：弃置一名角色一张牌，然后你令其视为使用一张【杀】（此【杀】无距离和次数限制，且不计入次数；指定你为目标时，你可以为此【杀】选择一个额外目标）；仄：令一名角色摸一张牌，然后其本回合使用的下一张牌无效。转韵：出牌阶段有角色使用【酒】结算结束后。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [],
+                  "min": 1,
+                  "max": 1
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "CHOOSE",
+                "id": "rhythm",
+                "value": {
+                  "op": "STATE",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "rhythm"
+                  ]
+                },
+                "cases": {
+                  "PING": [
+                    {
+                      "op": "SELECT_CARDS",
+                      "choice": {
+                        "id": "cards",
+                        "player": {
+                          "ref": "owner"
+                        },
+                        "type": "CARDS",
+                        "optional": false,
+                        "selector": {
+                          "owner": {
+                            "ref": "choice.target"
+                          },
+                          "zones": [
+                            "HAND",
+                            "EQUIPMENT"
+                          ],
+                          "min": 1,
+                          "max": 1,
+                          "attributes": "EFFECTIVE"
+                        }
+                      },
+                      "player": {
+                        "ref": "owner"
+                      }
+                    },
+                    {
+                      "op": "DISCARD",
+                      "cards": {
+                        "ref": "choice.cards"
+                      },
+                      "actor": {
+                        "ref": "owner"
+                      },
+                      "destination": "DISCARD_PILE"
+                    },
+                    {
+                      "op": "USE_CARD",
+                      "player": {
+                        "ref": "choice.target"
+                      },
+                      "name": "杀",
+                      "targets": {
+                        "ref": "choice.slash_targets"
+                      },
+                      "virtual": true,
+                      "validation": [
+                        "SKILL_GRANTED_USE_WINDOW",
+                        "NORMAL_TARGETS",
+                        "NORMAL_DISTANCE",
+                        "NORMAL_QUOTA"
+                      ],
+                      "overrides": {
+                        "distance_unlimited": true,
+                        "quota_unlimited": true,
+                        "counts_quota": false,
+                        "extra_target_choice": {
+                          "player": {
+                            "ref": "owner"
+                          },
+                          "condition": {
+                            "op": "IN",
+                            "args": [
+                              {
+                                "ref": "owner"
+                              },
+                              {
+                                "ref": "choice.slash_targets"
+                              }
+                            ]
+                          },
+                          "max": 1,
+                          "optional": true
+                        }
+                      }
+                    }
+                  ],
+                  "ZE": [
+                    {
+                      "op": "DRAW",
+                      "player": {
+                        "ref": "choice.target"
+                      },
+                      "count": 1,
+                      "endpoint": "TOP"
+                    },
+                    {
+                      "op": "MODIFIER",
+                      "property": "nullify_next_card",
+                      "operation": "ADD",
+                      "value": true,
+                      "player": {
+                        "ref": "choice.target"
+                      },
+                      "expires": "TURN_END",
+                      "consume": "NEXT_CARD_USE"
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "CARD_USE_END"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "PHASE_IS",
+                  "args": [
+                    "PLAY"
+                  ]
+                },
+                {
+                  "op": "CARD_IS",
+                  "args": [
+                    {
+                      "op": "EVENT_CARD",
+                      "args": []
+                    },
+                    "酒"
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "SWITCH_STATE",
+                "name": "rhythm",
+                "states": [
+                  "PING",
+                  "ZE"
+                ]
+              },
+              {
+                "op": "RESET_QUOTA",
+                "skill": "箫韶",
+                "scope": "CURRENT_LIMIT_SCOPE"
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          }
+        ],
+        "state": {
+          "rhythm": {
+            "initial": "PING",
+            "scope": "MATCH"
+          }
+        },
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.貂蝉.skill_1",
+        "source_sha256": "01907b5733f4ab0b2fce528bf53dc0133df47227c9a8876ca05027bb3d63a696"
+      },
+      "rule_ir_sha256": "939ee0bd954ddafbd9e116187c8bbae4aa2394d2ca9bafed335b10712cfe67ca"
+    },
+    {
+      "skill_id": "ji.貂蝉.skill_2",
+      "name": "献觞",
+      "source_text": "出牌阶段，若场上没有处于【酒】状态的角色，你可弃置X张牌并选择一名角色（X为此技能本阶段发动次数），你摸一张牌并令其视为使用一张【酒】。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "op": "COUNT",
+                      "args": [
+                        {
+                          "op": "WINE_PLAYERS",
+                          "args": []
+                        }
+                      ]
+                    },
+                    0
+                  ]
+                }
+              ]
+            },
+            "costs": [
+              {
+                "op": "DISCARD",
+                "cards": {
+                  "ref": "choice.cards"
+                },
+                "actor": {
+                  "ref": "owner"
+                },
+                "destination": "DISCARD_PILE"
+              }
+            ],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [],
+                  "min": 1,
+                  "max": 1
+                }
+              },
+              {
+                "id": "cards",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "CARDS",
+                "optional": false,
+                "selector": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT"
+                  ],
+                  "min": {
+                    "op": "COUNTER",
+                    "args": [
+                      {
+                        "ref": "owner"
+                      },
+                      "献觞",
+                      "PHASE"
+                    ]
+                  },
+                  "max": {
+                    "op": "COUNTER",
+                    "args": [
+                      {
+                        "ref": "owner"
+                      },
+                      "献觞",
+                      "PHASE"
+                    ]
+                  },
+                  "attributes": "EFFECTIVE"
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "DRAW",
+                "player": {
+                  "ref": "owner"
+                },
+                "count": 1,
+                "endpoint": "TOP"
+              },
+              {
+                "op": "USE_CARD",
+                "player": {
+                  "ref": "choice.target"
+                },
+                "name": "酒",
+                "targets": [
+                  {
+                    "ref": "choice.target"
+                  }
+                ],
+                "virtual": true,
+                "validation": [
+                  "SKILL_GRANTED_USE_WINDOW",
+                  "NORMAL_TARGETS",
+                  "NORMAL_DISTANCE",
+                  "NORMAL_QUOTA"
+                ]
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": null,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.貂蝉.skill_2",
+        "source_sha256": "d1bf7c4550de33cc63d55fd701bb6502726f2af3f924ca75e5a5d08e76504bcb"
+      },
+      "rule_ir_sha256": "20abd9fc7fd59ce670b40f67f849ca881217d599b50bb6da36d25e399f8b42dc"
+    },
+    {
+      "skill_id": "ji.貂蝉.skill_3",
+      "name": "嫩妍",
+      "source_text": "锁定技，一名角色的结束阶段，若你本回合失去过牌，你摸一张牌。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "PHASE_START_FINISH"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "GT",
+              "args": [
+                {
+                  "op": "COUNT",
+                  "args": [
+                    {
+                      "op": "LOST_CARDS",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "TURN"
+                      ]
+                    }
+                  ]
+                },
+                0
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "DRAW",
+                "player": {
+                  "ref": "owner"
+                },
+                "count": 1,
+                "endpoint": "TOP"
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.貂蝉.skill_3",
+        "source_sha256": "8d531c6a4698483167eb8ff4b7492719caa2629b32c178ca62ebc3254d68f444"
+      },
+      "rule_ir_sha256": "164daa1e4e29fe668ca9e81668d4c0b21a6b6552bf15d5792b98b1f2fe3aa011"
+    }
+  ],
+  "mechanism_contracts": {}
+}

@@ -1,0 +1,158 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "myriad.曹婴",
+  "display_name": "曹婴",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "万象",
+  "source_category": "巽",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将原始信息/万象/巽/曹婴.txt",
+    "sha256": "70d08d2758e6b1e3be899a7a16dda543ac374caa4e23f37db4393926743b5340",
+    "raw_text": "曹婴\r\n\r\n【凌人】 出牌阶段限一次，当你使用【杀】或伤害类锦囊牌指定目标后，你可以猜测其中一个目标的手牌中是否有基本牌、锦囊牌或装备牌：至少猜对一项则此牌对其伤害+1；至少猜对两项则你摸两张牌；猜对三项则你获得“[奸雄]”和“[行殇]”直到你下回合开始。\r\n【伏间】 锁定技，结束阶段，若全场角色均有手牌，则你随机观看一名其他角色的X张手牌（X为全场手牌数最少的角色手牌数）。\r\n【奸雄】 当你受到伤害后，你可以获得造成此伤害的牌。\r\n【行殇】 当其他角色死亡时，你可以获得其所有牌。\r\n（注：[奸雄]、[行殇]为【凌人】猜对三项后临时获得的技能，持续到下回合开始，描述取自技能浮窗截图。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.曹婴.skill_1",
+      "display_name": "凌人",
+      "rule_text": "出牌阶段限一次，当你使用【杀】或伤害类锦囊牌指定目标后，你可以猜测其中一个目标的手牌中是否有基本牌、锦囊牌或装备牌：至少猜对一项则此牌对其伤害+1；至少猜对两项则你摸两张牌；猜对三项则你获得“[奸雄]”和“[行殇]”直到你下回合开始。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": true,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/巽/曹婴.txt",
+          "source_sha256": "70d08d2758e6b1e3be899a7a16dda543ac374caa4e23f37db4393926743b5340",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "myriad.曹婴.skill_2",
+      "display_name": "伏间",
+      "rule_text": "锁定技，结束阶段，若全场角色均有手牌，则你随机观看一名其他角色的X张手牌（X为全场手牌数最少的角色手牌数）。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/巽/曹婴.txt",
+          "source_sha256": "70d08d2758e6b1e3be899a7a16dda543ac374caa4e23f37db4393926743b5340",
+          "line_start": 4
+        }
+      ]
+    },
+    {
+      "skill_id": "myriad.曹婴.skill_3",
+      "display_name": "奸雄",
+      "rule_text": "当你受到伤害后，你可以获得造成此伤害的牌。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "damage_after"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/巽/曹婴.txt",
+          "source_sha256": "70d08d2758e6b1e3be899a7a16dda543ac374caa4e23f37db4393926743b5340",
+          "line_start": 5
+        }
+      ]
+    },
+    {
+      "skill_id": "myriad.曹婴.skill_4",
+      "display_name": "行殇",
+      "rule_text": "当其他角色死亡时，你可以获得其所有牌。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/巽/曹婴.txt",
+          "source_sha256": "70d08d2758e6b1e3be899a7a16dda543ac374caa4e23f37db4393926743b5340",
+          "line_start": 6
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [
+    "（注：[奸雄]、[行殇]为【凌人】猜对三项后临时获得的技能，持续到下回合开始，描述取自技能浮窗截图。）"
+  ],
+  "source_issues": []
+}

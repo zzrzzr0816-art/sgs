@@ -1,0 +1,238 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "极/权/极袁绍",
+  "general_id": "ji.袁绍",
+  "display_name": "极袁绍",
+  "package": "极",
+  "category": "权",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "极",
+      "sub": "权",
+      "name": "极袁绍",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/极/权/极袁绍.txt",
+    "sha256": "baaa555c5ce66ee4536bf47df9067000376317e37219c25c6a9e1aeb3a846fa1",
+    "raw_text": "极袁绍\r\n\r\n【盟首】 每轮限一次，当你受到其他角色造成的伤害时，若其本轮造成的伤害值不大于你，则你可以防止之。\r\n【尊北】 出牌阶段限一次，你可以与所有角色进行一次[逐鹿]，胜者视为使用一张【万箭齐发】。此牌结算结束后，你摸X张牌（X为受到伤害的角色数）。\r\n（机制：逐鹿——本模式的多人拼点玩法，技能文本中称“逐鹿牌/拼点牌”，牌面未在各武将处附其完整通用规则。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.袁绍.skill_1",
+      "name": "盟首",
+      "source_text": "每轮限一次，当你受到其他角色造成的伤害时，若其本轮造成的伤害值不大于你，则你可以防止之。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/极/权/极袁绍.txt",
+          "source_sha256": "baaa555c5ce66ee4536bf47df9067000376317e37219c25c6a9e1aeb3a846fa1",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "DAMAGE_RECEIVING",
+        "optional": true,
+        "limit": 1,
+        "limit_scope": "ROUND",
+        "when": {
+          "op": "CONTEST_DAMAGE_COMPARISON",
+          "args": []
+        },
+        "effects": [
+          {
+            "op": "CONTEST_PREVENT_DAMAGE"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "DAMAGE_RECEIVING"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "damage"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
+        "（机制：逐鹿——本模式的多人拼点玩法，技能文本中称“逐鹿牌/拼点牌”，牌面未在各武将处附其完整通用规则。）"
+      ],
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "DAMAGE_RECEIVING"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "ROUND",
+            "increment": "ON_ACCEPTED_ACTIVATION"
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "ji.袁绍.skill_2",
+      "name": "尊北",
+      "source_text": "出牌阶段限一次，你可以与所有角色进行一次[逐鹿]，胜者视为使用一张【万箭齐发】。此牌结算结束后，你摸X张牌（X为受到伤害的角色数）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/极/权/极袁绍.txt",
+          "source_sha256": "baaa555c5ce66ee4536bf47df9067000376317e37219c25c6a9e1aeb3a846fa1",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "limit": 1,
+        "limit_scope": "PHASE",
+        "contest": {
+          "participants": "ALL_LIVING"
+        },
+        "effects": [
+          {
+            "op": "CONTEST_RESOLVE"
+          },
+          {
+            "op": "CONTEST_WINNER_USE",
+            "name": "万箭齐发",
+            "targets": "ALL_ELIGIBLE"
+          },
+          {
+            "op": "CONTEST_DRAW_DAMAGED_DISTINCT"
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_property",
+        "damage",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
+        "（机制：逐鹿——本模式的多人拼点玩法，技能文本中称“逐鹿牌/拼点牌”，牌面未在各武将处附其完整通用规则。）"
+      ],
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "bindings": {
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "PHASE"
+          }
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "effects",
+            0
+          ],
+          "flow": "COMMITTED_CONTEST"
+        },
+        {
+          "ir_path": [
+            "effects",
+            1
+          ],
+          "flow": "REQUESTED_CARD_USE"
+        }
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

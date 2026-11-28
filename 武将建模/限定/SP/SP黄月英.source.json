@@ -1,0 +1,322 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/SP/SP黄月英",
+  "general_id": "limited.SP黄月英",
+  "display_name": "SP黄月英",
+  "package": "限定",
+  "category": "SP",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "限定",
+      "sub": "SP",
+      "name": "SP黄月英",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/限定/SP/SP黄月英.txt",
+    "sha256": "d5ae169177e663360e8ba718f739e339055de2e0b2aab67b2055a88f2c27efd5",
+    "raw_text": "SP黄月英\r\n\r\n【机巧】 出牌阶段开始时，你可以弃置任意张装备牌，然后你亮出牌堆顶两倍数量的牌，获得其中的非装备牌。\r\n【玲珑】 锁定技，若你的装备区：1.没有防具牌，你视为装备着【八卦阵】；2.没有坐骑牌，你的手牌上限+2；3.没有装备牌，你使用的【杀】和普通锦囊牌不能被响应。\r\n【奇才】 锁定技，你使用锦囊牌无距离限制。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.SP黄月英.skill_1",
+      "name": "机巧",
+      "source_text": "出牌阶段开始时，你可以弃置任意张装备牌，然后你亮出牌堆顶两倍数量的牌，获得其中的非装备牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/SP/SP黄月英.txt",
+          "source_sha256": "d5ae169177e663360e8ba718f739e339055de2e0b2aab67b2055a88f2c27efd5",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "PHASE_START_PLAY",
+        "optional": true,
+        "when": {
+          "op": "EQ",
+          "args": [
+            {
+              "ref": "event.source"
+            },
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "choice_cards": {
+          "zones": [
+            "HAND",
+            "EQUIPMENT"
+          ],
+          "min": 0,
+          "max": "AVAILABLE",
+          "categories": [
+            "装备牌"
+          ]
+        },
+        "effects": [
+          {
+            "op": "JIQIAO"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "PHASE_START_PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "choice_cards": [
+              "choice_cards"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "limited.SP黄月英.skill_2",
+      "name": "玲珑",
+      "source_text": "锁定技，若你的装备区：1.没有防具牌，你视为装备着【八卦阵】；2.没有坐骑牌，你的手牌上限+2；3.没有装备牌，你使用的【杀】和普通锦囊牌不能被响应。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/SP/SP黄月英.txt",
+          "source_sha256": "d5ae169177e663360e8ba718f739e339055de2e0b2aab67b2055a88f2c27efd5",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "queries": [
+          {
+            "property": "virtual_armor",
+            "value": "八卦阵",
+            "when": {
+              "op": "NO_EQUIPMENT_SLOT",
+              "args": [
+                {
+                  "ref": "owner"
+                },
+                "armor"
+              ]
+            }
+          },
+          {
+            "property": "hand_limit",
+            "operation": "ADD",
+            "value": 2,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "NO_EQUIPMENT_SLOT",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "offensive_mount"
+                  ]
+                },
+                {
+                  "op": "NO_EQUIPMENT_SLOT",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "defensive_mount"
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "blocked_opponent_responses": {
+          "use_names": [
+            "杀",
+            "火杀",
+            "雷杀",
+            "决斗",
+            "万箭齐发",
+            "南蛮入侵",
+            "桃园结义",
+            "五谷丰登",
+            "无中生有",
+            "过河拆桥",
+            "顺手牵羊",
+            "火攻",
+            "借刀杀人",
+            "铁索连环"
+          ],
+          "operation": "ANY",
+          "names": [
+            "闪",
+            "杀",
+            "火杀",
+            "雷杀",
+            "无懈可击"
+          ],
+          "owner_when": {
+            "op": "EQ",
+            "args": [
+              {
+                "op": "EQUIPMENT_COUNT",
+                "args": [
+                  {
+                    "ref": "owner"
+                  }
+                ]
+              },
+              0
+            ]
+          }
+        }
+      },
+      "activation_type": "PASSIVE_MODIFIER",
+      "timing": [
+        {
+          "event": "RULE_QUERY",
+          "property": "response_permission"
+        },
+        {
+          "event": "RULE_QUERY"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "response_permission"
+          },
+          "ir_path": [
+            "blocked_opponent_responses"
+          ],
+          "optional": false
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "virtual_armor"
+          },
+          "ir_path": [
+            "queries",
+            0
+          ],
+          "optional": false
+        },
+        {
+          "branch_id": "B02",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "hand_limit"
+          },
+          "ir_path": [
+            "queries",
+            1
+          ],
+          "optional": false
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "limited.SP黄月英.skill_3",
+      "name": "奇才",
+      "source_text": "锁定技，你使用锦囊牌无距离限制。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/SP/SP黄月英.txt",
+          "source_sha256": "d5ae169177e663360e8ba718f739e339055de2e0b2aab67b2055a88f2c27efd5",
+          "line_start": 5
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "queries": [
+          {
+            "property": "trick_distance_unlimited",
+            "value": true
+          }
+        ]
+      },
+      "activation_type": "PASSIVE_MODIFIER",
+      "timing": [
+        {
+          "event": "RULE_QUERY"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "trick_distance_unlimited"
+          },
+          "ir_path": [
+            "queries",
+            0
+          ],
+          "optional": false
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

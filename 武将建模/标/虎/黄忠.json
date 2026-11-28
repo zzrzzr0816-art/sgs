@@ -1,0 +1,10 @@
+{
+  "schema_version": "runtime-character/1.0",
+  "template_id": "标/虎/黄忠",
+  "general_id": "standard.huang_zhong",
+  "execution_status": "EXECUTABLE",
+  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":"male","faction":null},
+  "skills": [
+    {"skill_id":"standard.huang_zhong.skill_1","name":"烈弓","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_MANDATORY","timing":[{"event":"TARGET_CONFIRMED"},{"event":"RULE_QUERY"}],"optional":false,"priority":0,"executable_ir":{"queries":[{"property":"slash_distance_unlimited","value":true}],"stage":"TARGET_CONFIRMED","optional":false,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"IN","args":[{"ref":"event.payload.card_view.name"},["杀","火杀","雷杀"]]},{"op":"GE","args":[{"op":"HAND_COUNT","args":[{"ref":"owner"}]},{"op":"HAND_COUNT","args":[{"ref":"event.target"}]}]}]},"effects":[{"op":"TARGET_FLAG","field":"no_dodge","value":true}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"TARGET_CONFIRMED"},"ir_path":[],"optional":false,"bindings":{"when":["when"],"effects":["effects"]}},{"branch_id":"B01","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"slash_distance_unlimited"},"ir_path":["queries",0],"optional":false}],"resolution_links":[],"rule_notes":["杀无距离限制与指定杀目标后比较手牌数是两个分支；自己手牌数不小于目标时该目标不能出闪，仍不免除出杀次数限制。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_CARD","selector":{"names":["杀","火杀","雷杀"]},"mandatory":false,"ir_path":["when","args",1],"event_actor_role":"SELF_SOURCE","resource_direction":"SELF_USE_OR_PLAY","conditions":["MATCH_SKILL_EVENT_AND_OWNER"]},{"role":"SKILL_PAYOFF_RESOURCE","selector":{"zones":["HAND"],"names":["杀","火杀","雷杀"]},"mandatory":false,"ir_path":["queries",0],"conditions":["LEGAL_SLASH_TARGET_EXISTS"]}]}}
+  ]
+}

@@ -1,0 +1,1029 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sgs2v2.local/schemas/sgs-core.schema.json",
+  "title": "三国杀 2v2 策略模型训练系统 · P0 数据规范（Schema Registry）",
+  "description": "对应开发文档 §4~§22。单一注册表承载全部实体定义，通过 $defs 引用。结构校验用本文件；跨表引用校验（卡牌 ID、武将 ID、技能 ID）由 tools/check_all.py 的注册表校验承担。",
+  "$defs": {
+    "PlayerId": {
+      "type": "string",
+      "pattern": "^player_[A-D]$",
+      "description": "真实玩家实体。一局内固定，不因换座/变身/获得技能改变（§4.1）"
+    },
+    "SeatId": {
+      "type": "string",
+      "enum": ["P1", "P2", "P3", "P4"],
+      "description": "桌面当前座次，可被 TopologyMutation 改写（§4.2）"
+    },
+    "Relation": {
+      "type": "string",
+      "enum": ["SELF", "ALLY", "ENEMY", "ENEMY_A", "ENEMY_B"],
+      "description": "从当前决策者视角计算，禁止与座位绑定（§4.3）"
+    },
+    "RelativeTarget": {
+      "type": "string",
+      "enum": ["SELF", "TARGET", "OTHER"],
+      "description": "IR 阶段的相对目标占位符，由执行器按当前决策者视角解析为具体 PlayerId（§4.3 / §8）。P2 解析 701 条技能原文时按 §29『无法统一表达先修 Schema/IR』补充：技能 IR 在解析期不可能知道具体 PlayerId，故 Primitive.value 的 player/to_player 允许该占位符。此为 Schema 变更，须同步 §25 记录。"
+    },
+    "CardFilter": {
+      "type": "object",
+      "description": "IR 阶段的『物理牌过滤条件』（非具体实体牌）。技能原文如『一张黑色手牌』『两张花色相同的手牌』在解析期无法给出具体 suit/rank，只能用过滤条件表达。用于 §9.9 Transformation / §12 手牌转化 / §29-8『手牌视为其他牌』。按 §29『无法统一表达先修 Schema/IR』补充。",
+      "additionalProperties": false,
+      "properties": {
+        "zone": { "oneOf": [{ "$ref": "#/$defs/Zone" }, { "type": "null" }] },
+        "suits": { "type": "array", "items": { "$ref": "#/$defs/Suit" } },
+        "colors": { "type": "array", "items": { "$ref": "#/$defs/SuitColor" } },
+        "card_type": { "oneOf": [{ "$ref": "#/$defs/CardType" }, { "type": "null" }] },
+        "card_names": { "type": "array", "items": { "type": "string" } },
+        "card_def_ids": { "type": "array", "items": { "$ref": "#/$defs/CardDefId" }, "description": "牌定义 ID 列表（须由 Registry 解析，禁止名称歧义）" },
+        "same_suit": { "type": "boolean", "description": "『花色相同』类约束" },
+        "min_count": { "type": ["integer", "null"] },
+        "max_count": { "type": ["integer", "null"] },
+        "quantity_expr": { "type": ["string", "null"], "description": "『任意张』『等量』等数量表达式" }
+      }
+    },
+    "GeneralId": { "type": "string", "pattern": "^g[0-9]{3}$" },
+    "SkillId": { "type": "string", "pattern": "^g[0-9]{3}:[A-Za-z0-9_\\u4e00-\\u9fa5]+$", "description": "skill_id = general_id + ':' + 技能中文名" },
+    "CardDefId": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "卡牌定义 ID；取值须存在于 data/卡牌数据/cards.json（引用完整性由 check_all 校验）" },
+    "Suit": { "type": "string", "enum": ["SPADE", "HEART", "CLUB", "DIAMOND"], "description": "黑桃/红桃/梅花/方块" },
+    "SuitColor": { "type": "string", "enum": ["RED", "BLACK"] },
+    "Rank": { "type": "string", "enum": ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"] },
+    "Phase": { "type": "string", "enum": ["PREPARE", "JUDGE", "DRAW", "PLAY", "DISCARD", "FINISH"] },
+    "Zone": { "type": "string", "enum": ["HAND", "EQUIPMENT", "JUDGEMENT", "DRAW_PILE", "DISCARD_PILE", "TABLE", "SPECIAL_ZONE", "PROCESSING", "OUTSIDE_GAME"] },
+    "CardType": { "type": "string", "enum": ["BASIC", "TRICK", "DELAYED_TRICK", "WEAPON", "ARMOR", "HORSE_OFFENSIVE", "HORSE_DEFENSIVE", "EQUIPMENT_OTHER"] },
+    "Gender": { "type": "string", "enum": ["MALE", "FEMALE", "UNKNOWN"], "description": "源手册未记录性别时一律 UNKNOWN，禁止推测（手册『来源、边界』）" },
+    "Kingdom": { "type": "string", "enum": ["WEI", "SHU", "WU", "QUN", "JIN", "GOD", "UNKNOWN"] },
+    "Duration": {
+      "type": "string",
+      "enum": ["THIS_EVENT", "THIS_CARD", "THIS_PHASE", "THIS_TURN", "UNTIL_NEXT_TURN", "UNTIL_SOURCE_DIES", "PERMANENT", "CUSTOM_CONDITION"],
+      "description": "§9.11 所有临时效果必须显式声明生命周期"
+    },
+
+    "CardDefinition": {
+      "type": "object",
+      "description": "黄金牌库静态定义（来自 data/卡牌数据/cards.json）",
+      "required": ["card_def_id", "name", "card_type", "total_count", "official_text"],
+      "additionalProperties": false,
+      "properties": {
+        "card_def_id": { "$ref": "#/$defs/CardDefId" },
+        "name": { "type": "string" },
+        "card_type": { "$ref": "#/$defs/CardType" },
+        "subtype": { "type": ["string", "null"] },
+        "official_text": { "type": "string", "description": "工作簿原文牌面描述，逐字保留" },
+        "total_count": { "type": "integer", "minimum": 1 },
+        "suit_counts": {
+          "type": "object",
+          "required": ["SPADE", "HEART", "CLUB", "DIAMOND"],
+          "additionalProperties": false,
+          "properties": {
+            "SPADE": { "type": "integer", "minimum": 0 },
+            "HEART": { "type": "integer", "minimum": 0 },
+            "CLUB": { "type": "integer", "minimum": 0 },
+            "DIAMOND": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "suits_present": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Suit" },
+          "description": "仅记录已录到花色的颜色；不推断未录花色"
+        },
+        "attack_range": { "type": ["integer", "null"] },
+        "recorded_instances": {
+          "type": "array",
+          "description": "已录花色点数明细（suit+rank），作为该牌物理实例清单",
+          "items": {
+            "type": "object",
+            "required": ["suit", "rank"],
+            "additionalProperties": false,
+            "properties": {
+              "suit": { "$ref": "#/$defs/Suit" },
+              "rank": { "$ref": "#/$defs/Rank" },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        "source_row": { "type": ["integer", "null"] },
+        "verification": { "type": "string", "description": "核对/备注原文，例如『* 依官方牌表补，待截图复核』" }
+      }
+    },
+
+    "SkillTemplate": {
+      "type": "object",
+      "description": "§11.2 SkillTemplate。text 逐字保留原文；parsed_ir 为 null 表示尚未解析成功。",
+      "required": ["skill_id", "version_id", "source_general", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "skill_id": { "$ref": "#/$defs/SkillId" },
+        "version_id": { "type": "string" },
+        "source_general": { "$ref": "#/$defs/GeneralId" },
+        "name": { "type": "string" },
+        "text": { "type": "string", "minLength": 1 },
+        "source_line": { "type": ["integer", "null"] },
+        "parsed_ir": { "oneOf": [{ "$ref": "#/$defs/SkillIR" }, { "type": "null" }] },
+        "ir_status": { "type": "string", "enum": ["PARSED", "UNSUPPORTED", "NOT_ATTEMPTED"] }
+      }
+    },
+
+    "GeneralTemplate": {
+      "type": "object",
+      "description": "§11.1 GeneralTemplate。base_max_hp 与 initial_hp 必须分离（§5.3）",
+      "required": ["general_id", "version_id", "platform", "ruleset", "name", "gender", "kingdom", "base_max_hp", "initial_hp", "initial_armor", "native_skills"],
+      "additionalProperties": false,
+      "properties": {
+        "general_id": { "$ref": "#/$defs/GeneralId" },
+        "version_id": { "type": "string", "description": "版本化标识：platform@ruleset#patch，取自手册原文分类前缀" },
+        "platform": { "type": "string", "enum": ["UNKNOWN", "MINI_2V2", "MOBILE", "OL", "TEN_YEAR", "YIJIANG", "OTHER"], "description": "手册未标注平台时记 UNKNOWN，不推测" },
+        "ruleset": { "type": "string", "description": "手册原文分类，例如『标（26） / 主（3）』" },
+        "patch_version": { "type": ["string", "null"] },
+        "name": { "type": "string" },
+        "version_prefix": { "type": "string", "description": "同名武将的版本前缀，如『界』『谋』『极』；无前缀为空串" },
+        "gender": { "$ref": "#/$defs/Gender" },
+        "kingdom": { "$ref": "#/$defs/Kingdom" },
+        "base_max_hp": { "type": "integer", "minimum": 1, "description": "体力上限" },
+        "initial_hp": { "type": "integer", "minimum": 0, "description": "开局体力，可与上限不同（如神孙策 1/6）" },
+        "initial_armor": { "type": "integer", "minimum": 0, "description": "源文档规定所有武将初始护甲为 0；『技能获得（上限5）』表示可通过技能获得" },
+        "armor_note": { "type": "string" },
+        "marks": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "专属标记名称；『—』记为不含任何标记，名称≠初始数量（手册规范）"
+        },
+        "marks_note": { "type": "string" },
+        "native_skills": {
+          "type": "array",
+          "minItems": 0,
+          "items": { "$ref": "#/$defs/SkillId" }
+        },
+        "candidate_tags": { "type": "array", "items": { "type": "string" }, "description": "手册候选标签（检索用，非能力声明）" },
+        "hp_raw": { "type": "string", "description": "体力字段原文，例如『4/6（开局4血，上限6）』" },
+        "source_entry": { "type": "integer", "description": "手册明细条目编号 1..351" }
+      }
+    },
+
+    "CardInstance": {
+      "type": "object",
+      "description": "一张物理牌实体。物理牌与虚拟牌必须分离（§9.9）",
+      "required": ["instance_id", "card_def_id", "physical_name", "suit", "rank", "zone"],
+      "additionalProperties": false,
+      "properties": {
+        "instance_id": { "type": "string", "minLength": 1, "description": "物理牌实例 ID；§21.3 允许同构重映射" },
+        "card_def_id": { "$ref": "#/$defs/CardDefId" },
+        "physical_name": { "type": "string" },
+        "suit": { "$ref": "#/$defs/Suit" },
+        "rank": { "$ref": "#/$defs/Rank" },
+        "zone": { "$ref": "#/$defs/Zone" },
+        "owner": { "oneOf": [{ "$ref": "#/$defs/PlayerId" }, { "type": "null" }] },
+        "suit_verified": { "type": "boolean", "description": "花色点数是否经游戏内截图实证；false 表示待复核" }
+      }
+    },
+
+    "VirtualCard": {
+      "type": "object",
+      "description": "§9.9 Transformation 产生的虚拟牌，必须保留来源信息",
+      "required": ["virtual_name", "suit", "rank", "transformation_source"],
+      "additionalProperties": false,
+      "properties": {
+        "virtual_name": { "type": "string" },
+        "card_def_id": { "oneOf": [{ "$ref": "#/$defs/CardDefId" }, { "type": "null" }] },
+        "suit": { "$ref": "#/$defs/Suit" },
+        "rank": { "$ref": "#/$defs/Rank" },
+        "physical_card_ids": { "type": "array", "items": { "type": "string" } },
+        "original_suit": { "oneOf": [{ "$ref": "#/$defs/Suit" }, { "type": "null" }] },
+        "original_rank": { "oneOf": [{ "$ref": "#/$defs/Rank" }, { "type": "null" }] },
+        "original_type": { "oneOf": [{ "$ref": "#/$defs/CardType" }, { "type": "null" }] },
+        "transformation_source": {
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "type": "string", "enum": ["SKILL", "EQUIPMENT", "RULES"] },
+            "source_id": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+
+    "IrVirtualCard": {
+      "type": "object",
+      "description": "IR 阶段的虚拟牌占位（§9.9/§12/§29-8）。技能原文如『你可以将一张红色牌当【杀】使用』在解析期无法给出虚拟牌的花色与点数（运行时继承来源实体牌），故用本类型显式表达『继承来源』而非填默认值（§25）。仅在 Primitive.ir_relative=true 时使用；运行时实体记录仍须用 VirtualCard。",
+      "required": ["virtual_name", "transformation_source", "inherit_from_physical"],
+      "additionalProperties": false,
+      "properties": {
+        "virtual_name": { "type": "string", "description": "虚拟牌名（技能原文中【】内的名称）" },
+        "card_def_id": { "oneOf": [{ "$ref": "#/$defs/CardDefId" }, { "type": "null" }], "description": "经 Registry 解析出的牌定义 ID" },
+        "inherit_from_physical": { "const": true, "description": "固定为 true：suit/rank 在运行时继承来源实体牌，解析期不得猜测" },
+        "source_filter": { "oneOf": [{ "$ref": "#/$defs/CardFilter" }, { "type": "null" }], "description": "来源实体牌的过滤条件（与 Primitive.physical_filter 一致）" },
+        "transformation_source": {
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "type": "string", "enum": ["SKILL", "EQUIPMENT", "RULES"] },
+            "source_id": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+
+    "Mark": {
+      "type": "object",
+      "required": ["name", "count"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "count": { "type": ["integer", "null"], "description": "『原文未明确』时记 null，不得自动设为 1 或无限叠加" },
+        "cap": { "type": ["integer", "null"] },
+        "note": { "type": "string" }
+      }
+    },
+
+    "LimitedSkillState": {
+      "type": "object",
+      "required": ["skill_id", "state"],
+      "additionalProperties": false,
+      "properties": {
+        "skill_id": { "$ref": "#/$defs/SkillId" },
+        "state": { "type": "string", "enum": ["UNUSED", "USED", "CONDITION_UNMET", "SUCCEEDED", "FAILED", "UNKNOWN"] }
+      }
+    },
+
+    "UsageCounter": {
+      "type": "object",
+      "description": "§5.2 次数与事件历史必须独立建模",
+      "required": ["scope", "key", "used"],
+      "additionalProperties": false,
+      "properties": {
+        "scope": { "type": "string", "enum": ["PHASE", "TURN", "ROUND", "CHARACTER"] },
+        "key": { "type": "string", "description": "例如 SLASH / skill_id / card_def_id" },
+        "used": { "type": "integer", "minimum": 0 },
+        "cap": { "type": ["integer", "null"] }
+      }
+    },
+
+    "CharacterInstance": {
+      "type": "object",
+      "description": "§10.1 CharacterInstance 与 PlayerEntity 必须分离",
+      "required": ["general_id", "general_version", "name", "gender", "kingdom", "max_hp", "skills"],
+      "additionalProperties": false,
+      "properties": {
+        "general_id": { "$ref": "#/$defs/GeneralId" },
+        "general_version": { "type": "string" },
+        "name": { "type": "string", "description": "可被 §21.2 置为 MASKED" },
+        "masked": { "type": "boolean", "default": false },
+        "gender": { "$ref": "#/$defs/Gender" },
+        "kingdom": { "$ref": "#/$defs/Kingdom" },
+        "max_hp": { "type": "integer", "minimum": 1 },
+        "skills": { "type": "array", "items": { "$ref": "#/$defs/SkillId" } },
+        "character_bound_state": {
+          "type": "object",
+          "description": "仅随角色实例存续的状态；武将替换时按 preserve/replace 规则处理",
+          "additionalProperties": true
+        }
+      }
+    },
+
+    "PlayerState": {
+      "type": "object",
+      "description": "§5 游戏状态建模",
+      "required": ["player_id", "seat_id", "relation", "alive", "hp", "character", "hand_count", "unknown_hand_count", "equipment", "judgement_zone", "marks", "special_resources", "granted_skills", "temporary_skills", "disabled_skills", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "player_id": { "$ref": "#/$defs/PlayerId" },
+        "seat_id": { "$ref": "#/$defs/SeatId" },
+        "relation": { "$ref": "#/$defs/Relation" },
+        "team": { "type": "string", "enum": ["TEAM_A", "TEAM_B"] },
+        "alive": { "type": "boolean" },
+        "hp": { "type": "integer" },
+        "armor": { "type": "integer", "minimum": 0 },
+        "character": { "$ref": "#/$defs/CharacterInstance" },
+        "hand_count": { "type": "integer", "minimum": 0 },
+        "known_hand": { "type": "array", "items": { "$ref": "#/$defs/CardInstance" }, "description": "本视角已确认的牌" },
+        "unknown_hand_count": { "type": "integer", "minimum": 0 },
+        "equipment": { "type": "array", "items": { "$ref": "#/$defs/CardInstance" } },
+        "judgement_zone": { "type": "array", "items": { "$ref": "#/$defs/CardInstance" } },
+        "marks": { "type": "array", "items": { "$ref": "#/$defs/Mark" } },
+        "special_resources": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "limited_skills": { "type": "array", "items": { "$ref": "#/$defs/LimitedSkillState" } },
+            "usage_counters": { "type": "array", "items": { "$ref": "#/$defs/UsageCounter" } }
+          }
+        },
+        "granted_skills": { "type": "array", "items": { "$ref": "#/$defs/SkillId" } },
+        "temporary_skills": { "type": "array", "items": { "$ref": "#/$defs/SkillId" } },
+        "disabled_skills": { "type": "array", "items": { "$ref": "#/$defs/SkillId" } },
+        "chained": { "type": "boolean", "default": false, "description": "铁索连环横置状态" },
+        "status": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "如 SLASH_USED_THIS_TURN / PLAY_PHASE_SKIPPED / DYING 等基础状态标记"
+        }
+      }
+    },
+
+    "TurnState": {
+      "type": "object",
+      "required": ["turn_number", "current_player", "current_phase"],
+      "additionalProperties": false,
+      "properties": {
+        "turn_number": { "type": "integer", "minimum": 0 },
+        "round_number": { "type": ["integer", "null"] },
+        "current_player": { "$ref": "#/$defs/PlayerId" },
+        "current_phase": { "$ref": "#/$defs/Phase" },
+        "phase_history": { "type": "array", "items": { "$ref": "#/$defs/Phase" } },
+        "skipped_phases": { "type": "array", "items": { "$ref": "#/$defs/Phase" } },
+        "extra_phases": { "type": "array", "items": { "$ref": "#/$defs/Phase" } }
+      }
+    },
+
+    "Topology": {
+      "type": "object",
+      "description": "§9.6 座次与距离，必须可在运行时重算",
+      "required": ["seat_order", "team_map"],
+      "additionalProperties": false,
+      "properties": {
+        "seat_order": {
+          "type": "array",
+          "description": "座次顺序，索引 0..3 对应行动顺序",
+          "items": { "$ref": "#/$defs/PlayerId" },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "team_map": {
+          "type": "object",
+          "description": "player_id -> TEAM_A/TEAM_B；2v2 为 1、4 号位一队（座位以 seat_id 表示）",
+          "additionalProperties": { "type": "string", "enum": ["TEAM_A", "TEAM_B"] }
+        },
+        "distance": {
+          "type": "object",
+          "description": "player_id -> (player_id -> 距离)，由 seat_order 与坐骑牌推导",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": { "type": "integer", "minimum": 1 }
+          }
+        }
+      }
+    },
+
+    "GameState": {
+      "type": "object",
+      "description": "§5 每条关键日志后的完整状态快照（State N）",
+      "required": ["state_version", "match_id", "event_id", "turn", "players", "topology", "zones", "persistent_effects", "rule_modifiers"],
+      "additionalProperties": false,
+      "properties": {
+        "state_version": { "type": "string", "description": "规则版本；版本信息缺失时按 §25 报错停止" },
+        "match_id": { "type": "string" },
+        "event_id": { "type": "integer", "description": "本快照对应的日志序号 N" },
+        "viewer": { "oneOf": [{ "$ref": "#/$defs/PlayerId" }, { "type": "null" }], "description": "该快照所采用的观测视角；null 表示全局（仅回放/评测可用）" },
+        "turn": { "$ref": "#/$defs/TurnState" },
+        "players": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/PlayerState" }
+        },
+        "topology": { "$ref": "#/$defs/Topology" },
+        "zones": {
+          "type": "object",
+          "required": ["draw_pile_count", "discard_pile"],
+          "additionalProperties": false,
+          "properties": {
+            "draw_pile_count": { "type": "integer", "minimum": 0 },
+            "draw_pile_top": { "type": "array", "items": { "$ref": "#/$defs/CardInstance" }, "description": "仅控顶类技能可观测的顶牌，按已知顺序" },
+            "discard_pile": { "type": "array", "items": { "$ref": "#/$defs/CardInstance" } },
+            "outside_game": { "type": "array", "items": { "$ref": "#/$defs/CardInstance" }, "description": "游戏外牌区（与牌库内牌分开记录）" }
+          }
+        },
+        "persistent_effects": { "type": "array", "items": { "$ref": "#/$defs/PersistentEffect" } },
+        "rule_modifiers": { "type": "array", "items": { "$ref": "#/$defs/RuleModifier" } },
+        "character_mutations_history": { "type": "array", "items": { "$ref": "#/$defs/CharacterMutation" } }
+      }
+    },
+
+    "RuleModifier": {
+      "type": "object",
+      "description": "§9.8 RuleModifier",
+      "required": ["rule", "operation", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "rule": {
+          "type": "string",
+          "enum": [
+            "SLASH_DISTANCE_CHECK", "SLASH_ONCE_PER_TURN", "SLASH_TARGET_LIMIT", "SLASH_UNLIMITED",
+            "SLASH_IGNORE_ARMOR", "SLASH_COLOR_LEGAL", "SLASH_CARD_TYPE_LEGAL",
+            "PEACH_USABLE", "PEACH_TARGET_LEGAL", "WINE_USABLE", "NULLIFICATION_USABLE",
+            "CANNOT_BE_SLASH_TARGET", "CANNOT_BE_TRICK_TARGET", "CANNOT_BE_TARGET",
+            "TRICK_DISTANCE_CHECK", "HAND_CARD_DISCARD", "DRAW_PHASE_SKIP", "PLAY_PHASE_SKIP",
+            "DAMAGE_VALUE_MODIFY", "DAMAGE_PREVENT", "HP_RECOVER_BLOCK", "MAX_HP_MODIFY",
+            "SKILL_USAGE_LIMIT", "EQUIPMENT_SLOT_LIMIT", "SUIT_TREATED_AS", "CARD_TREATED_AS",
+            "DISTANCE_MODIFY", "ATTACK_RANGE_MODIFY", "HAND_LIMIT_MODIFY", "DRAW_COUNT_MODIFY",
+            "USAGE_COUNT_MODIFY", "TARGET_COUNT_MODIFY", "CARD_USE_RESTRICTION",
+            "RESPONSE_RESTRICTION", "SKILL_INVALID"
+          ],
+          "description": "受控规则名表；新增规则名必须同步修改 Schema（§25）。后 9 项为 P2 阶段解析 701 条技能原文时按 §29『无法统一表达先修 Schema/IR』补充：距离/攻击范围/手牌上限/摸牌数/使用次数/目标数 的持续修正，以及 不能使用某类牌 / 不能响应 / 非锁定技失效 三类限制。"
+        },
+        "operation": { "type": "string", "enum": ["BYPASS", "FORCE", "MODIFY", "DISABLE", "ENABLE", "ADD", "REMOVE"] },
+        "target": { "type": ["string", "null"] },
+        "value": { "type": ["integer", "string", "boolean", "null"] },
+        "source": {
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "type": "string", "enum": ["SKILL", "EQUIPMENT", "CARD", "RULES", "MARK"] },
+            "source_id": { "type": ["string", "null"] },
+            "owner": { "oneOf": [{ "$ref": "#/$defs/PlayerId" }, { "type": "null" }] }
+          }
+        },
+        "duration": { "$ref": "#/$defs/Duration" }
+      }
+    },
+
+    "PersistentEffect": {
+      "type": "object",
+      "description": "§9.10 PersistentEffect：延时锦囊/持续状态/未来触发器",
+      "required": ["effect_id", "effect_type", "owner", "source_card", "duration", "trigger_event"],
+      "additionalProperties": false,
+      "properties": {
+        "effect_id": { "type": "string" },
+        "effect_type": { "type": "string", "enum": ["DELAYED_TRICK", "STATE_MODIFIER", "FUTURE_TRIGGER", "CHAIN_STATE"] },
+        "owner": { "$ref": "#/$defs/PlayerId" },
+        "source_card": { "oneOf": [{ "$ref": "#/$defs/CardInstance" }, { "type": "null" }] },
+        "source_skill": { "oneOf": [{ "$ref": "#/$defs/SkillId" }, { "type": "null" }] },
+        "duration": { "$ref": "#/$defs/Duration" },
+        "duration_condition": { "type": ["string", "null"] },
+        "trigger_event": { "type": "string" },
+        "payload": { "type": "object", "additionalProperties": true }
+      }
+    },
+
+    "Event": {
+      "type": "object",
+      "description": "§6 事件模型。整局统一视为事件驱动系统。type 为受控枚举，新增事件类型必须改 Schema。",
+      "required": ["event_id", "type", "actor"],
+      "additionalProperties": false,
+      "properties": {
+        "event_id": { "type": "integer", "minimum": 1 },
+        "type": {
+          "type": "string",
+          "enum": [
+            "TURN_START", "PHASE_START", "PHASE_END", "TURN_END", "PLAY_PHASE_SKIPPED", "PHASE_SKIPPED", "EXTRA_PHASE_GRANTED",
+            "DRAW_CARDS", "CARD_USE_DECLARED", "TARGET_SELECTED", "TARGET_CONFIRMED", "BECOME_TARGET",
+            "RESPONSE_WINDOW", "CARD_RESPONDED", "NO_RESPONSE", "CARD_EFFECT_RESOLVE",
+            "CARD_USE_CANCELLED", "NULLIFICATION_CHAIN", "CARD_RESOLUTION_FINISHED",
+            "DAMAGE", "DAMAGE_PREVENTED", "HP_CHANGE", "HP_RECOVER", "HP_LOST", "DYING_CHECK", "DYING_ENTERED", "RESCUED", "DEATH",
+            "JUDGE_START", "JUDGE_RESULT", "JUDGE_OVERRIDE", "CARD_MOVED",
+            "SKILL_TRIGGERED", "SKILL_DECLINED", "SKILL_GAINED", "SKILL_LOST", "SKILL_DISABLED", "SKILL_ENABLED",
+            "MARK_ADDED", "MARK_REMOVED", "ARMOR_CHANGED", "MAX_HP_CHANGED",
+            "SEAT_SWAPPED", "DISTANCE_RECALCULATED", "DISCARD_PHASE_SELECT",
+            "CHARACTER_MUTATED", "CARD_TRANSFORMED", "EQUIP_CHANGED",
+            "GAME_START", "GAME_OVER"
+          ]
+        },
+        "actor": { "oneOf": [{ "$ref": "#/$defs/PlayerId" }, { "type": "null" }], "description": "动作发起者；无来源事件（如闪电伤害）为 null" },
+        "source_player": { "oneOf": [{ "$ref": "#/$defs/PlayerId" }, { "type": "null" }] },
+        "targets": { "type": "array", "items": { "$ref": "#/$defs/PlayerId" } },
+        "card": { "oneOf": [{ "$ref": "#/$defs/CardInstance" }, { "type": "null" }] },
+        "virtual_card": { "oneOf": [{ "$ref": "#/$defs/VirtualCard" }, { "type": "null" }] },
+        "skill_id": { "oneOf": [{ "$ref": "#/$defs/SkillId" }, { "type": "null" }] },
+        "phase": { "oneOf": [{ "$ref": "#/$defs/Phase" }, { "type": "null" }] },
+        "payload": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "damage_value": { "type": "integer" },
+            "damage_nature": { "type": "string", "enum": ["NORMAL", "FIRE", "THUNDER"] },
+            "hp_delta": { "type": "integer" },
+            "card_count": { "type": "integer" },
+            "judge_suit": { "$ref": "#/$defs/Suit" },
+            "judge_rank": { "$ref": "#/$defs/Rank" },
+            "judge_replaced_by": { "type": ["string", "null"] },
+            "zone_from": { "$ref": "#/$defs/Zone" },
+            "zone_to": { "$ref": "#/$defs/Zone" },
+            "reason": { "type": "string" }
+          }
+        },
+        "state_after_ref": { "type": ["integer", "null"], "description": "指向紧随本事件后的 State N 快照（§6.2）" }
+      }
+    },
+
+    "BeliefState": {
+      "type": "object",
+      "description": "§13 Belief State。必须区分 P(持有) 与 P(会响应)（§13.2）",
+      "required": ["players", "deck_belief", "unknown_card_locations"],
+      "additionalProperties": false,
+      "properties": {
+        "players": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["hand_count", "confirmed", "unknown_count", "card_probability"],
+            "additionalProperties": false,
+            "properties": {
+              "hand_count": { "type": "integer", "minimum": 0 },
+              "confirmed": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 }, "description": "card_def_id -> 已确认张数" },
+              "unknown_count": { "type": "integer", "minimum": 0 },
+              "card_probability": {
+                "type": "object",
+                "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 },
+                "description": "P(该玩家持有某类牌)，来自 Belief Model"
+              },
+              "response_probability": {
+                "type": "object",
+                "description": "P(会响应 | 当前局面)，与持有概率分离",
+                "additionalProperties": {
+                  "type": "object",
+                  "required": ["has", "will"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "has": { "type": "number", "minimum": 0, "maximum": 1 },
+                    "will": { "type": "number", "minimum": 0, "maximum": 1 }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "deck_belief": {
+          "type": "object",
+          "required": ["remaining_count", "card_probability"],
+          "additionalProperties": false,
+          "properties": {
+            "remaining_count": { "type": "integer", "minimum": 0 },
+            "card_probability": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 } },
+            "method": { "type": "string", "enum": ["STATIC_RATIO", "COUNTING", "MODEL"] }
+          }
+        },
+        "unknown_card_locations": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "GroundTruth": {
+      "type": "object",
+      "description": "§19 Ground Truth 隔离。仅用于 Belief Model 训练/分析/回放/评测，禁止进入策略模型输入。",
+      "required": ["players"],
+      "additionalProperties": false,
+      "properties": {
+        "players": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["hand"],
+            "additionalProperties": false,
+            "properties": {
+              "hand": { "type": "array", "items": { "$ref": "#/$defs/CardInstance" } },
+              "draw_pile_order": { "type": ["array", "null"], "items": { "$ref": "#/$defs/CardInstance" } }
+            }
+          }
+        },
+        "leakage_guard": { "type": "boolean", "description": "置 true 表示该字段已确认不会进入策略模型输入" }
+      }
+    },
+
+    "LegalAction": {
+      "type": "object",
+      "description": "§14 合法动作。Pass/Decline 必须作为一等合法动作（§14.1）",
+      "required": ["action_id", "type", "actor"],
+      "additionalProperties": false,
+      "properties": {
+        "action_id": { "type": "string", "minLength": 1 },
+        "type": {
+          "type": "string",
+          "enum": [
+            "USE_CARD", "PLAY_CARD", "RESPOND_CARD", "EQUIP", "DISCARD", "DISCARD_PHASE_SELECT",
+            "ACTIVATE_SKILL", "DECLINE_SKILL", "PASS", "END_PHASE", "CHOOSE_TARGET",
+            "CHOOSE_OPTION", "CHOOSE_CARD", "ADD_TARGET", "DECLINE_ADDITIONAL_TARGET",
+            "RESPOND_NO_CARD", "DECLINE_RESCUE", "CONFIRM_JUDGE_OVERRIDE", "DECLINE_JUDGE_OVERRIDE",
+            "RECAST_CARD", "ULTIMATE_SKILL"
+          ]
+        },
+        "actor": { "$ref": "#/$defs/PlayerId" },
+        "card": { "oneOf": [{ "$ref": "#/$defs/CardInstance" }, { "type": "null" }] },
+        "use_as": { "oneOf": [{ "$ref": "#/$defs/CardDefId" }, { "type": "null" }], "description": "转化后的虚拟牌名（§12）" },
+        "use_as_source": { "type": ["string", "null"] },
+        "skill_id": { "oneOf": [{ "$ref": "#/$defs/SkillId" }, { "type": "null" }] },
+        "targets": { "type": "array", "items": { "$ref": "#/$defs/PlayerId" } },
+        "option": { "type": ["string", "null"] },
+        "cost": { "type": "object", "additionalProperties": true },
+        "notes": { "type": "string" }
+      }
+    },
+
+    "DecisionWindow": {
+      "type": "object",
+      "description": "§7.1 决策窗口",
+      "required": ["decision_owner", "window_type", "current_event", "current_phase", "legal_actions"],
+      "additionalProperties": false,
+      "properties": {
+        "decision_owner": { "$ref": "#/$defs/PlayerId" },
+        "window_type": {
+          "type": "string",
+          "enum": [
+            "PLAY_PHASE_ACTION", "RESPONSE_DODGE", "RESPONSE_SLASH", "RESPONSE_PEACH_DYING",
+            "RESPONSE_NULLIFY", "RESPONSE_NULLIFY_CHAIN", "OPTIONAL_SKILL_TRIGGER",
+            "CHOOSE_TARGET", "CHOOSE_CARD", "CHOOSE_OPTION", "CHOOSE_PHASE_SKIP",
+            "DISCARD_SELECT", "JUDGE_OVERRIDE", "ADDITIONAL_TARGET", "EQUIP_SELECT", "RECAST"
+          ]
+        },
+        "current_event": { "type": "integer", "description": "触发本窗口的 event_id" },
+        "current_phase": { "$ref": "#/$defs/Phase" },
+        "response_to": { "type": ["integer", "null"], "description": "正在响应的 event_id" },
+        "legal_actions": { "type": "array", "items": { "$ref": "#/$defs/LegalAction" }, "minItems": 1 },
+        "active_modifiers": { "type": "array", "items": { "$ref": "#/$defs/RuleModifier" } },
+        "deadline": { "type": ["number", "null"], "description": "剩余决策预算（秒）；用于 7 秒响应目标实测" }
+      }
+    },
+
+    "SkillIR": {
+      "type": "object",
+      "description": "§8 结构化 IR。自然语言技能必须先转 IR 再进入系统，且必须经 Schema/一致性/自动测试三道校验（§24）。",
+      "required": ["ir_version", "skill_id", "activation", "triggers"],
+      "additionalProperties": false,
+      "properties": {
+        "ir_version": { "type": "string" },
+        "skill_id": { "$ref": "#/$defs/SkillId" },
+        "skill_name": { "type": "string" },
+        "skill_kind": { "type": "string", "enum": ["TRIGGER", "ACTIVE", "LOCKED", "AWAKEN", "CONVERT", "MISSION", "LIMITED", "EQUIP"] },
+        "activation": { "type": "string", "enum": ["OPTIONAL", "COMPULSORY", "LOCKED", "INHERENT"] },
+        "triggers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["on_event", "condition"],
+            "additionalProperties": false,
+            "properties": {
+              "on_event": { "type": "string", "description": "引用 Event.type；须存在于事件枚举" },
+              "timing": { "type": "string", "enum": ["BEFORE", "AFTER", "DURING", "REPLACEMENT"], "default": "AFTER" },
+              "condition": { "$ref": "#/$defs/Condition" },
+              "cost": { "type": "array", "items": { "$ref": "#/$defs/Primitive" } },
+              "effects": { "type": "array", "items": { "$ref": "#/$defs/Primitive" }, "minItems": 1 },
+              "usage_limit": { "oneOf": [{ "$ref": "#/$defs/UsageLimit" }, { "type": "null" }] },
+              "duration": { "oneOf": [{ "$ref": "#/$defs/Duration" }, { "type": "null" }] },
+              "target_constraint": { "oneOf": [{ "$ref": "#/$defs/TargetConstraint" }, { "type": "null" }] },
+              "priority": { "type": ["integer", "null"] }
+            }
+          }
+        },
+        "raw_text": { "type": "string" },
+        "parse_confidence": { "type": "string", "enum": ["EXACT", "PARTIAL", "UNSUPPORTED"] },
+        "unsupported_fragments": {
+          "type": "array",
+          "description": "§24.2 无法映射的片段必须显式列出，禁止静默忽略",
+          "items": {
+            "type": "object",
+            "required": ["fragment", "missing_primitive"],
+            "additionalProperties": false,
+            "properties": {
+              "fragment": { "type": "string" },
+              "missing_primitive": { "type": "string" },
+              "suggested_extension": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+
+    "UsageLimit": {
+      "type": "object",
+      "required": ["scope", "count"],
+      "additionalProperties": false,
+      "properties": {
+        "scope": { "type": "string", "enum": ["PHASE", "TURN", "ROUND", "GAME", "CHARACTER", "EVENT"] },
+        "count": { "type": ["integer", "null"] },
+        "per_target": { "type": "boolean", "default": false }
+      }
+    },
+
+    "TargetConstraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min_targets": { "type": "integer", "minimum": 0 },
+        "max_targets": { "type": ["integer", "null"] },
+        "relation": { "type": "array", "items": { "$ref": "#/$defs/Relation" } },
+        "include_self": { "type": "boolean" },
+        "distance_max": { "type": ["integer", "null"] },
+        "requires_hand_cards": { "type": ["boolean", "null"] },
+        "requires_equipment": { "type": ["boolean", "null"] },
+        "gender_diff": { "type": ["boolean", "null"] }
+      }
+    },
+
+    "Condition": {
+      "type": "object",
+      "description": "条件表达式。op 为受控算子集；叶子为 path/op/value 三元组。",
+      "required": ["op"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "type": "string", "enum": ["AND", "OR", "NOT", "EQ", "NEQ", "GT", "GTE", "LT", "LTE", "IN", "CONTAINS", "EXISTS", "ALWAYS", "NEVER"] },
+        "path": { "type": "string", "description": "如 event.target / self.hp / event.card.name" },
+        "value": { "type": ["string", "integer", "number", "boolean", "array", "null"] },
+        "operands": { "type": "array", "items": { "$ref": "#/$defs/Condition" } }
+      }
+    },
+
+    "Primitive": {
+      "type": "object",
+      "description": "§9 十二类通用原语之一。kind 决定 value 的结构。",
+      "required": ["kind", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "Event", "StateMutation", "ResourceMutation", "ZoneMutation", "PhaseMutation",
+            "TopologyMutation", "SkillMutation", "RuleModifier", "Transformation", "PersistentEffect",
+            "Duration", "CharacterMutation"
+          ]
+        },
+        "value": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "subtype": { "type": "string" },
+            "target": { "type": ["string", "null"] },
+            "amount": { "type": ["integer", "null"] },
+            "quantity": { "type": ["string", "null"], "description": "ZoneMutation 的牌量表达式（X / 任意 / 等量）；与 count 二选一，§25 禁止填默认值" },
+            "amount_expr": { "type": ["string", "null"], "description": "ResourceMutation 的数量表达式（X / ANY / EQUAL / LOST_HP…）；与 amount 二选一" },
+            "cause": { "type": ["string", "null"], "description": "HP 变化的成因，如 DAMAGE（伤害）/ HP_LOSS（失去体力），二者结算语义不同，不得混淆" },
+            "scope": { "type": ["string", "null"] },
+            "zone_from": { "oneOf": [{ "$ref": "#/$defs/Zone" }, { "type": "null" }] },
+            "zone_to": { "oneOf": [{ "$ref": "#/$defs/Zone" }, { "type": "null" }] },
+            "player": { "oneOf": [{ "$ref": "#/$defs/PlayerId" }, { "$ref": "#/$defs/RelativeTarget" }, { "type": "null" }] },
+            "to_player": { "oneOf": [{ "$ref": "#/$defs/PlayerId" }, { "$ref": "#/$defs/RelativeTarget" }, { "type": "null" }] },
+            "card_def_id": { "oneOf": [{ "$ref": "#/$defs/CardDefId" }, { "type": "null" }] },
+            "skill_id": { "oneOf": [{ "$ref": "#/$defs/SkillId" }, { "type": "null" }] },
+            "rule_modifier": { "oneOf": [{ "$ref": "#/$defs/RuleModifier" }, { "type": "null" }] },
+            "character_mutation": { "oneOf": [{ "$ref": "#/$defs/CharacterMutation" }, { "type": "null" }] },
+            "duration": { "oneOf": [{ "$ref": "#/$defs/Duration" }, { "type": "null" }] },
+            "event_type": { "type": ["string", "null"] },
+            "movement": { "type": ["string", "null"], "enum": ["SKIP_PHASE", "INSERT_PHASE", "EXTRA_PHASE", "REPEAT_PHASE", "REPLACE_PHASE", "END_PHASE_EARLY", null] },
+            "virtual": { "oneOf": [{ "$ref": "#/$defs/VirtualCard" }, { "$ref": "#/$defs/IrVirtualCard" }, { "type": "null" }], "description": "具体虚拟牌（运行时实体）或 IR 占位虚拟牌（IrVirtualCard，仅 ir_relative=true 时）" },
+            "filter": { "oneOf": [{ "$ref": "#/$defs/CardFilter" }, { "type": "null" }], "description": "IR 级物理牌过滤条件（Transformation/CardFilter 用，§9.9/§12/§29）" },
+            "physical_filter": { "oneOf": [{ "$ref": "#/$defs/CardFilter" }, { "type": "null" }] },
+            "ir_relative": { "type": ["boolean", "null"], "description": "true 表示该原语含 IR 阶段占位（未解析为具体实体），执行器须在运行时绑定" },
+            "preserve": { "type": "array", "items": { "type": "string" }, "description": "Transformation 保留项（须含 §9.9 六项）" },
+            "usage": { "type": ["string", "null"], "description": "转化后用途，如 EITHER_USE_OR_PLAY（使用或打出）" }
+          }
+        }
+      }
+    },
+
+    "CharacterMutation": {
+      "type": "object",
+      "description": "§10 武将替换/变身。保留与重置必须由规则版本明确给出，不能让模型猜（§10.3）。",
+      "required": ["mutation_id", "mutation_type", "target", "preserve", "replace"],
+      "additionalProperties": false,
+      "properties": {
+        "mutation_id": { "type": "string" },
+        "mutation_type": {
+          "type": "string",
+          "enum": ["REPLACE_GENERAL", "TRANSFORM_GENERAL", "RESTORE_GENERAL", "CHANGE_GENDER", "CHANGE_KINGDOM", "CHANGE_NAME", "CHANGE_BASE_MAX_HP", "CHANGE_GENERAL_TEMPLATE"]
+        },
+        "target": { "$ref": "#/$defs/PlayerId" },
+        "from_general": { "oneOf": [{ "$ref": "#/$defs/GeneralId" }, { "type": "null" }] },
+        "to_general": { "oneOf": [{ "$ref": "#/$defs/GeneralId" }, { "type": "null" }] },
+        "source_skill": { "oneOf": [{ "$ref": "#/$defs/SkillId" }, { "type": "null" }] },
+        "temporary": { "type": "boolean", "default": false },
+        "duration": { "oneOf": [{ "$ref": "#/$defs/Duration" }, { "type": "null" }] },
+        "preserve": {
+          "type": "object",
+          "description": "保留项。true=保留，false=不保留，rule_defined=由规则版本决定",
+          "additionalProperties": { "oneOf": [{ "type": "boolean" }, { "type": "string", "enum": ["rule_defined"] }] }
+        },
+        "replace": {
+          "type": "object",
+          "description": "重置项，语义同 preserve",
+          "additionalProperties": { "oneOf": [{ "type": "boolean" }, { "type": "string", "enum": ["rule_defined"] }] }
+        },
+        "applied_at_event": { "type": ["integer", "null"] }
+      }
+    },
+
+    "LabelSet": {
+      "type": "object",
+      "description": "§20 标签。actual_action 不得默认作为正确答案。",
+      "required": ["actual_action"],
+      "additionalProperties": false,
+      "properties": {
+        "actual_action": { "oneOf": [{ "$ref": "#/$defs/LegalAction" }, { "type": "null" }] },
+        "preferred_action": { "oneOf": [{ "type": "string", "description": "action_id" }, { "type": "null" }] },
+        "acceptable_action_ids": { "type": "array", "items": { "type": "string" } },
+        "clearly_bad_action_ids": { "type": "array", "items": { "type": "string" } },
+        "action_quality": { "type": ["number", "null"], "minimum": -1, "maximum": 1 },
+        "state_value": { "type": ["number", "null"] },
+        "eventual_result": { "type": ["string", "null"], "enum": ["WIN", "LOSS", null] },
+        "label_source": { "type": "string", "enum": ["HUMAN_VERIFIED", "RULE_VERIFIED", "CONSENSUS", "HEURISTIC", "ACTUAL_ONLY", "PENDING"] },
+        "n_step_returns": { "type": ["array", "null"], "items": { "type": "number" }, "description": "§20.2 时序信用分配，Schema 必须兼容" }
+      }
+    },
+
+    "TrainingSample": {
+      "type": "object",
+      "description": "§18 训练样本结构（每个决策点一个样本）",
+      "required": ["match_id", "decision_id", "recent_events", "state", "belief", "skills", "decision_window", "labels"],
+      "additionalProperties": false,
+      "properties": {
+        "match_id": { "type": "string" },
+        "decision_id": { "type": "string" },
+        "recent_events": { "type": "array", "items": { "$ref": "#/$defs/Event" } },
+        "state": { "$ref": "#/$defs/GameState" },
+        "belief": { "$ref": "#/$defs/BeliefState" },
+        "skills": {
+          "type": "object",
+          "description": "player_id -> SkillIR 列表。注入的是 IR，不是武将名。",
+          "additionalProperties": { "type": "array", "items": { "$ref": "#/$defs/SkillIR" } }
+        },
+        "decision_window": { "$ref": "#/$defs/DecisionWindow" },
+        "labels": { "$ref": "#/$defs/LabelSet" },
+        "ground_truth": { "oneOf": [{ "$ref": "#/$defs/GroundTruth" }, { "type": "null" }], "description": "训练期可为 null；非 null 时须通过泄漏检查" }
+      }
+    },
+
+    "EvalCase": {
+      "type": "object",
+      "description": "§22.2 固定评测集单题",
+      "required": ["case_id", "mechanisms", "state", "belief", "skills", "decision_window", "best_action_id", "acceptable_action_ids", "clearly_bad_action_ids", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "case_id": { "type": "string" },
+        "mechanisms": { "type": "array", "items": { "type": "integer", "minimum": 1, "maximum": 26 }, "minItems": 1, "description": "对应开发文档 §29 的 26 项机制编号" },
+        "difficulty": { "type": "string", "enum": ["EASY", "MEDIUM", "HARD"] },
+        "seen_in_training": { "type": "boolean", "default": false, "description": "必须为 false 的题目才可用于泛化判定" },
+        "uses_general_names": { "type": "boolean", "default": false, "description": "true 表示该题在名字可见条件下考察；名字遮蔽版本须另存" },
+        "state": { "$ref": "#/$defs/GameState" },
+        "belief": { "$ref": "#/$defs/BeliefState" },
+        "skills": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/$defs/SkillIR" } } },
+        "decision_window": { "$ref": "#/$defs/DecisionWindow" },
+        "best_action_id": { "type": "string" },
+        "acceptable_action_ids": { "type": "array", "items": { "type": "string" } },
+        "clearly_bad_action_ids": { "type": "array", "items": { "type": "string" } },
+        "critical_mistake_action_ids": { "type": "array", "items": { "type": "string" }, "description": "导致死亡/必败的操作，单独统计" },
+        "reason": { "type": "string" },
+        "ground_truth": { "oneOf": [{ "$ref": "#/$defs/GroundTruth" }, { "type": "null" }] }
+      }
+    },
+
+    "Generator": {
+      "type": "object",
+      "required": ["tool", "source_file", "generated_at", "content_hash"],
+      "additionalProperties": false,
+      "properties": {
+        "tool": { "type": "string" },
+        "source_file": { "type": "string" },
+        "source_hash": { "type": "string" },
+        "generated_at": { "type": "string" },
+        "content_hash": { "type": "string", "description": "产物自校验哈希，check_all.py 据此判断数据是否被手工改动" }
+      }
+    },
+
+    "CardLibrary": {
+      "type": "object",
+      "description": "data/卡牌数据/cards.json 信封",
+      "required": ["schema_version", "generator", "cards"],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": { "type": "string" },
+        "generator": { "$ref": "#/$defs/Generator" },
+        "notes": { "type": "array", "items": { "type": "string" } },
+        "cards": { "type": "array", "items": { "$ref": "#/$defs/CardDefinition" }, "minItems": 1 }
+      }
+    },
+
+    "GeneralLibrary": {
+      "type": "object",
+      "description": "data/武将统计/generals.json 信封",
+      "required": ["schema_version", "generator", "generals"],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": { "type": "string" },
+        "generator": { "$ref": "#/$defs/Generator" },
+        "stats": { "type": "object", "additionalProperties": true },
+        "unparsed_entries": { "type": "array", "items": { "type": "integer" }, "description": "解析失败的手册条目编号，禁止静默丢弃（§25）" },
+        "generals": { "type": "array", "items": { "$ref": "#/$defs/GeneralTemplate" }, "minItems": 1 }
+      }
+    },
+
+    "SkillTemplateLibrary": {
+      "type": "object",
+      "description": "data/skill_ir/skill_templates.json 信封",
+      "required": ["schema_version", "generator", "skills"],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": { "type": "string" },
+        "generator": { "$ref": "#/$defs/Generator" },
+        "stats": { "type": "object", "additionalProperties": true },
+        "skills": { "type": "array", "items": { "$ref": "#/$defs/SkillTemplate" }, "minItems": 1 }
+      }
+    },
+
+    "RawLogLine": {
+      "type": "object",
+      "description": "原生行日志的单行。verb 为受控原生动词表；raw 逐字保留，不被解析结果覆盖。",
+      "required": ["seq", "verb", "raw"],
+      "additionalProperties": false,
+      "properties": {
+        "seq": { "type": "integer", "minimum": 1 },
+        "timestamp_ms": { "type": ["integer", "null"] },
+        "actor": { "oneOf": [{ "$ref": "#/$defs/PlayerId" }, { "type": "null" }] },
+        "verb": {
+          "type": "string",
+          "enum": [
+            "GAME_START", "TURN_START", "PHASE", "DRAW", "USE", "PLAY", "TARGET", "RESPOND", "NO_RESPOND",
+            "NULLIFY", "DAMAGE", "HP", "RECOVER", "DYING", "RESCUE_ATTEMPT", "DEATH", "JUDGE",
+            "SKILL", "SKILL_DECLINED", "SKILL_GAINED", "SKILL_LOST", "EQUIP", "UNEQUIP",
+            "DISCARD", "MOVE", "MARK", "ARMOR", "MAX_HP", "SEAT_SWAP", "MUTATE", "TRANSFORM",
+            "CHAIN", "GAME_OVER", "UNKNOWN"
+          ]
+        },
+        "targets": { "type": "array", "items": { "$ref": "#/$defs/PlayerId" } },
+        "card_text": { "type": ["string", "null"], "description": "日志中出现的牌名原文（可能是虚拟牌，未加【】前的原样）" },
+        "skill_name": { "type": ["string", "null"] },
+        "amount": { "type": ["integer", "null"] },
+        "suit": { "oneOf": [{ "$ref": "#/$defs/Suit" }, { "type": "null" }] },
+        "rank": { "oneOf": [{ "$ref": "#/$defs/Rank" }, { "type": "null" }] },
+        "raw": { "type": "string", "minLength": 1 },
+        "parse_warnings": { "type": "array", "items": { "type": "string" }, "description": "解析不确定项，必须显式记录（§24.2 同精神）" }
+      }
+    },
+
+    "LogFile": {
+      "type": "object",
+      "description": "P1 原生输入日志（格式见 文档资料/log-format.md）",
+      "required": ["format_version", "match_id", "ruleset", "players", "lines"],
+      "additionalProperties": false,
+      "properties": {
+        "format_version": { "type": "string" },
+        "match_id": { "type": "string" },
+        "ruleset": {
+          "type": "object",
+          "required": ["platform", "ruleset", "patch_version"],
+          "additionalProperties": false,
+          "properties": {
+            "platform": { "type": "string" },
+            "ruleset": { "type": "string" },
+            "patch_version": { "type": ["string", "null"] }
+          }
+        },
+        "recorded_at": { "type": ["string", "null"] },
+        "players": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": ["player_id", "seat_id", "general_name", "team"],
+            "additionalProperties": false,
+            "properties": {
+              "player_id": { "$ref": "#/$defs/PlayerId" },
+              "seat_id": { "$ref": "#/$defs/SeatId" },
+              "general_name": { "type": "string" },
+              "general_version_prefix": { "type": "string" },
+              "general_id": { "oneOf": [{ "$ref": "#/$defs/GeneralId" }, { "type": "null" }], "description": "可空；由 resolve_generals 阶段按名称+版本锚定，未锚定必须报错而非猜测" },
+              "team": { "type": "string", "enum": ["TEAM_A", "TEAM_B"] }
+            }
+          }
+        },
+        "lines": { "type": "array", "items": { "$ref": "#/$defs/RawLogLine" } }
+      }
+    },
+
+    "MatchRecord": {
+      "type": "object",
+      "description": "P1 结构化产物：Event N + State N 时间轴（§6.2）",
+      "required": ["match_id", "state_version", "events", "states"],
+      "additionalProperties": false,
+      "properties": {
+        "match_id": { "type": "string" },
+        "state_version": { "type": "string" },
+        "events": { "type": "array", "items": { "$ref": "#/$defs/Event" } },
+        "states": { "type": "array", "items": { "$ref": "#/$defs/GameState" }, "description": "states[i].event_id == events[i].event_id" },
+        "conversion_report": { "type": "object", "additionalProperties": true },
+        "ground_truth": { "oneOf": [{ "$ref": "#/$defs/GroundTruth" }, { "type": "null" }] }
+      }
+    },
+
+    "SampleSet": {
+      "type": "object",
+      "required": ["schema_version", "samples"],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": { "type": "string" },
+        "stats": { "type": "object", "additionalProperties": true },
+        "samples": { "type": "array", "items": { "$ref": "#/$defs/TrainingSample" } }
+      }
+    },
+
+    "EvalSuite": {
+      "type": "object",
+      "description": "§22 固定评测集",
+      "required": ["suite_version", "cases"],
+      "additionalProperties": false,
+      "properties": {
+        "suite_version": { "type": "string" },
+        "frozen": { "type": "boolean", "description": "冻结后不得随模型更换而修改（§30）" },
+        "mechanism_coverage": { "type": "object", "additionalProperties": { "type": "integer" } },
+        "cases": { "type": "array", "items": { "$ref": "#/$defs/EvalCase" }, "minItems": 1 }
+      }
+    }
+  }
+}

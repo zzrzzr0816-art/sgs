@@ -1,0 +1,11 @@
+{
+  "schema_version": "runtime-character/1.0",
+  "template_id": "神话/火/庞德",
+  "general_id": "myth.庞德",
+  "execution_status": "EXECUTABLE",
+  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
+  "skills": [
+    {"skill_id":"myth.庞德.skill_1","name":"猛进","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"TARGET_CONFIRMED"}],"optional":true,"priority":0,"executable_ir":{"stage":"TARGET_CONFIRMED","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"IN","args":[{"ref":"event.payload.card_view.name"},["杀","火杀","雷杀"]]},{"op":"GT","args":[{"op":"OWN_CARD_COUNT","args":[{"ref":"event.target"}]},0]}]},"choice_cards":{"zones":["HAND","EQUIPMENT"],"min":1,"max":1,"owner":{"ref":"event.target"}},"effects":[{"op":"DISCARD_SELECTED"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"TARGET_CONFIRMED"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"choice_cards":["choice_cards"],"effects":["effects"]}}],"resolution_links":[],"rule_notes":["在【杀】的目标确认节点逐目标触发，可选择该目标手牌或装备区的一张牌弃置。","目标区域无牌时不提供发动选项；具体弃置哪张牌由技能使用者选择，与“反馈”同口径，不代表看见隐藏手牌。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_SELECTION","selector":{"zones":["HAND","EQUIPMENT"],"min":1,"max":1},"mandatory":true,"ir_path":["choice_cards"]},{"role":"TRIGGER_CARD","selector":{"names":["杀","火杀","雷杀"]},"mandatory":false,"ir_path":["when","args",1],"event_actor_role":"SELF_SOURCE","resource_direction":"SELF_USE_OR_PLAY","conditions":["MATCH_SKILL_EVENT_AND_OWNER"]}]}},
+    {"skill_id":"myth.庞德.skill_2","name":"马术","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"RULE_QUERY"}],"optional":false,"priority":0,"executable_ir":{"queries":[{"property":"distance","operation":"ADD","value":-1}]},"event_branches":[{"branch_id":"B00","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"distance"},"ir_path":["queries",0],"optional":false}],"resolution_links":[],"rule_notes":["锁定技，计算与其他角色的距离-1，通过通用距离查询生效。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
+  ]
+}

@@ -1,0 +1,504 @@
+{
+  "model": "deepseek-flash",
+  "thinking": false,
+  "action_budget_seconds": 7,
+  "fixed_snapshot": {
+    "baseline": {
+      "case_id": "zhangfei_first_attack_team_risk",
+      "runs": [
+        {
+          "candidate_id": "A002",
+          "source": "llm",
+          "decision": {
+            "source": "llm",
+            "candidate_id": "A002",
+            "reason_short": "杀张角逼闪，若命中压血；被闪则张角雷击可能令2血孙权濒死，风险高。",
+            "team_intent": "先压张角血线，同时保留桃与闪应对雷击反击。",
+            "chosen_action_id": "ACTION_6994a53ae12bacab23b9",
+            "action_type": "use_card",
+            "target_ids": [
+              "P4"
+            ],
+            "avoid_actions": [
+              "A020",
+              "A022"
+            ],
+            "requested_model": "deepseek-flash",
+            "returned_model": "deepseek-flash",
+            "thinking_enabled": false,
+            "reasoning_observed": false,
+            "reasoning_effort": null,
+            "request_number": 1,
+            "elapsed_ms": 2323,
+            "usage": {
+              "prompt_tokens": 13377,
+              "completion_tokens": 109,
+              "total_tokens": 13486
+            },
+            "action_elapsed_ms": 2333,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 2333.5456999993767
+        },
+        {
+          "candidate_id": "A002",
+          "source": "llm",
+          "decision": {
+            "source": "llm",
+            "candidate_id": "A002",
+            "reason_short": "杀张角逼闪，若命中削3血；被闪则雷击可能击倒2血孙权，风险高。",
+            "team_intent": "先压张角血线，同时保留桃与闪应对雷击和P4回合。",
+            "chosen_action_id": "ACTION_6994a53ae12bacab23b9",
+            "action_type": "use_card",
+            "target_ids": [
+              "P4"
+            ],
+            "avoid_actions": [
+              "A020",
+              "A022"
+            ],
+            "requested_model": "deepseek-flash",
+            "returned_model": "deepseek-flash",
+            "thinking_enabled": false,
+            "reasoning_observed": false,
+            "reasoning_effort": null,
+            "request_number": 1,
+            "elapsed_ms": 1890,
+            "usage": {
+              "prompt_tokens": 13377,
+              "completion_tokens": 110,
+              "total_tokens": 13487
+            },
+            "action_elapsed_ms": 1900,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 1900.8146000014676
+        },
+        {
+          "candidate_id": "A002",
+          "source": "llm",
+          "decision": {
+            "source": "llm",
+            "candidate_id": "A002",
+            "reason_short": "杀张角逼闪，若命中削3血敌；被闪则雷击可能击倒2血队友。",
+            "team_intent": "先压张角血线，保留桃与闪应对雷击和P4回合。",
+            "chosen_action_id": "ACTION_6994a53ae12bacab23b9",
+            "action_type": "use_card",
+            "target_ids": [
+              "P4"
+            ],
+            "avoid_actions": [
+              "A000",
+              "A007"
+            ],
+            "requested_model": "deepseek-flash",
+            "returned_model": "deepseek-flash",
+            "thinking_enabled": false,
+            "reasoning_observed": false,
+            "reasoning_effort": null,
+            "request_number": 1,
+            "elapsed_ms": 2033,
+            "usage": {
+              "prompt_tokens": 13377,
+              "completion_tokens": 107,
+              "total_tokens": 13484
+            },
+            "action_elapsed_ms": 2038,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 2038.328000002366
+        }
+      ],
+      "metrics": {
+        "severe_error_rate": 1.0,
+        "recommended_rate": 0.0,
+        "acceptable_rate": 0.0,
+        "decision_consistency": 1.0,
+        "failure_or_fallback_rate": 0.0,
+        "p50_ms": 2038.328000002366,
+        "p95_ms": 2333.5456999993767
+      }
+    },
+    "new": {
+      "case_id": "zhangfei_first_attack_team_risk",
+      "runs": [
+        {
+          "candidate_id": "A002",
+          "source": "llm",
+          "decision": {
+            "source": "llm",
+            "candidate_id": "A002",
+            "reason_short": "杀张角逼闪，命中即压血；被闪有雷击风险，但P2有闪可留桃救援。",
+            "team_intent": "优先集火张角，压低其血线并逼出其闪与黑牌资源。",
+            "chosen_action_id": "ACTION_6994a53ae12bacab23b9",
+            "action_type": "use_card",
+            "target_ids": [
+              "P4"
+            ],
+            "avoid_actions": [
+              "A000",
+              "A007"
+            ],
+            "requested_model": "deepseek-flash",
+            "returned_model": "deepseek-flash",
+            "thinking_enabled": false,
+            "reasoning_observed": false,
+            "reasoning_effort": null,
+            "request_number": 1,
+            "elapsed_ms": 2202,
+            "usage": {
+              "prompt_tokens": 15811,
+              "completion_tokens": 110,
+              "total_tokens": 15921
+            },
+            "action_elapsed_ms": 2212,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 2212.4815999995917
+        },
+        {
+          "candidate_id": "A002",
+          "source": "llm",
+          "decision": {
+            "source": "llm",
+            "candidate_id": "A002",
+            "reason_short": "杀张角逼闪，命中可压血；被闪有雷击风险，但P2有闪可自保。",
+            "team_intent": "集中火力压张角血线，保留桃与闪应对雷击。",
+            "chosen_action_id": "ACTION_6994a53ae12bacab23b9",
+            "action_type": "use_card",
+            "target_ids": [
+              "P4"
+            ],
+            "avoid_actions": [
+              "A000",
+              "A007"
+            ],
+            "requested_model": "deepseek-flash",
+            "returned_model": "deepseek-flash",
+            "thinking_enabled": false,
+            "reasoning_observed": false,
+            "reasoning_effort": null,
+            "request_number": 1,
+            "elapsed_ms": 2189,
+            "usage": {
+              "prompt_tokens": 15811,
+              "completion_tokens": 106,
+              "total_tokens": 15917
+            },
+            "action_elapsed_ms": 2201,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 2201.3119000002916
+        },
+        {
+          "candidate_id": "A002",
+          "source": "llm",
+          "decision": {
+            "source": "llm",
+            "candidate_id": "A002",
+            "reason_short": "杀张角逼闪，命中可压血；被闪则张角雷击可能令2血孙权濒死，风险高。",
+            "team_intent": "先手压制张角，但须保留桃与闪应对雷击反击。",
+            "chosen_action_id": "ACTION_6994a53ae12bacab23b9",
+            "action_type": "use_card",
+            "target_ids": [
+              "P4"
+            ],
+            "avoid_actions": [
+              "A000",
+              "A007"
+            ],
+            "requested_model": "deepseek-flash",
+            "returned_model": "deepseek-flash",
+            "thinking_enabled": false,
+            "reasoning_observed": false,
+            "reasoning_effort": null,
+            "request_number": 1,
+            "elapsed_ms": 2212,
+            "usage": {
+              "prompt_tokens": 15811,
+              "completion_tokens": 109,
+              "total_tokens": 15920
+            },
+            "action_elapsed_ms": 2224,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 2224.661300002481
+        }
+      ],
+      "metrics": {
+        "severe_error_rate": 1.0,
+        "recommended_rate": 0.0,
+        "acceptable_rate": 0.0,
+        "decision_consistency": 1.0,
+        "failure_or_fallback_rate": 0.0,
+        "p50_ms": 2212.4815999995917,
+        "p95_ms": 2224.661300002481
+      }
+    }
+  },
+  "matches": [
+    {
+      "index": 0,
+      "new_team": [
+        "P1",
+        "P4"
+      ],
+      "winner": [
+        "P1",
+        "P4"
+      ],
+      "status": "game_over",
+      "stop_reason": null,
+      "calls": 34,
+      "turns": 5,
+      "metrics": {
+        "new": {
+          "sources": {
+            "forced_rule": 5,
+            "llm": 16
+          },
+          "errors": [],
+          "hp_recovered": 0,
+          "damage_to_enemy": 4,
+          "gross_drawn": 9,
+          "hand_limit_discarded": 3,
+          "p50_ms": 2154,
+          "p95_ms": 5664
+        },
+        "baseline": {
+          "sources": {
+            "forced_rule": 10,
+            "llm": 18
+          },
+          "errors": [],
+          "hp_recovered": 2,
+          "damage_to_enemy": 2,
+          "gross_drawn": 17,
+          "hand_limit_discarded": 0,
+          "p50_ms": 1943,
+          "p95_ms": 4079
+        }
+      }
+    },
+    {
+      "index": 1,
+      "new_team": [
+        "P2",
+        "P3"
+      ],
+      "winner": null,
+      "status": "phase_finished",
+      "stop_reason": "trial_stopped_after_three_consecutive_fallbacks",
+      "calls": 60,
+      "turns": 15,
+      "metrics": {
+        "new": {
+          "sources": {
+            "forced_rule": 7,
+            "llm": 29,
+            "deadline_fallback": 4
+          },
+          "errors": [
+            "action_deadline_exceeded",
+            "action_deadline_exceeded",
+            "ai_call_budget_exhausted",
+            "ai_call_budget_exhausted"
+          ],
+          "hp_recovered": 0,
+          "damage_to_enemy": 5,
+          "gross_drawn": 15,
+          "hand_limit_discarded": 9,
+          "p50_ms": 2027,
+          "p95_ms": 6260
+        },
+        "baseline": {
+          "sources": {
+            "forced_rule": 10,
+            "llm": 28,
+            "deadline_fallback": 2
+          },
+          "errors": [
+            "decision_action_mismatch",
+            "ai_call_budget_exhausted"
+          ],
+          "hp_recovered": 2,
+          "damage_to_enemy": 7,
+          "gross_drawn": 20,
+          "hand_limit_discarded": 4,
+          "p50_ms": 1975,
+          "p95_ms": 5010
+        }
+      }
+    }
+  ],
+  "scope": "small pilot; two swapped-team matches at one seed, not a win-rate estimate; one-step scoring, not exhaustive topology",
+  "additional_fixed_snapshot": {
+    "baseline": {
+      "case_id": "huang_gai_one_hp_no_rescue",
+      "runs": [
+        {
+          "candidate_id": "A018",
+          "source": "llm",
+          "decision": {
+            "source": "llm",
+            "candidate_id": "A018",
+            "reason_short": "1血苦肉摸2张，寻找杀/桃/酒，争取本轮击杀2血P4；风险是失去最后1血，若未摸到救命牌可能濒死。",
+            "team_intent": "集中火力先击杀残血P4，再处理P1。",
+            "chosen_action_id": "ACTION_e58cc057ec9b34d364c9",
+            "action_type": "activate_skill",
+            "target_ids": [],
+            "avoid_actions": [
+              "A000",
+              "A016"
+            ],
+            "requested_model": "deepseek-flash",
+            "returned_model": "deepseek-flash",
+            "thinking_enabled": false,
+            "reasoning_observed": false,
+            "reasoning_effort": null,
+            "request_number": 1,
+            "elapsed_ms": 4755,
+            "usage": {
+              "prompt_tokens": 7287,
+              "completion_tokens": 115,
+              "total_tokens": 7402
+            },
+            "action_elapsed_ms": 4764,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 4763.93779999853
+        },
+        {
+          "candidate_id": "A011",
+          "source": "llm",
+          "decision": {
+            "source": "llm",
+            "candidate_id": "A011",
+            "reason_short": "连自己与P4，为火杀传导双杀做准备，风险是P4可能先被传导伤害。",
+            "team_intent": "用铁索连P3与P4，再以火杀传导同时重创或击杀P4。",
+            "chosen_action_id": "ACTION_dc928e8fa085e640200e",
+            "action_type": "use_card",
+            "target_ids": [
+              "P3",
+              "P4"
+            ],
+            "avoid_actions": [
+              "A000",
+              "A001"
+            ],
+            "requested_model": "deepseek-flash",
+            "returned_model": "deepseek-flash",
+            "thinking_enabled": false,
+            "reasoning_observed": false,
+            "reasoning_effort": null,
+            "request_number": 1,
+            "elapsed_ms": 2106,
+            "usage": {
+              "prompt_tokens": 7287,
+              "completion_tokens": 112,
+              "total_tokens": 7399
+            },
+            "action_elapsed_ms": 2110,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 2110.247199998412
+        }
+      ],
+      "metrics": {
+        "severe_error_rate": 0.5,
+        "recommended_rate": 0.0,
+        "acceptable_rate": 0.5,
+        "decision_consistency": 0.5,
+        "failure_or_fallback_rate": 0.0,
+        "p50_ms": 2110.247199998412,
+        "p95_ms": 4763.93779999853
+      }
+    },
+    "new": {
+      "case_id": "huang_gai_one_hp_no_rescue",
+      "runs": [
+        {
+          "candidate_id": "A008",
+          "source": "llm",
+          "decision": {
+            "source": "llm",
+            "candidate_id": "A008",
+            "reason_short": "连环P1与P4，为火杀传导双杀铺路，风险是敌方可能拆顺或闪避。",
+            "team_intent": "连环敌方后以火杀传导压低两人血线，争取击杀P4。",
+            "chosen_action_id": "ACTION_1dc6e1dd5dfe14942ad1",
+            "action_type": "use_card",
+            "target_ids": [
+              "P1",
+              "P4"
+            ],
+            "avoid_actions": [
+              "A000",
+              "A018"
+            ],
+            "requested_model": "deepseek-flash",
+            "returned_model": "deepseek-flash",
+            "thinking_enabled": false,
+            "reasoning_observed": false,
+            "reasoning_effort": null,
+            "request_number": 1,
+            "elapsed_ms": 2211,
+            "usage": {
+              "prompt_tokens": 7930,
+              "completion_tokens": 111,
+              "total_tokens": 8041
+            },
+            "action_elapsed_ms": 2217,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 2217.747999999119
+        },
+        {
+          "candidate_id": "A008",
+          "source": "llm",
+          "decision": {
+            "source": "llm",
+            "candidate_id": "A008",
+            "reason_short": "连环P1与P4，为火杀传导双杀铺路，风险是敌方可能拆链。",
+            "team_intent": "连环敌方后以火杀传导压低两人血线，争取击杀P4。",
+            "chosen_action_id": "ACTION_1dc6e1dd5dfe14942ad1",
+            "action_type": "use_card",
+            "target_ids": [
+              "P1",
+              "P4"
+            ],
+            "avoid_actions": [
+              "A016",
+              "A018"
+            ],
+            "requested_model": "deepseek-flash",
+            "returned_model": "deepseek-flash",
+            "thinking_enabled": false,
+            "reasoning_observed": false,
+            "reasoning_effort": null,
+            "request_number": 1,
+            "elapsed_ms": 2111,
+            "usage": {
+              "prompt_tokens": 7930,
+              "completion_tokens": 108,
+              "total_tokens": 8038
+            },
+            "action_elapsed_ms": 2117,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 2117.330999997648
+        }
+      ],
+      "metrics": {
+        "severe_error_rate": 0.0,
+        "recommended_rate": 0.0,
+        "acceptable_rate": 1.0,
+        "decision_consistency": 1.0,
+        "failure_or_fallback_rate": 0.0,
+        "p50_ms": 2117.330999997648,
+        "p95_ms": 2217.747999999119
+      }
+    }
+  },
+  "conclusion": "local_self_damage_improvement_only; counterattack_case_unchanged; no_overall_win_rate_claim",
+  "trial_default_enabled": false
+}

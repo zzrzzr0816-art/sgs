@@ -1,0 +1,95 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "standard.lu_xun",
+  "display_name": "陆逊",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "标",
+  "source_category": "谋",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将文本/标/谋/陆逊.txt",
+    "sha256": "18199a426057200d3b5f221938dd84a2bbfc7b1fe391a2d8ea13364aed3e1a47",
+    "raw_text": "陆逊\r\n\r\n【谦逊】 锁定技，你不能被选择为【顺手牵羊】和【乐不思蜀】的目标。\r\n【连营】 当你失去最后的手牌时，你可以摸一张牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.lu_xun.skill_1",
+      "display_name": "谦逊",
+      "rule_text": "锁定技，你不能被选择为【顺手牵羊】和【乐不思蜀】的目标。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "target_selecting"
+        ],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/谋/陆逊.txt",
+          "source_sha256": "18199a426057200d3b5f221938dd84a2bbfc7b1fe391a2d8ea13364aed3e1a47",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "standard.lu_xun.skill_2",
+      "display_name": "连营",
+      "rule_text": "当你失去最后的手牌时，你可以摸一张牌。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "card_lost"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "失去最后手牌的时/后节点待确认",
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/谋/陆逊.txt",
+          "source_sha256": "18199a426057200d3b5f221938dd84a2bbfc7b1fe391a2d8ea13364aed3e1a47",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  }
+}

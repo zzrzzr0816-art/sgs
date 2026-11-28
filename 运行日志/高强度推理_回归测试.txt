@@ -1,0 +1,38 @@
+.............F..F.E................................................................................................................................................................
+======================================================================
+ERROR: test_unique_skill_ids_and_pending_status (test_catalog.CatalogTests.test_unique_skill_ids_and_pending_status)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\sgs\tests\test_catalog.py", line 29, in test_unique_skill_ids_and_pending_status
+    self.assertEqual(len(ids),sum(len(parse_file(p)['skills']) for p in (ROOT/'�佫�ı�').rglob('*.txt')))
+                              ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\sgs\tests\test_catalog.py", line 29, in <genexpr>
+    self.assertEqual(len(ids),sum(len(parse_file(p)['skills']) for p in (ROOT/'�佫�ı�').rglob('*.txt')))
+                                      ~~~~~~~~~~^^^
+  File "D:\sgs\scripts\import_generals.py", line 58, in parse_file
+    else:raise ValueError(f'δ֪ϵ�л��佫����: {path}')
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: δ֪ϵ�л��佫����: D:\sgs\�佫�ı�\�޶�\ı\ı���W.txt
+
+======================================================================
+FAIL: test_every_source_has_exact_entry (test_catalog.CatalogTests.test_every_source_has_exact_entry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\sgs\tests\test_catalog.py", line 14, in test_every_source_has_exact_entry
+    self.assertEqual(len(library.entries), len(sources))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 71 != 261
+
+======================================================================
+FAIL: test_manifest_matches_files (test_catalog.CatalogTests.test_manifest_matches_files)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\sgs\tests\test_catalog.py", line 61, in test_manifest_matches_files
+    self.assertEqual(manifest['general_count'],len(sources))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 71 != 261
+
+----------------------------------------------------------------------
+Ran 179 tests in 1.920s
+
+FAILED (failures=2, errors=1)

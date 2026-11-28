@@ -1,0 +1,370 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "万象/离/孙鲁育",
+  "general_id": "myriad.孙鲁育",
+  "display_name": "孙鲁育",
+  "package": "万象",
+  "category": "离",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "万象",
+      "sub": "离",
+      "name": "孙鲁育",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/万象/离/孙鲁育.txt",
+    "sha256": "3bbfbd616c8268312371857c0be20aa093e81c976faed0cc12ac5fa44be46e23",
+    "raw_text": "孙鲁育\r\n\r\n【魅步】 其他角色的出牌阶段开始时，若你在其攻击范围内，你可以弃置一张牌，令其本回合视为拥有技能[止息]。其因“止息”弃置的牌，你获得之。\r\n【止息】 锁定技，你使用【杀】或锦囊牌时须弃置一张手牌，否则此牌无效。\r\n【穆穆】 出牌阶段开始时，你可以选择一项：1.弃置场上一张装备牌，然后本阶段出杀次数+1；2.获得场上一张装备牌。\r\n（注：[止息]为【魅步】令其他角色本回合临时拥有的技能，描述取自技能浮窗截图。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.孙鲁育.skill_1",
+      "name": "魅步",
+      "source_text": "其他角色的出牌阶段开始时，若你在其攻击范围内，你可以弃置一张牌，令其本回合视为拥有技能[止息]。其因“止息”弃置的牌，你获得之。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/离/孙鲁育.txt",
+          "source_sha256": "3bbfbd616c8268312371857c0be20aa093e81c976faed0cc12ac5fa44be46e23",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "PHASE_START_PLAY",
+        "optional": true,
+        "when": {
+          "op": "LI_MEIBU_READY",
+          "args": [
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "LI_MEIBU"
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "TURN_END",
+            "optional": false,
+            "when": {
+              "op": "LI_MEIBU_CLEANUP_READY",
+              "args": [
+                {
+                  "ref": "owner"
+                },
+                "myriad.sunluyu.meibu"
+              ]
+            },
+            "effects": [
+              {
+                "op": "LI_MEIBU_CLEANUP"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "PHASE_START_PLAY"
+        },
+        {
+          "event": "TURN_END"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "TURN_END"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "myriad.孙鲁育.skill_2",
+      "name": "止息",
+      "source_text": "锁定技，你使用【杀】或锦囊牌时须弃置一张手牌，否则此牌无效。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/离/孙鲁育.txt",
+          "source_sha256": "3bbfbd616c8268312371857c0be20aa093e81c976faed0cc12ac5fa44be46e23",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "CARD_USING",
+        "optional": false,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "OR",
+              "args": [
+                {
+                  "op": "IN",
+                  "args": [
+                    {
+                      "ref": "event.payload.card_view.name"
+                    },
+                    [
+                      "杀",
+                      "火杀",
+                      "雷杀"
+                    ]
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.payload.card_view.category"
+                    },
+                    "锦囊牌"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "LI_ZHIXI"
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "TARGET_CONFIRMED",
+            "optional": false,
+            "when": {
+              "op": "LI_ZHIXI_NULLIFY_READY",
+              "args": [
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "LI_ZHIXI_NULLIFY"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_MANDATORY",
+      "timing": [
+        {
+          "event": "CARD_USING"
+        },
+        {
+          "event": "TARGET_CONFIRMED"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "CARD_USING"
+          },
+          "ir_path": [],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "TARGET_CONFIRMED"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [],
+      "granted_only": true
+    },
+    {
+      "skill_id": "myriad.孙鲁育.skill_3",
+      "name": "穆穆",
+      "source_text": "出牌阶段开始时，你可以选择一项：1.弃置场上一张装备牌，然后本阶段出杀次数+1；2.获得场上一张装备牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/离/孙鲁育.txt",
+          "source_sha256": "3bbfbd616c8268312371857c0be20aa093e81c976faed0cc12ac5fa44be46e23",
+          "line_start": 5
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "PHASE_START_PLAY",
+        "optional": true,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "LI_MUMU_READY",
+              "args": [
+                {
+                  "ref": "owner"
+                }
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "LI_MUMU"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "PHASE_START_PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

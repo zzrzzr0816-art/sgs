@@ -1,0 +1,183 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/竹/向秀",
+  "general_id": "limited.向秀",
+  "display_name": "向秀",
+  "package": "限定",
+  "category": "竹",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "限定",
+      "sub": "竹",
+      "name": "向秀",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/限定/竹/向秀.txt",
+    "sha256": "db1fd57a7c87608d78fe27cf4922f5a531f294f32a9e2eac002c18bdf69d7077",
+    "raw_text": "向秀\r\n\r\n【妙析】 出牌阶段限一次，你可以选择一名其他角色，与其各展示一张手牌，若：颜色相同，你获得对方的展示牌；类型相同，其失去一点体力；点数相同，重置\"妙析\"技能的发动次数，然后移除此效果直至回合结束。\r\n【思旧】 你的回合结束时，若你本回合获得过其他角色的牌，你可以摸一张牌并观看一名其他角色的手牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.向秀.skill_1",
+      "name": "妙析",
+      "source_text": "出牌阶段限一次，你可以选择一名其他角色，与其各展示一张手牌，若：颜色相同，你获得对方的展示牌；类型相同，其失去一点体力；点数相同，重置\"妙析\"技能的发动次数，然后移除此效果直至回合结束。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/竹/向秀.txt",
+          "source_sha256": "db1fd57a7c87608d78fe27cf4922f5a531f294f32a9e2eac002c18bdf69d7077",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "limit": 1,
+        "limit_scope": "PHASE",
+        "effects": [
+          {
+            "op": "MIAOXI"
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "bindings": {
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "PHASE"
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "limited.向秀.skill_2",
+      "name": "思旧",
+      "source_text": "你的回合结束时，若你本回合获得过其他角色的牌，你可以摸一张牌并观看一名其他角色的手牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/竹/向秀.txt",
+          "source_sha256": "db1fd57a7c87608d78fe27cf4922f5a531f294f32a9e2eac002c18bdf69d7077",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "TURN_END",
+        "optional": true,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "GAINED_OTHER_CARDS",
+              "args": [
+                {
+                  "ref": "owner"
+                }
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "SIJIU"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "TURN_END"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "TURN_END"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

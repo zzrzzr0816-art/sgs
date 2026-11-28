@@ -1,0 +1,127 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "极/才/极辛宪英",
+  "general_id": "ji.辛宪英",
+  "display_name": "极辛宪英",
+  "package": "极",
+  "category": "才",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "极",
+      "sub": "才",
+      "name": "极辛宪英",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/极/才/极辛宪英.txt",
+    "sha256": "d48f0a9296b39a4ad983548c3669178966f6c2a01c9dcbbc5f74b62e7f02541f",
+    "raw_text": "极辛宪英\r\n\r\n【言正】 摸牌阶段，你可改为与一名其他角色各摸三张牌。若如此做，直到你的下回合开始，你或其下次造成伤害后，你弃置伤害来源区域内的一张牌。\r\n【高节】 出牌阶段开始时，你可以重铸自己区域内点数最大和最小的各一张牌。若如此做，你可以令一名角色摸两张牌或回复1点体力，然后本回合你不能对体力值小于你的角色使用此点数区间内的牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.辛宪英.skill_1",
+      "name": "言正",
+      "source_text": "摸牌阶段，你可改为与一名其他角色各摸三张牌。若如此做，直到你的下回合开始，你或其下次造成伤害后，你弃置伤害来源区域内的一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/极/才/极辛宪英.txt",
+          "source_sha256": "d48f0a9296b39a4ad983548c3669178966f6c2a01c9dcbbc5f74b62e7f02541f",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move",
+        "damage"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "ji.辛宪英.skill_2",
+      "name": "高节",
+      "source_text": "出牌阶段开始时，你可以重铸自己区域内点数最大和最小的各一张牌。若如此做，你可以令一名角色摸两张牌或回复1点体力，然后本回合你不能对体力值小于你的角色使用此点数区间内的牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/极/才/极辛宪英.txt",
+          "source_sha256": "d48f0a9296b39a4ad983548c3669178966f6c2a01c9dcbbc5f74b62e7f02541f",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property",
+        "hp",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

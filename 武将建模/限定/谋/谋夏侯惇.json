@@ -1,0 +1,11 @@
+{
+  "schema_version": "runtime-character/1.0",
+  "template_id": "限定/谋/谋夏侯惇",
+  "general_id": "limited.谋夏侯惇",
+  "execution_status": "EXECUTABLE",
+  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
+  "skills": [
+    {"skill_id":"limited.谋夏侯惇.skill_1","name":"刚烈","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"}],"optional":true,"priority":0,"executable_ir":{"active":true,"limit":1,"limit_scope":"PHASE","condition":{"op":"GANGLIE_AVAILABLE","args":[{"ref":"owner"},"limited.xiahoudun.ganglie"]},"effects":[{"op":"GANGLIE"}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW"],"bindings":{"condition":["condition"],"effects":["effects"]},"usage_limit":{"count":1,"scope":"PHASE"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
+    {"skill_id":"limited.谋夏侯惇.skill_2","name":"清俭","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"AFTER_CARD_MOVE"},{"event":"PHASE_END_PLAY"}],"optional":false,"priority":0,"executable_ir":{"listeners":[{"stage":"AFTER_CARD_MOVE","optional":false,"when":{"op":"QINGJIAN_READY","args":[{"ref":"owner"}]},"effects":[{"op":"QINGJIAN_CATCH"}]},{"stage":"PHASE_END_PLAY","optional":false,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"GT","args":[{"op":"SHU_COUNT","args":[{"ref":"owner"}]},0]}]},"effects":[{"op":"QINGJIAN_DISTRIBUTE"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"AFTER_CARD_MOVE"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"PHASE_END_PLAY"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
+  ]
+}

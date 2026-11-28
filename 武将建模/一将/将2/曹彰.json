@@ -1,0 +1,10 @@
+{
+  "schema_version": "runtime-character/1.0",
+  "template_id": "一将/将2/曹彰",
+  "general_id": "annual.曹彰",
+  "execution_status": "EXECUTABLE",
+  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
+  "skills": [
+    {"skill_id":"annual.曹彰.skill_1","name":"将驰","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PHASE_START_PLAY"},{"event":"RULE_QUERY"}],"optional":true,"priority":0,"executable_ir":{"stage":"PHASE_START_PLAY","optional":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"JIANGCHI_MODE"}],"queries":[{"property":"slash_distance_unlimited","when":{"op":"JIANGCHI_MODE_TWO"},"value":true},{"property":"slash_limit","when":{"op":"JIANGCHI_MODE_TWO"},"operation":"ADD","value":1}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_PLAY"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}},{"branch_id":"B01","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"slash_distance_unlimited"},"ir_path":["queries",0],"optional":false},{"branch_id":"B02","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"slash_limit"},"ir_path":["queries",1],"optional":false}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"SKILL_PAYOFF_RESOURCE","selector":{"zones":["HAND"],"names":["杀","火杀","雷杀"]},"mandatory":false,"ir_path":["queries",0],"conditions":["LEGAL_SLASH_TARGET_EXISTS"]},{"role":"SKILL_PAYOFF_RESOURCE","selector":{"zones":["HAND"],"names":["杀","火杀","雷杀"]},"mandatory":false,"ir_path":["queries",1],"conditions":["LEGAL_SLASH_TARGET_EXISTS"]}]}}
+  ]
+}

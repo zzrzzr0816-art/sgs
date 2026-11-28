@@ -1,0 +1,396 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "神话/神/神诸葛亮",
+  "general_id": "myth.神诸葛亮",
+  "display_name": "神诸葛亮",
+  "package": "神话",
+  "category": "神",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "罚",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "神话",
+      "sub": "神",
+      "name": "神诸葛亮",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "罚",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/神话/神/神诸葛亮.txt",
+    "sha256": "6e5acfb635f5958ccc28ebc1f447230b6394da5f00891d75921f0711d4069ead",
+    "raw_text": "神诸葛亮\r\n\r\n【七星】 濒死时，你可以进行一次判定，若点数大于7，则你回复1点体力（每轮限一次）。\r\n【祭风】 出牌阶段限一次，你可以弃置一张手牌，然后从牌堆中随机获得一张锦囊牌。\r\n【天罚】 出牌阶段，你每使用两张锦囊牌，即获得一个标记“罚”；回合结束后，你可以对至多X名其他角色各造成1点伤害（X为“罚”的数量）。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myth.神诸葛亮.skill_1",
+      "name": "七星",
+      "source_text": "濒死时，你可以进行一次判定，若点数大于7，则你回复1点体力（每轮限一次）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/神/神诸葛亮.txt",
+          "source_sha256": "6e5acfb635f5958ccc28ebc1f447230b6394da5f00891d75921f0711d4069ead",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "DYING_ENTER",
+        "optional": true,
+        "limit": 1,
+        "limit_scope": "ROUND",
+        "when": {
+          "op": "EQ",
+          "args": [
+            {
+              "ref": "event.target"
+            },
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "JUDGE_BRANCH",
+            "branches": [
+              {
+                "condition": {
+                  "op": "GT",
+                  "args": [
+                    {
+                      "ref": "judgment.rank"
+                    },
+                    7
+                  ]
+                },
+                "effects": [
+                  {
+                    "op": "RECOVER",
+                    "target": {
+                      "ref": "owner"
+                    },
+                    "amount": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "DYING_ENTER"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "DYING_ENTER"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "ROUND",
+            "increment": "ON_ACCEPTED_ACTIVATION"
+          }
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "effects",
+            0
+          ],
+          "flow": "JUDGMENT_BRANCH"
+        }
+      ]
+    },
+    {
+      "skill_id": "myth.神诸葛亮.skill_2",
+      "name": "祭风",
+      "source_text": "出牌阶段限一次，你可以弃置一张手牌，然后从牌堆中随机获得一张锦囊牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/神/神诸葛亮.txt",
+          "source_sha256": "6e5acfb635f5958ccc28ebc1f447230b6394da5f00891d75921f0711d4069ead",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "limit": 1,
+        "limit_scope": "PHASE",
+        "cards": {
+          "zones": [
+            "HAND"
+          ],
+          "min": 1,
+          "max": 1
+        },
+        "effects": [
+          {
+            "op": "JIFENG"
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "bindings": {
+            "cards": [
+              "cards"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "PHASE"
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "myth.神诸葛亮.skill_3",
+      "name": "天罚",
+      "source_text": "出牌阶段，你每使用两张锦囊牌，即获得一个标记“罚”；回合结束后，你可以对至多X名其他角色各造成1点伤害（X为“罚”的数量）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/神/神诸葛亮.txt",
+          "source_sha256": "6e5acfb635f5958ccc28ebc1f447230b6394da5f00891d75921f0711d4069ead",
+          "line_start": 5
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "listeners": [
+          {
+            "stage": "CARD_USING",
+            "optional": false,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.payload.card_view.category"
+                    },
+                    "锦囊牌"
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "world.phase_state.phase"
+                    },
+                    "PLAY"
+                  ]
+                },
+                {
+                  "op": "NOT_IN",
+                  "args": [
+                    {
+                      "ref": "event.payload.card_view.name"
+                    },
+                    [
+                      "乐不思蜀",
+                      "兵粮寸断",
+                      "闪电"
+                    ]
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "TIANFA_COUNT",
+                "resource": "罚",
+                "per_mark": 2
+              }
+            ]
+          },
+          {
+            "stage": "TURN_END",
+            "optional": true,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "GT",
+                  "args": [
+                    {
+                      "op": "MARK_COUNT",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "罚"
+                      ]
+                    },
+                    0
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "TIANFA",
+                "resource": "罚"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "CARD_USING"
+        },
+        {
+          "event": "TURN_END"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "CARD_USING"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "TURN_END"
+          },
+          "ir_path": [
+            "listeners",
+            1
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              1,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              1,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

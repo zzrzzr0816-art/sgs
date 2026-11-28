@@ -1,0 +1,165 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "神话/神/神陆逊",
+  "general_id": "myth.神陆逊",
+  "display_name": "神陆逊",
+  "package": "神话",
+  "category": "神",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "军略",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "神话",
+      "sub": "神",
+      "name": "神陆逊",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "军略",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/神话/神/神陆逊.txt",
+    "sha256": "de0aa8dd0d5e1bb384e9467d48b88863f3b2cb56feaa911c3fb5105f9ce553e2",
+    "raw_text": "神陆逊\r\n\r\n【军略】 锁定技，当你受到或造成1点伤害后，你获得一个“军略”标记。\r\n【摧克】 出牌阶段开始时，若“军略”数量为奇数，你可以对一名角色造成1点伤害；若“军略”数量为偶数，你可以选择一名角色，令其进入连环状态，并弃置其区域内的一张牌。若“军略”数量不小于游戏初始人数，你可以移去全部标记，并对所有其他角色造成1点伤害。\r\n【绽火】 限定技，出牌阶段，你可以移去全部“军略”标记，令至多等量的处于连环状态的角色弃置所有装备区里的牌，然后对其中1名角色造成1点火焰伤害。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myth.神陆逊.skill_1",
+      "name": "军略",
+      "source_text": "锁定技，当你受到或造成1点伤害后，你获得一个“军略”标记。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/神话/神/神陆逊.txt",
+          "source_sha256": "de0aa8dd0d5e1bb384e9467d48b88863f3b2cb56feaa911c3fb5105f9ce553e2",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move",
+        "damage"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myth.神陆逊.skill_2",
+      "name": "摧克",
+      "source_text": "出牌阶段开始时，若“军略”数量为奇数，你可以对一名角色造成1点伤害；若“军略”数量为偶数，你可以选择一名角色，令其进入连环状态，并弃置其区域内的一张牌。若“军略”数量不小于游戏初始人数，你可以移去全部标记，并对所有其他角色造成1点伤害。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/神话/神/神陆逊.txt",
+          "source_sha256": "de0aa8dd0d5e1bb384e9467d48b88863f3b2cb56feaa911c3fb5105f9ce553e2",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move",
+        "damage"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myth.神陆逊.skill_3",
+      "name": "绽火",
+      "source_text": "限定技，出牌阶段，你可以移去全部“军略”标记，令至多等量的处于连环状态的角色弃置所有装备区里的牌，然后对其中1名角色造成1点火焰伤害。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/神话/神/神陆逊.txt",
+          "source_sha256": "de0aa8dd0d5e1bb384e9467d48b88863f3b2cb56feaa911c3fb5105f9ce553e2",
+          "line_start": 5
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move",
+        "damage"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

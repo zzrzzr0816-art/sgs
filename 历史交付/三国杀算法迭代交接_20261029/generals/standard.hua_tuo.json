@@ -1,0 +1,95 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "standard.hua_tuo",
+  "display_name": "华佗",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "标",
+  "source_category": "名",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将文本/标/名/华佗.txt",
+    "sha256": "80127bd284b899c99b735c09d65235eccaa0fcf7e7ac5be9cde07c9010dab59a",
+    "raw_text": "华佗\r\n\r\n【急救】 你的回合外，你可以将一张红色牌当【桃】使用。\r\n【青囊】 出牌阶段限一次，你可以弃置一张手牌，然后令一名已受伤的角色回复1点体力。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.hua_tuo.skill_1",
+      "display_name": "急救",
+      "rule_text": "你的回合外，你可以将一张红色牌当【桃】使用。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "use_declared"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "可用实体牌区域未明确",
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/名/华佗.txt",
+          "source_sha256": "80127bd284b899c99b735c09d65235eccaa0fcf7e7ac5be9cde07c9010dab59a",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "standard.hua_tuo.skill_2",
+      "display_name": "青囊",
+      "rule_text": "出牌阶段限一次，你可以弃置一张手牌，然后令一名已受伤的角色回复1点体力。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "play_phase"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": true,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/名/华佗.txt",
+          "source_sha256": "80127bd284b899c99b735c09d65235eccaa0fcf7e7ac5be9cde07c9010dab59a",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  }
+}

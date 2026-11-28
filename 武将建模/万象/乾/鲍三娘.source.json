@@ -1,0 +1,373 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "万象/乾/鲍三娘",
+  "general_id": "myriad.鲍三娘",
+  "display_name": "鲍三娘",
+  "package": "万象",
+  "category": "乾",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "万象",
+      "sub": "乾",
+      "name": "鲍三娘",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/万象/乾/鲍三娘.txt",
+    "sha256": "20f342e61f2efaedfcef85db6e0c14d4d02ff9d87fa152f498cfd5d6a1f928bc",
+    "raw_text": "鲍三娘\r\n\r\n【武娘】 当你使用或打出【杀】时，你可以获得一名其他角色区域内的一张牌。若如此做，其摸一张牌，姓名为“关索”的角色摸一张牌。\r\n【许身】 限定技，你脱离濒死状态后，你可以回复1点体力，然后若关索不在场，你可令一名其他角色选择是否用关索代替其武将牌并摸三张牌。\r\n【镇南】 当你成为锦囊牌的目标后，若此牌的目标数大于1，你可以对一名其他角色造成1点伤害。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.鲍三娘.skill_1",
+      "name": "武娘",
+      "source_text": "当你使用或打出【杀】时，你可以获得一名其他角色区域内的一张牌。若如此做，其摸一张牌，姓名为“关索”的角色摸一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/乾/鲍三娘.txt",
+          "source_sha256": "20f342e61f2efaedfcef85db6e0c14d4d02ff9d87fa152f498cfd5d6a1f928bc",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "listeners": [
+          {
+            "stage": "CARD_USING",
+            "optional": true,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "IN",
+                  "args": [
+                    {
+                      "ref": "event.payload.card_view.name"
+                    },
+                    [
+                      "杀",
+                      "火杀",
+                      "雷杀"
+                    ]
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "WUNIANG"
+              }
+            ]
+          },
+          {
+            "stage": "AFTER_RESPONSE",
+            "optional": true,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "IN",
+                  "args": [
+                    {
+                      "ref": "event.payload.card_view.name"
+                    },
+                    [
+                      "杀",
+                      "火杀",
+                      "雷杀"
+                    ]
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "WUNIANG"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "CARD_USING"
+        },
+        {
+          "event": "AFTER_RESPONSE"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "CARD_USING"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "AFTER_RESPONSE"
+          },
+          "ir_path": [
+            "listeners",
+            1
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              1,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              1,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "myriad.鲍三娘.skill_2",
+      "name": "许身",
+      "source_text": "限定技，你脱离濒死状态后，你可以回复1点体力，然后若关索不在场，你可令一名其他角色选择是否用关索代替其武将牌并摸三张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/乾/鲍三娘.txt",
+          "source_sha256": "20f342e61f2efaedfcef85db6e0c14d4d02ff9d87fa152f498cfd5d6a1f928bc",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "limited": true,
+        "limit": 1,
+        "limit_scope": "MATCH",
+        "listeners": [
+          {
+            "stage": "DYING_EXIT",
+            "optional": true,
+            "limit": 1,
+            "limit_scope": "MATCH",
+            "when": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "XUSHEN"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "DYING_EXIT"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "DYING_EXIT"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "MATCH",
+            "increment": "ON_ACCEPTED_ACTIVATION"
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "myriad.鲍三娘.skill_3",
+      "name": "镇南",
+      "source_text": "当你成为锦囊牌的目标后，若此牌的目标数大于1，你可以对一名其他角色造成1点伤害。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/乾/鲍三娘.txt",
+          "source_sha256": "20f342e61f2efaedfcef85db6e0c14d4d02ff9d87fa152f498cfd5d6a1f928bc",
+          "line_start": 5
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "listeners": [
+          {
+            "stage": "TARGET_CONFIRMED",
+            "optional": true,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.target"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "ZHENNAN_READY",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "ZHENNAN"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "TARGET_CONFIRMED"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "TARGET_CONFIRMED"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

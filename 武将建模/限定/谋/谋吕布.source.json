@@ -1,0 +1,319 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/谋/谋吕布",
+  "general_id": "limited.谋吕布",
+  "display_name": "谋吕布",
+  "package": "限定",
+  "category": "谋",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 5,
+    "max_hp": 5,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "限定",
+      "sub": "谋",
+      "name": "谋吕布",
+      "hp": 5,
+      "max": 5,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/限定/谋/谋吕布.txt",
+    "sha256": "1533fd656bc9113955c78b1a5b81074291b9619a5f462eb1a873840ed0ccd83f",
+    "raw_text": "谋吕布\r\n\r\n【无双】 锁定技，你使用的【杀】需两张【闪】才能抵消；与你进行【决斗】的角色每次需要打出两张【杀】。每回合首次使用【杀】或【决斗】对目标造成伤害时，此伤害+1。\r\n【利驭】 当你使用【杀】对一名其他角色造成伤害后，你可以获得其区域里至多等同于伤害数张牌，然后其摸一张牌。若你与其因此获得了全部类别的牌，其选择一项：1.令你视为对由其指定的另一名其他角色使用一张【决斗】；2.其获得技能[无双]直至其下个回合结束。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.谋吕布.skill_1",
+      "name": "无双",
+      "source_text": "锁定技，你使用的【杀】需两张【闪】才能抵消；与你进行【决斗】的角色每次需要打出两张【杀】。每回合首次使用【杀】或【决斗】对目标造成伤害时，此伤害+1。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/谋/谋吕布.txt",
+          "source_sha256": "1533fd656bc9113955c78b1a5b81074291b9619a5f462eb1a873840ed0ccd83f",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "queries": [
+          {
+            "property": "slash_response_count",
+            "value": 2
+          },
+          {
+            "property": "duel_response_count",
+            "value": 2
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "DAMAGE_CAUSING",
+            "optional": false,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "FIRST_SLASH_DUEL_DAMAGE",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "EVENT_ADD",
+                "field": "amount",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "PASSIVE_MODIFIER",
+      "timing": [
+        {
+          "event": "RULE_QUERY"
+        },
+        {
+          "event": "DAMAGE_CAUSING"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "DAMAGE_CAUSING"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "slash_response_count"
+          },
+          "ir_path": [
+            "queries",
+            0
+          ],
+          "optional": false
+        },
+        {
+          "branch_id": "B02",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "duel_response_count"
+          },
+          "ir_path": [
+            "queries",
+            1
+          ],
+          "optional": false
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "limited.谋吕布.skill_2",
+      "name": "利驭",
+      "source_text": "当你使用【杀】对一名其他角色造成伤害后，你可以获得其区域里至多等同于伤害数张牌，然后其摸一张牌。若你与其因此获得了全部类别的牌，其选择一项：1.令你视为对由其指定的另一名其他角色使用一张【决斗】；2.其获得技能[无双]直至其下个回合结束。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/谋/谋吕布.txt",
+          "source_sha256": "1533fd656bc9113955c78b1a5b81074291b9619a5f462eb1a873840ed0ccd83f",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "AFTER_DAMAGE",
+        "optional": true,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "IN",
+              "args": [
+                {
+                  "ref": "event.payload.card_view.name"
+                },
+                [
+                  "杀",
+                  "火杀",
+                  "雷杀"
+                ]
+              ]
+            },
+            {
+              "op": "NE",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "LIVING",
+              "args": [
+                {
+                  "ref": "event.target"
+                }
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "LVYU"
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "TURN_END",
+            "optional": false,
+            "persistent_rule": true,
+            "when": {
+              "op": "LVYU_RELEASE_TARGET",
+              "args": [
+                "limited.lvbu.liyu"
+              ]
+            },
+            "effects": [
+              {
+                "op": "LVYU_RELEASE"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "AFTER_DAMAGE"
+        },
+        {
+          "event": "TURN_END"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "AFTER_DAMAGE"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "TURN_END"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

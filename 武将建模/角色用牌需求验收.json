@@ -1,0 +1,1328 @@
+{
+  "scope": "27 full characters plus Sima Shi Baiyi",
+  "executable_skills": 44,
+  "need_roles": {
+    "ACTIVE_SELECTION": 4,
+    "TRANSFER_RESOURCE": 1,
+    "CONVERSION_MATERIAL": 7,
+    "TRIGGER_SELECTION": 7,
+    "TRIGGER_CARD": 7,
+    "ATTRIBUTE_SYNERGY": 1,
+    "JUDGMENT_SUPPORT": 5,
+    "SKILL_PAYOFF_RESOURCE": 6,
+    "EQUIPMENT_SYNERGY": 4,
+    "JUDGMENT_REPLACEMENT": 2,
+    "ACTIVE_PRECONDITION": 1,
+    "OWN_SKILL_JUDGMENT_SYNERGY": 1
+  },
+  "skills": [
+    {
+      "template_id": "标/主/刘备",
+      "skill_id": "standard.liu_bei.skill_1",
+      "name": "仁德",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "ACTIVE_SELECTION",
+            "selector": {
+              "zones": [
+                "HAND"
+              ],
+              "min": 1,
+              "max": "AVAILABLE"
+            },
+            "ir_path": [
+              "cards"
+            ]
+          },
+          {
+            "role": "TRANSFER_RESOURCE",
+            "selector": {
+              "zones": [
+                "HAND"
+              ],
+              "min": 1
+            },
+            "ir_path": [
+              "effects",
+              0
+            ],
+            "conditions": [
+              "RECIPIENT_CARD_NEEDS_AND_DEFENSE_RESERVE"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/主/孙权",
+      "skill_id": "standard.sun_quan.skill_1",
+      "name": "制衡",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "ACTIVE_SELECTION",
+            "selector": {
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "min": 1,
+              "max": "AVAILABLE"
+            },
+            "ir_path": [
+              "cards"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/主/曹操",
+      "skill_id": "standard.cao_cao.skill_1",
+      "name": "奸雄",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    },
+    {
+      "template_id": "标/华/大乔",
+      "skill_id": "standard.da_qiao.skill_1",
+      "name": "国色",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "CONVERSION_MATERIAL",
+            "selector": {
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "count": 1,
+              "suit": "diamond"
+            },
+            "ir_path": [
+              "conversion"
+            ],
+            "outputs": [
+              "乐不思蜀"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/华/大乔",
+      "skill_id": "standard.da_qiao.skill_2",
+      "name": "流离",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "TRIGGER_SELECTION",
+            "selector": {
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "min": 1,
+              "max": 1
+            },
+            "ir_path": [
+              "choice_cards"
+            ]
+          },
+          {
+            "role": "TRIGGER_CARD",
+            "selector": {
+              "names": [
+                "杀",
+                "火杀",
+                "雷杀"
+              ]
+            },
+            "ir_path": [
+              "when",
+              "args",
+              1
+            ],
+            "event_actor_role": "SELF_TARGET",
+            "resource_direction": "INCOMING_EVENT_CARD",
+            "conditions": [
+              "MATCH_SKILL_EVENT_AND_OWNER"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/华/孙尚香",
+      "skill_id": "standard.sun_shangxiang.skill_1",
+      "name": "枭姬",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    },
+    {
+      "template_id": "标/华/孙尚香",
+      "skill_id": "standard.sun_shangxiang.skill_2",
+      "name": "结姻",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "ACTIVE_SELECTION",
+            "selector": {
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "min": 1,
+              "max": 1
+            },
+            "ir_path": [
+              "cards"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/华/小乔",
+      "skill_id": "standard.xiao_qiao.skill_1",
+      "name": "天香",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "TRIGGER_SELECTION",
+            "selector": {
+              "zones": [
+                "HAND"
+              ],
+              "min": 1,
+              "max": 1,
+              "suit": "heart"
+            },
+            "ir_path": [
+              "choice_cards"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/华/小乔",
+      "skill_id": "standard.xiao_qiao.skill_2",
+      "name": "红颜",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "ATTRIBUTE_SYNERGY",
+            "selector": {
+              "attribute": "suit",
+              "from": "spade",
+              "to": "heart"
+            },
+            "ir_path": [
+              "card_properties",
+              0
+            ],
+            "mandatory": false
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/华/甄姬",
+      "skill_id": "standard.zhen_ji.skill_1",
+      "name": "洛神",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "JUDGMENT_SUPPORT",
+            "selector": {
+              "attribute_conditions": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "judgment.color"
+                    },
+                    "black"
+                  ]
+                }
+              ]
+            },
+            "ir_path": [
+              "effects",
+              0
+            ],
+            "requires": "JUDGMENT_REPLACEMENT_PERMISSION",
+            "mandatory": false
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/华/甄姬",
+      "skill_id": "standard.zhen_ji.skill_2",
+      "name": "倾国",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "CONVERSION_MATERIAL",
+            "selector": {
+              "zones": [
+                "HAND"
+              ],
+              "count": 1,
+              "color": "black"
+            },
+            "ir_path": [
+              "conversion"
+            ],
+            "outputs": [
+              "闪"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/华/黄月英",
+      "skill_id": "standard.huang_yueying.skill_1",
+      "name": "集智",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    },
+    {
+      "template_id": "标/华/黄月英",
+      "skill_id": "standard.huang_yueying.skill_2",
+      "name": "奇才",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    },
+    {
+      "template_id": "标/名/华佗",
+      "skill_id": "standard.hua_tuo.skill_1",
+      "name": "急救",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "CONVERSION_MATERIAL",
+            "selector": {
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "count": 1,
+              "color": "red"
+            },
+            "ir_path": [
+              "conversion"
+            ],
+            "outputs": [
+              "桃"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/名/华佗",
+      "skill_id": "standard.hua_tuo.skill_2",
+      "name": "青囊",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "ACTIVE_SELECTION",
+            "selector": {
+              "zones": [
+                "HAND"
+              ],
+              "min": 1,
+              "max": 1
+            },
+            "ir_path": [
+              "cards"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/名/华雄",
+      "skill_id": "standard.hua_xiong.skill_1",
+      "name": "耀武",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "TRIGGER_CARD",
+            "selector": {
+              "names": [
+                "杀",
+                "火杀",
+                "雷杀"
+              ]
+            },
+            "ir_path": [
+              "when",
+              "args",
+              1
+            ],
+            "event_actor_role": "SELF_TARGET",
+            "resource_direction": "INCOMING_EVENT_CARD",
+            "conditions": [
+              "MATCH_SKILL_EVENT_AND_OWNER"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/名/吕布",
+      "skill_id": "standard.lv_bu.skill_1",
+      "name": "无双",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "SKILL_PAYOFF_RESOURCE",
+            "selector": {
+              "zones": [
+                "HAND"
+              ],
+              "names": [
+                "杀",
+                "火杀",
+                "雷杀"
+              ]
+            },
+            "ir_path": [
+              "queries",
+              0
+            ],
+            "conditions": [
+              "LEGAL_SLASH_TARGET_EXISTS"
+            ]
+          },
+          {
+            "role": "SKILL_PAYOFF_RESOURCE",
+            "selector": {
+              "names": [
+                "决斗"
+              ]
+            },
+            "ir_path": [
+              "queries",
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/名/袁术",
+      "skill_id": "standard.yuan_shu.skill_1",
+      "name": "同疾",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "TRIGGER_SELECTION",
+            "selector": {
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "min": 1,
+              "max": 1
+            },
+            "ir_path": [
+              "choice_cards"
+            ]
+          },
+          {
+            "role": "TRIGGER_CARD",
+            "selector": {
+              "names": [
+                "杀",
+                "火杀",
+                "雷杀"
+              ]
+            },
+            "ir_path": [
+              "when",
+              "args",
+              2
+            ],
+            "event_actor_role": "EVENT_DEFINED",
+            "resource_direction": "EVENT_DEFINED",
+            "conditions": [
+              "MATCH_SKILL_EVENT_AND_OWNER"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/名/袁术",
+      "skill_id": "standard.yuan_shu.skill_2",
+      "name": "妄尊",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    },
+    {
+      "template_id": "标/猛/夏侯惇",
+      "skill_id": "standard.xiahou_dun.skill_1",
+      "name": "刚烈",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "JUDGMENT_SUPPORT",
+            "selector": {
+              "attribute_conditions": [
+                {
+                  "op": "NE",
+                  "args": [
+                    {
+                      "ref": "judgment.suit"
+                    },
+                    "heart"
+                  ]
+                }
+              ]
+            },
+            "ir_path": [
+              "effects",
+              0
+            ],
+            "requires": "JUDGMENT_REPLACEMENT_PERMISSION",
+            "mandatory": false
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/猛/甘宁",
+      "skill_id": "standard.gan_ning.skill_1",
+      "name": "奇袭",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "CONVERSION_MATERIAL",
+            "selector": {
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "count": 1,
+              "color": "black"
+            },
+            "ir_path": [
+              "conversion"
+            ],
+            "outputs": [
+              "过河拆桥"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/猛/许褚",
+      "skill_id": "standard.xu_chu.skill_1",
+      "name": "裸衣",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "TRIGGER_SELECTION",
+            "selector": {
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "min": 1,
+              "max": 1
+            },
+            "ir_path": [
+              "choice_cards"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/猛/黄盖",
+      "skill_id": "standard.huang_gai.skill_1",
+      "name": "苦肉",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    },
+    {
+      "template_id": "标/虎/关羽",
+      "skill_id": "standard.guan_yu.skill_1",
+      "name": "武圣",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "CONVERSION_MATERIAL",
+            "selector": {
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "count": 1,
+              "color": "red"
+            },
+            "ir_path": [
+              "conversion"
+            ],
+            "outputs": [
+              "杀"
+            ]
+          },
+          {
+            "role": "EQUIPMENT_SYNERGY",
+            "selector": {
+              "names": [
+                "诸葛连弩"
+              ]
+            },
+            "mandatory": false,
+            "conditions": [
+              "CAN_EQUIP",
+              "LEGAL_TARGET_AFTER_EQUIP",
+              "CHECK_REPLACED_EQUIPMENT_EFFECTS",
+              "MULTIPLE_LEGAL_SLASHES",
+              "SLASH_QUOTA_IS_BOTTLENECK",
+              "RECHECK_NO_WEAPON_SKILL_MODIFIERS"
+            ],
+            "benefit": "SLASH_QUOTA_UNBOUNDED"
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/虎/关羽",
+      "skill_id": "standard.guan_yu.skill_2",
+      "name": "青龙",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "SKILL_PAYOFF_RESOURCE",
+            "selector": {
+              "zones": [
+                "HAND"
+              ],
+              "names": [
+                "杀",
+                "火杀",
+                "雷杀"
+              ]
+            },
+            "ir_path": [
+              "queries",
+              1
+            ],
+            "conditions": [
+              "LEGAL_SLASH_TARGET_EXISTS"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/虎/张飞",
+      "skill_id": "standard.zhang_fei.skill_1",
+      "name": "咆哮",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "SKILL_PAYOFF_RESOURCE",
+            "selector": {
+              "zones": [
+                "HAND"
+              ],
+              "names": [
+                "杀",
+                "火杀",
+                "雷杀"
+              ]
+            },
+            "ir_path": [
+              "queries",
+              0
+            ],
+            "conditions": [
+              "LEGAL_SLASH_TARGET_EXISTS"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/虎/张飞",
+      "skill_id": "standard.zhang_fei.skill_2",
+      "name": "蛇矛",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "CONVERSION_MATERIAL",
+            "selector": {
+              "zones": [
+                "HAND"
+              ],
+              "count": 2
+            },
+            "ir_path": [
+              "conversion"
+            ],
+            "outputs": [
+              "杀"
+            ]
+          },
+          {
+            "role": "EQUIPMENT_SYNERGY",
+            "selector": {
+              "names": [
+                "诸葛连弩"
+              ]
+            },
+            "mandatory": false,
+            "conditions": [
+              "CAN_EQUIP",
+              "LEGAL_TARGET_AFTER_EQUIP",
+              "CHECK_REPLACED_EQUIPMENT_EFFECTS",
+              "MULTIPLE_LEGAL_SLASHES",
+              "SLASH_QUOTA_IS_BOTTLENECK"
+            ],
+            "benefit": "SLASH_QUOTA_UNBOUNDED"
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/虎/赵云",
+      "skill_id": "standard.zhao_yun.skill_1",
+      "name": "龙胆",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "CONVERSION_MATERIAL",
+            "selector": {
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "count": 1,
+              "names": [
+                "杀",
+                "火杀",
+                "雷杀",
+                "闪"
+              ]
+            },
+            "ir_path": [
+              "conversion"
+            ],
+            "outputs": [
+              "杀",
+              "闪"
+            ]
+          },
+          {
+            "role": "EQUIPMENT_SYNERGY",
+            "selector": {
+              "names": [
+                "诸葛连弩"
+              ]
+            },
+            "mandatory": false,
+            "conditions": [
+              "CAN_EQUIP",
+              "LEGAL_TARGET_AFTER_EQUIP",
+              "CHECK_REPLACED_EQUIPMENT_EFFECTS",
+              "MULTIPLE_LEGAL_SLASHES",
+              "SLASH_QUOTA_IS_BOTTLENECK",
+              "RECHECK_NO_WEAPON_SKILL_MODIFIERS"
+            ],
+            "benefit": "SLASH_QUOTA_UNBOUNDED"
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/虎/赵云",
+      "skill_id": "standard.zhao_yun.skill_2",
+      "name": "青釭",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "SKILL_PAYOFF_RESOURCE",
+            "selector": {
+              "zones": [
+                "HAND"
+              ],
+              "names": [
+                "杀",
+                "火杀",
+                "雷杀"
+              ]
+            },
+            "ir_path": [
+              "queries",
+              1
+            ],
+            "conditions": [
+              "LEGAL_SLASH_TARGET_EXISTS"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/虎/马超",
+      "skill_id": "standard.ma_chao.skill_1",
+      "name": "马术",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    },
+    {
+      "template_id": "标/虎/马超",
+      "skill_id": "standard.ma_chao.skill_2",
+      "name": "铁骑",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "TRIGGER_CARD",
+            "selector": {
+              "names": [
+                "杀",
+                "火杀",
+                "雷杀"
+              ]
+            },
+            "ir_path": [
+              "when",
+              "args",
+              1
+            ],
+            "event_actor_role": "SELF_SOURCE",
+            "resource_direction": "SELF_USE_OR_PLAY",
+            "conditions": [
+              "MATCH_SKILL_EVENT_AND_OWNER"
+            ]
+          },
+          {
+            "role": "JUDGMENT_SUPPORT",
+            "selector": {
+              "attribute_conditions": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "judgment.color"
+                    },
+                    "red"
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "judgment.color"
+                    },
+                    "black"
+                  ]
+                }
+              ]
+            },
+            "ir_path": [
+              "effects",
+              0
+            ],
+            "requires": "JUDGMENT_REPLACEMENT_PERMISSION",
+            "mandatory": false
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/虎/黄忠",
+      "skill_id": "standard.huang_zhong.skill_1",
+      "name": "烈弓",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "TRIGGER_CARD",
+            "selector": {
+              "names": [
+                "杀",
+                "火杀",
+                "雷杀"
+              ]
+            },
+            "ir_path": [
+              "when",
+              "args",
+              1
+            ],
+            "event_actor_role": "SELF_SOURCE",
+            "resource_direction": "SELF_USE_OR_PLAY",
+            "conditions": [
+              "MATCH_SKILL_EVENT_AND_OWNER"
+            ]
+          },
+          {
+            "role": "SKILL_PAYOFF_RESOURCE",
+            "selector": {
+              "zones": [
+                "HAND"
+              ],
+              "names": [
+                "杀",
+                "火杀",
+                "雷杀"
+              ]
+            },
+            "ir_path": [
+              "queries",
+              0
+            ],
+            "conditions": [
+              "LEGAL_SLASH_TARGET_EXISTS"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/谋/司马懿",
+      "skill_id": "standard.sima_yi.skill_1",
+      "name": "反馈",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "TRIGGER_SELECTION",
+            "selector": {
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "min": 1,
+              "max": 1
+            },
+            "ir_path": [
+              "choice_cards"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/谋/司马懿",
+      "skill_id": "standard.sima_yi.skill_2",
+      "name": "鬼才",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "TRIGGER_SELECTION",
+            "selector": {
+              "zones": [
+                "HAND"
+              ],
+              "min": 1,
+              "max": 1
+            },
+            "ir_path": [
+              "choice_cards"
+            ]
+          },
+          {
+            "role": "JUDGMENT_REPLACEMENT",
+            "selector": {
+              "zones": [
+                "HAND"
+              ]
+            },
+            "ir_path": [
+              "effects",
+              0
+            ],
+            "conditions": [
+              "FINAL_JUDGMENT_CONDITION_MATCH"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/谋/吕蒙",
+      "skill_id": "standard.lv_meng.skill_1",
+      "name": "克己",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    },
+    {
+      "template_id": "标/谋/周瑜",
+      "skill_id": "standard.zhou_yu.skill_1",
+      "name": "反间",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "ACTIVE_PRECONDITION",
+            "selector": {
+              "zones": [
+                "HAND"
+              ],
+              "min": 1
+            },
+            "ir_path": [
+              "requires_hand"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "标/谋/周瑜",
+      "skill_id": "standard.zhou_yu.skill_2",
+      "name": "英姿",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    },
+    {
+      "template_id": "标/谋/郭嘉",
+      "skill_id": "standard.guo_jia.skill_1",
+      "name": "天妒",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    },
+    {
+      "template_id": "标/谋/郭嘉",
+      "skill_id": "standard.guo_jia.skill_2",
+      "name": "遗计",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    },
+    {
+      "template_id": "标/谋/陆逊",
+      "skill_id": "standard.lu_xun.skill_1",
+      "name": "谦逊",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    },
+    {
+      "template_id": "标/谋/陆逊",
+      "skill_id": "standard.lu_xun.skill_2",
+      "name": "连营",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    },
+    {
+      "template_id": "神话/风/张角",
+      "skill_id": "myth.张角.skill_1",
+      "name": "雷击",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "TRIGGER_CARD",
+            "selector": {
+              "names": [
+                "闪"
+              ]
+            },
+            "ir_path": [
+              "listeners",
+              0,
+              "when",
+              "args",
+              1
+            ],
+            "event_actor_role": "SELF_SOURCE",
+            "resource_direction": "SELF_USE_OR_PLAY",
+            "conditions": [
+              "MATCH_SKILL_EVENT_AND_OWNER"
+            ]
+          },
+          {
+            "role": "EQUIPMENT_SYNERGY",
+            "selector": {
+              "names": [
+                "八卦阵"
+              ]
+            },
+            "mandatory": false,
+            "conditions": [
+              "OWN_DODGE_RESPONSE_WINDOW",
+              "ARMOR_NOT_IGNORED",
+              "RED_FINAL_JUDGMENT"
+            ],
+            "benefit": "VIRTUAL_DODGE_CAN_TRIGGER_SKILL"
+          },
+          {
+            "role": "TRIGGER_CARD",
+            "selector": {
+              "names": [
+                "闪"
+              ]
+            },
+            "ir_path": [
+              "listeners",
+              1,
+              "when",
+              "args",
+              1
+            ],
+            "event_actor_role": "SELF_SOURCE",
+            "resource_direction": "SELF_USE_OR_PLAY",
+            "conditions": [
+              "MATCH_SKILL_EVENT_AND_OWNER"
+            ]
+          },
+          {
+            "role": "JUDGMENT_SUPPORT",
+            "selector": {
+              "attribute_conditions": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "judgment.suit"
+                    },
+                    "spade"
+                  ]
+                }
+              ]
+            },
+            "ir_path": [
+              "listeners",
+              0,
+              "effects",
+              0
+            ],
+            "requires": "JUDGMENT_REPLACEMENT_PERMISSION",
+            "mandatory": false
+          },
+          {
+            "role": "JUDGMENT_SUPPORT",
+            "selector": {
+              "attribute_conditions": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "judgment.suit"
+                    },
+                    "spade"
+                  ]
+                }
+              ]
+            },
+            "ir_path": [
+              "listeners",
+              1,
+              "effects",
+              0
+            ],
+            "requires": "JUDGMENT_REPLACEMENT_PERMISSION",
+            "mandatory": false
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "神话/风/张角",
+      "skill_id": "myth.张角.skill_2",
+      "name": "鬼道",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "TRIGGER_SELECTION",
+            "selector": {
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "min": 1,
+              "max": 1,
+              "color": "black"
+            },
+            "ir_path": [
+              "choice_cards"
+            ]
+          },
+          {
+            "role": "JUDGMENT_REPLACEMENT",
+            "selector": {
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "color": "black"
+            },
+            "ir_path": [
+              "effects",
+              0
+            ],
+            "conditions": [
+              "FINAL_JUDGMENT_CONDITION_MATCH"
+            ]
+          },
+          {
+            "role": "OWN_SKILL_JUDGMENT_SYNERGY",
+            "selector": {
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "color": "black"
+            },
+            "desired_judgment_conditions": [
+              [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "judgment.suit"
+                    },
+                    "spade"
+                  ]
+                }
+              ],
+              [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "judgment.suit"
+                    },
+                    "spade"
+                  ]
+                }
+              ]
+            ],
+            "attribute_context": "JUDGED_PLAYER_FINAL_ATTRIBUTES",
+            "conditions": [
+              "REPLACEMENT_PERMISSION",
+              "MATERIAL_LEGAL",
+              "FINAL_CONDITION_MATCH"
+            ],
+            "mandatory": false
+          }
+        ]
+      }
+    },
+    {
+      "template_id": "万象/兑/司马师",
+      "skill_id": "myriad.司马师.skill_2",
+      "name": "败移",
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    }
+  ],
+  "affects_legality": false,
+  "paid_model_calls": 0,
+  "tests": {
+    "count": 559,
+    "seconds": 47.538,
+    "status": "PASSED"
+  }
+}

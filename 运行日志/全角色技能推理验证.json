@@ -1,0 +1,767 @@
+{
+  "case": "黄忠3手牌，对方张飞1血2手牌、黄盖4血3手牌；敌方牌名未知。",
+  "action": {
+    "candidate_id": "A001",
+    "type": "use_card",
+    "actor": "P1",
+    "targets": [
+      "P2"
+    ],
+    "card_uid": "test-slash",
+    "effective_card_name": "杀",
+    "ignore_distance": true,
+    "forbid_dodge": true
+  },
+  "decision": {
+    "source": "llm",
+    "candidate_id": "A001",
+    "reason_short": "用烈弓杀1血张飞，付杀后手牌2不小于其2，使其不能闪；命中即逼濒死，若敌无救援则直接击杀咆哮威胁，若被桃/酒救也消耗敌方关键资源。",
+    "team_intent": "本回合优先击杀或逼濒P2解除张飞威胁，保留两闪防P3；若P2被救，等P4摸牌后继续集火P2。 ",
+    "requested_model": "deepseek-flash",
+    "returned_model": "deepseek-flash",
+    "thinking_enabled": true,
+    "reasoning_observed": true,
+    "reasoning_effort": "high",
+    "request_number": 2,
+    "elapsed_ms": 5384,
+    "usage": {
+      "prompt_tokens": 4370,
+      "completion_tokens": 788,
+      "total_tokens": 5158
+    },
+    "planning_summary": {
+      "routes": [
+        {
+          "first_candidate_id": "A001",
+          "plan": "出杀打P2，烈弓使其不能闪；若中则P2濒死，敌需桃/酒救。留两闪自保，P4空手待摸。后续与P4集火P2或P3。",
+          "gain": "P1手3→2；P2血1→0，若死则敌减1人2手，敌合计血4手3；若救敌手5→4，P2仍1血。我方合计血8手2，P4手0。",
+          "risk": "若P2有酒/桃或P3有桃，仅耗1牌未杀；无懈不能响应该杀。P2活到其回合，咆哮可无次数杀，P4无手可能掉血。",
+          "replan_when": "若P2被救且手牌仍≥1，或P3亮桃，则转由P4摸牌后合击P2；P1留杀/闪防P2下回合。"
+        },
+        {
+          "first_candidate_id": "A002",
+          "plan": "出杀打P3，烈弓条件不满足，P3可闪；命中仅压血，保留两闪。后续看P2行动再决定集火。",
+          "gain": "P1手3→2；若中P3血4→3，敌合计血5→4；若P3出闪，P3手3→2。P2仍1血2手，未解。",
+          "risk": "P1付杀后手2<P3手3，烈弓不禁闪；P3可闪使无血收益。P2先动，咆哮可打P4；P3存活可苦肉摸2反打。",
+          "replan_when": "若P3出闪或P2下回合重创P4，则转杀P2；若P3无闪且血降，可下轮再压P3防苦肉。"
+        },
+        {
+          "first_candidate_id": "A000",
+          "plan": "结束出牌，保留杀和两闪；让P2先动，P1可闪其杀，P4空手等摸牌。下轮再寻杀P2。",
+          "gain": "P1手3不变；我方合计血8手3，P4手0；敌合计血5手5。P1两闪可挡P2杀，P4等摸2。",
+          "risk": "P2先动，咆哮/蛇矛可多杀；若打P4，P4无手无防掉血；P3随后苦肉摸2可继续压。敌可能救P2或拆顺。",
+          "replan_when": "若P2攻击P4或P3苦肉过牌，则下轮优先杀P2，不再留杀；若P2耗牌多，P1下轮烈弓杀P2。"
+        }
+      ],
+      "preferred_candidate_id": "A001",
+      "matchup_analysis": [
+        {
+          "player": "P1",
+          "skill_ids": [
+            "standard.huang_zhong.skill_1"
+          ],
+          "threat_or_synergy": "我方黄忠4血3手，烈弓使杀无距；对P2手牌2，付杀后手2≥2禁闪，是当前唯一可确定逼濒死手段。",
+          "response_plan": "优先进攻P2；若被桃/酒救，记敌消耗。留两闪自保，P4空手不能替闪，需先除P2再攻P3。"
+        },
+        {
+          "player": "P2",
+          "skill_ids": [
+            "standard.zhang_fei.skill_1",
+            "standard.zhang_fei.skill_2"
+          ],
+          "threat_or_synergy": "敌张飞1血2手，在P1后P3前行动；咆哮无杀次数，蛇矛两牌当无距杀，可转攻无手P4，威胁大。",
+          "response_plan": "本回合用烈弓杀P2逼其禁闪濒死，优先击杀或耗桃/酒；若未死，P4摸牌后集火，P1留闪防其杀。"
+        },
+        {
+          "player": "P3",
+          "skill_ids": [
+            "standard.huang_gai.skill_1"
+          ],
+          "threat_or_synergy": "敌黄盖4血3手，在P2后P4前行动；苦肉失1血摸2，若未压血可过牌反打，且可能有桃救P2。",
+          "response_plan": "杀P3时P1手2<3，烈弓不禁闪，需防闪；若命中降血可限制苦肉，但优先仍杀1血P2。"
+        },
+        {
+          "player": "P4",
+          "skill_ids": [
+            "standard.huang_zhong.skill_1"
+          ],
+          "threat_or_synergy": "队友黄忠4血0手，下一正常回合在P3后；烈弓需杀且手牌≥目标，当前无手牌无法配合或替闪。",
+          "response_plan": "P1不能把闪给P4；应击杀P2或控制P3减少对P4输出，等P4摸2后再协同杀。"
+        }
+      ]
+    },
+    "planning_call": {
+      "requested_model": "deepseek-flash",
+      "returned_model": "deepseek-flash",
+      "thinking_enabled": true,
+      "reasoning_observed": true,
+      "reasoning_effort": "high",
+      "request_number": 1,
+      "elapsed_ms": 33457,
+      "usage": {
+        "prompt_tokens": 3518,
+        "completion_tokens": 6453,
+        "total_tokens": 9971
+      }
+    }
+  },
+  "model_audit": [
+    {
+      "actor": "P1",
+      "visible_request": {
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "players": {
+            "P1": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 3,
+              "general_id": "standard.huang_zhong",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 1
+            },
+            "P2": {
+              "gender": "male",
+              "alive": true,
+              "hp": 1,
+              "max_hp": 4,
+              "hand_count": 2,
+              "general_id": "standard.zhang_fei",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 2
+            },
+            "P3": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 3,
+              "general_id": "standard.huang_gai",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 3
+            },
+            "P4": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.huang_zhong",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 4
+            }
+          },
+          "visible_hands": {
+            "P1": [
+              {
+                "uid": "test-slash",
+                "name": "杀",
+                "suit": "heart",
+                "rank": 10
+              },
+              {
+                "uid": "own-dodge-1",
+                "name": "闪",
+                "suit": "heart",
+                "rank": 2
+              },
+              {
+                "uid": "own-dodge-2",
+                "name": "闪",
+                "suit": "diamond",
+                "rank": 3
+              }
+            ],
+            "P4": []
+          },
+          "seat_order": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "teams": [
+            [
+              "P1",
+              "P4"
+            ],
+            [
+              "P2",
+              "P3"
+            ]
+          ],
+          "current_player": "P1",
+          "current_phase": "play",
+          "phase_id": "initial",
+          "slash_used": 0,
+          "alcohol_used": 0,
+          "drunk": {},
+          "skill_counters": {
+            "zhiheng": 0,
+            "shemao": 0
+          },
+          "response_window": {
+            "active": false
+          },
+          "public_history": [],
+          "harvest_pool": [],
+          "turn_skips": {},
+          "hidden_information": [
+            "enemy_hands",
+            "deck_order",
+            "future_draws"
+          ]
+        },
+        "rules": [
+          {
+            "player": "P1",
+            "general": "黄忠",
+            "skills": [
+              {
+                "display_name": "烈弓",
+                "rule_text": "你使用【杀】无距离限制。当你使用【杀】指定目标后，若你的手牌数大于等于其手牌数，该角色不能使用【闪】。"
+              }
+            ]
+          },
+          {
+            "player": "P2",
+            "general": "张飞",
+            "skills": [
+              {
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ]
+          },
+          {
+            "player": "P3",
+            "general": "黄盖",
+            "skills": [
+              {
+                "display_name": "苦肉",
+                "rule_text": "出牌阶段，你可以失去1点体力，然后摸两张牌。"
+              }
+            ]
+          },
+          {
+            "player": "P4",
+            "general": "黄忠",
+            "skills": [
+              {
+                "display_name": "烈弓",
+                "rule_text": "你使用【杀】无距离限制。当你使用【杀】指定目标后，若你的手牌数大于等于其手牌数，该角色不能使用【闪】。"
+              }
+            ]
+          }
+        ],
+        "card_rules": [
+          {
+            "card_name": "杀",
+            "rule_text": "【出牌阶段·限一次】对你攻击范围内的一名其他角色使用；目标须打出一张【闪】抵消，否则受到你造成的 1 点普通伤害。每回合默认只能用一张【杀】。"
+          },
+          {
+            "card_name": "闪",
+            "rule_text": "以你为目标的【杀】生效前使用/打出，抵消此【杀】；也用于响应【万箭齐发】。通常只能在回合外（被指定为目标时）打出，不能主动使用。"
+          }
+        ],
+        "skill_dossiers": [
+          {
+            "player": "P1",
+            "general_id": "standard.huang_zhong",
+            "general": "黄忠",
+            "relation": "self",
+            "skills": [
+              {
+                "skill_id": "standard.huang_zhong.skill_1",
+                "display_name": "烈弓",
+                "rule_text": "你使用【杀】无距离限制。当你使用【杀】指定目标后，若你的手牌数大于等于其手牌数，该角色不能使用【闪】。"
+              }
+            ],
+            "source_issues": [],
+            "mechanism_notes": [],
+            "rules_status": "user_supplied",
+            "execution_supported": true
+          },
+          {
+            "player": "P2",
+            "general_id": "standard.zhang_fei",
+            "general": "张飞",
+            "relation": "enemy",
+            "skills": [
+              {
+                "skill_id": "standard.zhang_fei.skill_1",
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "skill_id": "standard.zhang_fei.skill_2",
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ],
+            "source_issues": [],
+            "mechanism_notes": [],
+            "rules_status": "user_supplied",
+            "execution_supported": true
+          },
+          {
+            "player": "P3",
+            "general_id": "standard.huang_gai",
+            "general": "黄盖",
+            "relation": "enemy",
+            "skills": [
+              {
+                "skill_id": "standard.huang_gai.skill_1",
+                "display_name": "苦肉",
+                "rule_text": "出牌阶段，你可以失去1点体力，然后摸两张牌。"
+              }
+            ],
+            "source_issues": [],
+            "mechanism_notes": [],
+            "rules_status": "user_supplied",
+            "execution_supported": true
+          },
+          {
+            "player": "P4",
+            "general_id": "standard.huang_zhong",
+            "general": "黄忠",
+            "relation": "ally",
+            "skills": [
+              {
+                "skill_id": "standard.huang_zhong.skill_1",
+                "display_name": "烈弓",
+                "rule_text": "你使用【杀】无距离限制。当你使用【杀】指定目标后，若你的手牌数大于等于其手牌数，该角色不能使用【闪】。"
+              }
+            ],
+            "source_issues": [],
+            "mechanism_notes": [],
+            "rules_status": "user_supplied",
+            "execution_supported": true
+          }
+        ],
+        "matchup_facts": {
+          "skill_effect_facts": [
+            {
+              "player": "P1",
+              "skill_id": "standard.huang_zhong.skill_1",
+              "fact": "烈弓杀无距离限制，指定目标时比较扣除杀成本后的手牌；满足条件禁闪，防具免伤和救援仍须分别检查。"
+            },
+            {
+              "player": "P2",
+              "skill_id": "standard.zhang_fei.skill_1",
+              "fact": "咆哮无杀次数限制；敌方牌名未知，不能只按一张杀预留防御，也不能把手牌数当确定杀数。"
+            },
+            {
+              "player": "P3",
+              "skill_id": "standard.huang_gai.skill_1",
+              "hp": 4,
+              "fact": "苦肉先失去体力，存活再摸牌；压低其血线可能限制过牌，但伤害后仍可能有救援。失去体力不是伤害。"
+            },
+            {
+              "player": "P4",
+              "skill_id": "standard.huang_zhong.skill_1",
+              "fact": "烈弓杀无距离限制，指定目标时比较扣除杀成本后的手牌；满足条件禁闪，防具免伤和救援仍须分别检查。"
+            }
+          ],
+          "current_attack_checks": [
+            {
+              "candidate_id": "A001",
+              "target": "P2",
+              "source_hand_count_after_cost": 2,
+              "target_hand_count": 2,
+              "liegong_forbids_dodge": true
+            },
+            {
+              "candidate_id": "A002",
+              "target": "P3",
+              "source_hand_count_after_cost": 2,
+              "target_hand_count": 3,
+              "liegong_forbids_dodge": false
+            },
+            {
+              "candidate_id": "A003",
+              "target": "P4",
+              "source_hand_count_after_cost": 2,
+              "target_hand_count": 0,
+              "liegong_forbids_dodge": true
+            }
+          ],
+          "instructions": "这些是公开条件核算，不是策略推荐。逐人考虑技能和装备；禁闪不等于无视防具，不把未知手牌当已知。"
+        },
+        "planning_constraints": {
+          "counterspell": "无懈只反制锦囊效果或另一张无懈，不能抵消杀。",
+          "response_scope": "闪只能在自己的对应响应窗口打出，不能替队友闪杀。保护队友可通过击杀/控制敌人、合法无懈或桃救援；酒只能救自己，不能用酒救队友。队友手牌可见不等于可代用。",
+          "end_play": "结束出牌后仍需按当前体力弃牌；不能假设超上限手牌全部保留。",
+          "phase_counters": "检查当前技能次数与杀次数，已用制衡不可本阶段再次制衡。",
+          "hand_limit": 4,
+          "excess_cards_now": 0
+        },
+        "identities": {
+          "self": "P1",
+          "teammates": [
+            "P4"
+          ],
+          "enemies": [
+            "P2",
+            "P3"
+          ]
+        },
+        "action_context": [
+          {
+            "candidate_ids": [
+              "A000"
+            ],
+            "affected_players": [],
+            "resource_exchange": []
+          },
+          {
+            "candidate_ids": [
+              "A001"
+            ],
+            "affected_players": [
+              {
+                "id": "P2",
+                "relation": "敌方"
+              }
+            ],
+            "resource_exchange": [
+              "支付杀或虚拟杀成本，目标可能响应或有防具；酒增伤只用于下一张杀，不能把预期命中当确定收益。"
+            ]
+          },
+          {
+            "candidate_ids": [
+              "A002"
+            ],
+            "affected_players": [
+              {
+                "id": "P3",
+                "relation": "敌方"
+              }
+            ],
+            "resource_exchange": [
+              "支付杀或虚拟杀成本，目标可能响应或有防具；酒增伤只用于下一张杀，不能把预期命中当确定收益。"
+            ]
+          },
+          {
+            "candidate_ids": [
+              "A003"
+            ],
+            "affected_players": [
+              {
+                "id": "P4",
+                "relation": "队友"
+              }
+            ],
+            "resource_exchange": [
+              "支付杀或虚拟杀成本，目标可能响应或有防具；酒增伤只用于下一张杀，不能把预期命中当确定收益。"
+            ]
+          }
+        ],
+        "team_benefit_accounts": {
+          "public_totals": {
+            "our_team": {
+              "hp": 8,
+              "hand_cards": 3,
+              "equipment_cards": 0,
+              "living_players": 2
+            },
+            "enemy_team": {
+              "hp": 5,
+              "hand_cards": 5,
+              "equipment_cards": 0,
+              "living_players": 2
+            }
+          },
+          "next_normal_turn_order": [
+            "P2",
+            "P3",
+            "P4",
+            "P1"
+          ],
+          "visible_teammate_hands": {
+            "P4": []
+          },
+          "candidate_accounts": [
+            {
+              "candidate_id": "A000",
+              "paid_cards": 0
+            },
+            {
+              "candidate_id": "A001",
+              "paid_cards": 1
+            },
+            {
+              "candidate_id": "A002",
+              "paid_cards": 1
+            },
+            {
+              "candidate_id": "A003",
+              "paid_cards": 1
+            }
+          ],
+          "comparison_dimensions": [
+            "团队存活与确定击杀",
+            "我方与敌方血量变化",
+            "双方手牌和装备变化",
+            "控制解除或关键回合被跳过",
+            "队友出手前的敌方行动",
+            "救援成本与剩余防御",
+            "连环对双方的伤害"
+          ],
+          "instructions": "账目保留血、牌、回合等原单位，不求固定兑换分。对每条方案分别核算成功与被响应两种团队后果；未知概率不填写数字。公开合计仅供记账，不能代替逐人血线和技能分析。队友可见牌并不等于可由当前玩家使用。"
+        },
+        "teammate_intents": {},
+        "intent_caution": "队友意图是上次决策的可修订目标，可能已过时；必须按当前局势检查，不能当作确定未来动作。",
+        "legal_candidates": [
+          {
+            "candidate_id": "A000",
+            "type": "end_play_phase",
+            "actor": "P1",
+            "targets": []
+          },
+          {
+            "candidate_id": "A001",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P2"
+            ],
+            "card_uid": "test-slash",
+            "effective_card_name": "杀",
+            "ignore_distance": true,
+            "forbid_dodge": true
+          },
+          {
+            "candidate_id": "A002",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P3"
+            ],
+            "card_uid": "test-slash",
+            "effective_card_name": "杀",
+            "ignore_distance": true,
+            "forbid_dodge": false
+          },
+          {
+            "candidate_id": "A003",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P4"
+            ],
+            "card_uid": "test-slash",
+            "effective_card_name": "杀",
+            "ignore_distance": true,
+            "forbid_dodge": true
+          }
+        ],
+        "previous_team_intent": "",
+        "execution_limits": [
+          "no_dynamic_skills_or_extra_modifiers"
+        ],
+        "enabled_tricks": [
+          "万箭齐发",
+          "乐不思蜀",
+          "五谷丰登",
+          "借刀杀人",
+          "兵粮寸断",
+          "决斗",
+          "南蛮入侵",
+          "无中生有",
+          "无懈可击",
+          "桃园结义",
+          "火攻",
+          "过河拆桥",
+          "铁索连环",
+          "闪电",
+          "顺手牵羊"
+        ],
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A001",
+              "plan": "出杀打P2，烈弓使其不能闪；若中则P2濒死，敌需桃/酒救。留两闪自保，P4空手待摸。后续与P4集火P2或P3。",
+              "gain": "P1手3→2；P2血1→0，若死则敌减1人2手，敌合计血4手3；若救敌手5→4，P2仍1血。我方合计血8手2，P4手0。",
+              "risk": "若P2有酒/桃或P3有桃，仅耗1牌未杀；无懈不能响应该杀。P2活到其回合，咆哮可无次数杀，P4无手可能掉血。",
+              "replan_when": "若P2被救且手牌仍≥1，或P3亮桃，则转由P4摸牌后合击P2；P1留杀/闪防P2下回合。"
+            },
+            {
+              "first_candidate_id": "A002",
+              "plan": "出杀打P3，烈弓条件不满足，P3可闪；命中仅压血，保留两闪。后续看P2行动再决定集火。",
+              "gain": "P1手3→2；若中P3血4→3，敌合计血5→4；若P3出闪，P3手3→2。P2仍1血2手，未解。",
+              "risk": "P1付杀后手2<P3手3，烈弓不禁闪；P3可闪使无血收益。P2先动，咆哮可打P4；P3存活可苦肉摸2反打。",
+              "replan_when": "若P3出闪或P2下回合重创P4，则转杀P2；若P3无闪且血降，可下轮再压P3防苦肉。"
+            },
+            {
+              "first_candidate_id": "A000",
+              "plan": "结束出牌，保留杀和两闪；让P2先动，P1可闪其杀，P4空手等摸牌。下轮再寻杀P2。",
+              "gain": "P1手3不变；我方合计血8手3，P4手0；敌合计血5手5。P1两闪可挡P2杀，P4等摸2。",
+              "risk": "P2先动，咆哮/蛇矛可多杀；若打P4，P4无手无防掉血；P3随后苦肉摸2可继续压。敌可能救P2或拆顺。",
+              "replan_when": "若P2攻击P4或P3苦肉过牌，则下轮优先杀P2，不再留杀；若P2耗牌多，P1下轮烈弓杀P2。"
+            }
+          ],
+          "preferred_candidate_id": "A001",
+          "matchup_analysis": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "standard.huang_zhong.skill_1"
+              ],
+              "threat_or_synergy": "我方黄忠4血3手，烈弓使杀无距；对P2手牌2，付杀后手2≥2禁闪，是当前唯一可确定逼濒死手段。",
+              "response_plan": "优先进攻P2；若被桃/酒救，记敌消耗。留两闪自保，P4空手不能替闪，需先除P2再攻P3。"
+            },
+            {
+              "player": "P2",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "敌张飞1血2手，在P1后P3前行动；咆哮无杀次数，蛇矛两牌当无距杀，可转攻无手P4，威胁大。",
+              "response_plan": "本回合用烈弓杀P2逼其禁闪濒死，优先击杀或耗桃/酒；若未死，P4摸牌后集火，P1留闪防其杀。"
+            },
+            {
+              "player": "P3",
+              "skill_ids": [
+                "standard.huang_gai.skill_1"
+              ],
+              "threat_or_synergy": "敌黄盖4血3手，在P2后P4前行动；苦肉失1血摸2，若未压血可过牌反打，且可能有桃救P2。",
+              "response_plan": "杀P3时P1手2<3，烈弓不禁闪，需防闪；若命中降血可限制苦肉，但优先仍杀1血P2。"
+            },
+            {
+              "player": "P4",
+              "skill_ids": [
+                "standard.huang_zhong.skill_1"
+              ],
+              "threat_or_synergy": "队友黄忠4血0手，下一正常回合在P3后；烈弓需杀且手牌≥目标，当前无手牌无法配合或替闪。",
+              "response_plan": "P1不能把闪给P4；应击杀P2或控制P3减少对P4输出，等P4摸2后再协同杀。"
+            }
+          ]
+        }
+      },
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A001",
+        "reason_short": "用烈弓杀1血张飞，付杀后手牌2不小于其2，使其不能闪；命中即逼濒死，若敌无救援则直接击杀咆哮威胁，若被桃/酒救也消耗敌方关键资源。",
+        "team_intent": "本回合优先击杀或逼濒P2解除张飞威胁，保留两闪防P3；若P2被救，等P4摸牌后继续集火P2。 ",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "high",
+        "request_number": 2,
+        "elapsed_ms": 5384,
+        "usage": {
+          "prompt_tokens": 4370,
+          "completion_tokens": 788,
+          "total_tokens": 5158
+        },
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A001",
+              "plan": "出杀打P2，烈弓使其不能闪；若中则P2濒死，敌需桃/酒救。留两闪自保，P4空手待摸。后续与P4集火P2或P3。",
+              "gain": "P1手3→2；P2血1→0，若死则敌减1人2手，敌合计血4手3；若救敌手5→4，P2仍1血。我方合计血8手2，P4手0。",
+              "risk": "若P2有酒/桃或P3有桃，仅耗1牌未杀；无懈不能响应该杀。P2活到其回合，咆哮可无次数杀，P4无手可能掉血。",
+              "replan_when": "若P2被救且手牌仍≥1，或P3亮桃，则转由P4摸牌后合击P2；P1留杀/闪防P2下回合。"
+            },
+            {
+              "first_candidate_id": "A002",
+              "plan": "出杀打P3，烈弓条件不满足，P3可闪；命中仅压血，保留两闪。后续看P2行动再决定集火。",
+              "gain": "P1手3→2；若中P3血4→3，敌合计血5→4；若P3出闪，P3手3→2。P2仍1血2手，未解。",
+              "risk": "P1付杀后手2<P3手3，烈弓不禁闪；P3可闪使无血收益。P2先动，咆哮可打P4；P3存活可苦肉摸2反打。",
+              "replan_when": "若P3出闪或P2下回合重创P4，则转杀P2；若P3无闪且血降，可下轮再压P3防苦肉。"
+            },
+            {
+              "first_candidate_id": "A000",
+              "plan": "结束出牌，保留杀和两闪；让P2先动，P1可闪其杀，P4空手等摸牌。下轮再寻杀P2。",
+              "gain": "P1手3不变；我方合计血8手3，P4手0；敌合计血5手5。P1两闪可挡P2杀，P4等摸2。",
+              "risk": "P2先动，咆哮/蛇矛可多杀；若打P4，P4无手无防掉血；P3随后苦肉摸2可继续压。敌可能救P2或拆顺。",
+              "replan_when": "若P2攻击P4或P3苦肉过牌，则下轮优先杀P2，不再留杀；若P2耗牌多，P1下轮烈弓杀P2。"
+            }
+          ],
+          "preferred_candidate_id": "A001",
+          "matchup_analysis": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "standard.huang_zhong.skill_1"
+              ],
+              "threat_or_synergy": "我方黄忠4血3手，烈弓使杀无距；对P2手牌2，付杀后手2≥2禁闪，是当前唯一可确定逼濒死手段。",
+              "response_plan": "优先进攻P2；若被桃/酒救，记敌消耗。留两闪自保，P4空手不能替闪，需先除P2再攻P3。"
+            },
+            {
+              "player": "P2",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "敌张飞1血2手，在P1后P3前行动；咆哮无杀次数，蛇矛两牌当无距杀，可转攻无手P4，威胁大。",
+              "response_plan": "本回合用烈弓杀P2逼其禁闪濒死，优先击杀或耗桃/酒；若未死，P4摸牌后集火，P1留闪防其杀。"
+            },
+            {
+              "player": "P3",
+              "skill_ids": [
+                "standard.huang_gai.skill_1"
+              ],
+              "threat_or_synergy": "敌黄盖4血3手，在P2后P4前行动；苦肉失1血摸2，若未压血可过牌反打，且可能有桃救P2。",
+              "response_plan": "杀P3时P1手2<3，烈弓不禁闪，需防闪；若命中降血可限制苦肉，但优先仍杀1血P2。"
+            },
+            {
+              "player": "P4",
+              "skill_ids": [
+                "standard.huang_zhong.skill_1"
+              ],
+              "threat_or_synergy": "队友黄忠4血0手，下一正常回合在P3后；烈弓需杀且手牌≥目标，当前无手牌无法配合或替闪。",
+              "response_plan": "P1不能把闪给P4；应击杀P2或控制P3减少对P4输出，等P4摸2后再协同杀。"
+            }
+          ]
+        },
+        "planning_call": {
+          "requested_model": "deepseek-flash",
+          "returned_model": "deepseek-flash",
+          "thinking_enabled": true,
+          "reasoning_observed": true,
+          "reasoning_effort": "high",
+          "request_number": 1,
+          "elapsed_ms": 33457,
+          "usage": {
+            "prompt_tokens": 3518,
+            "completion_tokens": 6453,
+            "total_tokens": 9971
+          }
+        }
+      }
+    }
+  ],
+  "chooses_liegong_lethal_target": true,
+  "response_candidates": [],
+  "usage": {
+    "prompt_tokens": 7888,
+    "completion_tokens": 7241,
+    "total_tokens": 15129
+  },
+  "failures": []
+}

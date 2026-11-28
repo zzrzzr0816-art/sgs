@@ -1,0 +1,11 @@
+{
+  "schema_version": "runtime-character/1.0",
+  "template_id": "界限/标界/界夏侯惇",
+  "general_id": "boundary.界夏侯惇",
+  "execution_status": "EXECUTABLE",
+  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":"male","faction":null},
+  "skills": [
+    {"skill_id":"boundary.界夏侯惇.skill_1","name":"刚烈","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"AFTER_DAMAGE"}],"optional":true,"priority":0,"executable_ir":{"stage":"AFTER_DAMAGE","optional":true,"when":{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},"effects":[{"op":"JIE_GANGLIE"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"AFTER_DAMAGE"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
+    {"skill_id":"boundary.界夏侯惇.skill_2","name":"清俭","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"AFTER_CARD_MOVE"},{"event":"TURN_END"}],"optional":true,"priority":0,"executable_ir":{"stage":"AFTER_CARD_MOVE","optional":true,"limit":1,"limit_scope":"TURN","when":{"op":"AND","args":[{"op":"GT","args":[{"op":"GAINED_CARD_COUNT","args":[{"ref":"owner"}]},0]},{"op":"NE","args":[{"ref":"world.phase_state.phase"},"DRAW"]}]},"effects":[{"op":"QINGJIAN_SET_ASIDE"}],"listeners":[{"stage":"TURN_END","optional":false,"persistent_rule":true,"when":{"op":"QINGJIAN_DUE"},"effects":[{"op":"QINGJIAN_GIVE"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"AFTER_CARD_MOVE"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]},"usage_limit":{"count":1,"scope":"TURN","increment":"ON_ACCEPTED_ACTIVATION"}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"TURN_END"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
+  ]
+}

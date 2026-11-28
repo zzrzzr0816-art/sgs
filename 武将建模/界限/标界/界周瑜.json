@@ -1,0 +1,11 @@
+{
+  "schema_version": "runtime-character/1.0",
+  "template_id": "界限/标界/界周瑜",
+  "general_id": "boundary.界周瑜",
+  "execution_status": "EXECUTABLE",
+  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
+  "skills": [
+    {"skill_id":"boundary.界周瑜.skill_1","name":"英姿","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"TRIGGERED_MANDATORY","timing":[{"event":"DRAW_MODIFY"},{"event":"RULE_QUERY"}],"optional":false,"priority":0,"executable_ir":{"queries":[{"property":"hand_limit","operation":"SET","value":{"op":"OWNER_MAX_HP"}}],"stage":"DRAW_MODIFY","optional":false,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"event.payload.reason"},"phase_draw"]}]},"effects":[{"op":"EVENT_ADD","field":"count","value":1}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"DRAW_MODIFY"},"ir_path":[],"optional":false,"bindings":{"when":["when"],"effects":["effects"]}},{"branch_id":"B01","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"hand_limit"},"ir_path":["queries",0],"optional":false}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
+    {"skill_id":"boundary.界周瑜.skill_2","name":"反间","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"}],"optional":true,"priority":0,"executable_ir":{"active":true,"limit":1,"limit_scope":"PHASE","cards":{"zones":["HAND"],"min":1,"max":1},"target":{"other":true},"effects":[{"op":"JIE_FANJIAN"}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW","SELECTED_TARGETS_LIVING"],"bindings":{"cards":["cards"],"target":["target"],"effects":["effects"]},"usage_limit":{"count":1,"scope":"PHASE"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"ACTIVE_SELECTION","selector":{"zones":["HAND"],"min":1,"max":1},"mandatory":true,"ir_path":["cards"]}]}}
+  ]
+}

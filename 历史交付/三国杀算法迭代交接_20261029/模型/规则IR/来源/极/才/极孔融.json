@@ -1,0 +1,445 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "极/才/极孔融",
+  "general_id": "ji.孔融",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将文本/极/才/极孔融.txt",
+    "sha256": "f4e8c61084beba9c08589a35beab7ccc51b3e3ee083027cc63a26f5e96d44b7a",
+    "raw_text": "极孔融\r\n\r\n【讥谏】 出牌阶段结束时，你可秘密标记一张基本牌或锦囊牌。当此牌于你的回合外进入弃牌堆时，你可以对一名其他角色造成1点伤害。\r\n【诤仁】 有角色受到过伤害的回合结束时，你可以选择一名非当前回合角色，然后选择以下本轮未被执行过的一项令当前回合角色执行：1.交给其两张牌；2.弃置两张牌并令其摸等量牌；3.手牌中花色最多的牌交换其手牌中花色最少的牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.孔融.skill_1",
+      "name": "讥谏",
+      "source_text": "出牌阶段结束时，你可秘密标记一张基本牌或锦囊牌。当此牌于你的回合外进入弃牌堆时，你可以对一名其他角色造成1点伤害。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "PHASE_END_PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "marked",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "CARDS",
+                "optional": false,
+                "selector": {
+                  "owner": null,
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT",
+                    "JUDGE",
+                    "DRAW_PILE",
+                    "DISCARD_PILE"
+                  ],
+                  "min": 1,
+                  "max": 1,
+                  "attributes": "EFFECTIVE",
+                  "categories": [
+                    "基本牌",
+                    "锦囊牌"
+                  ],
+                  "selection_visibility": "SECRET"
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "ANNOTATE_CARD",
+                "cards": {
+                  "ref": "choice.marked"
+                },
+                "tag": "讥谏",
+                "visibility": [
+                  {
+                    "ref": "owner"
+                  }
+                ],
+                "duration": "NEXT_MATCHING_EVENT"
+              },
+              {
+                "op": "SUBSCRIBE",
+                "node": "AFTER_CARD_MOVE",
+                "condition": {
+                  "op": "AND",
+                  "args": [
+                    {
+                      "op": "NOT",
+                      "args": [
+                        {
+                          "op": "OWNER_TURN",
+                          "args": []
+                        }
+                      ]
+                    },
+                    {
+                      "op": "IN",
+                      "args": [
+                        {
+                          "ref": "choice.marked"
+                        },
+                        {
+                          "op": "GAINED_CARDS",
+                          "args": [
+                            null,
+                            "DISCARD_PILE"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "effects": [
+                  {
+                    "op": "SELECT_CARDS",
+                    "choice": {
+                      "id": "victim",
+                      "player": {
+                        "ref": "owner"
+                      },
+                      "type": "PLAYERS",
+                      "optional": false,
+                      "selector": {
+                        "living": true,
+                        "exclude": [
+                          {
+                            "ref": "owner"
+                          }
+                        ],
+                        "min": 1,
+                        "max": 1
+                      }
+                    },
+                    "player": {
+                      "ref": "owner"
+                    }
+                  },
+                  {
+                    "op": "DAMAGE",
+                    "source": {
+                      "ref": "owner"
+                    },
+                    "target": {
+                      "ref": "choice.victim"
+                    },
+                    "amount": 1,
+                    "nature": "NORMAL"
+                  }
+                ],
+                "optional": true,
+                "expires": "NEXT_MATCHING_EVENT",
+                "consume": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [
+          "JIJIAN_MARKABLE_CARD_ZONE_NOT_SPECIFIED"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.孔融.skill_1",
+        "source_sha256": "9b5b9799ac24978f203ec82312ae31cb89d644ff43415eb36ebf78aab0c915ee"
+      },
+      "rule_ir_sha256": "6a126c4023e8aec18c605fa71832539e246b73fd2296774139c5b21fa0ddc758"
+    },
+    {
+      "skill_id": "ji.孔融.skill_2",
+      "name": "诤仁",
+      "source_text": "有角色受到过伤害的回合结束时，你可以选择一名非当前回合角色，然后选择以下本轮未被执行过的一项令当前回合角色执行：1.交给其两张牌；2.弃置两张牌并令其摸等量牌；3.手牌中花色最多的牌交换其手牌中花色最少的牌。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "TURN_END"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "GT",
+              "args": [
+                {
+                  "op": "HISTORY",
+                  "args": [
+                    "ACTUAL_DAMAGE_COUNT",
+                    "ALL",
+                    "TURN"
+                  ]
+                },
+                0
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "op": "TURN_ACTOR",
+                      "args": []
+                    }
+                  ],
+                  "min": 1,
+                  "max": 1
+                }
+              },
+              {
+                "id": "mode",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": [
+                    "GIVE",
+                    "DISCARD_DRAW",
+                    "SWAP_SUITS"
+                  ]
+                },
+                "exclude": {
+                  "op": "HISTORY",
+                  "args": [
+                    "诤仁_OPTIONS",
+                    {
+                      "ref": "owner"
+                    },
+                    "ROUND"
+                  ]
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "CHOOSE",
+                "id": "mode",
+                "player": {
+                  "ref": "owner"
+                },
+                "cases": {
+                  "GIVE": [
+                    {
+                      "op": "SELECT_CARDS",
+                      "choice": {
+                        "id": "cards",
+                        "player": {
+                          "ref": "owner"
+                        },
+                        "type": "CARDS",
+                        "optional": false,
+                        "selector": {
+                          "owner": {
+                            "op": "TURN_ACTOR",
+                            "args": []
+                          },
+                          "zones": [
+                            "HAND",
+                            "EQUIPMENT"
+                          ],
+                          "min": 2,
+                          "max": 2,
+                          "attributes": "EFFECTIVE"
+                        }
+                      },
+                      "player": {
+                        "op": "TURN_ACTOR",
+                        "args": []
+                      }
+                    },
+                    {
+                      "op": "MOVE_CARDS",
+                      "cards": {
+                        "ref": "choice.cards"
+                      },
+                      "zone": "HAND",
+                      "owner": {
+                        "ref": "choice.target"
+                      }
+                    }
+                  ],
+                  "DISCARD_DRAW": [
+                    {
+                      "op": "SELECT_CARDS",
+                      "choice": {
+                        "id": "cards",
+                        "player": {
+                          "ref": "owner"
+                        },
+                        "type": "CARDS",
+                        "optional": false,
+                        "selector": {
+                          "owner": {
+                            "op": "TURN_ACTOR",
+                            "args": []
+                          },
+                          "zones": [
+                            "HAND",
+                            "EQUIPMENT"
+                          ],
+                          "min": 2,
+                          "max": 2,
+                          "attributes": "EFFECTIVE"
+                        }
+                      },
+                      "player": {
+                        "op": "TURN_ACTOR",
+                        "args": []
+                      }
+                    },
+                    {
+                      "op": "DISCARD",
+                      "cards": {
+                        "ref": "choice.cards"
+                      },
+                      "actor": {
+                        "op": "TURN_ACTOR",
+                        "args": []
+                      },
+                      "destination": "DISCARD_PILE"
+                    },
+                    {
+                      "op": "DRAW",
+                      "player": {
+                        "ref": "choice.target"
+                      },
+                      "count": 2,
+                      "endpoint": "TOP"
+                    }
+                  ],
+                  "SWAP_SUITS": [
+                    {
+                      "op": "SWAP_CARDS",
+                      "a": {
+                        "op": "SELECT",
+                        "args": [
+                          {
+                            "op": "PLAYER_CARDS",
+                            "args": [
+                              {
+                                "op": "TURN_ACTOR",
+                                "args": []
+                              },
+                              [
+                                "HAND"
+                              ]
+                            ]
+                          },
+                          {
+                            "suit": {
+                              "op": "SUIT_MAJORITY",
+                              "args": [
+                                {
+                                  "op": "TURN_ACTOR",
+                                  "args": []
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "b": {
+                        "op": "SELECT",
+                        "args": [
+                          {
+                            "op": "PLAYER_CARDS",
+                            "args": [
+                              {
+                                "ref": "choice.target"
+                              },
+                              [
+                                "HAND"
+                              ]
+                            ]
+                          },
+                          {
+                            "suit": {
+                              "op": "SUIT_MINORITY",
+                              "args": [
+                                {
+                                  "ref": "choice.target"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "simultaneous": true
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "ROUND",
+                "key": [
+                  "skill_id",
+                  "choice.mode"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [
+          "ZHENGREN_TIED_SUIT_SELECTION_NOT_SPECIFIED"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.孔融.skill_2",
+        "source_sha256": "757eb58765ba0526b96a4e4fce2c329165a6339a11ba953dc150e1502505a980"
+      },
+      "rule_ir_sha256": "92a865c104b9b3f66b208c77dcac76d3d7843cfb3a2db586f73d62a2fe0d9508"
+    }
+  ],
+  "mechanism_contracts": {}
+}

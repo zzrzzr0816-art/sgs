@@ -1,0 +1,92 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "limited.阮籍",
+  "display_name": "阮籍",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "限定",
+  "source_category": "竹",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将原始信息/限定/竹/阮籍.txt",
+    "sha256": "b079f73a83771c34966d2f114994215aa2bee3524d6db9ca78b4ca6395c8cbda",
+    "raw_text": "阮籍\r\n\r\n【咏怀】 出牌阶段限一次，你可以弃置一张牌，若此牌的类型为：基本牌：你摸两张牌，然后本回合基本牌不计入手牌上限。锦囊牌：视为使用一张普通锦囊牌，并可增加或减少此牌的一个目标（调整后的目标数至少为1）。装备牌：观看牌堆顶三张牌，并获得其中一张，然后将剩余的牌以任意顺序放回牌堆顶或牌堆底。\r\n【穷途】 当你进入濒死状态时，若\"咏怀\"剩余的分支大于1，则你可以移除其中一个分支，回复1点体力，然后使一名其他角色执行此分支的效果。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.阮籍.skill_1",
+      "display_name": "咏怀",
+      "rule_text": "出牌阶段限一次，你可以弃置一张牌，若此牌的类型为：基本牌：你摸两张牌，然后本回合基本牌不计入手牌上限。锦囊牌：视为使用一张普通锦囊牌，并可增加或减少此牌的一个目标（调整后的目标数至少为1）。装备牌：观看牌堆顶三张牌，并获得其中一张，然后将剩余的牌以任意顺序放回牌堆顶或牌堆底。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": true,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/竹/阮籍.txt",
+          "source_sha256": "b079f73a83771c34966d2f114994215aa2bee3524d6db9ca78b4ca6395c8cbda",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "limited.阮籍.skill_2",
+      "display_name": "穷途",
+      "rule_text": "当你进入濒死状态时，若\"咏怀\"剩余的分支大于1，则你可以移除其中一个分支，回复1点体力，然后使一名其他角色执行此分支的效果。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/竹/阮籍.txt",
+          "source_sha256": "b079f73a83771c34966d2f114994215aa2bee3524d6db9ca78b4ca6395c8cbda",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [],
+  "source_issues": []
+}

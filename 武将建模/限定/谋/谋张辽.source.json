@@ -1,0 +1,188 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/谋/谋张辽",
+  "general_id": "limited.谋张辽",
+  "display_name": "谋张辽",
+  "package": "限定",
+  "category": "谋",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "限定",
+      "sub": "谋",
+      "name": "谋张辽",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/限定/谋/谋张辽.txt",
+    "sha256": "acd33523e490847d9cf2f85e465fad58448e436ce9cbf6f76e568cbafb7a6151",
+    "raw_text": "谋张辽\r\n\r\n【突袭】 你的回合内限三次，当你非因此技能而获得牌时，你可将其中任意张牌置入弃牌堆，然后获得至多X名其他角色各一张手牌（X为你此次置入弃牌堆的牌数）。\r\n【登锋】 准备阶段，你可选择一名其他角色并选择一项：1.选择其装备区里的至多两张牌，令其获得之；2.你从牌堆中获得一张【杀】；3.背水：失去1点体力。\r\n（机制说明·背水：一种特殊的选项，在执行背水的代价后，可依次执行其他所有选项的效果。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.谋张辽.skill_1",
+      "name": "突袭",
+      "source_text": "你的回合内限三次，当你非因此技能而获得牌时，你可将其中任意张牌置入弃牌堆，然后获得至多X名其他角色各一张手牌（X为你此次置入弃牌堆的牌数）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/谋/谋张辽.txt",
+          "source_sha256": "acd33523e490847d9cf2f85e465fad58448e436ce9cbf6f76e568cbafb7a6151",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "listeners": [
+          {
+            "stage": "AFTER_CARD_MOVE",
+            "optional": true,
+            "limit": 3,
+            "limit_scope": "TURN",
+            "when": {
+              "op": "TUXI_READY",
+              "args": [
+                {
+                  "ref": "owner"
+                },
+                "limited.zhangliao.tuxi"
+              ]
+            },
+            "effects": [
+              {
+                "op": "TUXI"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "AFTER_CARD_MOVE"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "AFTER_CARD_MOVE"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 3,
+            "scope": "TURN",
+            "increment": "ON_ACCEPTED_ACTIVATION"
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "limited.谋张辽.skill_2",
+      "name": "登锋",
+      "source_text": "准备阶段，你可选择一名其他角色并选择一项：1.选择其装备区里的至多两张牌，令其获得之；2.你从牌堆中获得一张【杀】；3.背水：失去1点体力。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/谋/谋张辽.txt",
+          "source_sha256": "acd33523e490847d9cf2f85e465fad58448e436ce9cbf6f76e568cbafb7a6151",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "PHASE_START_PREPARE",
+        "optional": true,
+        "when": {
+          "op": "EQ",
+          "args": [
+            {
+              "ref": "event.source"
+            },
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "DENGFENG"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "PHASE_START_PREPARE"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_PREPARE"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

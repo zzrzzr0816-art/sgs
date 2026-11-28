@@ -1,0 +1,130 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "boundary.界关兴张苞",
+  "display_name": "界关兴张苞",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "界限",
+  "source_category": "将2界",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将文本/界限/将2界/界关兴张苞.txt",
+    "sha256": "bdfaa946467d7f3ff3c2dea46f7ba2be25759336372cd813c681a3f5c6429b14",
+    "raw_text": "界关兴张苞\r\n\r\n【父魂】 你可以将两张手牌当【杀】使用或打出；当你于出牌阶段内以此法使用的【杀】造成伤害后，你获得“[武圣]”和“[咆哮]”，直到回合结束。\r\n【武圣】 你可以将一张红色牌当【杀】使用或打出。你使用方块杀无距离限制。\r\n【咆哮】 锁定技，你使用【杀】无次数限制。你的出牌阶段使用过【杀】后，你于此阶段使用【杀】无距离限制。\r\n（注：[武圣]、[咆哮]为【父魂】造成伤害后本回合临时获得的技能，描述取自点击技能名弹出的浮窗截图。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "boundary.界关兴张苞.skill_1",
+      "display_name": "父魂",
+      "rule_text": "你可以将两张手牌当【杀】使用或打出；当你于出牌阶段内以此法使用的【杀】造成伤害后，你获得“[武圣]”和“[咆哮]”，直到回合结束。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/界限/将2界/界关兴张苞.txt",
+          "source_sha256": "bdfaa946467d7f3ff3c2dea46f7ba2be25759336372cd813c681a3f5c6429b14",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "boundary.界关兴张苞.skill_2",
+      "display_name": "武圣",
+      "rule_text": "你可以将一张红色牌当【杀】使用或打出。你使用方块杀无距离限制。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "use_declared",
+          "play_declared"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/界限/将2界/界关兴张苞.txt",
+          "source_sha256": "bdfaa946467d7f3ff3c2dea46f7ba2be25759336372cd813c681a3f5c6429b14",
+          "line_start": 4
+        }
+      ]
+    },
+    {
+      "skill_id": "boundary.界关兴张苞.skill_3",
+      "display_name": "咆哮",
+      "rule_text": "锁定技，你使用【杀】无次数限制。你的出牌阶段使用过【杀】后，你于此阶段使用【杀】无距离限制。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "quota_check"
+        ],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/界限/将2界/界关兴张苞.txt",
+          "source_sha256": "bdfaa946467d7f3ff3c2dea46f7ba2be25759336372cd813c681a3f5c6429b14",
+          "line_start": 5
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [
+    "（注：[武圣]、[咆哮]为【父魂】造成伤害后本回合临时获得的技能，描述取自点击技能名弹出的浮窗截图。）"
+  ],
+  "source_issues": []
+}

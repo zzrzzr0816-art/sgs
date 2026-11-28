@@ -1,0 +1,94 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "myriad.马云騄",
+  "display_name": "马云騄",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "万象",
+  "source_category": "坤",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将文本/万象/坤/马云騄.txt",
+    "sha256": "aa6aa21f1ab0752f9af779c62e97bfe8aaa65c2f4236182ade64656da5c71af6",
+    "raw_text": "马云騄\r\n\r\n【凤魄】 你每回合使用第一张【杀】或【决斗】指定唯一目标后，若其有手牌，你可以观看之，并选择一项：1.你摸X张牌；2.此牌的伤害+X。（X为其方块手牌数且最小为1）\r\n【马术】 锁定技，你计算与其他角色的距离-1。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.马云騄.skill_1",
+      "display_name": "凤魄",
+      "rule_text": "你每回合使用第一张【杀】或【决斗】指定唯一目标后，若其有手牌，你可以观看之，并选择一项：1.你摸X张牌；2.此牌的伤害+X。（X为其方块手牌数且最小为1）",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/坤/马云騄.txt",
+          "source_sha256": "aa6aa21f1ab0752f9af779c62e97bfe8aaa65c2f4236182ade64656da5c71af6",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "myriad.马云騄.skill_2",
+      "display_name": "马术",
+      "rule_text": "锁定技，你计算与其他角色的距离-1。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "distance_check"
+        ],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/坤/马云騄.txt",
+          "source_sha256": "aa6aa21f1ab0752f9af779c62e97bfe8aaa65c2f4236182ade64656da5c71af6",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [],
+  "source_issues": []
+}

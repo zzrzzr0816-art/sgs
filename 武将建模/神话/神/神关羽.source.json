@@ -1,0 +1,185 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "神话/神/神关羽",
+  "general_id": "myth.神关羽",
+  "display_name": "神关羽",
+  "package": "神话",
+  "category": "神",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 5,
+    "max_hp": 5,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "神话",
+      "sub": "神",
+      "name": "神关羽",
+      "hp": 5,
+      "max": 5,
+      "armor": 0,
+      "marks": "",
+      "note": "5体力"
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/神话/神/神关羽.txt",
+    "sha256": "d7fe39e8b5adad304c2f7d1382bba7ae4e1cd0610b9f223e9bd3fbb1e65d8765",
+    "raw_text": "神关羽\r\n\r\n【武神】 你可以将红色牌当【杀】使用或打出。你的方块【杀】无距离限制，红桃【杀】无次数限制。（杀的次数用尽后可继续出红桃杀）。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myth.神关羽.skill_1",
+      "name": "武神",
+      "source_text": "你可以将红色牌当【杀】使用或打出。你的方块【杀】无距离限制，红桃【杀】无次数限制。（杀的次数用尽后可继续出红桃杀）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/神/神关羽.txt",
+          "source_sha256": "d7fe39e8b5adad304c2f7d1382bba7ae4e1cd0610b9f223e9bd3fbb1e65d8765",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "conversion": {
+          "zones": [
+            "HAND",
+            "EQUIPMENT"
+          ],
+          "count": 1,
+          "color": "red",
+          "outputs": [
+            "杀"
+          ],
+          "active_outputs": [
+            "杀"
+          ],
+          "attribute_policy": {
+            "suit_policy": "NONE",
+            "rank_policy": "UNRESOLVED",
+            "color_policy": "MATERIAL_COLOR_AGREEMENT"
+          }
+        },
+        "queries": [
+          {
+            "property": "slash_distance_unlimited_suits",
+            "value": [
+              "diamond"
+            ]
+          },
+          {
+            "property": "slash_limit_unlimited_suits",
+            "value": [
+              "heart"
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRANSFORMATION",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        },
+        {
+          "event": "RESPONSE_WINDOW_OPEN",
+          "responses": [
+            "杀"
+          ]
+        },
+        {
+          "event": "RULE_QUERY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRANSFORMATION",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [
+            "conversion"
+          ],
+          "optional": true,
+          "outputs": [
+            "杀"
+          ],
+          "guards": [
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "NORMAL_CARD_USE_VALIDATION"
+          ]
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRANSFORMATION",
+          "timing": {
+            "event": "RESPONSE_WINDOW_OPEN",
+            "responses": [
+              "杀"
+            ]
+          },
+          "ir_path": [
+            "conversion"
+          ],
+          "optional": true,
+          "outputs": [
+            "杀"
+          ],
+          "guards": [
+            "IS_WINDOW_RESPONDER",
+            "REQUESTED_RESPONSE_MATCHES"
+          ]
+        },
+        {
+          "branch_id": "B02",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "slash_distance_unlimited_suits"
+          },
+          "ir_path": [
+            "queries",
+            0
+          ],
+          "optional": false
+        },
+        {
+          "branch_id": "B03",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "slash_limit_unlimited_suits"
+          },
+          "ir_path": [
+            "queries",
+            1
+          ],
+          "optional": false
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

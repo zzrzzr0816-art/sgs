@@ -1,0 +1,421 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "标/名/袁术",
+  "general_id": "standard.yuan_shu",
+  "display_name": "袁术",
+  "package": "标",
+  "category": "名",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": "male",
+    "gender_evidence": "user_confirmed_20261007",
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "标",
+      "sub": "名",
+      "name": "袁术",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/标/名/袁术.txt",
+    "sha256": "0e8a8aaf4c79ac3d6e513b0043c7350886d0509ff4f4db8ba9886a069fa836aa",
+    "raw_text": "袁术\r\n\r\n【同疾】 当其他角色成为【杀】的目标时，若你在该角色攻击范围内且你不是此【杀】的使用者，则其可以交给你1张牌，将此【杀】转移给你。\r\n【妄尊】 锁定技，其他角色的准备阶段，若其体力值大于你，你摸一张牌；然后若其体力值全场唯一最大，其手牌上限-1。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.yuan_shu.skill_1",
+      "name": "同疾",
+      "source_text": "当其他角色成为【杀】的目标时，若你在该角色攻击范围内且你不是此【杀】的使用者，则其可以交给你1张牌，将此【杀】转移给你。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/名/袁术.txt",
+          "source_sha256": "0e8a8aaf4c79ac3d6e513b0043c7350886d0509ff4f4db8ba9886a069fa836aa",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "BECOME_TARGET_CONFIRMING",
+        "optional": true,
+        "choice_player": {
+          "ref": "event.target"
+        },
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "NE",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "NE",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "IN",
+              "args": [
+                {
+                  "ref": "event.payload.card_view.name"
+                },
+                [
+                  "杀",
+                  "火杀",
+                  "雷杀"
+                ]
+              ]
+            },
+            {
+              "op": "IN_ATTACK_RANGE",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "GT",
+              "args": [
+                {
+                  "op": "OWN_CARD_COUNT",
+                  "args": [
+                    {
+                      "ref": "event.target"
+                    }
+                  ]
+                },
+                0
+              ]
+            }
+          ]
+        },
+        "choice_cards": {
+          "zones": [
+            "HAND",
+            "EQUIPMENT"
+          ],
+          "min": 1,
+          "max": 1,
+          "owner": {
+            "ref": "event.target"
+          }
+        },
+        "effects": [
+          {
+            "op": "GAIN_SELECTED",
+            "player": {
+              "ref": "owner"
+            }
+          },
+          {
+            "op": "REDIRECT_TO_OWNER"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "BECOME_TARGET_CONFIRMING"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_move",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "OPTIONAL_TRIGGER",
+        "triggers": [
+          "BECOME_TARGET"
+        ],
+        "conditions": [
+          "other player slash target",
+          "owner not slash user",
+          "owner in target attack range"
+        ],
+        "costs": [
+          "target gives owner 1 card"
+        ],
+        "targets": [
+          "owner"
+        ],
+        "effects": [
+          "replace slash target with owner"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "0e8a8aaf4c79ac3d6e513b0043c7350886d0509ff4f4db8ba9886a069fa836aa",
+        "activation_type": "TRIGGERED_OPTIONAL",
+        "timing": [
+          {
+            "event": "BECOME_TARGET"
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "BECOME_TARGET_CONFIRMING"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "choice_player": [
+              "choice_player"
+            ],
+            "choice_cards": [
+              "choice_cards"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "rule_notes": [
+        "满足条件时由当前杀目标作选择并交给技能持有者1张手牌或装备牌，再将目标转为技能持有者；不是技能持有者支付弃牌。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "5864b142bd59820d034ea1d94513125c93a359a492f9465362faac471c1fab27",
+        "notes_sha256": "e78f0bfe581bf207e654c30eaf38b5701f2f31f5ae34fd91f9eab21d67e48baa"
+      },
+      "resolution_links": []
+    },
+    {
+      "skill_id": "standard.yuan_shu.skill_2",
+      "name": "妄尊",
+      "source_text": "锁定技，其他角色的准备阶段，若其体力值大于你，你摸一张牌；然后若其体力值全场唯一最大，其手牌上限-1。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/名/袁术.txt",
+          "source_sha256": "0e8a8aaf4c79ac3d6e513b0043c7350886d0509ff4f4db8ba9886a069fa836aa",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "PHASE_START_PREPARE",
+        "optional": false,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "NE",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "GT",
+              "args": [
+                {
+                  "op": "HP",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    }
+                  ]
+                },
+                {
+                  "op": "HP",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "DRAW",
+            "player": {
+              "ref": "owner"
+            },
+            "count": 1
+          },
+          {
+            "op": "IF",
+            "condition": {
+              "op": "UNIQUE_MAX_HP",
+              "args": [
+                {
+                  "ref": "event.source"
+                }
+              ]
+            },
+            "then": [
+              {
+                "op": "MODIFIER",
+                "property": "hand_limit",
+                "operation": "ADD",
+                "value": -1,
+                "expires": "TURN_END",
+                "player": {
+                  "ref": "event.source"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_MANDATORY",
+      "timing": [
+        {
+          "event": "PHASE_START_PREPARE"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "mechanism_candidates": [
+        "hp"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "LOCKED",
+        "triggers": [
+          "PHASE_START_PREPARE"
+        ],
+        "conditions": [
+          "source != owner",
+          "source HP > owner HP"
+        ],
+        "costs": [],
+        "targets": [
+          "source"
+        ],
+        "effects": [
+          "owner draws 1",
+          "if source uniquely highest HP: source hand limit -1"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "0e8a8aaf4c79ac3d6e513b0043c7350886d0509ff4f4db8ba9886a069fa836aa",
+        "activation_type": "TRIGGERED_MANDATORY",
+        "timing": [
+          {
+            "event": "PHASE_START_PREPARE"
+          }
+        ]
+      },
+      "rule_notes": [
+        "在其他角色准备阶段开始时检查其体力是否大于自己；符合才执行摸牌。",
+        "手牌上限减1分支还要求该角色为存活角色中唯一体力最多者；减益到该角色当前回合结束。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "f4ab02971fff78bbd50c81a8cdeb8d3156f26735ea91607e9ff7c05a9b7adfdc",
+        "notes_sha256": "99980488f7915f53b374a82b67f78cd9a584df7841936b526c483e4155c5642b"
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "PHASE_START_PREPARE"
+          },
+          "ir_path": [],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

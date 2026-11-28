@@ -1,0 +1,2533 @@
+{
+  "schema_version": "ji-model-catalog/1.0",
+  "scope": {
+    "series": [
+      "极"
+    ],
+    "standard_characters": "ARCHIVED_FROM_ACTIVE_STRATEGY_TESTS",
+    "runtime_gate": "ALL_SKILLS_EXECUTABLE_NO_BLANK_SKILLS",
+    "maturity_gate": "SKILL_REGRESSION_AND_REAL_MATCH_REVIEW_REQUIRED"
+  },
+  "stats": {
+    "characters": 38,
+    "skills": 83,
+    "structured_characters": 37,
+    "structured_skills": 81,
+    "partial_characters": 1,
+    "partial_skills": 2,
+    "source_gap_characters": 11,
+    "runtime_characters": 27,
+    "runtime_skills": 57
+  },
+  "characters": [
+    {
+      "template_id": "极/才/极大乔",
+      "name": "极大乔",
+      "source_path": "武将原始信息/极/才/极大乔.txt",
+      "authoring_path": "规则IR/来源/极/才/极大乔.json",
+      "original_source_path": "极/才/极大乔.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.大乔.skill_1",
+          "name": "节烈",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "AND",
+            "CARD_IN",
+            "CARD_PROPERTY",
+            "CHOOSE",
+            "DEFER",
+            "EQ",
+            "IF",
+            "LOSE_HP",
+            "OWNER_TURN",
+            "REFUND_QUOTA",
+            "RESET_QUOTA",
+            "SET_STATE",
+            "SWITCH_STATE",
+            "UNBLOCKED_PLAY_WINDOW",
+            "USE_CARD"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.大乔.skill_2",
+          "name": "相知",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "AND",
+            "DRAW",
+            "EQ",
+            "IF",
+            "OWNER_TURN",
+            "PLAYER_ALIVE",
+            "RECOVER",
+            "SET_STATE",
+            "STATE",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "state": {
+            "rhythm": {
+              "initial": "PING",
+              "scope": "MATCH"
+            },
+            "xiangzhi_copy_target": {
+              "initial": null,
+              "scope": "MATCH"
+            }
+          },
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/才/极孔融",
+      "name": "极孔融",
+      "source_path": "武将原始信息/极/才/极孔融.txt",
+      "authoring_path": "规则IR/来源/极/才/极孔融.json",
+      "original_source_path": "极/才/极孔融.json",
+      "modeling_status": "STRUCTURED_WITH_RULE_GAPS",
+      "execution_status": "NOT_INSTALLED",
+      "rule_dependencies": [
+        "JIJIAN_MARKABLE_CARD_ZONE_NOT_SPECIFIED",
+        "ZHENGREN_TIED_SUIT_SELECTION_NOT_SPECIFIED"
+      ],
+      "skills": [
+        {
+          "skill_id": "ji.孔融.skill_1",
+          "name": "讥谏",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_END_PLAY"
+          ],
+          "operations": [
+            "AND",
+            "ANNOTATE_CARD",
+            "DAMAGE",
+            "EQ",
+            "GAINED_CARDS",
+            "IN",
+            "NOT",
+            "OWNER_TURN",
+            "SELECT_CARDS",
+            "SUBSCRIBE"
+          ],
+          "state": {},
+          "rule_dependencies": [
+            "JIJIAN_MARKABLE_CARD_ZONE_NOT_SPECIFIED"
+          ],
+          "execution_status": "NOT_INSTALLED"
+        },
+        {
+          "skill_id": "ji.孔融.skill_2",
+          "name": "诤仁",
+          "branch_count": 1,
+          "timings": [
+            "TURN_END"
+          ],
+          "operations": [
+            "CHOOSE",
+            "DISCARD",
+            "DRAW",
+            "GT",
+            "HISTORY",
+            "MOVE_CARDS",
+            "PLAYER_CARDS",
+            "SELECT",
+            "SELECT_CARDS",
+            "SUIT_MAJORITY",
+            "SUIT_MINORITY",
+            "SWAP_CARDS",
+            "TURN_ACTOR"
+          ],
+          "state": {},
+          "rule_dependencies": [
+            "ZHENGREN_TIED_SUIT_SELECTION_NOT_SPECIFIED"
+          ],
+          "execution_status": "NOT_INSTALLED"
+        }
+      ]
+    },
+    {
+      "template_id": "极/才/极小乔",
+      "name": "极小乔",
+      "source_path": "武将原始信息/极/才/极小乔.txt",
+      "authoring_path": "规则IR/来源/极/才/极小乔.json",
+      "original_source_path": "极/才/极小乔.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.小乔.skill_1",
+          "name": "同心",
+          "branch_count": 2,
+          "timings": [
+            "CARD_USING",
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "AND",
+            "CARD_PROPERTY",
+            "CHOOSE",
+            "DAMAGE",
+            "DRAW",
+            "EQ",
+            "EVENT_CARD",
+            "GE",
+            "HAND_COUNT",
+            "IF",
+            "LE",
+            "MOVE_CARDS",
+            "NOT_IN",
+            "OWNER_TURN",
+            "PHASE_IS",
+            "RESET_QUOTA",
+            "SELECT_CARDS",
+            "STATE",
+            "SWITCH_STATE",
+            "UNBLOCKED_PLAY_WINDOW",
+            "USED_CATEGORIES"
+          ],
+          "state": {
+            "rhythm": {
+              "initial": "PING",
+              "scope": "MATCH"
+            }
+          },
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.小乔.skill_2",
+          "name": "韶颜",
+          "branch_count": 1,
+          "timings": [
+            "AFTER_BECOME_TARGET"
+          ],
+          "operations": [
+            "AND",
+            "DRAW",
+            "EQ",
+            "GT",
+            "HAND_COUNT",
+            "NE"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/才/极张春华",
+      "name": "极张春华",
+      "source_path": "武将原始信息/极/才/极张春华.txt",
+      "authoring_path": "规则IR/来源/极/才/极张春华.json",
+      "original_source_path": "极/才/极张春华.json",
+      "modeling_status": "STRUCTURED_WITH_RULE_GAPS",
+      "execution_status": "NOT_INSTALLED",
+      "rule_dependencies": [
+        "QINGSHI_MULTI_DAMAGE_DRAW_COUNT_NOT_SPECIFIED"
+      ],
+      "skills": [
+        {
+          "skill_id": "ji.张春华.skill_1",
+          "name": "绝决",
+          "branch_count": 1,
+          "timings": [
+            "TURN_END"
+          ],
+          "operations": [
+            "HISTORY",
+            "LOSE_HP"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "NOT_INSTALLED"
+        },
+        {
+          "skill_id": "ji.张春华.skill_2",
+          "name": "情逝",
+          "branch_count": 1,
+          "timings": [
+            "TARGET_SELECTED"
+          ],
+          "operations": [
+            "AND",
+            "COUNT",
+            "DISCARD",
+            "DRAW",
+            "EQ",
+            "FIRST_EVENT",
+            "LET",
+            "LOST_HP",
+            "MAX",
+            "MIN",
+            "NE",
+            "OR",
+            "PLAYER_CARDS",
+            "SELECT",
+            "SELECT_CARDS",
+            "SUBSCRIBE",
+            "TARGET_COUNT"
+          ],
+          "state": {},
+          "rule_dependencies": [
+            "QINGSHI_MULTI_DAMAGE_DRAW_COUNT_NOT_SPECIFIED"
+          ],
+          "execution_status": "NOT_INSTALLED"
+        },
+        {
+          "skill_id": "ji.张春华.skill_3",
+          "name": "清绝",
+          "branch_count": 1,
+          "timings": [
+            "DYING_ENTER"
+          ],
+          "operations": [
+            "EQ",
+            "RECOVER_TO",
+            "SKIP_PHASE"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "NOT_INSTALLED"
+        }
+      ]
+    },
+    {
+      "template_id": "极/才/极曹植",
+      "name": "极曹植",
+      "source_path": "武将原始信息/极/才/极曹植.txt",
+      "authoring_path": "规则IR/来源/极/才/极曹植.json",
+      "original_source_path": "极/才/极曹植.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.曹植.skill_1",
+          "name": "才溢",
+          "branch_count": 1,
+          "timings": [
+            "AFTER_CARD_MOVE"
+          ],
+          "operations": [
+            "ADD",
+            "AND",
+            "CHOOSE",
+            "CLASS_COUNT",
+            "COUNTER",
+            "EQ",
+            "EVENT_REASON",
+            "HISTORY",
+            "LET",
+            "MIN",
+            "MOVE_CARDS",
+            "OBTAINABLE",
+            "PLAYER_CARDS",
+            "REVEAL",
+            "SELECT",
+            "TOP_CARDS"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.曹植.skill_2",
+          "name": "遨想",
+          "branch_count": 2,
+          "timings": [
+            "DYING_RESPONSE",
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "AND",
+            "CARD_PROPERTY",
+            "CHOOSE",
+            "DISABLE_SKILL",
+            "EQ",
+            "FIND_GAIN",
+            "OWNER_TURN",
+            "PLAYER_CARDS",
+            "STATE_IS",
+            "SUBSCRIBE",
+            "TURN_OVER",
+            "UNBLOCKED_PLAY_WINDOW",
+            "USE_CARD"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/才/极甄姬",
+      "name": "极甄姬",
+      "source_path": "武将原始信息/极/才/极甄姬.txt",
+      "authoring_path": "规则IR/来源/极/才/极甄姬.json",
+      "original_source_path": "极/才/极甄姬.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.甄姬.skill_1",
+          "name": "思怨",
+          "branch_count": 1,
+          "timings": [
+            "AFTER_DAMAGE"
+          ],
+          "operations": [
+            "DRAW",
+            "EQ",
+            "RECORD_DAMAGE_HISTORY"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.甄姬.skill_2",
+          "name": "神赋",
+          "branch_count": 2,
+          "timings": [
+            "AFTER_DAMAGE",
+            "PHASE_START_FINISH"
+          ],
+          "operations": [
+            "ADD_MARK",
+            "CHOOSE",
+            "EQ",
+            "EVENT_DAMAGE",
+            "FOR_EACH",
+            "LET",
+            "MARK",
+            "MOVE_CARDS",
+            "OBTAINABLE",
+            "REVEAL",
+            "SELECT",
+            "SET_MARK",
+            "TOP_CARDS",
+            "USE_CARD"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/才/极蔡文姬",
+      "name": "极蔡文姬",
+      "source_path": "武将原始信息/极/才/极蔡文姬.txt",
+      "authoring_path": "规则IR/来源/极/才/极蔡文姬.json",
+      "original_source_path": "极/才/极蔡文姬.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.蔡文姬.skill_1",
+          "name": "悲笳",
+          "branch_count": 6,
+          "timings": [
+            "CARD_USING",
+            "DYING_RESPONSE",
+            "PHASE_ACTIVE_WINDOW",
+            "RESPONSE_WINDOW_OPEN"
+          ],
+          "operations": [
+            "AND",
+            "AVAILABLE_NAMES",
+            "CARD_PROPERTY",
+            "EQ",
+            "EVENT_CARD",
+            "GT",
+            "IN",
+            "LAST_CARD",
+            "LT",
+            "OWNER_TURN",
+            "PHASE_IS",
+            "RESET_QUOTA",
+            "STATE",
+            "SWITCH_STATE",
+            "TRANSFORM_CARD",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "state": {
+            "rhythm": {
+              "initial": "PING",
+              "scope": "MATCH"
+            }
+          },
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.蔡文姬.skill_2",
+          "name": "思赋",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "AND",
+            "EQ",
+            "FIND_GAIN",
+            "IN",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "USED_RANKS"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/才/极貂蝉",
+      "name": "极貂蝉",
+      "source_path": "武将原始信息/极/才/极貂蝉.txt",
+      "authoring_path": "规则IR/来源/极/才/极貂蝉.json",
+      "original_source_path": "极/才/极貂蝉.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.貂蝉.skill_1",
+          "name": "箫韶",
+          "branch_count": 2,
+          "timings": [
+            "CARD_USE_END",
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "AND",
+            "CARD_IS",
+            "CHOOSE",
+            "DISCARD",
+            "DRAW",
+            "EVENT_CARD",
+            "IN",
+            "MODIFIER",
+            "OWNER_TURN",
+            "PHASE_IS",
+            "RESET_QUOTA",
+            "SELECT_CARDS",
+            "STATE",
+            "SWITCH_STATE",
+            "UNBLOCKED_PLAY_WINDOW",
+            "USE_CARD"
+          ],
+          "state": {
+            "rhythm": {
+              "initial": "PING",
+              "scope": "MATCH"
+            }
+          },
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.貂蝉.skill_2",
+          "name": "献觞",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "AND",
+            "COUNT",
+            "COUNTER",
+            "DISCARD",
+            "DRAW",
+            "EQ",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "USE_CARD",
+            "WINE_PLAYERS"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.貂蝉.skill_3",
+          "name": "嫩妍",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_START_FINISH"
+          ],
+          "operations": [
+            "COUNT",
+            "DRAW",
+            "GT",
+            "LOST_CARDS"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/才/极辛宪英",
+      "name": "极辛宪英",
+      "source_path": "武将原始信息/极/才/极辛宪英.txt",
+      "authoring_path": "规则IR/来源/极/才/极辛宪英.json",
+      "original_source_path": "极/才/极辛宪英.json",
+      "modeling_status": "STRUCTURED_WITH_RULE_GAPS",
+      "execution_status": "NOT_INSTALLED",
+      "rule_dependencies": [
+        "GAOJIE_COINCIDENT_MIN_MAX_CARD_SELECTION_NOT_SPECIFIED"
+      ],
+      "skills": [
+        {
+          "skill_id": "ji.辛宪英.skill_1",
+          "name": "言正",
+          "branch_count": 1,
+          "timings": [
+            "DRAW_MODIFY"
+          ],
+          "operations": [
+            "AND",
+            "DISCARD",
+            "EQ",
+            "EVENT_REASON",
+            "IN",
+            "REPLACE_PHASE_DRAW",
+            "SELECT_CARDS",
+            "SUBSCRIBE"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "NOT_INSTALLED"
+        },
+        {
+          "skill_id": "ji.辛宪英.skill_2",
+          "name": "高节",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_START_PLAY"
+          ],
+          "operations": [
+            "AND",
+            "CHOOSE",
+            "DRAW",
+            "EQ",
+            "GE",
+            "HP",
+            "LE",
+            "LET",
+            "LT",
+            "MAX_RANK",
+            "MIN_RANK",
+            "MODIFIER",
+            "PLAYER_CARDS",
+            "RECAST",
+            "RECOVER"
+          ],
+          "state": {},
+          "rule_dependencies": [
+            "GAOJIE_COINCIDENT_MIN_MAX_CARD_SELECTION_NOT_SPECIFIED"
+          ],
+          "execution_status": "NOT_INSTALLED"
+        }
+      ]
+    },
+    {
+      "template_id": "极/才/极黄月英",
+      "name": "极黄月英",
+      "source_path": "武将原始信息/极/才/极黄月英.txt",
+      "authoring_path": "规则IR/来源/极/才/极黄月英.json",
+      "original_source_path": "极/才/极黄月英.json",
+      "modeling_status": "STRUCTURED_WITH_RULE_GAPS",
+      "execution_status": "NOT_INSTALLED",
+      "rule_dependencies": [
+        "MIAOBI_STORED_TRICK_USE_TIMING_OVERRIDE_NOT_SPECIFIED"
+      ],
+      "skills": [
+        {
+          "skill_id": "ji.黄月英.skill_1",
+          "name": "妙笔",
+          "branch_count": 2,
+          "timings": [
+            "CARD_USE_END",
+            "PHASE_START_PREPARE"
+          ],
+          "operations": [
+            "AND",
+            "CARD_IN",
+            "CARD_SUBCARDS",
+            "CARD_TARGETS",
+            "CHOOSE",
+            "COUNT",
+            "EQ",
+            "EVENT_CARD",
+            "FOR_EACH",
+            "GT",
+            "MOVE_CARDS",
+            "OBTAINABLE",
+            "PHASE_IS",
+            "PLAYER_CARDS",
+            "SELECT_CARDS",
+            "USE_CARD"
+          ],
+          "state": {},
+          "rule_dependencies": [
+            "MIAOBI_STORED_TRICK_USE_TIMING_OVERRIDE_NOT_SPECIFIED"
+          ],
+          "execution_status": "NOT_INSTALLED"
+        },
+        {
+          "skill_id": "ji.黄月英.skill_2",
+          "name": "慧心",
+          "branch_count": 1,
+          "timings": [
+            "TURN_START"
+          ],
+          "operations": [
+            "EQ",
+            "EQUIPMENT_COUNT",
+            "GRANT_SKILL",
+            "MOD",
+            "SELECT"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "NOT_INSTALLED"
+        },
+        {
+          "skill_id": "ji.黄月英.skill_3",
+          "name": "集智",
+          "branch_count": 1,
+          "timings": [
+            "CARD_USING"
+          ],
+          "operations": [
+            "AND",
+            "CARD_IN",
+            "DRAW",
+            "EQ",
+            "EVENT_CARD",
+            "SKILL_ENABLED"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "NOT_INSTALLED"
+        },
+        {
+          "skill_id": "ji.黄月英.skill_4",
+          "name": "祭风",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "AND",
+            "DISCARD",
+            "FIND_GAIN",
+            "OWNER_TURN",
+            "SKILL_ENABLED",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "NOT_INSTALLED"
+        }
+      ]
+    },
+    {
+      "template_id": "极/智/极周瑜",
+      "name": "极周瑜",
+      "source_path": "武将原始信息/极/智/极周瑜.txt",
+      "authoring_path": "规则IR/来源/极/智/极周瑜.json",
+      "original_source_path": "极/智/极周瑜.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.周瑜.skill_1",
+          "name": "英锐",
+          "branch_count": 2,
+          "timings": [
+            "DEATH_END",
+            "PHASE_END_DRAW"
+          ],
+          "operations": [
+            "ADD_MARK",
+            "EQ"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.周瑜.skill_2",
+          "name": "焚离",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "ADD_MARK",
+            "AND",
+            "CARD_PROPERTY",
+            "CHOOSE",
+            "COUNT",
+            "DAMAGE",
+            "DISCARD",
+            "DISTINCT",
+            "EQ",
+            "FOR_EACH",
+            "GE",
+            "IF",
+            "MARK",
+            "OWNER_TURN",
+            "SEAT_ADJACENT",
+            "SELECT_CARDS",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/智/极姜维",
+      "name": "极姜维",
+      "source_path": "武将原始信息/极/智/极姜维.txt",
+      "authoring_path": "规则IR/来源/极/智/极姜维.json",
+      "original_source_path": "极/智/极姜维.json",
+      "modeling_status": "STRUCTURED_WITH_RULE_GAPS",
+      "execution_status": "NOT_INSTALLED",
+      "rule_dependencies": [
+        "QUMOU_NEXT_THREE_CARD_BUFF_EXPIRY_NOT_SPECIFIED"
+      ],
+      "skills": [
+        {
+          "skill_id": "ji.姜维.skill_1",
+          "name": "鼓进",
+          "branch_count": 2,
+          "timings": [
+            "SLASH_DODGED",
+            "TURN_END"
+          ],
+          "operations": [
+            "ADD_MARK",
+            "AND",
+            "EQ",
+            "HISTORY",
+            "NE",
+            "NOT"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "NOT_INSTALLED"
+        },
+        {
+          "skill_id": "ji.姜维.skill_2",
+          "name": "屈谋",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_START_PLAY"
+          ],
+          "operations": [
+            "CHOOSE",
+            "EQ",
+            "LET",
+            "MODIFIER"
+          ],
+          "state": {},
+          "rule_dependencies": [
+            "QUMOU_NEXT_THREE_CARD_BUFF_EXPIRY_NOT_SPECIFIED"
+          ],
+          "execution_status": "NOT_INSTALLED"
+        }
+      ]
+    },
+    {
+      "template_id": "极/智/极王异",
+      "name": "极王异",
+      "source_path": "武将原始信息/极/智/极王异.txt",
+      "authoring_path": "规则IR/来源/极/智/极王异.json",
+      "original_source_path": "极/智/极王异.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.王异.skill_1",
+          "name": "佐卿",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "AND",
+            "CARD_IS",
+            "CHOOSE",
+            "DISCARD",
+            "DRAW",
+            "EVENT_CARD",
+            "FIND_GAIN",
+            "LET",
+            "LOSE_HP",
+            "LOST_HP",
+            "MAX",
+            "OWNER_TURN",
+            "SELECT_CARDS",
+            "SUBSCRIBE",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.王异.skill_2",
+          "name": "谏仇",
+          "branch_count": 1,
+          "timings": [
+            "AFTER_DAMAGE"
+          ],
+          "operations": [
+            "AND",
+            "CARD_IN",
+            "EVENT_CARD",
+            "LIVING_SOURCE",
+            "SUBSCRIBE",
+            "USE_CARD"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/智/极荀彧",
+      "name": "极荀彧",
+      "source_path": "武将原始信息/极/智/极荀彧.txt",
+      "authoring_path": "规则IR/来源/极/智/极荀彧.json",
+      "original_source_path": "极/智/极荀彧.json",
+      "modeling_status": "STRUCTURED_WITH_RULE_GAPS",
+      "execution_status": "NOT_INSTALLED",
+      "rule_dependencies": [
+        "JUXIAN_THREE_CARD_CAP_SCOPE_NOT_SPECIFIED"
+      ],
+      "skills": [
+        {
+          "skill_id": "ji.荀彧.skill_1",
+          "name": "王佐",
+          "branch_count": 3,
+          "timings": [
+            "PHASE_START_DISCARD",
+            "PHASE_START_DRAW",
+            "PHASE_START_PLAY"
+          ],
+          "operations": [
+            "EQ",
+            "INSERT_PHASE",
+            "SKIP_PHASE"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "NOT_INSTALLED"
+        },
+        {
+          "skill_id": "ji.荀彧.skill_2",
+          "name": "举贤",
+          "branch_count": 1,
+          "timings": [
+            "AFTER_CARD_MOVE"
+          ],
+          "operations": [
+            "AND",
+            "EVENT_REASON",
+            "GAINED_CARDS",
+            "IN",
+            "MOVE_CARDS",
+            "NE",
+            "OWNER_TURN",
+            "SELECT"
+          ],
+          "state": {},
+          "rule_dependencies": [
+            "JUXIAN_THREE_CARD_CAP_SCOPE_NOT_SPECIFIED"
+          ],
+          "execution_status": "NOT_INSTALLED"
+        },
+        {
+          "skill_id": "ji.荀彧.skill_3",
+          "name": "先识",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_START_DRAW"
+          ],
+          "operations": [
+            "COUNT",
+            "NE",
+            "PRIVATE_VIEW",
+            "SWAP_CARDS",
+            "TOP_CARDS"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "NOT_INSTALLED"
+        }
+      ]
+    },
+    {
+      "template_id": "极/智/极荀攸",
+      "name": "极荀攸",
+      "source_path": "武将原始信息/极/智/极荀攸.txt",
+      "authoring_path": "规则IR/来源/极/智/极荀攸.json",
+      "original_source_path": "极/智/极荀攸.json",
+      "modeling_status": "STRUCTURED_WITH_RULE_GAPS",
+      "execution_status": "NOT_INSTALLED",
+      "rule_dependencies": [
+        "LANCe_MATERIAL_TARGET_COUNT_CONTEXT_NOT_SPECIFIED",
+        "WEIMO_EQUALITY_SUBBRANCH_SNAPSHOT_ORDER"
+      ],
+      "skills": [
+        {
+          "skill_id": "ji.荀攸.skill_1",
+          "name": "帷谟",
+          "branch_count": 3,
+          "timings": [
+            "AFTER_CARD_MOVE",
+            "MATCH_START"
+          ],
+          "operations": [
+            "AND",
+            "COUNT",
+            "DRAW",
+            "EQ",
+            "HAND_COUNT",
+            "HISTORY",
+            "LET",
+            "MIN",
+            "MOVE_CARDS",
+            "OWNER_TURN",
+            "PLAYERS",
+            "PLAYER_CARDS",
+            "SELECT_CARDS"
+          ],
+          "state": {},
+          "rule_dependencies": [
+            "WEIMO_EQUALITY_SUBBRANCH_SNAPSHOT_ORDER"
+          ],
+          "execution_status": "NOT_INSTALLED"
+        },
+        {
+          "skill_id": "ji.荀攸.skill_2",
+          "name": "览策",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "AND",
+            "AVAILABLE_NAMES",
+            "CARD_PROPERTY",
+            "MOVE_CARDS",
+            "OWNER_TURN",
+            "SUM",
+            "UNBLOCKED_PLAY_WINDOW",
+            "USE_CARD"
+          ],
+          "state": {},
+          "rule_dependencies": [
+            "LANCe_MATERIAL_TARGET_COUNT_CONTEXT_NOT_SPECIFIED"
+          ],
+          "execution_status": "NOT_INSTALLED"
+        }
+      ]
+    },
+    {
+      "template_id": "极/智/极诸葛亮",
+      "name": "极诸葛亮",
+      "source_path": "武将原始信息/极/智/极诸葛亮.txt",
+      "authoring_path": "规则IR/来源/极/智/极诸葛亮.json",
+      "original_source_path": "极/智/极诸葛亮.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.诸葛亮.skill_1",
+          "name": "三顾",
+          "branch_count": 1,
+          "timings": [
+            "AFTER_BECOME_TARGET"
+          ],
+          "operations": [
+            "ADD_MARK",
+            "ADD_STATE",
+            "EQ",
+            "IF",
+            "MOD",
+            "PRIVATE_VIEW",
+            "REORDER_DECK",
+            "STATE",
+            "TOP_CARDS"
+          ],
+          "state": {
+            "targeted_card_count": {
+              "initial": 0,
+              "scope": "MATCH"
+            }
+          },
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.诸葛亮.skill_2",
+          "name": "演势",
+          "branch_count": 2,
+          "timings": [
+            "CARD_USE_END",
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "AND",
+            "ANNOTATE_CARD",
+            "DISCARD",
+            "DRAW",
+            "ENDPOINT",
+            "EQ",
+            "EVENT_CARD",
+            "HISTORY",
+            "OWNER_TURN",
+            "PHASE_IS",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/智/极郭嘉",
+      "name": "极郭嘉",
+      "source_path": "武将原始信息/极/智/极郭嘉.txt",
+      "authoring_path": "规则IR/来源/极/智/极郭嘉.json",
+      "original_source_path": "极/智/极郭嘉.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.郭嘉.skill_1",
+          "name": "算略",
+          "branch_count": 3,
+          "timings": [
+            "DYING_RESPONSE",
+            "PHASE_ACTIVE_WINDOW",
+            "RESPONSE_WINDOW_OPEN"
+          ],
+          "operations": [
+            "ADD_MARK",
+            "AND",
+            "CARD_IN",
+            "CARD_PROPERTY",
+            "EQ",
+            "GE",
+            "IN",
+            "LAST_CARD",
+            "MARK",
+            "OWNER_TURN",
+            "TRANSFORM_CARD",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.郭嘉.skill_2",
+          "name": "定策",
+          "branch_count": 2,
+          "timings": [
+            "MATCH_START",
+            "TURN_END"
+          ],
+          "operations": [
+            "ADD_MARK",
+            "COUNT",
+            "USED_CATEGORIES"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/智/极陆逊",
+      "name": "极陆逊",
+      "source_path": "武将原始信息/极/智/极陆逊.txt",
+      "authoring_path": "规则IR/来源/极/智/极陆逊.json",
+      "original_source_path": "极/智/极陆逊.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.陆逊.skill_1",
+          "name": "谦谋",
+          "branch_count": 2,
+          "timings": [
+            "COUNTER_CHANGED",
+            "MATCH_START"
+          ],
+          "operations": [
+            "ADD_MARK",
+            "AND",
+            "COUNT",
+            "DISCARD",
+            "DRAW",
+            "EQ",
+            "HAND_COUNT",
+            "MARK",
+            "MUL"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.陆逊.skill_2",
+          "name": "帷幄",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "ADD_MARK",
+            "AND",
+            "CHOOSE",
+            "DAMAGE",
+            "DISCARD",
+            "EQ",
+            "GT",
+            "HAND_COUNT",
+            "LET",
+            "LT",
+            "MARK",
+            "MAX",
+            "OR",
+            "OWNER_TURN",
+            "SELECT_CARDS",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/智/极鲁肃",
+      "name": "极鲁肃",
+      "source_path": "武将原始信息/极/智/极鲁肃.txt",
+      "authoring_path": "规则IR/来源/极/智/极鲁肃.json",
+      "original_source_path": "极/智/极鲁肃.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.鲁肃.skill_1",
+          "name": "虑远",
+          "branch_count": 1,
+          "timings": [
+            "AFTER_CARD_MOVE"
+          ],
+          "operations": [
+            "AND",
+            "ANNOTATE_CARD",
+            "COUNT_MATCHING",
+            "EQ",
+            "FIND_GAIN",
+            "FIRST_EVENT",
+            "NOT",
+            "PHASE_IS",
+            "PLAYER_CARDS"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.鲁肃.skill_2",
+          "name": "合纵",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "AND",
+            "CHOOSE",
+            "COUNT",
+            "DRAW",
+            "GT",
+            "IF",
+            "OWNER_TURN",
+            "PLAYER_CARDS",
+            "RECAST",
+            "SELECT",
+            "SELECT_CARDS",
+            "UNBLOCKED_PLAY_WINDOW",
+            "USE_CARD"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/权/极何太后",
+      "name": "极何太后",
+      "source_path": "武将原始信息/极/权/极何太后.txt",
+      "authoring_path": "规则IR/来源/极/权/极何太后.json",
+      "original_source_path": "极/权/极何太后.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.何太后.skill_1",
+          "name": "覆胤",
+          "branch_count": 3,
+          "timings": [
+            "DRAW_MODIFY",
+            "MATCH_START",
+            "PHASE_START_DRAW"
+          ],
+          "operations": [
+            "ADD_MARK",
+            "AND",
+            "COUNT",
+            "EQ",
+            "EVENT_ADD",
+            "EVENT_REASON",
+            "FIRST_EVENT",
+            "GT",
+            "IF",
+            "MARK",
+            "MOVE_CARDS",
+            "PLAYERS",
+            "SELECT_CARDS",
+            "SKIP_PHASE",
+            "SUBSCRIBE"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.何太后.skill_2",
+          "name": "强忌",
+          "branch_count": 1,
+          "timings": [
+            "AFTER_CARD_MOVE"
+          ],
+          "operations": [
+            "AND",
+            "COUNT",
+            "DAMAGE",
+            "GAINED_CARDS",
+            "GT",
+            "IF",
+            "IN",
+            "NE",
+            "SUIT_MAJORITY",
+            "TURN_ACTOR"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/权/极刘备",
+      "name": "极刘备",
+      "source_path": "武将原始信息/极/权/极刘备.txt",
+      "authoring_path": "规则IR/来源/极/权/极刘备.json",
+      "original_source_path": "极/权/极刘备.json",
+      "modeling_status": "STRUCTURED_WITH_RULE_GAPS",
+      "execution_status": "NOT_INSTALLED",
+      "rule_dependencies": [
+        "HENGYI_MULTIPLE_MAX_RANK_CARDS_LOST_TOGETHER_SELECTION"
+      ],
+      "skills": [
+        {
+          "skill_id": "ji.刘备.skill_1",
+          "name": "圭志",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_START_PREPARE"
+          ],
+          "operations": [
+            "COUNT",
+            "EQ",
+            "FIND_GAIN",
+            "IF",
+            "IN",
+            "MODIFIER",
+            "NE",
+            "SET_UNION",
+            "ZHULU"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "NOT_INSTALLED"
+        },
+        {
+          "skill_id": "ji.刘备.skill_2",
+          "name": "恒毅",
+          "branch_count": 1,
+          "timings": [
+            "AFTER_CARD_MOVE"
+          ],
+          "operations": [
+            "CHOOSE",
+            "DRAW",
+            "HISTORY",
+            "MOVE_CARDS",
+            "OBTAINABLE"
+          ],
+          "state": {},
+          "rule_dependencies": [
+            "HENGYI_MULTIPLE_MAX_RANK_CARDS_LOST_TOGETHER_SELECTION"
+          ],
+          "execution_status": "NOT_INSTALLED"
+        }
+      ]
+    },
+    {
+      "template_id": "极/权/极司马懿",
+      "name": "极司马懿",
+      "source_path": "武将原始信息/极/权/极司马懿.txt",
+      "authoring_path": null,
+      "original_source_path": "极/权/极司马懿.json",
+      "modeling_status": "PARTIAL_SOURCE",
+      "execution_status": "NOT_INSTALLED",
+      "rule_dependencies": [
+        "DUOQUAN_VIRTUAL_OR_MULTI_MATERIAL_CARD_REUSE_NOT_SPECIFIED",
+        "GRANTED_JIANXIONG_VARIANT_SOURCE_MISSING",
+        "GRANTED_MINGJIAN_VARIANT_SOURCE_MISSING",
+        "GRANTED_XINGSHANG_VARIANT_SOURCE_MISSING"
+      ],
+      "skills": [
+        {
+          "skill_id": "ji.司马懿.skill_1",
+          "name": "隐忍",
+          "branch_count": 1,
+          "timings": [
+            "TURN_START"
+          ],
+          "operations": [
+            "ADD_STATE",
+            "AND",
+            "EQ",
+            "GRANT_SKILL",
+            "LET",
+            "LT",
+            "SELECT",
+            "SKIP_PHASE",
+            "STATE"
+          ],
+          "state": {
+            "grant_index": {
+              "initial": 0,
+              "scope": "MATCH"
+            }
+          },
+          "rule_dependencies": [
+            "GRANTED_JIANXIONG_VARIANT_SOURCE_MISSING",
+            "GRANTED_XINGSHANG_VARIANT_SOURCE_MISSING",
+            "GRANTED_MINGJIAN_VARIANT_SOURCE_MISSING"
+          ],
+          "execution_status": "NOT_INSTALLED"
+        },
+        {
+          "skill_id": "ji.司马懿.skill_2",
+          "name": "夺权",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_START_FINISH"
+          ],
+          "operations": [
+            "CARD_PROPERTY",
+            "CARD_SUBCARDS",
+            "CHOOSE",
+            "EQ",
+            "EVENT_CARD",
+            "GAINED_CARDS",
+            "IF",
+            "IN",
+            "NULLIFY_CARD_EFFECT",
+            "PLAYER_CARDS",
+            "PRIVATE_VIEW",
+            "REPLAY_CARD_EFFECTS",
+            "SUBSCRIBE"
+          ],
+          "state": {},
+          "rule_dependencies": [
+            "DUOQUAN_VIRTUAL_OR_MULTI_MATERIAL_CARD_REUSE_NOT_SPECIFIED"
+          ],
+          "execution_status": "NOT_INSTALLED"
+        }
+      ]
+    },
+    {
+      "template_id": "极/权/极孙权",
+      "name": "极孙权",
+      "source_path": "武将原始信息/极/权/极孙权.txt",
+      "authoring_path": "规则IR/来源/极/权/极孙权.json",
+      "original_source_path": "极/权/极孙权.json",
+      "modeling_status": "STRUCTURED_WITH_RULE_GAPS",
+      "execution_status": "NOT_INSTALLED",
+      "rule_dependencies": [
+        "ZONGYUE_ZERO_MATERIAL_ONE_PARTICIPANT_CONFLICT_WITH_ZHULU_MIN_TWO"
+      ],
+      "skills": [
+        {
+          "skill_id": "ji.孙权.skill_1",
+          "name": "纵阅",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "ADD",
+            "AND",
+            "COUNT",
+            "DRAW",
+            "IF",
+            "MOVE_CARDS",
+            "NE",
+            "OBTAINABLE",
+            "OWNER_TURN",
+            "SELECT",
+            "SET_STATE",
+            "UNBLOCKED_PLAY_WINDOW",
+            "ZHULU"
+          ],
+          "state": {},
+          "rule_dependencies": [
+            "ZONGYUE_ZERO_MATERIAL_ONE_PARTICIPANT_CONFLICT_WITH_ZHULU_MIN_TWO"
+          ],
+          "execution_status": "NOT_INSTALLED"
+        },
+        {
+          "skill_id": "ji.孙权.skill_2",
+          "name": "戮衡",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_START_FINISH"
+          ],
+          "operations": [
+            "AND",
+            "EQ",
+            "HISTORY",
+            "MAX_HAND_PLAYERS",
+            "STATE",
+            "USE_CARD"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "NOT_INSTALLED"
+        }
+      ]
+    },
+    {
+      "template_id": "极/权/极曹丕",
+      "name": "极曹丕",
+      "source_path": "武将原始信息/极/权/极曹丕.txt",
+      "authoring_path": "规则IR/来源/极/权/极曹丕.json",
+      "original_source_path": "极/权/极曹丕.json",
+      "modeling_status": "STRUCTURED_WITH_RULE_GAPS",
+      "execution_status": "NOT_INSTALLED",
+      "rule_dependencies": [
+        "ENSHE_OBTAINED_FROM_COUNT_RESET_SCOPE_NOT_SPECIFIED"
+      ],
+      "skills": [
+        {
+          "skill_id": "ji.曹丕.skill_1",
+          "name": "朝威",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "AND",
+            "CHOOSE",
+            "DAMAGE",
+            "DRAW",
+            "FOR_EACH",
+            "IF",
+            "MODIFIER",
+            "MOVE_CARDS",
+            "NE",
+            "OWNER_TURN",
+            "SELECT_CARDS",
+            "SET_UNION",
+            "UNBLOCKED_PLAY_WINDOW",
+            "ZHULU"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "NOT_INSTALLED"
+        },
+        {
+          "skill_id": "ji.曹丕.skill_2",
+          "name": "恩赦",
+          "branch_count": 2,
+          "timings": [
+            "DAMAGE_CAUSING",
+            "PINDIAN_MODIFY"
+          ],
+          "operations": [
+            "ADD_STATE",
+            "CARD_PROPERTY",
+            "COUNT",
+            "DISTINCT",
+            "EQ",
+            "EVENT_ADD",
+            "IN",
+            "LET",
+            "MAX_RANK",
+            "MODIFIER",
+            "MOVE_CARDS",
+            "PLAYER_CARDS",
+            "PREVENT_EVENT",
+            "SELECT",
+            "STATE"
+          ],
+          "state": {
+            "enshe_obtained_from": {
+              "initial": [],
+              "scope": "MATCH"
+            }
+          },
+          "rule_dependencies": [
+            "ENSHE_OBTAINED_FROM_COUNT_RESET_SCOPE_NOT_SPECIFIED"
+          ],
+          "execution_status": "NOT_INSTALLED"
+        }
+      ]
+    },
+    {
+      "template_id": "极/权/极曹操",
+      "name": "极曹操",
+      "source_path": "武将原始信息/极/权/极曹操.txt",
+      "authoring_path": "规则IR/来源/极/权/极曹操.json",
+      "original_source_path": "极/权/极曹操.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.曹操.skill_1",
+          "name": "煮酒",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "AND",
+            "CARD_PROPERTY",
+            "DAMAGE",
+            "EQ",
+            "IF",
+            "LET",
+            "OWNER_TURN",
+            "RECOVER",
+            "SELECT_CARDS",
+            "SWAP_CARDS",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.曹操.skill_2",
+          "name": "得鹿",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "ADD",
+            "AND",
+            "COUNT",
+            "FIND_GAIN",
+            "FOR_EACH",
+            "HP",
+            "IF",
+            "LE",
+            "NE",
+            "OWNER_TURN",
+            "SET_UNION",
+            "UNBLOCKED_PLAY_WINDOW",
+            "ZHULU"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/权/极董卓",
+      "name": "极董卓",
+      "source_path": "武将原始信息/极/权/极董卓.txt",
+      "authoring_path": "规则IR/来源/极/权/极董卓.json",
+      "original_source_path": "极/权/极董卓.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.董卓.skill_1",
+          "name": "威乘",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "ALIVE_PLAYERS",
+            "AND",
+            "CEIL",
+            "COUNT",
+            "DEFER",
+            "DIV",
+            "FOR_EACH",
+            "GT",
+            "IF",
+            "LOSE_HP",
+            "NE",
+            "OWNER_TURN",
+            "SET_DIFFERENCE",
+            "SET_UNION",
+            "UNBLOCKED_PLAY_WINDOW",
+            "USE_CARD",
+            "ZHULU"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.董卓.skill_2",
+          "name": "变观",
+          "branch_count": 2,
+          "timings": [
+            "DEATH_END",
+            "PINDIAN_END"
+          ],
+          "operations": [
+            "ALIVE_PLAYERS",
+            "AND",
+            "EQ",
+            "FIRST_EVENT",
+            "FOR_EACH",
+            "IN",
+            "LET",
+            "LOSE_HP",
+            "MODIFIER",
+            "MOVE_CARDS",
+            "OBTAINABLE",
+            "SELECT",
+            "ZHULU"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/权/极袁绍",
+      "name": "极袁绍",
+      "source_path": "武将原始信息/极/权/极袁绍.txt",
+      "authoring_path": "规则IR/来源/极/权/极袁绍.json",
+      "original_source_path": "极/权/极袁绍.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.袁绍.skill_1",
+          "name": "盟首",
+          "branch_count": 1,
+          "timings": [
+            "DAMAGE_RECEIVING"
+          ],
+          "operations": [
+            "AND",
+            "EQ",
+            "LE",
+            "NE",
+            "PREVENT_EVENT",
+            "ROUND_DAMAGE"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.袁绍.skill_2",
+          "name": "尊北",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "ALIVE_PLAYERS",
+            "AND",
+            "COUNT",
+            "DEFER",
+            "DISTINCT",
+            "DRAW",
+            "IF",
+            "NE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "USE_CARD",
+            "ZHULU"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/武/极关羽",
+      "name": "极关羽",
+      "source_path": "武将原始信息/极/武/极关羽.txt",
+      "authoring_path": "规则IR/来源/极/武/极关羽.json",
+      "original_source_path": "极/武/极关羽.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.关羽.skill_1",
+          "name": "翊汉",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "AND",
+            "CHOOSE",
+            "MOVE_CARDS",
+            "OWNER_TURN",
+            "REVEAL",
+            "UNBLOCKED_PLAY_WINDOW",
+            "USE_CARD"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.关羽.skill_2",
+          "name": "武威",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "ADD",
+            "AND",
+            "CARD_PROPERTY",
+            "COUNT",
+            "COUNTER",
+            "DAMAGE",
+            "DISCARD",
+            "IF",
+            "LE",
+            "LET",
+            "MIN",
+            "OWNER_TURN",
+            "PLAYER_CARDS",
+            "ROUND_DAMAGE",
+            "SELECT_CARDS",
+            "SUM",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/武/极典韦",
+      "name": "极典韦",
+      "source_path": "武将原始信息/极/武/极典韦.txt",
+      "authoring_path": "规则IR/来源/极/武/极典韦.json",
+      "original_source_path": "极/武/极典韦.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.典韦.skill_1",
+          "name": "亢勇",
+          "branch_count": 2,
+          "timings": [
+            "AFTER_DAMAGE",
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "ADD",
+            "AND",
+            "CARD_PROPERTY",
+            "CHOOSE",
+            "EQ",
+            "LOSE_HP",
+            "LOST_HP",
+            "MIN",
+            "MODIFIER",
+            "MOVE_CARDS",
+            "OBTAINABLE",
+            "OWNER_TURN",
+            "REVEAL",
+            "ROUND_DAMAGE",
+            "SELECT_CARDS",
+            "SET_DIFFERENCE",
+            "TOP_CARDS",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.典韦.skill_2",
+          "name": "勍躯",
+          "branch_count": 1,
+          "timings": [
+            "DYING_ENTER"
+          ],
+          "operations": [
+            "CARD_PROPERTY",
+            "EQ",
+            "HISTORY",
+            "JUDGE",
+            "NOT_IN",
+            "RECOVER",
+            "TURN_ACTOR"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/武/极吕布",
+      "name": "极吕布",
+      "source_path": "武将原始信息/极/武/极吕布.txt",
+      "authoring_path": "规则IR/来源/极/武/极吕布.json",
+      "original_source_path": "极/武/极吕布.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.吕布.skill_1",
+          "name": "无双",
+          "branch_count": 2,
+          "timings": [
+            "RULE_QUERY"
+          ],
+          "operations": [
+            "MODIFIER"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.吕布.skill_2",
+          "name": "虓虎",
+          "branch_count": 2,
+          "timings": [
+            "PHASE_ACTIVE_WINDOW",
+            "RULE_QUERY"
+          ],
+          "operations": [
+            "AND",
+            "DISCARD",
+            "FIND_GAIN",
+            "MODIFIER",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/武/极太史慈",
+      "name": "极太史慈",
+      "source_path": "武将原始信息/极/武/极太史慈.txt",
+      "authoring_path": "规则IR/来源/极/武/极太史慈.json",
+      "original_source_path": "极/武/极太史慈.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.太史慈.skill_1",
+          "name": "绞锋",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_START_PLAY"
+          ],
+          "operations": [
+            "CHOOSE",
+            "COUNT",
+            "EQ",
+            "FIND_GAIN",
+            "IF",
+            "MODIFIER",
+            "USE_CARD"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.太史慈.skill_2",
+          "name": "赍志",
+          "branch_count": 2,
+          "timings": [
+            "AFTER_DAMAGE_CAUSED",
+            "DEATH_END"
+          ],
+          "operations": [
+            "AND",
+            "CARD_IN",
+            "EQ",
+            "EVENT_CARD",
+            "GRANT_SKILL",
+            "MODIFIER"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/武/极孙尚香",
+      "name": "极孙尚香",
+      "source_path": "武将原始信息/极/武/极孙尚香.txt",
+      "authoring_path": "规则IR/来源/极/武/极孙尚香.json",
+      "original_source_path": "极/武/极孙尚香.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.孙尚香.skill_1",
+          "name": "枭捷",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "ADD",
+            "AND",
+            "CARD_PROPERTY",
+            "DEFER",
+            "DISABLE_SKILL",
+            "DISCARD",
+            "EQ",
+            "FOR_EACH",
+            "IF",
+            "IN",
+            "LET",
+            "MIN",
+            "MODIFIER",
+            "NE",
+            "OR",
+            "OWNER_TURN",
+            "ROUND_DAMAGE",
+            "UNBLOCKED_PLAY_WINDOW",
+            "USE_CARD"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.孙尚香.skill_2",
+          "name": "骄豪",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "ABS",
+            "AND",
+            "CARD_PROPERTY",
+            "COUNT",
+            "DISCARD",
+            "EQ",
+            "HAND_COUNT",
+            "LE",
+            "LET",
+            "MOVE_CARDS",
+            "OBTAINABLE",
+            "OR",
+            "OWNER_TURN",
+            "PLAYER_CARDS",
+            "REPEAT_UNTIL",
+            "SELECT",
+            "SET_DIFFERENCE",
+            "SET_UNION",
+            "SIMULTANEOUS_REVEAL",
+            "SUB",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/武/极孙策",
+      "name": "极孙策",
+      "source_path": "武将原始信息/极/武/极孙策.txt",
+      "authoring_path": "规则IR/来源/极/武/极孙策.json",
+      "original_source_path": "极/武/极孙策.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.孙策.skill_1",
+          "name": "讨逆",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_START_PLAY"
+          ],
+          "operations": [
+            "ADD_MARK",
+            "DRAW",
+            "EQ",
+            "FOR_EACH",
+            "LOSE_HP",
+            "MAX_HP",
+            "MODIFIER"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.孙策.skill_2",
+          "name": "鼎业",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_START_FINISH"
+          ],
+          "operations": [
+            "COUNT",
+            "EQ",
+            "HISTORY",
+            "RECOVER"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.孙策.skill_3",
+          "name": "平江",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "ADD_MARK",
+            "AND",
+            "DEFER",
+            "DISABLE_SKILL",
+            "EQ",
+            "IF",
+            "MODIFIER",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "USE_CARD"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/武/极张飞",
+      "name": "极张飞",
+      "source_path": "武将原始信息/极/武/极张飞.txt",
+      "authoring_path": "规则IR/来源/极/武/极张飞.json",
+      "original_source_path": "极/武/极张飞.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.张飞.skill_1",
+          "name": "酣兴",
+          "branch_count": 1,
+          "timings": [
+            "CARD_USE_END"
+          ],
+          "operations": [
+            "AND",
+            "CARD_TARGETS",
+            "EQ",
+            "EVENT_CARD",
+            "FIRST_EVENT",
+            "IN",
+            "MODIFIER"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.张飞.skill_2",
+          "name": "虎魄",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "AND",
+            "CARD_PROPERTY",
+            "CHOOSE",
+            "DISCARD",
+            "EQ",
+            "OWNER_TURN",
+            "PLAYER_CARDS",
+            "REVEAL",
+            "SELECT",
+            "SELECT_CARDS",
+            "SET_INTERSECTION",
+            "SET_UNION",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/武/极祝融",
+      "name": "极祝融",
+      "source_path": "武将原始信息/极/武/极祝融.txt",
+      "authoring_path": "规则IR/来源/极/武/极祝融.json",
+      "original_source_path": "极/武/极祝融.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.祝融.skill_1",
+          "name": "象威",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_START_PREPARE"
+          ],
+          "operations": [
+            "CHOOSE",
+            "COUNT",
+            "DEFER",
+            "EQ",
+            "MODIFIER",
+            "PLAYERS",
+            "SET_DIFFERENCE",
+            "USE_CARD"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.祝融.skill_2",
+          "name": "炎锋",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_ACTIVE_WINDOW"
+          ],
+          "operations": [
+            "ADD",
+            "AND",
+            "CHOOSE",
+            "COUNT",
+            "DAMAGE",
+            "DRAW",
+            "EQ",
+            "IF",
+            "MIN",
+            "MODIFIER",
+            "OWNER_TURN",
+            "ROUND_DAMAGE",
+            "TRANSFORM_CARD",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/武/极许褚",
+      "name": "极许褚",
+      "source_path": "武将原始信息/极/武/极许褚.txt",
+      "authoring_path": "规则IR/来源/极/武/极许褚.json",
+      "original_source_path": "极/武/极许褚.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.许褚.skill_1",
+          "name": "虎侯",
+          "branch_count": 4,
+          "timings": [
+            "DAMAGE_CAUSING",
+            "PHASE_ACTIVE_WINDOW",
+            "RESPONSE_WINDOW_OPEN",
+            "RULE_QUERY"
+          ],
+          "operations": [
+            "AND",
+            "CARD_IN",
+            "EQ",
+            "EVENT_ADD",
+            "EVENT_CARD",
+            "HISTORY",
+            "MODIFIER",
+            "OWNER_TURN",
+            "TRANSFORM_CARD",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.许褚.skill_2",
+          "name": "武卫",
+          "branch_count": 1,
+          "timings": [
+            "PHASE_START_FINISH"
+          ],
+          "operations": [
+            "AND",
+            "CARD_IN",
+            "EQ",
+            "EVENT_CARD",
+            "HISTORY",
+            "HP",
+            "LE",
+            "NOT",
+            "NULLIFY_CARD_EFFECT",
+            "SUBSCRIBE",
+            "USE_CARD"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/武/极赵云",
+      "name": "极赵云",
+      "source_path": "武将原始信息/极/武/极赵云.txt",
+      "authoring_path": "规则IR/来源/极/武/极赵云.json",
+      "original_source_path": "极/武/极赵云.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.赵云.skill_1",
+          "name": "龙翊",
+          "branch_count": 2,
+          "timings": [
+            "CARD_PLAYING",
+            "CARD_USING"
+          ],
+          "operations": [
+            "ADD",
+            "ALIVE_PLAYERS",
+            "ALL",
+            "CARD_PROPERTY",
+            "CEIL",
+            "COUNT",
+            "DIV",
+            "EQ",
+            "EVENT_CARD",
+            "IF",
+            "MIN",
+            "MOVE_CARDS",
+            "NE",
+            "OBTAINABLE",
+            "REVEAL",
+            "ROUND_DAMAGE",
+            "SELECT_CARDS",
+            "TOP_CARDS"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.赵云.skill_2",
+          "name": "踏澜",
+          "branch_count": 2,
+          "timings": [
+            "CARD_USE_END",
+            "RULE_QUERY"
+          ],
+          "operations": [
+            "AND",
+            "CARD_IN",
+            "EQ",
+            "EVENT_CARD",
+            "FIRST_EVENT",
+            "HISTORY",
+            "MODIFIER",
+            "PHASE_IS"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.赵云.skill_3",
+          "name": "绝涯",
+          "branch_count": 1,
+          "timings": [
+            "DYING_ENTER"
+          ],
+          "operations": [
+            "EQ",
+            "IF",
+            "LIVING_SOURCE",
+            "MOVE_CARDS",
+            "PLAYER_CARDS",
+            "QUEUE_TURN",
+            "RECOVER_TO",
+            "SELECT_CARDS"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    },
+    {
+      "template_id": "极/武/极马超",
+      "name": "极马超",
+      "source_path": "武将原始信息/极/武/极马超.txt",
+      "authoring_path": "规则IR/来源/极/武/极马超.json",
+      "original_source_path": "极/武/极马超.source.json",
+      "modeling_status": "STRUCTURED",
+      "execution_status": "EXECUTABLE",
+      "rule_dependencies": [],
+      "skills": [
+        {
+          "skill_id": "ji.马超.skill_1",
+          "name": "弃袍",
+          "branch_count": 1,
+          "timings": [
+            "AFTER_TARGET_SPECIFIED"
+          ],
+          "operations": [
+            "AND",
+            "CARD_IN",
+            "CHOOSE",
+            "DISABLE_SKILL",
+            "DISCARD",
+            "EQ",
+            "EQUIPMENT_COUNT",
+            "EVENT_CARD",
+            "MODIFIER",
+            "PLAYER_CARDS"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        },
+        {
+          "skill_id": "ji.马超.skill_2",
+          "name": "追袭",
+          "branch_count": 2,
+          "timings": [
+            "PHASE_START_FINISH",
+            "RULE_QUERY"
+          ],
+          "operations": [
+            "ALL",
+            "AND",
+            "EQ",
+            "IN_ATTACK_RANGE",
+            "MODIFIER",
+            "NO_MOUNT",
+            "PLAYERS",
+            "USE_CARD"
+          ],
+          "state": {},
+          "rule_dependencies": [],
+          "execution_status": "EXECUTABLE"
+        }
+      ]
+    }
+  ]
+}

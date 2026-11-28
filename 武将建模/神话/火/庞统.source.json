@@ -1,0 +1,335 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "神话/火/庞统",
+  "general_id": "myth.庞统",
+  "display_name": "庞统",
+  "package": "神话",
+  "category": "火",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "神话",
+      "sub": "火",
+      "name": "庞统",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/神话/火/庞统.txt",
+    "sha256": "437f9a85bf6b640440b8def9e62a35ef7f9094cd2b474b24667fbd2e6a6c89ee",
+    "raw_text": "庞统\r\n\r\n【连环】 你可以将一张梅花手牌当【铁索连环】使用或重铸。摸牌阶段，你额外摸X张牌（X为场上处于连环状态的角色数，至多为3）。\r\n【涅槃】 每局限一次，当你处于濒死状态时，你可以弃置区域里的所有牌，然后摸三张牌，并将体力回复至3点。若如此做，你造成的伤害均视为火焰伤害。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myth.庞统.skill_1",
+      "name": "连环",
+      "source_text": "你可以将一张梅花手牌当【铁索连环】使用或重铸。摸牌阶段，你额外摸X张牌（X为场上处于连环状态的角色数，至多为3）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/火/庞统.txt",
+          "source_sha256": "437f9a85bf6b640440b8def9e62a35ef7f9094cd2b474b24667fbd2e6a6c89ee",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "conversion": {
+          "zones": [
+            "HAND"
+          ],
+          "count": 1,
+          "suit": "club",
+          "outputs": [
+            "铁索连环"
+          ],
+          "active_outputs": [
+            "铁索连环"
+          ],
+          "category": "锦囊牌",
+          "attribute_policy": {
+            "suit_policy": "NONE",
+            "rank_policy": "UNRESOLVED",
+            "color_policy": "MATERIAL_COLOR_AGREEMENT"
+          }
+        },
+        "listeners": [
+          {
+            "stage": "DRAW_MODIFY",
+            "optional": false,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.target"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.payload.reason"
+                    },
+                    "phase_draw"
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "EVENT_ADD",
+                "field": "count",
+                "value": {
+                  "op": "CAPPED_CHAINED_COUNT",
+                  "args": [
+                    3
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRANSFORMATION",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        },
+        {
+          "event": "DRAW_MODIFY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRANSFORMATION",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [
+            "conversion"
+          ],
+          "optional": true,
+          "outputs": [
+            "铁索连环"
+          ],
+          "guards": [
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "NORMAL_CARD_USE_VALIDATION"
+          ]
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "DRAW_MODIFY"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [],
+      "rule_notes": [
+        "梅花手牌可当【铁索连环】使用，也可重铸：不指定目标使用即重铸，弃置该牌后摸一张。",
+        "转化与重铸共用同一技能，不额外占用出牌阶段的使用次数。",
+        "摸牌阶段额外摸X张，X为摸牌时处于连环状态的存活角色数（含自己），最多3张。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "52527884fb6c5953a62de4a5a0ab452b755ebfe8c1e1d90246966696656e0d8d",
+        "notes_sha256": "dbabec05df2c0f97372dde4015e8c75c838f5e2a4178ad2b7e79db6962fc1c60"
+      }
+    },
+    {
+      "skill_id": "myth.庞统.skill_2",
+      "name": "涅槃",
+      "source_text": "每局限一次，当你处于濒死状态时，你可以弃置区域里的所有牌，然后摸三张牌，并将体力回复至3点。若如此做，你造成的伤害均视为火焰伤害。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/火/庞统.txt",
+          "source_sha256": "437f9a85bf6b640440b8def9e62a35ef7f9094cd2b474b24667fbd2e6a6c89ee",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "DYING_ENTER",
+        "optional": true,
+        "limit": 1,
+        "limit_scope": "MATCH",
+        "when": {
+          "op": "EQ",
+          "args": [
+            {
+              "ref": "event.target"
+            },
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "NIRVANA_RESOLVE",
+            "draw": 3,
+            "recover_to": 3
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "DAMAGE_CREATED",
+            "optional": false,
+            "persistent_rule": true,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "NIRVANA_FIRED"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "EVENT_SET",
+                "field": "nature",
+                "value": "FIRE"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "DYING_ENTER"
+        },
+        {
+          "event": "DAMAGE_CREATED"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "DYING_ENTER"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "MATCH",
+            "increment": "ON_ACCEPTED_ACTIVATION"
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "DAMAGE_CREATED"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [],
+      "rule_notes": [
+        "每局限一次；处于濒死状态时发动，先弃置手牌、装备区与判定区的所有牌，再摸三张，然后体力回复至3点。",
+        "体力上限低于3时按上限收敛；发动后体力回到正值，直接退出濒死，不再进入求桃流程。",
+        "发动后本局庞统造成的伤害视为火焰伤害，包含之后使用的【杀】与其他技能造成的伤害。",
+        "伤害性质的改写按持久规则实现，不随技能被禁用而移除。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "218681d6de16e2395761e95f7d127f8bd874ab9b63f0d821178b91dff8c0d55c",
+        "notes_sha256": "489206e4c038deecfb7742f3b3aeffc4c6d0b02a3124340b17d483945319b850"
+      }
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

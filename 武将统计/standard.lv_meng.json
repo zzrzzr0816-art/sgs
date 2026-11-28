@@ -1,0 +1,62 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "standard.lv_meng",
+  "display_name": "吕蒙",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "标",
+  "source_category": "谋",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将原始信息/标/谋/吕蒙.txt",
+    "sha256": "411913b4261f973424a28ce515b46a2582a6c73cb65f0310fa50c5416910604c",
+    "raw_text": "吕蒙\r\n\r\n【克己】 出牌阶段，你每使用一张基本牌，你摸一张牌，且你本回合的手牌上限+1。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.lv_meng.skill_1",
+      "display_name": "克己",
+      "rule_text": "出牌阶段，你每使用一张基本牌，你摸一张牌，且你本回合的手牌上限+1。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "card_using"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "摸牌触发的具体时/后节点待确认",
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/标/谋/吕蒙.txt",
+          "source_sha256": "411913b4261f973424a28ce515b46a2582a6c73cb65f0310fa50c5416910604c",
+          "line_start": 3
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "zhi.张角",
+  "display_name": "志张角",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "志",
+  "source_category": "憾",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将文本/志/憾/志张角.txt",
+    "sha256": "93b3e5ce6e79a216cba578a551fc6ab5fcd61799798bec56fc74ccdaf771c373",
+    "raw_text": "志张角\r\n\r\n【众信】 你使用非装备牌结算结束后，可令一名其他角色获得此牌并选择本回合未选择过的一项（每种牌名限一次）：1.令其交给你一张牌名不同的牌；2.令你获得其手牌中所有“众信”记录牌名的牌；3.令其本回合受到的伤害+1。4.[强攻]：记录一个基本牌名。\r\n【天启】 出牌阶段限一次，你可选择一名角色，将其手牌中本回合被使用过牌名的牌置于其武将牌上，直到其下一次受到伤害。若其因此放置了众信记录牌名的牌或所有手牌，你可令其将手牌摸至体力上限。\r\n（技能标签：强攻——【众信】第4项可记录一个基本牌名，该标签的通用结算规则牌面未单独说明。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "zhi.张角.skill_1",
+      "display_name": "众信",
+      "rule_text": "你使用非装备牌结算结束后，可令一名其他角色获得此牌并选择本回合未选择过的一项（每种牌名限一次）：1.令其交给你一张牌名不同的牌；2.令你获得其手牌中所有“众信”记录牌名的牌；3.令其本回合受到的伤害+1。4.[强攻]：记录一个基本牌名。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
+        "（技能标签：强攻——【众信】第4项可记录一个基本牌名，该标签的通用结算规则牌面未单独说明。）"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/志/憾/志张角.txt",
+          "source_sha256": "93b3e5ce6e79a216cba578a551fc6ab5fcd61799798bec56fc74ccdaf771c373",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "zhi.张角.skill_2",
+      "display_name": "天启",
+      "rule_text": "出牌阶段限一次，你可选择一名角色，将其手牌中本回合被使用过牌名的牌置于其武将牌上，直到其下一次受到伤害。若其因此放置了众信记录牌名的牌或所有手牌，你可令其将手牌摸至体力上限。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": true,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
+        "（技能标签：强攻——【众信】第4项可记录一个基本牌名，该标签的通用结算规则牌面未单独说明。）"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/志/憾/志张角.txt",
+          "source_sha256": "93b3e5ce6e79a216cba578a551fc6ab5fcd61799798bec56fc74ccdaf771c373",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [
+    "（技能标签：强攻——【众信】第4项可记录一个基本牌名，该标签的通用结算规则牌面未单独说明。）"
+  ],
+  "source_issues": [
+    "（技能标签：强攻——【众信】第4项可记录一个基本牌名，该标签的通用结算规则牌面未单独说明。）"
+  ]
+}

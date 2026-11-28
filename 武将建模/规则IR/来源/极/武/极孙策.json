@@ -1,0 +1,369 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "极/武/极孙策",
+  "general_id": "ji.孙策",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "讨逆",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将原始信息/极/武/极孙策.txt",
+    "sha256": "f6bd5d6d7ebf2286830bf88c3f1a48e3d2ecf161424fad711449e01dcd416c67",
+    "raw_text": "极孙策\r\n\r\n【讨逆】 出牌阶段开始时，你可以失去任意点体力并摸等量的牌，然后令至多X名其他角色获得“讨逆”标记（X为以此法失去的体力值）。若如此做，本回合你的手牌上限等于你的体力上限。\r\n【鼎业】 结束阶段，你回复X点体力。（X为本回合受到过伤害的其他角色数）\r\n【平江】 出牌阶段，你可以弃置一名角色的“讨逆”标记，视为对其使用【决斗】。每回合限一次，若你胜，你本回合使用的【决斗】需要响应的杀数量+1，伤害+1；若你败，此技能失效直至回合结束。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.孙策.skill_1",
+      "name": "讨逆",
+      "source_text": "出牌阶段开始时，你可以失去任意点体力并摸等量的牌，然后令至多X名其他角色获得“讨逆”标记（X为以此法失去的体力值）。若如此做，本回合你的手牌上限等于你的体力上限。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "PHASE_START_PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "hp",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "INTEGER",
+                "optional": false,
+                "selector": {
+                  "min": 1,
+                  "max": null
+                }
+              },
+              {
+                "id": "targets",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "ref": "owner"
+                    }
+                  ],
+                  "min": 0,
+                  "max": {
+                    "ref": "choice.hp"
+                  }
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "LOSE_HP",
+                "target": {
+                  "ref": "owner"
+                },
+                "amount": {
+                  "ref": "choice.hp"
+                }
+              },
+              {
+                "op": "DRAW",
+                "player": {
+                  "ref": "owner"
+                },
+                "count": {
+                  "ref": "choice.hp"
+                },
+                "endpoint": "TOP"
+              },
+              {
+                "op": "FOR_EACH",
+                "collection": {
+                  "ref": "choice.targets"
+                },
+                "effects": [
+                  {
+                    "op": "ADD_MARK",
+                    "player": {
+                      "ref": "item"
+                    },
+                    "mark": "讨逆",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "op": "MODIFIER",
+                "property": "hand_limit",
+                "operation": "SET",
+                "value": {
+                  "op": "MAX_HP",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                "player": {
+                  "ref": "owner"
+                },
+                "expires": "TURN_END"
+              }
+            ],
+            "usage_limits": [],
+            "duration": "TURN_END",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.孙策.skill_1",
+        "source_sha256": "ff7e49fb08ec6d320b97b1951c9963cefe60bdeff2d1540730c6019c89c4c43c"
+      },
+      "rule_ir_sha256": "4fec7eb54be57cd4dc9840a27327a0a3fbebda1b9e01250381d96662afd19ab1"
+    },
+    {
+      "skill_id": "ji.孙策.skill_2",
+      "name": "鼎业",
+      "source_text": "结束阶段，你回复X点体力。（X为本回合受到过伤害的其他角色数）",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "PHASE_START_FINISH"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "RECOVER",
+                "target": {
+                  "ref": "owner"
+                },
+                "amount": {
+                  "op": "COUNT",
+                  "args": [
+                    {
+                      "op": "HISTORY",
+                      "args": [
+                        "OTHER_PLAYERS_DAMAGED",
+                        {
+                          "ref": "owner"
+                        },
+                        "TURN"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.孙策.skill_2",
+        "source_sha256": "9da0b8c5cd858eb695c12dc4b1fb8cd5a8a0c018030f3f5c8a13bf93a8383a08"
+      },
+      "rule_ir_sha256": "542f422a40124c39cece0e93bcdb1ae55ff3fdf25033ac27ad675b1acaf8a67d"
+    },
+    {
+      "skill_id": "ji.孙策.skill_3",
+      "name": "平江",
+      "source_text": "出牌阶段，你可以弃置一名角色的“讨逆”标记，视为对其使用【决斗】。每回合限一次，若你胜，你本回合使用的【决斗】需要响应的杀数量+1，伤害+1；若你败，此技能失效直至回合结束。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [],
+                  "min": 1,
+                  "max": 1,
+                  "required_mark": "讨逆"
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "ADD_MARK",
+                "player": {
+                  "ref": "choice.target"
+                },
+                "mark": "讨逆",
+                "value": -1
+              },
+              {
+                "op": "DEFER",
+                "node": "CARD_USE_END",
+                "child": {
+                  "op": "USE_CARD",
+                  "player": {
+                    "ref": "owner"
+                  },
+                  "name": "决斗",
+                  "targets": {
+                    "ref": "choice.target"
+                  },
+                  "virtual": true,
+                  "validation": [
+                    "SKILL_GRANTED_USE_WINDOW",
+                    "NORMAL_TARGETS",
+                    "NORMAL_DISTANCE",
+                    "NORMAL_QUOTA"
+                  ]
+                },
+                "effects": [
+                  {
+                    "op": "IF",
+                    "condition": {
+                      "op": "EQ",
+                      "args": [
+                        {
+                          "ref": "child.duel_winner"
+                        },
+                        {
+                          "ref": "owner"
+                        }
+                      ]
+                    },
+                    "then": [
+                      {
+                        "op": "MODIFIER",
+                        "property": "duel_response_count",
+                        "operation": "ADD",
+                        "value": 1,
+                        "player": {
+                          "ref": "owner"
+                        },
+                        "expires": "TURN_END"
+                      },
+                      {
+                        "op": "MODIFIER",
+                        "property": "duel_damage",
+                        "operation": "ADD",
+                        "value": 1,
+                        "player": {
+                          "ref": "owner"
+                        },
+                        "expires": "TURN_END"
+                      }
+                    ],
+                    "otherwise": [
+                      {
+                        "op": "DISABLE_SKILL",
+                        "player": {
+                          "ref": "owner"
+                        },
+                        "skill": "平江",
+                        "expires": "TURN_END"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "TURN_END",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.孙策.skill_3",
+        "source_sha256": "12842702ccf5e84d0ab00ff3dcac159e2139db03a433fde83841aa2797db3df6"
+      },
+      "rule_ir_sha256": "4a39507ca475ba2a0ce336a154b2818ab19db0ff508b3b0fcb0e82098b6baeb2"
+    }
+  ],
+  "mechanism_contracts": {}
+}

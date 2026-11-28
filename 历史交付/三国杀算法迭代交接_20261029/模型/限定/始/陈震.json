@@ -1,0 +1,87 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/始/陈震",
+  "general_id": "limited.陈震",
+  "display_name": "陈震",
+  "package": "限定",
+  "category": "始",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "限定",
+      "sub": "始",
+      "name": "陈震",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/限定/始/陈震.txt",
+    "sha256": "f279e34a19b78e81d0f79bb5f600b41ec6c3674696adde15e19374886a51a557",
+    "raw_text": "陈震\r\n\r\n【歃盟】 出牌阶段限一次，你可以弃置两张颜色相同的手牌，并选择一名其他角色。该角色摸两张牌，然后你摸三张牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.陈震.skill_1",
+      "name": "歃盟",
+      "source_text": "出牌阶段限一次，你可以弃置两张颜色相同的手牌，并选择一名其他角色。该角色摸两张牌，然后你摸三张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/始/陈震.txt",
+          "source_sha256": "f279e34a19b78e81d0f79bb5f600b41ec6c3674696adde15e19374886a51a557",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property",
+        "card_move"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

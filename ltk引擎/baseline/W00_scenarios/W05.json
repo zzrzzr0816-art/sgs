@@ -1,0 +1,319 @@
+{
+ "scenario": {
+  "id": "W05",
+  "seed": 16,
+  "generals": [
+   "标/主/刘备",
+   "标/华/黄月英",
+   "标/主/曹操",
+   "标/谋/司马懿"
+  ],
+  "hands": {
+   "P1": [
+    "杀",
+    "闪",
+    "桃",
+    "铁索连环",
+    "杀"
+   ],
+   "P2": [
+    "闪",
+    "桃",
+    "无懈可击",
+    "杀"
+   ],
+   "P3": [
+    "杀",
+    "闪",
+    "桃",
+    "火攻"
+   ],
+   "P4": [
+    "杀",
+    "闪",
+    "桃",
+    "无中生有",
+    "闪"
+   ]
+  }
+ },
+ "our_state": {
+  "players": {
+   "P1": {
+    "seat": 1,
+    "template_id": "标/主/刘备",
+    "hp": 4,
+    "max_hp": 4,
+    "alive": true,
+    "team": 0,
+    "hand": [
+     {
+      "name": "杀",
+      "suit": "spade",
+      "number": 7
+     },
+     {
+      "name": "闪",
+      "suit": "heart",
+      "number": 2
+     },
+     {
+      "name": "桃",
+      "suit": "heart",
+      "number": 3
+     },
+     {
+      "name": "铁索连环",
+      "suit": "spade",
+      "number": 11
+     },
+     {
+      "name": "杀",
+      "suit": "spade",
+      "number": 8
+     }
+    ],
+    "equipment": [],
+    "judge": []
+   },
+   "P2": {
+    "seat": 2,
+    "template_id": "标/华/黄月英",
+    "hp": 3,
+    "max_hp": 3,
+    "alive": true,
+    "team": 1,
+    "hand": [
+     {
+      "name": "闪",
+      "suit": "heart",
+      "number": 2
+     },
+     {
+      "name": "桃",
+      "suit": "heart",
+      "number": 4
+     },
+     {
+      "name": "无懈可击",
+      "suit": "spade",
+      "number": 11
+     },
+     {
+      "name": "杀",
+      "suit": "spade",
+      "number": 8
+     }
+    ],
+    "equipment": [],
+    "judge": []
+   },
+   "P3": {
+    "seat": 3,
+    "template_id": "标/主/曹操",
+    "hp": 4,
+    "max_hp": 4,
+    "alive": true,
+    "team": 1,
+    "hand": [
+     {
+      "name": "杀",
+      "suit": "spade",
+      "number": 9
+     },
+     {
+      "name": "闪",
+      "suit": "heart",
+      "number": 8
+     },
+     {
+      "name": "桃",
+      "suit": "heart",
+      "number": 5
+     },
+     {
+      "name": "火攻",
+      "suit": "heart",
+      "number": 2
+     }
+    ],
+    "equipment": [],
+    "judge": []
+   },
+   "P4": {
+    "seat": 4,
+    "template_id": "标/谋/司马懿",
+    "hp": 3,
+    "max_hp": 3,
+    "alive": true,
+    "team": 0,
+    "hand": [
+     {
+      "name": "杀",
+      "suit": "spade",
+      "number": 9
+     },
+     {
+      "name": "闪",
+      "suit": "heart",
+      "number": 9
+     },
+     {
+      "name": "桃",
+      "suit": "heart",
+      "number": 6
+     },
+     {
+      "name": "无中生有",
+      "suit": "heart",
+      "number": 7
+     },
+     {
+      "name": "闪",
+      "suit": "heart",
+      "number": 11
+     }
+    ],
+    "equipment": [],
+    "judge": []
+   }
+  },
+  "turn": {
+   "actor": "P1",
+   "number": 1,
+   "extra": false,
+   "skip_phases": [],
+   "skipped": false,
+   "phases": [
+    "PREPARE",
+    "JUDGE",
+    "DRAW",
+    "PLAY",
+    "DISCARD",
+    "FINISH"
+   ],
+   "phase_profile_id": "default.six_phase",
+   "phase_records": {
+    "PREPARE": {
+     "status": "PENDING"
+    },
+    "JUDGE": {
+     "status": "PENDING"
+    },
+    "DRAW": {
+     "status": "PENDING"
+    },
+    "PLAY": {
+     "status": "ACTIVE",
+     "event_id": "E000024"
+    },
+    "DISCARD": {
+     "status": "PENDING"
+    },
+    "FINISH": {
+     "status": "PENDING"
+    }
+   },
+   "skip_reasons": {}
+  },
+  "phase": {
+   "phase": "PLAY",
+   "number": 1
+  },
+  "seat_order": [
+   "P1",
+   "P2",
+   "P3",
+   "P4"
+  ],
+  "draw_pile_count": 142,
+  "discard": [],
+  "match": {
+   "started": true,
+   "ended": false,
+   "winner": null,
+   "coverage": "RULE_SLICE"
+  }
+ },
+ "our_legal": {
+  "cards": {
+   "杀": [
+    [
+     2
+    ],
+    [
+     4
+    ]
+   ],
+   "铁索连环": [
+    [],
+    [
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     4,
+     3
+    ]
+   ]
+  },
+  "skills": [
+   "standard.liu_bei.skill_1"
+  ],
+  "end_phase_available": true,
+  "other_actions": {},
+  "total": 115
+ }
+}

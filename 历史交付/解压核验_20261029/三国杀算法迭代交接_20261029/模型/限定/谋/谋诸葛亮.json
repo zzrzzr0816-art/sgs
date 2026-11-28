@@ -1,0 +1,203 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/谋/谋诸葛亮",
+  "general_id": "limited.谋诸葛亮",
+  "display_name": "谋诸葛亮",
+  "package": "限定",
+  "category": "谋",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "限定",
+      "sub": "谋",
+      "name": "谋诸葛亮",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/限定/谋/谋诸葛亮.txt",
+    "sha256": "bc7acb43e3208984d56b0352e701ac4053c10f1236aee8ec4bdb6bc784e36c86",
+    "raw_text": "谋诸葛亮\r\n\r\n【火计】 使命技，你造成非属性伤害时，改为火焰伤害。出牌阶段限一次，你可对一名其他角色造成1点伤害。成功：回合开始时，若你本局游戏对其他角色造成过至少X点火焰伤害（X为本局游戏人数），你失去“火计”和“看破”，获得[观星]和[空城]。失败：你进入濒死。\r\n【看破】 每轮开始时，你清除“看破”记录，然后你可记录至多2个牌名（不可选择上次记录过的牌名；每局游戏最多记录4个牌名）。其他角色使用与你记录牌名相同的牌时，你可移除一个对应牌名，令此牌无效且你摸两张牌。\r\n【观星】 你的回合内限两次，准备阶段、出牌阶段或结束阶段，你可以观看牌堆顶七张牌并选择一项：1.使用其中一张牌；2.以任意顺序放回牌堆顶或牌堆底。\r\n【空城】 锁定技，当你受到伤害时，你进行判定，若点数小于等于X，则本局游戏“观星”观看牌数-1和此伤害-1，反之此伤害+1（X为“观星”观看牌数）。\r\n（机制说明·使命技：使命技拥有成功和失败两种情况以及对应的条件。使命技无论成功或失败，该技能均会失效，然后获得新的效果。）\r\n（注：[观星]、[空城]为【火计】成功后获得的技能，描述取自单独技能浮窗截图。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.谋诸葛亮.skill_1",
+      "name": "火计",
+      "source_text": "使命技，你造成非属性伤害时，改为火焰伤害。出牌阶段限一次，你可对一名其他角色造成1点伤害。成功：回合开始时，若你本局游戏对其他角色造成过至少X点火焰伤害（X为本局游戏人数），你失去“火计”和“看破”，获得[观星]和[空城]。失败：你进入濒死。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/谋/谋诸葛亮.txt",
+          "source_sha256": "bc7acb43e3208984d56b0352e701ac4053c10f1236aee8ec4bdb6bc784e36c86",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move",
+        "damage"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "limited.谋诸葛亮.skill_2",
+      "name": "看破",
+      "source_text": "每轮开始时，你清除“看破”记录，然后你可记录至多2个牌名（不可选择上次记录过的牌名；每局游戏最多记录4个牌名）。其他角色使用与你记录牌名相同的牌时，你可移除一个对应牌名，令此牌无效且你摸两张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/谋/谋诸葛亮.txt",
+          "source_sha256": "bc7acb43e3208984d56b0352e701ac4053c10f1236aee8ec4bdb6bc784e36c86",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "limited.谋诸葛亮.skill_3",
+      "name": "观星",
+      "source_text": "你的回合内限两次，准备阶段、出牌阶段或结束阶段，你可以观看牌堆顶七张牌并选择一项：1.使用其中一张牌；2.以任意顺序放回牌堆顶或牌堆底。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/谋/谋诸葛亮.txt",
+          "source_sha256": "bc7acb43e3208984d56b0352e701ac4053c10f1236aee8ec4bdb6bc784e36c86",
+          "line_start": 5
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "limited.谋诸葛亮.skill_4",
+      "name": "空城",
+      "source_text": "锁定技，当你受到伤害时，你进行判定，若点数小于等于X，则本局游戏“观星”观看牌数-1和此伤害-1，反之此伤害+1（X为“观星”观看牌数）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/谋/谋诸葛亮.txt",
+          "source_sha256": "bc7acb43e3208984d56b0352e701ac4053c10f1236aee8ec4bdb6bc784e36c86",
+          "line_start": 6
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property",
+        "judgment",
+        "damage"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

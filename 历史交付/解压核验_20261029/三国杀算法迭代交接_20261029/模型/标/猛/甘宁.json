@@ -1,0 +1,10 @@
+{
+  "schema_version": "runtime-character/1.0",
+  "template_id": "标/猛/甘宁",
+  "general_id": "standard.gan_ning",
+  "execution_status": "EXECUTABLE",
+  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":"male","faction":null},
+  "skills": [
+    {"skill_id":"standard.gan_ning.skill_1","name":"奇袭","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRANSFORMATION","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"}],"optional":true,"priority":0,"executable_ir":{"conversion":{"zones":["HAND","EQUIPMENT"],"count":1,"color":"black","outputs":["过河拆桥"],"category":"锦囊牌","attribute_policy":{"suit_policy":"NONE","rank_policy":"UNRESOLVED","color_policy":"MATERIAL_COLOR_AGREEMENT"}}},"event_branches":[{"branch_id":"B00","activation_type":"TRANSFORMATION","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":["conversion"],"optional":true,"outputs":["过河拆桥"],"guards":["OWNER_TURN","UNBLOCKED_PLAY_WINDOW","NORMAL_CARD_USE_VALIDATION"]}],"resolution_links":[],"rule_notes":["选择1张有效黑色手牌或装备牌转化为过河拆桥；目标牌范围由过河拆桥规则确定。","本版转化牌无花色，点数标记未裁定；颜色按有效材料颜色一致性计算，不从实体材料自动继承花色或点数。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"CONVERSION_MATERIAL","selector":{"zones":["HAND","EQUIPMENT"],"count":1,"color":"black"},"ir_path":["conversion"],"outputs":["过河拆桥"]}]}}
+  ]
+}

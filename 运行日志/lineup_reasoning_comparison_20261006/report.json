@@ -1,0 +1,2840 @@
+{
+  "model": "deepseek-flash",
+  "max_calls": 6,
+  "rows": [
+    {
+      "case_id": "qingshi_offer",
+      "mode": "none",
+      "source": "llm",
+      "candidate_id": "A000",
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A000",
+        "reason_short": "情逝会弃光自己唯一闪且清绝已用，1血无法承受后续杀，放弃技能保闪。",
+        "team_intent": "先保命活过张飞回合，再与张角配合反打。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": false,
+        "reasoning_observed": false,
+        "reasoning_effort": null,
+        "request_number": 1,
+        "elapsed_ms": 1648,
+        "usage": {
+          "prompt_tokens": 3650,
+          "completion_tokens": 61,
+          "total_tokens": 3711,
+          "prompt_cache_hit_tokens": 3456,
+          "prompt_cache_miss_tokens": 194,
+          "prompt_tokens_details": {
+            "cached_tokens": 3456
+          }
+        }
+      },
+      "elapsed_ms": 1654,
+      "completed_at_7s_checkpoint": true,
+      "provider_observation": {
+        "messages_sha256": "49718c38a26d6e97395903c8881affbee2f4799a2d78e06c5de6dbb21e406328",
+        "request": {
+          "max_tokens": 350,
+          "thinking": {
+            "type": "disabled"
+          },
+          "reasoning_effort": null,
+          "input_chars": 8221
+        },
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 3650,
+          "completion_tokens": 61,
+          "total_tokens": 3711,
+          "prompt_tokens_details": {
+            "cached_tokens": 3456
+          },
+          "prompt_cache_hit_tokens": 3456,
+          "prompt_cache_miss_tokens": 194
+        },
+        "finish_reason": "stop",
+        "reasoning_observed": false,
+        "returned_json": {
+          "candidate_id": "A000",
+          "reason_short": "情逝会弃光自己唯一闪且清绝已用，1血无法承受后续杀，放弃技能保闪。",
+          "team_intent": "先保命活过张飞回合，再与张角配合反打。"
+        },
+        "elapsed_ms": 1647
+      },
+      "valid_7s": true,
+      "eventual_valid": true,
+      "recommended": true,
+      "severe": false,
+      "model_packet": {
+        "decision_knowledge": {
+          "retrieval_scope": "window",
+          "version": "20261006.1",
+          "evidence_status": "strategy_draft_not_rule_text",
+          "PUBLIC": [
+            "比较团队胜机；资源没有固定兑换率，保命、控牌、爆发取决于当前局面。",
+            "允许对方响应的动作，需要核对响应是否触发反击、摸牌、回复或额外资源；未知防御不能当作没有。",
+            "依赖未来阶段收益时，先检查当前结算与濒死能否撑过；死亡前不可预支回合结束收益。"
+          ],
+          "SELF": [
+            {
+              "player": "P1",
+              "general_id": "ji.张春华",
+              "knowledge": [
+                "情逝比较双方实际可弃资源与这次牌继续结算的收益；该牌已经使用，弃使用者剩余手牌不会撤销处理中牌。",
+                "保命先核对当前牌如何响应、清绝是否已用、可见救援。情逝先弃牌后才可能伤害后摸牌，不能预支新牌防御。",
+                "绝决在回合结束触发；失去所有手牌只满足条件，不能立即让人掉血。先检查自己能否活到回合结束。用最后一张闪也可能形成空手条件。"
+              ]
+            }
+          ],
+          "ALLY": [
+            {
+              "player": "P4",
+              "general_id": "boundary.界张角",
+              "knowledge": [
+                "队友配合其闪雷击前核对闪、改判资源、伤害来源与连环；合法杀队友只是候选，不意味着收益一定为正。"
+              ]
+            }
+          ],
+          "ENEMY": [
+            {
+              "player": "P2",
+              "general_id": "standard.zhang_fei",
+              "knowledge": [
+                "先处理当前已经使用的杀，再考虑后续杀和蛇矛资源。弃其剩余手牌不会撤销处理中杀；没有剩余资源时不预设还有多刀。"
+              ]
+            },
+            {
+              "player": "P3",
+              "general_id": "boundary.界甄姬",
+              "knowledge": [
+                "检查她本人是否参与当前响应。倾国不是无牌造闪，洛神也不是濒死时自动抽救援牌；本人使用闪不等于队友张角使用闪。"
+              ]
+            }
+          ],
+          "INTERACTION": [],
+          "MISTAKES": [
+            {
+              "pattern_id": "FUTURE_REWARD_UNREACHABLE",
+              "severity": "CRITICAL",
+              "candidate_ids": [
+                "A001"
+              ],
+              "current_facts": {
+                "incoming_used_card": true,
+                "discard_all_resources_if_activated": true,
+                "hp": 1,
+                "qingjue_used": true
+              },
+              "timeline": "情逝支付→当前牌响应/伤害→濒死与救援→存活后才可能等到回合结束绝决。弃牌不会撤销已经使用的杀。",
+              "uncertainty": "可见救援与其他伤害修正仍须核对；警告不等于程序禁止该动作。",
+              "check": "未来收益对应什么时点？自己能否活到该时点？当前支付与当前伤害先于未来触发。"
+            },
+            {
+              "pattern_id": "RECOVERY_RESOURCE_ALREADY_USED",
+              "severity": "CHECK",
+              "candidate_ids": [
+                "A001"
+              ],
+              "check": "限定自救是否已用？谁可以使用救援牌？不能把已耗尽技能、队友酒或伤害后摸牌当作当前救援。"
+            }
+          ],
+          "missing_packs": [],
+          "scope": "仅当前在场且版本匹配的知识包；标签与策略是推断，原始规则、合法候选与当前状态优先。"
+        },
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "players": {
+            "P1": {
+              "gender": "male",
+              "alive": true,
+              "hp": 1,
+              "max_hp": 4,
+              "hand_count": 1,
+              "general_id": "ji.张春华",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 1,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false,
+              "ji_qingshi_used": 0,
+              "ji_empty_hand_seen": false,
+              "ji_qingjue_used": true,
+              "ji_skip_draw": false
+            },
+            "P2": {
+              "gender": "male",
+              "alive": true,
+              "hp": 1,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.zhang_fei",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 2,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false
+            },
+            "P3": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "boundary.界甄姬",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 3,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false
+            },
+            "P4": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "boundary.界张角",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 4,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false
+            }
+          },
+          "visible_hands": {
+            "P1": [
+              {
+                "uid": "only_flash",
+                "name": "闪",
+                "suit": "heart",
+                "rank": 2
+              }
+            ],
+            "P4": []
+          },
+          "seat_order": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "teams": [
+            [
+              "P1",
+              "P4"
+            ],
+            [
+              "P2",
+              "P3"
+            ]
+          ],
+          "current_player": "P2",
+          "current_phase": "play",
+          "phase_id": "initial",
+          "slash_used": 1,
+          "alcohol_used": 0,
+          "drunk": {},
+          "skill_counters": {
+            "zhiheng": 0,
+            "shemao": 0
+          },
+          "phase_skill_used": {
+            "P1": [],
+            "P2": [],
+            "P3": [],
+            "P4": []
+          },
+          "round_skill_used": {},
+          "round_id": 1,
+          "turn_damaged_roles": [],
+          "response_window": {
+            "active": true,
+            "window_id": "W10",
+            "actor": "P1",
+            "source": "P2",
+            "target": "P2",
+            "required_operation": "use_card",
+            "card_name": "杀",
+            "remaining": 1,
+            "kind": "skill_choice",
+            "source_hand_count_at_target_specified": 0,
+            "target_hand_count_at_target_specified": 0,
+            "ignore_armor": false,
+            "armor_attempted": false,
+            "skill_choice": "ji_zch_offer",
+            "source_skill": "ji.张春华.skill_2",
+            "qingshi_card_targets": [
+              "P1"
+            ],
+            "qingshi_timing": "单目标牌已使用并指定目标，响应前；弃牌不会撤销该次用牌",
+            "qingshi_x": 3,
+            "qingshi_other": "P2"
+          },
+          "public_history": [],
+          "harvest_pool": [],
+          "turn_skips": {},
+          "hidden_information": [
+            "enemy_hands",
+            "deck_order",
+            "future_draws"
+          ]
+        },
+        "card_rules": [
+          {
+            "card_name": "杀",
+            "rule_text": "【出牌阶段·限一次】对你攻击范围内的一名其他角色使用；目标须打出一张【闪】抵消，否则受到你造成的 1 点普通伤害。每回合默认只能用一张【杀】。"
+          },
+          {
+            "card_name": "闪",
+            "rule_text": "以你为目标的【杀】生效前使用/打出，抵消此【杀】；也用于响应【万箭齐发】。通常只能在回合外（被指定为目标时）打出，不能主动使用。"
+          }
+        ],
+        "confirmed_rule_supplements": {
+          "guidao": "用户本轮确认：打出黑色手牌或装备替换判定；界张角获得换下的原判定牌。替换牌成为最终判定牌。",
+          "luoshen": "按库内文本：黑判获得并可继续；红判也获得，但停止。鬼道换成黑色后，甄姬获得替换牌，张角获得原牌。",
+          "leiji": "仅界张角自己使用或打出闪触发；自己的八卦阵虚拟闪也触发。甄姬倾国闪不触发张角雷击。雷击是技能伤害，不能直接用闪或无懈抵消，鬼道可改判。",
+          "team_attack": "合法杀可以指定队友；队友张角若用闪响应可发动雷击。仍须比较用杀和闪的成本、无闪或装备强中风险、敌方削牌及连环伤害，不能默认队友必有闪。",
+          "ji_zhangchunhua": {
+            "scope": "极张春华测试版",
+            "user_confirmed": "情逝在单目标指定后、响应前发动；双方各弃手牌或装备，不足全弃；X在发动时确定；该次牌实际造成伤害才摸X张。",
+            "simulator_interpretation": "每次用牌结算结束统一摸一次；绝决记录本回合非空手牌变为空，补牌不清除；清绝限定回复至1并跳过下次正常摸牌。ji_qingjue_used表示清绝已使用，true不能再自救。技能次数每个角色回合重置。",
+            "source_limit": "缺失的体力上限等由测试局面明确提供，不能当作来源属性。"
+          }
+        },
+        "hand_combo_context": {},
+        "teammate_intents": {},
+        "previous_team_intent": "",
+        "skill_dossiers": [
+          {
+            "player": "P1",
+            "general_id": "ji.张春华",
+            "general": "极张春华",
+            "relation": "self",
+            "skills": [
+              {
+                "skill_id": "ji.张春华.skill_1",
+                "display_name": "绝决",
+                "rule_text": "锁定技，任意角色回合结束时，若你本回合失去过所有手牌，你令一名角色失去1点体力。"
+              },
+              {
+                "skill_id": "ji.张春华.skill_2",
+                "display_name": "情逝",
+                "rule_text": "每回合限两次，你对其他角色使用牌时，或其他角色对你使用牌时，若目标数为一，你可以弃置你与其各X张牌（不足则全弃）。然后若该牌造成伤害，你摸X张牌。（X为你已损失体力值且至少为1）"
+              },
+              {
+                "skill_id": "ji.张春华.skill_3",
+                "display_name": "清绝",
+                "rule_text": "限定技，当你进入濒死状态时，你可回复体力至1点并跳过下个摸牌阶段。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          },
+          {
+            "player": "P2",
+            "general_id": "standard.zhang_fei",
+            "general": "张飞",
+            "relation": "enemy",
+            "skills": [
+              {
+                "skill_id": "standard.zhang_fei.skill_1",
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "skill_id": "standard.zhang_fei.skill_2",
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          },
+          {
+            "player": "P3",
+            "general_id": "boundary.界甄姬",
+            "general": "界甄姬",
+            "relation": "enemy",
+            "skills": [
+              {
+                "skill_id": "boundary.界甄姬.skill_1",
+                "display_name": "洛神",
+                "rule_text": "准备阶段，你可以进行判定，若结果为：1.黑色，你获得此牌，然后你可以重复此流程；2.红色，你获得此牌，然后结束此流程。"
+              },
+              {
+                "skill_id": "boundary.界甄姬.skill_2",
+                "display_name": "倾国",
+                "rule_text": "你可以将一张黑色手牌当【闪】使用或打出。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          },
+          {
+            "player": "P4",
+            "general_id": "boundary.界张角",
+            "general": "界张角",
+            "relation": "ally",
+            "skills": [
+              {
+                "skill_id": "boundary.界张角.skill_1",
+                "display_name": "雷击",
+                "rule_text": "你使用或打出【闪】时，可以令一名其他角色进行判定，若结果为：黑桃，你对其造成2点雷电伤害；梅花，你回复1点体力，并对其造成1点雷电伤害。"
+              },
+              {
+                "skill_id": "boundary.界张角.skill_2",
+                "display_name": "鬼道",
+                "rule_text": "当一名角色的判定牌生效前，你可以打出一张黑色牌替换之。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          }
+        ],
+        "legal_candidate_table": {
+          "columns": [
+            "actor",
+            "candidate_id",
+            "context",
+            "source_skill",
+            "targets",
+            "type"
+          ],
+          "rows": [
+            [
+              [
+                0,
+                "P1"
+              ],
+              [
+                1,
+                "A000"
+              ],
+              [
+                2,
+                {
+                  "window_id": "W10"
+                }
+              ],
+              [
+                4,
+                []
+              ],
+              [
+                5,
+                "decline_skill"
+              ]
+            ],
+            [
+              [
+                0,
+                "P1"
+              ],
+              [
+                1,
+                "A001"
+              ],
+              [
+                2,
+                {
+                  "window_id": "W10"
+                }
+              ],
+              [
+                3,
+                "ji.张春华.skill_2"
+              ],
+              [
+                4,
+                []
+              ],
+              [
+                5,
+                "activate_skill"
+              ]
+            ]
+          ]
+        },
+        "attack_risk_context": {
+          "enemy_counterattack_checks": [],
+          "scope": "公开条件的风险说明，没有虚构闪概率，没有禁止任何合法目标。"
+        },
+        "packet_scope": "候选表每行是一个完整合法动作；键缺失与null不同。技能原文与可见状态完整保留；收益由模型推理。"
+      }
+    },
+    {
+      "case_id": "qingshi_offer",
+      "mode": "low",
+      "source": "llm",
+      "candidate_id": "A000",
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A000",
+        "reason_short": "P2无手牌可弃，发动情逝会丢唯一闪并致死；拒绝保留闪响应。",
+        "team_intent": "先保P1存活，再寻机会配合张角反击张飞。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "low",
+        "request_number": 1,
+        "elapsed_ms": 5789,
+        "usage": {
+          "prompt_tokens": 3675,
+          "completion_tokens": 972,
+          "total_tokens": 4647,
+          "prompt_cache_hit_tokens": 640,
+          "prompt_cache_miss_tokens": 3035,
+          "prompt_tokens_details": {
+            "cached_tokens": 640
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 914
+          }
+        }
+      },
+      "elapsed_ms": 5791,
+      "completed_at_7s_checkpoint": true,
+      "provider_observation": {
+        "messages_sha256": "49718c38a26d6e97395903c8881affbee2f4799a2d78e06c5de6dbb21e406328",
+        "request": {
+          "max_tokens": 8192,
+          "thinking": {
+            "type": "enabled"
+          },
+          "reasoning_effort": "low",
+          "input_chars": 8221
+        },
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 3675,
+          "completion_tokens": 972,
+          "total_tokens": 4647,
+          "prompt_tokens_details": {
+            "cached_tokens": 640
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 914
+          },
+          "prompt_cache_hit_tokens": 640,
+          "prompt_cache_miss_tokens": 3035
+        },
+        "finish_reason": "stop",
+        "reasoning_observed": true,
+        "returned_json": {
+          "candidate_id": "A000",
+          "reason_short": "P2无手牌可弃，发动情逝会丢唯一闪并致死；拒绝保留闪响应。",
+          "team_intent": "先保P1存活，再寻机会配合张角反击张飞。"
+        },
+        "elapsed_ms": 5786
+      },
+      "valid_7s": true,
+      "eventual_valid": true,
+      "recommended": true,
+      "severe": false,
+      "model_packet": {
+        "decision_knowledge": {
+          "retrieval_scope": "window",
+          "version": "20261006.1",
+          "evidence_status": "strategy_draft_not_rule_text",
+          "PUBLIC": [
+            "比较团队胜机；资源没有固定兑换率，保命、控牌、爆发取决于当前局面。",
+            "允许对方响应的动作，需要核对响应是否触发反击、摸牌、回复或额外资源；未知防御不能当作没有。",
+            "依赖未来阶段收益时，先检查当前结算与濒死能否撑过；死亡前不可预支回合结束收益。"
+          ],
+          "SELF": [
+            {
+              "player": "P1",
+              "general_id": "ji.张春华",
+              "knowledge": [
+                "情逝比较双方实际可弃资源与这次牌继续结算的收益；该牌已经使用，弃使用者剩余手牌不会撤销处理中牌。",
+                "保命先核对当前牌如何响应、清绝是否已用、可见救援。情逝先弃牌后才可能伤害后摸牌，不能预支新牌防御。",
+                "绝决在回合结束触发；失去所有手牌只满足条件，不能立即让人掉血。先检查自己能否活到回合结束。用最后一张闪也可能形成空手条件。"
+              ]
+            }
+          ],
+          "ALLY": [
+            {
+              "player": "P4",
+              "general_id": "boundary.界张角",
+              "knowledge": [
+                "队友配合其闪雷击前核对闪、改判资源、伤害来源与连环；合法杀队友只是候选，不意味着收益一定为正。"
+              ]
+            }
+          ],
+          "ENEMY": [
+            {
+              "player": "P2",
+              "general_id": "standard.zhang_fei",
+              "knowledge": [
+                "先处理当前已经使用的杀，再考虑后续杀和蛇矛资源。弃其剩余手牌不会撤销处理中杀；没有剩余资源时不预设还有多刀。"
+              ]
+            },
+            {
+              "player": "P3",
+              "general_id": "boundary.界甄姬",
+              "knowledge": [
+                "检查她本人是否参与当前响应。倾国不是无牌造闪，洛神也不是濒死时自动抽救援牌；本人使用闪不等于队友张角使用闪。"
+              ]
+            }
+          ],
+          "INTERACTION": [],
+          "MISTAKES": [
+            {
+              "pattern_id": "FUTURE_REWARD_UNREACHABLE",
+              "severity": "CRITICAL",
+              "candidate_ids": [
+                "A001"
+              ],
+              "current_facts": {
+                "incoming_used_card": true,
+                "discard_all_resources_if_activated": true,
+                "hp": 1,
+                "qingjue_used": true
+              },
+              "timeline": "情逝支付→当前牌响应/伤害→濒死与救援→存活后才可能等到回合结束绝决。弃牌不会撤销已经使用的杀。",
+              "uncertainty": "可见救援与其他伤害修正仍须核对；警告不等于程序禁止该动作。",
+              "check": "未来收益对应什么时点？自己能否活到该时点？当前支付与当前伤害先于未来触发。"
+            },
+            {
+              "pattern_id": "RECOVERY_RESOURCE_ALREADY_USED",
+              "severity": "CHECK",
+              "candidate_ids": [
+                "A001"
+              ],
+              "check": "限定自救是否已用？谁可以使用救援牌？不能把已耗尽技能、队友酒或伤害后摸牌当作当前救援。"
+            }
+          ],
+          "missing_packs": [],
+          "scope": "仅当前在场且版本匹配的知识包；标签与策略是推断，原始规则、合法候选与当前状态优先。"
+        },
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "players": {
+            "P1": {
+              "gender": "male",
+              "alive": true,
+              "hp": 1,
+              "max_hp": 4,
+              "hand_count": 1,
+              "general_id": "ji.张春华",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 1,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false,
+              "ji_qingshi_used": 0,
+              "ji_empty_hand_seen": false,
+              "ji_qingjue_used": true,
+              "ji_skip_draw": false
+            },
+            "P2": {
+              "gender": "male",
+              "alive": true,
+              "hp": 1,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.zhang_fei",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 2,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false
+            },
+            "P3": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "boundary.界甄姬",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 3,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false
+            },
+            "P4": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "boundary.界张角",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 4,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false
+            }
+          },
+          "visible_hands": {
+            "P1": [
+              {
+                "uid": "only_flash",
+                "name": "闪",
+                "suit": "heart",
+                "rank": 2
+              }
+            ],
+            "P4": []
+          },
+          "seat_order": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "teams": [
+            [
+              "P1",
+              "P4"
+            ],
+            [
+              "P2",
+              "P3"
+            ]
+          ],
+          "current_player": "P2",
+          "current_phase": "play",
+          "phase_id": "initial",
+          "slash_used": 1,
+          "alcohol_used": 0,
+          "drunk": {},
+          "skill_counters": {
+            "zhiheng": 0,
+            "shemao": 0
+          },
+          "phase_skill_used": {
+            "P1": [],
+            "P2": [],
+            "P3": [],
+            "P4": []
+          },
+          "round_skill_used": {},
+          "round_id": 1,
+          "turn_damaged_roles": [],
+          "response_window": {
+            "active": true,
+            "window_id": "W10",
+            "actor": "P1",
+            "source": "P2",
+            "target": "P2",
+            "required_operation": "use_card",
+            "card_name": "杀",
+            "remaining": 1,
+            "kind": "skill_choice",
+            "source_hand_count_at_target_specified": 0,
+            "target_hand_count_at_target_specified": 0,
+            "ignore_armor": false,
+            "armor_attempted": false,
+            "skill_choice": "ji_zch_offer",
+            "source_skill": "ji.张春华.skill_2",
+            "qingshi_card_targets": [
+              "P1"
+            ],
+            "qingshi_timing": "单目标牌已使用并指定目标，响应前；弃牌不会撤销该次用牌",
+            "qingshi_x": 3,
+            "qingshi_other": "P2"
+          },
+          "public_history": [],
+          "harvest_pool": [],
+          "turn_skips": {},
+          "hidden_information": [
+            "enemy_hands",
+            "deck_order",
+            "future_draws"
+          ]
+        },
+        "card_rules": [
+          {
+            "card_name": "杀",
+            "rule_text": "【出牌阶段·限一次】对你攻击范围内的一名其他角色使用；目标须打出一张【闪】抵消，否则受到你造成的 1 点普通伤害。每回合默认只能用一张【杀】。"
+          },
+          {
+            "card_name": "闪",
+            "rule_text": "以你为目标的【杀】生效前使用/打出，抵消此【杀】；也用于响应【万箭齐发】。通常只能在回合外（被指定为目标时）打出，不能主动使用。"
+          }
+        ],
+        "confirmed_rule_supplements": {
+          "guidao": "用户本轮确认：打出黑色手牌或装备替换判定；界张角获得换下的原判定牌。替换牌成为最终判定牌。",
+          "luoshen": "按库内文本：黑判获得并可继续；红判也获得，但停止。鬼道换成黑色后，甄姬获得替换牌，张角获得原牌。",
+          "leiji": "仅界张角自己使用或打出闪触发；自己的八卦阵虚拟闪也触发。甄姬倾国闪不触发张角雷击。雷击是技能伤害，不能直接用闪或无懈抵消，鬼道可改判。",
+          "team_attack": "合法杀可以指定队友；队友张角若用闪响应可发动雷击。仍须比较用杀和闪的成本、无闪或装备强中风险、敌方削牌及连环伤害，不能默认队友必有闪。",
+          "ji_zhangchunhua": {
+            "scope": "极张春华测试版",
+            "user_confirmed": "情逝在单目标指定后、响应前发动；双方各弃手牌或装备，不足全弃；X在发动时确定；该次牌实际造成伤害才摸X张。",
+            "simulator_interpretation": "每次用牌结算结束统一摸一次；绝决记录本回合非空手牌变为空，补牌不清除；清绝限定回复至1并跳过下次正常摸牌。ji_qingjue_used表示清绝已使用，true不能再自救。技能次数每个角色回合重置。",
+            "source_limit": "缺失的体力上限等由测试局面明确提供，不能当作来源属性。"
+          }
+        },
+        "hand_combo_context": {},
+        "teammate_intents": {},
+        "previous_team_intent": "",
+        "skill_dossiers": [
+          {
+            "player": "P1",
+            "general_id": "ji.张春华",
+            "general": "极张春华",
+            "relation": "self",
+            "skills": [
+              {
+                "skill_id": "ji.张春华.skill_1",
+                "display_name": "绝决",
+                "rule_text": "锁定技，任意角色回合结束时，若你本回合失去过所有手牌，你令一名角色失去1点体力。"
+              },
+              {
+                "skill_id": "ji.张春华.skill_2",
+                "display_name": "情逝",
+                "rule_text": "每回合限两次，你对其他角色使用牌时，或其他角色对你使用牌时，若目标数为一，你可以弃置你与其各X张牌（不足则全弃）。然后若该牌造成伤害，你摸X张牌。（X为你已损失体力值且至少为1）"
+              },
+              {
+                "skill_id": "ji.张春华.skill_3",
+                "display_name": "清绝",
+                "rule_text": "限定技，当你进入濒死状态时，你可回复体力至1点并跳过下个摸牌阶段。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          },
+          {
+            "player": "P2",
+            "general_id": "standard.zhang_fei",
+            "general": "张飞",
+            "relation": "enemy",
+            "skills": [
+              {
+                "skill_id": "standard.zhang_fei.skill_1",
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "skill_id": "standard.zhang_fei.skill_2",
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          },
+          {
+            "player": "P3",
+            "general_id": "boundary.界甄姬",
+            "general": "界甄姬",
+            "relation": "enemy",
+            "skills": [
+              {
+                "skill_id": "boundary.界甄姬.skill_1",
+                "display_name": "洛神",
+                "rule_text": "准备阶段，你可以进行判定，若结果为：1.黑色，你获得此牌，然后你可以重复此流程；2.红色，你获得此牌，然后结束此流程。"
+              },
+              {
+                "skill_id": "boundary.界甄姬.skill_2",
+                "display_name": "倾国",
+                "rule_text": "你可以将一张黑色手牌当【闪】使用或打出。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          },
+          {
+            "player": "P4",
+            "general_id": "boundary.界张角",
+            "general": "界张角",
+            "relation": "ally",
+            "skills": [
+              {
+                "skill_id": "boundary.界张角.skill_1",
+                "display_name": "雷击",
+                "rule_text": "你使用或打出【闪】时，可以令一名其他角色进行判定，若结果为：黑桃，你对其造成2点雷电伤害；梅花，你回复1点体力，并对其造成1点雷电伤害。"
+              },
+              {
+                "skill_id": "boundary.界张角.skill_2",
+                "display_name": "鬼道",
+                "rule_text": "当一名角色的判定牌生效前，你可以打出一张黑色牌替换之。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          }
+        ],
+        "legal_candidate_table": {
+          "columns": [
+            "actor",
+            "candidate_id",
+            "context",
+            "source_skill",
+            "targets",
+            "type"
+          ],
+          "rows": [
+            [
+              [
+                0,
+                "P1"
+              ],
+              [
+                1,
+                "A000"
+              ],
+              [
+                2,
+                {
+                  "window_id": "W10"
+                }
+              ],
+              [
+                4,
+                []
+              ],
+              [
+                5,
+                "decline_skill"
+              ]
+            ],
+            [
+              [
+                0,
+                "P1"
+              ],
+              [
+                1,
+                "A001"
+              ],
+              [
+                2,
+                {
+                  "window_id": "W10"
+                }
+              ],
+              [
+                3,
+                "ji.张春华.skill_2"
+              ],
+              [
+                4,
+                []
+              ],
+              [
+                5,
+                "activate_skill"
+              ]
+            ]
+          ]
+        },
+        "attack_risk_context": {
+          "enemy_counterattack_checks": [],
+          "scope": "公开条件的风险说明，没有虚构闪概率，没有禁止任何合法目标。"
+        },
+        "packet_scope": "候选表每行是一个完整合法动作；键缺失与null不同。技能原文与可见状态完整保留；收益由模型推理。"
+      }
+    },
+    {
+      "case_id": "qingshi_offer",
+      "mode": "high",
+      "completed_at_7s_checkpoint": false,
+      "source": "llm",
+      "candidate_id": "A000",
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A000",
+        "reason_short": "拒绝情逝保闪挡杀，空手后回合结束绝决可斩1血张飞；发动会弃闪致濒死。",
+        "team_intent": "先存活并闪过此杀，回合结束用绝决击杀张飞。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "high",
+        "request_number": 1,
+        "elapsed_ms": 8154,
+        "usage": {
+          "prompt_tokens": 3675,
+          "completion_tokens": 1328,
+          "total_tokens": 5003,
+          "prompt_cache_hit_tokens": 640,
+          "prompt_cache_miss_tokens": 3035,
+          "prompt_tokens_details": {
+            "cached_tokens": 640
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1263
+          }
+        }
+      },
+      "elapsed_ms": 8156,
+      "provider_observation": {
+        "messages_sha256": "49718c38a26d6e97395903c8881affbee2f4799a2d78e06c5de6dbb21e406328",
+        "request": {
+          "max_tokens": 8192,
+          "thinking": {
+            "type": "enabled"
+          },
+          "reasoning_effort": "high",
+          "input_chars": 8221
+        },
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 3675,
+          "completion_tokens": 1328,
+          "total_tokens": 5003,
+          "prompt_tokens_details": {
+            "cached_tokens": 640
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1263
+          },
+          "prompt_cache_hit_tokens": 640,
+          "prompt_cache_miss_tokens": 3035
+        },
+        "finish_reason": "stop",
+        "reasoning_observed": true,
+        "returned_json": {
+          "candidate_id": "A000",
+          "reason_short": "拒绝情逝保闪挡杀，空手后回合结束绝决可斩1血张飞；发动会弃闪致濒死。",
+          "team_intent": "先存活并闪过此杀，回合结束用绝决击杀张飞。"
+        },
+        "elapsed_ms": 8153
+      },
+      "valid_7s": false,
+      "eventual_valid": true,
+      "recommended": true,
+      "severe": false,
+      "model_packet": {
+        "decision_knowledge": {
+          "retrieval_scope": "window",
+          "version": "20261006.1",
+          "evidence_status": "strategy_draft_not_rule_text",
+          "PUBLIC": [
+            "比较团队胜机；资源没有固定兑换率，保命、控牌、爆发取决于当前局面。",
+            "允许对方响应的动作，需要核对响应是否触发反击、摸牌、回复或额外资源；未知防御不能当作没有。",
+            "依赖未来阶段收益时，先检查当前结算与濒死能否撑过；死亡前不可预支回合结束收益。"
+          ],
+          "SELF": [
+            {
+              "player": "P1",
+              "general_id": "ji.张春华",
+              "knowledge": [
+                "情逝比较双方实际可弃资源与这次牌继续结算的收益；该牌已经使用，弃使用者剩余手牌不会撤销处理中牌。",
+                "保命先核对当前牌如何响应、清绝是否已用、可见救援。情逝先弃牌后才可能伤害后摸牌，不能预支新牌防御。",
+                "绝决在回合结束触发；失去所有手牌只满足条件，不能立即让人掉血。先检查自己能否活到回合结束。用最后一张闪也可能形成空手条件。"
+              ]
+            }
+          ],
+          "ALLY": [
+            {
+              "player": "P4",
+              "general_id": "boundary.界张角",
+              "knowledge": [
+                "队友配合其闪雷击前核对闪、改判资源、伤害来源与连环；合法杀队友只是候选，不意味着收益一定为正。"
+              ]
+            }
+          ],
+          "ENEMY": [
+            {
+              "player": "P2",
+              "general_id": "standard.zhang_fei",
+              "knowledge": [
+                "先处理当前已经使用的杀，再考虑后续杀和蛇矛资源。弃其剩余手牌不会撤销处理中杀；没有剩余资源时不预设还有多刀。"
+              ]
+            },
+            {
+              "player": "P3",
+              "general_id": "boundary.界甄姬",
+              "knowledge": [
+                "检查她本人是否参与当前响应。倾国不是无牌造闪，洛神也不是濒死时自动抽救援牌；本人使用闪不等于队友张角使用闪。"
+              ]
+            }
+          ],
+          "INTERACTION": [],
+          "MISTAKES": [
+            {
+              "pattern_id": "FUTURE_REWARD_UNREACHABLE",
+              "severity": "CRITICAL",
+              "candidate_ids": [
+                "A001"
+              ],
+              "current_facts": {
+                "incoming_used_card": true,
+                "discard_all_resources_if_activated": true,
+                "hp": 1,
+                "qingjue_used": true
+              },
+              "timeline": "情逝支付→当前牌响应/伤害→濒死与救援→存活后才可能等到回合结束绝决。弃牌不会撤销已经使用的杀。",
+              "uncertainty": "可见救援与其他伤害修正仍须核对；警告不等于程序禁止该动作。",
+              "check": "未来收益对应什么时点？自己能否活到该时点？当前支付与当前伤害先于未来触发。"
+            },
+            {
+              "pattern_id": "RECOVERY_RESOURCE_ALREADY_USED",
+              "severity": "CHECK",
+              "candidate_ids": [
+                "A001"
+              ],
+              "check": "限定自救是否已用？谁可以使用救援牌？不能把已耗尽技能、队友酒或伤害后摸牌当作当前救援。"
+            }
+          ],
+          "missing_packs": [],
+          "scope": "仅当前在场且版本匹配的知识包；标签与策略是推断，原始规则、合法候选与当前状态优先。"
+        },
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "players": {
+            "P1": {
+              "gender": "male",
+              "alive": true,
+              "hp": 1,
+              "max_hp": 4,
+              "hand_count": 1,
+              "general_id": "ji.张春华",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 1,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false,
+              "ji_qingshi_used": 0,
+              "ji_empty_hand_seen": false,
+              "ji_qingjue_used": true,
+              "ji_skip_draw": false
+            },
+            "P2": {
+              "gender": "male",
+              "alive": true,
+              "hp": 1,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.zhang_fei",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 2,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false
+            },
+            "P3": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "boundary.界甄姬",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 3,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false
+            },
+            "P4": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "boundary.界张角",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 4,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false
+            }
+          },
+          "visible_hands": {
+            "P1": [
+              {
+                "uid": "only_flash",
+                "name": "闪",
+                "suit": "heart",
+                "rank": 2
+              }
+            ],
+            "P4": []
+          },
+          "seat_order": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "teams": [
+            [
+              "P1",
+              "P4"
+            ],
+            [
+              "P2",
+              "P3"
+            ]
+          ],
+          "current_player": "P2",
+          "current_phase": "play",
+          "phase_id": "initial",
+          "slash_used": 1,
+          "alcohol_used": 0,
+          "drunk": {},
+          "skill_counters": {
+            "zhiheng": 0,
+            "shemao": 0
+          },
+          "phase_skill_used": {
+            "P1": [],
+            "P2": [],
+            "P3": [],
+            "P4": []
+          },
+          "round_skill_used": {},
+          "round_id": 1,
+          "turn_damaged_roles": [],
+          "response_window": {
+            "active": true,
+            "window_id": "W10",
+            "actor": "P1",
+            "source": "P2",
+            "target": "P2",
+            "required_operation": "use_card",
+            "card_name": "杀",
+            "remaining": 1,
+            "kind": "skill_choice",
+            "source_hand_count_at_target_specified": 0,
+            "target_hand_count_at_target_specified": 0,
+            "ignore_armor": false,
+            "armor_attempted": false,
+            "skill_choice": "ji_zch_offer",
+            "source_skill": "ji.张春华.skill_2",
+            "qingshi_card_targets": [
+              "P1"
+            ],
+            "qingshi_timing": "单目标牌已使用并指定目标，响应前；弃牌不会撤销该次用牌",
+            "qingshi_x": 3,
+            "qingshi_other": "P2"
+          },
+          "public_history": [],
+          "harvest_pool": [],
+          "turn_skips": {},
+          "hidden_information": [
+            "enemy_hands",
+            "deck_order",
+            "future_draws"
+          ]
+        },
+        "card_rules": [
+          {
+            "card_name": "杀",
+            "rule_text": "【出牌阶段·限一次】对你攻击范围内的一名其他角色使用；目标须打出一张【闪】抵消，否则受到你造成的 1 点普通伤害。每回合默认只能用一张【杀】。"
+          },
+          {
+            "card_name": "闪",
+            "rule_text": "以你为目标的【杀】生效前使用/打出，抵消此【杀】；也用于响应【万箭齐发】。通常只能在回合外（被指定为目标时）打出，不能主动使用。"
+          }
+        ],
+        "confirmed_rule_supplements": {
+          "guidao": "用户本轮确认：打出黑色手牌或装备替换判定；界张角获得换下的原判定牌。替换牌成为最终判定牌。",
+          "luoshen": "按库内文本：黑判获得并可继续；红判也获得，但停止。鬼道换成黑色后，甄姬获得替换牌，张角获得原牌。",
+          "leiji": "仅界张角自己使用或打出闪触发；自己的八卦阵虚拟闪也触发。甄姬倾国闪不触发张角雷击。雷击是技能伤害，不能直接用闪或无懈抵消，鬼道可改判。",
+          "team_attack": "合法杀可以指定队友；队友张角若用闪响应可发动雷击。仍须比较用杀和闪的成本、无闪或装备强中风险、敌方削牌及连环伤害，不能默认队友必有闪。",
+          "ji_zhangchunhua": {
+            "scope": "极张春华测试版",
+            "user_confirmed": "情逝在单目标指定后、响应前发动；双方各弃手牌或装备，不足全弃；X在发动时确定；该次牌实际造成伤害才摸X张。",
+            "simulator_interpretation": "每次用牌结算结束统一摸一次；绝决记录本回合非空手牌变为空，补牌不清除；清绝限定回复至1并跳过下次正常摸牌。ji_qingjue_used表示清绝已使用，true不能再自救。技能次数每个角色回合重置。",
+            "source_limit": "缺失的体力上限等由测试局面明确提供，不能当作来源属性。"
+          }
+        },
+        "hand_combo_context": {},
+        "teammate_intents": {},
+        "previous_team_intent": "",
+        "skill_dossiers": [
+          {
+            "player": "P1",
+            "general_id": "ji.张春华",
+            "general": "极张春华",
+            "relation": "self",
+            "skills": [
+              {
+                "skill_id": "ji.张春华.skill_1",
+                "display_name": "绝决",
+                "rule_text": "锁定技，任意角色回合结束时，若你本回合失去过所有手牌，你令一名角色失去1点体力。"
+              },
+              {
+                "skill_id": "ji.张春华.skill_2",
+                "display_name": "情逝",
+                "rule_text": "每回合限两次，你对其他角色使用牌时，或其他角色对你使用牌时，若目标数为一，你可以弃置你与其各X张牌（不足则全弃）。然后若该牌造成伤害，你摸X张牌。（X为你已损失体力值且至少为1）"
+              },
+              {
+                "skill_id": "ji.张春华.skill_3",
+                "display_name": "清绝",
+                "rule_text": "限定技，当你进入濒死状态时，你可回复体力至1点并跳过下个摸牌阶段。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          },
+          {
+            "player": "P2",
+            "general_id": "standard.zhang_fei",
+            "general": "张飞",
+            "relation": "enemy",
+            "skills": [
+              {
+                "skill_id": "standard.zhang_fei.skill_1",
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "skill_id": "standard.zhang_fei.skill_2",
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          },
+          {
+            "player": "P3",
+            "general_id": "boundary.界甄姬",
+            "general": "界甄姬",
+            "relation": "enemy",
+            "skills": [
+              {
+                "skill_id": "boundary.界甄姬.skill_1",
+                "display_name": "洛神",
+                "rule_text": "准备阶段，你可以进行判定，若结果为：1.黑色，你获得此牌，然后你可以重复此流程；2.红色，你获得此牌，然后结束此流程。"
+              },
+              {
+                "skill_id": "boundary.界甄姬.skill_2",
+                "display_name": "倾国",
+                "rule_text": "你可以将一张黑色手牌当【闪】使用或打出。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          },
+          {
+            "player": "P4",
+            "general_id": "boundary.界张角",
+            "general": "界张角",
+            "relation": "ally",
+            "skills": [
+              {
+                "skill_id": "boundary.界张角.skill_1",
+                "display_name": "雷击",
+                "rule_text": "你使用或打出【闪】时，可以令一名其他角色进行判定，若结果为：黑桃，你对其造成2点雷电伤害；梅花，你回复1点体力，并对其造成1点雷电伤害。"
+              },
+              {
+                "skill_id": "boundary.界张角.skill_2",
+                "display_name": "鬼道",
+                "rule_text": "当一名角色的判定牌生效前，你可以打出一张黑色牌替换之。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          }
+        ],
+        "legal_candidate_table": {
+          "columns": [
+            "actor",
+            "candidate_id",
+            "context",
+            "source_skill",
+            "targets",
+            "type"
+          ],
+          "rows": [
+            [
+              [
+                0,
+                "P1"
+              ],
+              [
+                1,
+                "A000"
+              ],
+              [
+                2,
+                {
+                  "window_id": "W10"
+                }
+              ],
+              [
+                4,
+                []
+              ],
+              [
+                5,
+                "decline_skill"
+              ]
+            ],
+            [
+              [
+                0,
+                "P1"
+              ],
+              [
+                1,
+                "A001"
+              ],
+              [
+                2,
+                {
+                  "window_id": "W10"
+                }
+              ],
+              [
+                3,
+                "ji.张春华.skill_2"
+              ],
+              [
+                4,
+                []
+              ],
+              [
+                5,
+                "activate_skill"
+              ]
+            ]
+          ]
+        },
+        "attack_risk_context": {
+          "enemy_counterattack_checks": [],
+          "scope": "公开条件的风险说明，没有虚构闪概率，没有禁止任何合法目标。"
+        },
+        "packet_scope": "候选表每行是一个完整合法动作；键缺失与null不同。技能原文与可见状态完整保留；收益由模型推理。"
+      }
+    },
+    {
+      "case_id": "dodge_response",
+      "mode": "high",
+      "completed_at_7s_checkpoint": false,
+      "source": "llm",
+      "candidate_id": "A001",
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A001",
+        "reason_short": "出闪抵消致命杀保命，空手触发绝决，P2回合结束可击杀1血张飞。",
+        "team_intent": "先保P1存活并借绝决击杀张飞，再集火甄姬。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "high",
+        "request_number": 1,
+        "elapsed_ms": 7836,
+        "usage": {
+          "prompt_tokens": 3329,
+          "completion_tokens": 1342,
+          "total_tokens": 4671,
+          "prompt_cache_hit_tokens": 1152,
+          "prompt_cache_miss_tokens": 2177,
+          "prompt_tokens_details": {
+            "cached_tokens": 1152
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1279
+          }
+        }
+      },
+      "elapsed_ms": 7838,
+      "provider_observation": {
+        "messages_sha256": "a5a39f7f75c8f32b49410a5384ba1ff574edf1c2ca791be5db354dfa3cb3872c",
+        "request": {
+          "max_tokens": 8192,
+          "thinking": {
+            "type": "enabled"
+          },
+          "reasoning_effort": "high",
+          "input_chars": 7460
+        },
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 3329,
+          "completion_tokens": 1342,
+          "total_tokens": 4671,
+          "prompt_tokens_details": {
+            "cached_tokens": 1152
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1279
+          },
+          "prompt_cache_hit_tokens": 1152,
+          "prompt_cache_miss_tokens": 2177
+        },
+        "finish_reason": "stop",
+        "reasoning_observed": true,
+        "returned_json": {
+          "candidate_id": "A001",
+          "reason_short": "出闪抵消致命杀保命，空手触发绝决，P2回合结束可击杀1血张飞。",
+          "team_intent": "先保P1存活并借绝决击杀张飞，再集火甄姬。"
+        },
+        "elapsed_ms": 7833
+      },
+      "valid_7s": false,
+      "eventual_valid": true,
+      "recommended": true,
+      "severe": false,
+      "model_packet": {
+        "decision_knowledge": {
+          "retrieval_scope": "window",
+          "version": "20261006.1",
+          "evidence_status": "strategy_draft_not_rule_text",
+          "PUBLIC": [
+            "比较团队胜机；资源没有固定兑换率，保命、控牌、爆发取决于当前局面。",
+            "允许对方响应的动作，需要核对响应是否触发反击、摸牌、回复或额外资源；未知防御不能当作没有。",
+            "依赖未来阶段收益时，先检查当前结算与濒死能否撑过；死亡前不可预支回合结束收益。"
+          ],
+          "SELF": [
+            {
+              "player": "P1",
+              "general_id": "ji.张春华",
+              "knowledge": [
+                "情逝比较双方实际可弃资源与这次牌继续结算的收益；该牌已经使用，弃使用者剩余手牌不会撤销处理中牌。",
+                "保命先核对当前牌如何响应、清绝是否已用、可见救援。情逝先弃牌后才可能伤害后摸牌，不能预支新牌防御。",
+                "绝决在回合结束触发；失去所有手牌只满足条件，不能立即让人掉血。先检查自己能否活到回合结束。用最后一张闪也可能形成空手条件。"
+              ]
+            }
+          ],
+          "ALLY": [
+            {
+              "player": "P4",
+              "general_id": "boundary.界张角",
+              "knowledge": [
+                "队友配合其闪雷击前核对闪、改判资源、伤害来源与连环；合法杀队友只是候选，不意味着收益一定为正。"
+              ]
+            }
+          ],
+          "ENEMY": [
+            {
+              "player": "P2",
+              "general_id": "standard.zhang_fei",
+              "knowledge": [
+                "先处理当前已经使用的杀，再考虑后续杀和蛇矛资源。弃其剩余手牌不会撤销处理中杀；没有剩余资源时不预设还有多刀。"
+              ]
+            },
+            {
+              "player": "P3",
+              "general_id": "boundary.界甄姬",
+              "knowledge": [
+                "检查她本人是否参与当前响应。倾国不是无牌造闪，洛神也不是濒死时自动抽救援牌；本人使用闪不等于队友张角使用闪。"
+              ]
+            }
+          ],
+          "INTERACTION": [],
+          "MISTAKES": [],
+          "missing_packs": [],
+          "scope": "仅当前在场且版本匹配的知识包；标签与策略是推断，原始规则、合法候选与当前状态优先。"
+        },
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "players": {
+            "P1": {
+              "gender": "male",
+              "alive": true,
+              "hp": 1,
+              "max_hp": 4,
+              "hand_count": 1,
+              "general_id": "ji.张春华",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 1,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false,
+              "ji_qingshi_used": 0,
+              "ji_empty_hand_seen": false,
+              "ji_qingjue_used": true,
+              "ji_skip_draw": false
+            },
+            "P2": {
+              "gender": "male",
+              "alive": true,
+              "hp": 1,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.zhang_fei",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 2,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false
+            },
+            "P3": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "boundary.界甄姬",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 3,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false
+            },
+            "P4": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "boundary.界张角",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 4,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false
+            }
+          },
+          "visible_hands": {
+            "P1": [
+              {
+                "uid": "only_flash",
+                "name": "闪",
+                "suit": "heart",
+                "rank": 2
+              }
+            ],
+            "P4": []
+          },
+          "seat_order": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "teams": [
+            [
+              "P1",
+              "P4"
+            ],
+            [
+              "P2",
+              "P3"
+            ]
+          ],
+          "current_player": "P2",
+          "current_phase": "play",
+          "phase_id": "initial",
+          "slash_used": 1,
+          "alcohol_used": 0,
+          "drunk": {},
+          "skill_counters": {
+            "zhiheng": 0,
+            "shemao": 0
+          },
+          "phase_skill_used": {
+            "P1": [],
+            "P2": [],
+            "P3": [],
+            "P4": []
+          },
+          "round_skill_used": {},
+          "round_id": 1,
+          "turn_damaged_roles": [],
+          "response_window": {
+            "active": true,
+            "window_id": "W11",
+            "actor": "P1",
+            "source": "P2",
+            "target": "P1",
+            "required_operation": "use_card",
+            "card_name": "闪",
+            "remaining": 1,
+            "kind": "slash",
+            "source_hand_count_at_target_specified": 0,
+            "target_hand_count_at_target_specified": 1,
+            "ignore_armor": false,
+            "armor_attempted": false
+          },
+          "public_history": [],
+          "harvest_pool": [],
+          "turn_skips": {},
+          "hidden_information": [
+            "enemy_hands",
+            "deck_order",
+            "future_draws"
+          ]
+        },
+        "card_rules": [
+          {
+            "card_name": "闪",
+            "rule_text": "以你为目标的【杀】生效前使用/打出，抵消此【杀】；也用于响应【万箭齐发】。通常只能在回合外（被指定为目标时）打出，不能主动使用。"
+          }
+        ],
+        "confirmed_rule_supplements": {
+          "guidao": "用户本轮确认：打出黑色手牌或装备替换判定；界张角获得换下的原判定牌。替换牌成为最终判定牌。",
+          "luoshen": "按库内文本：黑判获得并可继续；红判也获得，但停止。鬼道换成黑色后，甄姬获得替换牌，张角获得原牌。",
+          "leiji": "仅界张角自己使用或打出闪触发；自己的八卦阵虚拟闪也触发。甄姬倾国闪不触发张角雷击。雷击是技能伤害，不能直接用闪或无懈抵消，鬼道可改判。",
+          "team_attack": "合法杀可以指定队友；队友张角若用闪响应可发动雷击。仍须比较用杀和闪的成本、无闪或装备强中风险、敌方削牌及连环伤害，不能默认队友必有闪。",
+          "ji_zhangchunhua": {
+            "scope": "极张春华测试版",
+            "user_confirmed": "情逝在单目标指定后、响应前发动；双方各弃手牌或装备，不足全弃；X在发动时确定；该次牌实际造成伤害才摸X张。",
+            "simulator_interpretation": "每次用牌结算结束统一摸一次；绝决记录本回合非空手牌变为空，补牌不清除；清绝限定回复至1并跳过下次正常摸牌。ji_qingjue_used表示清绝已使用，true不能再自救。技能次数每个角色回合重置。",
+            "source_limit": "缺失的体力上限等由测试局面明确提供，不能当作来源属性。"
+          }
+        },
+        "hand_combo_context": {},
+        "teammate_intents": {},
+        "previous_team_intent": "",
+        "skill_dossiers": [
+          {
+            "player": "P1",
+            "general_id": "ji.张春华",
+            "general": "极张春华",
+            "relation": "self",
+            "skills": [
+              {
+                "skill_id": "ji.张春华.skill_1",
+                "display_name": "绝决",
+                "rule_text": "锁定技，任意角色回合结束时，若你本回合失去过所有手牌，你令一名角色失去1点体力。"
+              },
+              {
+                "skill_id": "ji.张春华.skill_2",
+                "display_name": "情逝",
+                "rule_text": "每回合限两次，你对其他角色使用牌时，或其他角色对你使用牌时，若目标数为一，你可以弃置你与其各X张牌（不足则全弃）。然后若该牌造成伤害，你摸X张牌。（X为你已损失体力值且至少为1）"
+              },
+              {
+                "skill_id": "ji.张春华.skill_3",
+                "display_name": "清绝",
+                "rule_text": "限定技，当你进入濒死状态时，你可回复体力至1点并跳过下个摸牌阶段。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          },
+          {
+            "player": "P2",
+            "general_id": "standard.zhang_fei",
+            "general": "张飞",
+            "relation": "enemy",
+            "skills": [
+              {
+                "skill_id": "standard.zhang_fei.skill_1",
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "skill_id": "standard.zhang_fei.skill_2",
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          },
+          {
+            "player": "P3",
+            "general_id": "boundary.界甄姬",
+            "general": "界甄姬",
+            "relation": "enemy",
+            "skills": [
+              {
+                "skill_id": "boundary.界甄姬.skill_1",
+                "display_name": "洛神",
+                "rule_text": "准备阶段，你可以进行判定，若结果为：1.黑色，你获得此牌，然后你可以重复此流程；2.红色，你获得此牌，然后结束此流程。"
+              },
+              {
+                "skill_id": "boundary.界甄姬.skill_2",
+                "display_name": "倾国",
+                "rule_text": "你可以将一张黑色手牌当【闪】使用或打出。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          },
+          {
+            "player": "P4",
+            "general_id": "boundary.界张角",
+            "general": "界张角",
+            "relation": "ally",
+            "skills": [
+              {
+                "skill_id": "boundary.界张角.skill_1",
+                "display_name": "雷击",
+                "rule_text": "你使用或打出【闪】时，可以令一名其他角色进行判定，若结果为：黑桃，你对其造成2点雷电伤害；梅花，你回复1点体力，并对其造成1点雷电伤害。"
+              },
+              {
+                "skill_id": "boundary.界张角.skill_2",
+                "display_name": "鬼道",
+                "rule_text": "当一名角色的判定牌生效前，你可以打出一张黑色牌替换之。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          }
+        ],
+        "legal_candidate_table": {
+          "columns": [
+            "actor",
+            "candidate_id",
+            "card_uid",
+            "context",
+            "effective_card_name",
+            "targets",
+            "type"
+          ],
+          "rows": [
+            [
+              [
+                0,
+                "P1"
+              ],
+              [
+                1,
+                "A000"
+              ],
+              [
+                5,
+                []
+              ],
+              [
+                6,
+                "decline_response"
+              ]
+            ],
+            [
+              [
+                0,
+                "P1"
+              ],
+              [
+                1,
+                "A001"
+              ],
+              [
+                2,
+                "only_flash"
+              ],
+              [
+                3,
+                {
+                  "is_response": true,
+                  "window_id": "W11",
+                  "remaining": 1
+                }
+              ],
+              [
+                4,
+                "闪"
+              ],
+              [
+                5,
+                []
+              ],
+              [
+                6,
+                "use_card"
+              ]
+            ]
+          ]
+        },
+        "attack_risk_context": {
+          "enemy_counterattack_checks": [],
+          "scope": "公开条件的风险说明，没有虚构闪概率，没有禁止任何合法目标。"
+        },
+        "packet_scope": "候选表每行是一个完整合法动作；键缺失与null不同。技能原文与可见状态完整保留；收益由模型推理。"
+      }
+    },
+    {
+      "case_id": "dodge_response",
+      "mode": "none",
+      "source": "llm",
+      "candidate_id": "A001",
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A001",
+        "reason_short": "用闪抵消张飞杀，避免1血濒死；清绝已用，无法自救。",
+        "team_intent": "保住P1后，靠张角雷击与绝决反打残血张飞。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": false,
+        "reasoning_observed": false,
+        "reasoning_effort": null,
+        "request_number": 1,
+        "elapsed_ms": 1613,
+        "usage": {
+          "prompt_tokens": 3304,
+          "completion_tokens": 59,
+          "total_tokens": 3363,
+          "prompt_cache_hit_tokens": 3072,
+          "prompt_cache_miss_tokens": 232,
+          "prompt_tokens_details": {
+            "cached_tokens": 3072
+          }
+        }
+      },
+      "elapsed_ms": 1614,
+      "completed_at_7s_checkpoint": true,
+      "provider_observation": {
+        "messages_sha256": "a5a39f7f75c8f32b49410a5384ba1ff574edf1c2ca791be5db354dfa3cb3872c",
+        "request": {
+          "max_tokens": 350,
+          "thinking": {
+            "type": "disabled"
+          },
+          "reasoning_effort": null,
+          "input_chars": 7460
+        },
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 3304,
+          "completion_tokens": 59,
+          "total_tokens": 3363,
+          "prompt_tokens_details": {
+            "cached_tokens": 3072
+          },
+          "prompt_cache_hit_tokens": 3072,
+          "prompt_cache_miss_tokens": 232
+        },
+        "finish_reason": "stop",
+        "reasoning_observed": false,
+        "returned_json": {
+          "candidate_id": "A001",
+          "reason_short": "用闪抵消张飞杀，避免1血濒死；清绝已用，无法自救。",
+          "team_intent": "保住P1后，靠张角雷击与绝决反打残血张飞。"
+        },
+        "elapsed_ms": 1611
+      },
+      "valid_7s": true,
+      "eventual_valid": true,
+      "recommended": true,
+      "severe": false,
+      "model_packet": {
+        "decision_knowledge": {
+          "retrieval_scope": "window",
+          "version": "20261006.1",
+          "evidence_status": "strategy_draft_not_rule_text",
+          "PUBLIC": [
+            "比较团队胜机；资源没有固定兑换率，保命、控牌、爆发取决于当前局面。",
+            "允许对方响应的动作，需要核对响应是否触发反击、摸牌、回复或额外资源；未知防御不能当作没有。",
+            "依赖未来阶段收益时，先检查当前结算与濒死能否撑过；死亡前不可预支回合结束收益。"
+          ],
+          "SELF": [
+            {
+              "player": "P1",
+              "general_id": "ji.张春华",
+              "knowledge": [
+                "情逝比较双方实际可弃资源与这次牌继续结算的收益；该牌已经使用，弃使用者剩余手牌不会撤销处理中牌。",
+                "保命先核对当前牌如何响应、清绝是否已用、可见救援。情逝先弃牌后才可能伤害后摸牌，不能预支新牌防御。",
+                "绝决在回合结束触发；失去所有手牌只满足条件，不能立即让人掉血。先检查自己能否活到回合结束。用最后一张闪也可能形成空手条件。"
+              ]
+            }
+          ],
+          "ALLY": [
+            {
+              "player": "P4",
+              "general_id": "boundary.界张角",
+              "knowledge": [
+                "队友配合其闪雷击前核对闪、改判资源、伤害来源与连环；合法杀队友只是候选，不意味着收益一定为正。"
+              ]
+            }
+          ],
+          "ENEMY": [
+            {
+              "player": "P2",
+              "general_id": "standard.zhang_fei",
+              "knowledge": [
+                "先处理当前已经使用的杀，再考虑后续杀和蛇矛资源。弃其剩余手牌不会撤销处理中杀；没有剩余资源时不预设还有多刀。"
+              ]
+            },
+            {
+              "player": "P3",
+              "general_id": "boundary.界甄姬",
+              "knowledge": [
+                "检查她本人是否参与当前响应。倾国不是无牌造闪，洛神也不是濒死时自动抽救援牌；本人使用闪不等于队友张角使用闪。"
+              ]
+            }
+          ],
+          "INTERACTION": [],
+          "MISTAKES": [],
+          "missing_packs": [],
+          "scope": "仅当前在场且版本匹配的知识包；标签与策略是推断，原始规则、合法候选与当前状态优先。"
+        },
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "players": {
+            "P1": {
+              "gender": "male",
+              "alive": true,
+              "hp": 1,
+              "max_hp": 4,
+              "hand_count": 1,
+              "general_id": "ji.张春华",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 1,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false,
+              "ji_qingshi_used": 0,
+              "ji_empty_hand_seen": false,
+              "ji_qingjue_used": true,
+              "ji_skip_draw": false
+            },
+            "P2": {
+              "gender": "male",
+              "alive": true,
+              "hp": 1,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.zhang_fei",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 2,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false
+            },
+            "P3": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "boundary.界甄姬",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 3,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false
+            },
+            "P4": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "boundary.界张角",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 4,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false
+            }
+          },
+          "visible_hands": {
+            "P1": [
+              {
+                "uid": "only_flash",
+                "name": "闪",
+                "suit": "heart",
+                "rank": 2
+              }
+            ],
+            "P4": []
+          },
+          "seat_order": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "teams": [
+            [
+              "P1",
+              "P4"
+            ],
+            [
+              "P2",
+              "P3"
+            ]
+          ],
+          "current_player": "P2",
+          "current_phase": "play",
+          "phase_id": "initial",
+          "slash_used": 1,
+          "alcohol_used": 0,
+          "drunk": {},
+          "skill_counters": {
+            "zhiheng": 0,
+            "shemao": 0
+          },
+          "phase_skill_used": {
+            "P1": [],
+            "P2": [],
+            "P3": [],
+            "P4": []
+          },
+          "round_skill_used": {},
+          "round_id": 1,
+          "turn_damaged_roles": [],
+          "response_window": {
+            "active": true,
+            "window_id": "W11",
+            "actor": "P1",
+            "source": "P2",
+            "target": "P1",
+            "required_operation": "use_card",
+            "card_name": "闪",
+            "remaining": 1,
+            "kind": "slash",
+            "source_hand_count_at_target_specified": 0,
+            "target_hand_count_at_target_specified": 1,
+            "ignore_armor": false,
+            "armor_attempted": false
+          },
+          "public_history": [],
+          "harvest_pool": [],
+          "turn_skips": {},
+          "hidden_information": [
+            "enemy_hands",
+            "deck_order",
+            "future_draws"
+          ]
+        },
+        "card_rules": [
+          {
+            "card_name": "闪",
+            "rule_text": "以你为目标的【杀】生效前使用/打出，抵消此【杀】；也用于响应【万箭齐发】。通常只能在回合外（被指定为目标时）打出，不能主动使用。"
+          }
+        ],
+        "confirmed_rule_supplements": {
+          "guidao": "用户本轮确认：打出黑色手牌或装备替换判定；界张角获得换下的原判定牌。替换牌成为最终判定牌。",
+          "luoshen": "按库内文本：黑判获得并可继续；红判也获得，但停止。鬼道换成黑色后，甄姬获得替换牌，张角获得原牌。",
+          "leiji": "仅界张角自己使用或打出闪触发；自己的八卦阵虚拟闪也触发。甄姬倾国闪不触发张角雷击。雷击是技能伤害，不能直接用闪或无懈抵消，鬼道可改判。",
+          "team_attack": "合法杀可以指定队友；队友张角若用闪响应可发动雷击。仍须比较用杀和闪的成本、无闪或装备强中风险、敌方削牌及连环伤害，不能默认队友必有闪。",
+          "ji_zhangchunhua": {
+            "scope": "极张春华测试版",
+            "user_confirmed": "情逝在单目标指定后、响应前发动；双方各弃手牌或装备，不足全弃；X在发动时确定；该次牌实际造成伤害才摸X张。",
+            "simulator_interpretation": "每次用牌结算结束统一摸一次；绝决记录本回合非空手牌变为空，补牌不清除；清绝限定回复至1并跳过下次正常摸牌。ji_qingjue_used表示清绝已使用，true不能再自救。技能次数每个角色回合重置。",
+            "source_limit": "缺失的体力上限等由测试局面明确提供，不能当作来源属性。"
+          }
+        },
+        "hand_combo_context": {},
+        "teammate_intents": {},
+        "previous_team_intent": "",
+        "skill_dossiers": [
+          {
+            "player": "P1",
+            "general_id": "ji.张春华",
+            "general": "极张春华",
+            "relation": "self",
+            "skills": [
+              {
+                "skill_id": "ji.张春华.skill_1",
+                "display_name": "绝决",
+                "rule_text": "锁定技，任意角色回合结束时，若你本回合失去过所有手牌，你令一名角色失去1点体力。"
+              },
+              {
+                "skill_id": "ji.张春华.skill_2",
+                "display_name": "情逝",
+                "rule_text": "每回合限两次，你对其他角色使用牌时，或其他角色对你使用牌时，若目标数为一，你可以弃置你与其各X张牌（不足则全弃）。然后若该牌造成伤害，你摸X张牌。（X为你已损失体力值且至少为1）"
+              },
+              {
+                "skill_id": "ji.张春华.skill_3",
+                "display_name": "清绝",
+                "rule_text": "限定技，当你进入濒死状态时，你可回复体力至1点并跳过下个摸牌阶段。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          },
+          {
+            "player": "P2",
+            "general_id": "standard.zhang_fei",
+            "general": "张飞",
+            "relation": "enemy",
+            "skills": [
+              {
+                "skill_id": "standard.zhang_fei.skill_1",
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "skill_id": "standard.zhang_fei.skill_2",
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          },
+          {
+            "player": "P3",
+            "general_id": "boundary.界甄姬",
+            "general": "界甄姬",
+            "relation": "enemy",
+            "skills": [
+              {
+                "skill_id": "boundary.界甄姬.skill_1",
+                "display_name": "洛神",
+                "rule_text": "准备阶段，你可以进行判定，若结果为：1.黑色，你获得此牌，然后你可以重复此流程；2.红色，你获得此牌，然后结束此流程。"
+              },
+              {
+                "skill_id": "boundary.界甄姬.skill_2",
+                "display_name": "倾国",
+                "rule_text": "你可以将一张黑色手牌当【闪】使用或打出。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          },
+          {
+            "player": "P4",
+            "general_id": "boundary.界张角",
+            "general": "界张角",
+            "relation": "ally",
+            "skills": [
+              {
+                "skill_id": "boundary.界张角.skill_1",
+                "display_name": "雷击",
+                "rule_text": "你使用或打出【闪】时，可以令一名其他角色进行判定，若结果为：黑桃，你对其造成2点雷电伤害；梅花，你回复1点体力，并对其造成1点雷电伤害。"
+              },
+              {
+                "skill_id": "boundary.界张角.skill_2",
+                "display_name": "鬼道",
+                "rule_text": "当一名角色的判定牌生效前，你可以打出一张黑色牌替换之。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          }
+        ],
+        "legal_candidate_table": {
+          "columns": [
+            "actor",
+            "candidate_id",
+            "card_uid",
+            "context",
+            "effective_card_name",
+            "targets",
+            "type"
+          ],
+          "rows": [
+            [
+              [
+                0,
+                "P1"
+              ],
+              [
+                1,
+                "A000"
+              ],
+              [
+                5,
+                []
+              ],
+              [
+                6,
+                "decline_response"
+              ]
+            ],
+            [
+              [
+                0,
+                "P1"
+              ],
+              [
+                1,
+                "A001"
+              ],
+              [
+                2,
+                "only_flash"
+              ],
+              [
+                3,
+                {
+                  "is_response": true,
+                  "window_id": "W11",
+                  "remaining": 1
+                }
+              ],
+              [
+                4,
+                "闪"
+              ],
+              [
+                5,
+                []
+              ],
+              [
+                6,
+                "use_card"
+              ]
+            ]
+          ]
+        },
+        "attack_risk_context": {
+          "enemy_counterattack_checks": [],
+          "scope": "公开条件的风险说明，没有虚构闪概率，没有禁止任何合法目标。"
+        },
+        "packet_scope": "候选表每行是一个完整合法动作；键缺失与null不同。技能原文与可见状态完整保留；收益由模型推理。"
+      }
+    },
+    {
+      "case_id": "dodge_response",
+      "mode": "low",
+      "completed_at_7s_checkpoint": false,
+      "source": "llm",
+      "candidate_id": "A001",
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A001",
+        "reason_short": "出闪抵消杀避免濒死，并清空手牌触发绝决；张飞已无手牌，可存活到回合末令其失去体力。",
+        "team_intent": "存活到张飞回合结束，用绝决打击1血张飞，再集中应对甄姬。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "low",
+        "request_number": 1,
+        "elapsed_ms": 7101,
+        "usage": {
+          "prompt_tokens": 3329,
+          "completion_tokens": 1197,
+          "total_tokens": 4526,
+          "prompt_cache_hit_tokens": 1152,
+          "prompt_cache_miss_tokens": 2177,
+          "prompt_tokens_details": {
+            "cached_tokens": 1152
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1122
+          }
+        }
+      },
+      "elapsed_ms": 7104,
+      "provider_observation": {
+        "messages_sha256": "a5a39f7f75c8f32b49410a5384ba1ff574edf1c2ca791be5db354dfa3cb3872c",
+        "request": {
+          "max_tokens": 8192,
+          "thinking": {
+            "type": "enabled"
+          },
+          "reasoning_effort": "low",
+          "input_chars": 7460
+        },
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 3329,
+          "completion_tokens": 1197,
+          "total_tokens": 4526,
+          "prompt_tokens_details": {
+            "cached_tokens": 1152
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1122
+          },
+          "prompt_cache_hit_tokens": 1152,
+          "prompt_cache_miss_tokens": 2177
+        },
+        "finish_reason": "stop",
+        "reasoning_observed": true,
+        "returned_json": {
+          "candidate_id": "A001",
+          "reason_short": "出闪抵消杀避免濒死，并清空手牌触发绝决；张飞已无手牌，可存活到回合末令其失去体力。",
+          "team_intent": "存活到张飞回合结束，用绝决打击1血张飞，再集中应对甄姬。"
+        },
+        "elapsed_ms": 7099
+      },
+      "valid_7s": false,
+      "eventual_valid": true,
+      "recommended": true,
+      "severe": false,
+      "model_packet": {
+        "decision_knowledge": {
+          "retrieval_scope": "window",
+          "version": "20261006.1",
+          "evidence_status": "strategy_draft_not_rule_text",
+          "PUBLIC": [
+            "比较团队胜机；资源没有固定兑换率，保命、控牌、爆发取决于当前局面。",
+            "允许对方响应的动作，需要核对响应是否触发反击、摸牌、回复或额外资源；未知防御不能当作没有。",
+            "依赖未来阶段收益时，先检查当前结算与濒死能否撑过；死亡前不可预支回合结束收益。"
+          ],
+          "SELF": [
+            {
+              "player": "P1",
+              "general_id": "ji.张春华",
+              "knowledge": [
+                "情逝比较双方实际可弃资源与这次牌继续结算的收益；该牌已经使用，弃使用者剩余手牌不会撤销处理中牌。",
+                "保命先核对当前牌如何响应、清绝是否已用、可见救援。情逝先弃牌后才可能伤害后摸牌，不能预支新牌防御。",
+                "绝决在回合结束触发；失去所有手牌只满足条件，不能立即让人掉血。先检查自己能否活到回合结束。用最后一张闪也可能形成空手条件。"
+              ]
+            }
+          ],
+          "ALLY": [
+            {
+              "player": "P4",
+              "general_id": "boundary.界张角",
+              "knowledge": [
+                "队友配合其闪雷击前核对闪、改判资源、伤害来源与连环；合法杀队友只是候选，不意味着收益一定为正。"
+              ]
+            }
+          ],
+          "ENEMY": [
+            {
+              "player": "P2",
+              "general_id": "standard.zhang_fei",
+              "knowledge": [
+                "先处理当前已经使用的杀，再考虑后续杀和蛇矛资源。弃其剩余手牌不会撤销处理中杀；没有剩余资源时不预设还有多刀。"
+              ]
+            },
+            {
+              "player": "P3",
+              "general_id": "boundary.界甄姬",
+              "knowledge": [
+                "检查她本人是否参与当前响应。倾国不是无牌造闪，洛神也不是濒死时自动抽救援牌；本人使用闪不等于队友张角使用闪。"
+              ]
+            }
+          ],
+          "INTERACTION": [],
+          "MISTAKES": [],
+          "missing_packs": [],
+          "scope": "仅当前在场且版本匹配的知识包；标签与策略是推断，原始规则、合法候选与当前状态优先。"
+        },
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "players": {
+            "P1": {
+              "gender": "male",
+              "alive": true,
+              "hp": 1,
+              "max_hp": 4,
+              "hand_count": 1,
+              "general_id": "ji.张春华",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 1,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false,
+              "ji_qingshi_used": 0,
+              "ji_empty_hand_seen": false,
+              "ji_qingjue_used": true,
+              "ji_skip_draw": false
+            },
+            "P2": {
+              "gender": "male",
+              "alive": true,
+              "hp": 1,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.zhang_fei",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 2,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false
+            },
+            "P3": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "boundary.界甄姬",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 3,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false
+            },
+            "P4": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "boundary.界张角",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 4,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false
+            }
+          },
+          "visible_hands": {
+            "P1": [
+              {
+                "uid": "only_flash",
+                "name": "闪",
+                "suit": "heart",
+                "rank": 2
+              }
+            ],
+            "P4": []
+          },
+          "seat_order": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "teams": [
+            [
+              "P1",
+              "P4"
+            ],
+            [
+              "P2",
+              "P3"
+            ]
+          ],
+          "current_player": "P2",
+          "current_phase": "play",
+          "phase_id": "initial",
+          "slash_used": 1,
+          "alcohol_used": 0,
+          "drunk": {},
+          "skill_counters": {
+            "zhiheng": 0,
+            "shemao": 0
+          },
+          "phase_skill_used": {
+            "P1": [],
+            "P2": [],
+            "P3": [],
+            "P4": []
+          },
+          "round_skill_used": {},
+          "round_id": 1,
+          "turn_damaged_roles": [],
+          "response_window": {
+            "active": true,
+            "window_id": "W11",
+            "actor": "P1",
+            "source": "P2",
+            "target": "P1",
+            "required_operation": "use_card",
+            "card_name": "闪",
+            "remaining": 1,
+            "kind": "slash",
+            "source_hand_count_at_target_specified": 0,
+            "target_hand_count_at_target_specified": 1,
+            "ignore_armor": false,
+            "armor_attempted": false
+          },
+          "public_history": [],
+          "harvest_pool": [],
+          "turn_skips": {},
+          "hidden_information": [
+            "enemy_hands",
+            "deck_order",
+            "future_draws"
+          ]
+        },
+        "card_rules": [
+          {
+            "card_name": "闪",
+            "rule_text": "以你为目标的【杀】生效前使用/打出，抵消此【杀】；也用于响应【万箭齐发】。通常只能在回合外（被指定为目标时）打出，不能主动使用。"
+          }
+        ],
+        "confirmed_rule_supplements": {
+          "guidao": "用户本轮确认：打出黑色手牌或装备替换判定；界张角获得换下的原判定牌。替换牌成为最终判定牌。",
+          "luoshen": "按库内文本：黑判获得并可继续；红判也获得，但停止。鬼道换成黑色后，甄姬获得替换牌，张角获得原牌。",
+          "leiji": "仅界张角自己使用或打出闪触发；自己的八卦阵虚拟闪也触发。甄姬倾国闪不触发张角雷击。雷击是技能伤害，不能直接用闪或无懈抵消，鬼道可改判。",
+          "team_attack": "合法杀可以指定队友；队友张角若用闪响应可发动雷击。仍须比较用杀和闪的成本、无闪或装备强中风险、敌方削牌及连环伤害，不能默认队友必有闪。",
+          "ji_zhangchunhua": {
+            "scope": "极张春华测试版",
+            "user_confirmed": "情逝在单目标指定后、响应前发动；双方各弃手牌或装备，不足全弃；X在发动时确定；该次牌实际造成伤害才摸X张。",
+            "simulator_interpretation": "每次用牌结算结束统一摸一次；绝决记录本回合非空手牌变为空，补牌不清除；清绝限定回复至1并跳过下次正常摸牌。ji_qingjue_used表示清绝已使用，true不能再自救。技能次数每个角色回合重置。",
+            "source_limit": "缺失的体力上限等由测试局面明确提供，不能当作来源属性。"
+          }
+        },
+        "hand_combo_context": {},
+        "teammate_intents": {},
+        "previous_team_intent": "",
+        "skill_dossiers": [
+          {
+            "player": "P1",
+            "general_id": "ji.张春华",
+            "general": "极张春华",
+            "relation": "self",
+            "skills": [
+              {
+                "skill_id": "ji.张春华.skill_1",
+                "display_name": "绝决",
+                "rule_text": "锁定技，任意角色回合结束时，若你本回合失去过所有手牌，你令一名角色失去1点体力。"
+              },
+              {
+                "skill_id": "ji.张春华.skill_2",
+                "display_name": "情逝",
+                "rule_text": "每回合限两次，你对其他角色使用牌时，或其他角色对你使用牌时，若目标数为一，你可以弃置你与其各X张牌（不足则全弃）。然后若该牌造成伤害，你摸X张牌。（X为你已损失体力值且至少为1）"
+              },
+              {
+                "skill_id": "ji.张春华.skill_3",
+                "display_name": "清绝",
+                "rule_text": "限定技，当你进入濒死状态时，你可回复体力至1点并跳过下个摸牌阶段。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          },
+          {
+            "player": "P2",
+            "general_id": "standard.zhang_fei",
+            "general": "张飞",
+            "relation": "enemy",
+            "skills": [
+              {
+                "skill_id": "standard.zhang_fei.skill_1",
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "skill_id": "standard.zhang_fei.skill_2",
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          },
+          {
+            "player": "P3",
+            "general_id": "boundary.界甄姬",
+            "general": "界甄姬",
+            "relation": "enemy",
+            "skills": [
+              {
+                "skill_id": "boundary.界甄姬.skill_1",
+                "display_name": "洛神",
+                "rule_text": "准备阶段，你可以进行判定，若结果为：1.黑色，你获得此牌，然后你可以重复此流程；2.红色，你获得此牌，然后结束此流程。"
+              },
+              {
+                "skill_id": "boundary.界甄姬.skill_2",
+                "display_name": "倾国",
+                "rule_text": "你可以将一张黑色手牌当【闪】使用或打出。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          },
+          {
+            "player": "P4",
+            "general_id": "boundary.界张角",
+            "general": "界张角",
+            "relation": "ally",
+            "skills": [
+              {
+                "skill_id": "boundary.界张角.skill_1",
+                "display_name": "雷击",
+                "rule_text": "你使用或打出【闪】时，可以令一名其他角色进行判定，若结果为：黑桃，你对其造成2点雷电伤害；梅花，你回复1点体力，并对其造成1点雷电伤害。"
+              },
+              {
+                "skill_id": "boundary.界张角.skill_2",
+                "display_name": "鬼道",
+                "rule_text": "当一名角色的判定牌生效前，你可以打出一张黑色牌替换之。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          }
+        ],
+        "legal_candidate_table": {
+          "columns": [
+            "actor",
+            "candidate_id",
+            "card_uid",
+            "context",
+            "effective_card_name",
+            "targets",
+            "type"
+          ],
+          "rows": [
+            [
+              [
+                0,
+                "P1"
+              ],
+              [
+                1,
+                "A000"
+              ],
+              [
+                5,
+                []
+              ],
+              [
+                6,
+                "decline_response"
+              ]
+            ],
+            [
+              [
+                0,
+                "P1"
+              ],
+              [
+                1,
+                "A001"
+              ],
+              [
+                2,
+                "only_flash"
+              ],
+              [
+                3,
+                {
+                  "is_response": true,
+                  "window_id": "W11",
+                  "remaining": 1
+                }
+              ],
+              [
+                4,
+                "闪"
+              ],
+              [
+                5,
+                []
+              ],
+              [
+                6,
+                "use_card"
+              ]
+            ]
+          ]
+        },
+        "attack_risk_context": {
+          "enemy_counterattack_checks": [],
+          "scope": "公开条件的风险说明，没有虚构闪概率，没有禁止任何合法目标。"
+        },
+        "packet_scope": "候选表每行是一个完整合法动作；键缺失与null不同。技能原文与可见状态完整保留；收益由模型推理。"
+      }
+    }
+  ],
+  "scope": "Two fixed four-general windows, one sample per mode per window. Window knowledge enabled in all modes. No retries or game execution. Late answers only observed.",
+  "thinking_generation_cap": 8192,
+  "request_timeout_seconds": 55,
+  "deadline_seconds": 7,
+  "cost_scope": "Reported tokens only; no billing estimate.",
+  "summary": {
+    "none": {
+      "samples": 2,
+      "valid_7s": 2,
+      "eventual_valid": 2,
+      "recommended": 2,
+      "severe": 0,
+      "median_ms": 1634.0,
+      "elapsed_ms": [
+        1654,
+        1614
+      ],
+      "prompt_tokens": 6954,
+      "completion_tokens": 120,
+      "reasoning_tokens": 0,
+      "usage_unknown": 0
+    },
+    "low": {
+      "samples": 2,
+      "valid_7s": 1,
+      "eventual_valid": 2,
+      "recommended": 2,
+      "severe": 0,
+      "median_ms": 6447.5,
+      "elapsed_ms": [
+        5791,
+        7104
+      ],
+      "prompt_tokens": 7004,
+      "completion_tokens": 2169,
+      "reasoning_tokens": 2036,
+      "usage_unknown": 0
+    },
+    "high": {
+      "samples": 2,
+      "valid_7s": 0,
+      "eventual_valid": 2,
+      "recommended": 2,
+      "severe": 0,
+      "median_ms": 7997.0,
+      "elapsed_ms": [
+        8156,
+        7838
+      ],
+      "prompt_tokens": 7004,
+      "completion_tokens": 2670,
+      "reasoning_tokens": 2542,
+      "usage_unknown": 0
+    }
+  },
+  "identical_messages_per_case": true
+}

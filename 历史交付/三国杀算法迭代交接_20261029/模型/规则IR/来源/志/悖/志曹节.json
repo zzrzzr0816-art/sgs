@@ -1,0 +1,546 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "志/悖/志曹节",
+  "general_id": "zhi.曹节",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将文本/志/悖/志曹节.txt",
+    "sha256": "8d8fa40e028b568537d2eaf17fecc597dd78f5652ac814a4714fb7c9c8c3ed12",
+    "raw_text": "志曹节\r\n\r\n【违器】 [移志技]，游戏开始时，你选择一名其他角色。“违器”角色出牌阶段开始时，你可以观看其手牌并选择至多X张牌（X为你当前体力），本回合其使用这些牌结算结束后，昔：须交给你一张手牌；今：你可以使用一张同名牌。\r\n【向义】 每回合各限一次，当“违器”角色造成伤害后，你可以摸两张牌；当你于回合外造成伤害后，你可以令“违器”角色将手牌摸至X张（X为你的手牌数且至多为5）。\r\n（机制说明·移志技：移志技具有“昔”和“今”两种技能状态及其对应效果，同一时间只有一种效果生效；游戏开始时，移志技处于“昔”状态，当你执行“移志”后，会切换到另一种状态；如无额外说明，每局游戏仅可执行一次“移志”。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "zhi.曹节.skill_1",
+      "name": "违器",
+      "source_text": "[移志技]，游戏开始时，你选择一名其他角色。“违器”角色出牌阶段开始时，你可以观看其手牌并选择至多X张牌（X为你当前体力），本回合其使用这些牌结算结束后，昔：须交给你一张手牌；今：你可以使用一张同名牌。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "MATCH_START"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": true,
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "ref": "owner"
+                    }
+                  ],
+                  "min": 1,
+                  "max": 1
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "SET_STATE",
+                "name": "weiqi_target",
+                "value": {
+                  "ref": "choice.target"
+                },
+                "scope": "MATCH"
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "PHASE_START_PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "op": "STATE",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "weiqi_target"
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "watched",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "CARDS",
+                "optional": false,
+                "selector": {
+                  "owner": {
+                    "ref": "event.source"
+                  },
+                  "zones": [
+                    "HAND"
+                  ],
+                  "min": 0,
+                  "max": {
+                    "op": "HP",
+                    "args": [
+                      {
+                        "ref": "owner"
+                      }
+                    ]
+                  },
+                  "attributes": "EFFECTIVE"
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "PRIVATE_VIEW",
+                "player": {
+                  "ref": "owner"
+                },
+                "cards": {
+                  "op": "PLAYER_CARDS",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    [
+                      "HAND"
+                    ]
+                  ]
+                }
+              },
+              {
+                "op": "ANNOTATE_CARD",
+                "cards": {
+                  "ref": "choice.watched"
+                },
+                "tag": "违器",
+                "duration": "TURN_END",
+                "visibility": [
+                  {
+                    "ref": "owner"
+                  }
+                ]
+              },
+              {
+                "op": "SUBSCRIBE",
+                "node": "CARD_USE_END",
+                "condition": {
+                  "op": "AND",
+                  "args": [
+                    {
+                      "op": "EQ",
+                      "args": [
+                        {
+                          "ref": "event.source"
+                        },
+                        {
+                          "op": "STATE",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "weiqi_target"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "op": "HISTORY",
+                      "args": [
+                        "WEIQI_WATCHED_CARD",
+                        {
+                          "op": "EVENT_CARD",
+                          "args": []
+                        },
+                        "EVENT"
+                      ]
+                    }
+                  ]
+                },
+                "effects": [
+                  {
+                    "op": "IF",
+                    "condition": {
+                      "op": "EQ",
+                      "args": [
+                        {
+                          "op": "STATE",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "will"
+                          ]
+                        },
+                        "XI"
+                      ]
+                    },
+                    "then": [
+                      {
+                        "op": "SELECT_CARDS",
+                        "choice": {
+                          "id": "cards",
+                          "player": {
+                            "ref": "owner"
+                          },
+                          "type": "CARDS",
+                          "optional": false,
+                          "selector": {
+                            "owner": {
+                              "ref": "event.source"
+                            },
+                            "zones": [
+                              "HAND"
+                            ],
+                            "min": 1,
+                            "max": 1,
+                            "attributes": "EFFECTIVE"
+                          }
+                        },
+                        "player": {
+                          "ref": "event.source"
+                        }
+                      },
+                      {
+                        "op": "MOVE_CARDS",
+                        "cards": {
+                          "ref": "choice.cards"
+                        },
+                        "zone": "HAND",
+                        "owner": {
+                          "ref": "owner"
+                        }
+                      }
+                    ],
+                    "otherwise": [
+                      {
+                        "op": "SELECT_CARDS",
+                        "choice": {
+                          "id": "same_name",
+                          "player": {
+                            "ref": "owner"
+                          },
+                          "type": "CARDS",
+                          "optional": false,
+                          "selector": {
+                            "owner": {
+                              "ref": "owner"
+                            },
+                            "zones": [
+                              "HAND"
+                            ],
+                            "min": 1,
+                            "max": 1,
+                            "attributes": "EFFECTIVE",
+                            "names": [
+                              {
+                                "op": "CARD_PROPERTY",
+                                "args": [
+                                  {
+                                    "op": "EVENT_CARD",
+                                    "args": []
+                                  },
+                                  "name"
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        "player": {
+                          "ref": "owner"
+                        },
+                        "optional": true
+                      },
+                      {
+                        "op": "USE_CARD",
+                        "player": {
+                          "ref": "owner"
+                        },
+                        "cards": {
+                          "ref": "choice.same_name"
+                        },
+                        "virtual": false,
+                        "targets": {
+                          "ref": "choice.targets"
+                        },
+                        "optional": true,
+                        "validation": [
+                          "SKILL_GRANTED_USE_WINDOW",
+                          "NORMAL_TARGETS",
+                          "NORMAL_DISTANCE",
+                          "NORMAL_QUOTA"
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "expires": "TURN_END"
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          }
+        ],
+        "state": {
+          "will": {
+            "initial": "XI",
+            "scope": "MATCH"
+          },
+          "will_shift_limit": {
+            "initial": 1,
+            "scope": "MATCH"
+          },
+          "weiqi_target": {
+            "initial": null,
+            "scope": "MATCH"
+          }
+        },
+        "rule_dependencies": [
+          "YIZHI_GENERIC_ACTIVATION_WINDOW_NOT_SPECIFIED"
+        ],
+        "mechanisms": [
+          "YIZHI"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "zhi.曹节.skill_1",
+        "source_sha256": "4582b5d82789d86fb6173bf34414bbb0f228d162d6b7f222160762fc5351cd66"
+      },
+      "rule_ir_sha256": "bd91b8a370d3959f62119586f4b69a58399f027a53ba81d6760699fb4cfc26b6"
+    },
+    {
+      "skill_id": "zhi.曹节.skill_2",
+      "name": "向义",
+      "source_text": "每回合各限一次，当“违器”角色造成伤害后，你可以摸两张牌；当你于回合外造成伤害后，你可以令“违器”角色将手牌摸至X张（X为你的手牌数且至多为5）。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "AFTER_DAMAGE_CAUSED"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "op": "STATE",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "weiqi_target"
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "DRAW",
+                "player": {
+                  "ref": "owner"
+                },
+                "count": 2,
+                "endpoint": "TOP"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id",
+                  "DAMAGE_BY_WEIQI"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "AFTER_DAMAGE_CAUSED"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "NOT",
+                  "args": [
+                    {
+                      "op": "OWNER_TURN",
+                      "args": []
+                    }
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "DRAW",
+                "player": {
+                  "op": "STATE",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "weiqi_target"
+                  ]
+                },
+                "count": {
+                  "op": "MAX",
+                  "args": [
+                    0,
+                    {
+                      "op": "SUB",
+                      "args": [
+                        {
+                          "op": "MIN",
+                          "args": [
+                            5,
+                            {
+                              "op": "HAND_COUNT",
+                              "args": [
+                                {
+                                  "ref": "owner"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "op": "HAND_COUNT",
+                          "args": [
+                            {
+                              "op": "STATE",
+                              "args": [
+                                {
+                                  "ref": "owner"
+                                },
+                                "weiqi_target"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "endpoint": "TOP"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id",
+                  "OWNER_OUTSIDE_TURN_DAMAGE"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "zhi.曹节.skill_2",
+        "source_sha256": "1816efaeadcf95cee21fa46b1e727ec4d34e21b95aaac65f28bb0bd54202d688"
+      },
+      "rule_ir_sha256": "c63d3f1e85237b544ab95e90ac0dd0508cae325bcff564aac1ab031f0b7b96b7"
+    }
+  ],
+  "mechanism_contracts": {
+    "YIZHI": {
+      "evidence_sha256": "a7f50db01c0f5f7fcd854d359f80c17e291d52088e93ef52d20dfc0b9b283219",
+      "contract": {
+        "states": [
+          "XI",
+          "JIN"
+        ],
+        "initial": "XI",
+        "simultaneous_active_states": 1,
+        "switch": "TO_OTHER_STATE",
+        "usage_limit": {
+          "scope": "MATCH",
+          "count": 1,
+          "skill_override_allowed": true
+        },
+        "activation_window": {
+          "ref": "skill.will_shift_timing"
+        }
+      }
+    }
+  }
+}

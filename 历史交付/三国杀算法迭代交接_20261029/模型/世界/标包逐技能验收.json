@@ -1,0 +1,762 @@
+{
+  "tests_run": 76,
+  "passed": true,
+  "characters": [
+    {
+      "template_id": "标/主/刘备",
+      "skills": [
+        {
+          "name": "仁德",
+          "skill_id": "standard.liu_bei.skill_1",
+          "activation_type": "ACTIVE",
+          "timing": [
+            {
+              "event": "PHASE_ACTIVE_WINDOW",
+              "phase": "PLAY"
+            },
+            {
+              "event": "AFTER_CARD_MOVE"
+            },
+            {
+              "event": "COUNTER_CHANGED"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_rende_illegal_dodge_full_hp_peach_and_used_slash_blocked",
+            "test_standard_models.StandardModelsTests.test_rende_second_card_reward_only_once_not_heal",
+            "test_standard_models.StandardModelsTests.test_rende_slash_suspends_until_response_and_skill_resume",
+            "test_timing_usage.TimingUsageTests.test_rende_counter_and_choice_are_children_of_real_move",
+            "test_review_followup.ReviewFollowupTests.test_rende_four_single_gifts_open_exactly_one_choice"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/主/孙权",
+      "skills": [
+        {
+          "name": "制衡",
+          "skill_id": "standard.sun_quan.skill_1",
+          "activation_type": "ACTIVE",
+          "timing": [
+            {
+              "event": "PHASE_ACTIVE_WINDOW",
+              "phase": "PLAY"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_zhiheng_equipment_cost_and_exact_draw_count"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/主/曹操",
+      "skills": [
+        {
+          "name": "奸雄",
+          "skill_id": "standard.cao_cao.skill_1",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": [
+            {
+              "event": "AFTER_DAMAGE"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_jianxiong_does_not_trigger_for_non_use_damage",
+            "test_standard_models.StandardModelsTests.test_jianxiong_used_card_acquired_same_name_once_and_phase_reset"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/华/大乔",
+      "skills": [
+        {
+          "name": "国色",
+          "skill_id": "standard.da_qiao.skill_1",
+          "activation_type": "TRANSFORMATION",
+          "timing": [
+            {
+              "event": "PHASE_ACTIVE_WINDOW",
+              "phase": "PLAY"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_guose_real_carrier_delayed_name_and_skip_play"
+          ],
+          "status": "PASS"
+        },
+        {
+          "name": "流离",
+          "skill_id": "standard.da_qiao.skill_2",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": [
+            {
+              "event": "BECOME_TARGET"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_liuli_discard_and_redirect_before_new_target_confirmation"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/华/孙尚香",
+      "skills": [
+        {
+          "name": "枭姬",
+          "skill_id": "standard.sun_shangxiang.skill_1",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": [
+            {
+              "event": "AFTER_CARD_MOVE"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_xiaoji_choices_are_per_lost_equipment"
+          ],
+          "status": "PASS"
+        },
+        {
+          "name": "结姻",
+          "skill_id": "standard.sun_shangxiang.skill_2",
+          "activation_type": "ACTIVE",
+          "timing": [
+            {
+              "event": "PHASE_ACTIVE_WINDOW",
+              "phase": "PLAY"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_jieyin_gender_cost_both_draw_and_quota"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/华/小乔",
+      "skills": [
+        {
+          "name": "天香",
+          "skill_id": "standard.xiao_qiao.skill_1",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": [
+            {
+              "event": "BEFORE_DAMAGE"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_tianxiang_dead_recipient_does_not_draw",
+            "test_standard_models.StandardModelsTests.test_tianxiang_waits_for_rescue_then_draws_final_lost_hp"
+          ],
+          "status": "PASS"
+        },
+        {
+          "name": "红颜",
+          "skill_id": "standard.xiao_qiao.skill_2",
+          "activation_type": "LOCKED",
+          "timing": [
+            {
+              "event": "CARD_PROPERTY_QUERY"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_hongyan_printed_properties_unchanged_and_judgment_transformed"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/华/甄姬",
+      "skills": [
+        {
+          "name": "洛神",
+          "skill_id": "standard.zhen_ji.skill_1",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": [
+            {
+              "event": "PHASE_START_PREPARE"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_luoshen_black_gain_repeat_then_red_stop"
+          ],
+          "status": "PASS"
+        },
+        {
+          "name": "倾国",
+          "skill_id": "standard.zhen_ji.skill_2",
+          "activation_type": "TRANSFORMATION",
+          "timing": [
+            {
+              "event": "RESPONSE_WINDOW_OPEN",
+              "responses": [
+                "闪"
+              ]
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_qingguo_response_consumes_black_hand_without_attack_effect"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/华/黄月英",
+      "skills": [
+        {
+          "name": "集智",
+          "skill_id": "standard.huang_yueying.skill_1",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": [
+            {
+              "event": "CARD_USING"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_jizhi_requires_choice_and_can_decline"
+          ],
+          "status": "PASS"
+        },
+        {
+          "name": "奇才",
+          "skill_id": "standard.huang_yueying.skill_2",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": [
+            {
+              "event": "RULE_QUERY"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_qicai_trick_distance_query"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/名/华佗",
+      "skills": [
+        {
+          "name": "急救",
+          "skill_id": "standard.hua_tuo.skill_1",
+          "activation_type": "TRANSFORMATION",
+          "timing": [
+            {
+              "event": "DYING_RESPONSE",
+              "responses": [
+                "桃"
+              ]
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_jijiu_outside_turn_rescue_and_own_turn_rejected"
+          ],
+          "status": "PASS"
+        },
+        {
+          "name": "青囊",
+          "skill_id": "standard.hua_tuo.skill_2",
+          "activation_type": "ACTIVE",
+          "timing": [
+            {
+              "event": "PHASE_ACTIVE_WINDOW",
+              "phase": "PLAY"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_qingnang_legal_cost_recovery_and_phase_quota"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/名/华雄",
+      "skills": [
+        {
+          "name": "耀武",
+          "skill_id": "standard.hua_xiong.skill_1",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": [
+            {
+              "event": "TARGET_CONFIRMED"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_yaowu_red_blocks_response_black_draws"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/名/吕布",
+      "skills": [
+        {
+          "name": "无双",
+          "skill_id": "standard.lv_bu.skill_1",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": [
+            {
+              "event": "RULE_QUERY"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_wushuang_duel_opponent_two_slashes_owner_one",
+            "test_standard_models.StandardModelsTests.test_wushuang_two_dodges_sequentially"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/名/袁术",
+      "skills": [
+        {
+          "name": "同疾",
+          "skill_id": "standard.yuan_shu.skill_1",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": [
+            {
+              "event": "BECOME_TARGET"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_tongji_choice_belongs_original_target_and_gifts_to_owner"
+          ],
+          "status": "PASS"
+        },
+        {
+          "name": "妄尊",
+          "skill_id": "standard.yuan_shu.skill_2",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": [
+            {
+              "event": "PHASE_START_PREPARE"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_wangzun_prepare_only_and_turn_end_expiry"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/猛/夏侯惇",
+      "skills": [
+        {
+          "name": "刚烈",
+          "skill_id": "standard.xiahou_dun.skill_1",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": [
+            {
+              "event": "AFTER_DAMAGE"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_ganglie_insufficient_hand_can_take_damage",
+            "test_standard_models.StandardModelsTests.test_ganglie_source_discard_and_source_absent"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/猛/甘宁",
+      "skills": [
+        {
+          "name": "奇袭",
+          "skill_id": "standard.gan_ning.skill_1",
+          "activation_type": "TRANSFORMATION",
+          "timing": [
+            {
+              "event": "PHASE_ACTIVE_WINDOW",
+              "phase": "PLAY"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_qixi_discard_target_equipment_and_cleanup_conversion_material"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/猛/许褚",
+      "skills": [
+        {
+          "name": "裸衣",
+          "skill_id": "standard.xu_chu.skill_1",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": [
+            {
+              "event": "DAMAGE_MODIFY"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_luoyi_real_cost_and_damage_modification"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/猛/黄盖",
+      "skills": [
+        {
+          "name": "苦肉",
+          "skill_id": "standard.huang_gai.skill_1",
+          "activation_type": "ACTIVE",
+          "timing": [
+            {
+              "event": "PHASE_ACTIVE_WINDOW",
+              "phase": "PLAY"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_kurou_repeat_and_dying_continuation"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/虎/关羽",
+      "skills": [
+        {
+          "name": "武圣",
+          "skill_id": "standard.guan_yu.skill_1",
+          "activation_type": "TRANSFORMATION",
+          "timing": [
+            {
+              "event": "PHASE_ACTIVE_WINDOW",
+              "phase": "PLAY"
+            },
+            {
+              "event": "RESPONSE_WINDOW_OPEN",
+              "responses": [
+                "杀"
+              ]
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_wusheng_red_equipment_conversion_and_wrong_color_rejected"
+          ],
+          "status": "PASS"
+        },
+        {
+          "name": "青龙",
+          "skill_id": "standard.guan_yu.skill_2",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": [
+            {
+              "event": "RULE_QUERY"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_qinglong_followup_original_target_unlimited_no_counter_reset"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/虎/张飞",
+      "skills": [
+        {
+          "name": "咆哮",
+          "skill_id": "standard.zhang_fei.skill_1",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": [
+            {
+              "event": "RULE_QUERY"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_paoxiao_repeated_slash_and_disable",
+            "test_review_followup.ReviewFollowupTests.test_paoxiao_query_source_is_recorded_without_changing_card_origin"
+          ],
+          "status": "PASS"
+        },
+        {
+          "name": "蛇矛",
+          "skill_id": "standard.zhang_fei.skill_2",
+          "activation_type": "TRANSFORMATION",
+          "timing": [
+            {
+              "event": "PHASE_ACTIVE_WINDOW",
+              "phase": "PLAY"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_shemao_local_unlimited_distance_and_phase_quota"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/虎/赵云",
+      "skills": [
+        {
+          "name": "龙胆",
+          "skill_id": "standard.zhao_yun.skill_1",
+          "activation_type": "TRANSFORMATION",
+          "timing": [
+            {
+              "event": "PHASE_ACTIVE_WINDOW",
+              "phase": "PLAY"
+            },
+            {
+              "event": "RESPONSE_WINDOW_OPEN",
+              "responses": [
+                "杀",
+                "闪"
+              ]
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_longdan_dodge_to_slash_and_slash_to_dodge"
+          ],
+          "status": "PASS"
+        },
+        {
+          "name": "青釭",
+          "skill_id": "standard.zhao_yun.skill_2",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": [
+            {
+              "event": "RULE_QUERY"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_qinggang_virtual_weapon_and_real_weapon_replacement"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/虎/马超",
+      "skills": [
+        {
+          "name": "马术",
+          "skill_id": "standard.ma_chao.skill_1",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": [
+            {
+              "event": "RULE_QUERY"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_mashu_directed_distance"
+          ],
+          "status": "PASS"
+        },
+        {
+          "name": "铁骑",
+          "skill_id": "standard.ma_chao.skill_2",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": [
+            {
+              "event": "TARGET_CONFIRMED"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_tieqi_red_no_dodge_black_gain"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/虎/黄忠",
+      "skills": [
+        {
+          "name": "烈弓",
+          "skill_id": "standard.huang_zhong.skill_1",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": [
+            {
+              "event": "TARGET_CONFIRMED"
+            },
+            {
+              "event": "RULE_QUERY"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_liegong_distance_and_no_dodge_at_confirmed_target"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/谋/司马懿",
+      "skills": [
+        {
+          "name": "反馈",
+          "skill_id": "standard.sima_yi.skill_1",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": [
+            {
+              "event": "AFTER_DAMAGE"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_fankui_obtains_source_card_only_after_damage"
+          ],
+          "status": "PASS"
+        },
+        {
+          "name": "鬼才",
+          "skill_id": "standard.sima_yi.skill_2",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": [
+            {
+              "event": "JUDGMENT_REPLACE"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_guicai_played_replacement_discard_old_and_recompute"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/谋/吕蒙",
+      "skills": [
+        {
+          "name": "克己",
+          "skill_id": "standard.lv_meng.skill_1",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": [
+            {
+              "event": "CARD_USING"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_keji_basic_use_draw_and_expiring_hand_limit"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/谋/周瑜",
+      "skills": [
+        {
+          "name": "反间",
+          "skill_id": "standard.zhou_yu.skill_1",
+          "activation_type": "ACTIVE",
+          "timing": [
+            {
+              "event": "PHASE_ACTIVE_WINDOW",
+              "phase": "PLAY"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_fanjian_target_suit_then_seeded_random_gain"
+          ],
+          "status": "PASS"
+        },
+        {
+          "name": "英姿",
+          "skill_id": "standard.zhou_yu.skill_2",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": [
+            {
+              "event": "DRAW_MODIFY"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_yingzi_only_normal_phase_draw"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/谋/郭嘉",
+      "skills": [
+        {
+          "name": "天妒",
+          "skill_id": "standard.guo_jia.skill_1",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": [
+            {
+              "event": "JUDGMENT_RESULT"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_tiandu_obtains_judgment_before_cleanup"
+          ],
+          "status": "PASS"
+        },
+        {
+          "name": "遗计",
+          "skill_id": "standard.guo_jia.skill_2",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": [
+            {
+              "event": "AFTER_DAMAGE"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_yiji_per_damage_point_distribute_top_cards",
+            "test_standard_models.StandardModelsTests.test_yiji_private_view_choice_is_exposed_without_silent_allocation"
+          ],
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "template_id": "标/谋/陆逊",
+      "skills": [
+        {
+          "name": "谦逊",
+          "skill_id": "standard.lu_xun.skill_1",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": [
+            {
+              "event": "RULE_QUERY"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_qianxun_target_prohibition"
+          ],
+          "status": "PASS"
+        },
+        {
+          "name": "连营",
+          "skill_id": "standard.lu_xun.skill_2",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": [
+            {
+              "event": "AFTER_CARD_MOVE"
+            }
+          ],
+          "passed_minimal_tests": [
+            "test_standard_models.StandardModelsTests.test_lianying_only_on_loss_of_last_hand"
+          ],
+          "status": "PASS"
+        }
+      ]
+    }
+  ],
+  "scope": "Explicit named minimal skill tests, not exhaustive rule certification or AI coverage",
+  "general_count": 26,
+  "skill_count": 41
+}

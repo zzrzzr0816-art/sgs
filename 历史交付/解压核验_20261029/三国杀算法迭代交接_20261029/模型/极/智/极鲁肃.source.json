@@ -1,0 +1,249 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "极/智/极鲁肃",
+  "general_id": "ji.鲁肃",
+  "display_name": "极鲁肃",
+  "package": "极",
+  "category": "智",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "极",
+      "sub": "智",
+      "name": "极鲁肃",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/极/智/极鲁肃.txt",
+    "sha256": "e3fa0eabb0f8b0b0f3d07ffd45111e92b894f26c364f565eaaecfd836dfe2b38",
+    "raw_text": "极鲁肃\r\n\r\n【虑远】 每回合限一次，一名角色每回合首次于其摸牌阶段外获得牌后，若其手牌中没有以此法获得过的牌，你可令其从牌堆中获得一张【杀】或【闪】。\r\n【合纵】 出牌阶段各限一次，你可令一名角色：1.使用一张非虚拟非转化的【杀】（此【杀】无距离和次数限制，且不计入次数）；2.重铸手牌中所有的【闪】。然后若其因此失去牌，你可以令其摸一张牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.鲁肃.skill_1",
+      "name": "虑远",
+      "source_text": "每回合限一次，一名角色每回合首次于其摸牌阶段外获得牌后，若其手牌中没有以此法获得过的牌，你可令其从牌堆中获得一张【杀】或【闪】。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/极/智/极鲁肃.txt",
+          "source_sha256": "e3fa0eabb0f8b0b0f3d07ffd45111e92b894f26c364f565eaaecfd836dfe2b38",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "AFTER_CARD_MOVE",
+        "optional": true,
+        "limit": 1,
+        "limit_scope": "TURN",
+        "when": {
+          "op": "SUPPORT_FIRST_OUTSIDE_DRAW_GAIN",
+          "args": []
+        },
+        "effects": [
+          {
+            "op": "SUPPORT_FIND_DEFENCE",
+            "names": [
+              "杀",
+              "闪"
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "AFTER_CARD_MOVE"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_move"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "AFTER_CARD_MOVE"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "TURN",
+            "increment": "ON_ACCEPTED_ACTIVATION"
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "ji.鲁肃.skill_2",
+      "name": "合纵",
+      "source_text": "出牌阶段各限一次，你可令一名角色：1.使用一张非虚拟非转化的【杀】（此【杀】无距离和次数限制，且不计入次数）；2.重铸手牌中所有的【闪】。然后若其因此失去牌，你可以令其摸一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/极/智/极鲁肃.txt",
+          "source_sha256": "e3fa0eabb0f8b0b0f3d07ffd45111e92b894f26c364f565eaaecfd836dfe2b38",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "target": {
+          "other": false
+        },
+        "support_modes": {
+          "modes": [
+            "SLASH",
+            "RECAST_DODGES"
+          ],
+          "scope": "PHASE",
+          "limit": 1,
+          "slash_names": [
+            "杀",
+            "火杀",
+            "雷杀"
+          ],
+          "recast_names": [
+            "闪"
+          ],
+          "physical_only": true,
+          "ignore_distance": true,
+          "ignore_limit": true,
+          "count_exempt": true
+        },
+        "effects": [
+          {
+            "op": "SUPPORT_COMMAND_CARD"
+          },
+          {
+            "op": "SUPPORT_OPTIONAL_LOSS_DRAW",
+            "count": 1
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "SELECTED_TARGETS_LIVING"
+          ],
+          "bindings": {
+            "target": [
+              "target"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": null,
+            "scope": null
+          }
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "effects",
+            0
+          ],
+          "flow": "REQUESTED_CARD_USE"
+        }
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

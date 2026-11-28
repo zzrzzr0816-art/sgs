@@ -1,0 +1,96 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "limited.谋吕蒙",
+  "display_name": "谋吕蒙",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "限定",
+  "source_category": "谋",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将原始信息/限定/谋/谋吕蒙.txt",
+    "sha256": "77e470ae6d9dd06dac1074ee28fd76181104538b181adb52903949a91200b4c0",
+    "raw_text": "谋吕蒙\r\n\r\n【克己】 出牌阶段各限一次，你可以选择一项执行对应效果：1.弃置一张手牌，获得1点护甲；2.流失1点体力，获得2点护甲。你的手牌上限+X（X为你的护甲值）。若你不处于濒死状态，你无法使用【桃】。\r\n【夺荆】 你使用【杀】指定一名其他角色为目标后，你可以失去1点护甲，令此【杀】无视防具，然后你获得其一张手牌，并且本阶段可以额外使用一次【杀】。\r\n（机制说明·护甲：护甲是一种特殊的资源，可以帮助角色抵挡所受到的伤害，上限为5点。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.谋吕蒙.skill_1",
+      "display_name": "克己",
+      "rule_text": "出牌阶段各限一次，你可以选择一项执行对应效果：1.弃置一张手牌，获得1点护甲；2.流失1点体力，获得2点护甲。你的手牌上限+X（X为你的护甲值）。若你不处于濒死状态，你无法使用【桃】。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "card_using"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/谋/谋吕蒙.txt",
+          "source_sha256": "77e470ae6d9dd06dac1074ee28fd76181104538b181adb52903949a91200b4c0",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "limited.谋吕蒙.skill_2",
+      "display_name": "夺荆",
+      "rule_text": "你使用【杀】指定一名其他角色为目标后，你可以失去1点护甲，令此【杀】无视防具，然后你获得其一张手牌，并且本阶段可以额外使用一次【杀】。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/谋/谋吕蒙.txt",
+          "source_sha256": "77e470ae6d9dd06dac1074ee28fd76181104538b181adb52903949a91200b4c0",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [
+    "（机制说明·护甲：护甲是一种特殊的资源，可以帮助角色抵挡所受到的伤害，上限为5点。）"
+  ],
+  "source_issues": []
+}

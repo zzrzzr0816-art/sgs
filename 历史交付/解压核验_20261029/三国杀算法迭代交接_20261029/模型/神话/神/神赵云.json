@@ -1,0 +1,125 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "神话/神/神赵云",
+  "general_id": "myth.神赵云",
+  "display_name": "神赵云",
+  "package": "神话",
+  "category": "神",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 2,
+    "max_hp": 2,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "神话",
+      "sub": "神",
+      "name": "神赵云",
+      "hp": 2,
+      "max": 2,
+      "armor": 0,
+      "marks": "",
+      "note": "2体力"
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/神话/神/神赵云.txt",
+    "sha256": "8415fd99d0ea83b21ee7f9ee795d9003d67ec845504325ff083b09050a645795",
+    "raw_text": "神赵云\r\n\r\n【绝境】 锁定技，你的手牌上限+2；当你进入或脱离濒死状态时，你摸一张牌。\r\n【龙魂】 你可以将至多两张同花色的牌按以下规则使用或打出：红桃当【桃】；方块当火【杀】；梅花当【闪】；黑桃当【无懈可击】。若你以此法使用了两张红色牌，则此牌回复值或伤害值+1。若你以此法使用了两张黑色牌，则你弃置当前回合角色一张牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myth.神赵云.skill_1",
+      "name": "绝境",
+      "source_text": "锁定技，你的手牌上限+2；当你进入或脱离濒死状态时，你摸一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/神话/神/神赵云.txt",
+          "source_sha256": "8415fd99d0ea83b21ee7f9ee795d9003d67ec845504325ff083b09050a645795",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myth.神赵云.skill_2",
+      "name": "龙魂",
+      "source_text": "你可以将至多两张同花色的牌按以下规则使用或打出：红桃当【桃】；方块当火【杀】；梅花当【闪】；黑桃当【无懈可击】。若你以此法使用了两张红色牌，则此牌回复值或伤害值+1。若你以此法使用了两张黑色牌，则你弃置当前回合角色一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/神话/神/神赵云.txt",
+          "source_sha256": "8415fd99d0ea83b21ee7f9ee795d9003d67ec845504325ff083b09050a645795",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property",
+        "card_move",
+        "damage",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

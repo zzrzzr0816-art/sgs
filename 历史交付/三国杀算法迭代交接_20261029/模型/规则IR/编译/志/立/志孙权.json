@@ -1,0 +1,672 @@
+{
+  "schema_version": "structured-character-rules/1.0",
+  "template_id": "志/立/志孙权",
+  "general_id": "zhi.孙权",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "mechanism_contracts": {
+    "CHENGQI_JINXUE": {
+      "evidence_sha256": "6f7be7a94f6a9646243d063b8eaac182f7357aa1cd495d189f052e43a559333e",
+      "contract": {
+        "usage_limit": {
+          "scope": "MATCH",
+          "count": {
+            "ref": "skill.chengqi_x"
+          }
+        },
+        "first_use_requires_advancement": false,
+        "after_each_use": "REQUIRE_ADVANCEMENT_CONDITION_SATISFACTION",
+        "advancement_condition": {
+          "ref": "skill.jinxue_condition"
+        },
+        "advancement_progress_reset": "SKILL_CONDITION_SPECIFIC_NOT_DEFINED_BY_SCREENSHOT"
+      }
+    }
+  },
+  "modeling_status": "STRUCTURED",
+  "execution_status": "NOT_INSTALLED",
+  "game_runtime_compatible": false,
+  "runtime_requirements": [
+    "RULE_IR_INTERPRETER",
+    "EVENT_CONTINUATIONS",
+    "SCOPED_HISTORY_AND_CHOICES"
+  ],
+  "skills": [
+    {
+      "skill_id": "zhi.孙权.skill_1",
+      "name": "承帆",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "DRAW_MODIFY"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.target"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "op": "EVENT_REASON",
+                      "args": []
+                    },
+                    "phase_draw"
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "EVENT_ADD",
+                "field": "count",
+                "value": 1
+              },
+              {
+                "op": "REPLACE_PHASE_DRAW",
+                "player": {
+                  "ref": "owner"
+                },
+                "gain": {
+                  "zones": [
+                    "DRAW_PILE",
+                    "DISCARD_PILE"
+                  ],
+                  "count": {
+                    "ref": "event.payload.count"
+                  },
+                  "selector": {
+                    "rank_min": 10,
+                    "rank_max": {
+                      "op": "STATE",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "chengfan_upper"
+                      ]
+                    }
+                  },
+                  "on_shortage": "GAIN_AVAILABLE"
+                }
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "PASSIVE_MODIFIER",
+            "timing": [
+              {
+                "event": "RULE_QUERY",
+                "property": "card_use_overrides"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": true,
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "MODIFIER",
+                "property": "card_use_overrides",
+                "operation": "SET",
+                "value": {
+                  "quota_unlimited": true,
+                  "counts_quota": false
+                },
+                "player": {
+                  "ref": "owner"
+                },
+                "expires": "PERSISTENT",
+                "predicate": {
+                  "op": "OR",
+                  "args": [
+                    {
+                      "op": "LT",
+                      "args": [
+                        {
+                          "ref": "query.card.rank"
+                        },
+                        10
+                      ]
+                    },
+                    {
+                      "op": "GT",
+                      "args": [
+                        {
+                          "ref": "query.card.rank"
+                        },
+                        {
+                          "op": "STATE",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "chengfan_upper"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage_limits": [],
+            "duration": "PERSISTENT",
+            "branch_id": "B01"
+          }
+        ],
+        "state": {
+          "chengfan_upper": {
+            "initial": 11,
+            "scope": "MATCH"
+          }
+        },
+        "rule_dependencies": [],
+        "mechanisms": [
+          "CHENGQI_JINXUE"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "zhi.孙权.skill_1",
+        "source_sha256": "58f7557a5f5785f5205ea844f882a5f62812fe88a199469d85a5a083fb34290d"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    },
+    {
+      "skill_id": "zhi.孙权.skill_2",
+      "name": "镇舷",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "cards",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "CARDS",
+                "optional": false,
+                "selector": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT"
+                  ],
+                  "min": 1,
+                  "max": 1,
+                  "attributes": "EFFECTIVE",
+                  "rank_not_in": {
+                    "op": "HISTORY",
+                    "args": [
+                      "ZHENXIAN_RECAST_RANKS",
+                      {
+                        "ref": "owner"
+                      },
+                      "PHASE"
+                    ]
+                  }
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "LET",
+                "name": "previous_rank",
+                "value": {
+                  "op": "LAST_RECAST_RANK",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "TURN"
+                  ]
+                }
+              },
+              {
+                "op": "LET",
+                "name": "rank",
+                "value": {
+                  "op": "CARD_PROPERTY",
+                  "args": [
+                    {
+                      "ref": "choice.cards"
+                    },
+                    "rank"
+                  ]
+                }
+              },
+              {
+                "op": "RECAST",
+                "cards": {
+                  "ref": "choice.cards"
+                }
+              },
+              {
+                "op": "IF",
+                "condition": {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "op": "ABS",
+                      "args": [
+                        {
+                          "op": "SUB",
+                          "args": [
+                            {
+                              "ref": "local.rank"
+                            },
+                            {
+                              "ref": "local.previous_rank"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    1
+                  ]
+                },
+                "then": [
+                  {
+                    "op": "CHOOSE",
+                    "id": "mode",
+                    "cases": {
+                      "MOVE": [
+                        {
+                          "op": "SELECT_CARDS",
+                          "choice": {
+                            "id": "field",
+                            "player": {
+                              "ref": "owner"
+                            },
+                            "type": "CARDS",
+                            "optional": false,
+                            "selector": {
+                              "owner": null,
+                              "zones": [
+                                "EQUIPMENT",
+                                "JUDGE"
+                              ],
+                              "min": 1,
+                              "max": 1,
+                              "attributes": "EFFECTIVE",
+                              "owner_not": {
+                                "ref": "owner"
+                              }
+                            }
+                          },
+                          "player": {
+                            "ref": "owner"
+                          }
+                        },
+                        {
+                          "op": "MOVE_FIELD_CARD",
+                          "cards": {
+                            "ref": "choice.field"
+                          },
+                          "player": {
+                            "ref": "owner"
+                          },
+                          "destination": "CORRESPONDING_ZONE",
+                          "validation": "NORMAL_EQUIPMENT_OR_JUDGE_PLACEMENT"
+                        }
+                      ],
+                      "EXTRA_USE": [
+                        {
+                          "op": "ADD_STATE",
+                          "name": "zhenxian_phase_limit",
+                          "value": 1,
+                          "scope": "PHASE"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "otherwise": []
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": {
+                  "op": "STATE",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "zhenxian_phase_limit"
+                  ]
+                },
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {
+          "zhenxian_phase_limit": {
+            "initial": 3,
+            "scope": "PHASE"
+          }
+        },
+        "rule_dependencies": [],
+        "mechanisms": [
+          "CHENGQI_JINXUE"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "zhi.孙权.skill_2",
+        "source_sha256": "f70d88c8770e55fc7c4f25115f7c72e6353a249b449e72dd4fc85912a9423e02"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "MATERIAL_SELECTION",
+            "selector": {
+              "owner": {
+                "ref": "owner"
+              },
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "min": 1,
+              "max": 1,
+              "attributes": "EFFECTIVE",
+              "rank_not_in": {
+                "op": "HISTORY",
+                "args": [
+                  "ZHENXIAN_RECAST_RANKS",
+                  {
+                    "ref": "owner"
+                  },
+                  "PHASE"
+                ]
+              }
+            },
+            "ir_path": [
+              "branches",
+              0,
+              "choices",
+              0
+            ],
+            "resource_direction": "SELECTOR_OWNER_DEFINED"
+          },
+          {
+            "role": "OTHER_PLAYER_SELECTION",
+            "selector": {
+              "owner": null,
+              "zones": [
+                "EQUIPMENT",
+                "JUDGE"
+              ],
+              "min": 1,
+              "max": 1,
+              "attributes": "EFFECTIVE",
+              "owner_not": {
+                "ref": "owner"
+              }
+            },
+            "ir_path": [
+              "branches",
+              0,
+              "effects",
+              3,
+              "then",
+              0,
+              "cases",
+              "MOVE",
+              0,
+              "choice"
+            ],
+            "resource_direction": "SELECTOR_OWNER_DEFINED"
+          }
+        ]
+      }
+    },
+    {
+      "skill_id": "zhi.孙权.skill_3",
+      "name": "犁海",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "PHASE_END_PLAY"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "GE",
+                  "args": [
+                    {
+                      "op": "EQUIPMENT_COUNT",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "MAX",
+                      "args": [
+                        {
+                          "op": "EQUIPMENT_COUNT",
+                          "args": [
+                            {
+                              "op": "ALIVE_PLAYERS",
+                              "args": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "AND",
+                  "args": [
+                    {
+                      "op": "LT",
+                      "args": [
+                        {
+                          "op": "COUNTER",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "犁海",
+                            "MATCH"
+                          ]
+                        },
+                        2
+                      ]
+                    },
+                    {
+                      "op": "OR",
+                      "args": [
+                        {
+                          "op": "EQ",
+                          "args": [
+                            {
+                              "op": "COUNTER",
+                              "args": [
+                                {
+                                  "ref": "owner"
+                                },
+                                "犁海",
+                                "MATCH"
+                              ]
+                            },
+                            0
+                          ]
+                        },
+                        {
+                          "op": "GE",
+                          "args": [
+                            {
+                              "op": "HISTORY",
+                              "args": [
+                                "CHENGFAN_OUTSIDE_INTERVAL_USES",
+                                {
+                                  "ref": "owner"
+                                },
+                                "MATCH"
+                              ]
+                            },
+                            4
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "ADD_STATE",
+                "name": "chengfan_upper",
+                "value": 1
+              },
+              {
+                "op": "MODIFIER",
+                "property": "phase_draw_count",
+                "operation": "ADD",
+                "value": 1,
+                "player": {
+                  "ref": "owner"
+                },
+                "expires": "MATCH_END"
+              },
+              {
+                "op": "REPLACE_PHASE",
+                "player": {
+                  "ref": "owner"
+                },
+                "phase": "DISCARD",
+                "replacement": "DRAW",
+                "occurrence": "NEXT"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 2,
+                "scope": "MATCH",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "mechanisms": [
+          "CHENGQI_JINXUE"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "zhi.孙权.skill_3",
+        "source_sha256": "1584d9cd04384906273161e89babf51291999801282fa1808840b413dacd9ff2"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "model": "deepseek-flash",
+  "thinking": false,
+  "action_budget_seconds": 7,
+  "fixed_snapshot": {
+    "baseline": {
+      "case_id": "zhangfei_first_attack_team_risk",
+      "runs": [
+        {
+          "candidate_id": "A000",
+          "source": "deadline_fallback",
+          "decision": {
+            "source": "deadline_fallback",
+            "candidate_id": "A000",
+            "reason_short": "限时内未取得有效模型决策，提交合法应急动作。",
+            "team_intent": "",
+            "error": "provider_unavailable_or_timeout",
+            "usage_unknown": true,
+            "action_elapsed_ms": 5045,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 5046.081000000413
+        },
+        {
+          "candidate_id": "A000",
+          "source": "deadline_fallback",
+          "decision": {
+            "source": "deadline_fallback",
+            "candidate_id": "A000",
+            "reason_short": "限时内未取得有效模型决策，提交合法应急动作。",
+            "team_intent": "",
+            "error": "provider_unavailable_or_timeout",
+            "usage_unknown": true,
+            "action_elapsed_ms": 5046,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 5046.776999999565
+        },
+        {
+          "candidate_id": "A000",
+          "source": "deadline_fallback",
+          "decision": {
+            "source": "deadline_fallback",
+            "candidate_id": "A000",
+            "reason_short": "限时内未取得有效模型决策，提交合法应急动作。",
+            "team_intent": "",
+            "error": "provider_unavailable_or_timeout",
+            "usage_unknown": true,
+            "action_elapsed_ms": 5034,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 5034.3532000006235
+        }
+      ],
+      "metrics": {
+        "severe_error_rate": 0.0,
+        "recommended_rate": 0.0,
+        "acceptable_rate": 0.0,
+        "decision_consistency": 0.0,
+        "failure_or_fallback_rate": 1.0,
+        "p50_ms": 5046.081000000413,
+        "p95_ms": 5046.776999999565
+      }
+    }
+  },
+  "matches": [],
+  "scope": "small pilot; two swapped-team matches at one seed, not a win-rate estimate; one-step scoring, not exhaustive topology"
+}

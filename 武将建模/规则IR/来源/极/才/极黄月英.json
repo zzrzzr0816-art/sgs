@@ -1,0 +1,573 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "极/才/极黄月英",
+  "general_id": "ji.黄月英",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将原始信息/极/才/极黄月英.txt",
+    "sha256": "6cff7947b86c42d36282303b903dc0ac9017b9f7e2d2601b6ec697cffe2b0cf5",
+    "raw_text": "极黄月英\r\n\r\n【妙笔】 当你于出牌阶段内使用的锦囊牌结算结束后，你可以将此牌置于其中一个目标的武将牌上（相同牌名的牌每回合限一次）。拥有“妙笔”牌的角色的准备阶段，其须选择一项：1.交给你一张锦囊牌，然后移去“妙笔”牌；2.你对其依次使用“妙笔”牌。\r\n【慧心】 回合开始时，若你装备区牌的数量为：偶数，本回合你视为拥有技能“[集智]”；奇数，本回合你视为拥有技能“[祭风]”。\r\n【集智】 当你使用一张普通锦囊牌时，你可以摸一张牌。\r\n【祭风】 出牌阶段限一次，你可以弃置一张手牌，然后从牌堆中随机获得一张锦囊牌。\r\n（注：[集智]、[祭风]为【慧心】依装备区牌数奇偶在本回合临时赋予的技能，描述取自单独技能截图。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.黄月英.skill_1",
+      "name": "妙笔",
+      "source_text": "当你于出牌阶段内使用的锦囊牌结算结束后，你可以将此牌置于其中一个目标的武将牌上（相同牌名的牌每回合限一次）。拥有“妙笔”牌的角色的准备阶段，其须选择一项：1.交给你一张锦囊牌，然后移去“妙笔”牌；2.你对其依次使用“妙笔”牌。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "CARD_USE_END"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "PHASE_IS",
+                  "args": [
+                    "PLAY"
+                  ]
+                },
+                {
+                  "op": "CARD_IN",
+                  "args": [
+                    {
+                      "op": "EVENT_CARD",
+                      "args": []
+                    },
+                    [
+                      "TRICK"
+                    ]
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [],
+                  "min": 1,
+                  "max": 1,
+                  "allowed": {
+                    "op": "CARD_TARGETS",
+                    "args": [
+                      {
+                        "op": "EVENT_CARD",
+                        "args": []
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "MOVE_CARDS",
+                "cards": {
+                  "op": "OBTAINABLE",
+                  "args": [
+                    {
+                      "op": "CARD_SUBCARDS",
+                      "args": [
+                        {
+                          "op": "EVENT_CARD",
+                          "args": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "zone": "SPECIAL_ZONE",
+                "owner": {
+                  "ref": "choice.target"
+                },
+                "special": "妙笔",
+                "face_up": true
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id",
+                  "event.card.name"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "PHASE_START_PREPARE"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "GT",
+              "args": [
+                {
+                  "op": "COUNT",
+                  "args": [
+                    {
+                      "op": "PLAYER_CARDS",
+                      "args": [
+                        {
+                          "ref": "event.source"
+                        },
+                        [
+                          "SPECIAL_ZONE"
+                        ],
+                        "妙笔"
+                      ]
+                    }
+                  ]
+                },
+                0
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "CHOOSE",
+                "id": "mode",
+                "player": {
+                  "ref": "event.source"
+                },
+                "cases": {
+                  "GIVE_TRICK": [
+                    {
+                      "op": "SELECT_CARDS",
+                      "choice": {
+                        "id": "cards",
+                        "player": {
+                          "ref": "owner"
+                        },
+                        "type": "CARDS",
+                        "optional": false,
+                        "selector": {
+                          "owner": {
+                            "ref": "event.source"
+                          },
+                          "zones": [
+                            "HAND",
+                            "EQUIPMENT"
+                          ],
+                          "min": 1,
+                          "max": 1,
+                          "attributes": "EFFECTIVE",
+                          "categories": [
+                            "锦囊牌"
+                          ]
+                        }
+                      },
+                      "player": {
+                        "ref": "event.source"
+                      }
+                    },
+                    {
+                      "op": "MOVE_CARDS",
+                      "cards": {
+                        "ref": "choice.cards"
+                      },
+                      "zone": "HAND",
+                      "owner": {
+                        "ref": "owner"
+                      }
+                    },
+                    {
+                      "op": "MOVE_CARDS",
+                      "cards": {
+                        "op": "PLAYER_CARDS",
+                        "args": [
+                          {
+                            "ref": "event.source"
+                          },
+                          [
+                            "SPECIAL_ZONE"
+                          ],
+                          "妙笔"
+                        ]
+                      },
+                      "zone": "DISCARD_PILE",
+                      "owner": null
+                    }
+                  ],
+                  "USE_STORED": [
+                    {
+                      "op": "FOR_EACH",
+                      "collection": {
+                        "op": "PLAYER_CARDS",
+                        "args": [
+                          {
+                            "ref": "event.source"
+                          },
+                          [
+                            "SPECIAL_ZONE"
+                          ],
+                          "妙笔"
+                        ]
+                      },
+                      "effects": [
+                        {
+                          "op": "USE_CARD",
+                          "player": {
+                            "ref": "owner"
+                          },
+                          "cards": [
+                            {
+                              "ref": "item"
+                            }
+                          ],
+                          "targets": [
+                            {
+                              "ref": "event.source"
+                            }
+                          ],
+                          "virtual": false,
+                          "validation": [
+                            "NORMAL_TIMING",
+                            "NORMAL_TARGETS",
+                            "NORMAL_DISTANCE",
+                            "NORMAL_QUOTA"
+                          ],
+                          "on_illegal": "SKIP_NO_FORCED_ILLEGAL_USE"
+                        }
+                      ],
+                      "order": "PLACEMENT_ORDER"
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [
+          "MIAOBI_STORED_TRICK_USE_TIMING_OVERRIDE_NOT_SPECIFIED"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.黄月英.skill_1",
+        "source_sha256": "0198695a3a04781dc45cf35d1bacf73ab97de2b1eeaba83a8dcde24c8fa90196"
+      },
+      "rule_ir_sha256": "87bdba96df9f62fe73548ee9590c9fd859d3c9d04c152ad663a8c209cd9bf658"
+    },
+    {
+      "skill_id": "ji.黄月英.skill_2",
+      "name": "慧心",
+      "source_text": "回合开始时，若你装备区牌的数量为：偶数，本回合你视为拥有技能“[集智]”；奇数，本回合你视为拥有技能“[祭风]”。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "TURN_START"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "GRANT_SKILL",
+                "player": {
+                  "ref": "owner"
+                },
+                "skill": {
+                  "op": "SELECT",
+                  "args": [
+                    [
+                      "集智",
+                      "祭风"
+                    ],
+                    {
+                      "index": {
+                        "op": "MOD",
+                        "args": [
+                          {
+                            "op": "EQUIPMENT_COUNT",
+                            "args": [
+                              {
+                                "ref": "owner"
+                              }
+                            ]
+                          },
+                          2
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "expires": "TURN_END",
+                "source_skill": "慧心"
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.黄月英.skill_2",
+        "source_sha256": "eeb662c728efdcbdcb3e2f409ac2d2fffe25282aef610462f7cb297aa70fea2d"
+      },
+      "rule_ir_sha256": "f982926b0c10c17cf3f73c2e8f27c661abe1e67ca50d84dfe90073120ee041cc"
+    },
+    {
+      "skill_id": "ji.黄月英.skill_3",
+      "name": "集智",
+      "source_text": "当你使用一张普通锦囊牌时，你可以摸一张牌。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "CARD_USING"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "SKILL_ENABLED",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "集智"
+                  ]
+                },
+                {
+                  "op": "CARD_IN",
+                  "args": [
+                    {
+                      "op": "EVENT_CARD",
+                      "args": []
+                    },
+                    [
+                      "NORMAL_TRICK"
+                    ]
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "DRAW",
+                "player": {
+                  "ref": "owner"
+                },
+                "count": 1,
+                "endpoint": "TOP"
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.黄月英.skill_3",
+        "source_sha256": "924198d2f4ba3e968813c6be1af3c8a1e25398acb9fd7a635f743c658738350e"
+      },
+      "rule_ir_sha256": "df9488eddbcc0da75e84bef7f95bb3e6eb528ef209f4a8fe94bb31b1df5d5f8d"
+    },
+    {
+      "skill_id": "ji.黄月英.skill_4",
+      "name": "祭风",
+      "source_text": "出牌阶段限一次，你可以弃置一张手牌，然后从牌堆中随机获得一张锦囊牌。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                {
+                  "op": "SKILL_ENABLED",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "祭风"
+                  ]
+                }
+              ]
+            },
+            "costs": [
+              {
+                "op": "DISCARD",
+                "cards": {
+                  "ref": "choice.cards"
+                },
+                "actor": {
+                  "ref": "owner"
+                },
+                "destination": "DISCARD_PILE"
+              }
+            ],
+            "choices": [
+              {
+                "id": "cards",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "CARDS",
+                "optional": false,
+                "selector": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND"
+                  ],
+                  "min": 1,
+                  "max": 1,
+                  "attributes": "EFFECTIVE"
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "FIND_GAIN",
+                "player": {
+                  "ref": "owner"
+                },
+                "zones": [
+                  "DRAW_PILE"
+                ],
+                "selector": {
+                  "categories": [
+                    "锦囊牌"
+                  ]
+                },
+                "count": 1,
+                "selection": "UNIFORM_RANDOM",
+                "on_shortage": "GAIN_AVAILABLE",
+                "result": "gained"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.黄月英.skill_4",
+        "source_sha256": "53fd6294bc081b18afd21f3f96359ecef5b7839ab135699b34ebd852afe240ba"
+      },
+      "rule_ir_sha256": "aa6baf52781925c962a5973eebd19e20145986a6d0ceb0fe6d1bb090fd615511"
+    }
+  ],
+  "mechanism_contracts": {}
+}

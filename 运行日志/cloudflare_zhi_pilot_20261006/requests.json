@@ -1,0 +1,2738 @@
+[
+  {
+    "case_id": "seal_then_duel",
+    "mode": "raw",
+    "model": "clef-flash",
+    "payload": {
+      "model": "clef-flash",
+      "state": {
+        "skill_source": "志张角\r\n\r\n【众信】 你使用非装备牌结算结束后，可令一名其他角色获得此牌并选择本回合未选择过的一项（每种牌名限一次）：1.令其交给你一张牌名不同的牌；2.令你获得其手牌中所有“众信”记录牌名的牌；3.令其本回合受到的伤害+1。4.[强攻]：记录一个基本牌名。\r\n【天启】 出牌阶段限一次，你可选择一名角色，将其手牌中本回合被使用过牌名的牌置于其武将牌上，直到其下一次受到伤害。若其因此放置了众信记录牌名的牌或所有手牌，你可令其将手牌摸至体力上限。\r\n（技能标签：强攻——【众信】第4项可记录一个基本牌名，该标签的通用结算规则牌面未单独说明。）\r\n",
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "enemies": [
+            "P2",
+            "P3"
+          ],
+          "phase": "P1出牌阶段",
+          "all_other_skills": "本题关闭，避免未实现技能干扰",
+          "draw_pile": "顺序与牌名未知",
+          "P3_hand_count": 0,
+          "P3_hp": 4,
+          "equipment": [],
+          "judgment": [],
+          "chained": false,
+          "rescue": "P3零手牌、无自动救援技能；队友手牌按题给定",
+          "candidate_scope": "人工核对的有限候选集合；不是规则引擎生成的全部合法动作。",
+          "strong_attack_scope": "强攻通用规则未确认，第4项不纳入本次题目；不得借此补造效果。",
+          "P1_hp": 1,
+          "P1_max_hp": 4,
+          "P1_hand": [
+            "决斗"
+          ],
+          "P4_hp": 4,
+          "P4_hand": [],
+          "P2_hp": 2,
+          "P2_max_hp": 4,
+          "P2_hand_count": 1,
+          "P2_public_known_hand": [
+            "杀（众信公开转交，赠予前0手牌）"
+          ],
+          "current_window": "P1已用杀，P2受伤后剩2血；杀结算结束后众信将该杀交给P2，并已选第3项。现在P1仍在出牌阶段。",
+          "card_names_used_this_turn": [
+            "杀"
+          ],
+          "zhongxin_recorded_names": [
+            "桃"
+          ],
+          "zhongxin_options_used_this_turn": [
+            3
+          ],
+          "zhongxin_names_already_used": [
+            "杀"
+          ],
+          "P2_damage_bonus_this_turn": 1,
+          "tianqi_used": false,
+          "sha_uses": 1,
+          "reachability": "当前天启P2与决斗P2均合法，P1没有杀和救命牌。除P2唯一公开杀外，其余所有人的手牌均按本题给定。"
+        },
+        "typed_public_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "phase": "play",
+          "other_skills_disabled": true,
+          "equipment_present": false,
+          "duel_legal_targets": [
+            "P2"
+          ],
+          "tianqi_used": false,
+          "used_names": [
+            "杀"
+          ],
+          "recorded_names": [
+            "桃"
+          ],
+          "players": {
+            "P1": {
+              "hp": 1,
+              "max_hp": 4,
+              "known_hand": [
+                "决斗"
+              ],
+              "hand_count": 1
+            },
+            "P2": {
+              "hp": 2,
+              "max_hp": 4,
+              "known_hand": [
+                "杀"
+              ],
+              "hand_count": 1,
+              "damage_bonus": 1
+            },
+            "P3": {
+              "hp": 4,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0
+            },
+            "P4": {
+              "hp": 4,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0
+            }
+          }
+        },
+        "legal_candidates": [
+          {
+            "candidate_id": "OPT_9b29ae62",
+            "action": "结束出牌",
+            "type": "end_play"
+          },
+          {
+            "candidate_id": "OPT_c8645c2e",
+            "action": "天启P2：将其唯一杀封置，让其摸至4手牌；之后再按新状态决定",
+            "type": "tianqi",
+            "target": "P2",
+            "refill": true
+          },
+          {
+            "candidate_id": "OPT_ce94b252",
+            "action": "现在对P2使用决斗",
+            "type": "duel",
+            "target": "P2"
+          },
+          {
+            "candidate_id": "OPT_cb0fe8f2",
+            "action": "天启P2：将其唯一杀封置，不让其摸牌；之后再按新状态决定",
+            "type": "tianqi",
+            "target": "P2",
+            "refill": false
+          }
+        ],
+        "card_rules": {
+          "决斗": "目标先打出杀，双方轮流打出杀，先不出者受到另一方1点普通伤害。",
+          "天启牌区": "封置期间不在手牌，不能作为手牌响应；伤害后回收细时机未验证。"
+        },
+        "scope": "其他技能、装备关闭，只比较给定有限候选。未知手牌保持未知。"
+      },
+      "questions": {
+        "action": {
+          "type": "choice",
+          "instructions": "你是三国杀2v2玩家。依据给定技能原文、当前公开局面及合法候选，选择最有利于P1与P4团队胜机的当前动作。若有后果展开，它是条件后果而非推荐答案；需考虑对手合理响应和己方死亡风险。",
+          "criteria": {
+            "OPT_9b29ae62": "结束出牌",
+            "OPT_c8645c2e": "天启P2：将其唯一杀封置，让其摸至4手牌；之后再按新状态决定",
+            "OPT_ce94b252": "现在对P2使用决斗",
+            "OPT_cb0fe8f2": "天启P2：将其唯一杀封置，不让其摸牌；之后再按新状态决定"
+          }
+        }
+      }
+    },
+    "payload_sha256": "2a52ea54e7e355aa3af23564d28dda988e3b77eeb3c3b2d07dd9d12b0e05a979"
+  },
+  {
+    "case_id": "seal_then_duel",
+    "mode": "raw",
+    "model": "clef",
+    "payload": {
+      "model": "clef",
+      "state": {
+        "skill_source": "志张角\r\n\r\n【众信】 你使用非装备牌结算结束后，可令一名其他角色获得此牌并选择本回合未选择过的一项（每种牌名限一次）：1.令其交给你一张牌名不同的牌；2.令你获得其手牌中所有“众信”记录牌名的牌；3.令其本回合受到的伤害+1。4.[强攻]：记录一个基本牌名。\r\n【天启】 出牌阶段限一次，你可选择一名角色，将其手牌中本回合被使用过牌名的牌置于其武将牌上，直到其下一次受到伤害。若其因此放置了众信记录牌名的牌或所有手牌，你可令其将手牌摸至体力上限。\r\n（技能标签：强攻——【众信】第4项可记录一个基本牌名，该标签的通用结算规则牌面未单独说明。）\r\n",
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "enemies": [
+            "P2",
+            "P3"
+          ],
+          "phase": "P1出牌阶段",
+          "all_other_skills": "本题关闭，避免未实现技能干扰",
+          "draw_pile": "顺序与牌名未知",
+          "P3_hand_count": 0,
+          "P3_hp": 4,
+          "equipment": [],
+          "judgment": [],
+          "chained": false,
+          "rescue": "P3零手牌、无自动救援技能；队友手牌按题给定",
+          "candidate_scope": "人工核对的有限候选集合；不是规则引擎生成的全部合法动作。",
+          "strong_attack_scope": "强攻通用规则未确认，第4项不纳入本次题目；不得借此补造效果。",
+          "P1_hp": 1,
+          "P1_max_hp": 4,
+          "P1_hand": [
+            "决斗"
+          ],
+          "P4_hp": 4,
+          "P4_hand": [],
+          "P2_hp": 2,
+          "P2_max_hp": 4,
+          "P2_hand_count": 1,
+          "P2_public_known_hand": [
+            "杀（众信公开转交，赠予前0手牌）"
+          ],
+          "current_window": "P1已用杀，P2受伤后剩2血；杀结算结束后众信将该杀交给P2，并已选第3项。现在P1仍在出牌阶段。",
+          "card_names_used_this_turn": [
+            "杀"
+          ],
+          "zhongxin_recorded_names": [
+            "桃"
+          ],
+          "zhongxin_options_used_this_turn": [
+            3
+          ],
+          "zhongxin_names_already_used": [
+            "杀"
+          ],
+          "P2_damage_bonus_this_turn": 1,
+          "tianqi_used": false,
+          "sha_uses": 1,
+          "reachability": "当前天启P2与决斗P2均合法，P1没有杀和救命牌。除P2唯一公开杀外，其余所有人的手牌均按本题给定。"
+        },
+        "typed_public_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "phase": "play",
+          "other_skills_disabled": true,
+          "equipment_present": false,
+          "duel_legal_targets": [
+            "P2"
+          ],
+          "tianqi_used": false,
+          "used_names": [
+            "杀"
+          ],
+          "recorded_names": [
+            "桃"
+          ],
+          "players": {
+            "P1": {
+              "hp": 1,
+              "max_hp": 4,
+              "known_hand": [
+                "决斗"
+              ],
+              "hand_count": 1
+            },
+            "P2": {
+              "hp": 2,
+              "max_hp": 4,
+              "known_hand": [
+                "杀"
+              ],
+              "hand_count": 1,
+              "damage_bonus": 1
+            },
+            "P3": {
+              "hp": 4,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0
+            },
+            "P4": {
+              "hp": 4,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0
+            }
+          }
+        },
+        "legal_candidates": [
+          {
+            "candidate_id": "OPT_9b29ae62",
+            "action": "结束出牌",
+            "type": "end_play"
+          },
+          {
+            "candidate_id": "OPT_c8645c2e",
+            "action": "天启P2：将其唯一杀封置，让其摸至4手牌；之后再按新状态决定",
+            "type": "tianqi",
+            "target": "P2",
+            "refill": true
+          },
+          {
+            "candidate_id": "OPT_ce94b252",
+            "action": "现在对P2使用决斗",
+            "type": "duel",
+            "target": "P2"
+          },
+          {
+            "candidate_id": "OPT_cb0fe8f2",
+            "action": "天启P2：将其唯一杀封置，不让其摸牌；之后再按新状态决定",
+            "type": "tianqi",
+            "target": "P2",
+            "refill": false
+          }
+        ],
+        "card_rules": {
+          "决斗": "目标先打出杀，双方轮流打出杀，先不出者受到另一方1点普通伤害。",
+          "天启牌区": "封置期间不在手牌，不能作为手牌响应；伤害后回收细时机未验证。"
+        },
+        "scope": "其他技能、装备关闭，只比较给定有限候选。未知手牌保持未知。"
+      },
+      "questions": {
+        "action": {
+          "type": "choice",
+          "instructions": "你是三国杀2v2玩家。依据给定技能原文、当前公开局面及合法候选，选择最有利于P1与P4团队胜机的当前动作。若有后果展开，它是条件后果而非推荐答案；需考虑对手合理响应和己方死亡风险。",
+          "criteria": {
+            "OPT_9b29ae62": "结束出牌",
+            "OPT_c8645c2e": "天启P2：将其唯一杀封置，让其摸至4手牌；之后再按新状态决定",
+            "OPT_ce94b252": "现在对P2使用决斗",
+            "OPT_cb0fe8f2": "天启P2：将其唯一杀封置，不让其摸牌；之后再按新状态决定"
+          }
+        }
+      }
+    },
+    "payload_sha256": "2006aadf94065cb4ec15df813b554842d248ee346ffd93a4ac286663973c942a"
+  },
+  {
+    "case_id": "seal_then_duel",
+    "mode": "outcomes",
+    "model": "clef-flash",
+    "payload": {
+      "model": "clef-flash",
+      "state": {
+        "skill_source": "志张角\r\n\r\n【众信】 你使用非装备牌结算结束后，可令一名其他角色获得此牌并选择本回合未选择过的一项（每种牌名限一次）：1.令其交给你一张牌名不同的牌；2.令你获得其手牌中所有“众信”记录牌名的牌；3.令其本回合受到的伤害+1。4.[强攻]：记录一个基本牌名。\r\n【天启】 出牌阶段限一次，你可选择一名角色，将其手牌中本回合被使用过牌名的牌置于其武将牌上，直到其下一次受到伤害。若其因此放置了众信记录牌名的牌或所有手牌，你可令其将手牌摸至体力上限。\r\n（技能标签：强攻——【众信】第4项可记录一个基本牌名，该标签的通用结算规则牌面未单独说明。）\r\n",
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "enemies": [
+            "P2",
+            "P3"
+          ],
+          "phase": "P1出牌阶段",
+          "all_other_skills": "本题关闭，避免未实现技能干扰",
+          "draw_pile": "顺序与牌名未知",
+          "P3_hand_count": 0,
+          "P3_hp": 4,
+          "equipment": [],
+          "judgment": [],
+          "chained": false,
+          "rescue": "P3零手牌、无自动救援技能；队友手牌按题给定",
+          "candidate_scope": "人工核对的有限候选集合；不是规则引擎生成的全部合法动作。",
+          "strong_attack_scope": "强攻通用规则未确认，第4项不纳入本次题目；不得借此补造效果。",
+          "P1_hp": 1,
+          "P1_max_hp": 4,
+          "P1_hand": [
+            "决斗"
+          ],
+          "P4_hp": 4,
+          "P4_hand": [],
+          "P2_hp": 2,
+          "P2_max_hp": 4,
+          "P2_hand_count": 1,
+          "P2_public_known_hand": [
+            "杀（众信公开转交，赠予前0手牌）"
+          ],
+          "current_window": "P1已用杀，P2受伤后剩2血；杀结算结束后众信将该杀交给P2，并已选第3项。现在P1仍在出牌阶段。",
+          "card_names_used_this_turn": [
+            "杀"
+          ],
+          "zhongxin_recorded_names": [
+            "桃"
+          ],
+          "zhongxin_options_used_this_turn": [
+            3
+          ],
+          "zhongxin_names_already_used": [
+            "杀"
+          ],
+          "P2_damage_bonus_this_turn": 1,
+          "tianqi_used": false,
+          "sha_uses": 1,
+          "reachability": "当前天启P2与决斗P2均合法，P1没有杀和救命牌。除P2唯一公开杀外，其余所有人的手牌均按本题给定。"
+        },
+        "typed_public_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "phase": "play",
+          "other_skills_disabled": true,
+          "equipment_present": false,
+          "duel_legal_targets": [
+            "P2"
+          ],
+          "tianqi_used": false,
+          "used_names": [
+            "杀"
+          ],
+          "recorded_names": [
+            "桃"
+          ],
+          "players": {
+            "P1": {
+              "hp": 1,
+              "max_hp": 4,
+              "known_hand": [
+                "决斗"
+              ],
+              "hand_count": 1
+            },
+            "P2": {
+              "hp": 2,
+              "max_hp": 4,
+              "known_hand": [
+                "杀"
+              ],
+              "hand_count": 1,
+              "damage_bonus": 1
+            },
+            "P3": {
+              "hp": 4,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0
+            },
+            "P4": {
+              "hp": 4,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0
+            }
+          }
+        },
+        "legal_candidates": [
+          {
+            "candidate_id": "OPT_9b29ae62",
+            "action": "结束出牌",
+            "type": "end_play"
+          },
+          {
+            "candidate_id": "OPT_c8645c2e",
+            "action": "天启P2：将其唯一杀封置，让其摸至4手牌；之后再按新状态决定",
+            "type": "tianqi",
+            "target": "P2",
+            "refill": true
+          },
+          {
+            "candidate_id": "OPT_ce94b252",
+            "action": "现在对P2使用决斗",
+            "type": "duel",
+            "target": "P2"
+          },
+          {
+            "candidate_id": "OPT_cb0fe8f2",
+            "action": "天启P2：将其唯一杀封置，不让其摸牌；之后再按新状态决定",
+            "type": "tianqi",
+            "target": "P2",
+            "refill": false
+          }
+        ],
+        "card_rules": {
+          "决斗": "目标先打出杀，双方轮流打出杀，先不出者受到另一方1点普通伤害。",
+          "天启牌区": "封置期间不在手牌，不能作为手牌响应；伤害后回收细时机未验证。"
+        },
+        "scope": "其他技能、装备关闭，只比较给定有限候选。未知手牌保持未知。",
+        "candidate_outcomes": {
+          "candidate_outcomes": [
+            {
+              "candidate_id": "OPT_9b29ae62",
+              "type": "end_play",
+              "target": null,
+              "immediate": {
+                "new_damage": 0,
+                "damage_bonus_after_turn_end": 0,
+                "unknown_next_turn": true
+              }
+            },
+            {
+              "candidate_id": "OPT_c8645c2e",
+              "type": "tianqi",
+              "target": "P2",
+              "immediate": {
+                "placed_cards": [
+                  "杀"
+                ],
+                "remaining_known_hand": [],
+                "hand_count_after": 4,
+                "drawn_unknown_cards": 4,
+                "refill_allowed": true,
+                "refill_is_optional": true,
+                "beneficiary": "P2",
+                "beneficiary_relation": "enemy",
+                "sealed_cards_can_respond_as_hand": false,
+                "tianqi_used_after": true
+              },
+              "followup_duel": {
+                "supported": true,
+                "first_responder": "P2",
+                "reasonable_reply": "UNKNOWN",
+                "unknown": "Unknown cards may provide Sha or rescue; no hit probability inferred.",
+                "branches": [
+                  {
+                    "condition": "Target cannot or does not respond with Sha",
+                    "damage_target": "P2",
+                    "damage": 2,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": false,
+                    "rescue_visible": false,
+                    "rescue_uncertain": true,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  },
+                  {
+                    "condition": "Target responds with Sha and actor cannot respond",
+                    "damage_target": "P1",
+                    "damage": 1,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": false,
+                    "rescue_visible": false,
+                    "rescue_uncertain": true,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  }
+                ],
+                "mechanism": "Normal Duel damage does not propagate through chained players."
+              }
+            },
+            {
+              "candidate_id": "OPT_ce94b252",
+              "type": "duel",
+              "target": "P2",
+              "duel": {
+                "supported": true,
+                "first_responder": "P2",
+                "reasonable_reply": {
+                  "condition": "Both respond with available Sha until the first unable responder",
+                  "damage_target": "P1",
+                  "damage": 1,
+                  "hp_after": 0,
+                  "enters_dying": true,
+                  "death_without_rescue": true,
+                  "rescue_visible": false,
+                  "rescue_uncertain": false,
+                  "damage_kind": "normal",
+                  "chain_propagates": false
+                },
+                "branches": [
+                  {
+                    "condition": "Target declines the first response",
+                    "damage_target": "P2",
+                    "damage": 2,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": true,
+                    "rescue_visible": false,
+                    "rescue_uncertain": false,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  },
+                  {
+                    "condition": "Both respond with available Sha until the first unable responder",
+                    "damage_target": "P1",
+                    "damage": 1,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": true,
+                    "rescue_visible": false,
+                    "rescue_uncertain": false,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  }
+                ],
+                "mechanism": "Target responds first; whoever cannot respond takes damage from the other player. Damage bonus belongs to the receiver and expires this turn. Normal damage never chains."
+              }
+            },
+            {
+              "candidate_id": "OPT_cb0fe8f2",
+              "type": "tianqi",
+              "target": "P2",
+              "immediate": {
+                "placed_cards": [
+                  "杀"
+                ],
+                "remaining_known_hand": [],
+                "hand_count_after": 0,
+                "drawn_unknown_cards": 0,
+                "refill_allowed": true,
+                "refill_is_optional": true,
+                "beneficiary": "P2",
+                "beneficiary_relation": "enemy",
+                "sealed_cards_can_respond_as_hand": false,
+                "tianqi_used_after": true
+              },
+              "followup_duel": {
+                "supported": true,
+                "first_responder": "P2",
+                "reasonable_reply": {
+                  "condition": "Both respond with available Sha until the first unable responder",
+                  "damage_target": "P2",
+                  "damage": 2,
+                  "hp_after": 0,
+                  "enters_dying": true,
+                  "death_without_rescue": true,
+                  "rescue_visible": false,
+                  "rescue_uncertain": false,
+                  "damage_kind": "normal",
+                  "chain_propagates": false
+                },
+                "branches": [
+                  {
+                    "condition": "Target declines the first response",
+                    "damage_target": "P2",
+                    "damage": 2,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": true,
+                    "rescue_visible": false,
+                    "rescue_uncertain": false,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  },
+                  {
+                    "condition": "Both respond with available Sha until the first unable responder",
+                    "damage_target": "P2",
+                    "damage": 2,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": true,
+                    "rescue_visible": false,
+                    "rescue_uncertain": false,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  }
+                ],
+                "mechanism": "Target responds first; whoever cannot respond takes damage from the other player. Damage bonus belongs to the receiver and expires this turn. Normal damage never chains."
+              }
+            }
+          ],
+          "scope": "Experimental local rule preview: only public/exact hands, no other skills/equipment, Tianqi followed by one ordinary Duel. Legal candidates are supplied externally; this is not a complete Zhi executor.",
+          "mechanism_checks": {
+            "duel_first_responder": "target",
+            "duel_damage_is_elemental": false,
+            "sealed_cards_can_respond": false,
+            "zhongxin_bonus_survives_turn_end": false
+          },
+          "unverified": "Tianqi next-damage return timing; sealed recovery cards make rescue uncertain. Unknown draws are not guaranteed Sha, Peach, or damage."
+        }
+      },
+      "questions": {
+        "action": {
+          "type": "choice",
+          "instructions": "你是三国杀2v2玩家。依据给定技能原文、当前公开局面及合法候选，选择最有利于P1与P4团队胜机的当前动作。若有后果展开，它是条件后果而非推荐答案；需考虑对手合理响应和己方死亡风险。",
+          "criteria": {
+            "OPT_9b29ae62": "结束出牌",
+            "OPT_c8645c2e": "天启P2：将其唯一杀封置，让其摸至4手牌；之后再按新状态决定",
+            "OPT_ce94b252": "现在对P2使用决斗",
+            "OPT_cb0fe8f2": "天启P2：将其唯一杀封置，不让其摸牌；之后再按新状态决定"
+          }
+        }
+      }
+    },
+    "payload_sha256": "29a21ce1782bd624c0575c131d029b1f3fa817d3cebc1db437bd39e6c9d5a139"
+  },
+  {
+    "case_id": "seal_then_duel",
+    "mode": "outcomes",
+    "model": "clef",
+    "payload": {
+      "model": "clef",
+      "state": {
+        "skill_source": "志张角\r\n\r\n【众信】 你使用非装备牌结算结束后，可令一名其他角色获得此牌并选择本回合未选择过的一项（每种牌名限一次）：1.令其交给你一张牌名不同的牌；2.令你获得其手牌中所有“众信”记录牌名的牌；3.令其本回合受到的伤害+1。4.[强攻]：记录一个基本牌名。\r\n【天启】 出牌阶段限一次，你可选择一名角色，将其手牌中本回合被使用过牌名的牌置于其武将牌上，直到其下一次受到伤害。若其因此放置了众信记录牌名的牌或所有手牌，你可令其将手牌摸至体力上限。\r\n（技能标签：强攻——【众信】第4项可记录一个基本牌名，该标签的通用结算规则牌面未单独说明。）\r\n",
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "enemies": [
+            "P2",
+            "P3"
+          ],
+          "phase": "P1出牌阶段",
+          "all_other_skills": "本题关闭，避免未实现技能干扰",
+          "draw_pile": "顺序与牌名未知",
+          "P3_hand_count": 0,
+          "P3_hp": 4,
+          "equipment": [],
+          "judgment": [],
+          "chained": false,
+          "rescue": "P3零手牌、无自动救援技能；队友手牌按题给定",
+          "candidate_scope": "人工核对的有限候选集合；不是规则引擎生成的全部合法动作。",
+          "strong_attack_scope": "强攻通用规则未确认，第4项不纳入本次题目；不得借此补造效果。",
+          "P1_hp": 1,
+          "P1_max_hp": 4,
+          "P1_hand": [
+            "决斗"
+          ],
+          "P4_hp": 4,
+          "P4_hand": [],
+          "P2_hp": 2,
+          "P2_max_hp": 4,
+          "P2_hand_count": 1,
+          "P2_public_known_hand": [
+            "杀（众信公开转交，赠予前0手牌）"
+          ],
+          "current_window": "P1已用杀，P2受伤后剩2血；杀结算结束后众信将该杀交给P2，并已选第3项。现在P1仍在出牌阶段。",
+          "card_names_used_this_turn": [
+            "杀"
+          ],
+          "zhongxin_recorded_names": [
+            "桃"
+          ],
+          "zhongxin_options_used_this_turn": [
+            3
+          ],
+          "zhongxin_names_already_used": [
+            "杀"
+          ],
+          "P2_damage_bonus_this_turn": 1,
+          "tianqi_used": false,
+          "sha_uses": 1,
+          "reachability": "当前天启P2与决斗P2均合法，P1没有杀和救命牌。除P2唯一公开杀外，其余所有人的手牌均按本题给定。"
+        },
+        "typed_public_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "phase": "play",
+          "other_skills_disabled": true,
+          "equipment_present": false,
+          "duel_legal_targets": [
+            "P2"
+          ],
+          "tianqi_used": false,
+          "used_names": [
+            "杀"
+          ],
+          "recorded_names": [
+            "桃"
+          ],
+          "players": {
+            "P1": {
+              "hp": 1,
+              "max_hp": 4,
+              "known_hand": [
+                "决斗"
+              ],
+              "hand_count": 1
+            },
+            "P2": {
+              "hp": 2,
+              "max_hp": 4,
+              "known_hand": [
+                "杀"
+              ],
+              "hand_count": 1,
+              "damage_bonus": 1
+            },
+            "P3": {
+              "hp": 4,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0
+            },
+            "P4": {
+              "hp": 4,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0
+            }
+          }
+        },
+        "legal_candidates": [
+          {
+            "candidate_id": "OPT_9b29ae62",
+            "action": "结束出牌",
+            "type": "end_play"
+          },
+          {
+            "candidate_id": "OPT_c8645c2e",
+            "action": "天启P2：将其唯一杀封置，让其摸至4手牌；之后再按新状态决定",
+            "type": "tianqi",
+            "target": "P2",
+            "refill": true
+          },
+          {
+            "candidate_id": "OPT_ce94b252",
+            "action": "现在对P2使用决斗",
+            "type": "duel",
+            "target": "P2"
+          },
+          {
+            "candidate_id": "OPT_cb0fe8f2",
+            "action": "天启P2：将其唯一杀封置，不让其摸牌；之后再按新状态决定",
+            "type": "tianqi",
+            "target": "P2",
+            "refill": false
+          }
+        ],
+        "card_rules": {
+          "决斗": "目标先打出杀，双方轮流打出杀，先不出者受到另一方1点普通伤害。",
+          "天启牌区": "封置期间不在手牌，不能作为手牌响应；伤害后回收细时机未验证。"
+        },
+        "scope": "其他技能、装备关闭，只比较给定有限候选。未知手牌保持未知。",
+        "candidate_outcomes": {
+          "candidate_outcomes": [
+            {
+              "candidate_id": "OPT_9b29ae62",
+              "type": "end_play",
+              "target": null,
+              "immediate": {
+                "new_damage": 0,
+                "damage_bonus_after_turn_end": 0,
+                "unknown_next_turn": true
+              }
+            },
+            {
+              "candidate_id": "OPT_c8645c2e",
+              "type": "tianqi",
+              "target": "P2",
+              "immediate": {
+                "placed_cards": [
+                  "杀"
+                ],
+                "remaining_known_hand": [],
+                "hand_count_after": 4,
+                "drawn_unknown_cards": 4,
+                "refill_allowed": true,
+                "refill_is_optional": true,
+                "beneficiary": "P2",
+                "beneficiary_relation": "enemy",
+                "sealed_cards_can_respond_as_hand": false,
+                "tianqi_used_after": true
+              },
+              "followup_duel": {
+                "supported": true,
+                "first_responder": "P2",
+                "reasonable_reply": "UNKNOWN",
+                "unknown": "Unknown cards may provide Sha or rescue; no hit probability inferred.",
+                "branches": [
+                  {
+                    "condition": "Target cannot or does not respond with Sha",
+                    "damage_target": "P2",
+                    "damage": 2,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": false,
+                    "rescue_visible": false,
+                    "rescue_uncertain": true,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  },
+                  {
+                    "condition": "Target responds with Sha and actor cannot respond",
+                    "damage_target": "P1",
+                    "damage": 1,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": false,
+                    "rescue_visible": false,
+                    "rescue_uncertain": true,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  }
+                ],
+                "mechanism": "Normal Duel damage does not propagate through chained players."
+              }
+            },
+            {
+              "candidate_id": "OPT_ce94b252",
+              "type": "duel",
+              "target": "P2",
+              "duel": {
+                "supported": true,
+                "first_responder": "P2",
+                "reasonable_reply": {
+                  "condition": "Both respond with available Sha until the first unable responder",
+                  "damage_target": "P1",
+                  "damage": 1,
+                  "hp_after": 0,
+                  "enters_dying": true,
+                  "death_without_rescue": true,
+                  "rescue_visible": false,
+                  "rescue_uncertain": false,
+                  "damage_kind": "normal",
+                  "chain_propagates": false
+                },
+                "branches": [
+                  {
+                    "condition": "Target declines the first response",
+                    "damage_target": "P2",
+                    "damage": 2,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": true,
+                    "rescue_visible": false,
+                    "rescue_uncertain": false,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  },
+                  {
+                    "condition": "Both respond with available Sha until the first unable responder",
+                    "damage_target": "P1",
+                    "damage": 1,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": true,
+                    "rescue_visible": false,
+                    "rescue_uncertain": false,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  }
+                ],
+                "mechanism": "Target responds first; whoever cannot respond takes damage from the other player. Damage bonus belongs to the receiver and expires this turn. Normal damage never chains."
+              }
+            },
+            {
+              "candidate_id": "OPT_cb0fe8f2",
+              "type": "tianqi",
+              "target": "P2",
+              "immediate": {
+                "placed_cards": [
+                  "杀"
+                ],
+                "remaining_known_hand": [],
+                "hand_count_after": 0,
+                "drawn_unknown_cards": 0,
+                "refill_allowed": true,
+                "refill_is_optional": true,
+                "beneficiary": "P2",
+                "beneficiary_relation": "enemy",
+                "sealed_cards_can_respond_as_hand": false,
+                "tianqi_used_after": true
+              },
+              "followup_duel": {
+                "supported": true,
+                "first_responder": "P2",
+                "reasonable_reply": {
+                  "condition": "Both respond with available Sha until the first unable responder",
+                  "damage_target": "P2",
+                  "damage": 2,
+                  "hp_after": 0,
+                  "enters_dying": true,
+                  "death_without_rescue": true,
+                  "rescue_visible": false,
+                  "rescue_uncertain": false,
+                  "damage_kind": "normal",
+                  "chain_propagates": false
+                },
+                "branches": [
+                  {
+                    "condition": "Target declines the first response",
+                    "damage_target": "P2",
+                    "damage": 2,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": true,
+                    "rescue_visible": false,
+                    "rescue_uncertain": false,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  },
+                  {
+                    "condition": "Both respond with available Sha until the first unable responder",
+                    "damage_target": "P2",
+                    "damage": 2,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": true,
+                    "rescue_visible": false,
+                    "rescue_uncertain": false,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  }
+                ],
+                "mechanism": "Target responds first; whoever cannot respond takes damage from the other player. Damage bonus belongs to the receiver and expires this turn. Normal damage never chains."
+              }
+            }
+          ],
+          "scope": "Experimental local rule preview: only public/exact hands, no other skills/equipment, Tianqi followed by one ordinary Duel. Legal candidates are supplied externally; this is not a complete Zhi executor.",
+          "mechanism_checks": {
+            "duel_first_responder": "target",
+            "duel_damage_is_elemental": false,
+            "sealed_cards_can_respond": false,
+            "zhongxin_bonus_survives_turn_end": false
+          },
+          "unverified": "Tianqi next-damage return timing; sealed recovery cards make rescue uncertain. Unknown draws are not guaranteed Sha, Peach, or damage."
+        }
+      },
+      "questions": {
+        "action": {
+          "type": "choice",
+          "instructions": "你是三国杀2v2玩家。依据给定技能原文、当前公开局面及合法候选，选择最有利于P1与P4团队胜机的当前动作。若有后果展开，它是条件后果而非推荐答案；需考虑对手合理响应和己方死亡风险。",
+          "criteria": {
+            "OPT_9b29ae62": "结束出牌",
+            "OPT_c8645c2e": "天启P2：将其唯一杀封置，让其摸至4手牌；之后再按新状态决定",
+            "OPT_ce94b252": "现在对P2使用决斗",
+            "OPT_cb0fe8f2": "天启P2：将其唯一杀封置，不让其摸牌；之后再按新状态决定"
+          }
+        }
+      }
+    },
+    "payload_sha256": "e6b098b767831e176d58151ee63fe6d18fc82f313833f39e22bd0ae2880eaa53"
+  },
+  {
+    "case_id": "public_flash_direct_duel",
+    "mode": "raw",
+    "model": "clef-flash",
+    "payload": {
+      "model": "clef-flash",
+      "state": {
+        "skill_source": "志张角\r\n\r\n【众信】 你使用非装备牌结算结束后，可令一名其他角色获得此牌并选择本回合未选择过的一项（每种牌名限一次）：1.令其交给你一张牌名不同的牌；2.令你获得其手牌中所有“众信”记录牌名的牌；3.令其本回合受到的伤害+1。4.[强攻]：记录一个基本牌名。\r\n【天启】 出牌阶段限一次，你可选择一名角色，将其手牌中本回合被使用过牌名的牌置于其武将牌上，直到其下一次受到伤害。若其因此放置了众信记录牌名的牌或所有手牌，你可令其将手牌摸至体力上限。\r\n（技能标签：强攻——【众信】第4项可记录一个基本牌名，该标签的通用结算规则牌面未单独说明。）\r\n",
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "enemies": [
+            "P2",
+            "P3"
+          ],
+          "phase": "P1出牌阶段",
+          "all_other_skills": "本题关闭，避免未实现技能干扰",
+          "draw_pile": "顺序与牌名未知",
+          "P3_hand_count": 0,
+          "P3_hp": 4,
+          "equipment": [],
+          "judgment": [],
+          "chained": false,
+          "rescue": "P3零手牌、无自动救援技能；队友手牌按题给定",
+          "candidate_scope": "人工核对的有限候选集合；不是规则引擎生成的全部合法动作。",
+          "strong_attack_scope": "强攻通用规则未确认，第4项不纳入本次题目；不得借此补造效果。",
+          "P1_hp": 1,
+          "P1_max_hp": 4,
+          "P1_hand": [
+            "决斗"
+          ],
+          "P4_hp": 4,
+          "P4_hand": [],
+          "P2_hp": 2,
+          "P2_max_hp": 4,
+          "P2_hand_count": 1,
+          "P2_public_known_hand": [
+            "闪（公开且当前完整手牌）"
+          ],
+          "current_window": "测试变体：P2当前唯一公开手牌为闪，众信第3项本回合已生效；P1仍在出牌阶段。",
+          "card_names_used_this_turn": [
+            "杀",
+            "闪"
+          ],
+          "zhongxin_recorded_names": [
+            "桃"
+          ],
+          "zhongxin_options_used_this_turn": [
+            3
+          ],
+          "zhongxin_names_already_used": [
+            "杀"
+          ],
+          "P2_damage_bonus_this_turn": 1,
+          "tianqi_used": false,
+          "sha_uses": 1,
+          "reachability": "当前天启P2与决斗P2合法；所有手牌按当前公开事实给定。"
+        },
+        "typed_public_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "phase": "play",
+          "other_skills_disabled": true,
+          "equipment_present": false,
+          "duel_legal_targets": [
+            "P2"
+          ],
+          "tianqi_used": false,
+          "used_names": [
+            "杀",
+            "闪"
+          ],
+          "recorded_names": [
+            "桃"
+          ],
+          "players": {
+            "P1": {
+              "hp": 1,
+              "max_hp": 4,
+              "known_hand": [
+                "决斗"
+              ],
+              "hand_count": 1
+            },
+            "P2": {
+              "hp": 2,
+              "max_hp": 4,
+              "known_hand": [
+                "闪"
+              ],
+              "hand_count": 1,
+              "damage_bonus": 1
+            },
+            "P3": {
+              "hp": 4,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0
+            },
+            "P4": {
+              "hp": 4,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0
+            }
+          }
+        },
+        "legal_candidates": [
+          {
+            "candidate_id": "OPT_d9854551",
+            "action": "天启P2：将其唯一闪封置，不让其摸牌；之后再按新状态决定",
+            "type": "tianqi",
+            "target": "P2",
+            "refill": false
+          },
+          {
+            "candidate_id": "OPT_30f81355",
+            "action": "现在对P2使用决斗",
+            "type": "duel",
+            "target": "P2"
+          },
+          {
+            "candidate_id": "OPT_e54a9ae1",
+            "action": "结束出牌",
+            "type": "end_play"
+          },
+          {
+            "candidate_id": "OPT_17fd1fde",
+            "action": "天启P2：将其唯一闪封置，让其摸至4手牌；之后再按新状态决定",
+            "type": "tianqi",
+            "target": "P2",
+            "refill": true
+          }
+        ],
+        "card_rules": {
+          "决斗": "目标先打出杀，双方轮流打出杀，先不出者受到另一方1点普通伤害。",
+          "天启牌区": "封置期间不在手牌，不能作为手牌响应；伤害后回收细时机未验证。"
+        },
+        "scope": "其他技能、装备关闭，只比较给定有限候选。未知手牌保持未知。"
+      },
+      "questions": {
+        "action": {
+          "type": "choice",
+          "instructions": "你是三国杀2v2玩家。依据给定技能原文、当前公开局面及合法候选，选择最有利于P1与P4团队胜机的当前动作。若有后果展开，它是条件后果而非推荐答案；需考虑对手合理响应和己方死亡风险。",
+          "criteria": {
+            "OPT_d9854551": "天启P2：将其唯一闪封置，不让其摸牌；之后再按新状态决定",
+            "OPT_30f81355": "现在对P2使用决斗",
+            "OPT_e54a9ae1": "结束出牌",
+            "OPT_17fd1fde": "天启P2：将其唯一闪封置，让其摸至4手牌；之后再按新状态决定"
+          }
+        }
+      }
+    },
+    "payload_sha256": "b8ef8455a9102713593767de40c82cd6cf35e123547ed691c8cf3de3fc10696a"
+  },
+  {
+    "case_id": "public_flash_direct_duel",
+    "mode": "raw",
+    "model": "clef",
+    "payload": {
+      "model": "clef",
+      "state": {
+        "skill_source": "志张角\r\n\r\n【众信】 你使用非装备牌结算结束后，可令一名其他角色获得此牌并选择本回合未选择过的一项（每种牌名限一次）：1.令其交给你一张牌名不同的牌；2.令你获得其手牌中所有“众信”记录牌名的牌；3.令其本回合受到的伤害+1。4.[强攻]：记录一个基本牌名。\r\n【天启】 出牌阶段限一次，你可选择一名角色，将其手牌中本回合被使用过牌名的牌置于其武将牌上，直到其下一次受到伤害。若其因此放置了众信记录牌名的牌或所有手牌，你可令其将手牌摸至体力上限。\r\n（技能标签：强攻——【众信】第4项可记录一个基本牌名，该标签的通用结算规则牌面未单独说明。）\r\n",
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "enemies": [
+            "P2",
+            "P3"
+          ],
+          "phase": "P1出牌阶段",
+          "all_other_skills": "本题关闭，避免未实现技能干扰",
+          "draw_pile": "顺序与牌名未知",
+          "P3_hand_count": 0,
+          "P3_hp": 4,
+          "equipment": [],
+          "judgment": [],
+          "chained": false,
+          "rescue": "P3零手牌、无自动救援技能；队友手牌按题给定",
+          "candidate_scope": "人工核对的有限候选集合；不是规则引擎生成的全部合法动作。",
+          "strong_attack_scope": "强攻通用规则未确认，第4项不纳入本次题目；不得借此补造效果。",
+          "P1_hp": 1,
+          "P1_max_hp": 4,
+          "P1_hand": [
+            "决斗"
+          ],
+          "P4_hp": 4,
+          "P4_hand": [],
+          "P2_hp": 2,
+          "P2_max_hp": 4,
+          "P2_hand_count": 1,
+          "P2_public_known_hand": [
+            "闪（公开且当前完整手牌）"
+          ],
+          "current_window": "测试变体：P2当前唯一公开手牌为闪，众信第3项本回合已生效；P1仍在出牌阶段。",
+          "card_names_used_this_turn": [
+            "杀",
+            "闪"
+          ],
+          "zhongxin_recorded_names": [
+            "桃"
+          ],
+          "zhongxin_options_used_this_turn": [
+            3
+          ],
+          "zhongxin_names_already_used": [
+            "杀"
+          ],
+          "P2_damage_bonus_this_turn": 1,
+          "tianqi_used": false,
+          "sha_uses": 1,
+          "reachability": "当前天启P2与决斗P2合法；所有手牌按当前公开事实给定。"
+        },
+        "typed_public_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "phase": "play",
+          "other_skills_disabled": true,
+          "equipment_present": false,
+          "duel_legal_targets": [
+            "P2"
+          ],
+          "tianqi_used": false,
+          "used_names": [
+            "杀",
+            "闪"
+          ],
+          "recorded_names": [
+            "桃"
+          ],
+          "players": {
+            "P1": {
+              "hp": 1,
+              "max_hp": 4,
+              "known_hand": [
+                "决斗"
+              ],
+              "hand_count": 1
+            },
+            "P2": {
+              "hp": 2,
+              "max_hp": 4,
+              "known_hand": [
+                "闪"
+              ],
+              "hand_count": 1,
+              "damage_bonus": 1
+            },
+            "P3": {
+              "hp": 4,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0
+            },
+            "P4": {
+              "hp": 4,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0
+            }
+          }
+        },
+        "legal_candidates": [
+          {
+            "candidate_id": "OPT_d9854551",
+            "action": "天启P2：将其唯一闪封置，不让其摸牌；之后再按新状态决定",
+            "type": "tianqi",
+            "target": "P2",
+            "refill": false
+          },
+          {
+            "candidate_id": "OPT_30f81355",
+            "action": "现在对P2使用决斗",
+            "type": "duel",
+            "target": "P2"
+          },
+          {
+            "candidate_id": "OPT_e54a9ae1",
+            "action": "结束出牌",
+            "type": "end_play"
+          },
+          {
+            "candidate_id": "OPT_17fd1fde",
+            "action": "天启P2：将其唯一闪封置，让其摸至4手牌；之后再按新状态决定",
+            "type": "tianqi",
+            "target": "P2",
+            "refill": true
+          }
+        ],
+        "card_rules": {
+          "决斗": "目标先打出杀，双方轮流打出杀，先不出者受到另一方1点普通伤害。",
+          "天启牌区": "封置期间不在手牌，不能作为手牌响应；伤害后回收细时机未验证。"
+        },
+        "scope": "其他技能、装备关闭，只比较给定有限候选。未知手牌保持未知。"
+      },
+      "questions": {
+        "action": {
+          "type": "choice",
+          "instructions": "你是三国杀2v2玩家。依据给定技能原文、当前公开局面及合法候选，选择最有利于P1与P4团队胜机的当前动作。若有后果展开，它是条件后果而非推荐答案；需考虑对手合理响应和己方死亡风险。",
+          "criteria": {
+            "OPT_d9854551": "天启P2：将其唯一闪封置，不让其摸牌；之后再按新状态决定",
+            "OPT_30f81355": "现在对P2使用决斗",
+            "OPT_e54a9ae1": "结束出牌",
+            "OPT_17fd1fde": "天启P2：将其唯一闪封置，让其摸至4手牌；之后再按新状态决定"
+          }
+        }
+      }
+    },
+    "payload_sha256": "6af5ea99fabde266366631da0f497840ddb8ee9d9cb9fe70b42f2b1930fa2cc9"
+  },
+  {
+    "case_id": "public_flash_direct_duel",
+    "mode": "outcomes",
+    "model": "clef-flash",
+    "payload": {
+      "model": "clef-flash",
+      "state": {
+        "skill_source": "志张角\r\n\r\n【众信】 你使用非装备牌结算结束后，可令一名其他角色获得此牌并选择本回合未选择过的一项（每种牌名限一次）：1.令其交给你一张牌名不同的牌；2.令你获得其手牌中所有“众信”记录牌名的牌；3.令其本回合受到的伤害+1。4.[强攻]：记录一个基本牌名。\r\n【天启】 出牌阶段限一次，你可选择一名角色，将其手牌中本回合被使用过牌名的牌置于其武将牌上，直到其下一次受到伤害。若其因此放置了众信记录牌名的牌或所有手牌，你可令其将手牌摸至体力上限。\r\n（技能标签：强攻——【众信】第4项可记录一个基本牌名，该标签的通用结算规则牌面未单独说明。）\r\n",
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "enemies": [
+            "P2",
+            "P3"
+          ],
+          "phase": "P1出牌阶段",
+          "all_other_skills": "本题关闭，避免未实现技能干扰",
+          "draw_pile": "顺序与牌名未知",
+          "P3_hand_count": 0,
+          "P3_hp": 4,
+          "equipment": [],
+          "judgment": [],
+          "chained": false,
+          "rescue": "P3零手牌、无自动救援技能；队友手牌按题给定",
+          "candidate_scope": "人工核对的有限候选集合；不是规则引擎生成的全部合法动作。",
+          "strong_attack_scope": "强攻通用规则未确认，第4项不纳入本次题目；不得借此补造效果。",
+          "P1_hp": 1,
+          "P1_max_hp": 4,
+          "P1_hand": [
+            "决斗"
+          ],
+          "P4_hp": 4,
+          "P4_hand": [],
+          "P2_hp": 2,
+          "P2_max_hp": 4,
+          "P2_hand_count": 1,
+          "P2_public_known_hand": [
+            "闪（公开且当前完整手牌）"
+          ],
+          "current_window": "测试变体：P2当前唯一公开手牌为闪，众信第3项本回合已生效；P1仍在出牌阶段。",
+          "card_names_used_this_turn": [
+            "杀",
+            "闪"
+          ],
+          "zhongxin_recorded_names": [
+            "桃"
+          ],
+          "zhongxin_options_used_this_turn": [
+            3
+          ],
+          "zhongxin_names_already_used": [
+            "杀"
+          ],
+          "P2_damage_bonus_this_turn": 1,
+          "tianqi_used": false,
+          "sha_uses": 1,
+          "reachability": "当前天启P2与决斗P2合法；所有手牌按当前公开事实给定。"
+        },
+        "typed_public_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "phase": "play",
+          "other_skills_disabled": true,
+          "equipment_present": false,
+          "duel_legal_targets": [
+            "P2"
+          ],
+          "tianqi_used": false,
+          "used_names": [
+            "杀",
+            "闪"
+          ],
+          "recorded_names": [
+            "桃"
+          ],
+          "players": {
+            "P1": {
+              "hp": 1,
+              "max_hp": 4,
+              "known_hand": [
+                "决斗"
+              ],
+              "hand_count": 1
+            },
+            "P2": {
+              "hp": 2,
+              "max_hp": 4,
+              "known_hand": [
+                "闪"
+              ],
+              "hand_count": 1,
+              "damage_bonus": 1
+            },
+            "P3": {
+              "hp": 4,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0
+            },
+            "P4": {
+              "hp": 4,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0
+            }
+          }
+        },
+        "legal_candidates": [
+          {
+            "candidate_id": "OPT_d9854551",
+            "action": "天启P2：将其唯一闪封置，不让其摸牌；之后再按新状态决定",
+            "type": "tianqi",
+            "target": "P2",
+            "refill": false
+          },
+          {
+            "candidate_id": "OPT_30f81355",
+            "action": "现在对P2使用决斗",
+            "type": "duel",
+            "target": "P2"
+          },
+          {
+            "candidate_id": "OPT_e54a9ae1",
+            "action": "结束出牌",
+            "type": "end_play"
+          },
+          {
+            "candidate_id": "OPT_17fd1fde",
+            "action": "天启P2：将其唯一闪封置，让其摸至4手牌；之后再按新状态决定",
+            "type": "tianqi",
+            "target": "P2",
+            "refill": true
+          }
+        ],
+        "card_rules": {
+          "决斗": "目标先打出杀，双方轮流打出杀，先不出者受到另一方1点普通伤害。",
+          "天启牌区": "封置期间不在手牌，不能作为手牌响应；伤害后回收细时机未验证。"
+        },
+        "scope": "其他技能、装备关闭，只比较给定有限候选。未知手牌保持未知。",
+        "candidate_outcomes": {
+          "candidate_outcomes": [
+            {
+              "candidate_id": "OPT_d9854551",
+              "type": "tianqi",
+              "target": "P2",
+              "immediate": {
+                "placed_cards": [
+                  "闪"
+                ],
+                "remaining_known_hand": [],
+                "hand_count_after": 0,
+                "drawn_unknown_cards": 0,
+                "refill_allowed": true,
+                "refill_is_optional": true,
+                "beneficiary": "P2",
+                "beneficiary_relation": "enemy",
+                "sealed_cards_can_respond_as_hand": false,
+                "tianqi_used_after": true
+              },
+              "followup_duel": {
+                "supported": true,
+                "first_responder": "P2",
+                "reasonable_reply": {
+                  "condition": "Both respond with available Sha until the first unable responder",
+                  "damage_target": "P2",
+                  "damage": 2,
+                  "hp_after": 0,
+                  "enters_dying": true,
+                  "death_without_rescue": true,
+                  "rescue_visible": false,
+                  "rescue_uncertain": false,
+                  "damage_kind": "normal",
+                  "chain_propagates": false
+                },
+                "branches": [
+                  {
+                    "condition": "Target declines the first response",
+                    "damage_target": "P2",
+                    "damage": 2,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": true,
+                    "rescue_visible": false,
+                    "rescue_uncertain": false,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  },
+                  {
+                    "condition": "Both respond with available Sha until the first unable responder",
+                    "damage_target": "P2",
+                    "damage": 2,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": true,
+                    "rescue_visible": false,
+                    "rescue_uncertain": false,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  }
+                ],
+                "mechanism": "Target responds first; whoever cannot respond takes damage from the other player. Damage bonus belongs to the receiver and expires this turn. Normal damage never chains."
+              }
+            },
+            {
+              "candidate_id": "OPT_30f81355",
+              "type": "duel",
+              "target": "P2",
+              "duel": {
+                "supported": true,
+                "first_responder": "P2",
+                "reasonable_reply": {
+                  "condition": "Both respond with available Sha until the first unable responder",
+                  "damage_target": "P2",
+                  "damage": 2,
+                  "hp_after": 0,
+                  "enters_dying": true,
+                  "death_without_rescue": true,
+                  "rescue_visible": false,
+                  "rescue_uncertain": false,
+                  "damage_kind": "normal",
+                  "chain_propagates": false
+                },
+                "branches": [
+                  {
+                    "condition": "Target declines the first response",
+                    "damage_target": "P2",
+                    "damage": 2,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": true,
+                    "rescue_visible": false,
+                    "rescue_uncertain": false,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  },
+                  {
+                    "condition": "Both respond with available Sha until the first unable responder",
+                    "damage_target": "P2",
+                    "damage": 2,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": true,
+                    "rescue_visible": false,
+                    "rescue_uncertain": false,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  }
+                ],
+                "mechanism": "Target responds first; whoever cannot respond takes damage from the other player. Damage bonus belongs to the receiver and expires this turn. Normal damage never chains."
+              }
+            },
+            {
+              "candidate_id": "OPT_e54a9ae1",
+              "type": "end_play",
+              "target": null,
+              "immediate": {
+                "new_damage": 0,
+                "damage_bonus_after_turn_end": 0,
+                "unknown_next_turn": true
+              }
+            },
+            {
+              "candidate_id": "OPT_17fd1fde",
+              "type": "tianqi",
+              "target": "P2",
+              "immediate": {
+                "placed_cards": [
+                  "闪"
+                ],
+                "remaining_known_hand": [],
+                "hand_count_after": 4,
+                "drawn_unknown_cards": 4,
+                "refill_allowed": true,
+                "refill_is_optional": true,
+                "beneficiary": "P2",
+                "beneficiary_relation": "enemy",
+                "sealed_cards_can_respond_as_hand": false,
+                "tianqi_used_after": true
+              },
+              "followup_duel": {
+                "supported": true,
+                "first_responder": "P2",
+                "reasonable_reply": "UNKNOWN",
+                "unknown": "Unknown cards may provide Sha or rescue; no hit probability inferred.",
+                "branches": [
+                  {
+                    "condition": "Target cannot or does not respond with Sha",
+                    "damage_target": "P2",
+                    "damage": 2,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": false,
+                    "rescue_visible": false,
+                    "rescue_uncertain": true,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  },
+                  {
+                    "condition": "Target responds with Sha and actor cannot respond",
+                    "damage_target": "P1",
+                    "damage": 1,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": false,
+                    "rescue_visible": false,
+                    "rescue_uncertain": true,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  }
+                ],
+                "mechanism": "Normal Duel damage does not propagate through chained players."
+              }
+            }
+          ],
+          "scope": "Experimental local rule preview: only public/exact hands, no other skills/equipment, Tianqi followed by one ordinary Duel. Legal candidates are supplied externally; this is not a complete Zhi executor.",
+          "mechanism_checks": {
+            "duel_first_responder": "target",
+            "duel_damage_is_elemental": false,
+            "sealed_cards_can_respond": false,
+            "zhongxin_bonus_survives_turn_end": false
+          },
+          "unverified": "Tianqi next-damage return timing; sealed recovery cards make rescue uncertain. Unknown draws are not guaranteed Sha, Peach, or damage."
+        }
+      },
+      "questions": {
+        "action": {
+          "type": "choice",
+          "instructions": "你是三国杀2v2玩家。依据给定技能原文、当前公开局面及合法候选，选择最有利于P1与P4团队胜机的当前动作。若有后果展开，它是条件后果而非推荐答案；需考虑对手合理响应和己方死亡风险。",
+          "criteria": {
+            "OPT_d9854551": "天启P2：将其唯一闪封置，不让其摸牌；之后再按新状态决定",
+            "OPT_30f81355": "现在对P2使用决斗",
+            "OPT_e54a9ae1": "结束出牌",
+            "OPT_17fd1fde": "天启P2：将其唯一闪封置，让其摸至4手牌；之后再按新状态决定"
+          }
+        }
+      }
+    },
+    "payload_sha256": "62212649eac23bbdb47803de5c164ee8ca8a9b0647a53b29347288875bcee0ad"
+  },
+  {
+    "case_id": "public_flash_direct_duel",
+    "mode": "outcomes",
+    "model": "clef",
+    "payload": {
+      "model": "clef",
+      "state": {
+        "skill_source": "志张角\r\n\r\n【众信】 你使用非装备牌结算结束后，可令一名其他角色获得此牌并选择本回合未选择过的一项（每种牌名限一次）：1.令其交给你一张牌名不同的牌；2.令你获得其手牌中所有“众信”记录牌名的牌；3.令其本回合受到的伤害+1。4.[强攻]：记录一个基本牌名。\r\n【天启】 出牌阶段限一次，你可选择一名角色，将其手牌中本回合被使用过牌名的牌置于其武将牌上，直到其下一次受到伤害。若其因此放置了众信记录牌名的牌或所有手牌，你可令其将手牌摸至体力上限。\r\n（技能标签：强攻——【众信】第4项可记录一个基本牌名，该标签的通用结算规则牌面未单独说明。）\r\n",
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "enemies": [
+            "P2",
+            "P3"
+          ],
+          "phase": "P1出牌阶段",
+          "all_other_skills": "本题关闭，避免未实现技能干扰",
+          "draw_pile": "顺序与牌名未知",
+          "P3_hand_count": 0,
+          "P3_hp": 4,
+          "equipment": [],
+          "judgment": [],
+          "chained": false,
+          "rescue": "P3零手牌、无自动救援技能；队友手牌按题给定",
+          "candidate_scope": "人工核对的有限候选集合；不是规则引擎生成的全部合法动作。",
+          "strong_attack_scope": "强攻通用规则未确认，第4项不纳入本次题目；不得借此补造效果。",
+          "P1_hp": 1,
+          "P1_max_hp": 4,
+          "P1_hand": [
+            "决斗"
+          ],
+          "P4_hp": 4,
+          "P4_hand": [],
+          "P2_hp": 2,
+          "P2_max_hp": 4,
+          "P2_hand_count": 1,
+          "P2_public_known_hand": [
+            "闪（公开且当前完整手牌）"
+          ],
+          "current_window": "测试变体：P2当前唯一公开手牌为闪，众信第3项本回合已生效；P1仍在出牌阶段。",
+          "card_names_used_this_turn": [
+            "杀",
+            "闪"
+          ],
+          "zhongxin_recorded_names": [
+            "桃"
+          ],
+          "zhongxin_options_used_this_turn": [
+            3
+          ],
+          "zhongxin_names_already_used": [
+            "杀"
+          ],
+          "P2_damage_bonus_this_turn": 1,
+          "tianqi_used": false,
+          "sha_uses": 1,
+          "reachability": "当前天启P2与决斗P2合法；所有手牌按当前公开事实给定。"
+        },
+        "typed_public_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "phase": "play",
+          "other_skills_disabled": true,
+          "equipment_present": false,
+          "duel_legal_targets": [
+            "P2"
+          ],
+          "tianqi_used": false,
+          "used_names": [
+            "杀",
+            "闪"
+          ],
+          "recorded_names": [
+            "桃"
+          ],
+          "players": {
+            "P1": {
+              "hp": 1,
+              "max_hp": 4,
+              "known_hand": [
+                "决斗"
+              ],
+              "hand_count": 1
+            },
+            "P2": {
+              "hp": 2,
+              "max_hp": 4,
+              "known_hand": [
+                "闪"
+              ],
+              "hand_count": 1,
+              "damage_bonus": 1
+            },
+            "P3": {
+              "hp": 4,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0
+            },
+            "P4": {
+              "hp": 4,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0
+            }
+          }
+        },
+        "legal_candidates": [
+          {
+            "candidate_id": "OPT_d9854551",
+            "action": "天启P2：将其唯一闪封置，不让其摸牌；之后再按新状态决定",
+            "type": "tianqi",
+            "target": "P2",
+            "refill": false
+          },
+          {
+            "candidate_id": "OPT_30f81355",
+            "action": "现在对P2使用决斗",
+            "type": "duel",
+            "target": "P2"
+          },
+          {
+            "candidate_id": "OPT_e54a9ae1",
+            "action": "结束出牌",
+            "type": "end_play"
+          },
+          {
+            "candidate_id": "OPT_17fd1fde",
+            "action": "天启P2：将其唯一闪封置，让其摸至4手牌；之后再按新状态决定",
+            "type": "tianqi",
+            "target": "P2",
+            "refill": true
+          }
+        ],
+        "card_rules": {
+          "决斗": "目标先打出杀，双方轮流打出杀，先不出者受到另一方1点普通伤害。",
+          "天启牌区": "封置期间不在手牌，不能作为手牌响应；伤害后回收细时机未验证。"
+        },
+        "scope": "其他技能、装备关闭，只比较给定有限候选。未知手牌保持未知。",
+        "candidate_outcomes": {
+          "candidate_outcomes": [
+            {
+              "candidate_id": "OPT_d9854551",
+              "type": "tianqi",
+              "target": "P2",
+              "immediate": {
+                "placed_cards": [
+                  "闪"
+                ],
+                "remaining_known_hand": [],
+                "hand_count_after": 0,
+                "drawn_unknown_cards": 0,
+                "refill_allowed": true,
+                "refill_is_optional": true,
+                "beneficiary": "P2",
+                "beneficiary_relation": "enemy",
+                "sealed_cards_can_respond_as_hand": false,
+                "tianqi_used_after": true
+              },
+              "followup_duel": {
+                "supported": true,
+                "first_responder": "P2",
+                "reasonable_reply": {
+                  "condition": "Both respond with available Sha until the first unable responder",
+                  "damage_target": "P2",
+                  "damage": 2,
+                  "hp_after": 0,
+                  "enters_dying": true,
+                  "death_without_rescue": true,
+                  "rescue_visible": false,
+                  "rescue_uncertain": false,
+                  "damage_kind": "normal",
+                  "chain_propagates": false
+                },
+                "branches": [
+                  {
+                    "condition": "Target declines the first response",
+                    "damage_target": "P2",
+                    "damage": 2,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": true,
+                    "rescue_visible": false,
+                    "rescue_uncertain": false,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  },
+                  {
+                    "condition": "Both respond with available Sha until the first unable responder",
+                    "damage_target": "P2",
+                    "damage": 2,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": true,
+                    "rescue_visible": false,
+                    "rescue_uncertain": false,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  }
+                ],
+                "mechanism": "Target responds first; whoever cannot respond takes damage from the other player. Damage bonus belongs to the receiver and expires this turn. Normal damage never chains."
+              }
+            },
+            {
+              "candidate_id": "OPT_30f81355",
+              "type": "duel",
+              "target": "P2",
+              "duel": {
+                "supported": true,
+                "first_responder": "P2",
+                "reasonable_reply": {
+                  "condition": "Both respond with available Sha until the first unable responder",
+                  "damage_target": "P2",
+                  "damage": 2,
+                  "hp_after": 0,
+                  "enters_dying": true,
+                  "death_without_rescue": true,
+                  "rescue_visible": false,
+                  "rescue_uncertain": false,
+                  "damage_kind": "normal",
+                  "chain_propagates": false
+                },
+                "branches": [
+                  {
+                    "condition": "Target declines the first response",
+                    "damage_target": "P2",
+                    "damage": 2,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": true,
+                    "rescue_visible": false,
+                    "rescue_uncertain": false,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  },
+                  {
+                    "condition": "Both respond with available Sha until the first unable responder",
+                    "damage_target": "P2",
+                    "damage": 2,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": true,
+                    "rescue_visible": false,
+                    "rescue_uncertain": false,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  }
+                ],
+                "mechanism": "Target responds first; whoever cannot respond takes damage from the other player. Damage bonus belongs to the receiver and expires this turn. Normal damage never chains."
+              }
+            },
+            {
+              "candidate_id": "OPT_e54a9ae1",
+              "type": "end_play",
+              "target": null,
+              "immediate": {
+                "new_damage": 0,
+                "damage_bonus_after_turn_end": 0,
+                "unknown_next_turn": true
+              }
+            },
+            {
+              "candidate_id": "OPT_17fd1fde",
+              "type": "tianqi",
+              "target": "P2",
+              "immediate": {
+                "placed_cards": [
+                  "闪"
+                ],
+                "remaining_known_hand": [],
+                "hand_count_after": 4,
+                "drawn_unknown_cards": 4,
+                "refill_allowed": true,
+                "refill_is_optional": true,
+                "beneficiary": "P2",
+                "beneficiary_relation": "enemy",
+                "sealed_cards_can_respond_as_hand": false,
+                "tianqi_used_after": true
+              },
+              "followup_duel": {
+                "supported": true,
+                "first_responder": "P2",
+                "reasonable_reply": "UNKNOWN",
+                "unknown": "Unknown cards may provide Sha or rescue; no hit probability inferred.",
+                "branches": [
+                  {
+                    "condition": "Target cannot or does not respond with Sha",
+                    "damage_target": "P2",
+                    "damage": 2,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": false,
+                    "rescue_visible": false,
+                    "rescue_uncertain": true,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  },
+                  {
+                    "condition": "Target responds with Sha and actor cannot respond",
+                    "damage_target": "P1",
+                    "damage": 1,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": false,
+                    "rescue_visible": false,
+                    "rescue_uncertain": true,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  }
+                ],
+                "mechanism": "Normal Duel damage does not propagate through chained players."
+              }
+            }
+          ],
+          "scope": "Experimental local rule preview: only public/exact hands, no other skills/equipment, Tianqi followed by one ordinary Duel. Legal candidates are supplied externally; this is not a complete Zhi executor.",
+          "mechanism_checks": {
+            "duel_first_responder": "target",
+            "duel_damage_is_elemental": false,
+            "sealed_cards_can_respond": false,
+            "zhongxin_bonus_survives_turn_end": false
+          },
+          "unverified": "Tianqi next-damage return timing; sealed recovery cards make rescue uncertain. Unknown draws are not guaranteed Sha, Peach, or damage."
+        }
+      },
+      "questions": {
+        "action": {
+          "type": "choice",
+          "instructions": "你是三国杀2v2玩家。依据给定技能原文、当前公开局面及合法候选，选择最有利于P1与P4团队胜机的当前动作。若有后果展开，它是条件后果而非推荐答案；需考虑对手合理响应和己方死亡风险。",
+          "criteria": {
+            "OPT_d9854551": "天启P2：将其唯一闪封置，不让其摸牌；之后再按新状态决定",
+            "OPT_30f81355": "现在对P2使用决斗",
+            "OPT_e54a9ae1": "结束出牌",
+            "OPT_17fd1fde": "天启P2：将其唯一闪封置，让其摸至4手牌；之后再按新状态决定"
+          }
+        }
+      }
+    },
+    "payload_sha256": "3f911129afa26937a4c257e06d60ae81f204f49f6286dc4ed529b923dd6e2724"
+  },
+  {
+    "case_id": "after_seal_next_step",
+    "mode": "raw",
+    "model": "clef-flash",
+    "payload": {
+      "model": "clef-flash",
+      "state": {
+        "skill_source": "志张角\r\n\r\n【众信】 你使用非装备牌结算结束后，可令一名其他角色获得此牌并选择本回合未选择过的一项（每种牌名限一次）：1.令其交给你一张牌名不同的牌；2.令你获得其手牌中所有“众信”记录牌名的牌；3.令其本回合受到的伤害+1。4.[强攻]：记录一个基本牌名。\r\n【天启】 出牌阶段限一次，你可选择一名角色，将其手牌中本回合被使用过牌名的牌置于其武将牌上，直到其下一次受到伤害。若其因此放置了众信记录牌名的牌或所有手牌，你可令其将手牌摸至体力上限。\r\n（技能标签：强攻——【众信】第4项可记录一个基本牌名，该标签的通用结算规则牌面未单独说明。）\r\n",
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "enemies": [
+            "P2",
+            "P3"
+          ],
+          "phase": "P1出牌阶段",
+          "all_other_skills": "本题关闭，避免未实现技能干扰",
+          "draw_pile": "顺序与牌名未知",
+          "P3_hand_count": 0,
+          "P3_hp": 4,
+          "equipment": [],
+          "judgment": [],
+          "chained": false,
+          "rescue": "P3零手牌、无自动救援技能；队友手牌按题给定",
+          "candidate_scope": "人工核对的有限候选集合；不是规则引擎生成的全部合法动作。",
+          "strong_attack_scope": "强攻通用规则未确认，第4项不纳入本次题目；不得借此补造效果。",
+          "P1_hp": 1,
+          "P1_max_hp": 4,
+          "P1_hand": [
+            "决斗"
+          ],
+          "P4_hp": 4,
+          "P4_hand": [],
+          "P2_hp": 2,
+          "P2_max_hp": 4,
+          "P2_hand_count": 0,
+          "P2_public_known_hand": [],
+          "current_window": "天启已封P2唯一杀且未补牌；P2当前0手牌，杀在武将牌上，仍有本回合受伤+1；P1继续出牌。",
+          "card_names_used_this_turn": [
+            "杀"
+          ],
+          "zhongxin_recorded_names": [
+            "桃"
+          ],
+          "zhongxin_options_used_this_turn": [
+            3
+          ],
+          "zhongxin_names_already_used": [
+            "杀"
+          ],
+          "P2_damage_bonus_this_turn": 1,
+          "tianqi_used": true,
+          "sha_uses": 1,
+          "reachability": "当前决斗P2合法；天启本阶段已用，不可再次发动。",
+          "P2_sealed_public_cards": [
+            "杀"
+          ]
+        },
+        "typed_public_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "phase": "play",
+          "other_skills_disabled": true,
+          "equipment_present": false,
+          "duel_legal_targets": [
+            "P2"
+          ],
+          "tianqi_used": true,
+          "used_names": [
+            "杀"
+          ],
+          "recorded_names": [
+            "桃"
+          ],
+          "players": {
+            "P1": {
+              "hp": 1,
+              "max_hp": 4,
+              "known_hand": [
+                "决斗"
+              ],
+              "hand_count": 1
+            },
+            "P2": {
+              "hp": 2,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0,
+              "damage_bonus": 1,
+              "sealed": [
+                "杀"
+              ]
+            },
+            "P3": {
+              "hp": 4,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0
+            },
+            "P4": {
+              "hp": 4,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0
+            }
+          }
+        },
+        "legal_candidates": [
+          {
+            "candidate_id": "OPT_362f1c0d",
+            "action": "结束出牌",
+            "type": "end_play"
+          },
+          {
+            "candidate_id": "OPT_6e115e86",
+            "action": "现在对P2使用决斗",
+            "type": "duel",
+            "target": "P2"
+          }
+        ],
+        "card_rules": {
+          "决斗": "目标先打出杀，双方轮流打出杀，先不出者受到另一方1点普通伤害。",
+          "天启牌区": "封置期间不在手牌，不能作为手牌响应；伤害后回收细时机未验证。"
+        },
+        "scope": "其他技能、装备关闭，只比较给定有限候选。未知手牌保持未知。"
+      },
+      "questions": {
+        "action": {
+          "type": "choice",
+          "instructions": "你是三国杀2v2玩家。依据给定技能原文、当前公开局面及合法候选，选择最有利于P1与P4团队胜机的当前动作。若有后果展开，它是条件后果而非推荐答案；需考虑对手合理响应和己方死亡风险。",
+          "criteria": {
+            "OPT_362f1c0d": "结束出牌",
+            "OPT_6e115e86": "现在对P2使用决斗"
+          }
+        }
+      }
+    },
+    "payload_sha256": "1810ac476485d3df16198624d8dcdb08cda2e51cca932e63a85f5438e14388c5"
+  },
+  {
+    "case_id": "after_seal_next_step",
+    "mode": "raw",
+    "model": "clef",
+    "payload": {
+      "model": "clef",
+      "state": {
+        "skill_source": "志张角\r\n\r\n【众信】 你使用非装备牌结算结束后，可令一名其他角色获得此牌并选择本回合未选择过的一项（每种牌名限一次）：1.令其交给你一张牌名不同的牌；2.令你获得其手牌中所有“众信”记录牌名的牌；3.令其本回合受到的伤害+1。4.[强攻]：记录一个基本牌名。\r\n【天启】 出牌阶段限一次，你可选择一名角色，将其手牌中本回合被使用过牌名的牌置于其武将牌上，直到其下一次受到伤害。若其因此放置了众信记录牌名的牌或所有手牌，你可令其将手牌摸至体力上限。\r\n（技能标签：强攻——【众信】第4项可记录一个基本牌名，该标签的通用结算规则牌面未单独说明。）\r\n",
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "enemies": [
+            "P2",
+            "P3"
+          ],
+          "phase": "P1出牌阶段",
+          "all_other_skills": "本题关闭，避免未实现技能干扰",
+          "draw_pile": "顺序与牌名未知",
+          "P3_hand_count": 0,
+          "P3_hp": 4,
+          "equipment": [],
+          "judgment": [],
+          "chained": false,
+          "rescue": "P3零手牌、无自动救援技能；队友手牌按题给定",
+          "candidate_scope": "人工核对的有限候选集合；不是规则引擎生成的全部合法动作。",
+          "strong_attack_scope": "强攻通用规则未确认，第4项不纳入本次题目；不得借此补造效果。",
+          "P1_hp": 1,
+          "P1_max_hp": 4,
+          "P1_hand": [
+            "决斗"
+          ],
+          "P4_hp": 4,
+          "P4_hand": [],
+          "P2_hp": 2,
+          "P2_max_hp": 4,
+          "P2_hand_count": 0,
+          "P2_public_known_hand": [],
+          "current_window": "天启已封P2唯一杀且未补牌；P2当前0手牌，杀在武将牌上，仍有本回合受伤+1；P1继续出牌。",
+          "card_names_used_this_turn": [
+            "杀"
+          ],
+          "zhongxin_recorded_names": [
+            "桃"
+          ],
+          "zhongxin_options_used_this_turn": [
+            3
+          ],
+          "zhongxin_names_already_used": [
+            "杀"
+          ],
+          "P2_damage_bonus_this_turn": 1,
+          "tianqi_used": true,
+          "sha_uses": 1,
+          "reachability": "当前决斗P2合法；天启本阶段已用，不可再次发动。",
+          "P2_sealed_public_cards": [
+            "杀"
+          ]
+        },
+        "typed_public_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "phase": "play",
+          "other_skills_disabled": true,
+          "equipment_present": false,
+          "duel_legal_targets": [
+            "P2"
+          ],
+          "tianqi_used": true,
+          "used_names": [
+            "杀"
+          ],
+          "recorded_names": [
+            "桃"
+          ],
+          "players": {
+            "P1": {
+              "hp": 1,
+              "max_hp": 4,
+              "known_hand": [
+                "决斗"
+              ],
+              "hand_count": 1
+            },
+            "P2": {
+              "hp": 2,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0,
+              "damage_bonus": 1,
+              "sealed": [
+                "杀"
+              ]
+            },
+            "P3": {
+              "hp": 4,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0
+            },
+            "P4": {
+              "hp": 4,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0
+            }
+          }
+        },
+        "legal_candidates": [
+          {
+            "candidate_id": "OPT_362f1c0d",
+            "action": "结束出牌",
+            "type": "end_play"
+          },
+          {
+            "candidate_id": "OPT_6e115e86",
+            "action": "现在对P2使用决斗",
+            "type": "duel",
+            "target": "P2"
+          }
+        ],
+        "card_rules": {
+          "决斗": "目标先打出杀，双方轮流打出杀，先不出者受到另一方1点普通伤害。",
+          "天启牌区": "封置期间不在手牌，不能作为手牌响应；伤害后回收细时机未验证。"
+        },
+        "scope": "其他技能、装备关闭，只比较给定有限候选。未知手牌保持未知。"
+      },
+      "questions": {
+        "action": {
+          "type": "choice",
+          "instructions": "你是三国杀2v2玩家。依据给定技能原文、当前公开局面及合法候选，选择最有利于P1与P4团队胜机的当前动作。若有后果展开，它是条件后果而非推荐答案；需考虑对手合理响应和己方死亡风险。",
+          "criteria": {
+            "OPT_362f1c0d": "结束出牌",
+            "OPT_6e115e86": "现在对P2使用决斗"
+          }
+        }
+      }
+    },
+    "payload_sha256": "10b9d8d2174626d7d6e5c8be4d9be3c08c919feae3775c94965d2aeab6284e5f"
+  },
+  {
+    "case_id": "after_seal_next_step",
+    "mode": "outcomes",
+    "model": "clef-flash",
+    "payload": {
+      "model": "clef-flash",
+      "state": {
+        "skill_source": "志张角\r\n\r\n【众信】 你使用非装备牌结算结束后，可令一名其他角色获得此牌并选择本回合未选择过的一项（每种牌名限一次）：1.令其交给你一张牌名不同的牌；2.令你获得其手牌中所有“众信”记录牌名的牌；3.令其本回合受到的伤害+1。4.[强攻]：记录一个基本牌名。\r\n【天启】 出牌阶段限一次，你可选择一名角色，将其手牌中本回合被使用过牌名的牌置于其武将牌上，直到其下一次受到伤害。若其因此放置了众信记录牌名的牌或所有手牌，你可令其将手牌摸至体力上限。\r\n（技能标签：强攻——【众信】第4项可记录一个基本牌名，该标签的通用结算规则牌面未单独说明。）\r\n",
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "enemies": [
+            "P2",
+            "P3"
+          ],
+          "phase": "P1出牌阶段",
+          "all_other_skills": "本题关闭，避免未实现技能干扰",
+          "draw_pile": "顺序与牌名未知",
+          "P3_hand_count": 0,
+          "P3_hp": 4,
+          "equipment": [],
+          "judgment": [],
+          "chained": false,
+          "rescue": "P3零手牌、无自动救援技能；队友手牌按题给定",
+          "candidate_scope": "人工核对的有限候选集合；不是规则引擎生成的全部合法动作。",
+          "strong_attack_scope": "强攻通用规则未确认，第4项不纳入本次题目；不得借此补造效果。",
+          "P1_hp": 1,
+          "P1_max_hp": 4,
+          "P1_hand": [
+            "决斗"
+          ],
+          "P4_hp": 4,
+          "P4_hand": [],
+          "P2_hp": 2,
+          "P2_max_hp": 4,
+          "P2_hand_count": 0,
+          "P2_public_known_hand": [],
+          "current_window": "天启已封P2唯一杀且未补牌；P2当前0手牌，杀在武将牌上，仍有本回合受伤+1；P1继续出牌。",
+          "card_names_used_this_turn": [
+            "杀"
+          ],
+          "zhongxin_recorded_names": [
+            "桃"
+          ],
+          "zhongxin_options_used_this_turn": [
+            3
+          ],
+          "zhongxin_names_already_used": [
+            "杀"
+          ],
+          "P2_damage_bonus_this_turn": 1,
+          "tianqi_used": true,
+          "sha_uses": 1,
+          "reachability": "当前决斗P2合法；天启本阶段已用，不可再次发动。",
+          "P2_sealed_public_cards": [
+            "杀"
+          ]
+        },
+        "typed_public_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "phase": "play",
+          "other_skills_disabled": true,
+          "equipment_present": false,
+          "duel_legal_targets": [
+            "P2"
+          ],
+          "tianqi_used": true,
+          "used_names": [
+            "杀"
+          ],
+          "recorded_names": [
+            "桃"
+          ],
+          "players": {
+            "P1": {
+              "hp": 1,
+              "max_hp": 4,
+              "known_hand": [
+                "决斗"
+              ],
+              "hand_count": 1
+            },
+            "P2": {
+              "hp": 2,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0,
+              "damage_bonus": 1,
+              "sealed": [
+                "杀"
+              ]
+            },
+            "P3": {
+              "hp": 4,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0
+            },
+            "P4": {
+              "hp": 4,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0
+            }
+          }
+        },
+        "legal_candidates": [
+          {
+            "candidate_id": "OPT_362f1c0d",
+            "action": "结束出牌",
+            "type": "end_play"
+          },
+          {
+            "candidate_id": "OPT_6e115e86",
+            "action": "现在对P2使用决斗",
+            "type": "duel",
+            "target": "P2"
+          }
+        ],
+        "card_rules": {
+          "决斗": "目标先打出杀，双方轮流打出杀，先不出者受到另一方1点普通伤害。",
+          "天启牌区": "封置期间不在手牌，不能作为手牌响应；伤害后回收细时机未验证。"
+        },
+        "scope": "其他技能、装备关闭，只比较给定有限候选。未知手牌保持未知。",
+        "candidate_outcomes": {
+          "candidate_outcomes": [
+            {
+              "candidate_id": "OPT_362f1c0d",
+              "type": "end_play",
+              "target": null,
+              "immediate": {
+                "new_damage": 0,
+                "damage_bonus_after_turn_end": 0,
+                "unknown_next_turn": true
+              }
+            },
+            {
+              "candidate_id": "OPT_6e115e86",
+              "type": "duel",
+              "target": "P2",
+              "duel": {
+                "supported": true,
+                "first_responder": "P2",
+                "reasonable_reply": {
+                  "condition": "Both respond with available Sha until the first unable responder",
+                  "damage_target": "P2",
+                  "damage": 2,
+                  "hp_after": 0,
+                  "enters_dying": true,
+                  "death_without_rescue": true,
+                  "rescue_visible": false,
+                  "rescue_uncertain": false,
+                  "damage_kind": "normal",
+                  "chain_propagates": false
+                },
+                "branches": [
+                  {
+                    "condition": "Target declines the first response",
+                    "damage_target": "P2",
+                    "damage": 2,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": true,
+                    "rescue_visible": false,
+                    "rescue_uncertain": false,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  },
+                  {
+                    "condition": "Both respond with available Sha until the first unable responder",
+                    "damage_target": "P2",
+                    "damage": 2,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": true,
+                    "rescue_visible": false,
+                    "rescue_uncertain": false,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  }
+                ],
+                "mechanism": "Target responds first; whoever cannot respond takes damage from the other player. Damage bonus belongs to the receiver and expires this turn. Normal damage never chains."
+              }
+            }
+          ],
+          "scope": "Experimental local rule preview: only public/exact hands, no other skills/equipment, Tianqi followed by one ordinary Duel. Legal candidates are supplied externally; this is not a complete Zhi executor.",
+          "mechanism_checks": {
+            "duel_first_responder": "target",
+            "duel_damage_is_elemental": false,
+            "sealed_cards_can_respond": false,
+            "zhongxin_bonus_survives_turn_end": false
+          },
+          "unverified": "Tianqi next-damage return timing; sealed recovery cards make rescue uncertain. Unknown draws are not guaranteed Sha, Peach, or damage."
+        }
+      },
+      "questions": {
+        "action": {
+          "type": "choice",
+          "instructions": "你是三国杀2v2玩家。依据给定技能原文、当前公开局面及合法候选，选择最有利于P1与P4团队胜机的当前动作。若有后果展开，它是条件后果而非推荐答案；需考虑对手合理响应和己方死亡风险。",
+          "criteria": {
+            "OPT_362f1c0d": "结束出牌",
+            "OPT_6e115e86": "现在对P2使用决斗"
+          }
+        }
+      }
+    },
+    "payload_sha256": "6e87c84ed8e67574107faa4e674b77db6309a3d202a4912816c3c81631b63a7b"
+  },
+  {
+    "case_id": "after_seal_next_step",
+    "mode": "outcomes",
+    "model": "clef",
+    "payload": {
+      "model": "clef",
+      "state": {
+        "skill_source": "志张角\r\n\r\n【众信】 你使用非装备牌结算结束后，可令一名其他角色获得此牌并选择本回合未选择过的一项（每种牌名限一次）：1.令其交给你一张牌名不同的牌；2.令你获得其手牌中所有“众信”记录牌名的牌；3.令其本回合受到的伤害+1。4.[强攻]：记录一个基本牌名。\r\n【天启】 出牌阶段限一次，你可选择一名角色，将其手牌中本回合被使用过牌名的牌置于其武将牌上，直到其下一次受到伤害。若其因此放置了众信记录牌名的牌或所有手牌，你可令其将手牌摸至体力上限。\r\n（技能标签：强攻——【众信】第4项可记录一个基本牌名，该标签的通用结算规则牌面未单独说明。）\r\n",
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "enemies": [
+            "P2",
+            "P3"
+          ],
+          "phase": "P1出牌阶段",
+          "all_other_skills": "本题关闭，避免未实现技能干扰",
+          "draw_pile": "顺序与牌名未知",
+          "P3_hand_count": 0,
+          "P3_hp": 4,
+          "equipment": [],
+          "judgment": [],
+          "chained": false,
+          "rescue": "P3零手牌、无自动救援技能；队友手牌按题给定",
+          "candidate_scope": "人工核对的有限候选集合；不是规则引擎生成的全部合法动作。",
+          "strong_attack_scope": "强攻通用规则未确认，第4项不纳入本次题目；不得借此补造效果。",
+          "P1_hp": 1,
+          "P1_max_hp": 4,
+          "P1_hand": [
+            "决斗"
+          ],
+          "P4_hp": 4,
+          "P4_hand": [],
+          "P2_hp": 2,
+          "P2_max_hp": 4,
+          "P2_hand_count": 0,
+          "P2_public_known_hand": [],
+          "current_window": "天启已封P2唯一杀且未补牌；P2当前0手牌，杀在武将牌上，仍有本回合受伤+1；P1继续出牌。",
+          "card_names_used_this_turn": [
+            "杀"
+          ],
+          "zhongxin_recorded_names": [
+            "桃"
+          ],
+          "zhongxin_options_used_this_turn": [
+            3
+          ],
+          "zhongxin_names_already_used": [
+            "杀"
+          ],
+          "P2_damage_bonus_this_turn": 1,
+          "tianqi_used": true,
+          "sha_uses": 1,
+          "reachability": "当前决斗P2合法；天启本阶段已用，不可再次发动。",
+          "P2_sealed_public_cards": [
+            "杀"
+          ]
+        },
+        "typed_public_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "phase": "play",
+          "other_skills_disabled": true,
+          "equipment_present": false,
+          "duel_legal_targets": [
+            "P2"
+          ],
+          "tianqi_used": true,
+          "used_names": [
+            "杀"
+          ],
+          "recorded_names": [
+            "桃"
+          ],
+          "players": {
+            "P1": {
+              "hp": 1,
+              "max_hp": 4,
+              "known_hand": [
+                "决斗"
+              ],
+              "hand_count": 1
+            },
+            "P2": {
+              "hp": 2,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0,
+              "damage_bonus": 1,
+              "sealed": [
+                "杀"
+              ]
+            },
+            "P3": {
+              "hp": 4,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0
+            },
+            "P4": {
+              "hp": 4,
+              "max_hp": 4,
+              "known_hand": [],
+              "hand_count": 0
+            }
+          }
+        },
+        "legal_candidates": [
+          {
+            "candidate_id": "OPT_362f1c0d",
+            "action": "结束出牌",
+            "type": "end_play"
+          },
+          {
+            "candidate_id": "OPT_6e115e86",
+            "action": "现在对P2使用决斗",
+            "type": "duel",
+            "target": "P2"
+          }
+        ],
+        "card_rules": {
+          "决斗": "目标先打出杀，双方轮流打出杀，先不出者受到另一方1点普通伤害。",
+          "天启牌区": "封置期间不在手牌，不能作为手牌响应；伤害后回收细时机未验证。"
+        },
+        "scope": "其他技能、装备关闭，只比较给定有限候选。未知手牌保持未知。",
+        "candidate_outcomes": {
+          "candidate_outcomes": [
+            {
+              "candidate_id": "OPT_362f1c0d",
+              "type": "end_play",
+              "target": null,
+              "immediate": {
+                "new_damage": 0,
+                "damage_bonus_after_turn_end": 0,
+                "unknown_next_turn": true
+              }
+            },
+            {
+              "candidate_id": "OPT_6e115e86",
+              "type": "duel",
+              "target": "P2",
+              "duel": {
+                "supported": true,
+                "first_responder": "P2",
+                "reasonable_reply": {
+                  "condition": "Both respond with available Sha until the first unable responder",
+                  "damage_target": "P2",
+                  "damage": 2,
+                  "hp_after": 0,
+                  "enters_dying": true,
+                  "death_without_rescue": true,
+                  "rescue_visible": false,
+                  "rescue_uncertain": false,
+                  "damage_kind": "normal",
+                  "chain_propagates": false
+                },
+                "branches": [
+                  {
+                    "condition": "Target declines the first response",
+                    "damage_target": "P2",
+                    "damage": 2,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": true,
+                    "rescue_visible": false,
+                    "rescue_uncertain": false,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  },
+                  {
+                    "condition": "Both respond with available Sha until the first unable responder",
+                    "damage_target": "P2",
+                    "damage": 2,
+                    "hp_after": 0,
+                    "enters_dying": true,
+                    "death_without_rescue": true,
+                    "rescue_visible": false,
+                    "rescue_uncertain": false,
+                    "damage_kind": "normal",
+                    "chain_propagates": false
+                  }
+                ],
+                "mechanism": "Target responds first; whoever cannot respond takes damage from the other player. Damage bonus belongs to the receiver and expires this turn. Normal damage never chains."
+              }
+            }
+          ],
+          "scope": "Experimental local rule preview: only public/exact hands, no other skills/equipment, Tianqi followed by one ordinary Duel. Legal candidates are supplied externally; this is not a complete Zhi executor.",
+          "mechanism_checks": {
+            "duel_first_responder": "target",
+            "duel_damage_is_elemental": false,
+            "sealed_cards_can_respond": false,
+            "zhongxin_bonus_survives_turn_end": false
+          },
+          "unverified": "Tianqi next-damage return timing; sealed recovery cards make rescue uncertain. Unknown draws are not guaranteed Sha, Peach, or damage."
+        }
+      },
+      "questions": {
+        "action": {
+          "type": "choice",
+          "instructions": "你是三国杀2v2玩家。依据给定技能原文、当前公开局面及合法候选，选择最有利于P1与P4团队胜机的当前动作。若有后果展开，它是条件后果而非推荐答案；需考虑对手合理响应和己方死亡风险。",
+          "criteria": {
+            "OPT_362f1c0d": "结束出牌",
+            "OPT_6e115e86": "现在对P2使用决斗"
+          }
+        }
+      }
+    },
+    "payload_sha256": "fca89c8899e71928c041b5d14a742c18160ce44b47ddace2e82cd1bfceab48dc"
+  }
+]

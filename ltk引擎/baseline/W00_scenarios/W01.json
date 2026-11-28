@@ -1,0 +1,265 @@
+{
+ "scenario": {
+  "id": "W01",
+  "seed": 12,
+  "generals": [
+   "标/主/曹操",
+   "标/谋/司马懿",
+   "标/华/甄姬",
+   "标/猛/许褚"
+  ],
+  "hands": {
+   "P1": [
+    "杀",
+    "闪",
+    "决斗",
+    "桃",
+    "杀"
+   ],
+   "P2": [
+    "闪",
+    "桃",
+    "杀",
+    "过河拆桥"
+   ],
+   "P3": [
+    "杀",
+    "闪",
+    "无中生有",
+    "桃"
+   ],
+   "P4": [
+    "杀",
+    "闪",
+    "桃",
+    "酒",
+    "决斗"
+   ]
+  }
+ },
+ "our_state": {
+  "players": {
+   "P1": {
+    "seat": 1,
+    "template_id": "标/主/曹操",
+    "hp": 4,
+    "max_hp": 4,
+    "alive": true,
+    "team": 0,
+    "hand": [
+     {
+      "name": "杀",
+      "suit": "spade",
+      "number": 7
+     },
+     {
+      "name": "闪",
+      "suit": "heart",
+      "number": 2
+     },
+     {
+      "name": "决斗",
+      "suit": "spade",
+      "number": 1
+     },
+     {
+      "name": "桃",
+      "suit": "heart",
+      "number": 3
+     },
+     {
+      "name": "杀",
+      "suit": "spade",
+      "number": 8
+     }
+    ],
+    "equipment": [],
+    "judge": []
+   },
+   "P2": {
+    "seat": 2,
+    "template_id": "标/谋/司马懿",
+    "hp": 3,
+    "max_hp": 3,
+    "alive": true,
+    "team": 1,
+    "hand": [
+     {
+      "name": "闪",
+      "suit": "heart",
+      "number": 2
+     },
+     {
+      "name": "桃",
+      "suit": "heart",
+      "number": 4
+     },
+     {
+      "name": "杀",
+      "suit": "spade",
+      "number": 8
+     },
+     {
+      "name": "过河拆桥",
+      "suit": "spade",
+      "number": 3
+     }
+    ],
+    "equipment": [],
+    "judge": []
+   },
+   "P3": {
+    "seat": 3,
+    "template_id": "标/华/甄姬",
+    "hp": 3,
+    "max_hp": 3,
+    "alive": true,
+    "team": 1,
+    "hand": [
+     {
+      "name": "杀",
+      "suit": "spade",
+      "number": 9
+     },
+     {
+      "name": "闪",
+      "suit": "heart",
+      "number": 8
+     },
+     {
+      "name": "无中生有",
+      "suit": "heart",
+      "number": 7
+     },
+     {
+      "name": "桃",
+      "suit": "heart",
+      "number": 5
+     }
+    ],
+    "equipment": [],
+    "judge": []
+   },
+   "P4": {
+    "seat": 4,
+    "template_id": "标/猛/许褚",
+    "hp": 4,
+    "max_hp": 4,
+    "alive": true,
+    "team": 0,
+    "hand": [
+     {
+      "name": "杀",
+      "suit": "spade",
+      "number": 9
+     },
+     {
+      "name": "闪",
+      "suit": "heart",
+      "number": 9
+     },
+     {
+      "name": "桃",
+      "suit": "heart",
+      "number": 6
+     },
+     {
+      "name": "酒",
+      "suit": "spade",
+      "number": 3
+     },
+     {
+      "name": "决斗",
+      "suit": "club",
+      "number": 1
+     }
+    ],
+    "equipment": [],
+    "judge": []
+   }
+  },
+  "turn": {
+   "actor": "P1",
+   "number": 1,
+   "extra": false,
+   "skip_phases": [],
+   "skipped": false,
+   "phases": [
+    "PREPARE",
+    "JUDGE",
+    "DRAW",
+    "PLAY",
+    "DISCARD",
+    "FINISH"
+   ],
+   "phase_profile_id": "default.six_phase",
+   "phase_records": {
+    "PREPARE": {
+     "status": "PENDING"
+    },
+    "JUDGE": {
+     "status": "PENDING"
+    },
+    "DRAW": {
+     "status": "PENDING"
+    },
+    "PLAY": {
+     "status": "ACTIVE",
+     "event_id": "E000024"
+    },
+    "DISCARD": {
+     "status": "PENDING"
+    },
+    "FINISH": {
+     "status": "PENDING"
+    }
+   },
+   "skip_reasons": {}
+  },
+  "phase": {
+   "phase": "PLAY",
+   "number": 1
+  },
+  "seat_order": [
+   "P1",
+   "P2",
+   "P3",
+   "P4"
+  ],
+  "draw_pile_count": 142,
+  "discard": [],
+  "match": {
+   "started": true,
+   "ended": false,
+   "winner": null,
+   "coverage": "RULE_SLICE"
+  }
+ },
+ "our_legal": {
+  "cards": {
+   "决斗": [
+    [
+     2
+    ],
+    [
+     3
+    ],
+    [
+     4
+    ]
+   ],
+   "杀": [
+    [
+     2
+    ],
+    [
+     4
+    ]
+   ]
+  },
+  "skills": [],
+  "end_phase_available": true,
+  "other_actions": {},
+  "total": 8
+ }
+}

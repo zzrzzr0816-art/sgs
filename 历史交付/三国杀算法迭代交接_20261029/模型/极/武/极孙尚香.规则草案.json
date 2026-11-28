@@ -1,0 +1,154 @@
+{
+  "schema_version": "skill-ir-draft/1.0",
+  "template_id": "极/武/极孙尚香",
+  "status": "DRAFT_NOT_EXECUTABLE",
+  "source_sha256": "069ee16aa987a0933e59fbfc100a138d0f72ef98e0e00a9fe0abd15530af3f56",
+  "note": "原文事实的结构化解释草案；必须完成开放问题、IR校验与逐技测试后才能执行。没有策略评分。",
+  "skills": [
+    {
+      "skill_id": "ji.孙尚香.skill_1",
+      "name": "枭捷",
+      "activation": "OPTIONAL_ACTIVE",
+      "window": "OWNER_PLAY_PHASE",
+      "conditions": [
+        "owner_alive",
+        "skill_enabled"
+      ],
+      "cost_choice": {
+        "count": 1,
+        "operation": "DISCARD",
+        "candidate_scopes": [
+          {
+            "owner": "SELF",
+            "zones": [
+              "HAND"
+            ]
+          },
+          {
+            "owner": "ANY_PLAYER",
+            "zones": [
+              "EQUIPMENT",
+              "JUDGE"
+            ]
+          }
+        ],
+        "retain": [
+          "cost_card_uid",
+          "cost_card_owner",
+          "cost_card_category"
+        ],
+        "scope_verification": {
+          "date": "2026-10-07",
+          "status": "USER_CONFIRMED_SCOPE_ONLY",
+          "field_cards": [
+            "EQUIPMENT",
+            "JUDGE"
+          ],
+          "not_enemy_hand": true,
+          "not_special_zone": true
+        }
+      },
+      "card_choice": [
+        "杀",
+        "酒"
+      ],
+      "card_operation": "USE_CARD",
+      "virtual_card": {
+        "subcards": [],
+        "cost_cards": [
+          "cost_card_uid"
+        ],
+        "suit": null,
+        "rank": null
+      },
+      "effects_in_text_order": [
+        {
+          "primitive": "CARD_MOVE",
+          "reason": "skill_cost",
+          "destination": "DISCARD_PILE"
+        },
+        {
+          "primitive": "CARD_USE",
+          "targets": "validated_by_selected_card_rule"
+        },
+        {
+          "primitive": "ADD_MODIFIER",
+          "property": "incoming_damage_amount",
+          "operation": "ADD",
+          "value": 1,
+          "targets": "selected_card_targets",
+          "expires": "TURN_END"
+        },
+        {
+          "primitive": "SKILL_DISABLE",
+          "condition": "cost_card_category != EQUIPMENT",
+          "skill": "SELF_SKILL",
+          "expires": "TURN_END"
+        }
+      ],
+      "card_quota_override": {
+        "condition": "cost_card_owner == SELF",
+        "scope": "THIS_CARD_USE",
+        "unlimited": true
+      },
+      "open_questions": [
+        "奋武技标签未附独立总说明；是否有额外模式限制待核对。",
+        "视为杀/酒的有效花色点数推导规则原文未明确，草案null不可当作已核定。",
+        "杀/酒的目标、酒自救/增伤及次数需要与统一卡牌规则接口衔接。",
+        "然后增伤的实际生效节点、使用被取消/目标变化时作用对象待核对。",
+        "被弃置牌的角色与装备牌类别按哪个属性快照判断待核对。",
+        "弃置合法性、不可弃牌和区域保护需要统一查询器。"
+      ]
+    },
+    {
+      "skill_id": "ji.孙尚香.skill_2",
+      "name": "骄豪",
+      "activation": "OPTIONAL_ACTIVE",
+      "window": "OWNER_PLAY_PHASE",
+      "usage_limit": {
+        "scope": "PHASE",
+        "count": 1
+      },
+      "target_query": {
+        "relation": "OTHER",
+        "alive": true,
+        "hand_count_abs_difference_lte": 3
+      },
+      "choice_protocol": {
+        "participants": [
+          "SELF",
+          "TARGET"
+        ],
+        "operation": "REVEAL_HAND_CARD",
+        "simultaneous": true,
+        "repeat": true,
+        "retain_each_player_revealed_uids": true,
+        "stop_when": [
+          "revealed_card_categories_equal",
+          "any_participant_all_hand_cards_revealed"
+        ]
+      },
+      "effects_after_reveal": [
+        {
+          "primitive": "CARD_MOVE",
+          "cards": "target_unrevealed_hand_cards",
+          "destination": "DISCARD_PILE",
+          "reason": "discard"
+        },
+        {
+          "primitive": "CARD_MOVE",
+          "cards": "non_basic_cards_in_previous_discard_batch",
+          "destination": "HAND",
+          "owner": "SELF",
+          "reason": "gain"
+        }
+      ],
+      "open_questions": [
+        "任一方无手牌时能否发动、首次展示如何处理待核对，不能凭差值条件自动允许。",
+        "重复展示是否必须选择未展示牌、同时展示的信息可见性和提交顺序待核对。",
+        "展示途中触发摸牌/失去手牌时，所有手牌的截止集合与中断处理待核对。",
+        "非基本牌获得与弃置后触发技能的先后，以及牌已移离弃牌堆的可获得性待核对。"
+      ]
+    }
+  ]
+}

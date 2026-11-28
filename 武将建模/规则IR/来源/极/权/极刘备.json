@@ -1,0 +1,344 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "极/权/极刘备",
+  "general_id": "ji.刘备",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将原始信息/极/权/极刘备.txt",
+    "sha256": "df1f397968f6adf1a7c3f8d84fd1620d77dd24c0d3e17c33ee35de5c818ec73b",
+    "raw_text": "极刘备\r\n\r\n【圭志】 准备阶段，你可与至多三名其他角色进行[逐鹿]，胜者下个出牌阶段使用的前X张牌不计入次数（X为本次“逐鹿”没赢的角色数）。若你没赢，则你从牌堆中随机获得一张点数大于你“逐鹿”牌的牌。\r\n【恒毅】 每回合限一次，当你失去手牌中点数最大的牌后，你可选择一项：1.令一名其他角色获得此牌；2.摸一张牌。\r\n（机制：逐鹿——本模式的多人拼点玩法，技能文本中称“逐鹿牌/拼点牌”，牌面未在各武将处附其完整通用规则。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.刘备.skill_1",
+      "name": "圭志",
+      "source_text": "准备阶段，你可与至多三名其他角色进行[逐鹿]，胜者下个出牌阶段使用的前X张牌不计入次数（X为本次“逐鹿”没赢的角色数）。若你没赢，则你从牌堆中随机获得一张点数大于你“逐鹿”牌的牌。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "PHASE_START_PREPARE"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "targets",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "ref": "owner"
+                    }
+                  ],
+                  "min": 1,
+                  "max": 3,
+                  "requires_hand": true
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "ZHULU",
+                "participants": {
+                  "op": "SET_UNION",
+                  "args": [
+                    [
+                      {
+                        "ref": "owner"
+                      }
+                    ],
+                    {
+                      "ref": "choice.targets"
+                    }
+                  ]
+                },
+                "result": "contest",
+                "material": {
+                  "owner": "EACH_PARTICIPANT",
+                  "zones": [
+                    "HAND"
+                  ],
+                  "count": 1
+                },
+                "choices_visibility": "PRIVATE_UNTIL_ALL_SUBMITTED",
+                "reveal": "SIMULTANEOUS",
+                "winner": "UNIQUE_MAX_EFFECTIVE_RANK",
+                "normal_pindian_validation": true
+              },
+              {
+                "op": "IF",
+                "condition": {
+                  "op": "NE",
+                  "args": [
+                    {
+                      "ref": "local.contest.winner"
+                    },
+                    null
+                  ]
+                },
+                "then": [
+                  {
+                    "op": "MODIFIER",
+                    "property": "card_quota_exempt",
+                    "operation": "SET",
+                    "value": true,
+                    "player": {
+                      "ref": "local.contest.winner"
+                    },
+                    "expires": "TARGET_NEXT_PLAY_PHASE",
+                    "remaining_uses": {
+                      "op": "COUNT",
+                      "args": [
+                        {
+                          "ref": "local.contest.non_winners"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "otherwise": []
+              },
+              {
+                "op": "IF",
+                "condition": {
+                  "op": "IN",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    {
+                      "ref": "local.contest.non_winners"
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "op": "FIND_GAIN",
+                    "player": {
+                      "ref": "owner"
+                    },
+                    "zones": [
+                      "DRAW_PILE"
+                    ],
+                    "selector": {
+                      "rank_gt": {
+                        "ref": "local.contest.ranks.owner"
+                      }
+                    },
+                    "count": 1,
+                    "selection": "UNIFORM_RANDOM",
+                    "on_shortage": "GAIN_AVAILABLE",
+                    "result": "gained"
+                  }
+                ],
+                "otherwise": []
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "mechanisms": [
+          "ZHULU"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.刘备.skill_1",
+        "source_sha256": "da2e4a41f611257c526076df1322bf2be85dd7a013346008f4c30b18abe964ef"
+      },
+      "rule_ir_sha256": "1ff88002209dcec7b7929cf908a508b4f1dc5046bfa0068d756a40ed0f732c21"
+    },
+    {
+      "skill_id": "ji.刘备.skill_2",
+      "name": "恒毅",
+      "source_text": "每回合限一次，当你失去手牌中点数最大的牌后，你可选择一项：1.令一名其他角色获得此牌；2.摸一张牌。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "AFTER_CARD_MOVE"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "HISTORY",
+              "args": [
+                "LOST_PRE_MOVE_MAX_RANK_HAND_CARD",
+                {
+                  "ref": "owner"
+                },
+                "EVENT"
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "mode",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": [
+                    "GIVE",
+                    "DRAW"
+                  ]
+                }
+              },
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "ref": "owner"
+                    }
+                  ],
+                  "min": 1,
+                  "max": 1
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "CHOOSE",
+                "id": "mode",
+                "cases": {
+                  "GIVE": [
+                    {
+                      "op": "MOVE_CARDS",
+                      "cards": {
+                        "op": "OBTAINABLE",
+                        "args": [
+                          {
+                            "ref": "local.highest_lost"
+                          }
+                        ]
+                      },
+                      "zone": "HAND",
+                      "owner": {
+                        "ref": "choice.target"
+                      }
+                    }
+                  ],
+                  "DRAW": [
+                    {
+                      "op": "DRAW",
+                      "player": {
+                        "ref": "owner"
+                      },
+                      "count": 1,
+                      "endpoint": "TOP"
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [
+          "HENGYI_MULTIPLE_MAX_RANK_CARDS_LOST_TOGETHER_SELECTION"
+        ],
+        "mechanisms": [
+          "ZHULU"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.刘备.skill_2",
+        "source_sha256": "ef3c75f80702f92b20096603541dddc8755a0852d48a79d43c8775a9efac1023"
+      },
+      "rule_ir_sha256": "1d8241b839ca8c18bd34aedfa814bee53527bdf37ef138bca340321668ae0dbf"
+    }
+  ],
+  "mechanism_contracts": {
+    "ZHULU": {
+      "evidence_sha256": "c0308f64fbd6ee37871c1b87c631b358b6e9ea192de394961d8a4231472e3e68",
+      "contract": {
+        "type": "PINDIAN_SUBTYPE",
+        "participant_count": {
+          "min": 2,
+          "max": {
+            "ref": "skill.participant_limit"
+          }
+        },
+        "material": {
+          "owner": "EACH_PARTICIPANT",
+          "zones": [
+            "HAND"
+          ],
+          "count": 1
+        },
+        "reveal": {
+          "event": "PINDIAN_REVEAL",
+          "simultaneous": true
+        },
+        "result": {
+          "event": "PINDIAN_RESULT",
+          "winner": "UNIQUE_MAX_EFFECTIVE_RANK",
+          "tied_max_winner": null
+        },
+        "cleanup": {
+          "event": "PINDIAN_END",
+          "policy": "INHERIT_PINDIAN_AND_SKILL_OVERRIDES"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1407 @@
+{
+  "cases": [
+    {
+      "case_index": 0,
+      "before": {
+        "source": "llm",
+        "candidate_id": "A002",
+        "reason_short": "张飞咆哮可连续出杀，先杀张角逼其交闪或掉血，为后续连杀创造击杀窗口，且不消耗桃和寒冰剑。",
+        "team_intent": "集中火力先击杀张角，再处理甄姬，同时保留桃和闪应对敌方反击。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": false,
+        "reasoning_observed": false,
+        "reasoning_effort": null,
+        "request_number": 1,
+        "elapsed_ms": 1648,
+        "usage": {
+          "prompt_tokens": 7567,
+          "completion_tokens": 76,
+          "total_tokens": 7643
+        }
+      },
+      "after": {
+        "source": "llm",
+        "candidate_id": "A002",
+        "reason_short": "张飞咆哮可多刀，先杀张角逼其出闪；若其闪则雷击可能反伤，但我方P2仅2血有桃可救，且能消耗其闪与黑牌资源，为后续连杀创造机会。",
+        "team_intent": "集中火力先消耗张角防御，再视情况转火甄姬或继续压制张角。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": false,
+        "reasoning_observed": false,
+        "reasoning_effort": null,
+        "request_number": 1,
+        "elapsed_ms": 1759,
+        "usage": {
+          "prompt_tokens": 8217,
+          "completion_tokens": 94,
+          "total_tokens": 8311
+        },
+        "action_elapsed_ms": 1767,
+        "action_deadline_ms": 7000
+      },
+      "action": {
+        "candidate_id": "A002",
+        "type": "use_card",
+        "actor": "P3",
+        "targets": [
+          "P4"
+        ],
+        "card_uid": "golden.card_06.copy_21",
+        "effective_card_name": "杀"
+      },
+      "attack_jiao": true,
+      "audit": {
+        "actor": "P3",
+        "visible_request": {
+          "visible_state": {
+            "actor": "P3",
+            "team": [
+              "P2",
+              "P3"
+            ],
+            "players": {
+              "P1": {
+                "gender": "female",
+                "alive": true,
+                "hp": 3,
+                "max_hp": 3,
+                "hand_count": 3,
+                "general_id": "boundary.界甄姬",
+                "skill_revision": "user_text_20261005",
+                "skill_state": "user_text_enabled",
+                "equipment": [
+                  {
+                    "uid": "golden.card_22.copy_01",
+                    "name": "贯石斧",
+                    "suit": "diamond",
+                    "rank": 5
+                  }
+                ],
+                "judgment": [],
+                "chained": false,
+                "initial_position": 1,
+                "turn_disabled_nonlocked": false,
+                "zhichi_active": false
+              },
+              "P2": {
+                "gender": "male",
+                "alive": true,
+                "hp": 2,
+                "max_hp": 4,
+                "hand_count": 2,
+                "general_id": "standard.sun_quan",
+                "skill_revision": "user_text_20261005",
+                "skill_state": "user_text_enabled",
+                "equipment": [],
+                "judgment": [],
+                "chained": false,
+                "initial_position": 2,
+                "turn_disabled_nonlocked": false,
+                "zhichi_active": false
+              },
+              "P3": {
+                "gender": "male",
+                "alive": true,
+                "hp": 4,
+                "max_hp": 4,
+                "hand_count": 6,
+                "general_id": "standard.zhang_fei",
+                "skill_revision": "user_text_20261005",
+                "skill_state": "user_text_enabled",
+                "equipment": [],
+                "judgment": [],
+                "chained": false,
+                "initial_position": 3,
+                "turn_disabled_nonlocked": false,
+                "zhichi_active": false
+              },
+              "P4": {
+                "gender": "male",
+                "alive": true,
+                "hp": 3,
+                "max_hp": 3,
+                "hand_count": 5,
+                "general_id": "boundary.界张角",
+                "skill_revision": "user_text_20261005",
+                "skill_state": "user_text_enabled",
+                "equipment": [],
+                "judgment": [],
+                "chained": false,
+                "initial_position": 4,
+                "turn_disabled_nonlocked": false,
+                "zhichi_active": false
+              }
+            },
+            "visible_hands": {
+              "P3": [
+                {
+                  "uid": "golden.card_06.copy_21",
+                  "name": "杀",
+                  "suit": "club",
+                  "rank": 10
+                },
+                {
+                  "uid": "golden.card_06.copy_17",
+                  "name": "杀",
+                  "suit": "club",
+                  "rank": 8
+                },
+                {
+                  "uid": "golden.card_05.copy_08",
+                  "name": "闪",
+                  "suit": "diamond",
+                  "rank": 2
+                },
+                {
+                  "uid": "golden.card_23.copy_01",
+                  "name": "寒冰剑",
+                  "suit": "spade",
+                  "rank": 2
+                },
+                {
+                  "uid": "golden.card_06.copy_15",
+                  "name": "杀",
+                  "suit": "club",
+                  "rank": 6
+                },
+                {
+                  "uid": "golden.card_04.copy_07",
+                  "name": "桃",
+                  "suit": "heart",
+                  "rank": 8
+                }
+              ],
+              "P2": [
+                {
+                  "uid": "golden.card_05.copy_24",
+                  "name": "闪",
+                  "suit": "diamond",
+                  "rank": 11
+                },
+                {
+                  "uid": "golden.card_43.copy_04",
+                  "name": "顺手牵羊",
+                  "suit": "diamond",
+                  "rank": 3
+                }
+              ]
+            },
+            "seat_order": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "teams": [
+              [
+                "P1",
+                "P4"
+              ],
+              [
+                "P2",
+                "P3"
+              ]
+            ],
+            "current_player": "P3",
+            "current_phase": "play",
+            "phase_id": "turn-3.play",
+            "slash_used": 0,
+            "alcohol_used": 0,
+            "drunk": {},
+            "skill_counters": {
+              "zhiheng": 0,
+              "shemao": 0
+            },
+            "phase_skill_used": {
+              "P1": [],
+              "P2": [],
+              "P3": [],
+              "P4": []
+            },
+            "round_skill_used": {},
+            "round_id": 1,
+            "turn_damaged_roles": [],
+            "response_window": {
+              "active": false
+            },
+            "public_history": [
+              {
+                "timing_id": "skill_triggered",
+                "actor": "P1",
+                "source_skill": "boundary.界甄姬.skill_1"
+              },
+              {
+                "timing_id": "judge_revealed",
+                "actor": "P1",
+                "reason": "洛神",
+                "count": 1,
+                "revealed_cards": [
+                  "♦5 贯石斧"
+                ]
+              },
+              {
+                "timing_id": "card_obtained",
+                "actor": "P1",
+                "target": "P1",
+                "count": 1,
+                "revealed_cards": [
+                  "♦5 贯石斧"
+                ]
+              },
+              {
+                "timing_id": "judge_finished",
+                "actor": "P1",
+                "card_name": "洛神",
+                "count": 1,
+                "revealed_cards": [
+                  "♦5 贯石斧"
+                ]
+              },
+              {
+                "timing_id": "judge_phase_started",
+                "actor": "P1"
+              },
+              {
+                "timing_id": "draw_phase_started",
+                "actor": "P1"
+              },
+              {
+                "timing_id": "cards_drawn",
+                "actor": "P1",
+                "count": 1
+              },
+              {
+                "timing_id": "play_phase_started",
+                "actor": "P1"
+              },
+              {
+                "timing_id": "card_using",
+                "actor": "P1",
+                "card_name": "酒",
+                "count": 1,
+                "revealed_cards": [
+                  "♠9 酒"
+                ]
+              },
+              {
+                "timing_id": "card_using",
+                "actor": "P1",
+                "card_name": "杀",
+                "count": 1,
+                "revealed_cards": [
+                  "♦8 杀"
+                ]
+              },
+              {
+                "timing_id": "damage_after",
+                "source": "P1",
+                "target": "P2",
+                "amount": 2
+              },
+              {
+                "timing_id": "card_using",
+                "actor": "P1",
+                "card_name": "贯石斧",
+                "count": 1,
+                "revealed_cards": [
+                  "♦5 贯石斧"
+                ]
+              },
+              {
+                "timing_id": "equipment_equipped",
+                "actor": "P1",
+                "card_name": "贯石斧",
+                "count": 1,
+                "revealed_cards": [
+                  "♦5 贯石斧"
+                ]
+              },
+              {
+                "timing_id": "turn_finished",
+                "actor": "P1"
+              },
+              {
+                "timing_id": "cards_discarded",
+                "actor": "P2",
+                "reason": "hand_limit",
+                "count": 4,
+                "revealed_cards": [
+                  "♥K 无懈可击",
+                  "♣10 铁索连环",
+                  "♥5 麒麟弓",
+                  "♠2 藤甲"
+                ]
+              },
+              {
+                "timing_id": "turn_finished",
+                "actor": "P2"
+              }
+            ],
+            "harvest_pool": [],
+            "turn_skips": {},
+            "hidden_information": [
+              "enemy_hands",
+              "deck_order",
+              "future_draws"
+            ]
+          },
+          "card_rules": [
+            {
+              "card_name": "寒冰剑",
+              "rule_text": "武器·攻击范围 2（EX 牌）。你使用【杀】对目标造成伤害时，若其有牌，你可防止此伤害，改为依次弃置其两张牌（不让其卖血、直接拆牌）。"
+            },
+            {
+              "card_name": "杀",
+              "rule_text": "【出牌阶段·限一次】对你攻击范围内的一名其他角色使用；目标须打出一张【闪】抵消，否则受到你造成的 1 点普通伤害。每回合默认只能用一张【杀】。"
+            },
+            {
+              "card_name": "桃",
+              "rule_text": "两种用法：①出牌阶段对一名已受伤角色（含自己）使用，令其回复 1 点体力；②有角色进入濒死状态时对其使用，令其回复 1 点体力以脱离濒死。"
+            },
+            {
+              "card_name": "贯石斧",
+              "rule_text": "武器·攻击范围 3。你使用的【杀】被目标的【闪】抵消时，你可弃置两张牌，令此【杀】依然对其生效（强中，弃的牌可为手牌或装备）。"
+            },
+            {
+              "card_name": "闪",
+              "rule_text": "以你为目标的【杀】生效前使用/打出，抵消此【杀】；也用于响应【万箭齐发】。通常只能在回合外（被指定为目标时）打出，不能主动使用。"
+            },
+            {
+              "card_name": "顺手牵羊",
+              "rule_text": "出牌阶段，对与你距离 1 以内、且区域内有牌的一名其他角色使用，你获得其手牌、装备区或判定区里的一张牌（受双方坐骑影响）。"
+            }
+          ],
+          "skill_dossiers": [
+            {
+              "player": "P1",
+              "general_id": "boundary.界甄姬",
+              "general": "界甄姬",
+              "relation": "enemy",
+              "skills": [
+                {
+                  "skill_id": "boundary.界甄姬.skill_1",
+                  "display_name": "洛神",
+                  "rule_text": "准备阶段，你可以进行判定，若结果为：1.黑色，你获得此牌，然后你可以重复此流程；2.红色，你获得此牌，然后结束此流程。"
+                },
+                {
+                  "skill_id": "boundary.界甄姬.skill_2",
+                  "display_name": "倾国",
+                  "rule_text": "你可以将一张黑色手牌当【闪】使用或打出。"
+                }
+              ],
+              "source_issues": [],
+              "mechanism_notes": [],
+              "rules_status": "user_supplied",
+              "source_sha256": "5f13239105df08227032242bb7e04a6a9cf235aac7ae65d751957601a37a2a0c",
+              "execution_supported": true
+            },
+            {
+              "player": "P2",
+              "general_id": "standard.sun_quan",
+              "general": "孙权",
+              "relation": "ally",
+              "skills": [
+                {
+                  "skill_id": "standard.sun_quan.skill_1",
+                  "display_name": "制衡",
+                  "rule_text": "出牌阶段限一次，你可以弃置任意张牌，然后摸等量的牌。"
+                }
+              ],
+              "source_issues": [],
+              "mechanism_notes": [],
+              "rules_status": "user_supplied",
+              "source_sha256": "76ba4df0b1ef35b14eb25ee9c6af4df9adda7dca7b6625418ee27f8f0bf0ba23",
+              "execution_supported": true
+            },
+            {
+              "player": "P3",
+              "general_id": "standard.zhang_fei",
+              "general": "张飞",
+              "relation": "self",
+              "skills": [
+                {
+                  "skill_id": "standard.zhang_fei.skill_1",
+                  "display_name": "咆哮",
+                  "rule_text": "锁定技，你使用【杀】无次数限制。"
+                },
+                {
+                  "skill_id": "standard.zhang_fei.skill_2",
+                  "display_name": "蛇矛",
+                  "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+                }
+              ],
+              "source_issues": [],
+              "mechanism_notes": [],
+              "rules_status": "user_supplied",
+              "source_sha256": "722d397f77583d3e313c7a9bd43e4078e7672326aa63d9d0ac5868c8f17b3703",
+              "execution_supported": true
+            },
+            {
+              "player": "P4",
+              "general_id": "boundary.界张角",
+              "general": "界张角",
+              "relation": "enemy",
+              "skills": [
+                {
+                  "skill_id": "boundary.界张角.skill_1",
+                  "display_name": "雷击",
+                  "rule_text": "你使用或打出【闪】时，可以令一名其他角色进行判定，若结果为：黑桃，你对其造成2点雷电伤害；梅花，你回复1点体力，并对其造成1点雷电伤害。"
+                },
+                {
+                  "skill_id": "boundary.界张角.skill_2",
+                  "display_name": "鬼道",
+                  "rule_text": "当一名角色的判定牌生效前，你可以打出一张黑色牌替换之。"
+                }
+              ],
+              "source_issues": [],
+              "mechanism_notes": [],
+              "rules_status": "user_supplied",
+              "source_sha256": "a1da4b441cf608045701f0e5c6c7df69a933fa7483a6a8547f37c0e082956627",
+              "execution_supported": true
+            }
+          ],
+          "legal_candidates": [
+            {
+              "candidate_id": "A000",
+              "type": "end_play_phase",
+              "actor": "P3",
+              "targets": []
+            },
+            {
+              "candidate_id": "A001",
+              "type": "use_card",
+              "actor": "P3",
+              "targets": [
+                "P2"
+              ],
+              "card_uid": "golden.card_06.copy_21",
+              "effective_card_name": "杀"
+            },
+            {
+              "candidate_id": "A002",
+              "type": "use_card",
+              "actor": "P3",
+              "targets": [
+                "P4"
+              ],
+              "card_uid": "golden.card_06.copy_21",
+              "effective_card_name": "杀"
+            },
+            {
+              "candidate_id": "A003",
+              "type": "use_card",
+              "actor": "P3",
+              "targets": [
+                "P2"
+              ],
+              "card_uid": "golden.card_06.copy_17",
+              "effective_card_name": "杀"
+            },
+            {
+              "candidate_id": "A004",
+              "type": "use_card",
+              "actor": "P3",
+              "targets": [
+                "P4"
+              ],
+              "card_uid": "golden.card_06.copy_17",
+              "effective_card_name": "杀"
+            },
+            {
+              "candidate_id": "A005",
+              "type": "use_card",
+              "actor": "P3",
+              "targets": [
+                "P2"
+              ],
+              "card_uid": "golden.card_06.copy_15",
+              "effective_card_name": "杀"
+            },
+            {
+              "candidate_id": "A006",
+              "type": "use_card",
+              "actor": "P3",
+              "targets": [
+                "P4"
+              ],
+              "card_uid": "golden.card_06.copy_15",
+              "effective_card_name": "杀"
+            },
+            {
+              "candidate_id": "A007",
+              "type": "use_card",
+              "actor": "P3",
+              "targets": [
+                "P3"
+              ],
+              "card_uid": "golden.card_23.copy_01",
+              "effective_card_name": "寒冰剑"
+            },
+            {
+              "candidate_id": "A008",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_21",
+                "golden.card_06.copy_17"
+              ],
+              "targets": [
+                "P1"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A009",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_21",
+                "golden.card_06.copy_17"
+              ],
+              "targets": [
+                "P2"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A010",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_21",
+                "golden.card_06.copy_17"
+              ],
+              "targets": [
+                "P4"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A011",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_21",
+                "golden.card_05.copy_08"
+              ],
+              "targets": [
+                "P1"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A012",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_21",
+                "golden.card_05.copy_08"
+              ],
+              "targets": [
+                "P2"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A013",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_21",
+                "golden.card_05.copy_08"
+              ],
+              "targets": [
+                "P4"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A014",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_21",
+                "golden.card_23.copy_01"
+              ],
+              "targets": [
+                "P1"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A015",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_21",
+                "golden.card_23.copy_01"
+              ],
+              "targets": [
+                "P2"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A016",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_21",
+                "golden.card_23.copy_01"
+              ],
+              "targets": [
+                "P4"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A017",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_21",
+                "golden.card_06.copy_15"
+              ],
+              "targets": [
+                "P1"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A018",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_21",
+                "golden.card_06.copy_15"
+              ],
+              "targets": [
+                "P2"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A019",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_21",
+                "golden.card_06.copy_15"
+              ],
+              "targets": [
+                "P4"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A020",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_21",
+                "golden.card_04.copy_07"
+              ],
+              "targets": [
+                "P1"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A021",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_21",
+                "golden.card_04.copy_07"
+              ],
+              "targets": [
+                "P2"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A022",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_21",
+                "golden.card_04.copy_07"
+              ],
+              "targets": [
+                "P4"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A023",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_17",
+                "golden.card_05.copy_08"
+              ],
+              "targets": [
+                "P1"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A024",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_17",
+                "golden.card_05.copy_08"
+              ],
+              "targets": [
+                "P2"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A025",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_17",
+                "golden.card_05.copy_08"
+              ],
+              "targets": [
+                "P4"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A026",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_17",
+                "golden.card_23.copy_01"
+              ],
+              "targets": [
+                "P1"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A027",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_17",
+                "golden.card_23.copy_01"
+              ],
+              "targets": [
+                "P2"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A028",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_17",
+                "golden.card_23.copy_01"
+              ],
+              "targets": [
+                "P4"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A029",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_17",
+                "golden.card_06.copy_15"
+              ],
+              "targets": [
+                "P1"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A030",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_17",
+                "golden.card_06.copy_15"
+              ],
+              "targets": [
+                "P2"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A031",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_17",
+                "golden.card_06.copy_15"
+              ],
+              "targets": [
+                "P4"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A032",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_17",
+                "golden.card_04.copy_07"
+              ],
+              "targets": [
+                "P1"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A033",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_17",
+                "golden.card_04.copy_07"
+              ],
+              "targets": [
+                "P2"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A034",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_17",
+                "golden.card_04.copy_07"
+              ],
+              "targets": [
+                "P4"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A035",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_05.copy_08",
+                "golden.card_23.copy_01"
+              ],
+              "targets": [
+                "P1"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A036",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_05.copy_08",
+                "golden.card_23.copy_01"
+              ],
+              "targets": [
+                "P2"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A037",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_05.copy_08",
+                "golden.card_23.copy_01"
+              ],
+              "targets": [
+                "P4"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A038",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_05.copy_08",
+                "golden.card_06.copy_15"
+              ],
+              "targets": [
+                "P1"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A039",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_05.copy_08",
+                "golden.card_06.copy_15"
+              ],
+              "targets": [
+                "P2"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A040",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_05.copy_08",
+                "golden.card_06.copy_15"
+              ],
+              "targets": [
+                "P4"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A041",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_05.copy_08",
+                "golden.card_04.copy_07"
+              ],
+              "targets": [
+                "P1"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A042",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_05.copy_08",
+                "golden.card_04.copy_07"
+              ],
+              "targets": [
+                "P2"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A043",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_05.copy_08",
+                "golden.card_04.copy_07"
+              ],
+              "targets": [
+                "P4"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A044",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_23.copy_01",
+                "golden.card_06.copy_15"
+              ],
+              "targets": [
+                "P1"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A045",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_23.copy_01",
+                "golden.card_06.copy_15"
+              ],
+              "targets": [
+                "P2"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A046",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_23.copy_01",
+                "golden.card_06.copy_15"
+              ],
+              "targets": [
+                "P4"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A047",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_23.copy_01",
+                "golden.card_04.copy_07"
+              ],
+              "targets": [
+                "P1"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A048",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_23.copy_01",
+                "golden.card_04.copy_07"
+              ],
+              "targets": [
+                "P2"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A049",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_23.copy_01",
+                "golden.card_04.copy_07"
+              ],
+              "targets": [
+                "P4"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A050",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_15",
+                "golden.card_04.copy_07"
+              ],
+              "targets": [
+                "P1"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A051",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_15",
+                "golden.card_04.copy_07"
+              ],
+              "targets": [
+                "P2"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            },
+            {
+              "candidate_id": "A052",
+              "type": "use_card",
+              "actor": "P3",
+              "source_skill": "standard.zhang_fei.skill_2",
+              "subcards": [
+                "golden.card_06.copy_15",
+                "golden.card_04.copy_07"
+              ],
+              "targets": [
+                "P4"
+              ],
+              "effective_card_name": "杀",
+              "virtual": true,
+              "ignore_distance": true,
+              "quota_policy": "count_normal_use"
+            }
+          ],
+          "teammate_intents": {
+            "P2": "我方保留防御与顺手，等张飞回合集中进攻敌方甄姬或张角。"
+          },
+          "previous_team_intent": "",
+          "confirmed_rule_supplements": {
+            "guidao": "用户本轮确认：打出黑色手牌或装备替换判定；界张角获得换下的原判定牌。替换牌成为最终判定牌。",
+            "luoshen": "按库内文本：黑判获得并可继续；红判也获得，但停止。鬼道换成黑色后，甄姬获得替换牌，张角获得原牌。",
+            "leiji": "仅界张角自己使用或打出闪触发；自己的八卦阵虚拟闪也触发。甄姬倾国闪不触发张角雷击。雷击是技能伤害，不能直接用闪或无懈抵消，鬼道可改判。",
+            "team_attack": "合法杀可以指定队友；队友张角若用闪响应可发动雷击。仍须比较用杀和闪的成本、无闪或装备强中风险、敌方削牌及连环伤害，不能默认队友必有闪。"
+          },
+          "hand_combo_context": {},
+          "attack_risk_context": {
+            "enemy_counterattack_checks": [
+              {
+                "target": "P4",
+                "slash_candidates": [
+                  "A002",
+                  "A004",
+                  "A006",
+                  "A010",
+                  "A013",
+                  "A016",
+                  "A019",
+                  "A022",
+                  "A025",
+                  "A028",
+                  "A031",
+                  "A034",
+                  "A037",
+                  "A040",
+                  "A043",
+                  "A046",
+                  "A049",
+                  "A052"
+                ],
+                "attacker_hp": 4,
+                "our_team_hp": {
+                  "P2": 2,
+                  "P3": 4
+                },
+                "enemy_public_hand_count": 5,
+                "enemy_has_bagua": false,
+                "enemy_public_black_equipment": [],
+                "nonlocked_skills_disabled": false,
+                "recent_observed_leiji": 0,
+                "recent_observed_guidao": 0,
+                "resource_uncertainty": "敌方手牌身份未知；观察到一次出闪或改判不能认定已无其他闪或黑牌。记录仅覆盖近期公开历史，不能当完整次数上限。",
+                "conditional_consequence": "杀被闪后，张角可雷击我方任一合法角色；黑桃2雷伤，梅花回复张角1并造成1雷伤，红色无此收益。合法鬼道可用黑色手牌或装备改判并获得原判定牌。雷击不能用闪或无懈抵消。八卦生成的闪也能触发；手牌为0也不能据此忽略八卦。",
+                "lethal_counter_risk": true,
+                "our_team_in_two_damage_dying_range": [
+                  "P2"
+                ],
+                "other_enemy_attack_candidates": {
+                  "P1": [
+                    "A008",
+                    "A011",
+                    "A014",
+                    "A017",
+                    "A020",
+                    "A023",
+                    "A026",
+                    "A029",
+                    "A032",
+                    "A035",
+                    "A038",
+                    "A041",
+                    "A044",
+                    "A047",
+                    "A050"
+                  ]
+                },
+                "team_survival_check": "雷击不一定打出杀者，也可选其队友。若我方有人不超过2血，首次出杀被闪就可能令其濒死；桃等救援另算，不能因出杀者满血而认为试探安全，也不能假定受反击后总能停手止损。必须先比较攻击其他敌人会不会避免这一反击。",
+                "compare_before_attacking": "先比较杀可能命中带来的收益、被闪后的团队反伤与敌方回复／换牌收益，再比较先拆顺、攻击另一敌将或停手。已经触发过雷击后重新评估，不把咆哮或逼闪本身当正收益。装备强制命中也不自动消除已经出闪触发的技能。若仍选杀张角，摘要须说明为何这次收益足以承担反击。"
+              }
+            ],
+            "scope": "公开条件的风险说明，没有虚构闪概率，没有禁止任何合法目标。"
+          }
+        },
+        "decision": {
+          "source": "llm",
+          "candidate_id": "A002",
+          "reason_short": "张飞咆哮可多刀，先杀张角逼其出闪；若其闪则雷击可能反伤，但我方P2仅2血有桃可救，且能消耗其闪与黑牌资源，为后续连杀创造机会。",
+          "team_intent": "集中火力先消耗张角防御，再视情况转火甄姬或继续压制张角。",
+          "requested_model": "deepseek-flash",
+          "returned_model": "deepseek-flash",
+          "thinking_enabled": false,
+          "reasoning_observed": false,
+          "reasoning_effort": null,
+          "request_number": 1,
+          "elapsed_ms": 1759,
+          "usage": {
+            "prompt_tokens": 8217,
+            "completion_tokens": 94,
+            "total_tokens": 8311
+          }
+        }
+      }
+    }
+  ],
+  "scope": "three exact prior observations; independent choices, not a new match"
+}

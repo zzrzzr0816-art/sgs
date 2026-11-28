@@ -1,0 +1,310 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "标/谋/周瑜",
+  "general_id": "standard.zhou_yu",
+  "display_name": "周瑜",
+  "package": "标",
+  "category": "谋",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": "male",
+    "gender_evidence": "user_confirmed_20261007",
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "标",
+      "sub": "谋",
+      "name": "周瑜",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/标/谋/周瑜.txt",
+    "sha256": "d47591eca780dd9d905a860d59db961a6a67e3ecb5ce62d7c438989366a92098",
+    "raw_text": "周瑜\r\n\r\n【反间】 出牌阶段限一次，你可令一名其他角色选一种花色并获得你一张手牌，若此牌的花色与其所选的花色不同，其受到1点伤害。\r\n【英姿】 摸牌阶段，你可以多摸一张牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.zhou_yu.skill_1",
+      "name": "反间",
+      "source_text": "出牌阶段限一次，你可令一名其他角色选一种花色并获得你一张手牌，若此牌的花色与其所选的花色不同，其受到1点伤害。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/标/谋/周瑜.txt",
+          "source_sha256": "d47591eca780dd9d905a860d59db961a6a67e3ecb5ce62d7c438989366a92098",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "limit": 1,
+        "requires_hand": true,
+        "target": {
+          "other": true
+        },
+        "effects": [
+          {
+            "op": "TARGET_SUIT_RANDOM_HAND"
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_property",
+        "card_move",
+        "damage"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "OPTIONAL_ACTIVE",
+        "triggers": [
+          "PHASE_ACTIVE_WINDOW"
+        ],
+        "conditions": [
+          "owner turn"
+        ],
+        "costs": [],
+        "targets": [
+          "one other living player"
+        ],
+        "effects": [
+          "target chooses suit",
+          "target randomly obtains owner hand card",
+          "suit mismatch causes 1 damage"
+        ],
+        "usage_limits": {
+          "scope": "PHASE",
+          "count": 1
+        },
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "d47591eca780dd9d905a860d59db961a6a67e3ecb5ce62d7c438989366a92098",
+        "activation_type": "ACTIVE",
+        "timing": [
+          {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          }
+        ]
+      },
+      "rule_notes": [
+        "对方先选择花色，再随机获得自己的一张手牌；不是发动者指定给哪张牌。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "c323bc287a8d2fd683d51a65ea67c2eaabc8bbf16f1258e8640dbc08cefa4a45",
+        "notes_sha256": "38137bcf8757ca6dba429f6c865d8e1dca870a435bb1a297e96ebed1f4424c7c"
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "SELECTED_TARGETS_LIVING"
+          ],
+          "bindings": {
+            "target": [
+              "target"
+            ],
+            "requires_hand": [
+              "requires_hand"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "PHASE"
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "standard.zhou_yu.skill_2",
+      "name": "英姿",
+      "source_text": "摸牌阶段，你可以多摸一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/标/谋/周瑜.txt",
+          "source_sha256": "d47591eca780dd9d905a860d59db961a6a67e3ecb5ce62d7c438989366a92098",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "DRAW_MODIFY",
+        "optional": true,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.payload.reason"
+                },
+                "phase_draw"
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "EVENT_ADD",
+            "field": "count",
+            "value": 1
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "DRAW_MODIFY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "OPTIONAL_TRIGGER",
+        "triggers": [
+          "DRAW_MODIFY"
+        ],
+        "conditions": [
+          "draw belongs owner draw phase; not other skill draw"
+        ],
+        "costs": [],
+        "targets": [],
+        "effects": [
+          "draw count +1"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "d47591eca780dd9d905a860d59db961a6a67e3ecb5ce62d7c438989366a92098",
+        "activation_type": "TRIGGERED_OPTIONAL",
+        "timing": [
+          {
+            "event": "DRAW_MODIFY"
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "DRAW_MODIFY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "rule_notes": [
+        "仅正常摸牌阶段的 DRAW_MODIFY 节点可令本次摸牌数+1；技能摸牌或直接摸牌不触发。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "b0645cccb69347e42faaca61f81100e8c73ba581f8cad54447ea2a23ac390667",
+        "notes_sha256": "6a34fd63b999d2b2bbe334b7c4ed9db4b92ea60a337d29dd25fdc3d8b19cf1aa"
+      },
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

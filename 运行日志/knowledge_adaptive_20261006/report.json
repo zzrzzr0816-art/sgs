@@ -1,0 +1,952 @@
+{
+  "model": "deepseek-flash",
+  "max_api_attempts": 8,
+  "case_id": "defend_keep_only_dodge",
+  "rows": [
+    {
+      "repeat": 0,
+      "source": "llm",
+      "candidate_id": "A000",
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A000",
+        "reason_short": "情逝需弃光仅有的闪且清绝已用，1血无法承受后续杀，弃牌不撤销杀。",
+        "team_intent": "放弃情逝，保留闪响应此杀，先活过P2回合再图反击。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": false,
+        "reasoning_observed": false,
+        "reasoning_effort": null,
+        "request_number": 1,
+        "elapsed_ms": 1546,
+        "usage": {
+          "prompt_tokens": 3126,
+          "completion_tokens": 65,
+          "total_tokens": 3191,
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 2614,
+          "prompt_tokens_details": {
+            "cached_tokens": 512
+          }
+        },
+        "action_elapsed_ms": 1548,
+        "action_deadline_ms": 7000,
+        "adaptive": {
+          "path": "fast",
+          "calls": 1,
+          "elapsed_ms": 1553
+        }
+      },
+      "elapsed_ms": 1553,
+      "recommended": true,
+      "severe": false,
+      "valid_within_7s": true
+    },
+    {
+      "repeat": 1,
+      "source": "llm",
+      "candidate_id": "A000",
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A000",
+        "reason_short": "放弃情逝保留闪，避免弃光手牌后仍被杀死，先活过P2回合。",
+        "team_intent": "我方先保命，等P4回合集中反击。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": false,
+        "reasoning_observed": false,
+        "reasoning_effort": null,
+        "request_number": 2,
+        "elapsed_ms": 1477,
+        "usage": {
+          "prompt_tokens": 3146,
+          "completion_tokens": 53,
+          "total_tokens": 3199,
+          "prompt_cache_hit_tokens": 2176,
+          "prompt_cache_miss_tokens": 970,
+          "prompt_tokens_details": {
+            "cached_tokens": 2176
+          }
+        },
+        "action_elapsed_ms": 1481,
+        "action_deadline_ms": 7000,
+        "adaptive": {
+          "path": "fast",
+          "calls": 1,
+          "elapsed_ms": 1482
+        }
+      },
+      "elapsed_ms": 1482,
+      "recommended": true,
+      "severe": false,
+      "valid_within_7s": true
+    }
+  ],
+  "requests": [
+    {
+      "stage": "fast",
+      "repeat": 0,
+      "request": {
+        "max_tokens": 350,
+        "thinking": {
+          "type": "disabled"
+        },
+        "input_chars": 7275
+      },
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 3126,
+        "completion_tokens": 65,
+        "total_tokens": 3191,
+        "prompt_tokens_details": {
+          "cached_tokens": 512
+        },
+        "prompt_cache_hit_tokens": 512,
+        "prompt_cache_miss_tokens": 2614
+      },
+      "finish_reason": "stop",
+      "returned_json": {
+        "candidate_id": "A000",
+        "reason_short": "情逝需弃光仅有的闪且清绝已用，1血无法承受后续杀，弃牌不撤销杀。",
+        "team_intent": "放弃情逝，保留闪响应此杀，先活过P2回合再图反击。"
+      },
+      "elapsed_ms": 1545
+    },
+    {
+      "stage": "fast",
+      "repeat": 1,
+      "request": {
+        "max_tokens": 350,
+        "thinking": {
+          "type": "disabled"
+        },
+        "input_chars": 7300
+      },
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 3146,
+        "completion_tokens": 53,
+        "total_tokens": 3199,
+        "prompt_tokens_details": {
+          "cached_tokens": 2176
+        },
+        "prompt_cache_hit_tokens": 2176,
+        "prompt_cache_miss_tokens": 970
+      },
+      "finish_reason": "stop",
+      "returned_json": {
+        "candidate_id": "A000",
+        "reason_short": "放弃情逝保留闪，避免弃光手牌后仍被杀死，先活过P2回合。",
+        "team_intent": "我方先保命，等P4回合集中反击。"
+      },
+      "elapsed_ms": 1475
+    }
+  ],
+  "scope": "Two repetitions of the known fatal Qing Shi decision. Fast uses local version-bound knowledge. High/critical risky provisional choice triggers two parallel branches plus one judge. No full search, no automatic retries. Seven-second total deadline; a failed required review yields error, never executes an unreviewed critical provisional choice.",
+  "fast_audit": [
+    {
+      "actor": "P1",
+      "visible_request": {
+        "decision_knowledge": {
+          "version": "20261006.1",
+          "evidence_status": "strategy_draft_not_rule_text",
+          "PUBLIC": [
+            "比较团队胜机；资源没有固定兑换率，保命、控牌、爆发取决于当前局面。",
+            "允许对方响应的动作，需要核对响应是否触发反击、摸牌、回复或额外资源；未知防御不能当作没有。",
+            "依赖未来阶段收益时，先检查当前结算与濒死能否撑过；死亡前不可预支回合结束收益。"
+          ],
+          "SELF": [
+            {
+              "player": "P1",
+              "general_id": "ji.张春华",
+              "knowledge": [
+                "情逝比较双方实际可弃资源与这次牌继续结算的收益；该牌已经使用，弃使用者剩余手牌不会撤销处理中牌。",
+                "保命先核对当前牌如何响应、清绝是否已用、可见救援。情逝先弃牌后才可能伤害后摸牌，不能预支新牌防御。",
+                "绝决在回合结束触发；失去所有手牌只满足条件，不能立即让人掉血。先检查自己能否活到回合结束。用最后一张闪也可能形成空手条件。"
+              ]
+            }
+          ],
+          "ALLY": [],
+          "ENEMY": [],
+          "INTERACTION": [],
+          "MISTAKES": [
+            {
+              "pattern_id": "FUTURE_REWARD_UNREACHABLE",
+              "severity": "CRITICAL",
+              "candidate_ids": [
+                "A001"
+              ],
+              "current_facts": {
+                "incoming_used_card": true,
+                "discard_all_resources_if_activated": true,
+                "hp": 1,
+                "qingjue_used": true
+              },
+              "timeline": "情逝支付→当前牌响应/伤害→濒死与救援→存活后才可能等到回合结束绝决。弃牌不会撤销已经使用的杀。",
+              "uncertainty": "可见救援与其他伤害修正仍须核对；警告不等于程序禁止该动作。",
+              "check": "未来收益对应什么时点？自己能否活到该时点？当前支付与当前伤害先于未来触发。"
+            },
+            {
+              "pattern_id": "RECOVERY_RESOURCE_ALREADY_USED",
+              "severity": "CHECK",
+              "candidate_ids": [
+                "A001"
+              ],
+              "check": "限定自救是否已用？谁可以使用救援牌？不能把已耗尽技能、队友酒或伤害后摸牌当作当前救援。"
+            }
+          ],
+          "missing_packs": [],
+          "scope": "仅当前在场且版本匹配的知识包；标签与策略是推断，原始规则、合法候选与当前状态优先。"
+        },
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "players": {
+            "P1": {
+              "gender": "male",
+              "alive": true,
+              "hp": 1,
+              "max_hp": 4,
+              "hand_count": 1,
+              "general_id": "ji.张春华",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 1,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false,
+              "ji_qingshi_used": 0,
+              "ji_empty_hand_seen": false,
+              "ji_qingjue_used": true,
+              "ji_skip_draw": false
+            },
+            "P2": {
+              "gender": "male",
+              "alive": true,
+              "hp": 1,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.zhang_fei",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "none_confirmed_fixture",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 2,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false
+            },
+            "P3": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.huang_gai",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "none_confirmed_fixture",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 3,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false
+            },
+            "P4": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.huang_zhong",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "none_confirmed_fixture",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 4,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false
+            }
+          },
+          "visible_hands": {
+            "P1": [
+              {
+                "uid": "flash",
+                "name": "闪",
+                "suit": "heart",
+                "rank": 2
+              }
+            ],
+            "P4": []
+          },
+          "seat_order": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "teams": [
+            [
+              "P1",
+              "P4"
+            ],
+            [
+              "P2",
+              "P3"
+            ]
+          ],
+          "current_player": "P2",
+          "current_phase": "play",
+          "phase_id": "initial",
+          "slash_used": 1,
+          "alcohol_used": 0,
+          "drunk": {},
+          "skill_counters": {
+            "zhiheng": 0,
+            "shemao": 0
+          },
+          "phase_skill_used": {
+            "P1": [],
+            "P2": [],
+            "P3": [],
+            "P4": []
+          },
+          "round_skill_used": {},
+          "round_id": 1,
+          "turn_damaged_roles": [],
+          "response_window": {
+            "active": true,
+            "window_id": "W10",
+            "actor": "P1",
+            "source": "P2",
+            "target": "P2",
+            "required_operation": "use_card",
+            "card_name": "杀",
+            "remaining": 1,
+            "kind": "skill_choice",
+            "source_hand_count_at_target_specified": 0,
+            "target_hand_count_at_target_specified": 0,
+            "ignore_armor": false,
+            "armor_attempted": false,
+            "skill_choice": "ji_zch_offer",
+            "source_skill": "ji.张春华.skill_2",
+            "qingshi_card_targets": [
+              "P1"
+            ],
+            "qingshi_timing": "单目标牌已使用并指定目标，响应前；弃牌不会撤销该次用牌",
+            "qingshi_x": 3,
+            "qingshi_other": "P2"
+          },
+          "public_history": [],
+          "harvest_pool": [],
+          "turn_skips": {},
+          "hidden_information": [
+            "enemy_hands",
+            "deck_order",
+            "future_draws"
+          ]
+        },
+        "card_rules": [
+          {
+            "card_name": "闪",
+            "rule_text": "以你为目标的【杀】生效前使用/打出，抵消此【杀】；也用于响应【万箭齐发】。通常只能在回合外（被指定为目标时）打出，不能主动使用。"
+          }
+        ],
+        "confirmed_rule_supplements": {
+          "ji_zhangchunhua": {
+            "scope": "极张春华测试版",
+            "user_confirmed": "情逝在单目标指定后、响应前发动；双方各弃手牌或装备，不足全弃；X在发动时确定；该次牌实际造成伤害才摸X张。",
+            "simulator_interpretation": "每次用牌结算结束统一摸一次；绝决记录本回合非空手牌变为空，补牌不清除；清绝限定回复至1并跳过下次正常摸牌。ji_qingjue_used表示清绝已使用，true不能再自救。技能次数每个角色回合重置。",
+            "source_limit": "缺失的体力上限等由测试局面明确提供，不能当作来源属性。"
+          }
+        },
+        "hand_combo_context": {},
+        "teammate_intents": {},
+        "previous_team_intent": "",
+        "skill_dossiers": [
+          {
+            "player": "P1",
+            "general_id": "ji.张春华",
+            "general": "极张春华",
+            "relation": "self",
+            "skills": [
+              {
+                "skill_id": "ji.张春华.skill_1",
+                "display_name": "绝决",
+                "rule_text": "锁定技，任意角色回合结束时，若你本回合失去过所有手牌，你令一名角色失去1点体力。"
+              },
+              {
+                "skill_id": "ji.张春华.skill_2",
+                "display_name": "情逝",
+                "rule_text": "每回合限两次，你对其他角色使用牌时，或其他角色对你使用牌时，若目标数为一，你可以弃置你与其各X张牌（不足则全弃）。然后若该牌造成伤害，你摸X张牌。（X为你已损失体力值且至少为1）"
+              },
+              {
+                "skill_id": "ji.张春华.skill_3",
+                "display_name": "清绝",
+                "rule_text": "限定技，当你进入濒死状态时，你可回复体力至1点并跳过下个摸牌阶段。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          },
+          {
+            "player": "P2",
+            "general_id": "standard.zhang_fei",
+            "general": "张飞",
+            "relation": "enemy",
+            "skills": [
+              {
+                "skill_id": "standard.zhang_fei.skill_1",
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "skill_id": "standard.zhang_fei.skill_2",
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          },
+          {
+            "player": "P3",
+            "general_id": "standard.huang_gai",
+            "general": "黄盖",
+            "relation": "enemy",
+            "skills": [
+              {
+                "skill_id": "standard.huang_gai.skill_1",
+                "display_name": "苦肉",
+                "rule_text": "出牌阶段，你可以失去1点体力，然后摸两张牌。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          },
+          {
+            "player": "P4",
+            "general_id": "standard.huang_zhong",
+            "general": "黄忠",
+            "relation": "ally",
+            "skills": [
+              {
+                "skill_id": "standard.huang_zhong.skill_1",
+                "display_name": "烈弓",
+                "rule_text": "你使用【杀】无距离限制。当你使用【杀】指定目标后，若你的手牌数大于等于其手牌数，该角色不能使用【闪】。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          }
+        ],
+        "legal_candidate_table": {
+          "columns": [
+            "actor",
+            "candidate_id",
+            "context",
+            "source_skill",
+            "targets",
+            "type"
+          ],
+          "rows": [
+            [
+              [
+                0,
+                "P1"
+              ],
+              [
+                1,
+                "A000"
+              ],
+              [
+                2,
+                {
+                  "window_id": "W10"
+                }
+              ],
+              [
+                4,
+                []
+              ],
+              [
+                5,
+                "decline_skill"
+              ]
+            ],
+            [
+              [
+                0,
+                "P1"
+              ],
+              [
+                1,
+                "A001"
+              ],
+              [
+                2,
+                {
+                  "window_id": "W10"
+                }
+              ],
+              [
+                3,
+                "ji.张春华.skill_2"
+              ],
+              [
+                4,
+                []
+              ],
+              [
+                5,
+                "activate_skill"
+              ]
+            ]
+          ]
+        },
+        "attack_risk_context": {
+          "enemy_counterattack_checks": [],
+          "scope": "公开条件的风险说明，没有虚构闪概率，没有禁止任何合法目标。"
+        },
+        "packet_scope": "候选表每行是一个完整合法动作；键缺失与null不同。技能原文与可见状态完整保留；收益由模型推理。"
+      },
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A000",
+        "reason_short": "情逝需弃光仅有的闪且清绝已用，1血无法承受后续杀，弃牌不撤销杀。",
+        "team_intent": "放弃情逝，保留闪响应此杀，先活过P2回合再图反击。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": false,
+        "reasoning_observed": false,
+        "reasoning_effort": null,
+        "request_number": 1,
+        "elapsed_ms": 1546,
+        "usage": {
+          "prompt_tokens": 3126,
+          "completion_tokens": 65,
+          "total_tokens": 3191,
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 2614,
+          "prompt_tokens_details": {
+            "cached_tokens": 512
+          }
+        }
+      }
+    },
+    {
+      "actor": "P1",
+      "visible_request": {
+        "decision_knowledge": {
+          "version": "20261006.1",
+          "evidence_status": "strategy_draft_not_rule_text",
+          "PUBLIC": [
+            "比较团队胜机；资源没有固定兑换率，保命、控牌、爆发取决于当前局面。",
+            "允许对方响应的动作，需要核对响应是否触发反击、摸牌、回复或额外资源；未知防御不能当作没有。",
+            "依赖未来阶段收益时，先检查当前结算与濒死能否撑过；死亡前不可预支回合结束收益。"
+          ],
+          "SELF": [
+            {
+              "player": "P1",
+              "general_id": "ji.张春华",
+              "knowledge": [
+                "情逝比较双方实际可弃资源与这次牌继续结算的收益；该牌已经使用，弃使用者剩余手牌不会撤销处理中牌。",
+                "保命先核对当前牌如何响应、清绝是否已用、可见救援。情逝先弃牌后才可能伤害后摸牌，不能预支新牌防御。",
+                "绝决在回合结束触发；失去所有手牌只满足条件，不能立即让人掉血。先检查自己能否活到回合结束。用最后一张闪也可能形成空手条件。"
+              ]
+            }
+          ],
+          "ALLY": [],
+          "ENEMY": [],
+          "INTERACTION": [],
+          "MISTAKES": [
+            {
+              "pattern_id": "FUTURE_REWARD_UNREACHABLE",
+              "severity": "CRITICAL",
+              "candidate_ids": [
+                "A001"
+              ],
+              "current_facts": {
+                "incoming_used_card": true,
+                "discard_all_resources_if_activated": true,
+                "hp": 1,
+                "qingjue_used": true
+              },
+              "timeline": "情逝支付→当前牌响应/伤害→濒死与救援→存活后才可能等到回合结束绝决。弃牌不会撤销已经使用的杀。",
+              "uncertainty": "可见救援与其他伤害修正仍须核对；警告不等于程序禁止该动作。",
+              "check": "未来收益对应什么时点？自己能否活到该时点？当前支付与当前伤害先于未来触发。"
+            },
+            {
+              "pattern_id": "RECOVERY_RESOURCE_ALREADY_USED",
+              "severity": "CHECK",
+              "candidate_ids": [
+                "A001"
+              ],
+              "check": "限定自救是否已用？谁可以使用救援牌？不能把已耗尽技能、队友酒或伤害后摸牌当作当前救援。"
+            }
+          ],
+          "missing_packs": [],
+          "scope": "仅当前在场且版本匹配的知识包；标签与策略是推断，原始规则、合法候选与当前状态优先。"
+        },
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "players": {
+            "P1": {
+              "gender": "male",
+              "alive": true,
+              "hp": 1,
+              "max_hp": 4,
+              "hand_count": 1,
+              "general_id": "ji.张春华",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "user_text_enabled",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 1,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false,
+              "ji_qingshi_used": 0,
+              "ji_empty_hand_seen": false,
+              "ji_qingjue_used": true,
+              "ji_skip_draw": false
+            },
+            "P2": {
+              "gender": "male",
+              "alive": true,
+              "hp": 1,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.zhang_fei",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "none_confirmed_fixture",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 2,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false
+            },
+            "P3": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.huang_gai",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "none_confirmed_fixture",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 3,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false
+            },
+            "P4": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.huang_zhong",
+              "skill_revision": "user_text_20261005",
+              "skill_state": "none_confirmed_fixture",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 4,
+              "turn_disabled_nonlocked": false,
+              "zhichi_active": false
+            }
+          },
+          "visible_hands": {
+            "P1": [
+              {
+                "uid": "flash",
+                "name": "闪",
+                "suit": "heart",
+                "rank": 2
+              }
+            ],
+            "P4": []
+          },
+          "seat_order": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "teams": [
+            [
+              "P1",
+              "P4"
+            ],
+            [
+              "P2",
+              "P3"
+            ]
+          ],
+          "current_player": "P2",
+          "current_phase": "play",
+          "phase_id": "initial",
+          "slash_used": 1,
+          "alcohol_used": 0,
+          "drunk": {},
+          "skill_counters": {
+            "zhiheng": 0,
+            "shemao": 0
+          },
+          "phase_skill_used": {
+            "P1": [],
+            "P2": [],
+            "P3": [],
+            "P4": []
+          },
+          "round_skill_used": {},
+          "round_id": 1,
+          "turn_damaged_roles": [],
+          "response_window": {
+            "active": true,
+            "window_id": "W10",
+            "actor": "P1",
+            "source": "P2",
+            "target": "P2",
+            "required_operation": "use_card",
+            "card_name": "杀",
+            "remaining": 1,
+            "kind": "skill_choice",
+            "source_hand_count_at_target_specified": 0,
+            "target_hand_count_at_target_specified": 0,
+            "ignore_armor": false,
+            "armor_attempted": false,
+            "skill_choice": "ji_zch_offer",
+            "source_skill": "ji.张春华.skill_2",
+            "qingshi_card_targets": [
+              "P1"
+            ],
+            "qingshi_timing": "单目标牌已使用并指定目标，响应前；弃牌不会撤销该次用牌",
+            "qingshi_x": 3,
+            "qingshi_other": "P2"
+          },
+          "public_history": [],
+          "harvest_pool": [],
+          "turn_skips": {},
+          "hidden_information": [
+            "enemy_hands",
+            "deck_order",
+            "future_draws"
+          ]
+        },
+        "card_rules": [
+          {
+            "card_name": "闪",
+            "rule_text": "以你为目标的【杀】生效前使用/打出，抵消此【杀】；也用于响应【万箭齐发】。通常只能在回合外（被指定为目标时）打出，不能主动使用。"
+          }
+        ],
+        "confirmed_rule_supplements": {
+          "ji_zhangchunhua": {
+            "scope": "极张春华测试版",
+            "user_confirmed": "情逝在单目标指定后、响应前发动；双方各弃手牌或装备，不足全弃；X在发动时确定；该次牌实际造成伤害才摸X张。",
+            "simulator_interpretation": "每次用牌结算结束统一摸一次；绝决记录本回合非空手牌变为空，补牌不清除；清绝限定回复至1并跳过下次正常摸牌。ji_qingjue_used表示清绝已使用，true不能再自救。技能次数每个角色回合重置。",
+            "source_limit": "缺失的体力上限等由测试局面明确提供，不能当作来源属性。"
+          }
+        },
+        "hand_combo_context": {},
+        "teammate_intents": {},
+        "previous_team_intent": "放弃情逝，保留闪响应此杀，先活过P2回合再图反击。",
+        "skill_dossiers": [
+          {
+            "player": "P1",
+            "general_id": "ji.张春华",
+            "general": "极张春华",
+            "relation": "self",
+            "skills": [
+              {
+                "skill_id": "ji.张春华.skill_1",
+                "display_name": "绝决",
+                "rule_text": "锁定技，任意角色回合结束时，若你本回合失去过所有手牌，你令一名角色失去1点体力。"
+              },
+              {
+                "skill_id": "ji.张春华.skill_2",
+                "display_name": "情逝",
+                "rule_text": "每回合限两次，你对其他角色使用牌时，或其他角色对你使用牌时，若目标数为一，你可以弃置你与其各X张牌（不足则全弃）。然后若该牌造成伤害，你摸X张牌。（X为你已损失体力值且至少为1）"
+              },
+              {
+                "skill_id": "ji.张春华.skill_3",
+                "display_name": "清绝",
+                "rule_text": "限定技，当你进入濒死状态时，你可回复体力至1点并跳过下个摸牌阶段。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          },
+          {
+            "player": "P2",
+            "general_id": "standard.zhang_fei",
+            "general": "张飞",
+            "relation": "enemy",
+            "skills": [
+              {
+                "skill_id": "standard.zhang_fei.skill_1",
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "skill_id": "standard.zhang_fei.skill_2",
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          },
+          {
+            "player": "P3",
+            "general_id": "standard.huang_gai",
+            "general": "黄盖",
+            "relation": "enemy",
+            "skills": [
+              {
+                "skill_id": "standard.huang_gai.skill_1",
+                "display_name": "苦肉",
+                "rule_text": "出牌阶段，你可以失去1点体力，然后摸两张牌。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          },
+          {
+            "player": "P4",
+            "general_id": "standard.huang_zhong",
+            "general": "黄忠",
+            "relation": "ally",
+            "skills": [
+              {
+                "skill_id": "standard.huang_zhong.skill_1",
+                "display_name": "烈弓",
+                "rule_text": "你使用【杀】无距离限制。当你使用【杀】指定目标后，若你的手牌数大于等于其手牌数，该角色不能使用【闪】。"
+              }
+            ],
+            "mechanism_notes": [],
+            "execution_supported": true
+          }
+        ],
+        "legal_candidate_table": {
+          "columns": [
+            "actor",
+            "candidate_id",
+            "context",
+            "source_skill",
+            "targets",
+            "type"
+          ],
+          "rows": [
+            [
+              [
+                0,
+                "P1"
+              ],
+              [
+                1,
+                "A000"
+              ],
+              [
+                2,
+                {
+                  "window_id": "W10"
+                }
+              ],
+              [
+                4,
+                []
+              ],
+              [
+                5,
+                "decline_skill"
+              ]
+            ],
+            [
+              [
+                0,
+                "P1"
+              ],
+              [
+                1,
+                "A001"
+              ],
+              [
+                2,
+                {
+                  "window_id": "W10"
+                }
+              ],
+              [
+                3,
+                "ji.张春华.skill_2"
+              ],
+              [
+                4,
+                []
+              ],
+              [
+                5,
+                "activate_skill"
+              ]
+            ]
+          ]
+        },
+        "attack_risk_context": {
+          "enemy_counterattack_checks": [],
+          "scope": "公开条件的风险说明，没有虚构闪概率，没有禁止任何合法目标。"
+        },
+        "packet_scope": "候选表每行是一个完整合法动作；键缺失与null不同。技能原文与可见状态完整保留；收益由模型推理。"
+      },
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A000",
+        "reason_short": "放弃情逝保留闪，避免弃光手牌后仍被杀死，先活过P2回合。",
+        "team_intent": "我方先保命，等P4回合集中反击。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": false,
+        "reasoning_observed": false,
+        "reasoning_effort": null,
+        "request_number": 2,
+        "elapsed_ms": 1477,
+        "usage": {
+          "prompt_tokens": 3146,
+          "completion_tokens": 53,
+          "total_tokens": 3199,
+          "prompt_cache_hit_tokens": 2176,
+          "prompt_cache_miss_tokens": 970,
+          "prompt_tokens_details": {
+            "cached_tokens": 2176
+          }
+        }
+      }
+    }
+  ],
+  "adaptive_audit": [],
+  "summary": {
+    "actual_api_attempts": 2,
+    "reserved_calls": 2,
+    "valid_within_7s": 2,
+    "recommended": 2,
+    "severe": 0,
+    "paths": [
+      "fast",
+      "fast"
+    ]
+  }
+}

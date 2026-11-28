@@ -1,0 +1,418 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "极/智/极王异",
+  "general_id": "ji.王异",
+  "display_name": "极王异",
+  "package": "极",
+  "category": "智",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "极",
+      "sub": "智",
+      "name": "极王异",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/极/智/极王异.txt",
+    "sha256": "64b05463981b349e05bf5743d33dfe7136f172adf39f33e0d4b2971df69c09cb",
+    "raw_text": "极王异\r\n\r\n【佐卿】 出牌阶段每名角色限一次，你可失去1点体力或弃置一张装备牌，然后令一名角色从牌堆中获得一张【杀】并选择一项：1.其接下来使用前X张【杀】时，摸两张牌；2.其接下来打出前X张【杀】时，摸两张牌。（X为你已损失体力值，且至少为1）\r\n【谏仇】 每轮限两次，一名角色受到【杀】或【决斗】造成的伤害后，你可令其于此牌结算结束后，视为对伤害来源使用一张【决斗】。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.王异.skill_1",
+      "name": "佐卿",
+      "source_text": "出牌阶段每名角色限一次，你可失去1点体力或弃置一张装备牌，然后令一名角色从牌堆中获得一张【杀】并选择一项：1.其接下来使用前X张【杀】时，摸两张牌；2.其接下来打出前X张【杀】时，摸两张牌。（X为你已损失体力值，且至少为1）",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/极/智/极王异.txt",
+          "source_sha256": "64b05463981b349e05bf5743d33dfe7136f172adf39f33e0d4b2971df69c09cb",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "target": {
+          "other": false
+        },
+        "cards": {
+          "zones": [
+            "HAND",
+            "EQUIPMENT"
+          ],
+          "min": 0,
+          "max": 1
+        },
+        "guard_grant": {
+          "quota": "PER_TARGET_PHASE",
+          "hp_cost": 1,
+          "equipment_cost": 1,
+          "names": [
+            "杀",
+            "火杀",
+            "雷杀"
+          ],
+          "draw": 2,
+          "minimum_uses": 1,
+          "modes": [
+            "USE",
+            "PLAY"
+          ]
+        },
+        "effects": [
+          {
+            "op": "GUARD_PAY_GRANT_COST"
+          },
+          {
+            "op": "GUARD_GAIN_SLASH"
+          },
+          {
+            "op": "GUARD_SET_GRANT"
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "CARD_USING",
+            "optional": false,
+            "persistent_rule": true,
+            "when": {
+              "op": "GUARD_MATCHING_GRANTED_SLASH",
+              "args": [
+                "USE"
+              ]
+            },
+            "effects": [
+              {
+                "op": "GUARD_CONSUME_GRANT_DRAW",
+                "mode": "USE"
+              }
+            ]
+          },
+          {
+            "stage": "CARD_PLAYING",
+            "optional": false,
+            "persistent_rule": true,
+            "when": {
+              "op": "GUARD_MATCHING_GRANTED_SLASH",
+              "args": [
+                "PLAY"
+              ]
+            },
+            "effects": [
+              {
+                "op": "GUARD_CONSUME_GRANT_DRAW",
+                "mode": "PLAY"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        },
+        {
+          "event": "CARD_USING"
+        },
+        {
+          "event": "CARD_PLAYING"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_move",
+        "hp",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "SELECTED_TARGETS_LIVING"
+          ],
+          "bindings": {
+            "cards": [
+              "cards"
+            ],
+            "target": [
+              "target"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": null,
+            "scope": null
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "CARD_USING"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B02",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "CARD_PLAYING"
+          },
+          "ir_path": [
+            "listeners",
+            1
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              1,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              1,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "ji.王异.skill_2",
+      "name": "谏仇",
+      "source_text": "每轮限两次，一名角色受到【杀】或【决斗】造成的伤害后，你可令其于此牌结算结束后，视为对伤害来源使用一张【决斗】。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/极/智/极王异.txt",
+          "source_sha256": "64b05463981b349e05bf5743d33dfe7136f172adf39f33e0d4b2971df69c09cb",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "AFTER_DAMAGE",
+        "optional": true,
+        "limit": 2,
+        "limit_scope": "ROUND",
+        "when": {
+          "op": "GUARD_REAL_CARD_DAMAGE",
+          "args": [
+            [
+              "杀",
+              "火杀",
+              "雷杀",
+              "决斗"
+            ]
+          ]
+        },
+        "retaliation": {
+          "name": "决斗",
+          "timing": "CARD_USE_END",
+          "user": "DAMAGE_TARGET",
+          "target": "DAMAGE_SOURCE"
+        },
+        "effects": [
+          {
+            "op": "GUARD_QUEUE_RETALIATION"
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "CARD_USE_END",
+            "optional": false,
+            "persistent_rule": true,
+            "when": {
+              "op": "GUARD_QUEUED_USE",
+              "args": []
+            },
+            "effects": [
+              {
+                "op": "GUARD_FLUSH_RETALIATION"
+              },
+              {
+                "op": "GUARD_FLUSH_RETALIATION"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "AFTER_DAMAGE"
+        },
+        {
+          "event": "CARD_USE_END"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_property",
+        "damage",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "AFTER_DAMAGE"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 2,
+            "scope": "ROUND",
+            "increment": "ON_ACCEPTED_ACTIVATION"
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "CARD_USE_END"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "listeners",
+            0,
+            "effects",
+            0
+          ],
+          "flow": "AFTER_CARD_END_RETALIATION"
+        },
+        {
+          "ir_path": [
+            "listeners",
+            0,
+            "effects",
+            1
+          ],
+          "flow": "AFTER_CARD_END_RETALIATION"
+        }
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

@@ -1,0 +1,382 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/谋/谋赵云",
+  "general_id": "limited.谋赵云",
+  "display_name": "谋赵云",
+  "package": "限定",
+  "category": "谋",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "限定",
+      "sub": "谋",
+      "name": "谋赵云",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/限定/谋/谋赵云.txt",
+    "sha256": "566b39e84deae85d42e26e243805799745fde4b1aaa2e991ff7ad3aad79ab3e6",
+    "raw_text": "谋赵云\r\n\r\n【龙胆】 一级：你可以将一张【杀】当【闪】、【闪】当【杀】使用或打出，若如此做，且你本回合未造成过伤害，你摸一张牌；二级：你可以将一张基本牌当做任意本回合未以此法使用的基本牌使用或打出，若如此做，你摸一张牌。\r\n【积著】 觉醒技，结束阶段，若你本回合造成过至少2点伤害，或本局游戏有其他角色进入过濒死状态，你将“龙胆”由一级升为二级。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.谋赵云.skill_1",
+      "name": "龙胆",
+      "source_text": "一级：你可以将一张【杀】当【闪】、【闪】当【杀】使用或打出，若如此做，且你本回合未造成过伤害，你摸一张牌；二级：你可以将一张基本牌当做任意本回合未以此法使用的基本牌使用或打出，若如此做，你摸一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/谋/谋赵云.txt",
+          "source_sha256": "566b39e84deae85d42e26e243805799745fde4b1aaa2e991ff7ad3aad79ab3e6",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "conversion": {
+          "zones": [
+            "HAND",
+            "EQUIPMENT"
+          ],
+          "count": 1,
+          "categories": [
+            "基本牌"
+          ],
+          "name_map": {
+            "杀": "闪",
+            "火杀": "闪",
+            "雷杀": "闪",
+            "闪": "杀"
+          },
+          "outputs": [
+            "杀",
+            "闪",
+            "桃",
+            "酒"
+          ],
+          "awakened_when": {
+            "op": "LONGDAN_AWAKENED",
+            "args": [
+              {
+                "ref": "owner"
+              },
+              "limited.zhaoyun.longdan"
+            ]
+          },
+          "tier_outputs": {
+            "op": "LONGDAN_OUTPUTS",
+            "args": [
+              {
+                "ref": "owner"
+              },
+              "limited.zhaoyun.longdan"
+            ]
+          },
+          "track_used": true,
+          "attribute_policy": {
+            "suit_policy": "NONE",
+            "rank_policy": "UNRESOLVED",
+            "color_policy": "MATERIAL_COLOR_AGREEMENT"
+          }
+        },
+        "listeners": [
+          {
+            "stage": "CARD_USING",
+            "optional": false,
+            "when": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.payload.card_view.source_skill"
+                },
+                "limited.zhaoyun.longdan"
+              ]
+            },
+            "effects": [
+              {
+                "op": "LONGDAN_DRAW"
+              }
+            ]
+          },
+          {
+            "stage": "AFTER_RESPONSE",
+            "optional": false,
+            "when": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.payload.card_view.source_skill"
+                },
+                "limited.zhaoyun.longdan"
+              ]
+            },
+            "effects": [
+              {
+                "op": "LONGDAN_DRAW"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRANSFORMATION",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        },
+        {
+          "event": "RESPONSE_WINDOW_OPEN",
+          "responses": [
+            "杀",
+            "闪"
+          ]
+        },
+        {
+          "event": "DYING_RESPONSE",
+          "responses": [
+            "桃"
+          ]
+        },
+        {
+          "event": "CARD_USING"
+        },
+        {
+          "event": "AFTER_RESPONSE"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRANSFORMATION",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [
+            "conversion"
+          ],
+          "optional": true,
+          "outputs": [
+            "杀",
+            "酒"
+          ],
+          "guards": [
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "NORMAL_CARD_USE_VALIDATION"
+          ]
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRANSFORMATION",
+          "timing": {
+            "event": "RESPONSE_WINDOW_OPEN",
+            "responses": [
+              "杀",
+              "闪"
+            ]
+          },
+          "ir_path": [
+            "conversion"
+          ],
+          "optional": true,
+          "outputs": [
+            "杀",
+            "闪"
+          ],
+          "guards": [
+            "IS_WINDOW_RESPONDER",
+            "REQUESTED_RESPONSE_MATCHES"
+          ]
+        },
+        {
+          "branch_id": "B02",
+          "activation_type": "TRANSFORMATION",
+          "timing": {
+            "event": "DYING_RESPONSE",
+            "responses": [
+              "桃"
+            ]
+          },
+          "ir_path": [
+            "conversion"
+          ],
+          "optional": true,
+          "outputs": [
+            "桃"
+          ],
+          "guards": [
+            "ACTIVE_DYING_STACK",
+            "NORMAL_RESCUE_VALIDATION"
+          ]
+        },
+        {
+          "branch_id": "B03",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "CARD_USING"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B04",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "AFTER_RESPONSE"
+          },
+          "ir_path": [
+            "listeners",
+            1
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              1,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              1,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "limited.谋赵云.skill_2",
+      "name": "积著",
+      "source_text": "觉醒技，结束阶段，若你本回合造成过至少2点伤害，或本局游戏有其他角色进入过濒死状态，你将“龙胆”由一级升为二级。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/谋/谋赵云.txt",
+          "source_sha256": "566b39e84deae85d42e26e243805799745fde4b1aaa2e991ff7ad3aad79ab3e6",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "PHASE_START_FINISH",
+        "optional": false,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "OR",
+              "args": [
+                {
+                  "op": "GE",
+                  "args": [
+                    {
+                      "op": "TURN_DAMAGE_DEALT_TOTAL",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                {
+                  "op": "ANY_DYING_THIS_MATCH",
+                  "args": []
+                }
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "AWAKEN_LONGDAN"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_MANDATORY",
+      "timing": [
+        {
+          "event": "PHASE_START_FINISH"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "PHASE_START_FINISH"
+          },
+          "ir_path": [],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

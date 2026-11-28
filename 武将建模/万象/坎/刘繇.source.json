@@ -1,0 +1,160 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "万象/坎/刘繇",
+  "general_id": "myriad.刘繇",
+  "display_name": "刘繇",
+  "package": "万象",
+  "category": "坎",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "万象",
+      "sub": "坎",
+      "name": "刘繇",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/万象/坎/刘繇.txt",
+    "sha256": "c5b5da153f891d9b2198362de67f739770fc461c6a1dc9f36db8de5f7493321c",
+    "raw_text": "刘繇\r\n\r\n【戡难】 戡难[kānnàn]，出牌阶段，你可与你于此阶段内未以此法拼点过的一名角色拼点：若你赢，你使用的下一张【杀】的伤害值基数+1；若其赢，其使用的下一张【杀】的伤害值基数+1。（伤害值基数至多+5）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.刘繇.skill_1",
+      "name": "戡难",
+      "source_text": "戡难[kānnàn]，出牌阶段，你可与你于此阶段内未以此法拼点过的一名角色拼点：若你赢，你使用的下一张【杀】的伤害值基数+1；若其赢，其使用的下一张【杀】的伤害值基数+1。（伤害值基数至多+5）",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/坎/刘繇.txt",
+          "source_sha256": "c5b5da153f891d9b2198362de67f739770fc461c6a1dc9f36db8de5f7493321c",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "target": {
+          "other": true,
+          "requires_hand": true
+        },
+        "effects": [
+          {
+            "op": "KANNAN"
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "DAMAGE_CAUSING",
+            "optional": false,
+            "when": {
+              "op": "KANNAN_BONUS_READY",
+              "args": [
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "KANNAN_APPLY"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        },
+        {
+          "event": "DAMAGE_CAUSING"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "SELECTED_TARGETS_LIVING"
+          ],
+          "bindings": {
+            "target": [
+              "target"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": null,
+            "scope": null
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "DAMAGE_CAUSING"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

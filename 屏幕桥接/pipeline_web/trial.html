@@ -1,0 +1,1497 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>录像牌局试用页</title>
+<style>
+:root{--bg:#f5f6f3;--surface:#fff;--ink:#202c26;--muted:#5d685f;--line:#d5dcd4;--accent:#246149;--soft:#eaf1eb;--warn:#8a5a12;--bad:#8c2f24;--radius:8px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Microsoft YaHei",system-ui,-apple-system,sans-serif}
+header{padding:20px 28px;border-bottom:1px solid var(--line);background:var(--surface)}
+h1{font-size:22px;margin:0 0 6px}
+h2{font-size:17px;margin:0 0 10px}
+h3{font-size:15px;margin:0 0 8px}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+.eyebrow{font-size:12px;letter-spacing:1px;color:var(--accent);margin-bottom:6px}
+.notice{border-left:3px solid var(--accent);background:var(--soft);padding:8px 12px;font-size:13px;border-radius:0 var(--radius) var(--radius) 0}
+main{display:grid;grid-template-columns:minmax(240px,.85fr) minmax(0,1.7fr) minmax(240px,.85fr);gap:20px;max-width:1800px;margin:0 auto;padding:20px 28px 48px;align-items:start}
+.col{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;min-width:0}
+.col>h2{border-bottom:1px solid var(--line);padding-bottom:8px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:7px 12px}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;padding:9px 16px}
+button.primary:hover:not(:disabled){background:#1d5340}
+button.icon{padding:5px 9px;line-height:1.2}
+button:focus-visible,input:focus-visible,select:focus-visible,video:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+video{width:100%;background:#111;border-radius:var(--radius);display:block}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}
+input,select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+input[type=checkbox]{width:auto}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:12px 0}
+.row>div{flex:1 1 150px;min-width:0}
+.row>div.tight{flex:0 0 auto}
+.frame{margin-top:12px}
+.frame img{width:100%;border:1px solid var(--line);border-radius:var(--radius);display:block;background:#fafbf9}
+.meta{font-size:13px;margin:10px 0 0}
+.meta div{margin-bottom:4px;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;border:1px solid var(--line);background:var(--soft);margin-left:6px}
+.tag.manual{border-color:#cfe3d5;background:#e4f1e8}
+.tag.cand{border-color:#e6d6b4;background:#f6efdf}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:0 6px 4px}
+td{padding:3px 6px;vertical-align:top}
+td.act{width:1%;white-space:nowrap}
+.cards th:nth-child(1),.cards td:nth-child(1){width:36%}
+.players{display:block;overflow-x:auto;padding-bottom:8px}
+.players th,.players td{min-width:65px}
+.players th:nth-child(2),.players td:nth-child(2){min-width:110px}
+.players th:nth-child(8),.players td:nth-child(8){min-width:120px}
+.players input,.players select{padding:5px 6px}
+.players .check{text-align:center;padding-top:8px}
+.players .check label{display:inline;margin:0}
+.slot{display:block;font-size:12px;color:var(--muted)}
+.obs{font-size:13px;margin:10px 0 0;padding-left:18px}
+.obs li{margin-bottom:2px;overflow-wrap:anywhere}
+.obs .st{color:var(--muted)}
+.legend{font-size:13px;color:var(--muted);margin:8px 0 0}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600}
+details .body{margin-top:8px}
+.hand-block{border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-top:12px}
+.hand-block h3{margin-bottom:6px}
+.confirm{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--ink);margin:10px 0}
+.confirm input{margin-top:4px}
+.confirm span{flex:1 1 auto}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.mini{font-size:13px;color:var(--muted)}
+#msg{font-size:13px;margin-top:10px;overflow-wrap:anywhere}
+#msg.error{color:var(--bad)}
+#msg.ok{color:var(--accent)}
+#msg.warn{color:var(--warn)}
+#msg[hidden]{display:none}
+.advice{border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:14px}
+.advice.blocked{border-color:#e3cecb;background:#fbf4f3}
+.advice h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}
+.score{font-size:12px;color:var(--muted);white-space:nowrap}
+.advice p{margin:0 0 8px}
+.advice .why{font-size:13px;color:var(--muted)}
+.advice.skill h3 .tag{margin-left:8px}
+.alt{padding:10px 0;border-top:1px solid var(--line)}
+.alt:first-child{border-top:0;padding-top:0}
+.alt .head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.stale{border-left:3px solid var(--warn);background:#fbf6ea;padding:8px 12px;font-size:13px;border-radius:0 var(--radius) var(--radius) 0;margin-bottom:12px}
+.resolved{border-left:3px solid var(--accent);background:var(--soft);padding:8px 12px;font-size:13px;border-radius:0 var(--radius) var(--radius) 0;margin-bottom:12px}
+.empty{color:var(--muted);padding:6px 0}
+.savebox{font-size:14px}
+.savebox .actions{margin-top:8px}
+#savedSum{margin-top:8px}
+#savedSum.error{color:var(--bad)}
+ul.warn{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--warn)}
+ul.warn li{overflow-wrap:anywhere}
+dl.prov{font-size:13px;margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px}
+dl.prov dt{color:var(--muted)}
+dl.prov dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:1100px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.col.suggest{grid-column:1/-1}}
+@media(max-width:760px){header{padding:16px}main{display:block;padding:16px}.col{margin-bottom:16px}video{max-height:60vh}.players td:nth-child(5),.players td:nth-child(6){width:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">本地试用 / 真实录像</div>
+  <h1>录像牌局：读帧、纠正、看条件提示</h1>
+  <p class="muted">按“录像 → 手动纠正 → 建议”三列顺序操作。识别结果始终是候选，只有你的手动确认才作为建议依据。</p>
+</header>
+<main>
+  <section class="col" aria-labelledby="h-video">
+    <h2 id="h-video">一、录像与当前帧</h2>
+    <div class="row">
+      <div>
+        <label for="videoSel">录像</label>
+        <select id="videoSel"><option value="">加载录像列表…</option></select>
+      </div>
+      <div class="tight">
+        <button id="reload">刷新列表</button>
+      </div>
+    </div>
+    <datalist id="cardNames"></datalist>
+    <datalist id="generalNames"></datalist>
+    <video id="video" controls preload="metadata"></video>
+    <div class="row">
+      <div>
+        <label for="timeInput">定位时间（秒）</label>
+        <input id="timeInput" type="number" min="0" step="0.1" inputmode="decimal" placeholder="12.5">
+      </div>
+      <div class="tight">
+        <button id="seekBtn">跳到该时间</button>
+      </div>
+      <div class="tight">
+        <button id="frameBtn" class="primary">读取当前画面</button>
+      </div>
+    </div>
+    <p class="mini">录像可用内置进度条与播放按钮自行定位；上面的定位框只用于精确跳转。重新读数会重置右侧手动表单。</p>
+    <div class="frame">
+      <img id="frameImg" alt="当前帧截图，读取后显示" hidden>
+      <p id="frameHint" class="empty">尚未读取画面。选好录像并把进度停到要分析的瞬间，再点“读取当前画面”。</p>
+    </div>
+    <div id="msg" role="status"></div>
+    <details id="frameMeta" hidden>
+      <summary>本次读帧的来源信息</summary>
+      <div class="body">
+        <div class="meta" id="frameMetaBody"></div>
+        <h3 style="margin-top:12px">本帧候选识别</h3>
+        <p class="mini">这些是本地识别给出的候选，需要你在第二列核对或改写；页面不会自动采用。</p>
+        <ul class="obs" id="obsList"></ul>
+        <div id="frameWarnings"></div>
+      </div>
+    </details>
+  </section>
+
+  <section class="col" aria-labelledby="h-edit">
+    <h2 id="h-edit">二、手动纠正</h2>
+    <div class="hand-block">
+      <h3>我的手牌</h3>
+      <p class="mini">每张牌的名称须核对；花色与点数可以留空，相关限制仍需自行确认。</p>
+      <table class="cards">
+        <thead><tr><th>名称</th><th>花色</th><th>点数</th><th></th></tr></thead>
+        <tbody id="handBody"></tbody>
+      </table>
+      <div class="actions">
+        <button id="addCard">添加一张</button>
+        <button id="addCards">从候选逐张添加</button>
+        <span class="mini">候选不会自动确认；提交前请核对所有牌名。</span>
+      </div>
+    </div>
+
+    <div class="hand-block">
+      <h3>四人状态</h3>
+      <p class="mini">位置固定：P1 自己、P2 上方、P3 左侧、P4 右侧。阵营必须你自己确认，页面不会按显示顺序推断。体力、上限、手数留空表示未知，需要在出建议前补齐。</p>
+      <table class="players">
+        <thead><tr><th>位置 / 角色</th><th>武将（可编辑）</th><th>体力</th><th>上限</th><th>手数</th><th>阵营</th><th>范围</th><th>装备</th><th>连环</th></tr></thead>
+        <tbody id="playersBody"></tbody>
+      </table>
+      <p class="legend">“范围”指该角色当前是否在你的攻击范围内。装备用逗号分隔，使用实际牌名，例如：赤兔、八卦阵；没有装备请留空。连环状态也须核对。</p>
+    </div>
+
+    <div class="hand-block">
+      <h3>技能区（英姿 · 反间）</h3>
+      <p class="mini">本区默认全部留空，表示尚未确认，不会被当成 0。只有你逐项核对后才会作为技能建议的依据。英姿加成在摸牌时已结算，不能拿当前手牌回推；反间次数要算上当前这次已摸的牌。</p>
+      <div class="row">
+        <div>
+          <label for="yingziBonus">本回合摸牌时已结算的英姿加成（0～3，未知留空）</label>
+          <input id="yingziBonus" type="number" min="0" max="3" step="1" placeholder="未知留空">
+        </div>
+        <div>
+          <label for="fanjianUsed">本回合已发动反间次数（0～4，含当前已摸的这次）</label>
+          <input id="fanjianUsed" type="number" min="0" max="4" step="1" placeholder="未知留空">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="fanjianStage">反间步骤</label>
+          <select id="fanjianStage">
+            <option value="">未知（不提交技能建议）</option>
+            <option value="DECLARE">DECLARE 宣告发动，尚未摸牌</option>
+            <option value="REVEAL">REVEAL 摸牌后的展示步骤</option>
+          </select>
+        </div>
+        <div>
+          <label for="fanjianTarget">本次反间目标</label>
+          <select id="fanjianTarget">
+            <option value="">未知</option>
+            <option value="P2">P2 上方</option>
+            <option value="P3">P3 左侧</option>
+            <option value="P4">P4 右侧</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="newCardDisplay">本次新摸到的那张牌（手牌第几张，从 1 开始）</label>
+          <input id="newCardDisplay" type="number" min="1" step="1" placeholder="未知留空">
+        </div>
+        <div>
+          <label for="revealDisplay">本次展示的两张牌（手牌第几张，逗号分隔，如 2,3）</label>
+          <input id="revealDisplay" type="text" inputmode="numeric" placeholder="未知留空">
+        </div>
+      </div>
+      <p class="mini" id="skillIndexHint">手牌序号从 1 开始，按上面“我的手牌”的行序数。展示两张必须是两张不同的、且包含本次新摸到的那张。</p>
+    </div>
+
+    <div class="hand-block savebox">
+      <h3>保存与恢复本次纠正</h3>
+      <p class="mini">保存写在这台电脑的浏览器 localStorage，只触发本地保存：不发模型请求，也不上传录像或截图。恢复时会先切回同一段录像并真实重读该时间点，不会复用旧帧标识，两项确认会被取消，任何旧建议一律作废；重读成功后才填回你保存的手动内容，之后仍需你重新勾选两项确认才会请求建议。</p>
+      <div class="actions">
+        <button id="saveCorrection">保存本次纠正</button>
+        <button id="restoreCorrection">恢复已保存纠正</button>
+      </div>
+      <div id="savedSum" class="mini"></div>
+    </div>
+
+    <div class="hand-block">
+      <h3>提交前确认</h3>
+      <div class="row"><label>本阶段已用杀次数<input id="slashUsed" aria-label="本阶段已用杀次数" type="number" min="0" step="1" placeholder="必须核对，例如0"></label><label>本回合已用酒次数<input id="wineUsed" aria-label="本回合已用酒次数" type="number" min="0" step="1" placeholder="必须核对，例如0"></label></div>
+      <label class="confirm"><input type="checkbox" id="ckHand"><span>确认手牌已核对</span></label>
+      <label class="confirm"><input type="checkbox" id="ckSkill"><span>确认上方技能区（英姿加成、反间次数、步骤、目标、新牌与展示牌）都是按真实画面人工确认的，没有依赖自动识别或对隐藏信息的推断</span></label>
+      <label class="confirm"><input type="checkbox" id="ckRisk"><span>我正在出牌；本次只分析基础牌。反间本身是目标参与的技能流程，不是自动识别出的阶段，需你人工确认：只有在你确实处于自己的出牌阶段，或正处在反间的宣告 / 展示步骤时才能勾选</span></label>
+      <p id="confirmHint" class="mini"></p>
+      <div class="actions">
+        <button id="adviseBtn" class="primary" disabled>给出建议</button>
+        <button id="revertBtn" disabled>放弃本次手动修改</button>
+      </div>
+      <p class="mini">“放弃本次手动修改”会把第二列恢复成这一帧的候选值与初始状态。修改任意字段都会让右侧已有建议标记为过期，需要重新请求。</p>
+    </div>
+
+    <details id="rawBox">
+      <summary>查看将提交的原始数据</summary>
+      <div class="body">
+        <pre id="rawPayload" style="font:12px/1.6 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0"></pre>
+      </div>
+    </details>
+  </section>
+
+  <section class="col suggest" aria-labelledby="h-advice">
+    <h2 id="h-advice">三、建议</h2>
+    <div id="adviceArea" aria-live="polite">
+      <p class="empty" id="adviceEmpty">还没有建议。完成前两列并勾选两项确认后，点“给出建议”。</p>
+    </div>
+  </section>
+</main>
+
+<script>
+'use strict';
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var SLOTS = [
+    {id:'P1', pos:'自己'},
+    {id:'P2', pos:'上方'},
+    {id:'P3', pos:'左侧'},
+    {id:'P4', pos:'右侧'}
+  ];
+  var SUITS = [['','不填'],['spade','黑桃'],['club','梅花'],['heart','红桃'],['diamond','方块']];
+  var TEAMS = [['','未确认'],['0','0 我方'],['1','1 对方']];
+
+  var catalog = null;
+  var frame = null;
+  var frameMatchesVideo = false;
+  var advice = null;          // {data, frameKey, generation}
+  var generation = 0;         // 每次影响建议内容的改动都自增，过期响应不得写回
+  var pending = false;
+  var advisedGeneration = -1; // 当前建议对应的代次，用于提示“已过期”
+  var busy = false;           // 读帧或恢复进行中，避免重复请求
+  var restoreInFlight = false;
+  var lastRestore = null;     // 恢复意图，读帧返回后据此决定是否填回
+  var SAVE_KEY = 'sgs.trial.correction.v1';
+  var BROKEN_KEY = 'sgs.trial.correction.broken.v1';
+  var SAVE_VERSION = '1';
+  var brokenSave = null;      // 本会话内已确认损坏的保存记录，避免反复解析
+
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+  var lastMsg = '';
+  function setMsg(text, kind){
+    var box = $('msg');
+    var next = text || '';
+    box.textContent = next;
+    box.className = kind === 'error' ? 'error' : (kind === 'warn' ? 'warn' : (kind === 'ok' ? 'ok' : ''));
+    box.hidden = !next;
+    if(next && (kind === 'error' || kind === 'warn')) lastMsg = next;
+  }
+  function numOrNull(root, sel){
+    var raw = root.querySelector(sel).value.trim();
+    if(raw === '') return null;
+    var v = Number(raw);
+    return isFinite(v) ? v : null;
+  }
+  function parseEquipment(text){
+    return String(text || '').split(/[,、，;；]/).map(function(s){ return s.trim(); }).filter(function(s){ return s !== ''; });
+  }
+  function blankSource(list){
+    var out = [];
+    SLOTS.forEach(function(slot){
+      var found = null;
+      (list || []).forEach(function(p){ if(p && p.id === slot.id) found = p; });
+      out.push(found || {id:slot.id, label:slot.pos, general_id:'', hp:null, max_hp:null,
+        hand_count:null, team:null, in_range:false, equipment:[], chained:false});
+    });
+    return out;
+  }
+  function playerFields(){
+    return Array.prototype.map.call($('playersBody').children, function(tr){
+      var inputs = tr.querySelectorAll('input,select');
+      var cb = tr.querySelector('input[type=checkbox]');
+      return {id:tr.dataset.pid, label:tr.dataset.label,
+        general_id:inputs[0].value.trim(),
+        hp:numFrom(inputs[1]),
+        max_hp:numFrom(inputs[2]),
+        hand_count:numFrom(inputs[3]),
+        team:inputs[4].value === '' ? null : Number(inputs[4].value),
+        in_range_touched:cb.dataset.touched === '1',
+        in_range:!!cb.checked,
+        equipment:parseEquipment(tr.querySelector('[data-field=equipment]').value),
+        chained:tr.querySelector('[data-field=chained]').checked};
+    });
+  }
+  function restorePlayerSources(rows){
+    var src = blankSource((rows || []).map(function(r){
+      return {id:r.id, label:r.label, general_id:r.general_id, hp:r.hp, max_hp:r.max_hp, hand_count:r.hand_count,
+              team:r.team, in_range:r.in_range, equipment:r.equipment, chained:r.chained};
+    }));
+    src.forEach(function(p, i){
+      p.in_range_touched = !!(rows && rows[i] && rows[i].in_range_touched);
+    });
+    buildPlayers(src);
+  }
+
+  // ---------- 录像列 ----------
+  function fillDatalist(id, values){
+    var list = $(id);
+    list.replaceChildren();
+    (values || []).forEach(function(v){
+      var o = el('option');
+      o.value = v;
+      list.appendChild(o);
+    });
+  }
+  function loadCatalog(){
+    var sel = $('videoSel');
+    sel.replaceChildren(el('option', null, '加载中…'));
+    fetch('/api/catalog', {cache:'no-store'}).then(function(r){
+      if(!r.ok) throw new Error('接口返回 ' + r.status);
+      return r.json();
+    }).then(function(data){
+      catalog = data || {};
+      fillDatalist('cardNames', (catalog.cards || []).map(function(c){ return c && c.name; }).filter(Boolean));
+      fillDatalist('generalNames', (catalog.generals || []).map(function(g){ return g && (g.name || g.id); }).filter(Boolean));
+      sel.replaceChildren();
+      var first = el('option', null, '请选择录像…');
+      first.value = '';
+      sel.appendChild(first);
+      (catalog.videos || []).forEach(function(v){
+        var o = el('option', null, v.name || v.id);
+        o.value = v.id;
+        sel.appendChild(o);
+      });
+      var cards = (catalog.supported_cards || []).length;
+      setMsg('录像列表已加载：' + (catalog.videos || []).length + ' 段录像，牌名 ' + (catalog.cards || []).length + ' 条，已支持算法的基础牌 ' + cards + ' 种。', 'ok');
+      buildPlayers(null);
+      buildHand(null, []);
+      renderSavedSummary();
+      refreshAdviseState();
+    }).catch(function(err){
+      sel.replaceChildren(el('option', null, '录像列表不可用'));
+      setMsg('无法加载录像列表：' + err.message + '。请确认本地服务已启动后点“刷新列表”。', 'error');
+    });
+  }
+
+  function onSelectVideo(){
+    var id = $('videoSel').value;
+    invalidateAdvice('已切换录像');
+    resetFrame();
+    if(!id){ $('video').removeAttribute('src'); $('video').load(); return; }
+    $('video').src = '/video?id=' + encodeURIComponent(id);
+    setMsg('已选择录像，可用播放器控件浏览画面。', 'ok');
+  }
+  function seek(){
+    var v = $('video');
+    var t = Number($('timeInput').value);
+    if(!isFinite(t) || t < 0){ setMsg('定位时间需要一个不小于 0 的数字。', 'error'); return; }
+    if(!v.getAttribute('src')){ setMsg('请先选择录像。', 'error'); return; }
+    v.currentTime = t;
+    setMsg('已跳到 ' + t.toFixed(1) + ' 秒附近，点“读取当前画面”抓取这一帧。', 'ok');
+  }
+
+  function resetFrame(){
+    frame = null;
+    frameMatchesVideo = false;
+    $('frameImg').hidden = true;
+    $('frameImg').removeAttribute('src');
+    $('frameHint').hidden = false;
+    $('frameMeta').hidden = true;
+    $('obsList').replaceChildren();
+    $('frameWarnings').replaceChildren();
+    buildHand(null, []);
+    buildPlayers(null);
+    clearSkillInputs();
+    renderSavedSummary();
+    refreshAdviseState();
+  }
+
+  function readFrame(){
+    var v = $('video');
+    var id = $('videoSel').value;
+    if(!id){ setMsg('请先选择录像。', 'error'); return; }
+    if(!v.getAttribute('src')){ setMsg('录像地址尚未就绪，请重新选择录像。', 'error'); return; }
+    if(!v.videoWidth){ setMsg('播放器还没取到画面，等录像加载出尺寸后再读帧。', 'error'); return; }
+    var hasManual = collectHand().some(function(c){ return c.name || c.suit || c.rank !== null; }) || collectPlayers().some(function(p){ return p.general_id || p.hp !== null || p.max_hp !== null || p.hand_count !== null || p.team !== null; });
+    var sk = collectSkill();
+    var hasSkill = sk.yingzi_bonus !== null || sk.fanjian_used !== null || sk.fanjian_stage !== null ||
+      sk.fanjian_target !== null || sk.new_card_index !== null || (sk.reveal_indices && sk.reveal_indices.length) || sk.skill_state_confirmed;
+    if((hasManual || hasSkill) && !window.confirm('重新读帧会用这一帧的候选值重建手动表单，当前填写的武将、体力、手数、阵营、手牌与技能区字段将被替换。确定继续？')) return;
+
+    generation += 1;
+    invalidateAdvice('正在读取新画面');
+    var frameGeneration = generation;
+    v.pause();
+    var btn = $('frameBtn');
+    btn.disabled = true;
+    setMsg('正在读取当前画面…');
+    fetch('/api/frame', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({video_id:id, time_seconds:Number(v.currentTime) || 0})
+    }).then(function(r){
+      return r.json().catch(function(){ return null; }).then(function(body){
+        if(!r.ok) throw new Error((body && (body.error || body.detail)) || ('接口返回 ' + r.status));
+        if(!body || !body.frame_key) throw new Error('返回内容缺少 frame_key');
+        return body;
+      });
+    }).then(function(body){
+      if(frameGeneration !== generation || id !== $('videoSel').value) return;
+      frame = body;
+      frameMatchesVideo = true;
+      $('ckHand').checked = false;
+      $('ckRisk').checked = false;
+      $('slashUsed').value = '';
+      $('wineUsed').value = '';
+      renderFrame();
+      var t = Number(body.actual_seconds);
+      $('timeInput').value = isFinite(t) ? t.toFixed(1) : $('timeInput').value;
+      setMsg('已读取画面，候选值已填入第二列，请核对。', 'ok');
+    }).catch(function(err){
+      if(frameGeneration !== generation || id !== $('videoSel').value) return;   // 已经换帧或换录像，这条提示不再适用
+      setMsg('读取画面失败：' + err.message + '。可以调整时间后重试。', 'error');
+    }).then(function(){
+      btn.disabled = false;
+    });
+  }
+
+  function renderFrame(){
+    var img = $('frameImg');
+    if(frame.image_url){ img.src = frame.image_url; img.hidden = false; $('frameHint').hidden = true; }
+    else { img.hidden = true; $('frameHint').hidden = false; $('frameHint').textContent = '服务器没有返回截图地址，只能依赖第二列的手动录入。'; }
+    $('frameMeta').hidden = false;
+    var body = $('frameMetaBody');
+    body.replaceChildren();
+    body.appendChild(el('div', null, '源录像：' + videoNameById(frame.video_id)));
+    body.appendChild(el('div', null, '请求时间 ' + fmtSeconds(frame.requested_seconds) + '，实际取到 ' + fmtSeconds(frame.actual_seconds)));
+    body.appendChild(el('div', null, '帧标识：' + (frame.frame_key || '未提供')));
+
+    var obs = $('obsList');
+    obs.replaceChildren();
+    if(!frame.observations || !frame.observations.length){
+      obs.appendChild(el('li', 'st', '本帧没有候选识别结果，请手动确认手牌与四人状态。'));
+    } else {
+      frame.observations.forEach(function(o){
+        var bits = [o.name || '未命名牌'];
+        if(o.suit) bits.push(suitName(o.suit));
+        if(o.rank !== null && o.rank !== undefined) bits.push(String(o.rank));
+        var li = el('li', null, bits.join(' · '));
+        li.appendChild(el('span', 'st tag cand', statusText(o.status)));
+        obs.appendChild(li);
+      });
+    }
+    var w = $('frameWarnings');
+    w.replaceChildren();
+    if(frame.warnings && frame.warnings.length){
+      var ul = el('ul', 'warn');
+      frame.warnings.forEach(function(x){ ul.appendChild(el('li', null, x)); });
+      w.appendChild(ul);
+    }
+    buildHand(collectHand(), frame.observations || []);
+    buildPlayers(frame.players || null);
+    refreshAdviseState();
+  }
+
+  function suitName(s){
+    for(var i=0;i<SUITS.length;i++) if(SUITS[i][0] === s) return SUITS[i][1];
+    return s || '';
+  }
+  function cardText(c){
+    var parts = [];
+    if(c.name) parts.push(c.name);
+    if(c.suit) parts.push(suitName(c.suit));
+    if(c.rank !== null && c.rank !== undefined) parts.push(String(c.rank));
+    return parts.length ? parts.join('·') : '（空）';
+  }
+  function statusText(s){
+    if(s === 'CANDIDATE' || s === undefined || s === null || s === '') return '候选';
+    if(s === 'CONFIRMED') return '已确认';
+    if(s === 'UNKNOWN') return '未知';
+    return String(s);
+  }
+  function fmtSeconds(v){
+    var n = Number(v);
+    return isFinite(n) ? n.toFixed(2) + ' 秒' : '未提供';
+  }
+  function videoNameById(id){
+    var list = (catalog && catalog.videos) || [];
+    for(var i=0;i<list.length;i++) if(list[i].id === id) return list[i].name || list[i].id;
+    return id || '未提供';
+  }
+
+  // ---------- 手牌 ----------
+  function handRow(card){
+    var c = card || {name:'', suit:'', rank:null};
+    var tr = el('tr');
+    var td1 = el('td');
+    var name = el('input');
+    name.type = 'text'; name.setAttribute('list','cardNames'); name.placeholder = '牌名，可不填';
+    name.value = c.name || '';
+    name.setAttribute('aria-label','牌名');
+    td1.appendChild(name); tr.appendChild(td1);
+
+    var td2 = el('td');
+    var suit = el('select');
+    suit.setAttribute('aria-label','花色');
+    SUITS.forEach(function(pair){
+      var o = el('option', null, pair[1]);
+      o.value = pair[0];
+      if((c.suit || '') === pair[0]) o.selected = true;
+      suit.appendChild(o);
+    });
+    td2.appendChild(suit); tr.appendChild(td2);
+
+    var td3 = el('td');
+    var rank = el('input');
+    rank.type = 'number'; rank.min = '1'; rank.max = '13'; rank.step = '1'; rank.placeholder = '可空';
+    rank.setAttribute('aria-label','点数');
+    rank.value = (c.rank === null || c.rank === undefined || c.rank === '') ? '' : String(c.rank);
+    td3.appendChild(rank); tr.appendChild(td3);
+
+    var td4 = el('td', 'act');
+    var del = el('button', 'icon', '删除');
+    del.type = 'button';
+    del.addEventListener('click', function(){ tr.remove(); ensureHandRow(); invalidateAdvice('手牌已删除，旧建议已作废'); refreshAdviseState(); });
+    td4.appendChild(del); tr.appendChild(td4);
+    return tr;
+  }
+  function appendHandRow(card){
+    $('handBody').appendChild(handRow(card));
+    invalidateAdvice('手牌已增加，旧建议已作废');
+    refreshAdviseState();
+  }
+  function ensureHandRow(){
+    if(!$('handBody').children.length) $('handBody').appendChild(handRow(null));
+  }
+  function seededCard(c){
+    if(c && (c.suit || (c.rank !== null && c.rank !== undefined && c.rank !== ''))) return {name:c.name || '', suit:c.suit || '', rank:c.rank};
+    return {name:'', suit:'', rank:null};
+  }
+  function buildHand(cards, observations){
+    var body = $('handBody');
+    body.replaceChildren();
+    var source = (cards && cards.length) ? cards : [];
+    if(!source.length && observations && observations.length){
+      source = observations.map(function(o){ return {name:o.name || '', suit:o.suit || '', rank:o.rank}; });
+    }
+    source.forEach(function(c){ body.appendChild(handRow(seededCard(c))); });
+    ensureHandRow();
+    var add = $('addCards');
+    add.disabled = !(observations && observations.length);
+    add.title = add.disabled ? '读帧后才有候选牌可添加' : '';
+  }
+  // ---------- 技能区（英姿 · 反间） ----------
+  var SKILL_ROSTER = {P1:'限定/谋/谋周瑜', P2:'标/虎/关羽', P3:'标/主/孙权', P4:'标/虎/张飞'};
+  function intOrNull(inp){
+    if(!inp) return null;
+    var raw = inp.value.trim();
+    if(raw === '') return null;
+    var v = Number(raw);
+    return (isFinite(v) && Math.floor(v) === v) ? v : null;
+  }
+  function parseIndexList(text){
+    var raw = String(text || '').trim();
+    if(raw === '') return null;
+    var parts = raw.split(/[,、，;；\s]+/).filter(function(s){ return s !== ''; });
+    if(!parts.length) return null;
+    var out = [];
+    for(var i=0;i<parts.length;i++){
+      if(!/^\d+$/.test(parts[i])) return null;
+      out.push(Number(parts[i]));
+    }
+    return out;
+  }
+  function collectSkill(){
+    var display = parseIndexList($('revealDisplay').value);
+    var newDisplay = intOrNull($('newCardDisplay'));
+    var stage = $('fanjianStage').value;
+    return {
+      yingzi_bonus: intOrNull($('yingziBonus')),
+      fanjian_used: intOrNull($('fanjianUsed')),
+      fanjian_stage: stage === '' ? null : stage,
+      fanjian_target: $('fanjianTarget').value === '' ? null : $('fanjianTarget').value,
+      new_card_index: newDisplay === null ? null : newDisplay - 1,
+      reveal_indices: display === null ? null : display.map(function(n){ return n - 1; }),
+      skill_state_confirmed: $('ckSkill').checked
+    };
+  }
+  function clearSkillInputs(){
+    $('yingziBonus').value = '';
+    $('fanjianUsed').value = '';
+    $('fanjianStage').value = '';
+    $('fanjianTarget').value = '';
+    $('newCardDisplay').value = '';
+    $('revealDisplay').value = '';
+    $('ckSkill').checked = false;
+  }
+  function seedSkillInputs(src){
+    clearSkillInputs();
+    if(!src) return;
+    if(src.yingzi_bonus !== null && src.yingzi_bonus !== undefined) $('yingziBonus').value = String(src.yingzi_bonus);
+    if(src.fanjian_used !== null && src.fanjian_used !== undefined) $('fanjianUsed').value = String(src.fanjian_used);
+    if(src.fanjian_stage) $('fanjianStage').value = src.fanjian_stage;
+    if(src.fanjian_target) $('fanjianTarget').value = src.fanjian_target;
+    if(src.new_card_index !== null && src.new_card_index !== undefined) $('newCardDisplay').value = String(src.new_card_index + 1);
+    if(src.reveal_indices && src.reveal_indices.length) $('revealDisplay').value = src.reveal_indices.map(function(n){ return n + 1; }).join('、');
+    $('ckSkill').checked = src.skill_state_confirmed === true;
+  }
+  function collectHand(){
+    var out = [];
+    Array.prototype.forEach.call($('handBody').children, function(tr){
+      var inputs = tr.querySelectorAll('input,select');
+      out.push({
+        name: inputs[0].value.trim(),
+        suit: inputs[1].value || '',
+        rank: inputs[2].value.trim() === '' ? null : Number(inputs[2].value)
+      });
+    });
+    return out;
+  }
+
+  // ---------- 四人状态 ----------
+  function playerRow(slot, src){
+    var p = src || {};
+    var tr = el('tr');
+    tr.dataset.pid = slot.id;
+    tr.dataset.label = slot.pos;
+
+    var td1 = el('td');
+    td1.appendChild(el('span', null, slot.id));
+    td1.appendChild(el('span', 'slot', slot.pos));
+    tr.appendChild(td1);
+
+    var td2 = el('td');
+    var general = el('input');
+    general.type = 'text'; general.setAttribute('list','generalNames'); general.placeholder = '真实武将名，可编辑';
+    general.value = p.general_id || '';
+    general.setAttribute('aria-label', slot.pos + '武将');
+    td2.appendChild(general); tr.appendChild(td2);
+
+    [['hp','体力'],['max_hp','上限'],['hand_count','手数']].forEach(function(pair){
+      var td = el('td');
+      var inp = el('input');
+      inp.type = 'number'; inp.min = '0'; inp.max = '99'; inp.step = '1'; inp.placeholder = '未知留空';
+      inp.setAttribute('aria-label', slot.pos + pair[1]);
+      if(p[pair[0]] !== null && p[pair[0]] !== undefined) inp.value = String(p[pair[0]]);
+      td.appendChild(inp); tr.appendChild(td);
+    });
+
+    var td6 = el('td');
+    var team = el('select');
+    team.setAttribute('aria-label', slot.pos + '阵营');
+    TEAMS.forEach(function(pair){
+      var o = el('option', null, pair[1]);
+      o.value = pair[0];
+      if(p.team !== null && p.team !== undefined && String(p.team) === pair[0]) o.selected = true;
+      team.appendChild(o);
+    });
+    td6.appendChild(team); tr.appendChild(td6);
+
+    var td7 = el('td', 'check');
+    var box = el('label');
+    var cb = el('input');
+    cb.type = 'checkbox';
+    cb.checked = p.in_range === true;
+    cb.setAttribute('aria-label', slot.pos + '在你的攻击范围内');
+    box.appendChild(cb);
+    td7.appendChild(box); tr.appendChild(td7);
+    var equipCell = el('td'), equip = el('input');
+    equip.type='text';equip.dataset.field='equipment';equip.value=(p.equipment || []).join('、');
+    equip.setAttribute('aria-label',slot.pos+'装备');equip.placeholder='无则留空';equipCell.appendChild(equip);tr.appendChild(equipCell);
+    var chainCell=el('td'),chain=el('input');chain.type='checkbox';chain.dataset.field='chained';
+    chain.checked=p.chained===true;chain.setAttribute('aria-label',slot.pos+'连环');chainCell.appendChild(chain);tr.appendChild(chainCell);
+
+    if(p.in_range_touched) cb.dataset.touched = '1';
+    [general, team, cb].forEach(function(n){
+      n.addEventListener('change', function(){
+        if(n === cb) n.dataset.touched = '1';
+        refreshAdviseState();
+      });
+    });
+    return tr;
+  }
+  function buildPlayers(list){
+    var body = $('playersBody');
+    body.replaceChildren();
+    SLOTS.forEach(function(slot){
+      var src = null;
+      if(list) for(var i=0;i<list.length;i++) if(list[i] && list[i].id === slot.id) src = list[i];
+      body.appendChild(playerRow(slot, src));
+    });
+    refreshAdviseState();
+  }
+  function collectPlayers(){
+    return Array.prototype.map.call($('playersBody').children, function(tr){
+      var inputs = tr.querySelectorAll('input,select');
+      var cb = tr.querySelector('input[type=checkbox]');
+      return {
+        id: tr.dataset.pid,
+        label: tr.dataset.label,
+        general_id: inputs[0].value.trim(),
+        hp: numFrom(inputs[1]),
+        max_hp: numFrom(inputs[2]),
+        hand_count: numFrom(inputs[3]),
+        team: inputs[4].value === '' ? null : Number(inputs[4].value),
+        in_range_touched: cb.dataset.touched === '1',
+        in_range: cb.dataset.touched === '1' ? !!cb.checked : null,
+        equipment: parseEquipment(tr.querySelector('[data-field=equipment]').value),
+        chained: tr.querySelector('[data-field=chained]').checked
+      };
+    });
+  }
+  function numFrom(inp){
+    var raw = inp.value.trim();
+    if(raw === '') return null;
+    var v = Number(raw);
+    return isFinite(v) ? v : null;
+  }
+
+  // ---------- 保存与恢复手动纠正 ----------
+  function storeGet(key){
+    try { return window.localStorage.getItem(key); } catch(err){ return null; }
+  }
+  function storeSet(key, value){
+    try { window.localStorage.setItem(key, value); return true; } catch(err){ return false; }
+  }
+  function storeRemove(key){
+    try { window.localStorage.removeItem(key); } catch(err){ return false; }
+    return true;
+  }
+  function markBroken(why){
+    brokenSave = {reason:why};
+    storeSet(BROKEN_KEY, why);
+    renderSavedSummary();
+  }
+  function markUsable(){
+    if(brokenSave){ brokenSave = null; storeRemove(BROKEN_KEY); }
+  }
+  function selectedVideoName(){
+    var id = $('videoSel').value;
+    return id ? videoNameById(id) : '';
+  }
+  function buildSaveRecord(){
+    var players = collectPlayers();
+    var t = Number($('timeInput').value);
+    if(!isFinite(t) || t < 0) t = Number($('video').currentTime);
+    if(!isFinite(t) || t < 0) t = 0;
+    var skill = collectSkill();
+    return {
+      app: 'sgs.trial',
+      schema: 1,
+      version: SAVE_VERSION,
+      saved_at: new Date().toISOString(),
+      video_id: $('videoSel').value,
+      video_name: selectedVideoName(),
+      time_seconds: t,
+      hand: collectHand(),
+      players: players,
+      slash_used: numFrom($('slashUsed')),
+      wine_used: numFrom($('wineUsed')),
+      // skill_state_confirmed 不保存：恢复后必须由用户重新勾选
+      skill: {
+        yingzi_bonus: skill.yingzi_bonus,
+        fanjian_used: skill.fanjian_used,
+        fanjian_stage: skill.fanjian_stage,
+        fanjian_target: skill.fanjian_target,
+        new_card_index: skill.new_card_index,
+        reveal_indices: skill.reveal_indices
+      },
+      frame_key: null
+    };
+  }
+  function normalizeCard(raw){
+    if(!raw || typeof raw !== 'object') return null;
+    var rank = raw.rank;
+    if(rank === undefined || rank === '' || rank === null) rank = null;
+    else if(!isFinite(Number(rank))) return null;
+    else rank = Number(rank);
+    var suit = raw.suit ? String(raw.suit) : '';
+    if(suit && !SUITS.some(function(p){ return p[0] === suit; })) return null;
+    return {name: raw.name ? String(raw.name) : '', suit: suit, rank: rank};
+  }
+  function normalizePlayer(raw, slot){
+    if(!raw || typeof raw !== 'object') return null;
+    function num(v){
+      if(v === null || v === undefined || v === '') return null;
+      return isFinite(Number(v)) ? Number(v) : null;
+    }
+    var team = null;
+    if(raw.team !== null && raw.team !== undefined && raw.team !== '') {
+      if(!isFinite(Number(raw.team))) return null;
+      team = Number(raw.team);
+    }
+    var equipment = [];
+    if(Array.isArray(raw.equipment)) equipment = raw.equipment.map(function(x){ return String(x); }).filter(function(x){ return x !== ''; });
+    return {
+      id: slot.id,
+      label: slot.pos,
+      general_id: raw.general_id ? String(raw.general_id) : '',
+      hp: num(raw.hp), max_hp: num(raw.max_hp), hand_count: num(raw.hand_count),
+      team: team,
+      in_range_touched: raw.in_range_touched === true,
+      in_range: raw.in_range === true,
+      equipment: equipment,
+      chained: raw.chained === true
+    };
+  }
+  function normalizeSkill(raw){
+    if(raw === null || raw === undefined) return {yingzi_bonus:null, fanjian_used:null, fanjian_stage:null,
+      fanjian_target:null, new_card_index:null, reveal_indices:null};
+    if(typeof raw !== 'object' || Array.isArray(raw)) return null;
+    function intOr(v, low, high){
+      if(v === null || v === undefined || v === '') return {ok:true, value:null};
+      if(typeOfInt(v) === false) return {ok:false};
+      var n = Number(v);
+      if(n < low || n > high) return {ok:false};
+      return {ok:true, value:n};
+    }
+    function typeOfInt(v){ return typeof v === 'number' ? Number.isInteger(v) : (typeof v === 'string' && /^-?\d+$/.test(v.trim())); }
+    var b = intOr(raw.yingzi_bonus, 0, 3); if(!b.ok) return null;
+    var u = intOr(raw.fanjian_used, 0, 4); if(!u.ok) return null;
+    var stage = (raw.fanjian_stage === 'DECLARE' || raw.fanjian_stage === 'REVEAL') ? raw.fanjian_stage : null;
+    var target = (raw.fanjian_target === 'P2' || raw.fanjian_target === 'P3' || raw.fanjian_target === 'P4') ? raw.fanjian_target : null;
+    var idx = intOr(raw.new_card_index, 0, 999); if(!idx.ok) return null;
+    var reveal = null;
+    if(raw.reveal_indices !== null && raw.reveal_indices !== undefined){
+      if(!Array.isArray(raw.reveal_indices)) return null;
+      reveal = [];
+      for(var i=0;i<raw.reveal_indices.length;i++){
+        if(typeOfInt(raw.reveal_indices[i]) === false) return null;
+        var n = Number(raw.reveal_indices[i]);
+        if(n < 0 || n > 999) return null;
+        reveal.push(n);
+      }
+    }
+    return {yingzi_bonus:b.value, fanjian_used:u.value, fanjian_stage:stage, fanjian_target:target,
+      new_card_index:idx.value, reveal_indices:reveal};
+  }
+  function readStored(){
+    var raw = storeGet(SAVE_KEY);
+    if(raw === null) return {state:'empty'};
+    if(!raw) return {state:'corrupt', why:'本地保存的记录是空的'};
+    var obj;
+    try { obj = JSON.parse(raw); }
+    catch(err){ return {state:'corrupt', why:'本地保存的记录无法解析为 JSON'}; }
+    if(!obj || typeof obj !== 'object' || Array.isArray(obj)) return {state:'corrupt', why:'本地保存的记录结构不是对象'};
+    if(obj.schema !== 1) return {state:'corrupt', why:'本地保存的记录结构版本不是 1'};
+    if(!obj.version || typeof obj.version !== 'string') return {state:'corrupt', why:'本地保存的记录缺少版本号'};
+    if(typeof obj.video_id !== 'string' || !obj.video_id) return {state:'corrupt', why:'本地保存的记录缺少录像标识'};
+    var t = Number(obj.time_seconds);
+    if(obj.time_seconds === null || obj.time_seconds === undefined || !isFinite(t) || t < 0) return {state:'corrupt', why:'本地保存的记录缺少有效的定位时间'};
+    if(!Array.isArray(obj.hand)) return {state:'corrupt', why:'本地保存的记录手牌不是列表'};
+    var hand = [];
+    for(var i=0;i<obj.hand.length;i++){
+      var c = normalizeCard(obj.hand[i]);
+      if(!c) return {state:'corrupt', why:'第 ' + (i+1) + ' 张手牌的内容无法识别'};
+      hand.push(c);
+    }
+    if(!Array.isArray(obj.players)) return {state:'corrupt', why:'本地保存的记录四人状态不是列表'};
+    var players = [];
+    for(var j=0;j<SLOTS.length;j++){
+      var found = null;
+      obj.players.forEach(function(p){ if(p && p.id === SLOTS[j].id) found = p; });
+      var p = normalizePlayer(found, SLOTS[j]);
+      if(!p) return {state:'corrupt', why:SLOTS[j].id + ' 的' + SLOTS[j].pos + '状态无法识别'};
+      players.push(p);
+    }
+    function optNum(v, label){
+      if(v === null || v === undefined || v === '') return {ok:true, value:null};
+      if(!isFinite(Number(v))) return {ok:false, why:label + '不是数字'};
+      return {ok:true, value:Number(v)};
+    }
+    var s = optNum(obj.slash_used, '已用杀次数');
+    if(!s.ok) return {state:'corrupt', why:s.why};
+    var w = optNum(obj.wine_used, '已用酒次数');
+    if(!w.ok) return {state:'corrupt', why:w.why};
+    var skill = normalizeSkill(obj.skill);
+    if(skill === null) return {state:'corrupt', why:'本地保存的记录技能区内容无法识别'};
+    return {state:'ok', record:{
+      version: obj.version, saved_at: obj.saved_at || null,
+      video_id: obj.video_id, video_name: obj.video_name ? String(obj.video_name) : obj.video_id,
+      time_seconds: t, hand: hand, players: players,
+      slash_used: s.value, wine_used: w.value, skill: skill
+    }};
+  }
+  function videoExists(id){
+    var list = (catalog && catalog.videos) || [];
+    for(var i=0;i<list.length;i++) if(list[i].id === id) return true;
+    return false;
+  }
+  function storedVideoName(record){
+    return record.video_name || videoNameById(record.video_id) || record.video_id;
+  }
+  function fmtSavedAt(v){
+    if(!v) return '未记录';
+    var d = new Date(v);
+    return isFinite(d.getTime()) ? d.toLocaleString() : String(v);
+  }
+  function renderSavedSummary(){
+    var box = $('savedSum');
+    if(!box) return;
+    if(brokenSave){
+      box.textContent = '本地保存的记录不可用：' + brokenSave.reason + '。请重新“保存本次纠正”。此处不会拿旧建议当结果。';
+      box.className = 'mini error';
+      return;
+    }
+    var r = readStored();
+    if(r.state === 'empty'){ box.className = 'mini'; box.textContent = '本机还没有保存过纠正。'; return; }
+    if(r.state === 'corrupt'){ box.className = 'mini error'; box.textContent = '本机保存的记录无法读取：' + r.why + '。请重新“保存本次纠正”。'; return; }
+    var rec = r.record;
+    var mine = (rec.video_id === $('videoSel').value && !!$('videoSel').value);
+    var parts = [storedVideoName(rec), '定位 ' + rec.time_seconds.toFixed(1) + ' 秒', '保存于 ' + fmtSavedAt(rec.saved_at),
+      '手牌 ' + rec.hand.length + ' 行', '技能区 ' + skillSummaryText(rec.skill), '版本 ' + rec.version];
+    box.className = 'mini';
+    box.textContent = '本机已保存：' + parts.join(' · ') + '（当前' + (mine ? '是' : '不是') + '同一段录像）。恢复会先重读该时间点，不会复用旧帧标识；“技能区已人工确认”不会被保存，恢复后必须重新勾选。';
+  }
+  function skillSummaryText(sk){
+    if(!sk) return '未记录';
+    var bits = [];
+    bits.push('英姿加成 ' + (sk.yingzi_bonus === null ? '未知' : sk.yingzi_bonus));
+    bits.push('反间次数 ' + (sk.fanjian_used === null ? '未知' : sk.fanjian_used));
+    if(sk.fanjian_stage) bits.push(sk.fanjian_stage);
+    if(sk.fanjian_target) bits.push('目标 ' + sk.fanjian_target);
+    return bits.join('、');
+  }
+  function summarizeSave(rec){
+    var hand = (rec.hand || []).filter(function(c){ return c.name || c.suit || c.rank !== null; }).map(cardText);
+    return [
+      '录像：' + storedVideoName(rec),
+      '定位：' + rec.time_seconds.toFixed(1) + ' 秒',
+      '手牌：' + (hand.length ? hand.join('，') : '为空'),
+      '四人：' + (rec.players || []).map(function(p){
+        return p.id + ' ' + p.label + ' ' + (p.general_id || '武将未知') + ' 体力' + (p.hp === null ? '未知' : p.hp) +
+          ' 上限' + (p.max_hp === null ? '未知' : p.max_hp) + ' 手数' + (p.hand_count === null ? '未知' : p.hand_count) +
+          ' 阵营' + (p.team === null ? '未确认' : p.team) + ' 范围' + (p.in_range ? '在范围内' : '不在范围内') +
+          ' 装备' + ((p.equipment && p.equipment.length) ? p.equipment.join('、') : '无') + ' 连环' + (p.chained ? '是' : '否');
+      }).join('\n'),
+      '本阶段已用杀：' + (rec.slash_used === null ? '未填' : rec.slash_used),
+      '本回合已用酒：' + (rec.wine_used === null ? '未填' : rec.wine_used)
+    ].join('\n');
+  }
+  function saveCorrection(){
+    var id = $('videoSel').value;
+    if(!id){ setMsg('请先选择录像，再保存本次纠正。', 'error'); return; }
+    if(!frame || !frameMatchesVideo){
+      setMsg('还没有可用画面：请先把播放器停到要保存的时刻，点“读取当前画面”，再点“保存本次纠正”。保存的是这一刻的录像位置与手动内容；刚刷新或刚跳转时没有可保存的画面，因此不会保存。', 'error');
+      return;
+    }
+    var rec = buildSaveRecord();
+    var json;
+    try { json = JSON.stringify(rec); }
+    catch(err){ setMsg('保存失败：内容无法序列化（' + err.message + '）。', 'error'); return; }
+    if(!storeSet(SAVE_KEY, json)){
+      setMsg('保存失败：这台电脑的浏览器 localStorage 不可写（可能是隐私模式或空间已满）。本次内容没有丢失，可以继续操作页面。', 'error');
+      return;
+    }
+    markUsable();
+    renderSavedSummary();
+    setMsg('已保存到本机 localStorage：录像 ' + storedVideoName(rec) + '，定位 ' + rec.time_seconds.toFixed(1) +
+      ' 秒，版本 ' + rec.version + '，帧标识不保存。没有发模型请求，也没有上传录像或截图。', 'ok');
+  }
+  function restoreCorrection(){
+    if(restoreInFlight) return;
+    if($('videoSel').options.length <= 1){ setMsg('录像列表还没加载，先点“刷新列表”。', 'error'); return; }
+    var r = readStored();
+    if(r.state === 'empty'){ setMsg('本机没有保存过纠正，先在第一列读帧并“保存本次纠正”。', 'error'); return; }
+    if(r.state === 'corrupt'){
+      markBroken(r.why);
+      setMsg('本机保存的记录损坏：' + r.why + '。已停止恢复，不会填回任何内容，也不会把旧建议当新结果；请重新读帧后“保存本次纠正”。', 'error');
+      return;
+    }
+    var rec = r.record;
+    if(!videoExists(rec.video_id)){
+      setMsg('保存记录里的录像 ' + rec.video_id + '（' + storedVideoName(rec) + '）已经不在本机录像列表里，无法恢复。请重新选择录像并读取画面。', 'error');
+      return;
+    }
+    if(!window.confirm('将恢复保存的纠正（' + storedVideoName(rec) + '，定位 ' + rec.time_seconds.toFixed(1) + ' 秒）。\n' +
+      '这一步只会：切回同一段录像、把定位时间设为保存值、真实重读该时间点、取消两项确认、作废已有建议。\n' +
+      '重读成功后才会填回保存的手动内容，之后仍需你重新勾选两项确认才会请求建议。\n\n确定继续？')){ setMsg('已取消恢复：没有切换录像，也没有读取画面。本机保存的内容保持原样。', 'warn'); return; }
+    markUsable();
+    restoreInFlight = true;
+    var btn = $('restoreCorrection');
+    btn.disabled = true;
+    // 先作废：旧建议、旧确认、旧帧都不得作为恢复结果留存
+    invalidateAdvice('正在恢复保存的纠正，旧建议已作废');
+    $('ckHand').checked = false;
+    $('ckRisk').checked = false;
+    resetFrame();
+    generation += 1;
+    var restoreGeneration = generation;
+
+    if($('videoSel').value !== rec.video_id){
+      $('videoSel').value = rec.video_id;
+      $('video').src = '/video?id=' + encodeURIComponent(rec.video_id);
+    }
+    setMsg('正在切回 ' + storedVideoName(rec) + ' 并读取 ' + rec.time_seconds.toFixed(1) + ' 秒处的新画面…');
+
+    function failRestore(text){
+      var v = $('video');
+      try { v.pause(); } catch(err){}
+      setMsg(text, 'error');
+      refreshAdviseState();
+    }
+    function afterSeek(){
+      if(restoreGeneration !== generation) return;
+      var v = $('video');
+      if(!v.videoWidth){ failRestore('读取画面失败：录像 ' + storedVideoName(rec) + ' 还没取到画面尺寸。请手动确认播放器能出图后再点“恢复已保存纠正”。'); return; }
+      fetch('/api/frame', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({video_id:rec.video_id, time_seconds:rec.time_seconds})
+      }).then(function(resp){
+        return resp.json().catch(function(){ return null; }).then(function(body){
+          if(!resp.ok) throw new Error((body && (body.error || body.detail)) || ('接口返回 ' + resp.status));
+          if(!body || !body.frame_key) throw new Error('返回内容缺少 frame_key');
+          return body;
+        });
+      }).then(function(body){
+        if(restoreGeneration !== generation) return;
+        if(body.video_id !== rec.video_id) throw new Error('返回的录像 ' + body.video_id + ' 与保存记录 ' + rec.video_id + ' 不一致');
+        // 只有拿到这一帧的新 frame_key 且录像一致，才填回手动字段
+        frame = body;
+        frameMatchesVideo = true;
+        renderFrame();
+        var t = Number(body.actual_seconds);
+        $('timeInput').value = isFinite(t) ? t.toFixed(1) : rec.time_seconds.toFixed(1);
+        buildHand(rec.hand, body.observations || []);
+        buildPlayers(rec.players);
+        seedSkillInputs(rec.skill);
+        $('slashUsed').value = rec.slash_used === null ? '' : String(rec.slash_used);
+        $('wineUsed').value = rec.wine_used === null ? '' : String(rec.wine_used);
+        $('ckHand').checked = false;
+        $('ckSkill').checked = false;
+        $('ckRisk').checked = false;
+        recomputeAdviseButton();
+        setMsg('已恢复保存的手动内容：录像 ' + storedVideoName(rec) + '，重读到 ' + fmtSeconds(body.actual_seconds) +
+          ' 的新帧（帧标识 ' + body.frame_key + '）。保存记录里的旧帧标识没有被复用；技能区字段已填回，但“技能区已人工确认”不会被恢复；三项确认均已取消，如果之前有建议也已作废，需要你重新勾选确认才会请求建议。', 'ok');
+      }).catch(function(err){
+        if(restoreGeneration !== generation) return;
+        failRestore('恢复失败：重读该时间点的画面没有成功（' + err.message + '）。没有填回保存的手动内容，也没有复用旧帧标识或旧建议，请手动读帧核对。');
+      }).then(function(){
+        btn.disabled = false;
+        restoreInFlight = false;
+      });
+    }
+    var v = $('video');
+    var settled = false;
+    function done(){
+      if(settled) return;
+      settled = true;
+      v.removeEventListener('seeked', done);
+      v.removeEventListener('loadeddata', done);
+      afterSeek();
+    }
+    v.addEventListener('seeked', done);
+    v.addEventListener('loadeddata', done);
+    function setTime(){
+      try { v.currentTime = rec.time_seconds; }
+      catch(err){ done(); return; }
+      if(Math.abs(v.currentTime - rec.time_seconds) < 0.05) done();
+    }
+    if(v.readyState >= 1) setTime();
+    else v.addEventListener('loadedmetadata', setTime, {once:true});
+  }
+
+  // ---------- 建议失效与提交 ----------
+  function invalidateAdvice(reason){
+    generation += 1;
+    var had = !!advice;
+    advice = null;
+    renderAdvice();
+    if(had || reason) setAdviceNote(reason);
+  }
+  function setAdviceNote(text){
+    var area = $('adviceArea');
+    if(!area || $('adviceBody')) return;
+    $('adviceEmpty').textContent = text ? (text + '。完成确认后可重新给出建议。') : '还没有建议。完成前两列并勾选两项确认后，点“给出建议”。';
+  }
+  function refreshAdviseState(){
+    ['handBody','playersBody'].forEach(function(id){
+      Array.prototype.forEach.call($(id).querySelectorAll('input,select'), function(n){
+        if(n.dataset.bound) return;
+        n.dataset.bound = '1';
+        n.addEventListener('input', function(){ invalidateAdvice('手动内容已修改，旧建议已作废'); });
+        n.addEventListener('change', function(){ invalidateAdvice('手动内容已修改，旧建议已作废'); });
+      });
+    });
+    recomputeAdviseButton();
+  }
+  function missingFields(){
+    var miss = [];
+    collectPlayers().forEach(function(p){
+      var names = {hp:'体力', max_hp:'上限', hand_count:'手数'};
+      ['hp','max_hp','hand_count'].forEach(function(k){
+        if(p[k] === null) miss.push(p.id + ' ' + p.label + names[k]);
+      });
+      if(p.team === null) miss.push(p.id + ' ' + p.label + '阵营');
+      if(!p.general_id) miss.push(p.id + ' ' + p.label + '武将');
+    });
+    return miss;
+  }
+  function handNote(){
+    var hand = collectHand();
+    var filled = hand.filter(function(c){ return c.name || c.suit || c.rank !== null; });
+    return {total: hand.length, filled: filled.length};
+  }
+  function skillHint(){
+    var s = collectSkill();
+    if(!s.skill_state_confirmed) return '请勾选“技能区已人工确认”后再请求技能建议';
+    var handLen = collectHand().filter(function(c){ return c.name || c.suit || c.rank !== null; }).length;
+    if(s.fanjian_stage === null) return '技能区：请选择反间步骤（DECLARE 宣告或 REVEAL 展示）';
+    if(s.fanjian_target === null) return '技能区：请选择本次反间的实际目标';
+    if(s.fanjian_stage === 'REVEAL'){
+      if(s.new_card_index === null || s.new_card_index < 0 || s.new_card_index >= handLen) return '技能区：请填写本次实际新摸到的那张牌的手牌序号';
+      if(!s.reveal_indices || !s.reveal_indices.length) return '技能区：请填写本次展示的两张牌的手牌序号';
+      if(!s.reveal_indices.every(function(i){ return i >= 0 && i < handLen; })) return '技能区：展示牌序号超出手牌范围';
+      if(s.reveal_indices.length !== 2) return '技能区：展示牌必须是两张';
+      if(s.reveal_indices[0] === s.reveal_indices[1]) return '技能区：展示的两张牌必须是不同的两张';
+      if(s.reveal_indices.indexOf(s.new_card_index) < 0) return '技能区：展示的两张牌必须包含本次新摸到的那张';
+    }
+    return '';
+  }
+  function recomputeAdviseButton(){
+    var ckHand = $('ckHand').checked;
+    var ckRisk = $('ckRisk').checked;
+    var miss = missingFields();
+    var hn = handNote();
+    var hint = [];
+    if(!ckHand || !ckRisk) hint.push('两项确认都勾选后才能请求建议');
+    var sh = skillHint();
+    if(sh) hint.push(sh);
+    if(!frame) hint.push('还没有读取画面，请先在第一列读取当前帧');
+    if(frame && !frameMatchesVideo)hint.push('播放器位置已变化，请重新读取当前画面后核对');
+    if(miss.length) hint.push('待补齐：' + miss.join('、'));
+    if(!hn.filled) hint.push('手牌一行都没有填写内容，请逐张录入或用候选添加');
+    if(collectHand().some(function(c){return !c.name;}))hint.push('请填写每一行牌名，或删除多余的空行');
+    if(numFrom($('slashUsed')) === null || numFrom($('wineUsed')) === null)hint.push('请核对本阶段已用杀、本回合已用酒的次数');
+    $('confirmHint').textContent = hint.length ? hint[0] : '信息已齐，可请求条件建议。不建议依赖武将技能或装备的结论，请自行核对。';
+    $('adviseBtn').disabled = pending || hint.length > 0;
+    $('revertBtn').disabled = !frame;
+    var raw = $('rawPayload');
+    if(frame){
+      raw.textContent = JSON.stringify(buildRecommondPayload(), null, 2);
+    } else {
+      raw.textContent = '尚未读取画面。';
+    }
+  }
+  function buildRecommondPayload(){
+    var players = collectPlayers().map(function(p){
+      return {id:p.id, label:p.label, general_id:p.general_id, hp:p.hp, max_hp:p.max_hp,
+              hand_count:p.hand_count, team:p.team, in_range:p.in_range === true, equipment:p.equipment,chained:p.chained};
+
+    });
+    var hand = collectHand().filter(function(c){ return c.name || c.suit || c.rank !== null; })
+      .map(function(c){ return {name:c.name, suit:c.suit || '', rank:c.rank, confirmed:true}; });
+    var skill = collectSkill();
+    return {
+      frame_key: frame ? frame.frame_key : null,
+      confirmed: true,
+      phase: 'PLAY',
+      slash_used: numFrom($('slashUsed')),
+      wine_used: numFrom($('wineUsed')),
+      hand: hand,
+      players: players,
+      skill_mode: true,
+      skill_state_confirmed: skill.skill_state_confirmed,
+      yingzi_bonus: skill.yingzi_bonus,
+      fanjian_used: skill.fanjian_used,
+      fanjian_stage: skill.fanjian_stage,
+      fanjian_target: skill.fanjian_target,
+      new_card_index: skill.new_card_index,
+      reveal_indices: skill.reveal_indices
+    };
+  }
+  function requestAdvice(){
+    if($('adviseBtn').disabled) return;
+    var payload = buildRecommondPayload();
+    var myGen = generation;
+    pending = true;
+    $('adviseBtn').disabled = true;
+    setMsg('正在请求建议…');
+    fetch('/api/recommend', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload)
+    }).then(function(r){
+      return r.json().catch(function(){ return null; }).then(function(body){
+        if(!r.ok) throw new Error((body && (body.error || body.detail)) || ('接口返回 ' + r.status));
+        if(!body) throw new Error('返回内容无法解析');
+        return body;
+      });
+    }).then(function(body){
+      pending = false;
+      if(myGen !== generation){ recomputeAdviseButton(); return; }   // 过期响应，丢弃
+      advice = {data: body, generation: myGen, payload: payload};
+      advisedGeneration = myGen;
+      renderAdvice();
+      setMsg('建议已生成。你可以继续修改手动内容，旧建议会自动标记为过期。', 'ok');
+      recomputeAdviseButton();
+    }).catch(function(err){
+      pending = false;
+      if(myGen !== generation){ recomputeAdviseButton(); return; }
+      setMsg('请求建议失败：' + err.message + '。修正后可以重试。', 'error');
+      recomputeAdviseButton();
+    });
+  }
+
+  // ---------- 建议显示 ----------
+  function renderAdvice(){
+    var area = $('adviceArea');
+    area.replaceChildren();
+    if(!advice){
+      var p = el('p', 'empty');
+      p.id = 'adviceEmpty';
+      p.textContent = '还没有建议。完成前两列并勾选两项确认后，点“给出建议”。';
+      area.appendChild(p);
+      return;
+    }
+    var data = advice.data;
+    if(advice.generation !== generation){
+      area.appendChild(el('p', 'stale', '当前手动内容已经改过，下面这份建议对应的是改动之前的局面，仅供参考，请重新请求。'));
+    }
+    var blocked = data.status !== 'CONDITIONAL_ADVICE';
+    var box = el('section', 'advice' + (blocked ? ' blocked' : ''));
+    var head = el('h3');
+    head.appendChild(el('span', null, blocked ? '已阻止：有条件建议' : '有条件建议（基础牌）'));
+    head.appendChild(el('span', 'score', data.recommendation ? ('评分 ' + fmtScore(data.recommendation.score)) : '无推荐项'));
+    box.appendChild(head);
+
+    if(data.recommendation){
+      box.appendChild(el('p', null, data.recommendation.text || '（无文本）'));
+      if(data.recommendation.card_name) box.appendChild(el('p', 'why', '涉及牌：' + data.recommendation.card_name));
+      if(data.recommendation.targets && data.recommendation.targets.length) box.appendChild(el('p', 'why', '目标：' + data.recommendation.targets.join('、')));
+      if(data.recommendation.reason) box.appendChild(el('p', 'why', '理由：' + data.recommendation.reason));
+    } else {
+      box.appendChild(el('p', null, blocked ? '当前信息不足以给出基础牌建议。' : '接口没有给出推荐项。'));
+    }
+    if(data.warnings && data.warnings.length){
+      var ul = el('ul', 'warn');
+      data.warnings.forEach(function(w){ ul.appendChild(el('li', null, w)); });
+      box.appendChild(ul);
+    }
+    area.appendChild(box);
+
+    if(data.alternatives && data.alternatives.length){
+      var alt = el('section', 'advice');
+      alt.appendChild(el('h3', null, '备选'));
+      data.alternatives.forEach(function(a){
+        var row = el('div', 'alt');
+        var h = el('div', 'head');
+        h.appendChild(el('span', null, a.text || '（无文本）'));
+        h.appendChild(el('span', 'score', '评分 ' + fmtScore(a.score)));
+        row.appendChild(h);
+        if(a.reason) row.appendChild(el('p', 'why', a.reason));
+        alt.appendChild(row);
+      });
+      area.appendChild(alt);
+    }
+
+    if(data.excluded && data.excluded.length){
+      var ex = el('section', 'advice');
+      ex.appendChild(el('h3', null, '被排除的牌'));
+      data.excluded.forEach(function(e){
+        var row = el('div', 'alt');
+        row.appendChild(el('div', null, e.name || '未命名牌'));
+        if(e.reason) row.appendChild(el('p', 'why', e.reason));
+        ex.appendChild(row);
+      });
+      area.appendChild(ex);
+    }
+
+    if(data.skill_advice) area.appendChild(renderSkillAdvice(data.skill_advice, advice.payload));
+
+    var stated = el('section', 'advice');
+    stated.appendChild(el('h3', null, '这份建议的依据'));
+    stated.appendChild(el('p', 'why', '这是带条件的基础牌提示，不等于当前全部合法动作，也不保证是最优打法。'));
+    stated.appendChild(el('p', 'why', '不涉及武将技能与装备限制的判断，也不代表已核对装备区、判定区与响应链。'));
+    stated.appendChild(el('p', 'why', '页面只给出文字建议，不会替你操作游戏。'));
+    var dl = el('dl', 'prov');
+    addProv(dl, '源录像', frame ? videoNameById(frame.video_id) : '未提供');
+    addProv(dl, '时间', frame ? fmtSeconds(frame.actual_seconds) : '未提供');
+    addProv(dl, '候选识别', candidateSummary());
+    addProv(dl, '人工确认', '手牌 ' + advice.payload.hand.length + ' 张（已核对）；四人状态为手填');
+    addProv(dl, '保存路径', data.saved_path || '服务器未返回');
+    if(data.provenance){
+      var prov = data.provenance;
+      if(prov.frame_key) addProv(dl, '帧标识', prov.frame_key);
+      if(prov.created_at) addProv(dl, '生成时间', String(prov.created_at));
+      if(prov.engine || prov.advisor) addProv(dl, '本地算法', String(prov.engine || prov.advisor));
+    }
+    stated.appendChild(dl);
+    area.appendChild(stated);
+  }
+  function addProv(dl, k, v){
+    dl.appendChild(el('dt', null, k));
+    dl.appendChild(el('dd', null, v));
+  }
+  function candidateSummary(){
+    if(!frame || !frame.observations || !frame.observations.length) return '本帧没有候选识别结果，建议完全基于手动录入';
+    return frame.observations.length + ' 条候选，需人工核对，未自动确认';
+  }
+  function fmtScore(v){
+    var n = Number(v);
+    return isFinite(n) ? n.toFixed(2) : '未提供';
+  }
+
+  // ---------- 技能建议显示（英姿 · 反间） ----------
+  function targetLabel(pid, payload){
+    var list = (payload && payload.players) || [];
+    for(var i=0;i<list.length;i++) if(list[i].id === pid) return pid + ' ' + (list[i].label || '');
+    return pid || '未提供';
+  }
+  function handCardLabel(ref, payload){
+    var m = /^manual:(\d+)$/.exec(String(ref || ''));
+    if(!m) return String(ref || '未提供');
+    var i = Number(m[1]);
+    var hand = (payload && payload.hand) || [];
+    var c = hand[i];
+    return '第 ' + (i + 1) + ' 张' + (c ? '（' + (c.name || '未填牌名') + '）' : '');
+  }
+  function renderSkillAdvice(sa, payload){
+    var box = el('section', 'advice skill' + (sa.status === 'CONDITIONAL_SKILL_ADVICE' ? '' : ' blocked'));
+    var head = el('h3');
+    head.appendChild(el('span', null, '技能建议（英姿 · 反间）'));
+    head.appendChild(el('span', 'tag ' + (sa.status === 'CONDITIONAL_SKILL_ADVICE' ? 'manual' : 'cand'),
+      sa.status === 'CONDITIONAL_SKILL_ADVICE' ? '有条件技能建议' : '已阻止'));
+    box.appendChild(head);
+
+    if(sa.status !== 'CONDITIONAL_SKILL_ADVICE'){
+      box.appendChild(el('p', null, '当前信息不足，技能建议被阻止。'));
+      var miss = sa.missing;
+      if(Array.isArray(miss) && miss.length){
+        var ul = el('ul', 'warn');
+        miss.forEach(function(m){ ul.appendChild(el('li', null, String(m))); });
+        box.appendChild(ul);
+      } else if(miss){
+        box.appendChild(el('p', 'why', String(miss)));
+      }
+      box.appendChild(el('p', 'why', '这不是自动识别出的阶段；请按真实画面人工补齐技能区，并重新确认。'));
+      return box;
+    }
+
+    if(sa.skill_id) box.appendChild(el('p', 'why', '技能：反间 · ' + String(sa.skill_id)));
+    if(sa.source) box.appendChild(el('p', 'why', '来源：' + String(sa.source) + (sa.runtime_sha256 ? '（运行模型摘要 ' + String(sa.runtime_sha256).slice(0,12) + '…）' : '')));
+    if(sa.yingzi){
+      var y = sa.yingzi;
+      box.appendChild(el('p', 'why', '英姿已结算：摸牌加成 ' + fmtNum(y.captured_bonus) + '、手牌上限加成 ' +
+        fmtNum(y.hand_limit_bonus) + '、额外反间可用次数 ' + fmtNum(y.extra_fanjian_uses) +
+        '（' + String(y.expires || '') + ' 到期）'));
+    }
+    box.appendChild(el('p', 'why', '反间次数：上限 ' + fmtNum(sa.quota) + '，已发动 ' + fmtNum(sa.used) + '，剩余 ' + fmtNum(sa.remaining)));
+
+    var intents = sa.intents || [];
+    if(!intents.length){
+      box.appendChild(el('p', 'empty', '接口没有给出技能意图。'));
+    }
+    intents.forEach(function(it){
+      var card = el('div', 'alt');
+      var h = el('div', 'head');
+      h.appendChild(el('span', null, it.text || '（无文本）'));
+      h.appendChild(el('span', 'score', targetLabel(it.target, payload)));
+      card.appendChild(h);
+      if(it.timing) card.appendChild(el('p', 'why', '时机：' + String(it.timing)));
+
+      if(it.kind === 'DECLARE_SKILL'){
+        card.appendChild(el('p', 'why', '预计摸 ' + fmtNum(it.draws) + ' 张、展示 ' + fmtNum(it.reveal_count) + ' 张。'));
+        if(it.new_card_unknown) card.appendChild(el('p', 'why', '新摸到的牌此刻未知：先实际摸牌，再读取下一画面确认新牌，本页不推断。'));
+        if(it.outcome) card.appendChild(el('p', 'why', String(it.outcome)));
+      } else if(it.kind === 'REVEAL_SKILL_CARDS'){
+        card.appendChild(el('p', 'why', '展示：' + (it.cards || []).map(function(r){ return handCardLabel(r, payload); }).join('、')));
+        if(it.new_card) card.appendChild(el('p', 'why', '本次新摸到：' + handCardLabel(it.new_card, payload)));
+        var choices = it.recipient_choices || [];
+        if(choices.length){
+          card.appendChild(el('p', 'why', '目标可选分支（皆为失去体力，非伤害）：'));
+          var ul = el('ul', 'warn');
+          choices.forEach(function(b){
+            ul.appendChild(el('li', null, '选择 ' + handCardLabel(b.card, payload) + '（' + (b.name || '未填牌名') + '）：失去体力 ' +
+              fmtNum(b.lose_hp) + '，伤害 ' + (b.is_damage === false ? '否' : String(b.is_damage))));
+          });
+          card.appendChild(ul);
+        }
+        if(it.continuation) card.appendChild(el('p', 'why', '后续：' + String(it.continuation)));
+      }
+      box.appendChild(card);
+    });
+
+    box.appendChild(el('p', 'why', '技能建议基于你人工确认的技能历史与公开材料，不是自动识别阶段，也不是完整的技能决策链。'));
+    return box;
+  }
+  function fmtNum(v){
+    var n = Number(v);
+    return isFinite(n) ? String(n) : '未提供';
+  }
+
+  // ---------- 事件绑定 ----------
+  $('videoSel').addEventListener('change', onSelectVideo);
+  ['seeking','play'].forEach(function(name){$('video').addEventListener(name,function(){
+    if(frame){frameMatchesVideo=false;invalidateAdvice('播放器已变化，旧建议已作废');refreshAdviseState();}
+  });});
+  $('reload').addEventListener('click', loadCatalog);
+  $('seekBtn').addEventListener('click', seek);
+  $('frameBtn').addEventListener('click', readFrame);
+  $('addCard').addEventListener('click', function(){ appendHandRow(null); });
+  $('addCards').addEventListener('click', function(){
+    var obs = (frame && frame.observations) || [];
+    obs.forEach(function(o, i){
+      var tr = handRow({name:o.name || '', suit:o.suit || '', rank:o.rank});
+      if(i === obs.length - 1) tr.querySelector('input[type=text]').focus();
+      $('handBody').appendChild(tr);
+    });
+    refreshAdviseState();
+  });
+  $('ckHand').addEventListener('change', function(){
+    invalidateAdvice('手牌确认状态已改变，旧建议已作废');
+    refreshAdviseState();
+  });
+  $('ckSkill').addEventListener('change', function(){
+    invalidateAdvice('技能确认状态已改变，旧建议已作废');
+    refreshAdviseState();
+  });
+  $('ckRisk').addEventListener('change', function(){
+    invalidateAdvice('确认状态已修改，旧建议已作废');
+    refreshAdviseState();
+  });
+  $('adviseBtn').addEventListener('click', requestAdvice);
+  ['slashUsed','wineUsed'].forEach(function(id){$(id).addEventListener('input',function(){invalidateAdvice('出牌次数已修改，旧建议已作废');refreshAdviseState();});});
+  ['yingziBonus','fanjianUsed','newCardDisplay','revealDisplay'].forEach(function(id){
+    $(id).addEventListener('input', function(){ invalidateAdvice('技能字段已修改，旧建议已作废'); refreshAdviseState(); });
+  });
+  ['fanjianStage','fanjianTarget'].forEach(function(id){
+    $(id).addEventListener('change', function(){ invalidateAdvice('技能字段已修改，旧建议已作废'); refreshAdviseState(); });
+  });
+  $('revertBtn').addEventListener('click', function(){
+    if(!frame) return;
+    if(!window.confirm('将第二列的武将、体力、手数、阵营、范围、手牌与技能区恢复成这一帧的候选值与初始状态。确定继续？')) return;
+    invalidateAdvice('已放弃本次手动修改');
+    $('ckHand').checked = false;
+    $('ckSkill').checked = false;
+    $('ckRisk').checked = false;
+    buildHand(null, frame.observations || []);
+    buildPlayers(frame.players || null);
+    clearSkillInputs();
+    refreshAdviseState();
+  });
+  loadCatalog();
+  resetFrame();
+})();
+</script>
+</body>
+</html>

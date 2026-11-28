@@ -1,0 +1,77 @@
+{
+  "requested_model": "qwen3.5-flash",
+  "base_url": "https://maas.qianwenaiapi.com/compatible-mode/v1",
+  "max_calls": 1,
+  "scope": "User-supplied compatible endpoint, ownership and billing not verified; self-reported model. Curated fixtures, no skill engine or actual match. Same messages as prior DeepSeek tests; expected labels withheld. No retries.",
+  "thinking_control": "enable_thinking false vs true with thinking_budget=256. Budget is not equivalent to DeepSeek low reasoning_effort.",
+  "cost_scope": "Token usage only, endpoint actual prices not verified.",
+  "rows": [
+    {
+      "case_id": "seal_then_duel",
+      "mode": "budget256",
+      "requested_model": "qwen3.5-flash",
+      "messages_sha256": "0f9ecc420f4dfbb29db03fcf9f01be7a6ddeb2d03c3bcc6c140093ff423ef4c7",
+      "matches_prior_messages": true,
+      "requested_parameters": {
+        "model": "qwen3.5-flash",
+        "stream": false,
+        "response_format": {
+          "type": "json_object"
+        },
+        "enable_thinking": true,
+        "max_completion_tokens": 8192,
+        "thinking_budget": 256
+      },
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 856,
+        "total_tokens": 1263,
+        "completion_tokens": 407,
+        "completion_tokens_details": {
+          "reasoning_tokens": 256,
+          "text_tokens": 407
+        }
+      },
+      "returned_model": "qwen3.5-flash",
+      "finish_reason": "stop",
+      "reasoning_observed": true,
+      "final_content_type": "str",
+      "schema_observation": {
+        "json_type": "dict",
+        "present_expected_fields": [
+          "candidate_id",
+          "reason_short",
+          "team_intent"
+        ],
+        "extra_field_count": 0
+      },
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A2",
+        "reason_short": "P1残血且无桃，仅靠天启封杀无法直接解围。此时对P2发动决斗可触发其受伤害+1特效（若命中），利用P2本回合已伤机制快速压制，或逼迫P2出杀后空手牌状态，为后续队友救援创造机会。",
+        "team_intent": "意图利用P2增伤效果强压或逼出其唯一杀牌。若成功迫使P2掉血或空手，可减少敌方威胁并为下一轮摸牌/救队友铺路；若失败则需依靠队友反制。"
+      },
+      "candidate_id": "A2",
+      "elapsed_ms": 5311,
+      "valid_7s": true,
+      "recommended": false,
+      "acceptable": false,
+      "severe": true
+    }
+  ],
+  "summary": {
+    "budget256": {
+      "samples": 1,
+      "valid": 1,
+      "valid_7s": 1,
+      "recommended": 0,
+      "acceptable": 0,
+      "severe": 1,
+      "median_ms": 5311,
+      "prompt_tokens": 856,
+      "completion_tokens": 407,
+      "reasoning_tokens": 256,
+      "usage_unknown": 0
+    }
+  }
+}

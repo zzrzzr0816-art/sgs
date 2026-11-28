@@ -1,0 +1,251 @@
+{
+  "results": [
+    {
+      "repeat": 1,
+      "case": "自火攻支付",
+      "action": {
+        "candidate_id": "A000",
+        "actor": "P1",
+        "targets": [],
+        "type": "decline_skill",
+        "context": {
+          "window_id": "W28"
+        }
+      },
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A000",
+        "reason_short": "火攻支付会伤害P1自己且无团队收益，放弃支付避免自伤；保留红桃杀、火杀、闪和酒。",
+        "team_intent": "后续若敌方无防御，用酒强化杀配合黄忠压制P2/P3；同时注意手牌上限需弃1。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "low",
+        "request_number": 2,
+        "elapsed_ms": 4151,
+        "usage": {
+          "prompt_tokens": 3176,
+          "completion_tokens": 682,
+          "total_tokens": 3858
+        },
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A000",
+              "plan": "放弃支付，火攻不结算伤害；保留红桃杀、火杀、闪与两酒。后续可喝一酒，条件允许则火杀P2张飞，打2血；结束弃多余酒至4手。",
+              "gain": "避免P1自伤，保留输出与防御；不消耗红桃牌，保留火杀与闪，可配合P4黄忠下轮施压。",
+              "risk": "火攻当前无收益，手牌5需弃1；酒杀若被P2闪避则耗酒和火杀，进攻可能落空。",
+              "replan_when": "若窗口确认支付伤害对象是敌人而非P1，则改支付同花色；若P2明示有闪或防具，则转保留杀闪。"
+            },
+            {
+              "first_candidate_id": "A003",
+              "plan": "弃红桃闪支付火攻，按当前窗口P1自伤1；保留杀、火杀和两酒，后续若安全再酒杀P2。",
+              "gain": "手牌从5降到4，免结束弃牌压力；保留普通杀与火杀两张输出牌，可继续压P2。",
+              "risk": "P1自伤且失去唯一可见闪，P2张飞下回合杀或蛇矛更易命中；若火攻原目标是自己则纯亏。",
+              "replan_when": "若确认支付能伤害敌方核心或P1需卖血配合，则支付有价值；若敌方将集火P1，则不应弃闪。"
+            },
+            {
+              "first_candidate_id": "A002",
+              "plan": "弃红桃火杀支付火攻，P1自伤1；保留闪、普通杀和酒，后续可酒加普通杀打P2。",
+              "gain": "减少一张牌，缓解手牌上限；保留闪和酒，仍有一次酒杀爆发机会。",
+              "risk": "失去火杀，输出与破藤甲能力下降；自伤后防御压力增大，且火攻若无效则亏牌亏血。",
+              "replan_when": "若敌方有藤甲或需火焰伤害，则保留火杀更优；若确认原火攻目标为敌人，再评估支付收益。"
+            }
+          ],
+          "preferred_candidate_id": "A000"
+        },
+        "planning_call": {
+          "requested_model": "deepseek-flash",
+          "returned_model": "deepseek-flash",
+          "thinking_enabled": true,
+          "reasoning_observed": true,
+          "reasoning_effort": "low",
+          "request_number": 1,
+          "elapsed_ms": 24483,
+          "usage": {
+            "prompt_tokens": 2448,
+            "completion_tokens": 4527,
+            "total_tokens": 6975
+          }
+        }
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "顺手与制衡比较",
+      "action": {
+        "candidate_id": "A006",
+        "type": "use_card",
+        "actor": "P1",
+        "card_uid": "golden.card_43.copy_04",
+        "effective_card_name": "顺手牵羊",
+        "targets": [
+          "P2"
+        ]
+      },
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A006",
+        "reason_short": "顺手牵羊对距离1的P2合法，能剥夺张飞一牌并获得资源，副作用仅可能被无懈，先过牌便于后续决定酒火杀或火攻。",
+        "team_intent": "削弱并压制P2张飞，随后视其剩余手牌决定酒火杀或火攻继续进攻。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "low",
+        "request_number": 4,
+        "elapsed_ms": 12214,
+        "usage": {
+          "prompt_tokens": 11594,
+          "completion_tokens": 2162,
+          "total_tokens": 13756
+        },
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A006",
+              "plan": "先顺手P2，若成功拿牌则观察其剩余手牌，再决定酒火杀或火攻P2。",
+              "gain": "削减P2一牌，可能拿走闪或杀或红桃，为后续火杀和火攻开路。",
+              "risk": "顺手可能被无懈，所拿牌未知，未必降低防御，且消耗一张锦囊。",
+              "replan_when": "若被无懈或拿到非关键牌，则转制衡清超额；若拿到闪或红桃则优先酒火杀。"
+            },
+            {
+              "first_candidate_id": "A003",
+              "plan": "先喝酒，下一张火杀P2打2；若命中再用顺手或火攻继续压。",
+              "gain": "酒增伤令火杀造成2点火焰伤害，P2无防具时威胁大。",
+              "risk": "火杀可能被闪或防具，酒和杀同时耗掉，本回合仅一杀。",
+              "replan_when": "若火杀被闪，则不再投资杀，转顺手或火攻；若命中则继续压P2。"
+            },
+            {
+              "first_candidate_id": "A009",
+              "plan": "先火攻P2，展示后若自己可弃同花色则造成1火伤，再顺手或酒杀。",
+              "gain": "火攻不减少目标手牌，可探花色并可能直接造成1火焰伤害。",
+              "risk": "需自己弃同花色牌，若展示花色无匹配则白耗火攻，还暴露手牌。",
+              "replan_when": "若展示花色无匹配，转顺手或酒杀；若造成伤害则继续压制。"
+            }
+          ],
+          "preferred_candidate_id": "A006"
+        },
+        "planning_call": {
+          "requested_model": "deepseek-flash",
+          "returned_model": "deepseek-flash",
+          "thinking_enabled": true,
+          "reasoning_observed": true,
+          "reasoning_effort": "low",
+          "request_number": 3,
+          "elapsed_ms": 18662,
+          "usage": {
+            "prompt_tokens": 10986,
+            "completion_tokens": 3095,
+            "total_tokens": 14081
+          }
+        }
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "自火攻支付",
+      "action": {
+        "candidate_id": "A000",
+        "actor": "P1",
+        "targets": [],
+        "type": "decline_skill",
+        "context": {
+          "window_id": "W28"
+        }
+      },
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A000",
+        "reason_short": "支付只会让P1无收益自伤并消耗关键手牌，放弃支付可保留闪、杀、酒等防御与进攻资源。",
+        "team_intent": "本回合后续优先保留防御，再寻找安全机会配合黄忠压制敌方。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "low",
+        "request_number": 6,
+        "elapsed_ms": 5243,
+        "usage": {
+          "prompt_tokens": 3134,
+          "completion_tokens": 697,
+          "total_tokens": 3831
+        },
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A000",
+              "plan": "放弃支付，火攻自伤取消；随后对敌人P2酒+火杀，条件若P2不闪则压2血，若闪则只耗其闪。",
+              "gain": "保留自己4血5牌，消耗酒与火杀换取对P2伤害或逼闪；保留闪与普通杀转防。",
+              "risk": "若火杀被P2闪避，酒白耗且P2张飞下回合咆哮反压；结束若不出牌仍需弃1。",
+              "replan_when": "若P2出闪或P3苦肉压血，则转留闪与酒，等队友P4黄忠配合再打。"
+            },
+            {
+              "first_candidate_id": "A001",
+              "plan": "弃♥杀支付，火攻对自己自伤1；再对P2酒+火杀，条件命中则压2血，否则保留闪防反扑。",
+              "gain": "清普通杀并保留火杀、双酒与闪；对P2仍可酒火杀施压。",
+              "risk": "自己自伤到3血且手牌减少，张飞咆哮时更易被连续杀；结束还需弃1。",
+              "replan_when": "若自伤后自己低于3血或P2出闪，则停止进攻，优先留闪和酒自保。"
+            },
+            {
+              "first_candidate_id": "A003",
+              "plan": "弃展示♥闪支付，火攻对自己自伤1；再酒+火杀打P2，条件命中压2，否则留杀酒待下回合。",
+              "gain": "保留普通杀、火杀和双酒，火攻结算并调整手牌；仍可酒火杀打P2。",
+              "risk": "失去唯一闪且自伤到3血，P2张飞咆哮可连续杀，防御显著下降；结束仍需弃1。",
+              "replan_when": "若P3苦肉压血或P2出闪，则转保守，优先留酒自保而非再攻。"
+            }
+          ],
+          "preferred_candidate_id": "A000"
+        },
+        "planning_call": {
+          "requested_model": "deepseek-flash",
+          "returned_model": "deepseek-flash",
+          "thinking_enabled": true,
+          "reasoning_observed": true,
+          "reasoning_effort": "low",
+          "request_number": 5,
+          "elapsed_ms": 32950,
+          "usage": {
+            "prompt_tokens": 2448,
+            "completion_tokens": 5823,
+            "total_tokens": 8271
+          }
+        }
+      }
+    },
+    {
+      "repeat": 2,
+      "case": "顺手与制衡比较",
+      "error": "model_output_incomplete"
+    }
+  ],
+  "requests": 7,
+  "usage": {
+    "prompt_tokens": 44878,
+    "completion_tokens": 25178,
+    "total_tokens": 70056
+  },
+  "failures": [
+    {
+      "request_number": 7,
+      "error": "model_output_incomplete",
+      "finish_reason": "length",
+      "thinking_enabled": true,
+      "usage": {
+        "prompt_tokens": 11092,
+        "completion_tokens": 8192,
+        "total_tokens": 19284,
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 7987
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 10836
+      }
+    }
+  ],
+  "limitation": "Repeated choices do not measure or prove maximum win rate."
+}

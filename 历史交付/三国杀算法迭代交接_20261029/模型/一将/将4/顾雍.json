@@ -1,0 +1,124 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "一将/将4/顾雍",
+  "general_id": "annual.顾雍",
+  "display_name": "顾雍",
+  "package": "一将",
+  "category": "将4",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "一将",
+      "sub": "将4",
+      "name": "顾雍",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/一将/将4/顾雍.txt",
+    "sha256": "8da6ee8bb51ec9620b6c05863c9a9198734d454f91f0a34ee42e1ed4128139a7",
+    "raw_text": "顾雍\r\n\r\n【慎行】 出牌阶段，你可以弃置X张牌，然后摸一张牌（X为你本阶段发动此技能的次数）。\r\n【秉壹】 结束阶段，你可以展示所有手牌，若颜色均相同，你令至多X名角色各摸一张牌（X为你的手牌数）。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "annual.顾雍.skill_1",
+      "name": "慎行",
+      "source_text": "出牌阶段，你可以弃置X张牌，然后摸一张牌（X为你本阶段发动此技能的次数）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/一将/将4/顾雍.txt",
+          "source_sha256": "8da6ee8bb51ec9620b6c05863c9a9198734d454f91f0a34ee42e1ed4128139a7",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "annual.顾雍.skill_2",
+      "name": "秉壹",
+      "source_text": "结束阶段，你可以展示所有手牌，若颜色均相同，你令至多X名角色各摸一张牌（X为你的手牌数）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/一将/将4/顾雍.txt",
+          "source_sha256": "8da6ee8bb51ec9620b6c05863c9a9198734d454f91f0a34ee42e1ed4128139a7",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

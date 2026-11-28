@@ -1,0 +1,166 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "神话/神/神诸葛亮",
+  "general_id": "myth.神诸葛亮",
+  "display_name": "神诸葛亮",
+  "package": "神话",
+  "category": "神",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "罚",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "神话",
+      "sub": "神",
+      "name": "神诸葛亮",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "罚",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/神话/神/神诸葛亮.txt",
+    "sha256": "6e5acfb635f5958ccc28ebc1f447230b6394da5f00891d75921f0711d4069ead",
+    "raw_text": "神诸葛亮\r\n\r\n【七星】 濒死时，你可以进行一次判定，若点数大于7，则你回复1点体力（每轮限一次）。\r\n【祭风】 出牌阶段限一次，你可以弃置一张手牌，然后从牌堆中随机获得一张锦囊牌。\r\n【天罚】 出牌阶段，你每使用两张锦囊牌，即获得一个标记“罚”；回合结束后，你可以对至多X名其他角色各造成1点伤害（X为“罚”的数量）。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myth.神诸葛亮.skill_1",
+      "name": "七星",
+      "source_text": "濒死时，你可以进行一次判定，若点数大于7，则你回复1点体力（每轮限一次）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/神话/神/神诸葛亮.txt",
+          "source_sha256": "6e5acfb635f5958ccc28ebc1f447230b6394da5f00891d75921f0711d4069ead",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property",
+        "judgment",
+        "hp"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myth.神诸葛亮.skill_2",
+      "name": "祭风",
+      "source_text": "出牌阶段限一次，你可以弃置一张手牌，然后从牌堆中随机获得一张锦囊牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/神话/神/神诸葛亮.txt",
+          "source_sha256": "6e5acfb635f5958ccc28ebc1f447230b6394da5f00891d75921f0711d4069ead",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myth.神诸葛亮.skill_3",
+      "name": "天罚",
+      "source_text": "出牌阶段，你每使用两张锦囊牌，即获得一个标记“罚”；回合结束后，你可以对至多X名其他角色各造成1点伤害（X为“罚”的数量）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/神话/神/神诸葛亮.txt",
+          "source_sha256": "6e5acfb635f5958ccc28ebc1f447230b6394da5f00891d75921f0711d4069ead",
+          "line_start": 5
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move",
+        "damage",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

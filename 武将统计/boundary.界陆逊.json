@@ -1,0 +1,96 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "boundary.界陆逊",
+  "display_name": "界陆逊",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "界限",
+  "source_category": "标界",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将原始信息/界限/标界/界陆逊.txt",
+    "sha256": "22fcb230495c630c0ddc3a5c9bb83cdd93bf42dbe52c26126e6ffcb7b5e79b03",
+    "raw_text": "界陆逊\r\n\r\n【谦逊】 当一张锦囊牌对你生效时，若你是此牌唯一目标，则你可以将任意张手牌扣置于武将牌上，此回合结束后，你获得这些牌。\r\n【连营】 当你失去最后的手牌时，你可以令至多X名角色各摸一张牌（X为你此次失去的手牌数）。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "boundary.界陆逊.skill_1",
+      "display_name": "谦逊",
+      "rule_text": "当一张锦囊牌对你生效时，若你是此牌唯一目标，则你可以将任意张手牌扣置于武将牌上，此回合结束后，你获得这些牌。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "target_selecting"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/界限/标界/界陆逊.txt",
+          "source_sha256": "22fcb230495c630c0ddc3a5c9bb83cdd93bf42dbe52c26126e6ffcb7b5e79b03",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "boundary.界陆逊.skill_2",
+      "display_name": "连营",
+      "rule_text": "当你失去最后的手牌时，你可以令至多X名角色各摸一张牌（X为你此次失去的手牌数）。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "card_lost"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/界限/标界/界陆逊.txt",
+          "source_sha256": "22fcb230495c630c0ddc3a5c9bb83cdd93bf42dbe52c26126e6ffcb7b5e79b03",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [],
+  "source_issues": []
+}

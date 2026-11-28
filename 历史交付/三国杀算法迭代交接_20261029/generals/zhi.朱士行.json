@@ -1,0 +1,92 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "zhi.朱士行",
+  "display_name": "志朱士行",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "志",
+  "source_category": "立",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将文本/志/立/志朱士行.txt",
+    "sha256": "64eddec943b6f9c0de59d2bf38de025af212435f47e63bdaeab0c427a41cd4b9",
+    "raw_text": "志朱士行\r\n\r\n【寻经】 出牌阶段限一次，你可以观看牌堆顶的一张牌。若如此做，令你的上家交给你一张牌，若此牌与观看牌花色不同，你可以对其上家重复此流程。此技能结算后，若你获得过与观看牌相同花色的牌，则你将X张手牌交给一名其他角色（X为你本次以此法获得的牌数）。\r\n【求索】 你的首个回合开始时，你获得一张点数为2的非装备牌。当你失去以此法获得的牌时，从牌堆或弃牌堆中获得一张点数比此牌大1的非装备牌，然后若你本回合已因此获得过至少三张牌，则你不能使用、打出或弃置此牌，直到本回合结束。若你未因此获得牌，你的手牌上限改为无限。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "zhi.朱士行.skill_1",
+      "display_name": "寻经",
+      "rule_text": "出牌阶段限一次，你可以观看牌堆顶的一张牌。若如此做，令你的上家交给你一张牌，若此牌与观看牌花色不同，你可以对其上家重复此流程。此技能结算后，若你获得过与观看牌相同花色的牌，则你将X张手牌交给一名其他角色（X为你本次以此法获得的牌数）。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": true,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/志/立/志朱士行.txt",
+          "source_sha256": "64eddec943b6f9c0de59d2bf38de025af212435f47e63bdaeab0c427a41cd4b9",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "zhi.朱士行.skill_2",
+      "display_name": "求索",
+      "rule_text": "你的首个回合开始时，你获得一张点数为2的非装备牌。当你失去以此法获得的牌时，从牌堆或弃牌堆中获得一张点数比此牌大1的非装备牌，然后若你本回合已因此获得过至少三张牌，则你不能使用、打出或弃置此牌，直到本回合结束。若你未因此获得牌，你的手牌上限改为无限。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/志/立/志朱士行.txt",
+          "source_sha256": "64eddec943b6f9c0de59d2bf38de025af212435f47e63bdaeab0c427a41cd4b9",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [],
+  "source_issues": []
+}

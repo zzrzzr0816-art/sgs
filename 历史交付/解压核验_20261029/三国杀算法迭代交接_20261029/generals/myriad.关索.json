@@ -1,0 +1,190 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "myriad.关索",
+  "display_name": "关索",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "万象",
+  "source_category": "乾",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将文本/万象/乾/关索.txt",
+    "sha256": "6ff4971dee6a5dfd2cd2f8970dd31650ae1cad428fbb6e10df8445839b53332f",
+    "raw_text": "关索\r\n\r\n【征南】 每名角色限一次，当一名角色进入濒死状态时，你可以摸三张牌。若如此做，你获得下列技能中的任意一个：“[武圣]”、“[当先]”、“[制蛮]”。\r\n【撷芳】 锁定技，你计算与其他角色的距离-X（X为女性角色数）。\r\n【武圣】 你可以将一张红色牌当【杀】使用或打出。你使用方块杀无距离限制。\r\n【当先】 锁定技，回合开始时，你从弃牌堆获得一张【杀】并执行一个额外的出牌阶段。\r\n【制蛮】 当你对其他角色造成伤害时，你可以防止此伤害，然后获得其区域内的一张牌。\r\n（注：[武圣]、[当先]、[制蛮]为【征南】触发后可获得的技能，描述取自单独技能浮窗截图。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.关索.skill_1",
+      "display_name": "征南",
+      "rule_text": "每名角色限一次，当一名角色进入濒死状态时，你可以摸三张牌。若如此做，你获得下列技能中的任意一个：“[武圣]”、“[当先]”、“[制蛮]”。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/乾/关索.txt",
+          "source_sha256": "6ff4971dee6a5dfd2cd2f8970dd31650ae1cad428fbb6e10df8445839b53332f",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "myriad.关索.skill_2",
+      "display_name": "撷芳",
+      "rule_text": "锁定技，你计算与其他角色的距离-X（X为女性角色数）。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/乾/关索.txt",
+          "source_sha256": "6ff4971dee6a5dfd2cd2f8970dd31650ae1cad428fbb6e10df8445839b53332f",
+          "line_start": 4
+        }
+      ]
+    },
+    {
+      "skill_id": "myriad.关索.skill_3",
+      "display_name": "武圣",
+      "rule_text": "你可以将一张红色牌当【杀】使用或打出。你使用方块杀无距离限制。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "use_declared",
+          "play_declared"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/乾/关索.txt",
+          "source_sha256": "6ff4971dee6a5dfd2cd2f8970dd31650ae1cad428fbb6e10df8445839b53332f",
+          "line_start": 5
+        }
+      ]
+    },
+    {
+      "skill_id": "myriad.关索.skill_4",
+      "display_name": "当先",
+      "rule_text": "锁定技，回合开始时，你从弃牌堆获得一张【杀】并执行一个额外的出牌阶段。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/乾/关索.txt",
+          "source_sha256": "6ff4971dee6a5dfd2cd2f8970dd31650ae1cad428fbb6e10df8445839b53332f",
+          "line_start": 6
+        }
+      ]
+    },
+    {
+      "skill_id": "myriad.关索.skill_5",
+      "display_name": "制蛮",
+      "rule_text": "当你对其他角色造成伤害时，你可以防止此伤害，然后获得其区域内的一张牌。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/乾/关索.txt",
+          "source_sha256": "6ff4971dee6a5dfd2cd2f8970dd31650ae1cad428fbb6e10df8445839b53332f",
+          "line_start": 7
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [
+    "（注：[武圣]、[当先]、[制蛮]为【征南】触发后可获得的技能，描述取自单独技能浮窗截图。）"
+  ],
+  "source_issues": []
+}

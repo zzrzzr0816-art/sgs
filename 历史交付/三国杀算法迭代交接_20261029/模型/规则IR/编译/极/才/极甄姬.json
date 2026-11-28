@@ -1,0 +1,337 @@
+{
+  "schema_version": "structured-character-rules/1.0",
+  "template_id": "极/才/极甄姬",
+  "general_id": "ji.甄姬",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "洛神",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "mechanism_contracts": {},
+  "modeling_status": "STRUCTURED",
+  "execution_status": "NOT_INSTALLED",
+  "game_runtime_compatible": false,
+  "runtime_requirements": [
+    "RULE_IR_INTERPRETER",
+    "EVENT_CONTINUATIONS",
+    "SCOPED_HISTORY_AND_CHOICES"
+  ],
+  "skills": [
+    {
+      "skill_id": "ji.甄姬.skill_1",
+      "name": "思怨",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "AFTER_DAMAGE"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "ref": "owner"
+                    }
+                  ],
+                  "min": 1,
+                  "max": 1
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "RECORD_DAMAGE_HISTORY",
+                "source": {
+                  "ref": "event.source"
+                },
+                "target": {
+                  "ref": "choice.target"
+                },
+                "amount": 1,
+                "hp_change": false,
+                "emit_damage_event": false
+              },
+              {
+                "op": "DRAW",
+                "player": {
+                  "ref": "owner"
+                },
+                "count": 1,
+                "endpoint": "TOP"
+              },
+              {
+                "op": "DRAW",
+                "player": {
+                  "ref": "choice.target"
+                },
+                "count": 1,
+                "endpoint": "TOP"
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.甄姬.skill_1",
+        "source_sha256": "664b603ad8182817ce40951bdcd1adca397f0886f3ef5672f125b701b49b8a77"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    },
+    {
+      "skill_id": "ji.甄姬.skill_2",
+      "name": "神赋",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "AFTER_DAMAGE"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "op": "EVENT_DAMAGE",
+                  "args": []
+                },
+                1
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "ADD_MARK",
+                "player": {
+                  "ref": "owner"
+                },
+                "mark": "洛神",
+                "value": 1,
+                "max": 6
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "PHASE_START_FINISH"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "mode",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": [
+                    "BLACK_USE",
+                    "RED_GAIN"
+                  ]
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "LET",
+                "name": "x",
+                "value": {
+                  "op": "MARK",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "洛神"
+                  ]
+                }
+              },
+              {
+                "op": "SET_MARK",
+                "player": {
+                  "ref": "owner"
+                },
+                "mark": "洛神",
+                "value": 0
+              },
+              {
+                "op": "REVEAL",
+                "cards": {
+                  "op": "TOP_CARDS",
+                  "args": [
+                    {
+                      "ref": "local.x"
+                    }
+                  ]
+                },
+                "result": "revealed"
+              },
+              {
+                "op": "CHOOSE",
+                "id": "mode",
+                "cases": {
+                  "BLACK_USE": [
+                    {
+                      "op": "FOR_EACH",
+                      "collection": {
+                        "op": "SELECT",
+                        "args": [
+                          {
+                            "ref": "local.revealed"
+                          },
+                          {
+                            "color": "black"
+                          }
+                        ]
+                      },
+                      "order": "OWNER_CHOICE",
+                      "effects": [
+                        {
+                          "op": "USE_CARD",
+                          "player": {
+                            "ref": "owner"
+                          },
+                          "cards": [
+                            {
+                              "ref": "item"
+                            }
+                          ],
+                          "virtual": false,
+                          "targets": {
+                            "ref": "choice.targets"
+                          },
+                          "optional": true,
+                          "validation": [
+                            "SKILL_GRANTED_USE_WINDOW",
+                            "NORMAL_TARGETS",
+                            "NORMAL_DISTANCE",
+                            "NORMAL_QUOTA"
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "RED_GAIN": [
+                    {
+                      "op": "MOVE_CARDS",
+                      "cards": {
+                        "op": "SELECT",
+                        "args": [
+                          {
+                            "ref": "local.revealed"
+                          },
+                          {
+                            "color": "red"
+                          }
+                        ]
+                      },
+                      "zone": "HAND",
+                      "owner": {
+                        "ref": "owner"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "MOVE_CARDS",
+                "cards": {
+                  "op": "OBTAINABLE",
+                  "args": [
+                    {
+                      "ref": "local.revealed"
+                    },
+                    [
+                      "PROCESSING"
+                    ]
+                  ]
+                },
+                "zone": "DISCARD_PILE",
+                "owner": null
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.甄姬.skill_2",
+        "source_sha256": "8b8cde34f516ed3c608585572fee39d258d04bda78117bbf6b4c014738260af8"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    }
+  ]
+}

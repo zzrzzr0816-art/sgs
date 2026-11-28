@@ -1,0 +1,602 @@
+{
+  "schema_version": "structured-character-rules/1.0",
+  "template_id": "极/才/极貂蝉",
+  "general_id": "ji.貂蝉",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "mechanism_contracts": {},
+  "modeling_status": "STRUCTURED",
+  "execution_status": "NOT_INSTALLED",
+  "game_runtime_compatible": false,
+  "runtime_requirements": [
+    "RULE_IR_INTERPRETER",
+    "EVENT_CONTINUATIONS",
+    "SCOPED_HISTORY_AND_CHOICES"
+  ],
+  "skills": [
+    {
+      "skill_id": "ji.貂蝉.skill_1",
+      "name": "箫韶",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [],
+                  "min": 1,
+                  "max": 1
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "CHOOSE",
+                "id": "rhythm",
+                "value": {
+                  "op": "STATE",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "rhythm"
+                  ]
+                },
+                "cases": {
+                  "PING": [
+                    {
+                      "op": "SELECT_CARDS",
+                      "choice": {
+                        "id": "cards",
+                        "player": {
+                          "ref": "owner"
+                        },
+                        "type": "CARDS",
+                        "optional": false,
+                        "selector": {
+                          "owner": {
+                            "ref": "choice.target"
+                          },
+                          "zones": [
+                            "HAND",
+                            "EQUIPMENT"
+                          ],
+                          "min": 1,
+                          "max": 1,
+                          "attributes": "EFFECTIVE"
+                        }
+                      },
+                      "player": {
+                        "ref": "owner"
+                      }
+                    },
+                    {
+                      "op": "DISCARD",
+                      "cards": {
+                        "ref": "choice.cards"
+                      },
+                      "actor": {
+                        "ref": "owner"
+                      },
+                      "destination": "DISCARD_PILE"
+                    },
+                    {
+                      "op": "USE_CARD",
+                      "player": {
+                        "ref": "choice.target"
+                      },
+                      "name": "杀",
+                      "targets": {
+                        "ref": "choice.slash_targets"
+                      },
+                      "virtual": true,
+                      "validation": [
+                        "SKILL_GRANTED_USE_WINDOW",
+                        "NORMAL_TARGETS",
+                        "NORMAL_DISTANCE",
+                        "NORMAL_QUOTA"
+                      ],
+                      "overrides": {
+                        "distance_unlimited": true,
+                        "quota_unlimited": true,
+                        "counts_quota": false,
+                        "extra_target_choice": {
+                          "player": {
+                            "ref": "owner"
+                          },
+                          "condition": {
+                            "op": "IN",
+                            "args": [
+                              {
+                                "ref": "owner"
+                              },
+                              {
+                                "ref": "choice.slash_targets"
+                              }
+                            ]
+                          },
+                          "max": 1,
+                          "optional": true
+                        }
+                      }
+                    }
+                  ],
+                  "ZE": [
+                    {
+                      "op": "DRAW",
+                      "player": {
+                        "ref": "choice.target"
+                      },
+                      "count": 1,
+                      "endpoint": "TOP"
+                    },
+                    {
+                      "op": "MODIFIER",
+                      "property": "nullify_next_card",
+                      "operation": "ADD",
+                      "value": true,
+                      "player": {
+                        "ref": "choice.target"
+                      },
+                      "expires": "TURN_END",
+                      "consume": "NEXT_CARD_USE"
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "CARD_USE_END"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "PHASE_IS",
+                  "args": [
+                    "PLAY"
+                  ]
+                },
+                {
+                  "op": "CARD_IS",
+                  "args": [
+                    {
+                      "op": "EVENT_CARD",
+                      "args": []
+                    },
+                    "酒"
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "SWITCH_STATE",
+                "name": "rhythm",
+                "states": [
+                  "PING",
+                  "ZE"
+                ]
+              },
+              {
+                "op": "RESET_QUOTA",
+                "skill": "箫韶",
+                "scope": "CURRENT_LIMIT_SCOPE"
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          }
+        ],
+        "state": {
+          "rhythm": {
+            "initial": "PING",
+            "scope": "MATCH"
+          }
+        },
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.貂蝉.skill_1",
+        "source_sha256": "01907b5733f4ab0b2fce528bf53dc0133df47227c9a8876ca05027bb3d63a696"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "OTHER_PLAYER_SELECTION",
+            "selector": {
+              "owner": {
+                "ref": "choice.target"
+              },
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "min": 1,
+              "max": 1,
+              "attributes": "EFFECTIVE"
+            },
+            "ir_path": [
+              "branches",
+              0,
+              "effects",
+              0,
+              "cases",
+              "PING",
+              0,
+              "choice"
+            ],
+            "resource_direction": "SELECTOR_OWNER_DEFINED"
+          },
+          {
+            "role": "TRIGGER_CARD",
+            "selector": {
+              "subject": {
+                "op": "EVENT_CARD",
+                "args": []
+              },
+              "predicate": {
+                "op": "CARD_IS",
+                "args": [
+                  {
+                    "op": "EVENT_CARD",
+                    "args": []
+                  },
+                  "酒"
+                ]
+              }
+            },
+            "ir_path": [
+              "branches",
+              1,
+              "conditions",
+              "args",
+              1
+            ],
+            "event_actor_role": "EVENT_DEFINED",
+            "resource_direction": "QUERY_DEFINED"
+          }
+        ]
+      }
+    },
+    {
+      "skill_id": "ji.貂蝉.skill_2",
+      "name": "献觞",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "op": "COUNT",
+                      "args": [
+                        {
+                          "op": "WINE_PLAYERS",
+                          "args": []
+                        }
+                      ]
+                    },
+                    0
+                  ]
+                }
+              ]
+            },
+            "costs": [
+              {
+                "op": "DISCARD",
+                "cards": {
+                  "ref": "choice.cards"
+                },
+                "actor": {
+                  "ref": "owner"
+                },
+                "destination": "DISCARD_PILE"
+              }
+            ],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [],
+                  "min": 1,
+                  "max": 1
+                }
+              },
+              {
+                "id": "cards",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "CARDS",
+                "optional": false,
+                "selector": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT"
+                  ],
+                  "min": {
+                    "op": "COUNTER",
+                    "args": [
+                      {
+                        "ref": "owner"
+                      },
+                      "献觞",
+                      "PHASE"
+                    ]
+                  },
+                  "max": {
+                    "op": "COUNTER",
+                    "args": [
+                      {
+                        "ref": "owner"
+                      },
+                      "献觞",
+                      "PHASE"
+                    ]
+                  },
+                  "attributes": "EFFECTIVE"
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "DRAW",
+                "player": {
+                  "ref": "owner"
+                },
+                "count": 1,
+                "endpoint": "TOP"
+              },
+              {
+                "op": "USE_CARD",
+                "player": {
+                  "ref": "choice.target"
+                },
+                "name": "酒",
+                "targets": [
+                  {
+                    "ref": "choice.target"
+                  }
+                ],
+                "virtual": true,
+                "validation": [
+                  "SKILL_GRANTED_USE_WINDOW",
+                  "NORMAL_TARGETS",
+                  "NORMAL_DISTANCE",
+                  "NORMAL_QUOTA"
+                ]
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": null,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.貂蝉.skill_2",
+        "source_sha256": "d1bf7c4550de33cc63d55fd701bb6502726f2af3f924ca75e5a5d08e76504bcb"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "MATERIAL_SELECTION",
+            "selector": {
+              "owner": {
+                "ref": "owner"
+              },
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "min": {
+                "op": "COUNTER",
+                "args": [
+                  {
+                    "ref": "owner"
+                  },
+                  "献觞",
+                  "PHASE"
+                ]
+              },
+              "max": {
+                "op": "COUNTER",
+                "args": [
+                  {
+                    "ref": "owner"
+                  },
+                  "献觞",
+                  "PHASE"
+                ]
+              },
+              "attributes": "EFFECTIVE"
+            },
+            "ir_path": [
+              "branches",
+              0,
+              "choices",
+              1
+            ],
+            "resource_direction": "SELECTOR_OWNER_DEFINED"
+          }
+        ]
+      }
+    },
+    {
+      "skill_id": "ji.貂蝉.skill_3",
+      "name": "嫩妍",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "PHASE_START_FINISH"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "GT",
+              "args": [
+                {
+                  "op": "COUNT",
+                  "args": [
+                    {
+                      "op": "LOST_CARDS",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "TURN"
+                      ]
+                    }
+                  ]
+                },
+                0
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "DRAW",
+                "player": {
+                  "ref": "owner"
+                },
+                "count": 1,
+                "endpoint": "TOP"
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.貂蝉.skill_3",
+        "source_sha256": "8d531c6a4698483167eb8ff4b7492719caa2629b32c178ca62ebc3254d68f444"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "万象/离/苏飞",
+  "general_id": "myriad.苏飞",
+  "display_name": "苏飞",
+  "package": "万象",
+  "category": "离",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "诤荐",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "万象",
+      "sub": "离",
+      "name": "苏飞",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "诤荐",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/万象/离/苏飞.txt",
+    "sha256": "cc33fbaaba6cbf54890b86ee0055492067f1486cbae6ee035f3382e9f9432e62",
+    "raw_text": "苏飞\r\n\r\n【诤荐】 锁定技，结束阶段，你选择一名角色。你的下个回合开始时，该角色摸x张牌（x为其成为“诤荐”目标后使用或打出牌的数量，至多为其体力上限且不大于5）。\r\n【告援】 当你成为【杀】的目标时，你可以弃一张牌，将此【杀】转移给有“诤荐”标记的角色（不能是此【杀】的使用者）。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.苏飞.skill_1",
+      "name": "诤荐",
+      "source_text": "锁定技，结束阶段，你选择一名角色。你的下个回合开始时，该角色摸x张牌（x为其成为“诤荐”目标后使用或打出牌的数量，至多为其体力上限且不大于5）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/离/苏飞.txt",
+          "source_sha256": "cc33fbaaba6cbf54890b86ee0055492067f1486cbae6ee035f3382e9f9432e62",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "hp",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myriad.苏飞.skill_2",
+      "name": "告援",
+      "source_text": "当你成为【杀】的目标时，你可以弃一张牌，将此【杀】转移给有“诤荐”标记的角色（不能是此【杀】的使用者）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/离/苏飞.txt",
+          "source_sha256": "cc33fbaaba6cbf54890b86ee0055492067f1486cbae6ee035f3382e9f9432e62",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

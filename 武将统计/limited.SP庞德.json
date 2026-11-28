@@ -1,0 +1,94 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "limited.SP庞德",
+  "display_name": "SP庞德",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "限定",
+  "source_category": "SP",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将原始信息/限定/SP/SP庞德.txt",
+    "sha256": "1506968379462135813126cf94d932dbb06ae751a260c5b04ee74a1b9d3fff5a",
+    "raw_text": "SP庞德\r\n\r\n【决死】 出牌阶段，你可以弃置一张【杀】并选择一名其他角色，然后该角色弃置一张牌。若其弃置的不是【杀】，则你获得此牌，然后视为对其使用【决斗】。\r\n【马术】 锁定技，你计算与其他角色的距离-1。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.SP庞德.skill_1",
+      "display_name": "决死",
+      "rule_text": "出牌阶段，你可以弃置一张【杀】并选择一名其他角色，然后该角色弃置一张牌。若其弃置的不是【杀】，则你获得此牌，然后视为对其使用【决斗】。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/SP/SP庞德.txt",
+          "source_sha256": "1506968379462135813126cf94d932dbb06ae751a260c5b04ee74a1b9d3fff5a",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "limited.SP庞德.skill_2",
+      "display_name": "马术",
+      "rule_text": "锁定技，你计算与其他角色的距离-1。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "distance_check"
+        ],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/SP/SP庞德.txt",
+          "source_sha256": "1506968379462135813126cf94d932dbb06ae751a260c5b04ee74a1b9d3fff5a",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [],
+  "source_issues": []
+}

@@ -1,0 +1,203 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "神话/神/神曹操",
+  "general_id": "myth.神曹操",
+  "display_name": "神曹操",
+  "package": "神话",
+  "category": "神",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": "male",
+    "gender_evidence": "canonical_general_data_20261113",
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "神话",
+      "sub": "神",
+      "name": "神曹操",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/神话/神/神曹操.txt",
+    "sha256": "b39735a4c0cd19ebf39f26fb71be7dd775272ff35f19abe925f2c47f85a79216",
+    "raw_text": "神曹操\r\n\r\n【归心】 当你受到1点伤害后，你可以获得每名其他角色区域里的一张牌，然后若你以此法获得的牌数大于3，你翻面。\r\n【飞影】 锁定技，其他角色计算与你的距离+1\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myth.神曹操.skill_1",
+      "name": "归心",
+      "source_text": "当你受到1点伤害后，你可以获得每名其他角色区域里的一张牌，然后若你以此法获得的牌数大于3，你翻面。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/神/神曹操.txt",
+          "source_sha256": "b39735a4c0cd19ebf39f26fb71be7dd775272ff35f19abe925f2c47f85a79216",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "AFTER_DAMAGE",
+        "optional": true,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "GT",
+              "args": [
+                {
+                  "ref": "event.payload.final_amount"
+                },
+                0
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "GAIN_ONE_FROM_EACH_OTHER",
+            "zones": [
+              "HAND",
+              "EQUIPMENT",
+              "JUDGE"
+            ]
+          },
+          {
+            "op": "IF",
+            "condition": {
+              "op": "GT",
+              "args": [
+                {
+                  "ref": "args.gained_from_each"
+                },
+                3
+              ]
+            },
+            "then": [
+              {
+                "op": "TURN_OVER",
+                "player": {
+                  "ref": "owner"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "AFTER_DAMAGE"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "AFTER_DAMAGE"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "effects",
+            0
+          ],
+          "flow": "SEATED_ONE_CARD_GAIN"
+        }
+      ]
+    },
+    {
+      "skill_id": "myth.神曹操.skill_2",
+      "name": "飞影",
+      "source_text": "锁定技，其他角色计算与你的距离+1",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/神/神曹操.txt",
+          "source_sha256": "b39735a4c0cd19ebf39f26fb71be7dd775272ff35f19abe925f2c47f85a79216",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "distance_rules": [
+          {
+            "incoming": true,
+            "value": 1
+          }
+        ]
+      },
+      "activation_type": "PASSIVE_MODIFIER",
+      "timing": [
+        {
+          "event": "RULE_QUERY"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "distance"
+          },
+          "ir_path": [
+            "distance_rules",
+            0
+          ],
+          "optional": false
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

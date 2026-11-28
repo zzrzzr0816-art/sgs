@@ -1,0 +1,907 @@
+{
+  "schema_version": "structured-character-rules/1.0",
+  "template_id": "志/立/志徐氏",
+  "general_id": "zhi.徐氏",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "mechanism_contracts": {
+    "CHENGQI_JINXUE": {
+      "evidence_sha256": "849f77f342b355916e704ae085b53fc01f09ce5e8fc94018968206d95d388429",
+      "contract": {
+        "usage_limit": {
+          "scope": "MATCH",
+          "count": {
+            "ref": "skill.chengqi_x"
+          }
+        },
+        "first_use_requires_advancement": false,
+        "after_each_use": "REQUIRE_ADVANCEMENT_CONDITION_SATISFACTION",
+        "advancement_condition": {
+          "ref": "skill.jinxue_condition"
+        },
+        "advancement_progress_reset": "SKILL_CONDITION_SPECIFIC_NOT_DEFINED_BY_SCREENSHOT"
+      }
+    }
+  },
+  "modeling_status": "STRUCTURED",
+  "execution_status": "NOT_INSTALLED",
+  "game_runtime_compatible": false,
+  "runtime_requirements": [
+    "RULE_IR_INTERPRETER",
+    "EVENT_CONTINUATIONS",
+    "SCOPED_HISTORY_AND_CHOICES"
+  ],
+  "skills": [
+    {
+      "skill_id": "zhi.徐氏.skill_1",
+      "name": "勠仇",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "AFTER_DAMAGE"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "mode",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": [
+                    "CHAIN",
+                    "DRAW",
+                    "REPEAT_SLASH"
+                  ]
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "LET",
+                "name": "x",
+                "value": {
+                  "op": "COUNTER",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "勠仇",
+                    "ROUND",
+                    "INCLUDING_CURRENT_ACTIVATION"
+                  ]
+                }
+              },
+              {
+                "op": "CHOOSE",
+                "id": "mode",
+                "cases": {
+                  "CHAIN": [
+                    {
+                      "op": "SET_CHAIN",
+                      "player": {
+                        "ref": "owner"
+                      },
+                      "value": true
+                    },
+                    {
+                      "op": "SELECT_CARDS",
+                      "choice": {
+                        "id": "others",
+                        "player": {
+                          "ref": "owner"
+                        },
+                        "type": "PLAYERS",
+                        "optional": false,
+                        "selector": {
+                          "living": true,
+                          "exclude": [
+                            {
+                              "ref": "owner"
+                            }
+                          ],
+                          "min": 0,
+                          "max": {
+                            "ref": "local.x"
+                          }
+                        }
+                      },
+                      "player": {
+                        "ref": "owner"
+                      }
+                    },
+                    {
+                      "op": "FOR_EACH",
+                      "collection": {
+                        "ref": "choice.others"
+                      },
+                      "effects": [
+                        {
+                          "op": "SET_CHAIN",
+                          "player": {
+                            "ref": "item"
+                          },
+                          "value": true
+                        }
+                      ]
+                    }
+                  ],
+                  "DRAW": [
+                    {
+                      "op": "DRAW",
+                      "player": {
+                        "ref": "owner"
+                      },
+                      "count": {
+                        "op": "ADD",
+                        "args": [
+                          {
+                            "ref": "local.x"
+                          },
+                          1
+                        ]
+                      },
+                      "endpoint": "TOP"
+                    },
+                    {
+                      "op": "FOR_EACH",
+                      "collection": {
+                        "op": "PLAYERS",
+                        "args": [
+                          {
+                            "living": true,
+                            "chained": true,
+                            "exclude": [
+                              {
+                                "ref": "owner"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "effects": [
+                        {
+                          "op": "DRAW",
+                          "player": {
+                            "ref": "item"
+                          },
+                          "count": {
+                            "op": "ADD",
+                            "args": [
+                              {
+                                "ref": "local.x"
+                              },
+                              1
+                            ]
+                          },
+                          "endpoint": "TOP"
+                        }
+                      ]
+                    }
+                  ],
+                  "REPEAT_SLASH": [
+                    {
+                      "op": "MODIFIER",
+                      "property": "next_slash_extra_resolutions",
+                      "operation": "SET",
+                      "value": {
+                        "ref": "local.x"
+                      },
+                      "player": {
+                        "ref": "owner"
+                      },
+                      "expires": "NEXT_MATCHING_EVENT",
+                      "stack": "REPLACE_NOT_ADD",
+                      "consume": "NEXT_SLASH_USE"
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "ROUND",
+                "key": [
+                  "owner",
+                  "skill_id",
+                  "choice.mode"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                {
+                  "op": "STATE",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "luchou_active_unlocked"
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "mode",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": [
+                    "CHAIN",
+                    "DRAW",
+                    "REPEAT_SLASH"
+                  ]
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "LET",
+                "name": "x",
+                "value": {
+                  "op": "COUNTER",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "勠仇",
+                    "ROUND",
+                    "INCLUDING_CURRENT_ACTIVATION"
+                  ]
+                }
+              },
+              {
+                "op": "CHOOSE",
+                "id": "mode",
+                "cases": {
+                  "CHAIN": [
+                    {
+                      "op": "SET_CHAIN",
+                      "player": {
+                        "ref": "owner"
+                      },
+                      "value": true
+                    },
+                    {
+                      "op": "SELECT_CARDS",
+                      "choice": {
+                        "id": "others",
+                        "player": {
+                          "ref": "owner"
+                        },
+                        "type": "PLAYERS",
+                        "optional": false,
+                        "selector": {
+                          "living": true,
+                          "exclude": [
+                            {
+                              "ref": "owner"
+                            }
+                          ],
+                          "min": 0,
+                          "max": {
+                            "ref": "local.x"
+                          }
+                        }
+                      },
+                      "player": {
+                        "ref": "owner"
+                      }
+                    },
+                    {
+                      "op": "FOR_EACH",
+                      "collection": {
+                        "ref": "choice.others"
+                      },
+                      "effects": [
+                        {
+                          "op": "SET_CHAIN",
+                          "player": {
+                            "ref": "item"
+                          },
+                          "value": true
+                        }
+                      ]
+                    }
+                  ],
+                  "DRAW": [
+                    {
+                      "op": "DRAW",
+                      "player": {
+                        "ref": "owner"
+                      },
+                      "count": {
+                        "op": "ADD",
+                        "args": [
+                          {
+                            "ref": "local.x"
+                          },
+                          1
+                        ]
+                      },
+                      "endpoint": "TOP"
+                    },
+                    {
+                      "op": "FOR_EACH",
+                      "collection": {
+                        "op": "PLAYERS",
+                        "args": [
+                          {
+                            "living": true,
+                            "chained": true,
+                            "exclude": [
+                              {
+                                "ref": "owner"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "effects": [
+                        {
+                          "op": "DRAW",
+                          "player": {
+                            "ref": "item"
+                          },
+                          "count": {
+                            "op": "ADD",
+                            "args": [
+                              {
+                                "ref": "local.x"
+                              },
+                              1
+                            ]
+                          },
+                          "endpoint": "TOP"
+                        }
+                      ]
+                    }
+                  ],
+                  "REPEAT_SLASH": [
+                    {
+                      "op": "MODIFIER",
+                      "property": "next_slash_extra_resolutions",
+                      "operation": "SET",
+                      "value": {
+                        "ref": "local.x"
+                      },
+                      "player": {
+                        "ref": "owner"
+                      },
+                      "expires": "NEXT_MATCHING_EVENT",
+                      "stack": "REPLACE_NOT_ADD",
+                      "consume": "NEXT_SLASH_USE"
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              },
+              {
+                "count": 1,
+                "scope": "ROUND",
+                "key": [
+                  "owner",
+                  "skill_id",
+                  "choice.mode"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          }
+        ],
+        "state": {
+          "luchou_active_unlocked": {
+            "initial": false,
+            "scope": "MATCH"
+          }
+        },
+        "rule_dependencies": [],
+        "mechanisms": [
+          "CHENGQI_JINXUE"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "zhi.徐氏.skill_1",
+        "source_sha256": "54fc16016ba05979bc4e0a39303ffab43d21f27d0fc5205deedf4b0ae1c5b2a3"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    },
+    {
+      "skill_id": "zhi.徐氏.skill_2",
+      "name": "誓诛",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "PHASE_START_PREPARE"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "AND",
+                  "args": [
+                    {
+                      "op": "EQ",
+                      "args": [
+                        {
+                          "ref": "event.source"
+                        },
+                        {
+                          "ref": "owner"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "GT",
+                      "args": [
+                        {
+                          "op": "LOST_HP",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            }
+                          ]
+                        },
+                        0
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "AND",
+                  "args": [
+                    {
+                      "op": "LT",
+                      "args": [
+                        {
+                          "op": "COUNTER",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "誓诛",
+                            "MATCH"
+                          ]
+                        },
+                        2
+                      ]
+                    },
+                    {
+                      "op": "OR",
+                      "args": [
+                        {
+                          "op": "EQ",
+                          "args": [
+                            {
+                              "op": "COUNTER",
+                              "args": [
+                                {
+                                  "ref": "owner"
+                                },
+                                "誓诛",
+                                "MATCH"
+                              ]
+                            },
+                            0
+                          ]
+                        },
+                        {
+                          "op": "GE",
+                          "args": [
+                            {
+                              "op": "MATCH_DAMAGE",
+                              "args": [
+                                {
+                                  "ref": "owner"
+                                },
+                                "DEALT"
+                              ]
+                            },
+                            3
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "upgrade",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": [
+                    "ACTIVE_WINDOW",
+                    "EXTRA_TARGET"
+                  ]
+                },
+                "exclude": {
+                  "op": "STATE",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "shizhu_upgrades"
+                  ]
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "RECOVER",
+                "target": {
+                  "ref": "owner"
+                },
+                "amount": 1
+              },
+              {
+                "op": "CHOOSE",
+                "id": "upgrade",
+                "cases": {
+                  "ACTIVE_WINDOW": [
+                    {
+                      "op": "SET_STATE",
+                      "name": "luchou_active_unlocked",
+                      "value": true,
+                      "scope": "MATCH"
+                    }
+                  ],
+                  "EXTRA_TARGET": [
+                    {
+                      "op": "MODIFIER",
+                      "property": "slash_extra_target_count",
+                      "operation": "ADD",
+                      "value": 1,
+                      "player": {
+                        "ref": "owner"
+                      },
+                      "expires": "MATCH_END"
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "ADD_STATE",
+                "name": "shizhu_upgrades",
+                "value": {
+                  "ref": "choice.upgrade"
+                },
+                "operation": "ADD_UNIQUE"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 2,
+                "scope": "MATCH",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "DYING_ENTER"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.target"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "AND",
+                  "args": [
+                    {
+                      "op": "LT",
+                      "args": [
+                        {
+                          "op": "COUNTER",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "誓诛",
+                            "MATCH"
+                          ]
+                        },
+                        2
+                      ]
+                    },
+                    {
+                      "op": "OR",
+                      "args": [
+                        {
+                          "op": "EQ",
+                          "args": [
+                            {
+                              "op": "COUNTER",
+                              "args": [
+                                {
+                                  "ref": "owner"
+                                },
+                                "誓诛",
+                                "MATCH"
+                              ]
+                            },
+                            0
+                          ]
+                        },
+                        {
+                          "op": "GE",
+                          "args": [
+                            {
+                              "op": "MATCH_DAMAGE",
+                              "args": [
+                                {
+                                  "ref": "owner"
+                                },
+                                "DEALT"
+                              ]
+                            },
+                            3
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "upgrade",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": [
+                    "ACTIVE_WINDOW",
+                    "EXTRA_TARGET"
+                  ]
+                },
+                "exclude": {
+                  "op": "STATE",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "shizhu_upgrades"
+                  ]
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "RECOVER",
+                "target": {
+                  "ref": "owner"
+                },
+                "amount": 1
+              },
+              {
+                "op": "CHOOSE",
+                "id": "upgrade",
+                "cases": {
+                  "ACTIVE_WINDOW": [
+                    {
+                      "op": "SET_STATE",
+                      "name": "luchou_active_unlocked",
+                      "value": true,
+                      "scope": "MATCH"
+                    }
+                  ],
+                  "EXTRA_TARGET": [
+                    {
+                      "op": "MODIFIER",
+                      "property": "slash_extra_target_count",
+                      "operation": "ADD",
+                      "value": 1,
+                      "player": {
+                        "ref": "owner"
+                      },
+                      "expires": "MATCH_END"
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "ADD_STATE",
+                "name": "shizhu_upgrades",
+                "value": {
+                  "ref": "choice.upgrade"
+                },
+                "operation": "ADD_UNIQUE"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 2,
+                "scope": "MATCH",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          }
+        ],
+        "state": {
+          "shizhu_upgrades": {
+            "initial": [],
+            "scope": "MATCH"
+          }
+        },
+        "rule_dependencies": [],
+        "mechanisms": [
+          "CHENGQI_JINXUE"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "zhi.徐氏.skill_2",
+        "source_sha256": "219a8397a88f9f29561776e44705f863983aa3d8e54a6dd9cd038d9d0d36545c"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "SKILL_PAYOFF_RESOURCE",
+            "selector": {
+              "names": [
+                "杀",
+                "火杀",
+                "雷杀"
+              ]
+            },
+            "ir_path": [
+              "branches",
+              0,
+              "effects",
+              1,
+              "cases",
+              "EXTRA_TARGET",
+              0
+            ],
+            "conditions": [
+              "LEGAL_SLASH_TARGET_EXISTS"
+            ]
+          },
+          {
+            "role": "SKILL_PAYOFF_RESOURCE",
+            "selector": {
+              "names": [
+                "杀",
+                "火杀",
+                "雷杀"
+              ]
+            },
+            "ir_path": [
+              "branches",
+              1,
+              "effects",
+              1,
+              "cases",
+              "EXTRA_TARGET",
+              0
+            ],
+            "conditions": [
+              "LEGAL_SLASH_TARGET_EXISTS"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

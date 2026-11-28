@@ -1,0 +1,271 @@
+{
+  "schema_version": "structured-character-rules/1.0",
+  "template_id": "极/智/极姜维",
+  "general_id": "ji.姜维",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "mechanism_contracts": {},
+  "modeling_status": "STRUCTURED_WITH_RULE_GAPS",
+  "execution_status": "NOT_INSTALLED",
+  "game_runtime_compatible": false,
+  "runtime_requirements": [
+    "RULE_IR_INTERPRETER",
+    "EVENT_CONTINUATIONS",
+    "SCOPED_HISTORY_AND_CHOICES"
+  ],
+  "skills": [
+    {
+      "skill_id": "ji.姜维.skill_1",
+      "name": "鼓进",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "TURN_END"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "NOT",
+              "args": [
+                {
+                  "op": "HISTORY",
+                  "args": [
+                    "TARGET_OF_OTHERS_CARD",
+                    {
+                      "ref": "owner"
+                    },
+                    "TURN"
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "ADD_MARK",
+                "player": {
+                  "ref": "owner"
+                },
+                "mark": "谋略值",
+                "value": 2
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "SLASH_DODGED"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.target"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "NE",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "ADD_MARK",
+                "player": {
+                  "ref": "owner"
+                },
+                "mark": "谋略值",
+                "value": 2
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.姜维.skill_1",
+        "source_sha256": "f55a8f4aea197b8186c62a8594d612486faafb34383b8e4473833764a3951fd2"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    },
+    {
+      "skill_id": "ji.姜维.skill_2",
+      "name": "屈谋",
+      "modeling_status": "STRUCTURED_WITH_RULE_GAPS",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "PHASE_START_PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "mode",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": [
+                    "BAN_BASIC_BUFF_NORMAL_TRICK",
+                    "BAN_TRICK_BUFF_BASIC"
+                  ]
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "CHOOSE",
+                "id": "mode",
+                "cases": {
+                  "BAN_BASIC_BUFF_NORMAL_TRICK": [
+                    {
+                      "op": "LET",
+                      "name": "forbidden",
+                      "value": "基本牌"
+                    },
+                    {
+                      "op": "LET",
+                      "name": "benefit",
+                      "value": "普通锦囊牌"
+                    }
+                  ],
+                  "BAN_TRICK_BUFF_BASIC": [
+                    {
+                      "op": "LET",
+                      "name": "forbidden",
+                      "value": "锦囊牌"
+                    },
+                    {
+                      "op": "LET",
+                      "name": "benefit",
+                      "value": "基本牌"
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "MODIFIER",
+                "property": "card_operation_prohibited",
+                "operation": "SET",
+                "value": true,
+                "player": {
+                  "ref": "owner"
+                },
+                "expires": "TURN_END",
+                "operations": [
+                  "USE",
+                  "PLAY",
+                  "DISCARD"
+                ],
+                "category": {
+                  "ref": "local.forbidden"
+                }
+              },
+              {
+                "op": "MODIFIER",
+                "property": "card_use_overrides",
+                "operation": "SET",
+                "value": {
+                  "distance_unlimited": true,
+                  "quota_unlimited": true,
+                  "counts_quota": true,
+                  "extra_target_count": 1
+                },
+                "player": {
+                  "ref": "owner"
+                },
+                "expires": "NEXT_MATCHING_EVENT",
+                "category": {
+                  "ref": "local.benefit"
+                },
+                "remaining_uses": 3
+              }
+            ],
+            "usage_limits": [],
+            "duration": "TURN_END",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [
+          "QUMOU_NEXT_THREE_CARD_BUFF_EXPIRY_NOT_SPECIFIED"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.姜维.skill_2",
+        "source_sha256": "b66a37723e4fd7f00c1dbda62f92892dcf2aaf3a37c12dca3ea24e1c79847498"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    }
+  ]
+}

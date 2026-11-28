@@ -1,0 +1,268 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "万象/坎/阮慧",
+  "general_id": "myriad.阮慧",
+  "display_name": "阮慧",
+  "package": "万象",
+  "category": "坎",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "万象",
+      "sub": "坎",
+      "name": "阮慧",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/万象/坎/阮慧.txt",
+    "sha256": "9e82ce74cdcef473905f20490f25157d9a2eaa6acc501cceb9246182e822042e",
+    "raw_text": "阮慧\r\n\r\n【明察】 摸牌阶段开始时，你亮出牌堆顶两张牌，然后你可获得其中点数不大于8的牌，若如此做，你放弃摸牌。若你以此法获得了牌，你可选择一名其他角色，随机获得其一张牌。\r\n【敬重】 弃牌阶段结束时，若你于此阶段内弃置过黑色牌，你可以选择一名其他角色，其下个回合出牌阶段内使用牌结算结束后，若此牌仍在弃牌堆中，你获得之（本阶段你至多以此法获得三次牌）。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.阮慧.skill_1",
+      "name": "明察",
+      "source_text": "摸牌阶段开始时，你亮出牌堆顶两张牌，然后你可获得其中点数不大于8的牌，若如此做，你放弃摸牌。若你以此法获得了牌，你可选择一名其他角色，随机获得其一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/坎/阮慧.txt",
+          "source_sha256": "9e82ce74cdcef473905f20490f25157d9a2eaa6acc501cceb9246182e822042e",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "PHASE_START_DRAW",
+        "optional": true,
+        "when": {
+          "op": "EQ",
+          "args": [
+            {
+              "ref": "event.source"
+            },
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "MINGCHA"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "PHASE_START_DRAW"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_DRAW"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "myriad.阮慧.skill_2",
+      "name": "敬重",
+      "source_text": "弃牌阶段结束时，若你于此阶段内弃置过黑色牌，你可以选择一名其他角色，其下个回合出牌阶段内使用牌结算结束后，若此牌仍在弃牌堆中，你获得之（本阶段你至多以此法获得三次牌）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/坎/阮慧.txt",
+          "source_sha256": "9e82ce74cdcef473905f20490f25157d9a2eaa6acc501cceb9246182e822042e",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "listeners": [
+          {
+            "stage": "PHASE_END_DISCARD",
+            "optional": true,
+            "when": {
+              "op": "JINGZHONG_READY",
+              "args": [
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "JINGZHONG"
+              }
+            ]
+          },
+          {
+            "stage": "AFTER_CARD_MOVE",
+            "optional": false,
+            "when": {
+              "op": "JINGZHONG_CATCH_READY",
+              "args": [
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "JINGZHONG_CATCH"
+              }
+            ]
+          },
+          {
+            "stage": "TURN_END",
+            "optional": false,
+            "when": {
+              "op": "JINGZHONG_CLEAR_READY",
+              "args": [
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "JINGZHONG_CLEAR"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "PHASE_END_DISCARD"
+        },
+        {
+          "event": "AFTER_CARD_MOVE"
+        },
+        {
+          "event": "TURN_END"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_END_DISCARD"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "AFTER_CARD_MOVE"
+          },
+          "ir_path": [
+            "listeners",
+            1
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              1,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              1,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B02",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "TURN_END"
+          },
+          "ir_path": [
+            "listeners",
+            2
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              2,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              2,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

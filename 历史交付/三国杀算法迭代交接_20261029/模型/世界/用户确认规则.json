@@ -1,0 +1,149 @@
+{
+  "schema_version": "rule-clarifications/1.0",
+  "clarifications_20261007": {
+    "empty_hand_pindian": {
+      "can_initiate": false,
+      "can_be_target": false
+    },
+    "virtual_rank": {
+      "status": "unknown_deferred_until_concrete_rule",
+      "do_not_guess": true
+    },
+    "property_modification_scope": "specific skill text determines affected context; not globally limited to judgment/pindian",
+    "elemental_chain": {
+      "direct_recipient_first": true,
+      "living_chained_source_second": true,
+      "remaining_direction": "COUNTERCLOCKWISE",
+      "screen_seat_direction_mapping": "seats 1->2->3->4 are COUNTERCLOCKWISE",
+      "execution_status": "EXECUTABLE_WITH_DYING_CONTINUATION"
+    },
+    "rescue": {
+      "order": "actual_click_arrival_order",
+      "wine_self_only": true,
+      "active_skill_self_rescue_at_hp_zero": true,
+      "examples": [
+        "刘伶/酒颂: trick-to-wine",
+        "极曹植/遨想: virtual wine"
+      ],
+      "name_note": "user confirmed 刘伶/酒颂",
+      "skill_rescue_execution": "pending_skill_IR"
+    },
+    "nullification": {
+      "scope": "single_target_effect",
+      "can_nullify_nullification": true,
+      "effect_not_whole_group_card": true,
+      "order": "actual_click_arrival_order",
+      "execution_status": "EXECUTABLE_SHARED_RESPONSE_WINDOWS",
+      "closure": "all living players explicitly pass in current generation; no automatic timeout"
+    },
+    "fire_attack": {
+      "discard_match": "same_suit",
+      "verification_status": "user_confirmed_20261007"
+    },
+    "death_cards": {
+      "default_destination": "DISCARD_PILE",
+      "skill_disposition_precedes_default": true,
+      "skills_resolve_sequentially_using_remaining_cards": true,
+      "skill_order_rule": "starting with current-turn actor, then current seat order",
+      "outside_turn_order": "pending",
+      "same_owner_multiple_skills_order": "pending"
+    },
+    "seat_swap": {
+      "seat_positions_and_turn_order_change": true,
+      "seat_turn_order": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "player_identity_team_and_other_state_unchanged": true
+    },
+    "identity_replace": {
+      "example": "鲍三娘许身 permits chosen other player to become 关索",
+      "replace": [
+        "general_name",
+        "skill_group"
+      ],
+      "preserve": [
+        "current_hp",
+        "max_hp"
+      ],
+      "primitive": "replace_character_identity",
+      "full_skill_execution": "pending"
+    }
+  },
+  "pindian": {
+    "verification_status": "user_confirmed",
+    "confirmed_date": "2026-10-07",
+    "source_selection": {
+      "zone": "HAND",
+      "count": 1,
+      "selector": "SELF"
+    },
+    "target_selection": {
+      "zone": "HAND",
+      "count": 1,
+      "selector": "SELF",
+      "allow_refuse": false
+    },
+    "target_submission_is_discard": false,
+    "user_operation_wording": "被发起拼点者的牌一旦被选去拼点则视为使用打出而非弃牌",
+    "source_operation": "PINDIAN_SUBMIT",
+    "target_operation": "play_card",
+    "target_triggers_card_used": false,
+    "source_triggers_card_played": false,
+    "cleanup_operation": "CARD_MOVE_NOT_DISCARD",
+    "empty_hand_can_initiate": false,
+    "empty_hand_can_be_target": false,
+    "open_questions": [
+      "Timing of submission triggers and intervening skill effects"
+    ]
+  },
+  "virtual_conversion": {
+    "verification_status": "user_confirmed",
+    "confirmed_date": "2026-10-07",
+    "is_virtual": true,
+    "suit": null,
+    "color_is_independent_of_suit": true,
+    "same_material_color_retained": true,
+    "mixed_red_black_color": null,
+    "examples": [
+      "丈八蛇矛转化杀",
+      "袁绍/界袁绍转化万箭齐发"
+    ],
+    "weimu": "Black trick cannot select a Weimu owner as target, including virtual tricks",
+    "rank_status": "pending",
+    "material_attribute_basis": "pending",
+    "note": "Specific skill permission, material restrictions and exceptions still use source text."
+  },
+  "zhangba_shemao": {
+    "verification_status": "user_confirmed",
+    "confirmed_date": "2026-10-07",
+    "materials": {
+      "zone": "HAND",
+      "count": 2
+    },
+    "result": {
+      "name": "杀",
+      "virtual": true,
+      "suit": null,
+      "color_by_materials": {
+        "black+black": "black",
+        "red+red": "red",
+        "black+red": null
+      },
+      "rank_status": "pending"
+    },
+    "renwang_shield_black_slash_condition": {
+      "black+black": true,
+      "red+red": false,
+      "black+red": false
+    },
+    "note": "Only black-slash color condition; not a claim of full armor resolution or guaranteed damage.",
+    "open_questions": [
+      "virtual rank",
+      "printed/effective material color basis",
+      "materials containing colorless cards"
+    ]
+  }
+}

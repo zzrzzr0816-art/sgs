@@ -1,0 +1,170 @@
+==================== test_fire_attack_chain_names_actor_target_reveal_and_damage
+
+    log = SituationLog()
+    log.observe(frame(1, [card('火攻', 'heart', 7)],
+                      turn='RIGHT', targets=['TOP']))
+    assert '2号位·周瑜 对 3号位·魏延 使用【火攻♥7】' in texts(log)
+    log.observe(frame(2, [card('青龙偃月刀', 'spade', 5)], turn='RIGHT'))
+    assert ('3号位·魏延 展示【青龙偃月刀♠5】响应 2号位·周瑜 的【火攻♥7】'
+            in texts(log))
+    log.observe(frame(3, turn='RIGHT', TOP=player('魏延', 3, 5)))
+    assert any('魏延 受到1点火焰伤害' in text and '火攻♥7' in text
+               for text in texts(log))
+
+
+
+==================== test_slash_target_is_backfilled_from_the_response_position
+
+    log = SituationLog()
+    log.observe(frame(1, [card('杀', 'spade', 7)], turn='RIGHT'))
+    assert '2号位·周瑜 使用【杀♠7】（目标待确认）' in texts(log)
+    # 闪 首次出现在 LEFT 座位附近，说明响应者（也就是目标）是 LEFT。
+    log.observe(frame(2, [card('闪', 'diamond', 11, center=(137, 398))],
+                      turn='RIGHT'))
+    assert ('4号位·孙权 打出【闪♦J】响应 2号位·周瑜 的【杀♠7】'
+            in texts(log))
+    assert '2号位·周瑜 对 4号位·孙权 使用【杀♠7】' in texts(log)
+
+
+
+==================== test_action_actor_prefers_the_confirmed_turn_over_card_position
+
+    log = SituationLog()
+    log.observe(frame(1, [card('火杀', 'heart', 10, center=(228, 253))],
+                      turn='RIGHT'))
+    rows = texts(log)
+    assert '2号位·周瑜 使用【火杀♥10】（目标待确认）' in rows
+    assert not any('3号位·魏延 使用【火杀♥10' in text for text in rows)
+
+
+
+==================== test_card_position_is_used_when_the_turn_is_unknown
+
+    log = SituationLog()
+    log.observe(frame(1, [card('火杀', 'heart', 10, center=(228, 253))]))
+    assert '3号位·魏延 使用【火杀♥10】（目标待确认）' in texts(log)
+
+
+
+==================== test_duel_damage_backfills_the_opponent
+
+    log = SituationLog()
+    log.observe(frame(1, [card('决斗', 'club', 1)], turn='LEFT'))
+    log.observe(frame(2, turn='LEFT', RIGHT=player('陆逊', 3, 1)))
+    rows = texts(log)
+    assert '4号位·孙权 对 2号位·陆逊 使用【决斗♣A】' in rows
+    assert any('陆逊 受到1点伤害' in text and '决斗♣A' in text for text in rows)
+
+
+
+==================== test_target_is_backfilled_when_damage_appears
+
+    log = SituationLog()
+    log.observe(frame(1, [card('杀', 'spade', 7)], turn='SELF'))
+    assert '1号位·大乔 使用【杀♠7】（目标待确认）' in texts(log)
+    log.observe(frame(2, turn='SELF', TOP=player('魏延', 3, 5)))
+    assert '1号位·大乔 对 3号位·魏延 使用【杀♠7】' in texts(log)
+    assert any('魏延 受到1点伤害' in text and '杀♠7' in text
+               for text in texts(log))
+
+
+
+==================== test_fire_reveal_owner_is_filled_after_damage
+
+    log = SituationLog()
+    log.observe(frame(1, [card('火攻', 'club', 3)], turn='RIGHT'))
+    log.observe(frame(2, [card('闪', 'diamond', 9)], turn='RIGHT'))
+    assert any('展示者待确认' in text for text in texts(log))
+    log.observe(frame(3, turn='RIGHT', LEFT=player('孙权', 2, 4)))
+    assert any('4号位·孙权 展示【闪♦9】' in text for text in texts(log))
+
+
+
+==================== test_unknown_face_is_flagged_and_opens_no_window
+
+    log = SituationLog()
+    log.observe(frame(1, [card('乱写的牌', 'spade', 3)], turn='SELF'))
+    assert any('规则库无此牌' in text for text in texts(log))
+    log.observe(frame(2, [card('闪', 'heart', 2, center=(361, 671))],
+                      turn='SELF'))
+    assert any('（无对应结算，待确认）' in text for text in texts(log))
+
+
+
+==================== test_judge_zone_gain_uses_the_played_face
+
+    log = SituationLog()
+    log.observe(frame(1, [card('乐不思蜀', 'club', 6)], turn='RIGHT',
+                      targets=['TOP']),
+                snapshot(TOP=confirmed('魏延', 4, 5, judge=())))
+    log.observe(frame(2, turn='RIGHT'),
+                snapshot(TOP=confirmed('魏延', 4, 5, judge=['乐不思蜀'])))
+    assert ('3号位·魏延 判定区出现【乐不思蜀♣6】（2号位·周瑜 使用）'
+            in texts(log))
+
+
+
+==================== test_delayed_target_uses_the_last_card_position
+
+    """延时锦囊没读到判定区时，用它最后停留的位置推断指向。"""
+    import time
+    log = SituationLog()
+    log.observe(frame(1, [card('乐不思蜀', 'spade', 6, center=[360, 375])],
+                      turn='RIGHT'))
+    log.observe(frame(2, [card('乐不思蜀', 'spade', 6, center=[78, 375])],
+                      turn='RIGHT'))
+    log.observe(frame(3, turn='RIGHT'))
+    time.sleep(0.45)
+    log.observe(frame(4, turn='RIGHT'))
+    assert any('对 4号位·孙权 使用【乐不思蜀♠6】' in text
+               for text in texts(log))
+
+
+
+==================== test_tiesuo_without_target_and_a_draw_is_recast
+
+    log = SituationLog()
+    log.observe(frame(1, [card('铁索连环', 'club', 11)], turn='RIGHT'),
+                snapshot(RIGHT=confirmed('周瑜', 4, 4)))
+    log.observe(frame(2, turn='RIGHT'), snapshot(RIGHT=confirmed('周瑜', 4, 5)))
+    assert any('2号位·周瑜 重铸【铁索连环♣J】，获得1张牌' in text
+               for text in texts(log))
+
+
+
+==================== test_borrow_target_is_the_only_weapon_holder
+
+    log = SituationLog()
+    log.observe(frame(1, [card('借刀杀人', 'club', 13)], turn='RIGHT'),
+                snapshot(TOP=confirmed('魏延', 4, 5, equip=[
+                    {'slot': 'weapon', 'name': '古锭刀'}]), RIGHT=confirmed('周瑜', 4, 4)))
+    assert any('对 3号位·魏延 使用【借刀杀人♣K】' in text
+               for text in texts(log))
+
+
+
+==================== test_delayed_trick_target_backfills_from_judge_zone
+
+    log = SituationLog()
+    log.observe(frame(1, [card('乐不思蜀', 'spade', 6)], turn='RIGHT'))
+    assert '2号位·周瑜 使用【乐不思蜀♠6】（目标待确认）' in texts(log)
+    log.observe(frame(2, turn='RIGHT'),
+                snapshot(SELF=confirmed('大乔', 4, 5,
+                                        judge=[{'name': '乐不思蜀',
+                                                'suit': 'spade', 'rank': 6}])))
+    assert '2号位·周瑜 对 1号位·大乔 使用【乐不思蜀♠6】' in texts(log)
+
+
+
+==================== test_target_line_fills_the_missing_target
+
+    """画面指向线一端连牌、另一端连目标时，直接补全目标。"""
+    log = SituationLog()
+    log.observe(frame(1, [card('杀', 'spade', 7, center=(215, 410))],
+                      turn='RIGHT'),
+                target_lines=[{'from': [230, 449], 'to': [322, 604],
+                               'length': 176.0}])
+    assert '2号位·周瑜 对 1号位·大乔 使用【杀♠7】' in texts(log)
+
+
+

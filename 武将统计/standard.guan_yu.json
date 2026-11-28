@@ -1,0 +1,99 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "standard.guan_yu",
+  "display_name": "关羽",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "标",
+  "source_category": "虎",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将原始信息/标/虎/关羽.txt",
+    "sha256": "56f11b25d54144a9685b9411d8e72278c6befc161e99f0eb1d4d78d354432e0d",
+    "raw_text": "关羽\r\n\r\n【武圣】 你可以将一张红色牌当【杀】使用或打出。\r\n【青龙】 锁定技，当你没装备武器时，始终视为你装备着【青龙偃月刀】（当你使用的【杀】被【闪】抵消后，你可以继续出【杀】，且你的攻击距离+2）。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.guan_yu.skill_1",
+      "display_name": "武圣",
+      "rule_text": "你可以将一张红色牌当【杀】使用或打出。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "use_declared",
+          "play_declared"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "可用实体牌区域未明确",
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/标/虎/关羽.txt",
+          "source_sha256": "56f11b25d54144a9685b9411d8e72278c6befc161e99f0eb1d4d78d354432e0d",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "standard.guan_yu.skill_2",
+      "display_name": "青龙",
+      "rule_text": "锁定技，当你没装备武器时，始终视为你装备着【青龙偃月刀】（当你使用的【杀】被【闪】抵消后，你可以继续出【杀】，且你的攻击距离+2）。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "equipment_check",
+          "effect_after"
+        ],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "视为装备与真实装备槽及失效机制的关系待确认",
+        "追加杀使用许可/计数待确认",
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/标/虎/关羽.txt",
+          "source_sha256": "56f11b25d54144a9685b9411d8e72278c6befc161e99f0eb1d4d78d354432e0d",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  }
+}

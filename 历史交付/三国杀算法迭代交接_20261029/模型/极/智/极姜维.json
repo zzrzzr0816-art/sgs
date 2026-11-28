@@ -1,0 +1,128 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "极/智/极姜维",
+  "general_id": "ji.姜维",
+  "display_name": "极姜维",
+  "package": "极",
+  "category": "智",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "极",
+      "sub": "智",
+      "name": "极姜维",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/极/智/极姜维.txt",
+    "sha256": "3bc29062623cfe48c81eed318165872080bf826e0ba3990d67b43d170f53023c",
+    "raw_text": "极姜维\r\n\r\n【鼓进】 锁定技，每名角色的回合结束时，若本回合你未成为过其他角色使用牌的目标，你获得2点[谋略值]。当你抵消其他角色对你使用的【杀】后，你获得2点“谋略值”。\r\n【屈谋】 出牌阶段开始时，你可令自己本回合无法使用、打出或弃置基本牌/锦囊牌。若如此做，你使用的下三张普通锦囊牌/基本牌无距离和次数限制，且可以多选择一个目标。\r\n（注：本武将技能涉及牌面未单独给出总说明的机制资源——谋略值。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.姜维.skill_1",
+      "name": "鼓进",
+      "source_text": "锁定技，每名角色的回合结束时，若本回合你未成为过其他角色使用牌的目标，你获得2点[谋略值]。当你抵消其他角色对你使用的【杀】后，你获得2点“谋略值”。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/极/智/极姜维.txt",
+          "source_sha256": "3bc29062623cfe48c81eed318165872080bf826e0ba3990d67b43d170f53023c",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
+        "（注：本武将技能涉及牌面未单独给出总说明的机制资源——谋略值。）"
+      ]
+    },
+    {
+      "skill_id": "ji.姜维.skill_2",
+      "name": "屈谋",
+      "source_text": "出牌阶段开始时，你可令自己本回合无法使用、打出或弃置基本牌/锦囊牌。若如此做，你使用的下三张普通锦囊牌/基本牌无距离和次数限制，且可以多选择一个目标。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/极/智/极姜维.txt",
+          "source_sha256": "3bc29062623cfe48c81eed318165872080bf826e0ba3990d67b43d170f53023c",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
+        "（注：本武将技能涉及牌面未单独给出总说明的机制资源——谋略值。）"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

@@ -1,0 +1,230 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "神话/雷/诸葛瞻",
+  "general_id": "myth.诸葛瞻",
+  "display_name": "诸葛瞻",
+  "package": "神话",
+  "category": "雷",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "神话",
+      "sub": "雷",
+      "name": "诸葛瞻",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/神话/雷/诸葛瞻.txt",
+    "sha256": "8333ede542ab64a9a307dd37ccbd39aeda8c15871813d8b87beb2c5c0f80242b",
+    "raw_text": "诸葛瞻\r\n\r\n【罪论】 结束阶段，你可以观看牌堆顶三张牌，你每满足以下一项便保留一张，然后以任意顺序放回其余的牌：1.你于此回合内造成过伤害；2.你于此回合内未弃置过牌；3.手牌数为全场最少。若均不满足，你与一名其他角色各失去1点体力。\r\n【父荫】 锁定技，你每回合第一次成为【杀】或【决斗】的目标后，若你的手牌数小于等于此牌的使用者，则此牌对你无效。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myth.诸葛瞻.skill_1",
+      "name": "罪论",
+      "source_text": "结束阶段，你可以观看牌堆顶三张牌，你每满足以下一项便保留一张，然后以任意顺序放回其余的牌：1.你于此回合内造成过伤害；2.你于此回合内未弃置过牌；3.手牌数为全场最少。若均不满足，你与一名其他角色各失去1点体力。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/雷/诸葛瞻.txt",
+          "source_sha256": "8333ede542ab64a9a307dd37ccbd39aeda8c15871813d8b87beb2c5c0f80242b",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "PHASE_START_FINISH",
+        "optional": true,
+        "when": {
+          "op": "EQ",
+          "args": [
+            {
+              "ref": "event.source"
+            },
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "ZUILUN",
+            "count": 3
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "PHASE_START_FINISH"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_FINISH"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "myth.诸葛瞻.skill_2",
+      "name": "父荫",
+      "source_text": "锁定技，你每回合第一次成为【杀】或【决斗】的目标后，若你的手牌数小于等于此牌的使用者，则此牌对你无效。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/雷/诸葛瞻.txt",
+          "source_sha256": "8333ede542ab64a9a307dd37ccbd39aeda8c15871813d8b87beb2c5c0f80242b",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "AFTER_BECOME_TARGET",
+        "optional": false,
+        "limit": 1,
+        "limit_scope": "TURN",
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "IN",
+              "args": [
+                {
+                  "ref": "event.payload.card_view.name"
+                },
+                [
+                  "杀",
+                  "火杀",
+                  "雷杀",
+                  "决斗"
+                ]
+              ]
+            },
+            {
+              "op": "LIVING",
+              "args": [
+                {
+                  "ref": "event.source"
+                }
+              ]
+            },
+            {
+              "op": "GE",
+              "args": [
+                {
+                  "op": "HAND_COUNT",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    }
+                  ]
+                },
+                {
+                  "op": "HAND_COUNT",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "TARGET_FLAG",
+            "field": "effect_nullified",
+            "value": true
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_MANDATORY",
+      "timing": [
+        {
+          "event": "AFTER_BECOME_TARGET"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "AFTER_BECOME_TARGET"
+          },
+          "ir_path": [],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "TURN",
+            "increment": "ON_ACCEPTED_ACTIVATION"
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

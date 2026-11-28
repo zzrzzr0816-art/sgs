@@ -1,0 +1,64 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "boundary.界黄忠",
+  "display_name": "界黄忠",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "界限",
+  "source_category": "标界",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将文本/界限/标界/界黄忠.txt",
+    "sha256": "83c58e7bb3bda416e5ffae1ff7e78a201226fd4dffdcdd5c1d0971f31e7efa89",
+    "raw_text": "界黄忠\r\n\r\n【烈弓】 你使用【杀】可选择在此【杀】点数距离内的角色为目标。当你使用【杀】指定目标后，若：1.你的手牌数大于等于其手牌数，该角色不能使用【闪】；2.你的体力值小于等于其体力值，此【杀】伤害+1；若满足以上所有选项，令目标本回合非锁定技失效。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "boundary.界黄忠.skill_1",
+      "display_name": "烈弓",
+      "rule_text": "你使用【杀】可选择在此【杀】点数距离内的角色为目标。当你使用【杀】指定目标后，若：1.你的手牌数大于等于其手牌数，该角色不能使用【闪】；2.你的体力值小于等于其体力值，此【杀】伤害+1；若满足以上所有选项，令目标本回合非锁定技失效。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "distance_check",
+          "target_specified"
+        ],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/界限/标界/界黄忠.txt",
+          "source_sha256": "83c58e7bb3bda416e5ffae1ff7e78a201226fd4dffdcdd5c1d0971f31e7efa89",
+          "line_start": 3
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [],
+  "source_issues": []
+}

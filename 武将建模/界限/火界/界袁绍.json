@@ -1,0 +1,10 @@
+{
+  "schema_version": "runtime-character/1.0",
+  "template_id": "界限/火界/界袁绍",
+  "general_id": "boundary.界袁绍",
+  "execution_status": "EXECUTABLE",
+  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
+  "skills": [
+    {"skill_id":"boundary.界袁绍.skill_1","name":"乱击","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRANSFORMATION","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},{"event":"AFTER_RESPONSE"}],"optional":true,"priority":0,"executable_ir":{"conversion":{"zones":["HAND"],"count":2,"suit_match":true,"outputs":["万箭齐发"],"active_outputs":["万箭齐发"],"category":"锦囊牌","attribute_policy":{"suit_policy":"NONE","rank_policy":"UNRESOLVED","color_policy":"MATERIAL_COLOR_AGREEMENT"}},"dynamic_conversion":{"kind":"UNUSED_SUIT_THIS_PHASE"},"listeners":[{"stage":"AFTER_RESPONSE","optional":false,"when":{"op":"AND","args":[{"op":"LIVING","args":[{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"event.payload.name"},"闪"]}]},"effects":[{"op":"LUANJI_RESPONSE"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRANSFORMATION","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":["conversion"],"optional":true,"outputs":["万箭齐发"],"guards":["OWNER_TURN","UNBLOCKED_PLAY_WINDOW","NORMAL_CARD_USE_VALIDATION"]},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"AFTER_RESPONSE"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"CONVERSION_MATERIAL","selector":{"zones":["HAND"],"count":2},"mandatory":true,"ir_path":["conversion"],"outputs":["万箭齐发"]}]}}
+  ]
+}

@@ -1,0 +1,382 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "标/主/刘备",
+  "general_id": "standard.liu_bei",
+  "display_name": "刘备",
+  "package": "标",
+  "category": "主",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": "male",
+    "gender_evidence": "user_confirmed_20261007",
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "标",
+      "sub": "主",
+      "name": "刘备",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/标/主/刘备.txt",
+    "sha256": "9bafba796a6203d31f71ab349ba065e099f1b94477332ea6d3abf3bbdf5b8599",
+    "raw_text": "刘备\r\n\r\n【仁德】 你可将任意张手牌交给其他角色，此阶段给出第二张牌时，回复1点体力。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.liu_bei.skill_1",
+      "name": "仁德",
+      "source_text": "你可将任意张手牌交给其他角色，此阶段给出第二张牌时，回复1点体力。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/主/刘备.txt",
+          "source_sha256": "9bafba796a6203d31f71ab349ba065e099f1b94477332ea6d3abf3bbdf5b8599",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "cards": {
+          "zones": [
+            "HAND"
+          ],
+          "min": 1,
+          "max": "AVAILABLE"
+        },
+        "target": {
+          "other": true
+        },
+        "effects": [
+          {
+            "op": "TRANSFER_SELECTED",
+            "player": {
+              "ref": "args.target"
+            }
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "AFTER_CARD_MOVE",
+            "optional": false,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.skill"
+                    },
+                    {
+                      "ref": "skill_id"
+                    }
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "COUNTER_ADD",
+                "counter": "cards_given",
+                "scope": "PHASE",
+                "value": {
+                  "op": "LOST_HAND_COUNT",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "stage": "COUNTER_CHANGED",
+            "optional": false,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.skill"
+                    },
+                    {
+                      "ref": "skill_id"
+                    }
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.payload.counter"
+                    },
+                    "cards_given"
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "GT",
+                  "args": [
+                    2,
+                    {
+                      "ref": "event.payload.old"
+                    }
+                  ]
+                },
+                {
+                  "op": "GE",
+                  "args": [
+                    {
+                      "ref": "event.payload.new"
+                    },
+                    2
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "OPEN_VIRTUAL_CARD_CHOICE",
+                "allowed_names": [
+                  "杀",
+                  "火杀",
+                  "雷杀",
+                  "桃",
+                  "酒"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        },
+        {
+          "event": "AFTER_CARD_MOVE"
+        },
+        {
+          "event": "COUNTER_CHANGED"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_move",
+        "hp"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "OPTIONAL_ACTIVE",
+        "triggers": [
+          "PHASE_ACTIVE_WINDOW",
+          "AFTER_CARD_MOVE",
+          "COUNTER_CHANGED"
+        ],
+        "conditions": [
+          "owner turn"
+        ],
+        "costs": [
+          "give selected own hand cards"
+        ],
+        "targets": [
+          "one other living player"
+        ],
+        "effects": [
+          "transfer cards",
+          "phase cumulative second card optionally uses 杀/火杀/雷杀/桃/酒, with ordinary target/quota restrictions; no 闪"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "9bafba796a6203d31f71ab349ba065e099f1b94477332ea6d3abf3bbdf5b8599",
+        "user_override": {
+          "date": "2026-10-07",
+          "original": "第二张回复1点体力",
+          "confirmed": "每个出牌阶段累计给出第二张，任选杀、火杀、雷杀、桃、酒之一视为使用；须满足正常使用限制，不可选闪；只触发一次。"
+        },
+        "activation_type": "ACTIVE",
+        "timing": [
+          {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          {
+            "event": "AFTER_CARD_MOVE"
+          },
+          {
+            "event": "COUNTER_CHANGED"
+          }
+        ]
+      },
+      "rule_notes": [
+        "本出牌阶段给牌数量累计从小于2达到至少2时，仅打开一次基本牌使用选择；分次给牌也累计，给第3/4张不再触发。",
+        "奖励可放弃；只能选杀/火杀/雷杀/桃/酒，不能选闪；仍受正常目标、杀/酒次数和桃回复条件限制，不是直接回复体力。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "1cdd043866cd04c07c207cb5ef8969702ac4aa0ca15149552e002083bd6b39a5",
+        "notes_sha256": "6cf918333db66da5670015141011a893ed9e32d1ad700123e34aee04f29da5c6"
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "SELECTED_TARGETS_LIVING"
+          ],
+          "bindings": {
+            "cards": [
+              "cards"
+            ],
+            "target": [
+              "target"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": null,
+            "scope": null
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "AFTER_CARD_MOVE"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B02",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "COUNTER_CHANGED"
+          },
+          "ir_path": [
+            "listeners",
+            1
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              1,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              1,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "listeners",
+            1,
+            "effects",
+            0
+          ],
+          "flow": "VIRTUAL_CARD_CHOICE"
+        }
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

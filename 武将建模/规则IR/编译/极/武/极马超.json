@@ -1,0 +1,343 @@
+{
+  "schema_version": "structured-character-rules/1.0",
+  "template_id": "极/武/极马超",
+  "general_id": "ji.马超",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "mechanism_contracts": {},
+  "modeling_status": "STRUCTURED",
+  "execution_status": "NOT_INSTALLED",
+  "game_runtime_compatible": false,
+  "runtime_requirements": [
+    "RULE_IR_INTERPRETER",
+    "EVENT_CONTINUATIONS",
+    "SCOPED_HISTORY_AND_CHOICES"
+  ],
+  "skills": [
+    {
+      "skill_id": "ji.马超.skill_1",
+      "name": "弃袍",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "AFTER_TARGET_SPECIFIED"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "CARD_IN",
+                  "args": [
+                    {
+                      "op": "EVENT_CARD",
+                      "args": []
+                    },
+                    [
+                      "杀",
+                      "火杀",
+                      "雷杀"
+                    ]
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "CHOOSE",
+                "id": "mode",
+                "player": {
+                  "ref": "event.target"
+                },
+                "cases": {
+                  "DISCARD_EQUIPMENT": [
+                    {
+                      "op": "DISCARD",
+                      "cards": {
+                        "op": "PLAYER_CARDS",
+                        "args": [
+                          {
+                            "ref": "event.target"
+                          },
+                          [
+                            "EQUIPMENT"
+                          ]
+                        ]
+                      },
+                      "actor": {
+                        "ref": "event.target"
+                      },
+                      "destination": "DISCARD_PILE"
+                    }
+                  ],
+                  "SEAL": [
+                    {
+                      "op": "DISABLE_SKILL",
+                      "player": {
+                        "ref": "event.target"
+                      },
+                      "skill_class_not": "LOCKED",
+                      "expires": "TURN_END"
+                    },
+                    {
+                      "op": "MODIFIER",
+                      "property": "no_response",
+                      "operation": "SET",
+                      "value": true,
+                      "player": {
+                        "ref": "event.target"
+                      },
+                      "expires": "CARD_USE_END",
+                      "card_use": {
+                        "ref": "event.payload.card_use"
+                      }
+                    }
+                  ]
+                },
+                "unavailable": {
+                  "DISCARD_EQUIPMENT": {
+                    "op": "EQ",
+                    "args": [
+                      {
+                        "op": "EQUIPMENT_COUNT",
+                        "args": [
+                          {
+                            "ref": "event.target"
+                          }
+                        ]
+                      },
+                      0
+                    ]
+                  }
+                }
+              }
+            ],
+            "usage_limits": [],
+            "duration": "TURN_END",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.马超.skill_1",
+        "source_sha256": "556400cf5e7171859deb10bdfe3a2a1d4542bd6aff420e38cf67d71a9f04a1ba"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "TRIGGER_CARD",
+            "selector": {
+              "subject": {
+                "op": "EVENT_CARD",
+                "args": []
+              },
+              "predicate": {
+                "op": "CARD_IN",
+                "args": [
+                  {
+                    "op": "EVENT_CARD",
+                    "args": []
+                  },
+                  [
+                    "杀",
+                    "火杀",
+                    "雷杀"
+                  ]
+                ]
+              }
+            },
+            "ir_path": [
+              "branches",
+              0,
+              "conditions",
+              "args",
+              1
+            ],
+            "event_actor_role": "SELF_SOURCE",
+            "resource_direction": "SELF_USE_OR_PLAY"
+          }
+        ]
+      }
+    },
+    {
+      "skill_id": "ji.马超.skill_2",
+      "name": "追袭",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "PHASE_START_FINISH"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "ALL",
+                  "args": [
+                    {
+                      "op": "PLAYERS",
+                      "args": [
+                        "LIVING_OTHER"
+                      ]
+                    },
+                    {
+                      "op": "IN_ATTACK_RANGE",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        {
+                          "ref": "item"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "ref": "owner"
+                    }
+                  ],
+                  "min": 1,
+                  "max": 1
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "USE_CARD",
+                "player": {
+                  "ref": "owner"
+                },
+                "name": "杀",
+                "targets": {
+                  "ref": "choice.target"
+                },
+                "virtual": true,
+                "validation": [
+                  "SKILL_GRANTED_USE_WINDOW",
+                  "NORMAL_TARGETS",
+                  "NORMAL_DISTANCE",
+                  "NORMAL_QUOTA"
+                ]
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "PASSIVE_MODIFIER",
+            "timing": [
+              {
+                "event": "RULE_QUERY",
+                "property": "distance"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": true,
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "MODIFIER",
+                "property": "distance",
+                "operation": "SET",
+                "value": 1,
+                "player": {
+                  "ref": "owner"
+                },
+                "expires": "PERSISTENT",
+                "predicate": {
+                  "op": "NO_MOUNT",
+                  "args": [
+                    {
+                      "ref": "query.target"
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage_limits": [],
+            "duration": "PERSISTENT",
+            "branch_id": "B01"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.马超.skill_2",
+        "source_sha256": "2027837fbe3f3a2020d9c07000180b9998e1f9b6ed6270f754703d76bdd19c42"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    }
+  ]
+}

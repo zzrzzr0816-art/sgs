@@ -1,0 +1,173 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "标/猛/黄盖",
+  "general_id": "standard.huang_gai",
+  "display_name": "黄盖",
+  "package": "标",
+  "category": "猛",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": "male",
+    "gender_evidence": "user_confirmed_20261007",
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "标",
+      "sub": "猛",
+      "name": "黄盖",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/标/猛/黄盖.txt",
+    "sha256": "cad7928c964fd023bd020e2e71fa275dbbfef1d14e5b2c2bbc700d121139fdb9",
+    "raw_text": "黄盖\r\n\r\n【苦肉】 出牌阶段，你可以失去1点体力，然后摸两张牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.huang_gai.skill_1",
+      "name": "苦肉",
+      "source_text": "出牌阶段，你可以失去1点体力，然后摸两张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/标/猛/黄盖.txt",
+          "source_sha256": "cad7928c964fd023bd020e2e71fa275dbbfef1d14e5b2c2bbc700d121139fdb9",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "effects": [
+          {
+            "op": "LOSE_HP",
+            "target": {
+              "ref": "owner"
+            },
+            "amount": 1
+          },
+          {
+            "op": "DRAW",
+            "player": {
+              "ref": "owner"
+            },
+            "count": 2
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "hp"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "OPTIONAL_ACTIVE",
+        "triggers": [
+          "PHASE_ACTIVE_WINDOW"
+        ],
+        "conditions": [
+          "owner turn"
+        ],
+        "costs": [
+          "lose 1 HP"
+        ],
+        "targets": [],
+        "effects": [
+          "draw 2"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "cad7928c964fd023bd020e2e71fa275dbbfef1d14e5b2c2bbc700d121139fdb9",
+        "activation_type": "ACTIVE",
+        "timing": [
+          {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          }
+        ]
+      },
+      "rule_notes": [
+        "产生失去体力事件后摸牌；失去体力不等于受到伤害，不触发仅监听伤害的技能。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "8c3e49e86935c32db46a28dbe1ea9046097b165745c5c9004c4b6e9b0699d7e7",
+        "notes_sha256": "2dae8a048a0932b23213a682472046c85a9c4b95788a30069f70944ce12caabb"
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "bindings": {
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": null,
+            "scope": null
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

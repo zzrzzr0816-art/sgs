@@ -1,0 +1,328 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "极/武/极张飞",
+  "general_id": "ji.张飞",
+  "display_name": "极张飞",
+  "package": "极",
+  "category": "武",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "极",
+      "sub": "武",
+      "name": "极张飞",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/极/武/极张飞.txt",
+    "sha256": "90dc9b6ce0aab61d979fc6a3afa443df51643301942c6fcdcf329f56749b31f8",
+    "raw_text": "极张飞\r\n\r\n【酣兴】 锁定技，每回合你首次对自己使用牌后，你下一次造成的伤害+1。\r\n【虎魄】 出牌阶段各限一次，你可以展示你与一名其他角色的手牌，然后你选择一项：1.弃置你与其均拥有的一个牌名的所有牌；2.弃置其一张你没有的牌名的牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.张飞.skill_1",
+      "name": "酣兴",
+      "source_text": "锁定技，每回合你首次对自己使用牌后，你下一次造成的伤害+1。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/极/武/极张飞.txt",
+          "source_sha256": "90dc9b6ce0aab61d979fc6a3afa443df51643301942c6fcdcf329f56749b31f8",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "public_turn_marks": [
+          "next_damage_bonus"
+        ],
+        "listeners": [
+          {
+            "stage": "CARD_USE_END",
+            "optional": false,
+            "when": {
+              "op": "FIRST_SELF_TARGET_USE_IN_TURN",
+              "args": []
+            },
+            "effects": [
+              {
+                "op": "SET_MARK",
+                "scope": "TURN",
+                "mark": "next_damage_bonus",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "stage": "DAMAGE_CAUSING",
+            "optional": false,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "GT",
+                  "args": [
+                    {
+                      "op": "MARK",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "next_damage_bonus"
+                      ]
+                    },
+                    0
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "RESERVE_NEXT_DAMAGE_BONUS",
+                "mark": "next_damage_bonus"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "PASSIVE_MODIFIER",
+      "timing": [
+        {
+          "event": "CARD_USE_END"
+        },
+        {
+          "event": "DAMAGE_CAUSING"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "mechanism_candidates": [
+        "damage",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "CARD_USE_END"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "DAMAGE_CAUSING"
+          },
+          "ir_path": [
+            "listeners",
+            1
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              1,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              1,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "listeners",
+            1,
+            "effects",
+            0
+          ],
+          "flow": "CONSUMABLE_DAMAGE_BONUS"
+        }
+      ]
+    },
+    {
+      "skill_id": "ji.张飞.skill_2",
+      "name": "虎魄",
+      "source_text": "出牌阶段各限一次，你可以展示你与一名其他角色的手牌，然后你选择一项：1.弃置你与其均拥有的一个牌名的所有牌；2.弃置其一张你没有的牌名的牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/极/武/极张飞.txt",
+          "source_sha256": "90dc9b6ce0aab61d979fc6a3afa443df51643301942c6fcdcf329f56749b31f8",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "target": {
+          "other": true,
+          "requires_hand": true
+        },
+        "condition": {
+          "op": "REVEAL_CONTROL_AVAILABLE",
+          "args": []
+        },
+        "reveal_control": {
+          "modes": [
+            "COMMON_NAME",
+            "OTHER_UNIQUE"
+          ],
+          "limit": 1,
+          "scope": "PHASE"
+        },
+        "effects": [
+          {
+            "op": "REVEAL_HANDS_THEN_CONTROL",
+            "common_names_discard_all": true,
+            "unique_name_discard_one": true
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_move"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "SELECTED_TARGETS_LIVING"
+          ],
+          "bindings": {
+            "condition": [
+              "condition"
+            ],
+            "target": [
+              "target"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": null,
+            "scope": null
+          }
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "effects",
+            0
+          ],
+          "flow": "REVEALED_HAND_CONTROL"
+        }
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

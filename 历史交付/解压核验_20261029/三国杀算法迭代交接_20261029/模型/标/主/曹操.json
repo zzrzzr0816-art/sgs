@@ -1,0 +1,10 @@
+{
+  "schema_version": "runtime-character/1.0",
+  "template_id": "标/主/曹操",
+  "general_id": "standard.cao_cao",
+  "execution_status": "EXECUTABLE",
+  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":"male","faction":null},
+  "skills": [
+    {"skill_id":"standard.cao_cao.skill_1","name":"奸雄","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"AFTER_DAMAGE"}],"optional":true,"priority":0,"executable_ir":{"stage":"AFTER_DAMAGE","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"world.turn_state.actor"},{"ref":"owner"}]},{"op":"OWNER_USED_DAMAGE_CARD","args":[]},{"op":"NOT_SAME_NAME_USED","args":[]},{"op":"GT","args":[{"op":"OBTAINABLE_DAMAGE_CARD_COUNT","args":[]},0]}]},"effects":[{"op":"GAIN_DAMAGE_SUBCARDS"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"AFTER_DAMAGE"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"rule_notes":["本项目标曹操版本在自己回合使用伤害牌造成伤害后获得可获得的材料牌；不是普通版本的受到伤害后获得伤害牌。","相同牌名的限制按每个出牌阶段刷新；虚拟牌按其实际牌名判断，获得对象是实体材料。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
+  ]
+}

@@ -1,0 +1,411 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "极/权/极何太后",
+  "general_id": "ji.何太后",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "覆胤",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将文本/极/权/极何太后.txt",
+    "sha256": "c660aa780f0c9ca959ef8c1428f0c27e479af1085762cbb27555f517a19a3f94",
+    "raw_text": "极何太后\r\n\r\n【覆胤】 游戏开始时，你可令一名其他角色获得“覆胤”标记。拥有“覆胤”标记的角色跳过其每回合的首个摸牌阶段。你的摸牌阶段，多摸两张牌，若场上有“覆胤”标记，你从这些牌中交给拥有此标记的角色两张牌。\r\n【强忌】 每回合限两次，一名其他角色于其回合外获得手牌后，你可猜测其手牌中牌最多的一种花色，若你猜对，对其造成1点伤害。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.何太后.skill_1",
+      "name": "覆胤",
+      "source_text": "游戏开始时，你可令一名其他角色获得“覆胤”标记。拥有“覆胤”标记的角色跳过其每回合的首个摸牌阶段。你的摸牌阶段，多摸两张牌，若场上有“覆胤”标记，你从这些牌中交给拥有此标记的角色两张牌。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "MATCH_START"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": true,
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "ref": "owner"
+                    }
+                  ],
+                  "min": 1,
+                  "max": 1
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "ADD_MARK",
+                "player": {
+                  "ref": "choice.target"
+                },
+                "mark": "覆胤",
+                "value": 1
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "PHASE_START_DRAW"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "GT",
+                  "args": [
+                    {
+                      "op": "MARK",
+                      "args": [
+                        {
+                          "ref": "event.source"
+                        },
+                        "覆胤"
+                      ]
+                    },
+                    0
+                  ]
+                },
+                {
+                  "op": "FIRST_EVENT",
+                  "args": [
+                    "DRAW_PHASE",
+                    {
+                      "ref": "event.source"
+                    },
+                    "TURN"
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "SKIP_PHASE",
+                "player": {
+                  "ref": "event.source"
+                },
+                "phase": "DRAW",
+                "occurrence": "CURRENT"
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          },
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "DRAW_MODIFY"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.target"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "op": "EVENT_REASON",
+                      "args": []
+                    },
+                    "phase_draw"
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "EVENT_ADD",
+                "field": "count",
+                "value": 2
+              },
+              {
+                "op": "SUBSCRIBE",
+                "node": "DRAW_END",
+                "key": {
+                  "ref": "event.event_id"
+                },
+                "consume": "ONCE",
+                "effects": [
+                  {
+                    "op": "IF",
+                    "condition": {
+                      "op": "GT",
+                      "args": [
+                        {
+                          "op": "COUNT",
+                          "args": [
+                            {
+                              "op": "PLAYERS",
+                              "args": [
+                                {
+                                  "mark": "覆胤"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        0
+                      ]
+                    },
+                    "then": [
+                      {
+                        "op": "SELECT_CARDS",
+                        "choice": {
+                          "id": "cards",
+                          "player": {
+                            "ref": "owner"
+                          },
+                          "type": "CARDS",
+                          "optional": false,
+                          "selector": {
+                            "owner": {
+                              "ref": "owner"
+                            },
+                            "zones": [
+                              "HAND",
+                              "EQUIPMENT"
+                            ],
+                            "min": 2,
+                            "max": 2,
+                            "attributes": "EFFECTIVE",
+                            "allowed": {
+                              "ref": "child.drawn"
+                            }
+                          }
+                        },
+                        "player": {
+                          "ref": "owner"
+                        }
+                      },
+                      {
+                        "op": "MOVE_CARDS",
+                        "cards": {
+                          "ref": "choice.cards"
+                        },
+                        "zone": "HAND",
+                        "owner": {
+                          "op": "PLAYERS",
+                          "args": [
+                            {
+                              "mark": "覆胤"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "otherwise": []
+                  }
+                ],
+                "expires": "CURRENT_EVENT"
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B02"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.何太后.skill_1",
+        "source_sha256": "e8c6d1cfd0000ea0bfd63685790a386d87d48ad67956693738851acd46e73a5c"
+      },
+      "rule_ir_sha256": "6a0cc939dd69934bdbccebaf4ea9f59b0ac2c850fd6c98a7d1ea237921c93829"
+    },
+    {
+      "skill_id": "ji.何太后.skill_2",
+      "name": "强忌",
+      "source_text": "每回合限两次，一名其他角色于其回合外获得手牌后，你可猜测其手牌中牌最多的一种花色，若你猜对，对其造成1点伤害。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "AFTER_CARD_MOVE"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "NE",
+                  "args": [
+                    {
+                      "ref": "event.target"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "NE",
+                  "args": [
+                    {
+                      "op": "TURN_ACTOR",
+                      "args": []
+                    },
+                    {
+                      "ref": "event.target"
+                    }
+                  ]
+                },
+                {
+                  "op": "GT",
+                  "args": [
+                    {
+                      "op": "COUNT",
+                      "args": [
+                        {
+                          "op": "GAINED_CARDS",
+                          "args": [
+                            {
+                              "ref": "event.target"
+                            },
+                            "HAND"
+                          ]
+                        }
+                      ]
+                    },
+                    0
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "suit",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": [
+                    "spade",
+                    "heart",
+                    "club",
+                    "diamond"
+                  ]
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "IF",
+                "condition": {
+                  "op": "IN",
+                  "args": [
+                    {
+                      "ref": "choice.suit"
+                    },
+                    {
+                      "op": "SUIT_MAJORITY",
+                      "args": [
+                        {
+                          "ref": "event.target"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "op": "DAMAGE",
+                    "source": {
+                      "ref": "owner"
+                    },
+                    "target": {
+                      "ref": "event.target"
+                    },
+                    "amount": 1,
+                    "nature": "NORMAL"
+                  }
+                ],
+                "otherwise": []
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 2,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.何太后.skill_2",
+        "source_sha256": "92fe964954ec193242d673aa5c7613a48bf5b25ba46c0ca69f5174b0372e9e9c"
+      },
+      "rule_ir_sha256": "f858c51d0741e283e55bf49c28e31069061d400d06666044f92a29c8ca58d625"
+    }
+  ],
+  "mechanism_contracts": {}
+}

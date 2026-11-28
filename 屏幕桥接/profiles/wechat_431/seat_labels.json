@@ -1,0 +1,42 @@
+{
+  "schema_version": "sgs-seat-labels/1.0",
+  "reference_size": [431, 788],
+  "method": "TEMPLATE_NUMBER_PLUS_OCR_DISTANCE",
+  "note": "四席位姓名条下方固定标签：N号位 距离:N。数字用 profile 内模板匹配，距离用局部 OCR 兜底（可空）。SELF 标签同时给出 own_seat。",
+  "thresholds": {
+    "seat_template": 0.60,
+    "seat_margin": 0.10,
+    "name_template": 0.66,
+    "name_margin": 0.12
+  },
+  "seat_regions": {
+    "TOP": [150, 275, 290, 315],
+    "LEFT": [5, 468, 175, 518],
+    "RIGHT": [290, 462, 431, 512],
+    "SELF": [318, 750, 431, 788]
+  },
+  "seat_templates": {
+    "1": "seat_label_1.png",
+    "2": "seat_label_2.png",
+    "3": "seat_label_3.png",
+    "4": "seat_label_4.png"
+  },
+  "distance_regex": "距离[:：·．]?(\\d{1,2})",
+  "distance_ocr_regions": {
+    "TOP": [195, 275, 290, 315],
+    "LEFT": [60, 468, 175, 518],
+    "RIGHT": [345, 462, 431, 512],
+    "SELF": [350, 750, 431, 788]
+  },
+  "self_name_roi": [300, 595, 352, 700],
+  "self_name_scan": {
+    "pad_left": 0,
+    "pad_right": 0,
+    "prefix_band_height": 18
+  },
+  "variant_prefix_colors": {
+    "界": [[85, 125]]
+  },
+  "prefix_prefixes": ["界", "SP", "神", "谋", "极", "志", "标界", "界限"],
+  "template_backend": "CPU"
+}

@@ -1,0 +1,165 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/竹/嵇康",
+  "general_id": "limited.嵇康",
+  "display_name": "嵇康",
+  "package": "限定",
+  "category": "竹",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "音",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "限定",
+      "sub": "竹",
+      "name": "嵇康",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "音",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/限定/竹/嵇康.txt",
+    "sha256": "924169db542e371e59a75e9c0fa1cd1b333d6a3fbfa4b2cb2f0ea7ea88548002",
+    "raw_text": "嵇康\r\n\r\n【激慨】 锁定技，你的回合外，其他角色不能响应你使用的牌；你的回合内，你不能响应其他角色使用的牌。\r\n【清狂】 出牌阶段，你可以弃置一张牌（每种颜色限一次），并摸两张牌。若如此做，结束阶段，你弃置本回合以此法获得的所有手牌。\r\n【音忆】 当你失去牌时，你获得一个\"音\"标记，音标记上限为5个。一名角色的结束阶段，你可以弃置三个\"音\"标记，并选择一项：1.弃置一张牌并视为对该角色使用一张杀。2.摸一张牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.嵇康.skill_1",
+      "name": "激慨",
+      "source_text": "锁定技，你的回合外，其他角色不能响应你使用的牌；你的回合内，你不能响应其他角色使用的牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/竹/嵇康.txt",
+          "source_sha256": "924169db542e371e59a75e9c0fa1cd1b333d6a3fbfa4b2cb2f0ea7ea88548002",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "limited.嵇康.skill_2",
+      "name": "清狂",
+      "source_text": "出牌阶段，你可以弃置一张牌（每种颜色限一次），并摸两张牌。若如此做，结束阶段，你弃置本回合以此法获得的所有手牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/竹/嵇康.txt",
+          "source_sha256": "924169db542e371e59a75e9c0fa1cd1b333d6a3fbfa4b2cb2f0ea7ea88548002",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property",
+        "card_move"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "limited.嵇康.skill_3",
+      "name": "音忆",
+      "source_text": "当你失去牌时，你获得一个\"音\"标记，音标记上限为5个。一名角色的结束阶段，你可以弃置三个\"音\"标记，并选择一项：1.弃置一张牌并视为对该角色使用一张杀。2.摸一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/竹/嵇康.txt",
+          "source_sha256": "924169db542e371e59a75e9c0fa1cd1b333d6a3fbfa4b2cb2f0ea7ea88548002",
+          "line_start": 5
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property",
+        "card_move",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

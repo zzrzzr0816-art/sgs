@@ -1,0 +1,293 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/SP/SP貂蝉",
+  "general_id": "limited.SP貂蝉",
+  "display_name": "SP貂蝉",
+  "package": "限定",
+  "category": "SP",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": "female",
+    "gender_evidence": "canonical_general_data_20261113",
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "限定",
+      "sub": "SP",
+      "name": "SP貂蝉",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/限定/SP/SP貂蝉.txt",
+    "sha256": "b4c2f071208e807f17f116cb8672cb5da47447685e2072178785dabaf0b811f9",
+    "raw_text": "SP貂蝉\r\n\r\n【离魂】 出牌阶段限一次，你可以弃置一张牌并将你的武将牌[翻面]，若如此做，指定一名男性角色，获得其所有手牌。出牌阶段结束时，你必须为该角色每一点体力分配给其一张牌。\r\n【闭月】 结束阶段，你可以摸X张牌（X=本回合你造成的伤害数+1，至多为3）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.SP貂蝉.skill_1",
+      "name": "离魂",
+      "source_text": "出牌阶段限一次，你可以弃置一张牌并将你的武将牌[翻面]，若如此做，指定一名男性角色，获得其所有手牌。出牌阶段结束时，你必须为该角色每一点体力分配给其一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/SP/SP貂蝉.txt",
+          "source_sha256": "b4c2f071208e807f17f116cb8672cb5da47447685e2072178785dabaf0b811f9",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "limit": 1,
+        "limit_scope": "PHASE",
+        "cards": {
+          "zones": [
+            "HAND",
+            "EQUIPMENT"
+          ],
+          "min": 1,
+          "max": 1
+        },
+        "target": {
+          "male": true,
+          "other": true
+        },
+        "costs": [
+          {
+            "op": "DISCARD_SELECTED"
+          }
+        ],
+        "effects": [
+          {
+            "op": "TURN_OVER",
+            "player": {
+              "ref": "owner"
+            }
+          },
+          {
+            "op": "GAIN_ALL_HAND",
+            "target": {
+              "ref": "args.target"
+            }
+          },
+          {
+            "op": "DEFER_CARD_GIVEBACK",
+            "target": {
+              "ref": "args.target"
+            },
+            "count": {
+              "op": "HP",
+              "args": [
+                {
+                  "ref": "args.target"
+                }
+              ]
+            },
+            "stage": "PHASE_END_PLAY"
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "PHASE_END_PLAY",
+            "optional": false,
+            "when": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "SETTLE_CARD_GIVEBACK"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        },
+        {
+          "event": "PHASE_END_PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "SELECTED_TARGETS_LIVING"
+          ],
+          "bindings": {
+            "cards": [
+              "cards"
+            ],
+            "costs": [
+              "costs"
+            ],
+            "target": [
+              "target"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "PHASE"
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "PHASE_END_PLAY"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "limited.SP貂蝉.skill_2",
+      "name": "闭月",
+      "source_text": "结束阶段，你可以摸X张牌（X=本回合你造成的伤害数+1，至多为3）",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/SP/SP貂蝉.txt",
+          "source_sha256": "b4c2f071208e807f17f116cb8672cb5da47447685e2072178785dabaf0b811f9",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "PHASE_START_FINISH",
+        "optional": true,
+        "when": {
+          "op": "EQ",
+          "args": [
+            {
+              "ref": "event.source"
+            },
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "DRAW",
+            "player": {
+              "ref": "owner"
+            },
+            "count": {
+              "op": "CAP",
+              "args": [
+                {
+                  "op": "ADD",
+                  "args": [
+                    {
+                      "op": "TURN_DAMAGE_DEALT",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        }
+                      ]
+                    },
+                    1
+                  ]
+                },
+                3
+              ]
+            }
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "PHASE_START_FINISH"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_FINISH"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

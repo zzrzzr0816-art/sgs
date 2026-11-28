@@ -1,0 +1,11 @@
+{
+  "schema_version": "runtime-character/1.0",
+  "template_id": "标/华/黄月英",
+  "general_id": "standard.huang_yueying",
+  "execution_status": "EXECUTABLE",
+  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":"female","faction":null},
+  "skills": [
+    {"skill_id":"standard.huang_yueying.skill_1","name":"集智","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"CARD_USING"}],"optional":true,"priority":0,"executable_ir":{"stage":"CARD_USING","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"event.payload.card_view.category"},"锦囊牌"]},{"op":"NOT_IN","args":[{"ref":"event.payload.name"},["乐不思蜀","兵粮寸断","闪电"]]}]},"effects":[{"op":"DRAW","player":{"ref":"owner"},"count":1}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"CARD_USING"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"rule_notes":["自己在 CARD_USING 节点使用非延时锦囊时可摸1张；打出牌、被锦囊指定及使用延时锦囊不满足此分支。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
+    {"skill_id":"standard.huang_yueying.skill_2","name":"奇才","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"RULE_QUERY"}],"optional":false,"priority":0,"executable_ir":{"queries":[{"property":"trick_distance_unlimited","value":true}]},"event_branches":[{"branch_id":"B00","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"trick_distance_unlimited"},"ir_path":["queries",0],"optional":false}],"resolution_links":[],"rule_notes":["持续解除锦囊的距离限制；仍需满足锦囊的合法目标、区域和使用时机。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
+  ]
+}

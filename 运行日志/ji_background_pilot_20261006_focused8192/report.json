@@ -1,0 +1,200 @@
+{
+  "model": "deepseek-flash",
+  "max_calls": 3,
+  "background": [
+    {
+      "case_id": "defend_keep_only_dodge",
+      "audit": [
+        {
+          "actor": "P1",
+          "source_snapshot": {
+            "actor": "P1",
+            "team": [
+              "P1",
+              "P4"
+            ],
+            "players": {
+              "P1": {
+                "gender": "male",
+                "alive": true,
+                "hp": 1,
+                "max_hp": 4,
+                "hand_count": 1,
+                "general_id": "ji.张春华",
+                "skill_revision": "user_text_20261005",
+                "skill_state": "user_text_enabled",
+                "equipment": [],
+                "judgment": [],
+                "chained": false,
+                "initial_position": 1,
+                "turn_disabled_nonlocked": false,
+                "zhichi_active": false,
+                "ji_qingshi_used": 0,
+                "ji_empty_hand_seen": false,
+                "ji_qingjue_used": true,
+                "ji_skip_draw": false
+              },
+              "P2": {
+                "gender": "male",
+                "alive": true,
+                "hp": 1,
+                "max_hp": 4,
+                "hand_count": 0,
+                "general_id": "standard.zhang_fei",
+                "skill_revision": "user_text_20261005",
+                "skill_state": "none_confirmed_fixture",
+                "equipment": [],
+                "judgment": [],
+                "chained": false,
+                "initial_position": 2,
+                "turn_disabled_nonlocked": false,
+                "zhichi_active": false
+              },
+              "P3": {
+                "gender": "male",
+                "alive": true,
+                "hp": 4,
+                "max_hp": 4,
+                "hand_count": 0,
+                "general_id": "standard.huang_gai",
+                "skill_revision": "user_text_20261005",
+                "skill_state": "none_confirmed_fixture",
+                "equipment": [],
+                "judgment": [],
+                "chained": false,
+                "initial_position": 3,
+                "turn_disabled_nonlocked": false,
+                "zhichi_active": false
+              },
+              "P4": {
+                "gender": "male",
+                "alive": true,
+                "hp": 4,
+                "max_hp": 4,
+                "hand_count": 0,
+                "general_id": "standard.huang_zhong",
+                "skill_revision": "user_text_20261005",
+                "skill_state": "none_confirmed_fixture",
+                "equipment": [],
+                "judgment": [],
+                "chained": false,
+                "initial_position": 4,
+                "turn_disabled_nonlocked": false,
+                "zhichi_active": false
+              }
+            },
+            "visible_hands": {
+              "P1": [
+                {
+                  "uid": "flash",
+                  "name": "闪",
+                  "suit": "heart",
+                  "rank": 2
+                }
+              ],
+              "P4": []
+            },
+            "seat_order": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ],
+            "teams": [
+              [
+                "P1",
+                "P4"
+              ],
+              [
+                "P2",
+                "P3"
+              ]
+            ],
+            "current_player": "P2",
+            "current_phase": "play",
+            "phase_id": "initial",
+            "slash_used": 1,
+            "alcohol_used": 0,
+            "drunk": {},
+            "skill_counters": {
+              "zhiheng": 0,
+              "shemao": 0
+            },
+            "phase_skill_used": {
+              "P1": [],
+              "P2": [],
+              "P3": [],
+              "P4": []
+            },
+            "round_skill_used": {},
+            "round_id": 1,
+            "turn_damaged_roles": [],
+            "response_window": {
+              "active": true,
+              "window_id": "W10",
+              "actor": "P1",
+              "source": "P2",
+              "target": "P2",
+              "required_operation": "use_card",
+              "card_name": "杀",
+              "remaining": 1,
+              "kind": "skill_choice",
+              "source_hand_count_at_target_specified": 0,
+              "target_hand_count_at_target_specified": 0,
+              "ignore_armor": false,
+              "armor_attempted": false,
+              "skill_choice": "ji_zch_offer",
+              "source_skill": "ji.张春华.skill_2",
+              "qingshi_card_targets": [
+                "P1"
+              ],
+              "qingshi_timing": "单目标牌已使用并指定目标，响应前；弃牌不会撤销该次用牌",
+              "qingshi_x": 3,
+              "qingshi_other": "P2"
+            },
+            "public_history": [],
+            "harvest_pool": [],
+            "turn_skips": {},
+            "hidden_information": [
+              "enemy_hands",
+              "deck_order",
+              "future_draws"
+            ]
+          },
+          "status": "failed",
+          "error": "AIError: provider_unavailable_or_timeout",
+          "elapsed_ms": 5020
+        }
+      ],
+      "provider_observation": {
+        "request": {
+          "max_tokens": 8192,
+          "thinking": {
+            "type": "enabled"
+          },
+          "reasoning_effort": "high",
+          "input_chars": 3744
+        },
+        "error_type": "SSLError",
+        "elapsed_ms": 5020
+      }
+    }
+  ],
+  "rows": [],
+  "scope": "2 fixed windows x 2 repeats x baseline/advisory; 2 background jobs. Offline warmup waits for plan; does not prove enough opponent-turn time or winrate.",
+  "foreground": "7s budget, no thinking, model always selects latest legal candidate",
+  "background_config": {
+    "effort": "high",
+    "generation_tokens": 8192,
+    "timeout_seconds": 55
+  },
+  "transport": "requests TLS verification on, redirects off, no retries",
+  "summary": {
+    "background_advisory": {
+      "valid_7s": 0,
+      "recommended": 0,
+      "severe": 0,
+      "calls": 0
+    }
+  }
+}

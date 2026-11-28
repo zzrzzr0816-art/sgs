@@ -1,0 +1,164 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "万象/离/孙鲁育",
+  "general_id": "myriad.孙鲁育",
+  "display_name": "孙鲁育",
+  "package": "万象",
+  "category": "离",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "万象",
+      "sub": "离",
+      "name": "孙鲁育",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/万象/离/孙鲁育.txt",
+    "sha256": "3bbfbd616c8268312371857c0be20aa093e81c976faed0cc12ac5fa44be46e23",
+    "raw_text": "孙鲁育\r\n\r\n【魅步】 其他角色的出牌阶段开始时，若你在其攻击范围内，你可以弃置一张牌，令其本回合视为拥有技能[止息]。其因“止息”弃置的牌，你获得之。\r\n【止息】 锁定技，你使用【杀】或锦囊牌时须弃置一张手牌，否则此牌无效。\r\n【穆穆】 出牌阶段开始时，你可以选择一项：1.弃置场上一张装备牌，然后本阶段出杀次数+1；2.获得场上一张装备牌。\r\n（注：[止息]为【魅步】令其他角色本回合临时拥有的技能，描述取自技能浮窗截图。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.孙鲁育.skill_1",
+      "name": "魅步",
+      "source_text": "其他角色的出牌阶段开始时，若你在其攻击范围内，你可以弃置一张牌，令其本回合视为拥有技能[止息]。其因“止息”弃置的牌，你获得之。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/离/孙鲁育.txt",
+          "source_sha256": "3bbfbd616c8268312371857c0be20aa093e81c976faed0cc12ac5fa44be46e23",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property",
+        "card_move"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myriad.孙鲁育.skill_2",
+      "name": "止息",
+      "source_text": "锁定技，你使用【杀】或锦囊牌时须弃置一张手牌，否则此牌无效。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/离/孙鲁育.txt",
+          "source_sha256": "3bbfbd616c8268312371857c0be20aa093e81c976faed0cc12ac5fa44be46e23",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myriad.孙鲁育.skill_3",
+      "name": "穆穆",
+      "source_text": "出牌阶段开始时，你可以选择一项：1.弃置场上一张装备牌，然后本阶段出杀次数+1；2.获得场上一张装备牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/离/孙鲁育.txt",
+          "source_sha256": "3bbfbd616c8268312371857c0be20aa093e81c976faed0cc12ac5fa44be46e23",
+          "line_start": 5
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

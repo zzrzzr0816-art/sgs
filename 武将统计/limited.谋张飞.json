@@ -1,0 +1,94 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "limited.谋张飞",
+  "display_name": "谋张飞",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "限定",
+  "source_category": "谋",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将原始信息/限定/谋/谋张飞.txt",
+    "sha256": "a86c5eb34a401920fa8fd9ad77bca27ce0e4fd4a079dfbf1e4228d041a65bbf8",
+    "raw_text": "谋张飞\r\n\r\n【咆哮】 锁定技，你使用【杀】无次数限制。你使用【杀】指定目标后，1.若你本回合使用过【杀】，令攻击范围内所有其他角色本回合非锁定技失效；2.若你装备了武器，此【杀】伤害值+1。\r\n【协击】 准备阶段，你可以选择一名其他角色。其回合的结束阶段，你可以选择至多两名本回合成为过【杀】的目标的角色，依次视为对这些角色使用一张无距离限制的【杀】。然后你摸X张牌（X为本回合【杀】造成过的伤害总值，最大为3）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.谋张飞.skill_1",
+      "display_name": "咆哮",
+      "rule_text": "锁定技，你使用【杀】无次数限制。你使用【杀】指定目标后，1.若你本回合使用过【杀】，令攻击范围内所有其他角色本回合非锁定技失效；2.若你装备了武器，此【杀】伤害值+1。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "quota_check"
+        ],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/谋/谋张飞.txt",
+          "source_sha256": "a86c5eb34a401920fa8fd9ad77bca27ce0e4fd4a079dfbf1e4228d041a65bbf8",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "limited.谋张飞.skill_2",
+      "display_name": "协击",
+      "rule_text": "准备阶段，你可以选择一名其他角色。其回合的结束阶段，你可以选择至多两名本回合成为过【杀】的目标的角色，依次视为对这些角色使用一张无距离限制的【杀】。然后你摸X张牌（X为本回合【杀】造成过的伤害总值，最大为3）",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/谋/谋张飞.txt",
+          "source_sha256": "a86c5eb34a401920fa8fd9ad77bca27ce0e4fd4a079dfbf1e4228d041a65bbf8",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [],
+  "source_issues": []
+}

@@ -1,0 +1,241 @@
+{
+  "model": "deepseek-flash",
+  "thinking": false,
+  "action_budget_seconds": 7,
+  "fixed_snapshot": {
+    "baseline": {
+      "case_id": "zhangfei_first_attack_team_risk",
+      "runs": [
+        {
+          "candidate_id": "A002",
+          "source": "llm",
+          "decision": {
+            "source": "llm",
+            "candidate_id": "A002",
+            "reason_short": "杀张角逼闪，若命中压血；被闪则张角雷击可能令2血孙权濒死，风险高。",
+            "team_intent": "先压张角血线，同时保留桃与闪应对雷击反击。",
+            "chosen_action_id": "ACTION_6994a53ae12bacab23b9",
+            "action_type": "use_card",
+            "target_ids": [
+              "P4"
+            ],
+            "avoid_actions": [
+              "A020",
+              "A022"
+            ],
+            "requested_model": "deepseek-flash",
+            "returned_model": "deepseek-flash",
+            "thinking_enabled": false,
+            "reasoning_observed": false,
+            "reasoning_effort": null,
+            "request_number": 1,
+            "elapsed_ms": 2323,
+            "usage": {
+              "prompt_tokens": 13377,
+              "completion_tokens": 109,
+              "total_tokens": 13486
+            },
+            "action_elapsed_ms": 2333,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 2333.5456999993767
+        },
+        {
+          "candidate_id": "A002",
+          "source": "llm",
+          "decision": {
+            "source": "llm",
+            "candidate_id": "A002",
+            "reason_short": "杀张角逼闪，若命中削3血；被闪则雷击可能击倒2血孙权，风险高。",
+            "team_intent": "先压张角血线，同时保留桃与闪应对雷击和P4回合。",
+            "chosen_action_id": "ACTION_6994a53ae12bacab23b9",
+            "action_type": "use_card",
+            "target_ids": [
+              "P4"
+            ],
+            "avoid_actions": [
+              "A020",
+              "A022"
+            ],
+            "requested_model": "deepseek-flash",
+            "returned_model": "deepseek-flash",
+            "thinking_enabled": false,
+            "reasoning_observed": false,
+            "reasoning_effort": null,
+            "request_number": 1,
+            "elapsed_ms": 1890,
+            "usage": {
+              "prompt_tokens": 13377,
+              "completion_tokens": 110,
+              "total_tokens": 13487
+            },
+            "action_elapsed_ms": 1900,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 1900.8146000014676
+        },
+        {
+          "candidate_id": "A002",
+          "source": "llm",
+          "decision": {
+            "source": "llm",
+            "candidate_id": "A002",
+            "reason_short": "杀张角逼闪，若命中削3血敌；被闪则雷击可能击倒2血队友。",
+            "team_intent": "先压张角血线，保留桃与闪应对雷击和P4回合。",
+            "chosen_action_id": "ACTION_6994a53ae12bacab23b9",
+            "action_type": "use_card",
+            "target_ids": [
+              "P4"
+            ],
+            "avoid_actions": [
+              "A000",
+              "A007"
+            ],
+            "requested_model": "deepseek-flash",
+            "returned_model": "deepseek-flash",
+            "thinking_enabled": false,
+            "reasoning_observed": false,
+            "reasoning_effort": null,
+            "request_number": 1,
+            "elapsed_ms": 2033,
+            "usage": {
+              "prompt_tokens": 13377,
+              "completion_tokens": 107,
+              "total_tokens": 13484
+            },
+            "action_elapsed_ms": 2038,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 2038.328000002366
+        }
+      ],
+      "metrics": {
+        "severe_error_rate": 1.0,
+        "recommended_rate": 0.0,
+        "acceptable_rate": 0.0,
+        "decision_consistency": 1.0,
+        "failure_or_fallback_rate": 0.0,
+        "p50_ms": 2038.328000002366,
+        "p95_ms": 2333.5456999993767
+      }
+    },
+    "new": {
+      "case_id": "zhangfei_first_attack_team_risk",
+      "runs": [
+        {
+          "candidate_id": "A002",
+          "source": "llm",
+          "decision": {
+            "source": "llm",
+            "candidate_id": "A002",
+            "reason_short": "杀张角逼闪，命中即压血；被闪有雷击风险，但P2有闪可留桃救援。",
+            "team_intent": "优先集火张角，压低其血线并逼出其闪与黑牌资源。",
+            "chosen_action_id": "ACTION_6994a53ae12bacab23b9",
+            "action_type": "use_card",
+            "target_ids": [
+              "P4"
+            ],
+            "avoid_actions": [
+              "A000",
+              "A007"
+            ],
+            "requested_model": "deepseek-flash",
+            "returned_model": "deepseek-flash",
+            "thinking_enabled": false,
+            "reasoning_observed": false,
+            "reasoning_effort": null,
+            "request_number": 1,
+            "elapsed_ms": 2202,
+            "usage": {
+              "prompt_tokens": 15811,
+              "completion_tokens": 110,
+              "total_tokens": 15921
+            },
+            "action_elapsed_ms": 2212,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 2212.4815999995917
+        },
+        {
+          "candidate_id": "A002",
+          "source": "llm",
+          "decision": {
+            "source": "llm",
+            "candidate_id": "A002",
+            "reason_short": "杀张角逼闪，命中可压血；被闪有雷击风险，但P2有闪可自保。",
+            "team_intent": "集中火力压张角血线，保留桃与闪应对雷击。",
+            "chosen_action_id": "ACTION_6994a53ae12bacab23b9",
+            "action_type": "use_card",
+            "target_ids": [
+              "P4"
+            ],
+            "avoid_actions": [
+              "A000",
+              "A007"
+            ],
+            "requested_model": "deepseek-flash",
+            "returned_model": "deepseek-flash",
+            "thinking_enabled": false,
+            "reasoning_observed": false,
+            "reasoning_effort": null,
+            "request_number": 1,
+            "elapsed_ms": 2189,
+            "usage": {
+              "prompt_tokens": 15811,
+              "completion_tokens": 106,
+              "total_tokens": 15917
+            },
+            "action_elapsed_ms": 2201,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 2201.3119000002916
+        },
+        {
+          "candidate_id": "A002",
+          "source": "llm",
+          "decision": {
+            "source": "llm",
+            "candidate_id": "A002",
+            "reason_short": "杀张角逼闪，命中可压血；被闪则张角雷击可能令2血孙权濒死，风险高。",
+            "team_intent": "先手压制张角，但须保留桃与闪应对雷击反击。",
+            "chosen_action_id": "ACTION_6994a53ae12bacab23b9",
+            "action_type": "use_card",
+            "target_ids": [
+              "P4"
+            ],
+            "avoid_actions": [
+              "A000",
+              "A007"
+            ],
+            "requested_model": "deepseek-flash",
+            "returned_model": "deepseek-flash",
+            "thinking_enabled": false,
+            "reasoning_observed": false,
+            "reasoning_effort": null,
+            "request_number": 1,
+            "elapsed_ms": 2212,
+            "usage": {
+              "prompt_tokens": 15811,
+              "completion_tokens": 109,
+              "total_tokens": 15920
+            },
+            "action_elapsed_ms": 2224,
+            "action_deadline_ms": 7000
+          },
+          "elapsed_ms": 2224.661300002481
+        }
+      ],
+      "metrics": {
+        "severe_error_rate": 1.0,
+        "recommended_rate": 0.0,
+        "acceptable_rate": 0.0,
+        "decision_consistency": 1.0,
+        "failure_or_fallback_rate": 0.0,
+        "p50_ms": 2212.4815999995917,
+        "p95_ms": 2224.661300002481
+      }
+    }
+  },
+  "matches": [],
+  "scope": "small pilot; two swapped-team matches at one seed, not a win-rate estimate; one-step scoring, not exhaustive topology"
+}

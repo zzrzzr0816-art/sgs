@@ -1,0 +1,493 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "极/智/极荀彧",
+  "general_id": "ji.荀彧",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将原始信息/极/智/极荀彧.txt",
+    "sha256": "d565fa5c84ee27cda1b4fc84d2beb0218ccd0a74a005bfee696095ef2689b95a",
+    "raw_text": "极荀彧\r\n\r\n【王佐】 每回合限一次，你可以跳过摸牌阶段、出牌阶段、弃牌阶段中的一个，然后令一名其他角色获得一个相同的阶段。\r\n【举贤】 你的回合内，其他角色的牌因使用、打出或弃置而进入弃牌堆时，你获得之（至多为3）。\r\n【先识】 每轮限一次，一名其他角色的摸牌阶段开始时，你可以观看牌堆顶三张牌并用任意张手牌替换其中等量的牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.荀彧.skill_1",
+      "name": "王佐",
+      "source_text": "每回合限一次，你可以跳过摸牌阶段、出牌阶段、弃牌阶段中的一个，然后令一名其他角色获得一个相同的阶段。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "PHASE_START_DRAW"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "ref": "owner"
+                    }
+                  ],
+                  "min": 1,
+                  "max": 1
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "SKIP_PHASE",
+                "player": {
+                  "ref": "owner"
+                },
+                "phase": "DRAW",
+                "occurrence": "CURRENT"
+              },
+              {
+                "op": "INSERT_PHASE",
+                "player": {
+                  "ref": "choice.target"
+                },
+                "phase": "DRAW",
+                "after": "CURRENT_SKILL_RESOLUTION",
+                "counts_as_normal_phase": false
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "PHASE_START_PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "ref": "owner"
+                    }
+                  ],
+                  "min": 1,
+                  "max": 1
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "SKIP_PHASE",
+                "player": {
+                  "ref": "owner"
+                },
+                "phase": "PLAY",
+                "occurrence": "CURRENT"
+              },
+              {
+                "op": "INSERT_PHASE",
+                "player": {
+                  "ref": "choice.target"
+                },
+                "phase": "PLAY",
+                "after": "CURRENT_SKILL_RESOLUTION",
+                "counts_as_normal_phase": false
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          },
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "PHASE_START_DISCARD"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "ref": "owner"
+                    }
+                  ],
+                  "min": 1,
+                  "max": 1
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "SKIP_PHASE",
+                "player": {
+                  "ref": "owner"
+                },
+                "phase": "DISCARD",
+                "occurrence": "CURRENT"
+              },
+              {
+                "op": "INSERT_PHASE",
+                "player": {
+                  "ref": "choice.target"
+                },
+                "phase": "DISCARD",
+                "after": "CURRENT_SKILL_RESOLUTION",
+                "counts_as_normal_phase": false
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B02"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.荀彧.skill_1",
+        "source_sha256": "cd91aceecddf7fc836e2f55d312ad9fcd3069af0f769dc96953e0e4acefda28d"
+      },
+      "rule_ir_sha256": "27dcb2468c483c3a15be2b4ac4fdfcb87c8efb6b1d5a361edc06c6a0d66f2b4a"
+    },
+    {
+      "skill_id": "ji.荀彧.skill_2",
+      "name": "举贤",
+      "source_text": "你的回合内，其他角色的牌因使用、打出或弃置而进入弃牌堆时，你获得之（至多为3）。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "AFTER_CARD_MOVE"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "NE",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "IN",
+                  "args": [
+                    {
+                      "op": "EVENT_REASON",
+                      "args": []
+                    },
+                    [
+                      "use",
+                      "play",
+                      "discard"
+                    ]
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "MOVE_CARDS",
+                "cards": {
+                  "op": "SELECT",
+                  "args": [
+                    {
+                      "op": "GAINED_CARDS",
+                      "args": [
+                        null,
+                        "DISCARD_PILE"
+                      ]
+                    },
+                    {
+                      "from_owner_not": {
+                        "ref": "owner"
+                      },
+                      "reason_in": [
+                        "use",
+                        "play",
+                        "discard"
+                      ]
+                    }
+                  ]
+                },
+                "zone": "HAND",
+                "owner": {
+                  "ref": "owner"
+                },
+                "max_count": 3,
+                "selection": "OWNER_CHOICE_IF_EXCESS"
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [
+          "JUXIAN_THREE_CARD_CAP_SCOPE_NOT_SPECIFIED"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.荀彧.skill_2",
+        "source_sha256": "6c1db1b80f3fc8ddc94aa9a636276647ba4e83aab47b7b2b0e049112977cedfa"
+      },
+      "rule_ir_sha256": "ed8063570184bd7a4fb1a4e96d9c4e274bf9131e6ff2ec40ffea3ce218ea4abc"
+    },
+    {
+      "skill_id": "ji.荀彧.skill_3",
+      "name": "先识",
+      "source_text": "每轮限一次，一名其他角色的摸牌阶段开始时，你可以观看牌堆顶三张牌并用任意张手牌替换其中等量的牌。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "PHASE_START_DRAW"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "NE",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "hand",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "CARDS",
+                "optional": false,
+                "selector": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND"
+                  ],
+                  "min": 0,
+                  "max": 3,
+                  "attributes": "EFFECTIVE"
+                }
+              },
+              {
+                "id": "top",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "CARDS",
+                "optional": false,
+                "selector": {
+                  "owner": null,
+                  "zones": [
+                    "DRAW_PILE"
+                  ],
+                  "min": 0,
+                  "max": {
+                    "op": "COUNT",
+                    "args": [
+                      {
+                        "ref": "choice.hand"
+                      }
+                    ]
+                  },
+                  "attributes": "EFFECTIVE",
+                  "allowed": {
+                    "op": "TOP_CARDS",
+                    "args": [
+                      3
+                    ]
+                  }
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "PRIVATE_VIEW",
+                "player": {
+                  "ref": "owner"
+                },
+                "cards": {
+                  "op": "TOP_CARDS",
+                  "args": [
+                    3
+                  ]
+                },
+                "result": "viewed"
+              },
+              {
+                "op": "SWAP_CARDS",
+                "a": {
+                  "ref": "choice.hand"
+                },
+                "b": {
+                  "ref": "choice.top"
+                },
+                "maintain_deck_positions": true,
+                "equal_counts": true,
+                "simultaneous": true
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "ROUND",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.荀彧.skill_3",
+        "source_sha256": "97b90b1fd4c5eb06fb2eb36384e390a69e3e68cf61b533cc24399b0fa5be643b"
+      },
+      "rule_ir_sha256": "43a6d87bdcd81c5a538da36c5bb52a29665399801005858e2a59af231e125a27"
+    }
+  ],
+  "mechanism_contracts": {}
+}

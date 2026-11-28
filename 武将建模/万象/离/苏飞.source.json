@@ -1,0 +1,268 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "万象/离/苏飞",
+  "general_id": "myriad.苏飞",
+  "display_name": "苏飞",
+  "package": "万象",
+  "category": "离",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "诤荐",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "万象",
+      "sub": "离",
+      "name": "苏飞",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "诤荐",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/万象/离/苏飞.txt",
+    "sha256": "cc33fbaaba6cbf54890b86ee0055492067f1486cbae6ee035f3382e9f9432e62",
+    "raw_text": "苏飞\r\n\r\n【诤荐】 锁定技，结束阶段，你选择一名角色。你的下个回合开始时，该角色摸x张牌（x为其成为“诤荐”目标后使用或打出牌的数量，至多为其体力上限且不大于5）。\r\n【告援】 当你成为【杀】的目标时，你可以弃一张牌，将此【杀】转移给有“诤荐”标记的角色（不能是此【杀】的使用者）。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.苏飞.skill_1",
+      "name": "诤荐",
+      "source_text": "锁定技，结束阶段，你选择一名角色。你的下个回合开始时，该角色摸x张牌（x为其成为“诤荐”目标后使用或打出牌的数量，至多为其体力上限且不大于5）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/离/苏飞.txt",
+          "source_sha256": "cc33fbaaba6cbf54890b86ee0055492067f1486cbae6ee035f3382e9f9432e62",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "PHASE_START_FINISH",
+        "optional": false,
+        "when": {
+          "op": "EQ",
+          "args": [
+            {
+              "ref": "event.source"
+            },
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "LI_ZHENGJIAN"
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "TURN_START",
+            "optional": false,
+            "when": {
+              "op": "LI_ZHENGJIAN_RESOLVE_READY",
+              "args": [
+                {
+                  "ref": "owner"
+                },
+                "myriad.sufei.zhengjian"
+              ]
+            },
+            "effects": [
+              {
+                "op": "LI_ZHENGJIAN_RESOLVE"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_MANDATORY",
+      "timing": [
+        {
+          "event": "PHASE_START_FINISH"
+        },
+        {
+          "event": "TURN_START"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "PHASE_START_FINISH"
+          },
+          "ir_path": [],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "TURN_START"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "myriad.苏飞.skill_2",
+      "name": "告援",
+      "source_text": "当你成为【杀】的目标时，你可以弃一张牌，将此【杀】转移给有“诤荐”标记的角色（不能是此【杀】的使用者）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/离/苏飞.txt",
+          "source_sha256": "cc33fbaaba6cbf54890b86ee0055492067f1486cbae6ee035f3382e9f9432e62",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "listeners": [
+          {
+            "stage": "BECOME_TARGET_CONFIRMING",
+            "optional": true,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.target"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "IN",
+                  "args": [
+                    {
+                      "ref": "event.payload.card_view.name"
+                    },
+                    [
+                      "杀",
+                      "火杀",
+                      "雷杀"
+                    ]
+                  ]
+                },
+                {
+                  "op": "NE",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "LI_GAOYUAN_READY",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "myriad.sufei.zhengjian"
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "LI_GAOYUAN"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "BECOME_TARGET_CONFIRMING"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "BECOME_TARGET_CONFIRMING"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

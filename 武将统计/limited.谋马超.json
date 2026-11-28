@@ -1,0 +1,98 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "limited.谋马超",
+  "display_name": "谋马超",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "限定",
+  "source_category": "谋",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将原始信息/限定/谋/谋马超.txt",
+    "sha256": "397cb8dd133d508314e7b7c4edf73a748431110785b3d9d8832a05387e1f2b9e",
+    "raw_text": "谋马超\r\n\r\n【铁骑】 你使用【杀】指定其他角色为目标后，你可令其本回合内非锁定技失效、不能使用【闪】响应此【杀】，并与你进行[谋弈]：直取敌营：你获得其一张牌。扰阵疲敌：你摸两张牌。\r\n【马术】 锁定技，你计算与其他角色的距离-1。\r\n（机制说明·谋弈：技能发动人和目标角色分别从多个选项中选择一项。若双方选择的选项相同，则无事发生；否则执行技能发动人所选择的选项的效果。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.谋马超.skill_1",
+      "display_name": "铁骑",
+      "rule_text": "你使用【杀】指定其他角色为目标后，你可令其本回合内非锁定技失效、不能使用【闪】响应此【杀】，并与你进行[谋弈]：直取敌营：你获得其一张牌。扰阵疲敌：你摸两张牌。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "target_specified"
+        ],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/谋/谋马超.txt",
+          "source_sha256": "397cb8dd133d508314e7b7c4edf73a748431110785b3d9d8832a05387e1f2b9e",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "limited.谋马超.skill_2",
+      "display_name": "马术",
+      "rule_text": "锁定技，你计算与其他角色的距离-1。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "distance_check"
+        ],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/谋/谋马超.txt",
+          "source_sha256": "397cb8dd133d508314e7b7c4edf73a748431110785b3d9d8832a05387e1f2b9e",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [
+    "（机制说明·谋弈：技能发动人和目标角色分别从多个选项中选择一项。若双方选择的选项相同，则无事发生；否则执行技能发动人所选择的选项的效果。）"
+  ],
+  "source_issues": []
+}

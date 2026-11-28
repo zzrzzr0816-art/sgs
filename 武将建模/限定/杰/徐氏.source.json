@@ -1,0 +1,269 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/杰/徐氏",
+  "general_id": "limited.徐氏",
+  "display_name": "徐氏",
+  "package": "限定",
+  "category": "杰",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "限定",
+      "sub": "杰",
+      "name": "徐氏",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/限定/杰/徐氏.txt",
+    "sha256": "e8ba3e9c2ae8769b22989b6cb61f78e4a08d7077b913794afdd4a3522f25269c",
+    "raw_text": "徐氏\r\n\r\n【问卦】 任意角色的出牌阶段限一次，其可以交给你一张牌，然后你可以将一张牌置于牌堆顶或牌堆底，你与其从另一端各摸一张牌。\r\n【伏诛】 一名角色的结束阶段，若牌堆剩余牌数不大于\"问卦\"发动次数的二十倍，则你可以依次对其使用牌堆中所有的【杀】（不能超过游戏人数），然后重新记录【问卦】的发动次数，并将牌堆重新洗牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.徐氏.skill_1",
+      "name": "问卦",
+      "source_text": "任意角色的出牌阶段限一次，其可以交给你一张牌，然后你可以将一张牌置于牌堆顶或牌堆底，你与其从另一端各摸一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/杰/徐氏.txt",
+          "source_sha256": "e8ba3e9c2ae8769b22989b6cb61f78e4a08d7077b913794afdd4a3522f25269c",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "listeners": [
+          {
+            "stage": "PHASE_START_PLAY",
+            "optional": false,
+            "limit": 1,
+            "limit_scope": "PHASE",
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "world.turn_state.actor"
+                    }
+                  ]
+                },
+                {
+                  "op": "LIVING",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    }
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "WENGUA"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "PASSIVE_MODIFIER",
+      "timing": [
+        {
+          "event": "PHASE_START_PLAY"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "PHASE_START_PLAY"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "PHASE",
+            "increment": "ON_ACCEPTED_ACTIVATION"
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "limited.徐氏.skill_2",
+      "name": "伏诛",
+      "source_text": "一名角色的结束阶段，若牌堆剩余牌数不大于\"问卦\"发动次数的二十倍，则你可以依次对其使用牌堆中所有的【杀】（不能超过游戏人数），然后重新记录【问卦】的发动次数，并将牌堆重新洗牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/杰/徐氏.txt",
+          "source_sha256": "e8ba3e9c2ae8769b22989b6cb61f78e4a08d7077b913794afdd4a3522f25269c",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "PHASE_START_FINISH",
+        "optional": true,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "LIVING",
+              "args": [
+                {
+                  "ref": "event.source"
+                }
+              ]
+            },
+            {
+              "op": "COUNT_GE_MULTIPLE",
+              "args": [
+                {
+                  "op": "STATE_COUNT",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "#wengua_count"
+                  ]
+                },
+                20
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "FUZHU"
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "CARD_USE_END",
+            "optional": false,
+            "when": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "FUZHU_FLUSH"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "PHASE_START_FINISH"
+        },
+        {
+          "event": "CARD_USE_END"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_FINISH"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "CARD_USE_END"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

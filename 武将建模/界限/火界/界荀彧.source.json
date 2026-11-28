@@ -1,0 +1,219 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "界限/火界/界荀彧",
+  "general_id": "boundary.界荀彧",
+  "display_name": "界荀彧",
+  "package": "界限",
+  "category": "火界",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "界限",
+      "sub": "火界",
+      "name": "界荀彧",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/界限/火界/界荀彧.txt",
+    "sha256": "0c4fde9fd6334b5fcf00f12bedaf32f1068643058654654b9a7ff2ad6cb3d833",
+    "raw_text": "界荀彧\r\n\r\n【驱虎】 出牌阶段限一次，你可以与一名体力值大于你的角色拼点。若你赢，该角色对其攻击范围内你选择的一名角色造成1点伤害；若你没赢，该角色对你造成1点伤害。\r\n【节命】 当你受到1点伤害后，你可以令一名角色摸两张牌，然后若其手牌数小于其体力上限，则你摸一张牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "boundary.界荀彧.skill_1",
+      "name": "驱虎",
+      "source_text": "出牌阶段限一次，你可以与一名体力值大于你的角色拼点。若你赢，该角色对其攻击范围内你选择的一名角色造成1点伤害；若你没赢，该角色对你造成1点伤害。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/界限/火界/界荀彧.txt",
+          "source_sha256": "0c4fde9fd6334b5fcf00f12bedaf32f1068643058654654b9a7ff2ad6cb3d833",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "limit": 1,
+        "limit_scope": "PHASE",
+        "requires_hand": true,
+        "target": {
+          "other": true,
+          "count": 1,
+          "requires_hand": true
+        },
+        "contest": {
+          "participants": "OWNER_AND_TARGETS",
+          "target_max": 1,
+          "target_hp_greater": true
+        },
+        "effects": [
+          {
+            "op": "CONTEST_RESOLVE"
+          },
+          {
+            "op": "QUHU_RESULT"
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "SELECTED_TARGETS_LIVING"
+          ],
+          "bindings": {
+            "target": [
+              "target"
+            ],
+            "requires_hand": [
+              "requires_hand"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "PHASE"
+          }
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "effects",
+            0
+          ],
+          "flow": "COMMITTED_CONTEST"
+        }
+      ]
+    },
+    {
+      "skill_id": "boundary.界荀彧.skill_2",
+      "name": "节命",
+      "source_text": "当你受到1点伤害后，你可以令一名角色摸两张牌，然后若其手牌数小于其体力上限，则你摸一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/界限/火界/界荀彧.txt",
+          "source_sha256": "0c4fde9fd6334b5fcf00f12bedaf32f1068643058654654b9a7ff2ad6cb3d833",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "AFTER_DAMAGE",
+        "optional": true,
+        "repeat": {
+          "ref": "event.payload.final_amount"
+        },
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "GT",
+              "args": [
+                {
+                  "ref": "event.payload.final_amount"
+                },
+                0
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "JIEMING_JIE"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "AFTER_DAMAGE"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "AFTER_DAMAGE"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "repeat": [
+              "repeat"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

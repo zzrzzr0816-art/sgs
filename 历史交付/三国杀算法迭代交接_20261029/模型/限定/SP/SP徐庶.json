@@ -1,0 +1,128 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/SP/SP徐庶",
+  "general_id": "limited.SP徐庶",
+  "display_name": "SP徐庶",
+  "package": "限定",
+  "category": "SP",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "限定",
+      "sub": "SP",
+      "name": "SP徐庶",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/限定/SP/SP徐庶.txt",
+    "sha256": "7f0ae38ee1ae7d9779a0acf27270e767b61b47f59dde7fa63ade7f941b5348c9",
+    "raw_text": "SP徐庶\r\n\r\n【诛害】 其他角色的结束阶段，若该角色于此回合内造成过伤害，则你可以弃置一张牌，视为对其使用一张无距离限制的【杀】。\r\n【荐言】 出牌阶段限一次，你可以选择一种牌的类型或颜色，随机亮出牌堆中一张此类型或颜色的牌，然后你令一名男性角色获得此牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.SP徐庶.skill_1",
+      "name": "诛害",
+      "source_text": "其他角色的结束阶段，若该角色于此回合内造成过伤害，则你可以弃置一张牌，视为对其使用一张无距离限制的【杀】。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/SP/SP徐庶.txt",
+          "source_sha256": "7f0ae38ee1ae7d9779a0acf27270e767b61b47f59dde7fa63ade7f941b5348c9",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property",
+        "card_move",
+        "damage",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "limited.SP徐庶.skill_2",
+      "name": "荐言",
+      "source_text": "出牌阶段限一次，你可以选择一种牌的类型或颜色，随机亮出牌堆中一张此类型或颜色的牌，然后你令一名男性角色获得此牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/SP/SP徐庶.txt",
+          "source_sha256": "7f0ae38ee1ae7d9779a0acf27270e767b61b47f59dde7fa63ade7f941b5348c9",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property",
+        "card_move"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

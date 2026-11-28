@@ -1,0 +1,335 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "标/虎/赵云",
+  "general_id": "standard.zhao_yun",
+  "display_name": "赵云",
+  "package": "标",
+  "category": "虎",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": "male",
+    "gender_evidence": "user_confirmed_20261007",
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "标",
+      "sub": "虎",
+      "name": "赵云",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/标/虎/赵云.txt",
+    "sha256": "3e50e550abc21bd98480dd0ad7e4d27a7e6a2ea52b77cdc0881f4c3d1ce0d70b",
+    "raw_text": "赵云\r\n\r\n【龙胆】 你可以将一张【杀】当【闪】、【闪】当【杀】使用或打出。\r\n【青釭】 锁定技，当你没装备武器时，始终视为你装备着【青釭剑】（当你使用【杀】指定一个目标后，无视其防具，且你的攻击距离+1）。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.zhao_yun.skill_1",
+      "name": "龙胆",
+      "source_text": "你可以将一张【杀】当【闪】、【闪】当【杀】使用或打出。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/虎/赵云.txt",
+          "source_sha256": "3e50e550abc21bd98480dd0ad7e4d27a7e6a2ea52b77cdc0881f4c3d1ce0d70b",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "conversion": {
+          "zones": [
+            "HAND",
+            "EQUIPMENT"
+          ],
+          "count": 1,
+          "name_map": {
+            "杀": "闪",
+            "火杀": "闪",
+            "雷杀": "闪",
+            "闪": "杀"
+          },
+          "outputs": [
+            "杀",
+            "闪"
+          ],
+          "attribute_policy": {
+            "suit_policy": "NONE",
+            "rank_policy": "UNRESOLVED",
+            "color_policy": "MATERIAL_COLOR_AGREEMENT"
+          }
+        }
+      },
+      "activation_type": "TRANSFORMATION",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        },
+        {
+          "event": "RESPONSE_WINDOW_OPEN",
+          "responses": [
+            "杀",
+            "闪"
+          ]
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "CONVERSION",
+        "triggers": [
+          "PHASE_ACTIVE_WINDOW",
+          "RESPONSE_WINDOW_OPEN"
+        ],
+        "conditions": [
+          "material effective name=slash or dodge"
+        ],
+        "costs": [
+          "one own material card"
+        ],
+        "targets": [
+          "matching slash/dodge context"
+        ],
+        "effects": [
+          "slash -> dodge; dodge -> slash"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "3e50e550abc21bd98480dd0ad7e4d27a7e6a2ea52b77cdc0881f4c3d1ce0d70b",
+        "activation_type": "TRANSFORMATION",
+        "timing": [
+          {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          {
+            "event": "RESPONSE_WINDOW_OPEN",
+            "responses": [
+              "杀",
+              "闪"
+            ]
+          }
+        ]
+      },
+      "rule_notes": [
+        "杀/火杀/雷杀转闪，闪转普通杀；转换须处于对应合法使用或响应窗口。",
+        "虚拟牌按 attribute_policy 计算颜色、花色和点数；不得把材料实体牌花色/点数直接当成虚拟牌属性。",
+        "本版转化牌无花色，点数标记未裁定；颜色按有效材料颜色一致性计算，不从实体材料自动继承花色或点数。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "f9d4a6a82c8a2a8323b9a94615489201f9cccc76046eb1fd2c266c5e9604c1d5",
+        "notes_sha256": "efb60d71e38c491254d4594ba6f3a2fc86363da6a5b06f17b9096f11f0926845"
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRANSFORMATION",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [
+            "conversion"
+          ],
+          "optional": true,
+          "outputs": [
+            "杀"
+          ],
+          "guards": [
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "NORMAL_CARD_USE_VALIDATION"
+          ]
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRANSFORMATION",
+          "timing": {
+            "event": "RESPONSE_WINDOW_OPEN",
+            "responses": [
+              "杀",
+              "闪"
+            ]
+          },
+          "ir_path": [
+            "conversion"
+          ],
+          "optional": true,
+          "outputs": [
+            "杀",
+            "闪"
+          ],
+          "guards": [
+            "IS_WINDOW_RESPONDER",
+            "REQUESTED_RESPONSE_MATCHES"
+          ]
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "standard.zhao_yun.skill_2",
+      "name": "青釭",
+      "source_text": "锁定技，当你没装备武器时，始终视为你装备着【青釭剑】（当你使用【杀】指定一个目标后，无视其防具，且你的攻击距离+1）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/虎/赵云.txt",
+          "source_sha256": "3e50e550abc21bd98480dd0ad7e4d27a7e6a2ea52b77cdc0881f4c3d1ce0d70b",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "queries": [
+          {
+            "property": "attack_range",
+            "value": 2,
+            "if_no_weapon": true
+          },
+          {
+            "property": "ignore_armor",
+            "value": true,
+            "if_no_weapon": true
+          }
+        ]
+      },
+      "activation_type": "PASSIVE_MODIFIER",
+      "timing": [
+        {
+          "event": "RULE_QUERY"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_property",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "LOCKED",
+        "triggers": [
+          "RULE_QUERY"
+        ],
+        "conditions": [
+          "no physical weapon"
+        ],
+        "costs": [],
+        "targets": [],
+        "effects": [
+          "virtual 青釭剑 weapon",
+          "owner slash ignores target armor",
+          "attack distance +1"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "3e50e550abc21bd98480dd0ad7e4d27a7e6a2ea52b77cdc0881f4c3d1ce0d70b",
+        "activation_type": "PASSIVE_MODIFIER",
+        "timing": [
+          {
+            "event": "RULE_QUERY"
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "attack_range"
+          },
+          "ir_path": [
+            "queries",
+            0
+          ],
+          "optional": false
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "ignore_armor"
+          },
+          "ir_path": [
+            "queries",
+            1
+          ],
+          "optional": false
+        }
+      ],
+      "rule_notes": [
+        "没有武器时攻击范围为2且使用杀忽略目标防具；装备武器后不继续叠加这两个无武器分支。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "fb118c989fae57358a1269e399d164c1a35bd3516315908b5c614d484c34d333",
+        "notes_sha256": "f93cdeb983eeb57e1f52323b339f1ab8f6bda4e616582a95218afcb6ddd500bf"
+      },
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

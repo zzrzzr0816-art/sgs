@@ -1,0 +1,64 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "limited.谋黄忠",
+  "display_name": "谋黄忠",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "限定",
+  "source_category": "谋",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将原始信息/限定/谋/谋黄忠.txt",
+    "sha256": "7c39aae1d21829982f97adb97bcd2d3206541add38e8e5cdf9a6ed9cef27a7c4",
+    "raw_text": "谋黄忠\r\n\r\n【烈弓】 你使用和打出牌时，或成为其他角色使用牌的目标后，若此牌的花色未被“烈弓”记录，则记录此花色。当你使用【杀】指定唯一目标后，你可以展示牌堆顶的X张牌（X为你记录的花色数-1），然后每有一张牌花色与“烈弓”记录的花色相同，你令此【杀】伤害+1，且其不能使用“烈弓”记录花色的牌响应此【杀】。若如此做，此【杀】结算结束后，清除记录的花色。出牌阶段限一次，你可以将所有与“烈弓”记录花色相同的手牌当做一张无次数限制的【杀】使用，然后你摸等于此【杀】造成过的伤害值张牌（至多四张）。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.谋黄忠.skill_1",
+      "display_name": "烈弓",
+      "rule_text": "你使用和打出牌时，或成为其他角色使用牌的目标后，若此牌的花色未被“烈弓”记录，则记录此花色。当你使用【杀】指定唯一目标后，你可以展示牌堆顶的X张牌（X为你记录的花色数-1），然后每有一张牌花色与“烈弓”记录的花色相同，你令此【杀】伤害+1，且其不能使用“烈弓”记录花色的牌响应此【杀】。若如此做，此【杀】结算结束后，清除记录的花色。出牌阶段限一次，你可以将所有与“烈弓”记录花色相同的手牌当做一张无次数限制的【杀】使用，然后你摸等于此【杀】造成过的伤害值张牌（至多四张）。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "distance_check",
+          "target_specified"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": true,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/谋/谋黄忠.txt",
+          "source_sha256": "7c39aae1d21829982f97adb97bcd2d3206541add38e8e5cdf9a6ed9cef27a7c4",
+          "line_start": 3
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [],
+  "source_issues": []
+}

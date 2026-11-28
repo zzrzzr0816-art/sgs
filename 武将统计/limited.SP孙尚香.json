@@ -1,0 +1,127 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "limited.SP孙尚香",
+  "display_name": "SP孙尚香",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "限定",
+  "source_category": "SP",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将原始信息/限定/SP/SP孙尚香.txt",
+    "sha256": "08c80aaafe0b661859f42e97a76acb17b9cbb6cada0cf719b0825fb5e9257708",
+    "raw_text": "SP孙尚香\r\n\r\n【良助】 当一名角色于其出牌阶段内回复体力后，你可以选择一项：1.摸一张牌；2.令该角色摸两张牌。\r\n【返乡】 觉醒技，准备阶段，若存在已受伤且你发动过\"良助\"令其摸牌的角色，则你加1点体力上限，然后回复1点体力，失去\"良助\"并获得\"[枭姬]\"。\r\n【枭姬】 当你失去装备区里的一张牌时，你可以摸两张牌。\r\n（注：[枭姬]为【返乡】觉醒后获得的技能，描述取自单独技能截图。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.SP孙尚香.skill_1",
+      "display_name": "良助",
+      "rule_text": "当一名角色于其出牌阶段内回复体力后，你可以选择一项：1.摸一张牌；2.令该角色摸两张牌。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/SP/SP孙尚香.txt",
+          "source_sha256": "08c80aaafe0b661859f42e97a76acb17b9cbb6cada0cf719b0825fb5e9257708",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "limited.SP孙尚香.skill_2",
+      "display_name": "返乡",
+      "rule_text": "觉醒技，准备阶段，若存在已受伤且你发动过\"良助\"令其摸牌的角色，则你加1点体力上限，然后回复1点体力，失去\"良助\"并获得\"[枭姬]\"。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/SP/SP孙尚香.txt",
+          "source_sha256": "08c80aaafe0b661859f42e97a76acb17b9cbb6cada0cf719b0825fb5e9257708",
+          "line_start": 4
+        }
+      ]
+    },
+    {
+      "skill_id": "limited.SP孙尚香.skill_3",
+      "display_name": "枭姬",
+      "rule_text": "当你失去装备区里的一张牌时，你可以摸两张牌。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "card_lost"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/SP/SP孙尚香.txt",
+          "source_sha256": "08c80aaafe0b661859f42e97a76acb17b9cbb6cada0cf719b0825fb5e9257708",
+          "line_start": 5
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [
+    "（注：[枭姬]为【返乡】觉醒后获得的技能，描述取自单独技能截图。）"
+  ],
+  "source_issues": []
+}

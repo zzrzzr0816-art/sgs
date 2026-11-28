@@ -1,0 +1,125 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "万象/坤/何太后",
+  "general_id": "myriad.何太后",
+  "display_name": "何太后",
+  "package": "万象",
+  "category": "坤",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "万象",
+      "sub": "坤",
+      "name": "何太后",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/万象/坤/何太后.txt",
+    "sha256": "5ce01c60d98e24956a66b4f611a1b071b7b16ba53d749d439f27034de1c02635",
+    "raw_text": "何太后\r\n\r\n【鸩毒】 一名角色的出牌阶段开始时，你可以弃置一张手牌，然后该角色视为使用一张酒，若该角色不是你，你对其造成1点伤害。\r\n【戚乱】 一名其他角色死亡后，你可以在当前回合结束后摸一张牌，若该角色是你杀死的，则改为摸三张牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.何太后.skill_1",
+      "name": "鸩毒",
+      "source_text": "一名角色的出牌阶段开始时，你可以弃置一张手牌，然后该角色视为使用一张酒，若该角色不是你，你对其造成1点伤害。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/坤/何太后.txt",
+          "source_sha256": "5ce01c60d98e24956a66b4f611a1b071b7b16ba53d749d439f27034de1c02635",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property",
+        "card_move",
+        "damage",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myriad.何太后.skill_2",
+      "name": "戚乱",
+      "source_text": "一名其他角色死亡后，你可以在当前回合结束后摸一张牌，若该角色是你杀死的，则改为摸三张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/坤/何太后.txt",
+          "source_sha256": "5ce01c60d98e24956a66b4f611a1b071b7b16ba53d749d439f27034de1c02635",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

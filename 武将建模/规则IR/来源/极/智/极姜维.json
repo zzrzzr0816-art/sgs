@@ -1,0 +1,261 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "极/智/极姜维",
+  "general_id": "ji.姜维",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将原始信息/极/智/极姜维.txt",
+    "sha256": "3bc29062623cfe48c81eed318165872080bf826e0ba3990d67b43d170f53023c",
+    "raw_text": "极姜维\r\n\r\n【鼓进】 锁定技，每名角色的回合结束时，若本回合你未成为过其他角色使用牌的目标，你获得2点[谋略值]。当你抵消其他角色对你使用的【杀】后，你获得2点“谋略值”。\r\n【屈谋】 出牌阶段开始时，你可令自己本回合无法使用、打出或弃置基本牌/锦囊牌。若如此做，你使用的下三张普通锦囊牌/基本牌无距离和次数限制，且可以多选择一个目标。\r\n（注：本武将技能涉及牌面未单独给出总说明的机制资源——谋略值。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.姜维.skill_1",
+      "name": "鼓进",
+      "source_text": "锁定技，每名角色的回合结束时，若本回合你未成为过其他角色使用牌的目标，你获得2点[谋略值]。当你抵消其他角色对你使用的【杀】后，你获得2点“谋略值”。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "TURN_END"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "NOT",
+              "args": [
+                {
+                  "op": "HISTORY",
+                  "args": [
+                    "TARGET_OF_OTHERS_CARD",
+                    {
+                      "ref": "owner"
+                    },
+                    "TURN"
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "ADD_MARK",
+                "player": {
+                  "ref": "owner"
+                },
+                "mark": "谋略值",
+                "value": 2
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "SLASH_DODGED"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.target"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "NE",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "ADD_MARK",
+                "player": {
+                  "ref": "owner"
+                },
+                "mark": "谋略值",
+                "value": 2
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.姜维.skill_1",
+        "source_sha256": "f55a8f4aea197b8186c62a8594d612486faafb34383b8e4473833764a3951fd2"
+      },
+      "rule_ir_sha256": "b17bc52b57b536dbd412e520ccdc9731b0bcafba1f1370d049661c4c70194f9d"
+    },
+    {
+      "skill_id": "ji.姜维.skill_2",
+      "name": "屈谋",
+      "source_text": "出牌阶段开始时，你可令自己本回合无法使用、打出或弃置基本牌/锦囊牌。若如此做，你使用的下三张普通锦囊牌/基本牌无距离和次数限制，且可以多选择一个目标。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "PHASE_START_PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "mode",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": [
+                    "BAN_BASIC_BUFF_NORMAL_TRICK",
+                    "BAN_TRICK_BUFF_BASIC"
+                  ]
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "CHOOSE",
+                "id": "mode",
+                "cases": {
+                  "BAN_BASIC_BUFF_NORMAL_TRICK": [
+                    {
+                      "op": "LET",
+                      "name": "forbidden",
+                      "value": "基本牌"
+                    },
+                    {
+                      "op": "LET",
+                      "name": "benefit",
+                      "value": "普通锦囊牌"
+                    }
+                  ],
+                  "BAN_TRICK_BUFF_BASIC": [
+                    {
+                      "op": "LET",
+                      "name": "forbidden",
+                      "value": "锦囊牌"
+                    },
+                    {
+                      "op": "LET",
+                      "name": "benefit",
+                      "value": "基本牌"
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "MODIFIER",
+                "property": "card_operation_prohibited",
+                "operation": "SET",
+                "value": true,
+                "player": {
+                  "ref": "owner"
+                },
+                "expires": "TURN_END",
+                "operations": [
+                  "USE",
+                  "PLAY",
+                  "DISCARD"
+                ],
+                "category": {
+                  "ref": "local.forbidden"
+                }
+              },
+              {
+                "op": "MODIFIER",
+                "property": "card_use_overrides",
+                "operation": "SET",
+                "value": {
+                  "distance_unlimited": true,
+                  "quota_unlimited": true,
+                  "counts_quota": true,
+                  "extra_target_count": 1
+                },
+                "player": {
+                  "ref": "owner"
+                },
+                "expires": "NEXT_MATCHING_EVENT",
+                "category": {
+                  "ref": "local.benefit"
+                },
+                "remaining_uses": 3
+              }
+            ],
+            "usage_limits": [],
+            "duration": "TURN_END",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [
+          "QUMOU_NEXT_THREE_CARD_BUFF_EXPIRY_NOT_SPECIFIED"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.姜维.skill_2",
+        "source_sha256": "b66a37723e4fd7f00c1dbda62f92892dcf2aaf3a37c12dca3ea24e1c79847498"
+      },
+      "rule_ir_sha256": "f1a84879a2718759663ecc859c8fa6fb65c1aca8b32c8ee118246a5956084914"
+    }
+  ],
+  "mechanism_contracts": {}
+}

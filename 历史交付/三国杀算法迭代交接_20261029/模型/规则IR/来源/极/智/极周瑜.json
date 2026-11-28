@@ -1,0 +1,375 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "极/智/极周瑜",
+  "general_id": "ji.周瑜",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将文本/极/智/极周瑜.txt",
+    "sha256": "cccfaf6088a8f7a42d984b4bd7d0ad8b6eb6529557754d9cf3067c6a929550aa",
+    "raw_text": "极周瑜\r\n\r\n【英锐】 摸牌阶段结束时或当你杀死一名角色后，你获得4点[谋略值]。\r\n【焚离】 出牌阶段限一次，你可以消耗2点谋略值，弃置至多两名座次相邻角色的各一张牌，若这两张牌颜色相同，你可以再消耗2点谋略值，对其依次造成1点火焰伤害。\r\n（注：本武将技能涉及牌面未单独给出总说明的机制资源——谋略值。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.周瑜.skill_1",
+      "name": "英锐",
+      "source_text": "摸牌阶段结束时或当你杀死一名角色后，你获得4点[谋略值]。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "PHASE_END_DRAW"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "ADD_MARK",
+                "player": {
+                  "ref": "owner"
+                },
+                "mark": "谋略值",
+                "value": 4
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "DEATH_END"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.payload.killer"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "ADD_MARK",
+                "player": {
+                  "ref": "owner"
+                },
+                "mark": "谋略值",
+                "value": 4
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.周瑜.skill_1",
+        "source_sha256": "f87f3302a84a37eb0e8021d992a07970681743e724cfec1bcd8673397191df6b"
+      },
+      "rule_ir_sha256": "dea67d3885e09f6ad71139c3940002cb759752fc4ac83b90ea2cafa7d7623c86"
+    },
+    {
+      "skill_id": "ji.周瑜.skill_2",
+      "name": "焚离",
+      "source_text": "出牌阶段限一次，你可以消耗2点谋略值，弃置至多两名座次相邻角色的各一张牌，若这两张牌颜色相同，你可以再消耗2点谋略值，对其依次造成1点火焰伤害。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                {
+                  "op": "GE",
+                  "args": [
+                    {
+                      "op": "MARK",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "谋略值"
+                      ]
+                    },
+                    2
+                  ]
+                }
+              ]
+            },
+            "costs": [
+              {
+                "op": "ADD_MARK",
+                "player": {
+                  "ref": "owner"
+                },
+                "mark": "谋略值",
+                "value": -2
+              }
+            ],
+            "choices": [
+              {
+                "id": "targets",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [],
+                  "min": 1,
+                  "max": 2,
+                  "pair_condition": {
+                    "op": "SEAT_ADJACENT",
+                    "args": [
+                      {
+                        "ref": "choice.targets"
+                      }
+                    ]
+                  },
+                  "require_cards": true
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "SELECT_CARDS",
+                "choice": {
+                  "id": "removed",
+                  "player": {
+                    "ref": "owner"
+                  },
+                  "type": "CARDS",
+                  "optional": false,
+                  "selector": {
+                    "owner": {
+                      "ref": "choice.targets"
+                    },
+                    "zones": [
+                      "HAND",
+                      "EQUIPMENT"
+                    ],
+                    "min": {
+                      "op": "COUNT",
+                      "args": [
+                        {
+                          "ref": "choice.targets"
+                        }
+                      ]
+                    },
+                    "max": {
+                      "op": "COUNT",
+                      "args": [
+                        {
+                          "ref": "choice.targets"
+                        }
+                      ]
+                    },
+                    "attributes": "EFFECTIVE",
+                    "each_owner_count": 1
+                  }
+                },
+                "player": {
+                  "ref": "owner"
+                }
+              },
+              {
+                "op": "DISCARD",
+                "cards": {
+                  "ref": "choice.removed"
+                },
+                "actor": {
+                  "ref": "owner"
+                },
+                "destination": "DISCARD_PILE"
+              },
+              {
+                "op": "IF",
+                "condition": {
+                  "op": "AND",
+                  "args": [
+                    {
+                      "op": "EQ",
+                      "args": [
+                        {
+                          "op": "COUNT",
+                          "args": [
+                            {
+                              "ref": "choice.removed"
+                            }
+                          ]
+                        },
+                        2
+                      ]
+                    },
+                    {
+                      "op": "EQ",
+                      "args": [
+                        {
+                          "op": "COUNT",
+                          "args": [
+                            {
+                              "op": "DISTINCT",
+                              "args": [
+                                {
+                                  "op": "CARD_PROPERTY",
+                                  "args": [
+                                    {
+                                      "ref": "choice.removed"
+                                    },
+                                    "color"
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        1
+                      ]
+                    },
+                    {
+                      "op": "GE",
+                      "args": [
+                        {
+                          "op": "MARK",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "谋略值"
+                          ]
+                        },
+                        2
+                      ]
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "op": "CHOOSE",
+                    "id": "burn",
+                    "player": {
+                      "ref": "owner"
+                    },
+                    "optional": true,
+                    "cases": {
+                      "true": [
+                        {
+                          "op": "ADD_MARK",
+                          "player": {
+                            "ref": "owner"
+                          },
+                          "mark": "谋略值",
+                          "value": -2
+                        },
+                        {
+                          "op": "FOR_EACH",
+                          "collection": {
+                            "ref": "choice.targets"
+                          },
+                          "order": "OWNER_CHOICE",
+                          "effects": [
+                            {
+                              "op": "DAMAGE",
+                              "source": {
+                                "ref": "owner"
+                              },
+                              "target": {
+                                "ref": "item"
+                              },
+                              "amount": 1,
+                              "nature": "FIRE"
+                            }
+                          ]
+                        }
+                      ],
+                      "false": []
+                    }
+                  }
+                ],
+                "otherwise": []
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.周瑜.skill_2",
+        "source_sha256": "3136665308cc1651b029d60a504c2a66ef9d5970124e4cbd1df2d9bc141ebd96"
+      },
+      "rule_ir_sha256": "68b85a9c9fb728aeb2e57eedc40170a6f2e33a8692c448fd447a7fbe89f1dda9"
+    }
+  ],
+  "mechanism_contracts": {}
+}

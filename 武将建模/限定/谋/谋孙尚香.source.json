@@ -1,0 +1,277 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/谋/谋孙尚香",
+  "general_id": "limited.谋孙尚香",
+  "display_name": "谋孙尚香",
+  "package": "限定",
+  "category": "谋",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "限定",
+      "sub": "谋",
+      "name": "谋孙尚香",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/限定/谋/谋孙尚香.txt",
+    "sha256": "7436016674905907918a76808a0b8a5e872d753252774f7848d7cc0583fcc4f9",
+    "raw_text": "谋孙尚香\r\n\r\n【良助】 出牌阶段限一次，你可以获得一名其他角色的一张手牌（此牌不计入手牌上限），然后你令本阶段“结姻”目标选择一项：1.移动场上一张装备牌；2.摸两张牌。\r\n【结姻】 [使命技]，出牌阶段开始时，你令一名男性角色选择一项：1.若其有牌，交给你两张牌（不足则全交给），然后其回复1点体力值；2.令你失去“良助”，然后视为你对其使用一张【顺手牵羊】。失败：当你失去“良助”时，你回复1点体力并减1点体力上限，然后获得技能[枭姬]。\r\n【枭姬】 当你失去装备区内的一张牌时，你摸两张牌，然后可以弃置场上的一张牌。\r\n（机制说明·使命技：使命技拥有成功和失败两种情况以及对应的条件。使命技无论成功或失败，该技能均会失效，然后获得新的效果。）\r\n（注：[枭姬]为【结姻】失败后获得的技能，描述取自单独技能浮窗截图。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.谋孙尚香.skill_1",
+      "name": "良助",
+      "source_text": "出牌阶段限一次，你可以获得一名其他角色的一张手牌（此牌不计入手牌上限），然后你令本阶段“结姻”目标选择一项：1.移动场上一张装备牌；2.摸两张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/谋/谋孙尚香.txt",
+          "source_sha256": "7436016674905907918a76808a0b8a5e872d753252774f7848d7cc0583fcc4f9",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "limit": 1,
+        "limit_scope": "PHASE",
+        "effects": [
+          {
+            "op": "LIANGZHU"
+          }
+        ],
+        "queries": [
+          {
+            "property": "hand_limit_exempt_cards",
+            "value": {
+              "op": "LIANGZHU_EXEMPT_CARDS",
+              "args": [
+                {
+                  "ref": "owner"
+                },
+                "limited.sunshangxiang.liangzhu"
+              ]
+            }
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        },
+        {
+          "event": "RULE_QUERY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "bindings": {
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "PHASE"
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "hand_limit_exempt_cards"
+          },
+          "ir_path": [
+            "queries",
+            0
+          ],
+          "optional": false
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "limited.谋孙尚香.skill_2",
+      "name": "结姻",
+      "source_text": "[使命技]，出牌阶段开始时，你令一名男性角色选择一项：1.若其有牌，交给你两张牌（不足则全交给），然后其回复1点体力值；2.令你失去“良助”，然后视为你对其使用一张【顺手牵羊】。失败：当你失去“良助”时，你回复1点体力并减1点体力上限，然后获得技能[枭姬]。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/谋/谋孙尚香.txt",
+          "source_sha256": "7436016674905907918a76808a0b8a5e872d753252774f7848d7cc0583fcc4f9",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "PHASE_START_PLAY",
+        "optional": false,
+        "when": {
+          "op": "EQ",
+          "args": [
+            {
+              "ref": "event.source"
+            },
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "JIEYIN"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_MANDATORY",
+      "timing": [
+        {
+          "event": "PHASE_START_PLAY"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "PHASE_START_PLAY"
+          },
+          "ir_path": [],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "limited.谋孙尚香.skill_3",
+      "name": "枭姬",
+      "source_text": "当你失去装备区内的一张牌时，你摸两张牌，然后可以弃置场上的一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/谋/谋孙尚香.txt",
+          "source_sha256": "7436016674905907918a76808a0b8a5e872d753252774f7848d7cc0583fcc4f9",
+          "line_start": 5
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "listeners": [
+          {
+            "stage": "AFTER_CARD_MOVE",
+            "optional": false,
+            "when": {
+              "op": "GT",
+              "args": [
+                {
+                  "op": "LOST_EQUIPMENT_COUNT",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                0
+              ]
+            },
+            "effects": [
+              {
+                "op": "XIAOJI"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "PASSIVE_MODIFIER",
+      "timing": [
+        {
+          "event": "AFTER_CARD_MOVE"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "AFTER_CARD_MOVE"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [],
+      "granted_only": true
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

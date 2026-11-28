@@ -1,0 +1,230 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "界限/标界/界貂蝉",
+  "general_id": "boundary.界貂蝉",
+  "display_name": "界貂蝉",
+  "package": "界限",
+  "category": "标界",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": "female",
+    "gender_evidence": "same character as 限定/SP/SP貂蝉 archived record (female)",
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "界限",
+      "sub": "标界",
+      "name": "界貂蝉",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/界限/标界/界貂蝉.txt",
+    "sha256": "8da08d31f58d1b1eb9d6ec16935ada4f87693d7439c0c724ee3c2188ccdbaab2",
+    "raw_text": "界貂蝉\r\n\r\n【闭月】 结束阶段，你可以摸一张牌。若你没有手牌，则改为摸两张牌。\r\n【离间】 出牌阶段限一次，你可弃置一张牌并依次选择两名其他男性角色，视为后者对前者使用一张【决斗】。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "boundary.界貂蝉.skill_1",
+      "name": "闭月",
+      "source_text": "结束阶段，你可以摸一张牌。若你没有手牌，则改为摸两张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/界限/标界/界貂蝉.txt",
+          "source_sha256": "8da08d31f58d1b1eb9d6ec16935ada4f87693d7439c0c724ee3c2188ccdbaab2",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "PHASE_START_FINISH",
+        "optional": true,
+        "when": {
+          "op": "EQ",
+          "args": [
+            {
+              "ref": "event.source"
+            },
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "IF",
+            "condition": {
+              "op": "EQ",
+              "args": [
+                {
+                  "op": "HAND_COUNT",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                0
+              ]
+            },
+            "then": [
+              {
+                "op": "DRAW",
+                "player": {
+                  "ref": "owner"
+                },
+                "count": 2
+              }
+            ],
+            "else": [
+              {
+                "op": "DRAW",
+                "player": {
+                  "ref": "owner"
+                },
+                "count": 1
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "PHASE_START_FINISH"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_FINISH"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "boundary.界貂蝉.skill_2",
+      "name": "离间",
+      "source_text": "出牌阶段限一次，你可弃置一张牌并依次选择两名其他男性角色，视为后者对前者使用一张【决斗】。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/界限/标界/界貂蝉.txt",
+          "source_sha256": "8da08d31f58d1b1eb9d6ec16935ada4f87693d7439c0c724ee3c2188ccdbaab2",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "limit": 1,
+        "limit_scope": "PHASE",
+        "cards": {
+          "zones": [
+            "HAND",
+            "EQUIPMENT"
+          ],
+          "min": 1,
+          "max": 1
+        },
+        "target": {
+          "count": 2,
+          "other": true,
+          "male": true
+        },
+        "costs": [
+          {
+            "op": "DISCARD_SELECTED"
+          }
+        ],
+        "effects": [
+          {
+            "op": "JIE_LIJIAN"
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "SELECTED_TARGETS_LIVING"
+          ],
+          "bindings": {
+            "cards": [
+              "cards"
+            ],
+            "costs": [
+              "costs"
+            ],
+            "target": [
+              "target"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "PHASE"
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

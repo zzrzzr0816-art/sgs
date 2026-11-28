@@ -1,0 +1,523 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "极/才/极曹植",
+  "general_id": "ji.曹植",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将文本/极/才/极曹植.txt",
+    "sha256": "056768379e6e8a2b6e60aa130dfbc06e98a3d645411fafc5a8599c18be18f70b",
+    "raw_text": "极曹植\r\n\r\n【才溢】 每回合限一次，当你因使用而失去一个类别的所有手牌后，你可展示牌堆顶X张牌（X为你手牌的类别数），然后获得其中一种颜色的所有牌。本局游戏你每发动一次此技能，以此法展示牌的数量额外+1（至多+3）。\r\n【遨想】 每回合限一次，你可视为使用一张【酒】，并随机获得一张手牌中未拥有的类别的牌。若如此做，当前回合结束时，你选择一项：1.若你未翻面，将武将牌翻至背面；2.令“才溢”本轮失效。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.曹植.skill_1",
+      "name": "才溢",
+      "source_text": "每回合限一次，当你因使用而失去一个类别的所有手牌后，你可展示牌堆顶X张牌（X为你手牌的类别数），然后获得其中一种颜色的所有牌。本局游戏你每发动一次此技能，以此法展示牌的数量额外+1（至多+3）。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "AFTER_CARD_MOVE"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "op": "EVENT_REASON",
+                      "args": []
+                    },
+                    "use"
+                  ]
+                },
+                {
+                  "op": "HISTORY",
+                  "args": [
+                    "LAST_HAND_CATEGORY_LOST_BY_THIS_MOVE",
+                    {
+                      "ref": "owner"
+                    },
+                    "EVENT"
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "color",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": [
+                    "red",
+                    "black"
+                  ]
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "LET",
+                "name": "x",
+                "value": {
+                  "op": "ADD",
+                  "args": [
+                    {
+                      "op": "CLASS_COUNT",
+                      "args": [
+                        {
+                          "op": "PLAYER_CARDS",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            [
+                              "HAND"
+                            ]
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "op": "MIN",
+                      "args": [
+                        3,
+                        {
+                          "op": "COUNTER",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "才溢",
+                            "MATCH",
+                            "INCLUDING_CURRENT_ACTIVATION"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "REVEAL",
+                "cards": {
+                  "op": "TOP_CARDS",
+                  "args": [
+                    {
+                      "ref": "local.x"
+                    }
+                  ]
+                },
+                "result": "revealed"
+              },
+              {
+                "op": "CHOOSE",
+                "id": "color",
+                "cases": {
+                  "red": [
+                    {
+                      "op": "MOVE_CARDS",
+                      "cards": {
+                        "op": "SELECT",
+                        "args": [
+                          {
+                            "ref": "local.revealed"
+                          },
+                          {
+                            "color": "red"
+                          }
+                        ]
+                      },
+                      "zone": "HAND",
+                      "owner": {
+                        "ref": "owner"
+                      }
+                    }
+                  ],
+                  "black": [
+                    {
+                      "op": "MOVE_CARDS",
+                      "cards": {
+                        "op": "SELECT",
+                        "args": [
+                          {
+                            "ref": "local.revealed"
+                          },
+                          {
+                            "color": "black"
+                          }
+                        ]
+                      },
+                      "zone": "HAND",
+                      "owner": {
+                        "ref": "owner"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "MOVE_CARDS",
+                "cards": {
+                  "op": "OBTAINABLE",
+                  "args": [
+                    {
+                      "ref": "local.revealed"
+                    },
+                    [
+                      "PROCESSING"
+                    ]
+                  ]
+                },
+                "zone": "DISCARD_PILE",
+                "owner": null
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.曹植.skill_1",
+        "source_sha256": "d5695730d14c2e91d3051f6a7a34a05b07edb81116b726ab0585536ee6395797"
+      },
+      "rule_ir_sha256": "f5364499cb773765bb56cd11e9da3c82104313776d5e4e8b4dc515738b2109fb"
+    },
+    {
+      "skill_id": "ji.曹植.skill_2",
+      "name": "遨想",
+      "source_text": "每回合限一次，你可视为使用一张【酒】，并随机获得一张手牌中未拥有的类别的牌。若如此做，当前回合结束时，你选择一项：1.若你未翻面，将武将牌翻至背面；2.令“才溢”本轮失效。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "USE_CARD",
+                "player": {
+                  "ref": "owner"
+                },
+                "name": "酒",
+                "targets": [
+                  {
+                    "ref": "owner"
+                  }
+                ],
+                "virtual": true,
+                "validation": [
+                  "SKILL_GRANTED_USE_WINDOW",
+                  "NORMAL_TARGETS",
+                  "NORMAL_DISTANCE",
+                  "NORMAL_QUOTA"
+                ]
+              },
+              {
+                "op": "FIND_GAIN",
+                "player": {
+                  "ref": "owner"
+                },
+                "zones": [
+                  "DRAW_PILE"
+                ],
+                "selector": {
+                  "category_not_in": {
+                    "op": "CARD_PROPERTY",
+                    "args": [
+                      {
+                        "op": "PLAYER_CARDS",
+                        "args": [
+                          {
+                            "ref": "owner"
+                          },
+                          [
+                            "HAND"
+                          ]
+                        ]
+                      },
+                      "category"
+                    ]
+                  }
+                },
+                "count": 1,
+                "selection": "UNIFORM_RANDOM",
+                "on_shortage": "GAIN_AVAILABLE",
+                "result": "gained"
+              },
+              {
+                "op": "SUBSCRIBE",
+                "node": "TURN_END",
+                "effects": [
+                  {
+                    "op": "CHOOSE",
+                    "id": "penalty",
+                    "player": {
+                      "ref": "owner"
+                    },
+                    "cases": {
+                      "TURN_OVER": [
+                        {
+                          "op": "TURN_OVER",
+                          "player": {
+                            "ref": "owner"
+                          },
+                          "to": "BACK",
+                          "only_if": "FACE_UP"
+                        }
+                      ],
+                      "DISABLE": [
+                        {
+                          "op": "DISABLE_SKILL",
+                          "player": {
+                            "ref": "owner"
+                          },
+                          "skill": "才溢",
+                          "expires": "ROUND_END"
+                        }
+                      ]
+                    },
+                    "unavailable": {
+                      "TURN_OVER": {
+                        "op": "STATE_IS",
+                        "args": [
+                          {
+                            "ref": "owner"
+                          },
+                          "face_up",
+                          false
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "expires": "TURN_END",
+                "consume": "ONCE"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "DYING_RESPONSE",
+                "responses": [
+                  "酒"
+                ]
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.dying_player"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "USE_CARD",
+                "player": {
+                  "ref": "owner"
+                },
+                "name": "酒",
+                "targets": [
+                  {
+                    "ref": "owner"
+                  }
+                ],
+                "virtual": true,
+                "validation": [
+                  "SKILL_GRANTED_USE_WINDOW",
+                  "NORMAL_TARGETS",
+                  "NORMAL_DISTANCE",
+                  "NORMAL_QUOTA"
+                ]
+              },
+              {
+                "op": "FIND_GAIN",
+                "player": {
+                  "ref": "owner"
+                },
+                "zones": [
+                  "DRAW_PILE"
+                ],
+                "selector": {
+                  "category_not_in": {
+                    "op": "CARD_PROPERTY",
+                    "args": [
+                      {
+                        "op": "PLAYER_CARDS",
+                        "args": [
+                          {
+                            "ref": "owner"
+                          },
+                          [
+                            "HAND"
+                          ]
+                        ]
+                      },
+                      "category"
+                    ]
+                  }
+                },
+                "count": 1,
+                "selection": "UNIFORM_RANDOM",
+                "on_shortage": "GAIN_AVAILABLE",
+                "result": "gained"
+              },
+              {
+                "op": "SUBSCRIBE",
+                "node": "TURN_END",
+                "effects": [
+                  {
+                    "op": "CHOOSE",
+                    "id": "penalty",
+                    "player": {
+                      "ref": "owner"
+                    },
+                    "cases": {
+                      "TURN_OVER": [
+                        {
+                          "op": "TURN_OVER",
+                          "player": {
+                            "ref": "owner"
+                          },
+                          "to": "BACK",
+                          "only_if": "FACE_UP"
+                        }
+                      ],
+                      "DISABLE": [
+                        {
+                          "op": "DISABLE_SKILL",
+                          "player": {
+                            "ref": "owner"
+                          },
+                          "skill": "才溢",
+                          "expires": "ROUND_END"
+                        }
+                      ]
+                    },
+                    "unavailable": {
+                      "TURN_OVER": {
+                        "op": "STATE_IS",
+                        "args": [
+                          {
+                            "ref": "owner"
+                          },
+                          "face_up",
+                          false
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "expires": "TURN_END",
+                "consume": "ONCE"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.曹植.skill_2",
+        "source_sha256": "c638d2f3fc1e7b6c730b0802bd2d9932398e287fbec137fbcd31bfbedbdbe41c"
+      },
+      "rule_ir_sha256": "496895130c7d36d096a50d8bf5aaf69fdce530fc47e7b283bd2a72f6a81b7ad6"
+    }
+  ],
+  "mechanism_contracts": {}
+}

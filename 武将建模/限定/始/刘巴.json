@@ -1,0 +1,11 @@
+{
+  "schema_version": "runtime-character/1.0",
+  "template_id": "限定/始/刘巴",
+  "general_id": "limited.刘巴",
+  "execution_status": "EXECUTABLE",
+  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
+  "skills": [
+    {"skill_id":"limited.刘巴.skill_1","name":"锻币","status":"EXECUTABLE","skill_class":"LIMITED","activation_type":"LIMITED","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"}],"optional":true,"priority":0,"executable_ir":{"active":true,"limited":true,"limit":1,"limit_scope":"MATCH","condition":{"op":"GT","args":[{"op":"ADD","args":[{"op":"HAND_COUNT","args":[{"ref":"owner"}]},{"op":"OTHER_HAND_TOTAL","args":[{"ref":"owner"}]}]},{"op":"MUL","args":[2,{"op":"LIVING_COUNT"}]}]},"effects":[{"op":"DUANBI"}]},"event_branches":[{"branch_id":"B00","activation_type":"LIMITED","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW"],"bindings":{"condition":["condition"],"effects":["effects"]},"usage_limit":{"count":1,"scope":"MATCH"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
+    {"skill_id":"limited.刘巴.skill_2","name":"统度","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"TARGET_CONFIRMED"}],"optional":true,"priority":0,"executable_ir":{"stage":"TARGET_CONFIRMED","optional":true,"limit":1,"limit_scope":"TURN","when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},{"op":"NE","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"SINGLE_TARGET_USE","args":[{"ref":"event.payload.use_id"}]}]},"effects":[{"op":"TONGDU"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"TARGET_CONFIRMED"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]},"usage_limit":{"count":1,"scope":"TURN","increment":"ON_ACCEPTED_ACTIVATION"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
+  ]
+}

@@ -1,0 +1,891 @@
+{
+  "schema_version": "structured-character-rules/1.0",
+  "template_id": "志/憾/志张角",
+  "general_id": "zhi.张角",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "mechanism_contracts": {
+    "QIANGGONG": {
+      "evidence_sha256": "90ef59026680dc4bc85fc185c1a3f94d95042b0c2e4113e2df3fa91375768517",
+      "contract": {
+        "activation": {
+          "event": "CHOICE_WINDOW_OPEN",
+          "minimum_remaining_options": 3
+        },
+        "order": [
+          "STRONG_OPTION",
+          "OTHER_OPTIONS_IN_DECLARED_ORDER"
+        ],
+        "post_resolution": {
+          "event": "CHOICE_WINDOW_OPEN",
+          "delete_count": 1,
+          "exclude": [
+            "STRONG_OPTION"
+          ],
+          "deletion_duration": "MATCH_END"
+        }
+      }
+    }
+  },
+  "modeling_status": "STRUCTURED_WITH_RULE_GAPS",
+  "execution_status": "NOT_INSTALLED",
+  "game_runtime_compatible": false,
+  "runtime_requirements": [
+    "RULE_IR_INTERPRETER",
+    "EVENT_CONTINUATIONS",
+    "SCOPED_HISTORY_AND_CHOICES"
+  ],
+  "skills": [
+    {
+      "skill_id": "zhi.张角.skill_1",
+      "name": "众信",
+      "modeling_status": "STRUCTURED_WITH_RULE_GAPS",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "CARD_USE_END"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "NOT",
+                  "args": [
+                    {
+                      "op": "CARD_IN",
+                      "args": [
+                        {
+                          "op": "EVENT_CARD",
+                          "args": []
+                        },
+                        [
+                          "EQUIPMENT"
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "ref": "owner"
+                    }
+                  ],
+                  "min": 1,
+                  "max": 1
+                }
+              },
+              {
+                "id": "mode",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": {
+                    "op": "STATE",
+                    "args": [
+                      {
+                        "ref": "owner"
+                      },
+                      "zhongxin_options"
+                    ]
+                  }
+                },
+                "exclude": {
+                  "op": "STATE",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "zhongxin_turn_options"
+                  ]
+                },
+                "unavailable": {
+                  "STRONG": {
+                    "op": "LE",
+                    "args": [
+                      {
+                        "op": "COUNT",
+                        "args": [
+                          {
+                            "op": "STATE",
+                            "args": [
+                              {
+                                "ref": "owner"
+                              },
+                              "zhongxin_options"
+                            ]
+                          }
+                        ]
+                      },
+                      2
+                    ]
+                  }
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "MOVE_CARDS",
+                "cards": {
+                  "op": "OBTAINABLE",
+                  "args": [
+                    {
+                      "op": "CARD_SUBCARDS",
+                      "args": [
+                        {
+                          "op": "EVENT_CARD",
+                          "args": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "zone": "HAND",
+                "owner": {
+                  "ref": "choice.target"
+                }
+              },
+              {
+                "op": "CHOOSE",
+                "id": "mode",
+                "cases": {
+                  "TRADE": [
+                    {
+                      "op": "SELECT_CARDS",
+                      "choice": {
+                        "id": "cards",
+                        "player": {
+                          "ref": "owner"
+                        },
+                        "type": "CARDS",
+                        "optional": false,
+                        "selector": {
+                          "owner": {
+                            "ref": "choice.target"
+                          },
+                          "zones": [
+                            "HAND",
+                            "EQUIPMENT"
+                          ],
+                          "min": 1,
+                          "max": 1,
+                          "attributes": "EFFECTIVE",
+                          "name_not": {
+                            "op": "CARD_PROPERTY",
+                            "args": [
+                              {
+                                "op": "EVENT_CARD",
+                                "args": []
+                              },
+                              "name"
+                            ]
+                          }
+                        }
+                      },
+                      "player": {
+                        "ref": "choice.target"
+                      }
+                    },
+                    {
+                      "op": "MOVE_CARDS",
+                      "cards": {
+                        "ref": "choice.cards"
+                      },
+                      "zone": "HAND",
+                      "owner": {
+                        "ref": "owner"
+                      }
+                    }
+                  ],
+                  "COLLECT": [
+                    {
+                      "op": "MOVE_CARDS",
+                      "cards": {
+                        "op": "SELECT",
+                        "args": [
+                          {
+                            "op": "PLAYER_CARDS",
+                            "args": [
+                              {
+                                "ref": "choice.target"
+                              },
+                              [
+                                "HAND"
+                              ]
+                            ]
+                          },
+                          {
+                            "name_in": {
+                              "op": "STATE",
+                              "args": [
+                                {
+                                  "ref": "owner"
+                                },
+                                "zhongxin_names"
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "zone": "HAND",
+                      "owner": {
+                        "ref": "owner"
+                      }
+                    }
+                  ],
+                  "VULNERABLE": [
+                    {
+                      "op": "MODIFIER",
+                      "property": "damage_received_bonus",
+                      "operation": "ADD",
+                      "value": 1,
+                      "player": {
+                        "ref": "choice.target"
+                      },
+                      "expires": "TURN_END"
+                    }
+                  ],
+                  "STRONG": [
+                    {
+                      "op": "STRONG_ATTACK",
+                      "strong_id": "STRONG",
+                      "options": {
+                        "op": "STATE",
+                        "args": [
+                          {
+                            "ref": "owner"
+                          },
+                          "zhongxin_options"
+                        ]
+                      },
+                      "option_effects": {
+                        "TRADE": [
+                          {
+                            "op": "SELECT_CARDS",
+                            "choice": {
+                              "id": "cards",
+                              "player": {
+                                "ref": "owner"
+                              },
+                              "type": "CARDS",
+                              "optional": false,
+                              "selector": {
+                                "owner": {
+                                  "ref": "choice.target"
+                                },
+                                "zones": [
+                                  "HAND",
+                                  "EQUIPMENT"
+                                ],
+                                "min": 1,
+                                "max": 1,
+                                "attributes": "EFFECTIVE",
+                                "name_not": {
+                                  "op": "CARD_PROPERTY",
+                                  "args": [
+                                    {
+                                      "op": "EVENT_CARD",
+                                      "args": []
+                                    },
+                                    "name"
+                                  ]
+                                }
+                              }
+                            },
+                            "player": {
+                              "ref": "choice.target"
+                            }
+                          },
+                          {
+                            "op": "MOVE_CARDS",
+                            "cards": {
+                              "ref": "choice.cards"
+                            },
+                            "zone": "HAND",
+                            "owner": {
+                              "ref": "owner"
+                            }
+                          }
+                        ],
+                        "COLLECT": [
+                          {
+                            "op": "MOVE_CARDS",
+                            "cards": {
+                              "op": "SELECT",
+                              "args": [
+                                {
+                                  "op": "PLAYER_CARDS",
+                                  "args": [
+                                    {
+                                      "ref": "choice.target"
+                                    },
+                                    [
+                                      "HAND"
+                                    ]
+                                  ]
+                                },
+                                {
+                                  "name_in": {
+                                    "op": "STATE",
+                                    "args": [
+                                      {
+                                        "ref": "owner"
+                                      },
+                                      "zhongxin_names"
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "zone": "HAND",
+                            "owner": {
+                              "ref": "owner"
+                            }
+                          }
+                        ],
+                        "VULNERABLE": [
+                          {
+                            "op": "MODIFIER",
+                            "property": "damage_received_bonus",
+                            "operation": "ADD",
+                            "value": 1,
+                            "player": {
+                              "ref": "choice.target"
+                            },
+                            "expires": "TURN_END"
+                          }
+                        ],
+                        "STRONG": [
+                          {
+                            "op": "SELECT_CARDS",
+                            "choice": {
+                              "id": "basic_name",
+                              "player": {
+                                "ref": "owner"
+                              },
+                              "type": "ENUM",
+                              "optional": false,
+                              "selector": {
+                                "values": {
+                                  "op": "AVAILABLE_NAMES",
+                                  "args": [
+                                    "BASIC"
+                                  ]
+                                }
+                              }
+                            },
+                            "player": {
+                              "ref": "owner"
+                            }
+                          },
+                          {
+                            "op": "ADD_STATE",
+                            "name": "zhongxin_names",
+                            "value": {
+                              "ref": "choice.basic_name"
+                            },
+                            "operation": "ADD_UNIQUE"
+                          }
+                        ]
+                      },
+                      "order": "DECLARED_OPTION_ORDER",
+                      "delete_after_resolution": {
+                        "player": {
+                          "ref": "owner"
+                        },
+                        "count": 1,
+                        "exclude": [
+                          "STRONG"
+                        ]
+                      },
+                      "remaining_options_state": "zhongxin_options",
+                      "expires": "MATCH_END"
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "ADD_STATE",
+                "name": "zhongxin_turn_options",
+                "value": {
+                  "ref": "choice.mode"
+                },
+                "scope": "TURN",
+                "operation": "ADD_UNIQUE"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id",
+                  "event.card.name"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "TURN_END",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {
+          "zhongxin_names": {
+            "initial": [],
+            "scope": "MATCH"
+          },
+          "zhongxin_options": {
+            "initial": [
+              "TRADE",
+              "COLLECT",
+              "VULNERABLE",
+              "STRONG"
+            ],
+            "scope": "MATCH"
+          },
+          "zhongxin_turn_options": {
+            "initial": [],
+            "scope": "TURN"
+          }
+        },
+        "rule_dependencies": [
+          "QIANGGONG_OTHER_OPTION_TURN_USAGE_INTERACTION_NOT_SPECIFIED"
+        ],
+        "mechanisms": [
+          "QIANGGONG"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "zhi.张角.skill_1",
+        "source_sha256": "6cc1c30f3e6042632cb3d873298bae8304accd36892c54edf036843896515983"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "TRIGGER_CARD",
+            "selector": {
+              "subject": {
+                "op": "EVENT_CARD",
+                "args": []
+              },
+              "predicate": {
+                "op": "CARD_IN",
+                "args": [
+                  {
+                    "op": "EVENT_CARD",
+                    "args": []
+                  },
+                  [
+                    "EQUIPMENT"
+                  ]
+                ]
+              }
+            },
+            "ir_path": [
+              "branches",
+              0,
+              "conditions",
+              "args",
+              1,
+              "args",
+              0
+            ],
+            "event_actor_role": "SELF_SOURCE",
+            "resource_direction": "SELF_USE_OR_PLAY"
+          },
+          {
+            "role": "OTHER_PLAYER_SELECTION",
+            "selector": {
+              "owner": {
+                "ref": "choice.target"
+              },
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "min": 1,
+              "max": 1,
+              "attributes": "EFFECTIVE",
+              "name_not": {
+                "op": "CARD_PROPERTY",
+                "args": [
+                  {
+                    "op": "EVENT_CARD",
+                    "args": []
+                  },
+                  "name"
+                ]
+              }
+            },
+            "ir_path": [
+              "branches",
+              0,
+              "effects",
+              1,
+              "cases",
+              "TRADE",
+              0,
+              "choice"
+            ],
+            "resource_direction": "SELECTOR_OWNER_DEFINED"
+          },
+          {
+            "role": "OTHER_PLAYER_SELECTION",
+            "selector": {
+              "owner": {
+                "ref": "choice.target"
+              },
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "min": 1,
+              "max": 1,
+              "attributes": "EFFECTIVE",
+              "name_not": {
+                "op": "CARD_PROPERTY",
+                "args": [
+                  {
+                    "op": "EVENT_CARD",
+                    "args": []
+                  },
+                  "name"
+                ]
+              }
+            },
+            "ir_path": [
+              "branches",
+              0,
+              "effects",
+              1,
+              "cases",
+              "STRONG",
+              0,
+              "option_effects",
+              "TRADE",
+              0,
+              "choice"
+            ],
+            "resource_direction": "SELECTOR_OWNER_DEFINED"
+          }
+        ]
+      }
+    },
+    {
+      "skill_id": "zhi.张角.skill_2",
+      "name": "天启",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [],
+                  "min": 1,
+                  "max": 1
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "LET",
+                "name": "stored",
+                "value": {
+                  "op": "SELECT",
+                  "args": [
+                    {
+                      "op": "PLAYER_CARDS",
+                      "args": [
+                        {
+                          "ref": "choice.target"
+                        },
+                        [
+                          "HAND"
+                        ]
+                      ]
+                    },
+                    {
+                      "name_in": {
+                        "op": "USED_NAMES",
+                        "args": [
+                          "ALL",
+                          "TURN"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "LET",
+                "name": "all_hand",
+                "value": {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "op": "COUNT",
+                      "args": [
+                        {
+                          "ref": "local.stored"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "HAND_COUNT",
+                      "args": [
+                        {
+                          "ref": "choice.target"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "MOVE_CARDS",
+                "cards": {
+                  "ref": "local.stored"
+                },
+                "zone": "SPECIAL_ZONE",
+                "owner": {
+                  "ref": "choice.target"
+                },
+                "special": "天启"
+              },
+              {
+                "op": "SUBSCRIBE",
+                "node": "AFTER_DAMAGE",
+                "condition": {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.target"
+                    },
+                    {
+                      "ref": "choice.target"
+                    }
+                  ]
+                },
+                "effects": [
+                  {
+                    "op": "MOVE_CARDS",
+                    "cards": {
+                      "op": "OBTAINABLE",
+                      "args": [
+                        {
+                          "ref": "local.stored"
+                        },
+                        [
+                          "SPECIAL_ZONE"
+                        ]
+                      ]
+                    },
+                    "zone": "HAND",
+                    "owner": {
+                      "ref": "choice.target"
+                    }
+                  }
+                ],
+                "expires": "UNTIL_DAMAGE",
+                "consume": "FIRST_MATCHING_EVENT"
+              },
+              {
+                "op": "IF",
+                "condition": {
+                  "op": "OR",
+                  "args": [
+                    {
+                      "ref": "local.all_hand"
+                    },
+                    {
+                      "op": "GT",
+                      "args": [
+                        {
+                          "op": "COUNT",
+                          "args": [
+                            {
+                              "op": "SELECT",
+                              "args": [
+                                {
+                                  "ref": "local.stored"
+                                },
+                                {
+                                  "name_in": {
+                                    "op": "STATE",
+                                    "args": [
+                                      {
+                                        "ref": "owner"
+                                      },
+                                      "zhongxin_names"
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        0
+                      ]
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "op": "CHOOSE",
+                    "id": "refill",
+                    "player": {
+                      "ref": "owner"
+                    },
+                    "optional": true,
+                    "cases": {
+                      "true": [
+                        {
+                          "op": "DRAW",
+                          "player": {
+                            "ref": "choice.target"
+                          },
+                          "count": {
+                            "op": "MAX",
+                            "args": [
+                              0,
+                              {
+                                "op": "SUB",
+                                "args": [
+                                  {
+                                    "op": "MAX_HP",
+                                    "args": [
+                                      {
+                                        "ref": "choice.target"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "op": "HAND_COUNT",
+                                    "args": [
+                                      {
+                                        "ref": "choice.target"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          "endpoint": "TOP"
+                        }
+                      ],
+                      "false": []
+                    }
+                  }
+                ],
+                "otherwise": []
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "UNTIL_DAMAGE",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "mechanisms": [
+          "QIANGGONG"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "zhi.张角.skill_2",
+        "source_sha256": "c897759d35f6aaafe4dd8d7f3edbdcc33cd8007dad93fda8dbb05b86502013ec"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    }
+  ]
+}

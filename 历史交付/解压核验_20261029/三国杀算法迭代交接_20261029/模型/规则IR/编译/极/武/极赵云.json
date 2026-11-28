@@ -1,0 +1,806 @@
+{
+  "schema_version": "structured-character-rules/1.0",
+  "template_id": "极/武/极赵云",
+  "general_id": "ji.赵云",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "mechanism_contracts": {
+    "FENWU": {
+      "evidence_sha256": "68df738577c16ba6f17008c3889a90142a247e4d1c43023e762f267fe58cdecd",
+      "contract": {
+        "usage_limit": {
+          "scope": "ROUND",
+          "count": {
+            "op": "MIN",
+            "args": [
+              5,
+              {
+                "op": "ADD",
+                "args": [
+                  1,
+                  {
+                    "ref": "round.owner_damage_dealt"
+                  },
+                  {
+                    "ref": "round.owner_damage_received"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "quota_recheck": "BEFORE_EACH_ACTIVATION",
+        "reset": "ROUND_BOUNDARY"
+      }
+    }
+  },
+  "modeling_status": "STRUCTURED",
+  "execution_status": "NOT_INSTALLED",
+  "game_runtime_compatible": false,
+  "runtime_requirements": [
+    "RULE_IR_INTERPRETER",
+    "EVENT_CONTINUATIONS",
+    "SCOPED_HISTORY_AND_CHOICES"
+  ],
+  "skills": [
+    {
+      "skill_id": "ji.赵云.skill_1",
+      "name": "龙翊",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "CARD_USING"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "count",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "INTEGER",
+                "optional": false,
+                "selector": {
+                  "min": 0,
+                  "max": {
+                    "op": "CEIL",
+                    "args": [
+                      {
+                        "op": "DIV",
+                        "args": [
+                          {
+                            "op": "COUNT",
+                            "args": [
+                              {
+                                "op": "ALIVE_PLAYERS",
+                                "args": []
+                              }
+                            ]
+                          },
+                          2
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "REVEAL",
+                "cards": {
+                  "op": "TOP_CARDS",
+                  "args": [
+                    {
+                      "ref": "choice.count"
+                    }
+                  ]
+                },
+                "result": "revealed"
+              },
+              {
+                "op": "IF",
+                "condition": {
+                  "op": "ALL",
+                  "args": [
+                    {
+                      "ref": "local.revealed"
+                    },
+                    {
+                      "op": "NE",
+                      "args": [
+                        {
+                          "op": "CARD_PROPERTY",
+                          "args": [
+                            {
+                              "ref": "item"
+                            },
+                            "suit"
+                          ]
+                        },
+                        {
+                          "op": "CARD_PROPERTY",
+                          "args": [
+                            {
+                              "op": "EVENT_CARD",
+                              "args": []
+                            },
+                            "suit"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "op": "SELECT_CARDS",
+                    "choice": {
+                      "id": "target",
+                      "player": {
+                        "ref": "owner"
+                      },
+                      "type": "PLAYERS",
+                      "optional": false,
+                      "selector": {
+                        "living": true,
+                        "exclude": [],
+                        "min": 1,
+                        "max": 1
+                      }
+                    },
+                    "player": {
+                      "ref": "owner"
+                    }
+                  },
+                  {
+                    "op": "MOVE_CARDS",
+                    "cards": {
+                      "ref": "local.revealed"
+                    },
+                    "zone": "HAND",
+                    "owner": {
+                      "ref": "choice.target"
+                    }
+                  }
+                ],
+                "otherwise": []
+              },
+              {
+                "op": "MOVE_CARDS",
+                "cards": {
+                  "op": "OBTAINABLE",
+                  "args": [
+                    {
+                      "ref": "local.revealed"
+                    },
+                    [
+                      "PROCESSING"
+                    ]
+                  ]
+                },
+                "zone": "DISCARD_PILE",
+                "owner": null
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": {
+                  "op": "MIN",
+                  "args": [
+                    5,
+                    {
+                      "op": "ADD",
+                      "args": [
+                        1,
+                        {
+                          "op": "ROUND_DAMAGE",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "DEALT"
+                          ]
+                        },
+                        {
+                          "op": "ROUND_DAMAGE",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "RECEIVED"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "scope": "ROUND",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "CARD_PLAYING"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "count",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "INTEGER",
+                "optional": false,
+                "selector": {
+                  "min": 0,
+                  "max": {
+                    "op": "CEIL",
+                    "args": [
+                      {
+                        "op": "DIV",
+                        "args": [
+                          {
+                            "op": "COUNT",
+                            "args": [
+                              {
+                                "op": "ALIVE_PLAYERS",
+                                "args": []
+                              }
+                            ]
+                          },
+                          2
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "REVEAL",
+                "cards": {
+                  "op": "TOP_CARDS",
+                  "args": [
+                    {
+                      "ref": "choice.count"
+                    }
+                  ]
+                },
+                "result": "revealed"
+              },
+              {
+                "op": "IF",
+                "condition": {
+                  "op": "ALL",
+                  "args": [
+                    {
+                      "ref": "local.revealed"
+                    },
+                    {
+                      "op": "NE",
+                      "args": [
+                        {
+                          "op": "CARD_PROPERTY",
+                          "args": [
+                            {
+                              "ref": "item"
+                            },
+                            "suit"
+                          ]
+                        },
+                        {
+                          "op": "CARD_PROPERTY",
+                          "args": [
+                            {
+                              "op": "EVENT_CARD",
+                              "args": []
+                            },
+                            "suit"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "op": "SELECT_CARDS",
+                    "choice": {
+                      "id": "target",
+                      "player": {
+                        "ref": "owner"
+                      },
+                      "type": "PLAYERS",
+                      "optional": false,
+                      "selector": {
+                        "living": true,
+                        "exclude": [],
+                        "min": 1,
+                        "max": 1
+                      }
+                    },
+                    "player": {
+                      "ref": "owner"
+                    }
+                  },
+                  {
+                    "op": "MOVE_CARDS",
+                    "cards": {
+                      "ref": "local.revealed"
+                    },
+                    "zone": "HAND",
+                    "owner": {
+                      "ref": "choice.target"
+                    }
+                  }
+                ],
+                "otherwise": []
+              },
+              {
+                "op": "MOVE_CARDS",
+                "cards": {
+                  "op": "OBTAINABLE",
+                  "args": [
+                    {
+                      "ref": "local.revealed"
+                    },
+                    [
+                      "PROCESSING"
+                    ]
+                  ]
+                },
+                "zone": "DISCARD_PILE",
+                "owner": null
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": {
+                  "op": "MIN",
+                  "args": [
+                    5,
+                    {
+                      "op": "ADD",
+                      "args": [
+                        1,
+                        {
+                          "op": "ROUND_DAMAGE",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "DEALT"
+                          ]
+                        },
+                        {
+                          "op": "ROUND_DAMAGE",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "RECEIVED"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "scope": "ROUND",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "mechanisms": [
+          "FENWU"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.赵云.skill_1",
+        "source_sha256": "668f8e08d4809979ce6b88edeaf51543e61c796cb141722e5d2a70ec7ed10691"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    },
+    {
+      "skill_id": "ji.赵云.skill_2",
+      "name": "踏澜",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "PASSIVE_MODIFIER",
+            "timing": [
+              {
+                "event": "RULE_QUERY",
+                "property": "card_use_overrides"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": true,
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "MODIFIER",
+                "property": "card_use_overrides",
+                "operation": "SET",
+                "value": {
+                  "quota_unlimited": true,
+                  "counts_quota": false
+                },
+                "player": {
+                  "ref": "owner"
+                },
+                "expires": "PERSISTENT",
+                "predicate": {
+                  "op": "HISTORY",
+                  "args": [
+                    "CARD_GAINED_FROM_DRAW_PILE_DURING_OWNER_PLAY_PHASE",
+                    {
+                      "ref": "query.card"
+                    },
+                    "EVENT"
+                  ]
+                }
+              }
+            ],
+            "usage_limits": [],
+            "duration": "PERSISTENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "CARD_USE_END"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "PHASE_IS",
+                  "args": [
+                    "PLAY"
+                  ]
+                },
+                {
+                  "op": "CARD_IN",
+                  "args": [
+                    {
+                      "op": "EVENT_CARD",
+                      "args": []
+                    },
+                    [
+                      "WEAPON"
+                    ]
+                  ]
+                },
+                {
+                  "op": "FIRST_EVENT",
+                  "args": [
+                    "WEAPON_USE",
+                    {
+                      "ref": "owner"
+                    },
+                    "PHASE"
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "MODIFIER",
+                "property": "next_slash_no_response",
+                "operation": "SET",
+                "value": true,
+                "player": {
+                  "ref": "owner"
+                },
+                "expires": "TURN_END",
+                "consume": "NEXT_SLASH_USE"
+              }
+            ],
+            "usage_limits": [],
+            "duration": "TURN_END",
+            "branch_id": "B01"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "mechanisms": [
+          "FENWU"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.赵云.skill_2",
+        "source_sha256": "816e7749d4a912a689af114bdd0e2aaeca0aed52a0889f773886ba0568402196"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "TRIGGER_CARD",
+            "selector": {
+              "subject": {
+                "op": "EVENT_CARD",
+                "args": []
+              },
+              "predicate": {
+                "op": "CARD_IN",
+                "args": [
+                  {
+                    "op": "EVENT_CARD",
+                    "args": []
+                  },
+                  [
+                    "WEAPON"
+                  ]
+                ]
+              }
+            },
+            "ir_path": [
+              "branches",
+              1,
+              "conditions",
+              "args",
+              2
+            ],
+            "event_actor_role": "SELF_SOURCE",
+            "resource_direction": "SELF_USE_OR_PLAY"
+          }
+        ]
+      }
+    },
+    {
+      "skill_id": "ji.赵云.skill_3",
+      "name": "绝涯",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "LIMITED",
+            "timing": [
+              {
+                "event": "DYING_ENTER"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "MOVE_CARDS",
+                "cards": {
+                  "op": "PLAYER_CARDS",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    [
+                      "HAND"
+                    ]
+                  ]
+                },
+                "zone": "DRAW_PILE",
+                "owner": null,
+                "top": true,
+                "order": {
+                  "ref": "choice.order"
+                }
+              },
+              {
+                "op": "RECOVER_TO",
+                "target": {
+                  "ref": "owner"
+                },
+                "hp": 1
+              },
+              {
+                "op": "IF",
+                "condition": {
+                  "op": "LIVING_SOURCE",
+                  "args": []
+                },
+                "then": [
+                  {
+                    "op": "SELECT_CARDS",
+                    "choice": {
+                      "id": "cards",
+                      "player": {
+                        "ref": "owner"
+                      },
+                      "type": "CARDS",
+                      "optional": false,
+                      "selector": {
+                        "owner": {
+                          "ref": "event.source"
+                        },
+                        "zones": [
+                          "HAND",
+                          "EQUIPMENT"
+                        ],
+                        "min": 1,
+                        "max": 1,
+                        "attributes": "EFFECTIVE"
+                      }
+                    },
+                    "player": {
+                      "ref": "owner"
+                    }
+                  },
+                  {
+                    "op": "MOVE_CARDS",
+                    "cards": {
+                      "ref": "choice.cards"
+                    },
+                    "zone": "HAND",
+                    "owner": {
+                      "ref": "owner"
+                    }
+                  }
+                ],
+                "otherwise": []
+              },
+              {
+                "op": "QUEUE_TURN",
+                "player": {
+                  "ref": "owner"
+                },
+                "after": "CURRENT_TURN_END",
+                "count": 1
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "MATCH",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "mechanisms": [
+          "FENWU"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.赵云.skill_3",
+        "source_sha256": "b7576b68ac21bbffc3349e75dd5ed988ad1181aaa7e4242b38e3bf4c4bc98d6a"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "OTHER_PLAYER_SELECTION",
+            "selector": {
+              "owner": {
+                "ref": "event.source"
+              },
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "min": 1,
+              "max": 1,
+              "attributes": "EFFECTIVE"
+            },
+            "ir_path": [
+              "branches",
+              0,
+              "effects",
+              2,
+              "then",
+              0,
+              "choice"
+            ],
+            "resource_direction": "SELECTOR_OWNER_DEFINED"
+          }
+        ]
+      }
+    }
+  ]
+}

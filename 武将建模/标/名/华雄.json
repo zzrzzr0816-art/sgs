@@ -1,0 +1,10 @@
+{
+  "schema_version": "runtime-character/1.0",
+  "template_id": "标/名/华雄",
+  "general_id": "standard.hua_xiong",
+  "execution_status": "EXECUTABLE",
+  "base_state": {"initial_hp":6,"max_hp":6,"initial_armor":0,"gender":"male","faction":null},
+  "skills": [
+    {"skill_id":"standard.hua_xiong.skill_1","name":"耀武","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"TRIGGERED_MANDATORY","timing":[{"event":"TARGET_CONFIRMED"}],"optional":false,"priority":0,"executable_ir":{"stage":"TARGET_CONFIRMED","optional":false,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},{"op":"IN","args":[{"ref":"event.payload.card_view.name"},["杀","火杀","雷杀"]]}]},"effects":[{"op":"IF","condition":{"op":"EQ","args":[{"ref":"event.payload.card_view.color"},"red"]},"then":[{"op":"TARGET_FLAG","field":"no_response","value":true}],"else":[{"op":"DRAW","player":{"ref":"owner"},"count":1}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"TARGET_CONFIRMED"},"ir_path":[],"optional":false,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"rule_notes":["成为杀类牌的确认目标时，红色杀令该目标无需响应而直接受结算；非红色分支摸1张，不将颜色分支当作伤害属性分支。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_CARD","selector":{"names":["杀","火杀","雷杀"]},"mandatory":false,"ir_path":["when","args",1],"event_actor_role":"SELF_TARGET","resource_direction":"INCOMING_EVENT_CARD","conditions":["MATCH_SKILL_EVENT_AND_OWNER"]}]}}
+  ]
+}

@@ -1,0 +1,237 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/杰/薛综",
+  "general_id": "limited.薛综",
+  "display_name": "薛综",
+  "package": "限定",
+  "category": "杰",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "限定",
+      "sub": "杰",
+      "name": "薛综",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/限定/杰/薛综.txt",
+    "sha256": "7538dc873cc5485d712eff8e1547ab1373bcc648567f055f524c70432dcbd736",
+    "raw_text": "薛综\r\n\r\n【复难】 其他角色响应你使用的牌时，你可以获得其使用或打出的牌。\r\n【诫训】 结束阶段，你可令一名其他角色摸X张牌（X为场上所有存活角色装备区和判定区内的方块牌数），然后弃置Y张牌（Y为你之前发动该技能的次数）。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.薛综.skill_1",
+      "name": "复难",
+      "source_text": "其他角色响应你使用的牌时，你可以获得其使用或打出的牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/杰/薛综.txt",
+          "source_sha256": "7538dc873cc5485d712eff8e1547ab1373bcc648567f055f524c70432dcbd736",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "listeners": [
+          {
+            "stage": "CARD_USE_END",
+            "optional": true,
+            "when": {
+              "op": "RESPONSE_TO_OWNER_USE",
+              "args": [
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "FUNAN"
+              }
+            ]
+          },
+          {
+            "stage": "PLAY_FINISHED",
+            "optional": true,
+            "when": {
+              "op": "RESPONSE_TO_OWNER_USE",
+              "args": [
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "FUNAN"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "CARD_USE_END"
+        },
+        {
+          "event": "PLAY_FINISHED"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "CARD_USE_END"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PLAY_FINISHED"
+          },
+          "ir_path": [
+            "listeners",
+            1
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              1,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              1,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "limited.薛综.skill_2",
+      "name": "诫训",
+      "source_text": "结束阶段，你可令一名其他角色摸X张牌（X为场上所有存活角色装备区和判定区内的方块牌数），然后弃置Y张牌（Y为你之前发动该技能的次数）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/杰/薛综.txt",
+          "source_sha256": "7538dc873cc5485d712eff8e1547ab1373bcc648567f055f524c70432dcbd736",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "PHASE_START_FINISH",
+        "optional": true,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "LIVING",
+              "args": [
+                {
+                  "ref": "event.source"
+                }
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "JIEXUN"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "PHASE_START_FINISH"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_FINISH"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

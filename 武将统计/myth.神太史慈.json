@@ -1,0 +1,126 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "myth.神太史慈",
+  "display_name": "神太史慈",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "神话",
+  "source_category": "神",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将原始信息/神话/神/神太史慈.txt",
+    "sha256": "ab8444652f704b81b1165e4d0ab902201adac02c5a65d6f410a63e5cf424845d",
+    "raw_text": "神太史慈\r\n\r\n【笃烈】 锁定技，当你成为体力值大于你的角色使用【杀】的目标时，你进行判定：若判定结果为红桃，取消之。\r\n【破围】 [使命技]，游戏开始时，你令所有其他角色获得“围”标记。回合开始时，你令所有拥有“围”标记的角色将“围”标记移动到下家角色（若你获得“围”标记，则直接交给下家）。有“围”的角色受到伤害后，弃置其“围”标记。有“围”的角色回合开始时，你可以选择一项：1.弃置一张手牌，对其造成1点伤害；2.若其体力值不大于你，获得其一张手牌；若如此做，直到本回合结束，你视为在其攻击范围内。成功：你的回合开始时，若场上没有“围”标记，你获得技能“神著”。失败：若你成功达成使命前，进入濒死状态时，你将体力值回复至1点，移除场上所有的“围”标记，然后弃置装备区所有牌。\r\n【神著】 锁定技，你使用非转化和非虚拟【杀】结算结束后，你须选择一项执行：1.摸一张牌，然后本回合可以额外使用一次【杀】；2.摸三张牌，然后本回合不能再使用【杀】。\r\n（机制说明·使命技：1.使命技拥有成功和失败两种情况以及对应的条件。2.使命技无论成功或失败，该技能均会失效，然后获得新的效果。）\r\n（注：【神著】为【破围】使命成功后获得的技能，描述取自对局内技能说明浮窗截图。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myth.神太史慈.skill_1",
+      "display_name": "笃烈",
+      "rule_text": "锁定技，当你成为体力值大于你的角色使用【杀】的目标时，你进行判定：若判定结果为红桃，取消之。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/神/神太史慈.txt",
+          "source_sha256": "ab8444652f704b81b1165e4d0ab902201adac02c5a65d6f410a63e5cf424845d",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "myth.神太史慈.skill_2",
+      "display_name": "破围",
+      "rule_text": "[使命技]，游戏开始时，你令所有其他角色获得“围”标记。回合开始时，你令所有拥有“围”标记的角色将“围”标记移动到下家角色（若你获得“围”标记，则直接交给下家）。有“围”的角色受到伤害后，弃置其“围”标记。有“围”的角色回合开始时，你可以选择一项：1.弃置一张手牌，对其造成1点伤害；2.若其体力值不大于你，获得其一张手牌；若如此做，直到本回合结束，你视为在其攻击范围内。成功：你的回合开始时，若场上没有“围”标记，你获得技能“神著”。失败：若你成功达成使命前，进入濒死状态时，你将体力值回复至1点，移除场上所有的“围”标记，然后弃置装备区所有牌。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/神/神太史慈.txt",
+          "source_sha256": "ab8444652f704b81b1165e4d0ab902201adac02c5a65d6f410a63e5cf424845d",
+          "line_start": 4
+        }
+      ]
+    },
+    {
+      "skill_id": "myth.神太史慈.skill_3",
+      "display_name": "神著",
+      "rule_text": "锁定技，你使用非转化和非虚拟【杀】结算结束后，你须选择一项执行：1.摸一张牌，然后本回合可以额外使用一次【杀】；2.摸三张牌，然后本回合不能再使用【杀】。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/神/神太史慈.txt",
+          "source_sha256": "ab8444652f704b81b1165e4d0ab902201adac02c5a65d6f410a63e5cf424845d",
+          "line_start": 5
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [
+    "（机制说明·使命技：1.使命技拥有成功和失败两种情况以及对应的条件。2.使命技无论成功或失败，该技能均会失效，然后获得新的效果。）",
+    "（注：【神著】为【破围】使命成功后获得的技能，描述取自对局内技能说明浮窗截图。）"
+  ],
+  "source_issues": []
+}

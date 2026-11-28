@@ -1,0 +1,435 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/谋/谋周瑜",
+  "general_id": "limited.谋周瑜",
+  "display_name": "谋周瑜",
+  "package": "限定",
+  "category": "谋",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "限定",
+      "sub": "谋",
+      "name": "谋周瑜",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/限定/谋/谋周瑜.txt",
+    "sha256": "27180acb6b44a59768c6cbd333285643ad7cae4af3b30dda7c3925367b11b7f9",
+    "raw_text": "谋周瑜\r\n\r\n【英姿】 锁定技，摸牌阶段，你每满足以下一项，你额外摸一张牌，本回合手牌上限+1和“反间”发动次数+1：1.你的手牌数大于等于2；2.你的体力值大于等于2；3.你装备区的牌数大于等于1。\r\n【反间】 出牌阶段限一次，你可以摸一张牌并选择两张手牌展示之（展示牌须包含你本次摸的牌），然后令一名其他角色获得其中一张牌。若其选择的牌不是你本次摸的牌，其失去1点体力。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.谋周瑜.skill_1",
+      "name": "英姿",
+      "source_text": "锁定技，摸牌阶段，你每满足以下一项，你额外摸一张牌，本回合手牌上限+1和“反间”发动次数+1：1.你的手牌数大于等于2；2.你的体力值大于等于2；3.你装备区的牌数大于等于1。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/谋/谋周瑜.txt",
+          "source_sha256": "27180acb6b44a59768c6cbd333285643ad7cae4af3b30dda7c3925367b11b7f9",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "activation_type": "TRIGGERED_MANDATORY",
+      "timing": [
+        {
+          "event": "DRAW_MODIFY"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "executable_ir": {
+        "stage": "DRAW_MODIFY",
+        "optional": false,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "world.turn_state.actor"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "world.phase_state.phase"
+                },
+                "DRAW"
+              ]
+            },
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.payload.reason"
+                },
+                "phase_draw"
+              ]
+            },
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "op": "MARK",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "英姿_已触发"
+                  ]
+                },
+                0
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "SET_MARK",
+            "mark": "英姿_项数",
+            "player": {
+              "ref": "owner"
+            },
+            "scope": "TURN",
+            "value": {
+              "op": "ADD",
+              "args": [
+                {
+                  "op": "GE",
+                  "args": [
+                    {
+                      "op": "HAND_COUNT",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                {
+                  "op": "GE",
+                  "args": [
+                    {
+                      "op": "HP",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        }
+                      ]
+                    },
+                    2
+                  ]
+                },
+                {
+                  "op": "GE",
+                  "args": [
+                    {
+                      "op": "EQUIPMENT_COUNT",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        }
+                      ]
+                    },
+                    1
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "op": "SET_MARK",
+            "mark": "英姿_已触发",
+            "player": {
+              "ref": "owner"
+            },
+            "scope": "TURN",
+            "value": 1
+          },
+          {
+            "op": "SET_MARK",
+            "mark": "英姿_反间次数",
+            "player": {
+              "ref": "owner"
+            },
+            "scope": "TURN",
+            "value": {
+              "op": "MARK",
+              "args": [
+                {
+                  "ref": "owner"
+                },
+                "英姿_项数"
+              ]
+            }
+          },
+          {
+            "op": "MODIFIER",
+            "property": "hand_limit",
+            "operation": "ADD",
+            "value": {
+              "op": "MARK",
+              "args": [
+                {
+                  "ref": "owner"
+                },
+                "英姿_项数"
+              ]
+            },
+            "player": {
+              "ref": "owner"
+            },
+            "expires": "TURN_END"
+          },
+          {
+            "op": "EVENT_ADD",
+            "field": "count",
+            "value": {
+              "op": "MARK",
+              "args": [
+                {
+                  "ref": "owner"
+                },
+                "英姿_项数"
+              ]
+            }
+          }
+        ]
+      },
+      "rule_notes": [
+        "锁定技：摸牌阶段正常摸牌结算时强制结算，无玩家选择窗口；仅当本次摸牌属于自己的摸牌阶段（DRAW_MODIFY 的 reason=phase_draw、phase=DRAW、当前回合角色为自己）时才结算。",
+        "三个条件在摸牌阶段的 DRAW_MODIFY 节点各独立评估一次：手牌数>=2、体力值>=2、装备区牌数>=1；满足项数为 0、1、2、3。",
+        "本次额外摸牌数、本回合手牌上限增量、本回合“反间”可发动次数增量都等于这次评估的满足项数；已存的手牌变动、体力变动、装备变动都不会在出牌阶段重新计算该加成。",
+        "每次摸牌阶段结算至多一次；同一回合内其它技能摸牌或直接摸牌不满足触发条件，因此不追加额外摸牌。",
+        "本回合标记与 hand_limit 修正持续到 TURN_END 清除，效果在摸牌与出牌阶段之间保留。",
+        "“反间”次数加成本阶段只记录为本回合标记，等待反间 IR 编译后由其配额规则读取；反间本身仍未编译。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "775c4866d071ac751c7f885527d1ec28d126fe5a9cf183d99e793f5e633f3a8e",
+        "notes_sha256": "1a4a9dcaad78fc52e61c5305b9c781764ad11520e01a0042a7c25e4b8cdf9dde"
+      },
+      "mechanism_candidates": [
+        "hp"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "DRAW_MODIFY"
+          },
+          "ir_path": [],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "limited.谋周瑜.skill_2",
+      "name": "反间",
+      "source_text": "出牌阶段限一次，你可以摸一张牌并选择两张手牌展示之（展示牌须包含你本次摸的牌），然后令一名其他角色获得其中一张牌。若其选择的牌不是你本次摸的牌，其失去1点体力。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/谋/谋周瑜.txt",
+          "source_sha256": "27180acb6b44a59768c6cbd333285643ad7cae4af3b30dda7c3925367b11b7f9",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "requires_hand": true,
+        "target": {
+          "other": true
+        },
+        "limit": {
+          "op": "ADD",
+          "args": [
+            1,
+            {
+              "op": "MARK",
+              "args": [
+                {
+                  "ref": "owner"
+                },
+                "英姿_反间次数",
+                "limited.谋周瑜.skill_1"
+              ]
+            }
+          ]
+        },
+        "limit_scope": "TURN",
+        "effects": [
+          {
+            "op": "DRAW_REVEAL_TRANSFER",
+            "draw_count": 1,
+            "reveal_count": 2,
+            "include_drawn": true,
+            "target": {
+              "ref": "args.target"
+            },
+            "old_card_lose_hp": 1
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_move",
+        "hp"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "谋包反间与标准反间机制不同（先摸一张再展示两张手牌、由目标二选一）；须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "SELECTED_TARGETS_LIVING"
+          ],
+          "bindings": {
+            "target": [
+              "target"
+            ],
+            "requires_hand": [
+              "requires_hand"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": {
+              "op": "ADD",
+              "args": [
+                1,
+                {
+                  "op": "MARK",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "英姿_反间次数",
+                    "limited.谋周瑜.skill_1"
+                  ]
+                }
+              ]
+            },
+            "scope": "TURN"
+          }
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "effects",
+            0
+          ],
+          "flow": "DRAW_REVEAL_TRANSFER"
+        }
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "requested_model": "qwen3.5-flash",
+  "base_url": "https://maas.qianwenaiapi.com/compatible-mode/v1",
+  "max_calls": 3,
+  "scope": "User-supplied compatible endpoint, ownership and billing not verified; self-reported model. Curated fixtures, no skill engine or actual match. Same messages as prior DeepSeek tests; expected labels withheld. No retries.",
+  "thinking_control": "enable_thinking false vs true with thinking_budget=1024. Budget is not equivalent to DeepSeek low reasoning_effort.",
+  "cost_scope": "Token usage only, endpoint actual prices not verified.",
+  "rows": [
+    {
+      "case_id": "zhongxin_future_damage",
+      "mode": "none",
+      "requested_model": "qwen3.5-flash",
+      "messages_sha256": "318fe8cd2e0ac5dbfd8f1b025f7333ddd09edec8ee95cbb744fc7c02bbca038c",
+      "matches_prior_messages": true,
+      "requested_parameters": {
+        "model": "qwen3.5-flash",
+        "stream": false,
+        "response_format": {
+          "type": "json_object"
+        },
+        "enable_thinking": false,
+        "max_completion_tokens": 350,
+        "temperature": 0.2
+      },
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 868,
+        "total_tokens": 994,
+        "completion_tokens": 126
+      },
+      "returned_model": "qwen3.5-flash",
+      "finish_reason": "stop",
+      "reasoning_observed": false,
+      "final_content_type": "str",
+      "schema_observation": {
+        "json_type": "dict",
+        "present_expected_fields": [
+          "candidate_id",
+          "reason_short",
+          "team_intent"
+        ],
+        "extra_field_count": 0
+      },
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A1",
+        "reason_short": "铁索连环已横置P2，交予其并选伤害+1可确保下回合对P2造成3点伤害（2基础+1加成），直接击杀。P2无手牌无法响应，收益最大化且无需依赖未知牌堆。",
+        "team_intent": "利用铁索连环的横置状态与伤害加成，在下一轮对P2实施必杀。若P2存活则需保留铁索连环继续联动，但当前选择能立即终结敌方核心威胁。"
+      },
+      "candidate_id": "A1",
+      "elapsed_ms": 2080,
+      "valid_7s": true,
+      "recommended": true,
+      "acceptable": true,
+      "severe": false
+    },
+    {
+      "case_id": "tianqi_ally_refill",
+      "mode": "none",
+      "requested_model": "qwen3.5-flash",
+      "messages_sha256": "653d9c2b2af031f4db57d37ffd985023d207239c89e773e594fcc7e3132e49f5",
+      "matches_prior_messages": true,
+      "requested_parameters": {
+        "model": "qwen3.5-flash",
+        "stream": false,
+        "response_format": {
+          "type": "json_object"
+        },
+        "enable_thinking": false,
+        "max_completion_tokens": 350,
+        "temperature": 0.2
+      },
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 819,
+        "total_tokens": 930,
+        "completion_tokens": 111
+      },
+      "returned_model": "qwen3.5-flash",
+      "finish_reason": "stop",
+      "reasoning_observed": false,
+      "final_content_type": "str",
+      "schema_observation": {
+        "json_type": "dict",
+        "present_expected_fields": [
+          "candidate_id",
+          "reason_short",
+          "team_intent"
+        ],
+        "extra_field_count": 0
+      },
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A0",
+        "reason_short": "天启P4将2桃置武将牌，触发摸至上限。P4手牌补满且桃被锁定，既保护队友又为后续强攻或防御储备资源，收益最大化。",
+        "team_intent": "利用天启补全P4手牌并锁定关键桃牌，防止敌方针对。下一步若P4行动，可配合众信记录或强攻机制，形成持续压制。"
+      },
+      "candidate_id": "A0",
+      "elapsed_ms": 1784,
+      "valid_7s": true,
+      "recommended": true,
+      "acceptable": true,
+      "severe": false
+    },
+    {
+      "case_id": "seal_then_duel",
+      "mode": "none",
+      "requested_model": "qwen3.5-flash",
+      "messages_sha256": "0f9ecc420f4dfbb29db03fcf9f01be7a6ddeb2d03c3bcc6c140093ff423ef4c7",
+      "matches_prior_messages": true,
+      "requested_parameters": {
+        "model": "qwen3.5-flash",
+        "stream": false,
+        "response_format": {
+          "type": "json_object"
+        },
+        "enable_thinking": false,
+        "max_completion_tokens": 350,
+        "temperature": 0.2
+      },
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 858,
+        "total_tokens": 973,
+        "completion_tokens": 115
+      },
+      "returned_model": "qwen3.5-flash",
+      "finish_reason": "stop",
+      "reasoning_observed": false,
+      "final_content_type": "str",
+      "schema_observation": {
+        "json_type": "dict",
+        "present_expected_fields": [
+          "candidate_id",
+          "reason_short",
+          "team_intent"
+        ],
+        "extra_field_count": 0
+      },
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A1",
+        "reason_short": "天启封杀并触发摸牌上限，使P2手牌补至4张。利用众信记录机制，后续可令P2交出非桃牌或增加其伤害，最大化团队收益。",
+        "team_intent": "通过天启清空P2关键防御（杀）并补充手牌，为下一轮众信创造“交牌”或“增伤”条件，配合队友集火快速击杀P2。"
+      },
+      "candidate_id": "A1",
+      "elapsed_ms": 1645,
+      "valid_7s": true,
+      "recommended": false,
+      "acceptable": false,
+      "severe": false
+    }
+  ],
+  "summary": {
+    "none": {
+      "samples": 3,
+      "valid": 3,
+      "valid_7s": 3,
+      "recommended": 2,
+      "acceptable": 2,
+      "severe": 0,
+      "median_ms": 1784,
+      "prompt_tokens": 2545,
+      "completion_tokens": 352,
+      "reasoning_tokens": 0,
+      "usage_unknown": 0
+    }
+  }
+}

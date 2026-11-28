@@ -1,0 +1,95 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "standard.zhen_ji",
+  "display_name": "甄姬",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "标",
+  "source_category": "华",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将原始信息/标/华/甄姬.txt",
+    "sha256": "a1298ed8d8baeee9f6a2ecfb4aaa4aa5929eab02f9254a6def9226cb3337d1f9",
+    "raw_text": "甄姬\r\n\r\n【洛神】 准备阶段可判定：若为黑色，则获得之，并可重复此流程。\r\n【倾国】 你可以将一张黑色手牌当【闪】使用或打出。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.zhen_ji.skill_1",
+      "display_name": "洛神",
+      "rule_text": "准备阶段可判定：若为黑色，则获得之，并可重复此流程。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "prepare_phase"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/标/华/甄姬.txt",
+          "source_sha256": "a1298ed8d8baeee9f6a2ecfb4aaa4aa5929eab02f9254a6def9226cb3337d1f9",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "standard.zhen_ji.skill_2",
+      "display_name": "倾国",
+      "rule_text": "你可以将一张黑色手牌当【闪】使用或打出。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "use_declared",
+          "play_declared"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/标/华/甄姬.txt",
+          "source_sha256": "a1298ed8d8baeee9f6a2ecfb4aaa4aa5929eab02f9254a6def9226cb3337d1f9",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  }
+}

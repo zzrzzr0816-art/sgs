@@ -1,0 +1,156 @@
+{
+  "schema": "v2-config/1.0",
+  "enabled": false,
+  "seed": 20261111,
+  "deadline": {
+    "total_ms": 10000,
+    "reserve_ms": 1500,
+    "planning_ms": 4000,
+    "min_planning_ms": 200
+  },
+  "search": {
+    "tiers": {
+      "FAST": {"particles": 6, "beam": 6, "depth": 6, "rollouts": 1, "ms": 350},
+      "NORMAL": {"particles": 16, "beam": 8, "depth": 10, "rollouts": 2, "ms": 1500},
+      "EXACT": {"particles": 48, "beam": 12, "depth": 16, "rollouts": 4, "ms": 4000}
+    },
+    "tier_thresholds_ms": {"exact": 6000, "normal": 2500},
+    "max_nodes": 200000,
+    "max_children_per_node": 24,
+    "model_error_ratio_max": 0.2,
+    "min_particle_coverage": 0.8,
+    "dedup_enabled": true,
+    "alpha_beta_enabled": false,
+    "rollout_on_cut": true
+  },
+  "belief": {
+    "particles_default": 16,
+    "particles_max": 96,
+    "ess_ratio": 0.5,
+    "resample": true,
+    "consistency_check": true,
+    "known_hand_confidence": 1.0,
+    "pass_likelihood_floor": 0.02
+  },
+  "risk": {
+    "alpha": 0.2,
+    "lambda_sigma": 0.2,
+    "lambda_tail": 0.3,
+    "risk_clip": 3.0
+  },
+  "utility": {
+    "terminal_win": 1000000.0,
+    "terminal_loss": -1000000.0,
+    "weights": {
+      "T": 0.0,
+      "A": 120.0,
+      "H": 4.0,
+      "C": 1.0,
+      "E": 3.0,
+      "P": 1.2,
+      "R": 1.5,
+      "K": 2.0,
+      "Y": 1.5,
+      "X": 0.8
+    },
+    "lambda_syn": 0.35,
+    "lambda_risk": 0.6,
+    "normalization": {
+      "A": {"mu": 0.0, "sigma": 1.0, "clip": 3.0},
+      "H": {"mu": 0.0, "sigma": 3.0, "clip": 3.0},
+      "C": {"mu": 0.0, "sigma": 4.0, "clip": 3.0},
+      "E": {"mu": 0.0, "sigma": 1.5, "clip": 3.0},
+      "P": {"mu": 0.0, "sigma": 1.0, "clip": 3.0},
+      "R": {"mu": 0.0, "sigma": 1.0, "clip": 3.0},
+      "K": {"mu": 0.0, "sigma": 1.5, "clip": 3.0},
+      "Y": {"mu": 0.0, "sigma": 2.0, "clip": 3.0},
+      "X": {"mu": 0.0, "sigma": 2.0, "clip": 3.0}
+    },
+    "synergy_default": 0.0,
+    "synergy_min_known_pairs": 1
+  },
+  "team": {
+    "ally_weight": 0.6,
+    "rescue_weight": 0.8,
+    "combo_weight": 0.5,
+    "focus_fire_bonus": 4.0,
+    "overkill_penalty": 2.0,
+    "friendly_fire_penalty": 20.0
+  },
+  "draft": {
+    "w_strength": 0.4,
+    "w_synergy": 0.3,
+    "w_seat": 0.15,
+    "w_counter": 0.15,
+    "w_meta": 0.0,
+    "delta": 0.02,
+    "k_strength": 200,
+    "k_meta": 200,
+    "k_live": 8,
+    "budget_ms": 60000,
+    "seat_weights": {"first": 0.4, "ally_after": 0.35, "distance": 0.25},
+    "beta_smoothing": 2.0
+  },
+  "mulligan": {
+    "w_open": 0.5,
+    "w_need": 0.3,
+    "w_curve": 0.2,
+    "w_risk": 0.2,
+    "delta": 0.02,
+    "k_open": 20,
+    "curve_actions": 4
+  },
+  "key_card": {
+    "w_use": 1.0,
+    "w_opt": 0.6,
+    "w_need": 0.8,
+    "w_deny": 0.5,
+    "w_cost": 0.7,
+    "horizon": 3,
+    "rollouts": 4,
+    "min_key_coverage": 0.6,
+    "tau_keep": 1.0,
+    "tau_terminal": 1000000.0,
+    "mandatory_weight": 1.0,
+    "optional_weight": 0.6
+  },
+  "skill": {
+    "tau": 0.0,
+    "beta_future": 0.6,
+    "w_irr": 1.5,
+    "irr_rollouts": 4,
+    "irr_defense_bonus": 0.5,
+    "irr_rescue_bonus": 1.0,
+    "target_top_k": 6,
+    "material_top_k": 8
+  },
+  "opponent": {
+    "k_response": 2,
+    "tau_response": 0.0,
+    "defense_horizon": 2,
+    "unknown_response_prior": 0.15,
+    "response_probability_floor": 0.01
+  },
+  "htn": {
+    "enabled_tasks": ["T01", "T02", "T03", "T04", "T05", "T06", "T07", "T08", "T09", "T10", "T11"],
+    "priority": {"T01": 100, "T02": 95, "T03": 80, "T04": 75, "T05": 60, "T06": 70, "T07": 85, "T08": 65, "T09": 90, "T10": 88, "T11": 50},
+    "budget_nodes": {"T01": 20000, "T02": 5000, "T03": 2000, "T04": 2000, "T05": 3000, "T06": 6000, "T07": 12000, "T08": 8000, "T09": 4000, "T10": 15000, "T11": 3000},
+    "tau_attack": 0.0,
+    "tau_end": 0.5
+  },
+  "record": {
+    "enabled": true,
+    "path": "对局记录/v2_decisions",
+    "include_features": true,
+    "include_root_values": true,
+    "redact_hidden": true
+  },
+  "calibration": {
+    "match_seed": 20261111,
+    "calibration_games": 2000,
+    "validation_games": 2000,
+    "bootstrap_samples": 10000,
+    "fdr_q": 0.05,
+    "min_games_per_matchup": 2000
+  }
+}

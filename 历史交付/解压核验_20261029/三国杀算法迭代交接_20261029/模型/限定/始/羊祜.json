@@ -1,0 +1,128 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/始/羊祜",
+  "general_id": "limited.羊祜",
+  "display_name": "羊祜",
+  "package": "限定",
+  "category": "始",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "限定",
+      "sub": "始",
+      "name": "羊祜",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/限定/始/羊祜.txt",
+    "sha256": "291ab341a2f6a2136d4a833e08b427f889ac5437e424202de36d6c6d50635a04",
+    "raw_text": "羊祜\r\n\r\n【明伐】 结束阶段，你可以展示一张牌。你下个回合的出牌阶段开始时，可用此牌与一名角色拼点：若你赢，你获得其一张牌，并随机获得一张比拼点牌点数小1点的牌；若你没赢，本回合你使用牌不能选择其他角色为目标；当你拼点的牌亮出后，你令此牌的点数+2。\r\n【戎备】 限定技，出牌阶段，你可选择一名有空置的装备区的角色，令其每个空置的装备区均随机获得并使用一张装备。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.羊祜.skill_1",
+      "name": "明伐",
+      "source_text": "结束阶段，你可以展示一张牌。你下个回合的出牌阶段开始时，可用此牌与一名角色拼点：若你赢，你获得其一张牌，并随机获得一张比拼点牌点数小1点的牌；若你没赢，本回合你使用牌不能选择其他角色为目标；当你拼点的牌亮出后，你令此牌的点数+2。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/始/羊祜.txt",
+          "source_sha256": "291ab341a2f6a2136d4a833e08b427f889ac5437e424202de36d6c6d50635a04",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property",
+        "pindian",
+        "card_move",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "limited.羊祜.skill_2",
+      "name": "戎备",
+      "source_text": "限定技，出牌阶段，你可选择一名有空置的装备区的角色，令其每个空置的装备区均随机获得并使用一张装备。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/始/羊祜.txt",
+          "source_sha256": "291ab341a2f6a2136d4a833e08b427f889ac5437e424202de36d6c6d50635a04",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "标/名/华雄",
+  "general_id": "standard.hua_xiong",
+  "display_name": "华雄",
+  "package": "标",
+  "category": "名",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 6,
+    "max_hp": 6,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": "male",
+    "gender_evidence": "user_confirmed_20261007",
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "标",
+      "sub": "名",
+      "name": "华雄",
+      "hp": 6,
+      "max": 6,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/标/名/华雄.txt",
+    "sha256": "ae09ca34198e9958188b90d7f4954f345bac1b900bf870b1cb885e3882fb3613",
+    "raw_text": "华雄\r\n\r\n【耀武】 锁定技，当你成为杀的目标后，若此杀为红色，你不可响应；若此杀不为红色，你摸一张牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.hua_xiong.skill_1",
+      "name": "耀武",
+      "source_text": "锁定技，当你成为杀的目标后，若此杀为红色，你不可响应；若此杀不为红色，你摸一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/名/华雄.txt",
+          "source_sha256": "ae09ca34198e9958188b90d7f4954f345bac1b900bf870b1cb885e3882fb3613",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "TARGET_CONFIRMED",
+        "optional": false,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "IN",
+              "args": [
+                {
+                  "ref": "event.payload.card_view.name"
+                },
+                [
+                  "杀",
+                  "火杀",
+                  "雷杀"
+                ]
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "IF",
+            "condition": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.payload.card_view.color"
+                },
+                "red"
+              ]
+            },
+            "then": [
+              {
+                "op": "TARGET_FLAG",
+                "field": "no_response",
+                "value": true
+              }
+            ],
+            "else": [
+              {
+                "op": "DRAW",
+                "player": {
+                  "ref": "owner"
+                },
+                "count": 1
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_MANDATORY",
+      "timing": [
+        {
+          "event": "TARGET_CONFIRMED"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "mechanism_candidates": [
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "LOCKED",
+        "triggers": [
+          "TARGET_CONFIRMED"
+        ],
+        "conditions": [
+          "target=owner",
+          "card name is slash"
+        ],
+        "costs": [],
+        "targets": [],
+        "effects": [
+          "red slash: prohibit owner response",
+          "non-red slash: draw 1"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "ae09ca34198e9958188b90d7f4954f345bac1b900bf870b1cb885e3882fb3613",
+        "activation_type": "TRIGGERED_MANDATORY",
+        "timing": [
+          {
+            "event": "TARGET_CONFIRMED"
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "TARGET_CONFIRMED"
+          },
+          "ir_path": [],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "rule_notes": [
+        "成为杀类牌的确认目标时，红色杀令该目标无需响应而直接受结算；非红色分支摸1张，不将颜色分支当作伤害属性分支。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "a803969c96861d46c956e8222083535e5da2bbc67eb13fa753d1d6d881b97094",
+        "notes_sha256": "f6a0904df716d35a49d039e7e84d46dc313ef3c03bb121177a41b10350aeb4d3"
+      },
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

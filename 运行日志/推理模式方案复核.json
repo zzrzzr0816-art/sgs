@@ -1,0 +1,2978 @@
+{
+  "results": [
+    {
+      "case": "自火攻支付",
+      "action": {
+        "candidate_id": "A000",
+        "actor": "P1",
+        "targets": [],
+        "type": "decline_skill",
+        "context": {
+          "window_id": "W28"
+        }
+      },
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A000",
+        "reason_short": "放弃支付可避免火攻反伤自己，且不弃同花色手牌，保留杀、火杀、酒和闪用于后续输出或防御；风险是手牌仍超上限，需本回合继续用牌或弃牌。",
+        "team_intent": "保留核心输出与防御牌，优先寻找机会限制敌方张飞，并配合黄忠推进击杀。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "low",
+        "request_number": 2,
+        "elapsed_ms": 8005,
+        "usage": {
+          "prompt_tokens": 3118,
+          "completion_tokens": 915,
+          "total_tokens": 4033
+        },
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A000",
+              "plan": "放弃支付，火攻不伤自己；本回合可先制衡多余酒或闪找牌，再视P2手牌用酒火杀P2。",
+              "gain": "不损血不弃同花色牌，保留杀、火杀、双酒、闪，可继续输出或制衡调整。",
+              "risk": "手牌5超上限1，若本回合不有效用牌，结束前需弃1；酒杀可能被闪。",
+              "replan_when": "若P2有防具或手牌多，改制衡找拆顺；若P4被压，留闪并优先限制P3。"
+            },
+            {
+              "first_candidate_id": "A001",
+              "plan": "支付♥11杀，承受1火伤，火攻结束；随后可酒火杀P2，若其无闪则压2血，再制衡余牌。",
+              "gain": "手牌降到4免弃，保留火杀、闪、双酒，仍有酒杀输出与防御。",
+              "risk": "自损1血且失去普通杀，张飞咆哮下3血更怕集火；酒杀被闪则空耗。",
+              "replan_when": "若自伤后进入敌方斩杀线，改制衡找防；若P2明无闪可继续压。"
+            },
+            {
+              "first_candidate_id": "A003",
+              "plan": "支付♥13闪，承受1火伤，火攻结束；保留杀、火杀、双酒，考虑酒火杀P2或制衡找防。",
+              "gain": "手牌4免弃，保留双酒和火杀，输出潜力较高。",
+              "risk": "自损1血并失去唯一闪，张飞咆哮可能直接击杀；火攻自伤无正面。",
+              "replan_when": "若P2或P3有杀或自己3血，立即转制衡找闪桃；若P2无闪再考虑压血。"
+            }
+          ],
+          "preferred_candidate_id": "A000"
+        },
+        "planning_call": {
+          "requested_model": "deepseek-flash",
+          "returned_model": "deepseek-flash",
+          "thinking_enabled": true,
+          "reasoning_observed": true,
+          "reasoning_effort": "low",
+          "request_number": 1,
+          "elapsed_ms": 26377,
+          "usage": {
+            "prompt_tokens": 2448,
+            "completion_tokens": 4541,
+            "total_tokens": 6989
+          }
+        }
+      }
+    },
+    {
+      "case": "顺手与制衡",
+      "action": {
+        "candidate_id": "A006",
+        "type": "use_card",
+        "actor": "P1",
+        "card_uid": "golden.card_43.copy_04",
+        "effective_card_name": "顺手牵羊",
+        "targets": [
+          "P2"
+        ]
+      },
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A006",
+        "reason_short": "顺手牵羊P2可减少其手牌并可能获取防御牌，为后续酒火杀创造命中条件，风险是可能被无懈可击抵消。",
+        "team_intent": "我方接下来评估是否酒火杀P2或火攻P2，集中压制张飞，为P4黄忠输出铺路。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "low",
+        "request_number": 4,
+        "elapsed_ms": 22548,
+        "usage": {
+          "prompt_tokens": 11641,
+          "completion_tokens": 3564,
+          "total_tokens": 15205
+        },
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A006",
+              "plan": "先顺手P2拿未知牌；若火攻可支付同花色则火攻P2，否则酒火杀P2；最后制衡余牌。",
+              "gain": "顺手减少敌方一牌并可能获取防御牌；若后续火攻或酒杀命中，可压P2血线。",
+              "risk": "顺手可能被无懈或拿到废牌；火攻需同花色、酒杀可能被闪，命中非必然。",
+              "replan_when": "若P2被拆到闪或我方摸到伤害锦囊，转火攻或酒杀；若其手牌仍多则先制衡。"
+            },
+            {
+              "first_candidate_id": "A003",
+              "plan": "先饮酒，下一张火杀P2；若其出闪则转顺手/制衡。",
+              "gain": "酒火杀若命中可重创P2，消耗其闪或血量，为P4黄忠后续输出铺路。",
+              "risk": "P2可能出闪，酒与火杀尽失；也怕防具或未知响应，不能保证命中。",
+              "replan_when": "若火杀被闪或P2手牌仍厚，改为顺手P2、火攻试探，并制衡余牌。"
+            },
+            {
+              "first_candidate_id": "A020",
+              "plan": "先制衡弃杀、酒，补两张；保留顺手/火攻/火杀/闪，再看是否顺手或火攻P2。",
+              "gain": "把可能溢出的杀、酒换成未知牌，保留顺手与火杀，减少结束弃牌压力。",
+              "risk": "换牌不增手牌，失去酒杀爆发；新牌未知，可能没有同花色火攻或防御。",
+              "replan_when": "若摸到伤害锦囊或装备，改打P2；若仍缺输出，则保留闪并结束。"
+            }
+          ],
+          "preferred_candidate_id": "A006"
+        },
+        "planning_call": {
+          "requested_model": "deepseek-flash",
+          "returned_model": "deepseek-flash",
+          "thinking_enabled": true,
+          "reasoning_observed": true,
+          "reasoning_effort": "low",
+          "request_number": 3,
+          "elapsed_ms": 22249,
+          "usage": {
+            "prompt_tokens": 10986,
+            "completion_tokens": 3432,
+            "total_tokens": 14418
+          }
+        }
+      }
+    },
+    {
+      "case": "火攻目标",
+      "error": "provider_unavailable_or_timeout"
+    }
+  ],
+  "model_audit": [
+    {
+      "actor": "P1",
+      "visible_request": {
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "players": {
+            "P1": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 5,
+              "general_id": "standard.sun_quan",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 1
+            },
+            "P2": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 4,
+              "general_id": "standard.zhang_fei",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 2
+            },
+            "P3": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 4,
+              "general_id": "standard.huang_gai",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 3
+            },
+            "P4": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 5,
+              "general_id": "standard.huang_zhong",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 4
+            }
+          },
+          "visible_hands": {
+            "P1": [
+              {
+                "uid": "golden.card_06.copy_10",
+                "name": "杀",
+                "suit": "heart",
+                "rank": 11
+              },
+              {
+                "uid": "golden.card_03.copy_02",
+                "name": "酒",
+                "suit": "spade",
+                "rank": 9
+              },
+              {
+                "uid": "golden.card_02.copy_03",
+                "name": "火杀",
+                "suit": "heart",
+                "rank": 10
+              },
+              {
+                "uid": "golden.card_05.copy_07",
+                "name": "闪",
+                "suit": "heart",
+                "rank": 13
+              },
+              {
+                "uid": "golden.card_03.copy_01",
+                "name": "酒",
+                "suit": "spade",
+                "rank": 3
+              }
+            ],
+            "P4": [
+              {
+                "uid": "golden.card_06.copy_05",
+                "name": "杀",
+                "suit": "spade",
+                "rank": 9
+              },
+              {
+                "uid": "golden.card_06.copy_26",
+                "name": "杀",
+                "suit": "diamond",
+                "rank": 7
+              },
+              {
+                "uid": "golden.card_36.copy_01",
+                "name": "闪电",
+                "suit": "spade",
+                "rank": 1
+              },
+              {
+                "uid": "golden.card_02.copy_02",
+                "name": "火杀",
+                "suit": "heart",
+                "rank": 7
+              },
+              {
+                "uid": "golden.card_39.copy_03",
+                "name": "决斗",
+                "suit": "diamond",
+                "rank": 1
+              }
+            ]
+          },
+          "seat_order": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "teams": [
+            [
+              "P1",
+              "P4"
+            ],
+            [
+              "P2",
+              "P3"
+            ]
+          ],
+          "current_player": "P1",
+          "current_phase": "play",
+          "phase_id": "第1回合.play",
+          "slash_used": 0,
+          "alcohol_used": 0,
+          "drunk": {},
+          "skill_counters": {
+            "zhiheng": 1,
+            "shemao": 0
+          },
+          "response_window": {
+            "active": true,
+            "window_id": "W28",
+            "actor": "P1",
+            "source": "P1",
+            "target": "P1",
+            "required_operation": "use_card",
+            "card_name": null,
+            "remaining": 1,
+            "kind": "trick_choice",
+            "source_hand_count_at_target_specified": 0,
+            "target_hand_count_at_target_specified": 0,
+            "ignore_armor": false,
+            "armor_attempted": false,
+            "trick_choice": "fire_pay",
+            "trick_name": "火攻",
+            "revealed_card": {
+              "uid": "golden.card_05.copy_07",
+              "name": "闪",
+              "suit": "heart",
+              "rank": 13
+            }
+          },
+          "public_history": [
+            {
+              "timing_id": "turn_started",
+              "actor": "P1"
+            },
+            {
+              "timing_id": "cards_drawn",
+              "actor": "P1",
+              "count": 1
+            },
+            {
+              "timing_id": "card_using",
+              "actor": "P1",
+              "card_name": "无中生有",
+              "revealed_cards": [
+                "♥9 无中生有"
+              ]
+            },
+            {
+              "timing_id": "cards_drawn",
+              "actor": "P1",
+              "count": 2
+            },
+            {
+              "timing_id": "cards_discarded",
+              "actor": "P1",
+              "revealed_cards": [
+                "♦3 顺手牵羊"
+              ]
+            },
+            {
+              "timing_id": "cards_drawn",
+              "actor": "P1",
+              "count": 1
+            },
+            {
+              "timing_id": "card_using",
+              "actor": "P1",
+              "card_name": "火攻",
+              "revealed_cards": [
+                "♥2 火攻"
+              ]
+            },
+            {
+              "timing_id": "card_revealed",
+              "actor": "P1",
+              "revealed_cards": [
+                "♥K 闪"
+              ]
+            }
+          ],
+          "harvest_pool": [],
+          "turn_skips": {},
+          "hidden_information": [
+            "enemy_hands",
+            "deck_order",
+            "future_draws"
+          ]
+        },
+        "rules": [
+          {
+            "player": "P1",
+            "general": "孙权",
+            "skills": [
+              {
+                "display_name": "制衡",
+                "rule_text": "出牌阶段限一次，你可以弃置任意张牌，然后摸等量的牌。"
+              }
+            ]
+          },
+          {
+            "player": "P2",
+            "general": "张飞",
+            "skills": [
+              {
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ]
+          },
+          {
+            "player": "P3",
+            "general": "黄盖",
+            "skills": [
+              {
+                "display_name": "苦肉",
+                "rule_text": "出牌阶段，你可以失去1点体力，然后摸两张牌。"
+              }
+            ]
+          },
+          {
+            "player": "P4",
+            "general": "黄忠",
+            "skills": [
+              {
+                "display_name": "烈弓",
+                "rule_text": "你使用【杀】无距离限制。当你使用【杀】指定目标后，若你的手牌数大于等于其手牌数，该角色不能使用【闪】。"
+              }
+            ]
+          }
+        ],
+        "card_rules": [
+          {
+            "card_name": "决斗",
+            "rule_text": "出牌阶段对一名其他角色使用：由目标开始，两人轮流打出一张【杀】，首先不打出【杀】的一方受到另一方造成的 1 点伤害（自己没杀也会掉血）。"
+          },
+          {
+            "card_name": "杀",
+            "rule_text": "【出牌阶段·限一次】对你攻击范围内的一名其他角色使用；目标须打出一张【闪】抵消，否则受到你造成的 1 点普通伤害。每回合默认只能用一张【杀】。"
+          },
+          {
+            "card_name": "火杀",
+            "rule_text": "【杀】的一种，出牌阶段对你攻击范围内一名其他角色使用，目标不出【闪】则受到 1 点火焰伤害。火焰伤害对藤甲 +1，可经铁索连环传导。"
+          },
+          {
+            "card_name": "酒",
+            "rule_text": "两种用法：①出牌阶段限一次对自己使用，令本回合下一张【杀】造成的伤害 +1（俗称“酒杀”，一刀 2 血）；②你自己濒死时使用，回复 1 点体力，不能救他人。"
+          },
+          {
+            "card_name": "闪",
+            "rule_text": "以你为目标的【杀】生效前使用/打出，抵消此【杀】；也用于响应【万箭齐发】。通常只能在回合外（被指定为目标时）打出，不能主动使用。"
+          },
+          {
+            "card_name": "闪电",
+            "rule_text": "延时锦囊。出牌阶段对自己使用并置于你的判定区；你下个判定阶段判定：结果为黑桃 2~9 则受到 3 点雷电伤害并弃置此牌，否则将其移至下家判定区（伤害无来源）。"
+          }
+        ],
+        "planning_constraints": {
+          "counterspell": "无懈只反制锦囊效果或另一张无懈，不能抵消杀。",
+          "end_play": "结束出牌后仍需按当前体力弃牌；不能假设超上限手牌全部保留。",
+          "phase_counters": "检查当前技能次数与杀次数，已用制衡不可本阶段再次制衡。",
+          "hand_limit": 4,
+          "excess_cards_now": 1
+        },
+        "identities": {
+          "self": "P1",
+          "teammates": [
+            "P4"
+          ],
+          "enemies": [
+            "P2",
+            "P3"
+          ]
+        },
+        "action_context": [
+          {
+            "candidate_ids": [
+              "A000",
+              "A001",
+              "A002",
+              "A003"
+            ],
+            "affected_players": [
+              {
+                "id": "P1",
+                "relation": "自己"
+              }
+            ],
+            "resource_exchange": [
+              "放弃不造成伤害；支付一张同花色手牌才对原火攻目标造成火伤，目标不会因进入选牌窗口而改变。"
+            ],
+            "damage_recipient": "P1",
+            "damage_recipient_relation": "自己"
+          }
+        ],
+        "legal_candidates": [
+          {
+            "candidate_id": "A000",
+            "actor": "P1",
+            "targets": [],
+            "type": "decline_skill",
+            "context": {
+              "window_id": "W28"
+            }
+          },
+          {
+            "candidate_id": "A001",
+            "actor": "P1",
+            "targets": [],
+            "type": "choose_cards",
+            "subcards": [
+              "golden.card_06.copy_10"
+            ],
+            "context": {
+              "window_id": "W28"
+            }
+          },
+          {
+            "candidate_id": "A002",
+            "actor": "P1",
+            "targets": [],
+            "type": "choose_cards",
+            "subcards": [
+              "golden.card_02.copy_03"
+            ],
+            "context": {
+              "window_id": "W28"
+            }
+          },
+          {
+            "candidate_id": "A003",
+            "actor": "P1",
+            "targets": [],
+            "type": "choose_cards",
+            "subcards": [
+              "golden.card_05.copy_07"
+            ],
+            "context": {
+              "window_id": "W28"
+            }
+          }
+        ],
+        "previous_team_intent": "保留杀与酒，下回合配合黄忠对敌方核心施压。",
+        "execution_limits": [
+          "no_dynamic_skills_or_extra_modifiers"
+        ],
+        "enabled_tricks": [
+          "万箭齐发",
+          "乐不思蜀",
+          "五谷丰登",
+          "借刀杀人",
+          "兵粮寸断",
+          "决斗",
+          "南蛮入侵",
+          "无中生有",
+          "无懈可击",
+          "桃园结义",
+          "火攻",
+          "过河拆桥",
+          "铁索连环",
+          "闪电",
+          "顺手牵羊"
+        ],
+        "response_focus": {
+          "operation": "火攻支付或放弃",
+          "damage_target": "P1",
+          "damage_target_relation": "自己",
+          "fact": "弃同花色牌会伤害P1，放弃则不伤害任何人；此前展示没有弃牌。"
+        },
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A000",
+              "plan": "放弃支付，火攻不伤自己；本回合可先制衡多余酒或闪找牌，再视P2手牌用酒火杀P2。",
+              "gain": "不损血不弃同花色牌，保留杀、火杀、双酒、闪，可继续输出或制衡调整。",
+              "risk": "手牌5超上限1，若本回合不有效用牌，结束前需弃1；酒杀可能被闪。",
+              "replan_when": "若P2有防具或手牌多，改制衡找拆顺；若P4被压，留闪并优先限制P3。"
+            },
+            {
+              "first_candidate_id": "A001",
+              "plan": "支付♥11杀，承受1火伤，火攻结束；随后可酒火杀P2，若其无闪则压2血，再制衡余牌。",
+              "gain": "手牌降到4免弃，保留火杀、闪、双酒，仍有酒杀输出与防御。",
+              "risk": "自损1血且失去普通杀，张飞咆哮下3血更怕集火；酒杀被闪则空耗。",
+              "replan_when": "若自伤后进入敌方斩杀线，改制衡找防；若P2明无闪可继续压。"
+            },
+            {
+              "first_candidate_id": "A003",
+              "plan": "支付♥13闪，承受1火伤，火攻结束；保留杀、火杀、双酒，考虑酒火杀P2或制衡找防。",
+              "gain": "手牌4免弃，保留双酒和火杀，输出潜力较高。",
+              "risk": "自损1血并失去唯一闪，张飞咆哮可能直接击杀；火攻自伤无正面。",
+              "replan_when": "若P2或P3有杀或自己3血，立即转制衡找闪桃；若P2无闪再考虑压血。"
+            }
+          ],
+          "preferred_candidate_id": "A000"
+        }
+      },
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A000",
+        "reason_short": "放弃支付可避免火攻反伤自己，且不弃同花色手牌，保留杀、火杀、酒和闪用于后续输出或防御；风险是手牌仍超上限，需本回合继续用牌或弃牌。",
+        "team_intent": "保留核心输出与防御牌，优先寻找机会限制敌方张飞，并配合黄忠推进击杀。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "low",
+        "request_number": 2,
+        "elapsed_ms": 8005,
+        "usage": {
+          "prompt_tokens": 3118,
+          "completion_tokens": 915,
+          "total_tokens": 4033
+        },
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A000",
+              "plan": "放弃支付，火攻不伤自己；本回合可先制衡多余酒或闪找牌，再视P2手牌用酒火杀P2。",
+              "gain": "不损血不弃同花色牌，保留杀、火杀、双酒、闪，可继续输出或制衡调整。",
+              "risk": "手牌5超上限1，若本回合不有效用牌，结束前需弃1；酒杀可能被闪。",
+              "replan_when": "若P2有防具或手牌多，改制衡找拆顺；若P4被压，留闪并优先限制P3。"
+            },
+            {
+              "first_candidate_id": "A001",
+              "plan": "支付♥11杀，承受1火伤，火攻结束；随后可酒火杀P2，若其无闪则压2血，再制衡余牌。",
+              "gain": "手牌降到4免弃，保留火杀、闪、双酒，仍有酒杀输出与防御。",
+              "risk": "自损1血且失去普通杀，张飞咆哮下3血更怕集火；酒杀被闪则空耗。",
+              "replan_when": "若自伤后进入敌方斩杀线，改制衡找防；若P2明无闪可继续压。"
+            },
+            {
+              "first_candidate_id": "A003",
+              "plan": "支付♥13闪，承受1火伤，火攻结束；保留杀、火杀、双酒，考虑酒火杀P2或制衡找防。",
+              "gain": "手牌4免弃，保留双酒和火杀，输出潜力较高。",
+              "risk": "自损1血并失去唯一闪，张飞咆哮可能直接击杀；火攻自伤无正面。",
+              "replan_when": "若P2或P3有杀或自己3血，立即转制衡找闪桃；若P2无闪再考虑压血。"
+            }
+          ],
+          "preferred_candidate_id": "A000"
+        },
+        "planning_call": {
+          "requested_model": "deepseek-flash",
+          "returned_model": "deepseek-flash",
+          "thinking_enabled": true,
+          "reasoning_observed": true,
+          "reasoning_effort": "low",
+          "request_number": 1,
+          "elapsed_ms": 26377,
+          "usage": {
+            "prompt_tokens": 2448,
+            "completion_tokens": 4541,
+            "total_tokens": 6989
+          }
+        }
+      }
+    },
+    {
+      "actor": "P1",
+      "visible_request": {
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "players": {
+            "P1": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 6,
+              "general_id": "standard.sun_quan",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 1
+            },
+            "P2": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 4,
+              "general_id": "standard.zhang_fei",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 2
+            },
+            "P3": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 4,
+              "general_id": "standard.huang_gai",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 3
+            },
+            "P4": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 5,
+              "general_id": "standard.huang_zhong",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 4
+            }
+          },
+          "visible_hands": {
+            "P1": [
+              {
+                "uid": "golden.card_06.copy_10",
+                "name": "杀",
+                "suit": "heart",
+                "rank": 11
+              },
+              {
+                "uid": "golden.card_43.copy_04",
+                "name": "顺手牵羊",
+                "suit": "diamond",
+                "rank": 3
+              },
+              {
+                "uid": "golden.card_31.copy_01",
+                "name": "火攻",
+                "suit": "heart",
+                "rank": 2
+              },
+              {
+                "uid": "golden.card_03.copy_02",
+                "name": "酒",
+                "suit": "spade",
+                "rank": 9
+              },
+              {
+                "uid": "golden.card_02.copy_03",
+                "name": "火杀",
+                "suit": "heart",
+                "rank": 10
+              },
+              {
+                "uid": "golden.card_05.copy_07",
+                "name": "闪",
+                "suit": "heart",
+                "rank": 13
+              }
+            ],
+            "P4": [
+              {
+                "uid": "golden.card_06.copy_05",
+                "name": "杀",
+                "suit": "spade",
+                "rank": 9
+              },
+              {
+                "uid": "golden.card_06.copy_26",
+                "name": "杀",
+                "suit": "diamond",
+                "rank": 7
+              },
+              {
+                "uid": "golden.card_36.copy_01",
+                "name": "闪电",
+                "suit": "spade",
+                "rank": 1
+              },
+              {
+                "uid": "golden.card_02.copy_02",
+                "name": "火杀",
+                "suit": "heart",
+                "rank": 7
+              },
+              {
+                "uid": "golden.card_39.copy_03",
+                "name": "决斗",
+                "suit": "diamond",
+                "rank": 1
+              }
+            ]
+          },
+          "seat_order": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "teams": [
+            [
+              "P1",
+              "P4"
+            ],
+            [
+              "P2",
+              "P3"
+            ]
+          ],
+          "current_player": "P1",
+          "current_phase": "play",
+          "phase_id": "第1回合.play",
+          "slash_used": 0,
+          "alcohol_used": 0,
+          "drunk": {},
+          "skill_counters": {
+            "zhiheng": 0,
+            "shemao": 0
+          },
+          "response_window": {
+            "active": false
+          },
+          "public_history": [
+            {
+              "timing_id": "turn_started",
+              "actor": "P1"
+            },
+            {
+              "timing_id": "cards_drawn",
+              "actor": "P1",
+              "count": 1
+            },
+            {
+              "timing_id": "card_using",
+              "actor": "P1",
+              "card_name": "无中生有",
+              "revealed_cards": [
+                "♥9 无中生有"
+              ]
+            },
+            {
+              "timing_id": "cards_drawn",
+              "actor": "P1",
+              "count": 2
+            }
+          ],
+          "harvest_pool": [],
+          "turn_skips": {},
+          "hidden_information": [
+            "enemy_hands",
+            "deck_order",
+            "future_draws"
+          ]
+        },
+        "rules": [
+          {
+            "player": "P1",
+            "general": "孙权",
+            "skills": [
+              {
+                "display_name": "制衡",
+                "rule_text": "出牌阶段限一次，你可以弃置任意张牌，然后摸等量的牌。"
+              }
+            ]
+          },
+          {
+            "player": "P2",
+            "general": "张飞",
+            "skills": [
+              {
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ]
+          },
+          {
+            "player": "P3",
+            "general": "黄盖",
+            "skills": [
+              {
+                "display_name": "苦肉",
+                "rule_text": "出牌阶段，你可以失去1点体力，然后摸两张牌。"
+              }
+            ]
+          },
+          {
+            "player": "P4",
+            "general": "黄忠",
+            "skills": [
+              {
+                "display_name": "烈弓",
+                "rule_text": "你使用【杀】无距离限制。当你使用【杀】指定目标后，若你的手牌数大于等于其手牌数，该角色不能使用【闪】。"
+              }
+            ]
+          }
+        ],
+        "card_rules": [
+          {
+            "card_name": "决斗",
+            "rule_text": "出牌阶段对一名其他角色使用：由目标开始，两人轮流打出一张【杀】，首先不打出【杀】的一方受到另一方造成的 1 点伤害（自己没杀也会掉血）。"
+          },
+          {
+            "card_name": "杀",
+            "rule_text": "【出牌阶段·限一次】对你攻击范围内的一名其他角色使用；目标须打出一张【闪】抵消，否则受到你造成的 1 点普通伤害。每回合默认只能用一张【杀】。"
+          },
+          {
+            "card_name": "火攻",
+            "rule_text": "出牌阶段对一名有手牌的角色使用（可以是自己）：目标展示一张手牌，你弃置一张与之同花色的手牌后，对其造成 1 点火焰伤害。"
+          },
+          {
+            "card_name": "火杀",
+            "rule_text": "【杀】的一种，出牌阶段对你攻击范围内一名其他角色使用，目标不出【闪】则受到 1 点火焰伤害。火焰伤害对藤甲 +1，可经铁索连环传导。"
+          },
+          {
+            "card_name": "酒",
+            "rule_text": "两种用法：①出牌阶段限一次对自己使用，令本回合下一张【杀】造成的伤害 +1（俗称“酒杀”，一刀 2 血）；②你自己濒死时使用，回复 1 点体力，不能救他人。"
+          },
+          {
+            "card_name": "闪",
+            "rule_text": "以你为目标的【杀】生效前使用/打出，抵消此【杀】；也用于响应【万箭齐发】。通常只能在回合外（被指定为目标时）打出，不能主动使用。"
+          },
+          {
+            "card_name": "闪电",
+            "rule_text": "延时锦囊。出牌阶段对自己使用并置于你的判定区；你下个判定阶段判定：结果为黑桃 2~9 则受到 3 点雷电伤害并弃置此牌，否则将其移至下家判定区（伤害无来源）。"
+          },
+          {
+            "card_name": "顺手牵羊",
+            "rule_text": "出牌阶段，对与你距离 1 以内、且区域内有牌的一名其他角色使用，你获得其手牌、装备区或判定区里的一张牌（受双方坐骑影响）。"
+          }
+        ],
+        "planning_constraints": {
+          "counterspell": "无懈只反制锦囊效果或另一张无懈，不能抵消杀。",
+          "end_play": "结束出牌后仍需按当前体力弃牌；不能假设超上限手牌全部保留。",
+          "phase_counters": "检查当前技能次数与杀次数，已用制衡不可本阶段再次制衡。",
+          "hand_limit": 4,
+          "excess_cards_now": 2
+        },
+        "identities": {
+          "self": "P1",
+          "teammates": [
+            "P4"
+          ],
+          "enemies": [
+            "P2",
+            "P3"
+          ]
+        },
+        "action_context": [
+          {
+            "candidate_ids": [
+              "A000"
+            ],
+            "affected_players": [],
+            "resource_exchange": []
+          },
+          {
+            "candidate_ids": [
+              "A001",
+              "A004"
+            ],
+            "affected_players": [
+              {
+                "id": "P2",
+                "relation": "敌方"
+              }
+            ],
+            "resource_exchange": [
+              "支付杀或虚拟杀成本，目标可能响应或有防具；酒增伤只用于下一张杀，不能把预期命中当确定收益。"
+            ]
+          },
+          {
+            "candidate_ids": [
+              "A002",
+              "A005"
+            ],
+            "affected_players": [
+              {
+                "id": "P4",
+                "relation": "队友"
+              }
+            ],
+            "resource_exchange": [
+              "支付杀或虚拟杀成本，目标可能响应或有防具；酒增伤只用于下一张杀，不能把预期命中当确定收益。"
+            ]
+          },
+          {
+            "candidate_ids": [
+              "A003"
+            ],
+            "affected_players": [
+              {
+                "id": "P1",
+                "relation": "自己"
+              }
+            ],
+            "resource_exchange": []
+          },
+          {
+            "candidate_ids": [
+              "A006"
+            ],
+            "affected_players": [
+              {
+                "id": "P2",
+                "relation": "敌方"
+              }
+            ],
+            "resource_exchange": [
+              "消耗顺手，生效获得目标区域一张牌，目标同时少一张；取得手牌可能削弱其闪/救援，但牌名未知。"
+            ]
+          },
+          {
+            "candidate_ids": [
+              "A007"
+            ],
+            "affected_players": [
+              {
+                "id": "P4",
+                "relation": "队友"
+              }
+            ],
+            "resource_exchange": [
+              "消耗顺手，生效获得目标区域一张牌，目标同时少一张；取得手牌可能削弱其闪/救援，但牌名未知。"
+            ]
+          },
+          {
+            "candidate_ids": [
+              "A008"
+            ],
+            "affected_players": [
+              {
+                "id": "P1",
+                "relation": "自己"
+              }
+            ],
+            "resource_exchange": [
+              "先消耗火攻；目标展示牌后，自己还需弃同花色手牌才能对该目标造成火伤。展示不减少目标手牌。"
+            ],
+            "damage_recipient": "P1",
+            "damage_recipient_relation": "自己"
+          },
+          {
+            "candidate_ids": [
+              "A009"
+            ],
+            "affected_players": [
+              {
+                "id": "P2",
+                "relation": "敌方"
+              }
+            ],
+            "resource_exchange": [
+              "先消耗火攻；目标展示牌后，自己还需弃同花色手牌才能对该目标造成火伤。展示不减少目标手牌。"
+            ],
+            "damage_recipient": "P2",
+            "damage_recipient_relation": "敌方"
+          },
+          {
+            "candidate_ids": [
+              "A010"
+            ],
+            "affected_players": [
+              {
+                "id": "P3",
+                "relation": "敌方"
+              }
+            ],
+            "resource_exchange": [
+              "先消耗火攻；目标展示牌后，自己还需弃同花色手牌才能对该目标造成火伤。展示不减少目标手牌。"
+            ],
+            "damage_recipient": "P3",
+            "damage_recipient_relation": "敌方"
+          },
+          {
+            "candidate_ids": [
+              "A011"
+            ],
+            "affected_players": [
+              {
+                "id": "P4",
+                "relation": "队友"
+              }
+            ],
+            "resource_exchange": [
+              "先消耗火攻；目标展示牌后，自己还需弃同花色手牌才能对该目标造成火伤。展示不减少目标手牌。"
+            ],
+            "damage_recipient": "P4",
+            "damage_recipient_relation": "队友"
+          },
+          {
+            "candidate_ids": [
+              "A012",
+              "A013",
+              "A014",
+              "A015",
+              "A016",
+              "A017",
+              "A018",
+              "A019",
+              "A020",
+              "A021",
+              "A022",
+              "A023",
+              "A024",
+              "A025",
+              "A026",
+              "A027",
+              "A028",
+              "A029",
+              "A030",
+              "A031",
+              "A032",
+              "A033",
+              "A034",
+              "A035",
+              "A036",
+              "A037",
+              "A038",
+              "A039",
+              "A040",
+              "A041",
+              "A042",
+              "A043",
+              "A044",
+              "A045",
+              "A046",
+              "A047",
+              "A048",
+              "A049",
+              "A050",
+              "A051",
+              "A052",
+              "A053",
+              "A054",
+              "A055",
+              "A056",
+              "A057",
+              "A058",
+              "A059",
+              "A060",
+              "A061",
+              "A062",
+              "A063",
+              "A064",
+              "A065",
+              "A066",
+              "A067",
+              "A068",
+              "A069",
+              "A070",
+              "A071",
+              "A072",
+              "A073",
+              "A074"
+            ],
+            "affected_players": [],
+            "resource_exchange": [
+              "制衡弃所选牌后等量摸牌；换牌不净增牌数，装备成本还可能改变防御或触发失去装备效果。"
+            ]
+          }
+        ],
+        "legal_candidates": [
+          {
+            "candidate_id": "A000",
+            "type": "end_play_phase",
+            "actor": "P1",
+            "targets": []
+          },
+          {
+            "candidate_id": "A001",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P2"
+            ],
+            "card_uid": "golden.card_06.copy_10",
+            "effective_card_name": "杀"
+          },
+          {
+            "candidate_id": "A002",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P4"
+            ],
+            "card_uid": "golden.card_06.copy_10",
+            "effective_card_name": "杀"
+          },
+          {
+            "candidate_id": "A003",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P1"
+            ],
+            "card_uid": "golden.card_03.copy_02",
+            "effective_card_name": "酒"
+          },
+          {
+            "candidate_id": "A004",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P2"
+            ],
+            "card_uid": "golden.card_02.copy_03",
+            "effective_card_name": "火杀"
+          },
+          {
+            "candidate_id": "A005",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P4"
+            ],
+            "card_uid": "golden.card_02.copy_03",
+            "effective_card_name": "火杀"
+          },
+          {
+            "candidate_id": "A006",
+            "type": "use_card",
+            "actor": "P1",
+            "card_uid": "golden.card_43.copy_04",
+            "effective_card_name": "顺手牵羊",
+            "targets": [
+              "P2"
+            ]
+          },
+          {
+            "candidate_id": "A007",
+            "type": "use_card",
+            "actor": "P1",
+            "card_uid": "golden.card_43.copy_04",
+            "effective_card_name": "顺手牵羊",
+            "targets": [
+              "P4"
+            ]
+          },
+          {
+            "candidate_id": "A008",
+            "type": "use_card",
+            "actor": "P1",
+            "card_uid": "golden.card_31.copy_01",
+            "effective_card_name": "火攻",
+            "targets": [
+              "P1"
+            ]
+          },
+          {
+            "candidate_id": "A009",
+            "type": "use_card",
+            "actor": "P1",
+            "card_uid": "golden.card_31.copy_01",
+            "effective_card_name": "火攻",
+            "targets": [
+              "P2"
+            ]
+          },
+          {
+            "candidate_id": "A010",
+            "type": "use_card",
+            "actor": "P1",
+            "card_uid": "golden.card_31.copy_01",
+            "effective_card_name": "火攻",
+            "targets": [
+              "P3"
+            ]
+          },
+          {
+            "candidate_id": "A011",
+            "type": "use_card",
+            "actor": "P1",
+            "card_uid": "golden.card_31.copy_01",
+            "effective_card_name": "火攻",
+            "targets": [
+              "P4"
+            ]
+          },
+          {
+            "candidate_id": "A012",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 1
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A013",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_43.copy_04"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 1
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_43.copy_04"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A014",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_31.copy_01"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 1
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_31.copy_01"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A015",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_03.copy_02"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 1
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_03.copy_02"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A016",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_02.copy_03"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 1
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_02.copy_03"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A017",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 1
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A018",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_43.copy_04"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 2
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_43.copy_04"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A019",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_31.copy_01"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 2
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_31.copy_01"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A020",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_03.copy_02"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 2
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_03.copy_02"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A021",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_02.copy_03"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 2
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_02.copy_03"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A022",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 2
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A023",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_43.copy_04",
+              "golden.card_31.copy_01"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 2
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_43.copy_04",
+                  "golden.card_31.copy_01"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A024",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_43.copy_04",
+              "golden.card_03.copy_02"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 2
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_43.copy_04",
+                  "golden.card_03.copy_02"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A025",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_43.copy_04",
+              "golden.card_02.copy_03"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 2
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_43.copy_04",
+                  "golden.card_02.copy_03"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A026",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_43.copy_04",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 2
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_43.copy_04",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A027",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_31.copy_01",
+              "golden.card_03.copy_02"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 2
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_31.copy_01",
+                  "golden.card_03.copy_02"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A028",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_31.copy_01",
+              "golden.card_02.copy_03"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 2
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_31.copy_01",
+                  "golden.card_02.copy_03"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A029",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_31.copy_01",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 2
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_31.copy_01",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A030",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_03.copy_02",
+              "golden.card_02.copy_03"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 2
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_03.copy_02",
+                  "golden.card_02.copy_03"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A031",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_03.copy_02",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 2
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_03.copy_02",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A032",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_02.copy_03",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 2
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_02.copy_03",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A033",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_43.copy_04",
+              "golden.card_31.copy_01"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 3
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_43.copy_04",
+                  "golden.card_31.copy_01"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A034",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_43.copy_04",
+              "golden.card_03.copy_02"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 3
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_43.copy_04",
+                  "golden.card_03.copy_02"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A035",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_43.copy_04",
+              "golden.card_02.copy_03"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 3
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_43.copy_04",
+                  "golden.card_02.copy_03"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A036",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_43.copy_04",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 3
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_43.copy_04",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A037",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_31.copy_01",
+              "golden.card_03.copy_02"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 3
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_31.copy_01",
+                  "golden.card_03.copy_02"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A038",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_31.copy_01",
+              "golden.card_02.copy_03"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 3
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_31.copy_01",
+                  "golden.card_02.copy_03"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A039",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_31.copy_01",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 3
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_31.copy_01",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A040",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_03.copy_02",
+              "golden.card_02.copy_03"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 3
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_03.copy_02",
+                  "golden.card_02.copy_03"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A041",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_03.copy_02",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 3
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_03.copy_02",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A042",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_02.copy_03",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 3
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_02.copy_03",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A043",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_43.copy_04",
+              "golden.card_31.copy_01",
+              "golden.card_03.copy_02"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 3
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_43.copy_04",
+                  "golden.card_31.copy_01",
+                  "golden.card_03.copy_02"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A044",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_43.copy_04",
+              "golden.card_31.copy_01",
+              "golden.card_02.copy_03"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 3
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_43.copy_04",
+                  "golden.card_31.copy_01",
+                  "golden.card_02.copy_03"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A045",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_43.copy_04",
+              "golden.card_31.copy_01",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 3
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_43.copy_04",
+                  "golden.card_31.copy_01",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A046",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_43.copy_04",
+              "golden.card_03.copy_02",
+              "golden.card_02.copy_03"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 3
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_43.copy_04",
+                  "golden.card_03.copy_02",
+                  "golden.card_02.copy_03"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A047",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_43.copy_04",
+              "golden.card_03.copy_02",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 3
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_43.copy_04",
+                  "golden.card_03.copy_02",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A048",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_43.copy_04",
+              "golden.card_02.copy_03",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 3
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_43.copy_04",
+                  "golden.card_02.copy_03",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A049",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_31.copy_01",
+              "golden.card_03.copy_02",
+              "golden.card_02.copy_03"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 3
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_31.copy_01",
+                  "golden.card_03.copy_02",
+                  "golden.card_02.copy_03"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A050",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_31.copy_01",
+              "golden.card_03.copy_02",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 3
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_31.copy_01",
+                  "golden.card_03.copy_02",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A051",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_31.copy_01",
+              "golden.card_02.copy_03",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 3
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_31.copy_01",
+                  "golden.card_02.copy_03",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A052",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_03.copy_02",
+              "golden.card_02.copy_03",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 3
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_03.copy_02",
+                  "golden.card_02.copy_03",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A053",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_43.copy_04",
+              "golden.card_31.copy_01",
+              "golden.card_03.copy_02"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 4
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_43.copy_04",
+                  "golden.card_31.copy_01",
+                  "golden.card_03.copy_02"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A054",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_43.copy_04",
+              "golden.card_31.copy_01",
+              "golden.card_02.copy_03"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 4
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_43.copy_04",
+                  "golden.card_31.copy_01",
+                  "golden.card_02.copy_03"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A055",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_43.copy_04",
+              "golden.card_31.copy_01",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 4
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_43.copy_04",
+                  "golden.card_31.copy_01",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A056",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_43.copy_04",
+              "golden.card_03.copy_02",
+              "golden.card_02.copy_03"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 4
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_43.copy_04",
+                  "golden.card_03.copy_02",
+                  "golden.card_02.copy_03"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A057",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_43.copy_04",
+              "golden.card_03.copy_02",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 4
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_43.copy_04",
+                  "golden.card_03.copy_02",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A058",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_43.copy_04",
+              "golden.card_02.copy_03",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 4
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_43.copy_04",
+                  "golden.card_02.copy_03",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A059",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_31.copy_01",
+              "golden.card_03.copy_02",
+              "golden.card_02.copy_03"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 4
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_31.copy_01",
+                  "golden.card_03.copy_02",
+                  "golden.card_02.copy_03"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A060",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_31.copy_01",
+              "golden.card_03.copy_02",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 4
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_31.copy_01",
+                  "golden.card_03.copy_02",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A061",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_31.copy_01",
+              "golden.card_02.copy_03",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 4
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_31.copy_01",
+                  "golden.card_02.copy_03",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A062",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_03.copy_02",
+              "golden.card_02.copy_03",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 4
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_03.copy_02",
+                  "golden.card_02.copy_03",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A063",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_43.copy_04",
+              "golden.card_31.copy_01",
+              "golden.card_03.copy_02",
+              "golden.card_02.copy_03"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 4
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_43.copy_04",
+                  "golden.card_31.copy_01",
+                  "golden.card_03.copy_02",
+                  "golden.card_02.copy_03"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A064",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_43.copy_04",
+              "golden.card_31.copy_01",
+              "golden.card_03.copy_02",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 4
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_43.copy_04",
+                  "golden.card_31.copy_01",
+                  "golden.card_03.copy_02",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A065",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_43.copy_04",
+              "golden.card_31.copy_01",
+              "golden.card_02.copy_03",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 4
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_43.copy_04",
+                  "golden.card_31.copy_01",
+                  "golden.card_02.copy_03",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A066",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_43.copy_04",
+              "golden.card_03.copy_02",
+              "golden.card_02.copy_03",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 4
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_43.copy_04",
+                  "golden.card_03.copy_02",
+                  "golden.card_02.copy_03",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A067",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_31.copy_01",
+              "golden.card_03.copy_02",
+              "golden.card_02.copy_03",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 4
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_31.copy_01",
+                  "golden.card_03.copy_02",
+                  "golden.card_02.copy_03",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A068",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_43.copy_04",
+              "golden.card_31.copy_01",
+              "golden.card_03.copy_02",
+              "golden.card_02.copy_03"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 5
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_43.copy_04",
+                  "golden.card_31.copy_01",
+                  "golden.card_03.copy_02",
+                  "golden.card_02.copy_03"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A069",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_43.copy_04",
+              "golden.card_31.copy_01",
+              "golden.card_03.copy_02",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 5
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_43.copy_04",
+                  "golden.card_31.copy_01",
+                  "golden.card_03.copy_02",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A070",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_43.copy_04",
+              "golden.card_31.copy_01",
+              "golden.card_02.copy_03",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 5
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_43.copy_04",
+                  "golden.card_31.copy_01",
+                  "golden.card_02.copy_03",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A071",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_43.copy_04",
+              "golden.card_03.copy_02",
+              "golden.card_02.copy_03",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 5
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_43.copy_04",
+                  "golden.card_03.copy_02",
+                  "golden.card_02.copy_03",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A072",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_31.copy_01",
+              "golden.card_03.copy_02",
+              "golden.card_02.copy_03",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 5
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_31.copy_01",
+                  "golden.card_03.copy_02",
+                  "golden.card_02.copy_03",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A073",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_43.copy_04",
+              "golden.card_31.copy_01",
+              "golden.card_03.copy_02",
+              "golden.card_02.copy_03",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 5
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_43.copy_04",
+                  "golden.card_31.copy_01",
+                  "golden.card_03.copy_02",
+                  "golden.card_02.copy_03",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          },
+          {
+            "candidate_id": "A074",
+            "type": "activate_skill",
+            "actor": "P1",
+            "source_skill": "standard.sun_quan.skill_1",
+            "subcards": [
+              "golden.card_06.copy_10",
+              "golden.card_43.copy_04",
+              "golden.card_31.copy_01",
+              "golden.card_03.copy_02",
+              "golden.card_02.copy_03",
+              "golden.card_05.copy_07"
+            ],
+            "targets": [],
+            "choices": {
+              "draw_count": 6
+            },
+            "costs": [
+              {
+                "operation": "discard_card",
+                "cards": [
+                  "golden.card_06.copy_10",
+                  "golden.card_43.copy_04",
+                  "golden.card_31.copy_01",
+                  "golden.card_03.copy_02",
+                  "golden.card_02.copy_03",
+                  "golden.card_05.copy_07"
+                ]
+              }
+            ]
+          }
+        ],
+        "previous_team_intent": "我方先过牌扩充手牌，再评估是否用酒杀或制衡集中攻击P2。",
+        "execution_limits": [
+          "no_dynamic_skills_or_extra_modifiers"
+        ],
+        "enabled_tricks": [
+          "万箭齐发",
+          "乐不思蜀",
+          "五谷丰登",
+          "借刀杀人",
+          "兵粮寸断",
+          "决斗",
+          "南蛮入侵",
+          "无中生有",
+          "无懈可击",
+          "桃园结义",
+          "火攻",
+          "过河拆桥",
+          "铁索连环",
+          "闪电",
+          "顺手牵羊"
+        ],
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A006",
+              "plan": "先顺手P2拿未知牌；若火攻可支付同花色则火攻P2，否则酒火杀P2；最后制衡余牌。",
+              "gain": "顺手减少敌方一牌并可能获取防御牌；若后续火攻或酒杀命中，可压P2血线。",
+              "risk": "顺手可能被无懈或拿到废牌；火攻需同花色、酒杀可能被闪，命中非必然。",
+              "replan_when": "若P2被拆到闪或我方摸到伤害锦囊，转火攻或酒杀；若其手牌仍多则先制衡。"
+            },
+            {
+              "first_candidate_id": "A003",
+              "plan": "先饮酒，下一张火杀P2；若其出闪则转顺手/制衡。",
+              "gain": "酒火杀若命中可重创P2，消耗其闪或血量，为P4黄忠后续输出铺路。",
+              "risk": "P2可能出闪，酒与火杀尽失；也怕防具或未知响应，不能保证命中。",
+              "replan_when": "若火杀被闪或P2手牌仍厚，改为顺手P2、火攻试探，并制衡余牌。"
+            },
+            {
+              "first_candidate_id": "A020",
+              "plan": "先制衡弃杀、酒，补两张；保留顺手/火攻/火杀/闪，再看是否顺手或火攻P2。",
+              "gain": "把可能溢出的杀、酒换成未知牌，保留顺手与火杀，减少结束弃牌压力。",
+              "risk": "换牌不增手牌，失去酒杀爆发；新牌未知，可能没有同花色火攻或防御。",
+              "replan_when": "若摸到伤害锦囊或装备，改打P2；若仍缺输出，则保留闪并结束。"
+            }
+          ],
+          "preferred_candidate_id": "A006"
+        }
+      },
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A006",
+        "reason_short": "顺手牵羊P2可减少其手牌并可能获取防御牌，为后续酒火杀创造命中条件，风险是可能被无懈可击抵消。",
+        "team_intent": "我方接下来评估是否酒火杀P2或火攻P2，集中压制张飞，为P4黄忠输出铺路。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "low",
+        "request_number": 4,
+        "elapsed_ms": 22548,
+        "usage": {
+          "prompt_tokens": 11641,
+          "completion_tokens": 3564,
+          "total_tokens": 15205
+        },
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A006",
+              "plan": "先顺手P2拿未知牌；若火攻可支付同花色则火攻P2，否则酒火杀P2；最后制衡余牌。",
+              "gain": "顺手减少敌方一牌并可能获取防御牌；若后续火攻或酒杀命中，可压P2血线。",
+              "risk": "顺手可能被无懈或拿到废牌；火攻需同花色、酒杀可能被闪，命中非必然。",
+              "replan_when": "若P2被拆到闪或我方摸到伤害锦囊，转火攻或酒杀；若其手牌仍多则先制衡。"
+            },
+            {
+              "first_candidate_id": "A003",
+              "plan": "先饮酒，下一张火杀P2；若其出闪则转顺手/制衡。",
+              "gain": "酒火杀若命中可重创P2，消耗其闪或血量，为P4黄忠后续输出铺路。",
+              "risk": "P2可能出闪，酒与火杀尽失；也怕防具或未知响应，不能保证命中。",
+              "replan_when": "若火杀被闪或P2手牌仍厚，改为顺手P2、火攻试探，并制衡余牌。"
+            },
+            {
+              "first_candidate_id": "A020",
+              "plan": "先制衡弃杀、酒，补两张；保留顺手/火攻/火杀/闪，再看是否顺手或火攻P2。",
+              "gain": "把可能溢出的杀、酒换成未知牌，保留顺手与火杀，减少结束弃牌压力。",
+              "risk": "换牌不增手牌，失去酒杀爆发；新牌未知，可能没有同花色火攻或防御。",
+              "replan_when": "若摸到伤害锦囊或装备，改打P2；若仍缺输出，则保留闪并结束。"
+            }
+          ],
+          "preferred_candidate_id": "A006"
+        },
+        "planning_call": {
+          "requested_model": "deepseek-flash",
+          "returned_model": "deepseek-flash",
+          "thinking_enabled": true,
+          "reasoning_observed": true,
+          "reasoning_effort": "low",
+          "request_number": 3,
+          "elapsed_ms": 22249,
+          "usage": {
+            "prompt_tokens": 10986,
+            "completion_tokens": 3432,
+            "total_tokens": 14418
+          }
+        }
+      }
+    }
+  ],
+  "requests": 5,
+  "usage": {
+    "prompt_tokens": 28193,
+    "completion_tokens": 12452,
+    "total_tokens": 40645
+  },
+  "failures": []
+}

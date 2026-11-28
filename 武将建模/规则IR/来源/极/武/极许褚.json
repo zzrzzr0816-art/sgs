@@ -1,0 +1,422 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "极/武/极许褚",
+  "general_id": "ji.许褚",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将原始信息/极/武/极许褚.txt",
+    "sha256": "f54c2dcd0fb6036768809889e98e155cb389b139b546b25f86978c37de4264ad",
+    "raw_text": "极许褚\r\n\r\n【虎侯】 与你进行【决斗】的角色无法打出【杀】。你可以将装备牌当做【杀】使用或打出，以你为伤害来源的【杀】和【决斗】伤害+X（X为此次你以此法使用或打出的装备牌数量）。\r\n【武卫】 结束阶段，你可以选择一名角色，直至你的下回合开始，当其成为伤害牌的目标后（以此法使用的【决斗】除外），若其体力值不大于你，你令此牌对其无效。此牌结算结束后，其使用者视为对你使用一张【决斗】。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.许褚.skill_1",
+      "name": "虎侯",
+      "source_text": "与你进行【决斗】的角色无法打出【杀】。你可以将装备牌当做【杀】使用或打出，以你为伤害来源的【杀】和【决斗】伤害+X（X为此次你以此法使用或打出的装备牌数量）。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "PASSIVE_MODIFIER",
+            "timing": [
+              {
+                "event": "RULE_QUERY",
+                "property": "duel_opponent_play_prohibited"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": true,
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "MODIFIER",
+                "property": "duel_opponent_play_prohibited",
+                "operation": "SET",
+                "value": "杀",
+                "player": {
+                  "ref": "owner"
+                },
+                "expires": "PERSISTENT"
+              }
+            ],
+            "usage_limits": [],
+            "duration": "PERSISTENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRANSFORMATION",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "TRANSFORM_CARD",
+                "materials": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT"
+                  ],
+                  "count": 1,
+                  "categories": [
+                    "装备牌"
+                  ]
+                },
+                "outputs": [
+                  "杀"
+                ],
+                "targets": {
+                  "ref": "choice.targets"
+                },
+                "validation": [
+                  "NORMAL_TIMING",
+                  "NORMAL_TARGETS",
+                  "NORMAL_DISTANCE",
+                  "NORMAL_QUOTA"
+                ],
+                "attribute_policy": {
+                  "suit": "NONE",
+                  "rank": "UNRESOLVED",
+                  "color": "MATERIAL_AGREEMENT"
+                }
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          },
+          {
+            "activation_type": "TRANSFORMATION",
+            "timing": [
+              {
+                "event": "RESPONSE_WINDOW_OPEN",
+                "responses": [
+                  "杀"
+                ]
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": true,
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "TRANSFORM_CARD",
+                "materials": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT"
+                  ],
+                  "count": 1,
+                  "categories": [
+                    "装备牌"
+                  ]
+                },
+                "outputs": [
+                  "杀"
+                ],
+                "response_window": {
+                  "ref": "event.window_id"
+                },
+                "validation": [
+                  "NORMAL_RESPONSE"
+                ],
+                "attribute_policy": {
+                  "suit": "NONE",
+                  "rank": "UNRESOLVED",
+                  "color": "MATERIAL_AGREEMENT"
+                }
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B02"
+          },
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "DAMAGE_CAUSING"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "CARD_IN",
+                  "args": [
+                    {
+                      "op": "EVENT_CARD",
+                      "args": []
+                    },
+                    [
+                      "杀",
+                      "火杀",
+                      "雷杀",
+                      "决斗"
+                    ]
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "EVENT_ADD",
+                "field": "amount",
+                "value": {
+                  "op": "HISTORY",
+                  "args": [
+                    "HUHOU_MATERIAL_COUNT_FOR_CURRENT_CARD_OR_DUEL_EXCHANGE",
+                    {
+                      "ref": "owner"
+                    },
+                    "CARD_USE"
+                  ]
+                }
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B03"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.许褚.skill_1",
+        "source_sha256": "8226444ec539487d5345798384469439988e537d5bf660c7b2e1d2ca427600b9"
+      },
+      "rule_ir_sha256": "3d6efc0fecf2d196a98dfcf17fcf8581538d4313bee0ad693dbf17dedd6dbb48"
+    },
+    {
+      "skill_id": "ji.许褚.skill_2",
+      "name": "武卫",
+      "source_text": "结束阶段，你可以选择一名角色，直至你的下回合开始，当其成为伤害牌的目标后（以此法使用的【决斗】除外），若其体力值不大于你，你令此牌对其无效。此牌结算结束后，其使用者视为对你使用一张【决斗】。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "PHASE_START_FINISH"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [],
+                  "min": 1,
+                  "max": 1
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "SUBSCRIBE",
+                "node": "AFTER_BECOME_TARGET",
+                "condition": {
+                  "op": "AND",
+                  "args": [
+                    {
+                      "op": "EQ",
+                      "args": [
+                        {
+                          "ref": "event.target"
+                        },
+                        {
+                          "ref": "choice.target"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "CARD_IN",
+                      "args": [
+                        {
+                          "op": "EVENT_CARD",
+                          "args": []
+                        },
+                        [
+                          "DAMAGE_CARD"
+                        ]
+                      ]
+                    },
+                    {
+                      "op": "LE",
+                      "args": [
+                        {
+                          "op": "HP",
+                          "args": [
+                            {
+                              "ref": "event.target"
+                            }
+                          ]
+                        },
+                        {
+                          "op": "HP",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "op": "NOT",
+                      "args": [
+                        {
+                          "op": "HISTORY",
+                          "args": [
+                            "CARD_CREATED_BY_WUWEI",
+                            {
+                              "op": "EVENT_CARD",
+                              "args": []
+                            },
+                            "EVENT"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "effects": [
+                  {
+                    "op": "NULLIFY_CARD_EFFECT",
+                    "target": {
+                      "ref": "event.target"
+                    },
+                    "card": {
+                      "op": "EVENT_CARD",
+                      "args": []
+                    }
+                  },
+                  {
+                    "op": "SUBSCRIBE",
+                    "node": "CARD_USE_END",
+                    "key": {
+                      "ref": "event.payload.card_use"
+                    },
+                    "consume": "ONCE",
+                    "expires": "CARD_USE_END",
+                    "effects": [
+                      {
+                        "op": "USE_CARD",
+                        "player": {
+                          "ref": "event.source"
+                        },
+                        "name": "决斗",
+                        "targets": [
+                          {
+                            "ref": "owner"
+                          }
+                        ],
+                        "virtual": true,
+                        "validation": [
+                          "SKILL_GRANTED_USE_WINDOW",
+                          "NORMAL_TARGETS",
+                          "NORMAL_DISTANCE",
+                          "NORMAL_QUOTA"
+                        ],
+                        "provenance": "武卫"
+                      }
+                    ]
+                  }
+                ],
+                "expires": "OWNER_NEXT_TURN_START"
+              }
+            ],
+            "usage_limits": [],
+            "duration": "OWNER_NEXT_TURN_START",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.许褚.skill_2",
+        "source_sha256": "f1b7c59fd2fdfc0e15fe5a4713520cb59866b9b05c09a3ea79605f3cf6b5151e"
+      },
+      "rule_ir_sha256": "e53a503973093e967235a7ab8b8a705d0e79d62363944e37d4598704f36cb443"
+    }
+  ],
+  "mechanism_contracts": {}
+}

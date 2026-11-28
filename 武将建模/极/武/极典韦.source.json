@@ -1,0 +1,376 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "极/武/极典韦",
+  "general_id": "ji.典韦",
+  "display_name": "极典韦",
+  "package": "极",
+  "category": "武",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "极",
+      "sub": "武",
+      "name": "极典韦",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/极/武/极典韦.txt",
+    "sha256": "9297e065ecfcd9c63348b80abe4f67a5f28e0f86328f83df316bae33ae891c8c",
+    "raw_text": "极典韦\r\n\r\n【亢勇】 [奋武技]，出牌阶段，你可失去1点体力并亮出牌堆顶X张牌；当你受到伤害后，你可亮出牌堆顶X张牌（X为你已损失体力值）。若如此做，你选择其中一张牌并令一名其他角色选择一项执行：1.令你获得被选择的牌，本回合其无法使用或打出与此牌颜色相同的牌；2.令你获得未被选择的牌，本回合你对其使用这些牌无距离和次数限制。\r\n【勍躯】 每回合限一次，当你进入濒死状态时，你可以进行一次判定，若结果花色与当前回合角色使用过的牌的花色均不相同，你回复1点体力。\r\n（技能标签：奋武技——牌面以此标记一类技能，未附该标签的单独总说明。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.典韦.skill_1",
+      "name": "亢勇",
+      "source_text": "[奋武技]，出牌阶段，你可失去1点体力并亮出牌堆顶X张牌；当你受到伤害后，你可亮出牌堆顶X张牌（X为你已损失体力值）。若如此做，你选择其中一张牌并令一名其他角色选择一项执行：1.令你获得被选择的牌，本回合其无法使用或打出与此牌颜色相同的牌；2.令你获得未被选择的牌，本回合你对其使用这些牌无距离和次数限制。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/极/武/极典韦.txt",
+          "source_sha256": "9297e065ecfcd9c63348b80abe4f67a5f28e0f86328f83df316bae33ae891c8c",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "condition": {
+          "op": "ROUND_SKILL_AVAILABLE",
+          "args": []
+        },
+        "round_budget": {
+          "base": 1,
+          "damage_dealt": true,
+          "damage_received": true,
+          "maximum": 5
+        },
+        "martial_reveal": {
+          "amount": "LOST_HP",
+          "modes": [
+            "SELECTED",
+            "REST"
+          ],
+          "expires": "TURN_END"
+        },
+        "continue_after_owner_death": true,
+        "effects": [
+          {
+            "op": "MARTIAL_CHARGE"
+          },
+          {
+            "op": "LOSE_HP",
+            "target": {
+              "ref": "owner"
+            },
+            "amount": 1
+          },
+          {
+            "op": "MARTIAL_REVEAL_LOST_HP"
+          },
+          {
+            "op": "MARTIAL_SELECT_REVEALED"
+          },
+          {
+            "op": "MARTIAL_TARGET_CHOICE"
+          },
+          {
+            "op": "MARTIAL_GAIN_REVEALED"
+          },
+          {
+            "op": "MARTIAL_REVEALED_RESTRICTION"
+          },
+          {
+            "op": "MARTIAL_CLEANUP_REVEALED"
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "AFTER_DAMAGE",
+            "optional": true,
+            "continue_after_owner_death": true,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.target"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "GT",
+                  "args": [
+                    {
+                      "ref": "event.payload.final_amount"
+                    },
+                    0
+                  ]
+                },
+                {
+                  "op": "ROUND_SKILL_AVAILABLE",
+                  "args": []
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "MARTIAL_CHARGE"
+              },
+              {
+                "op": "MARTIAL_REVEAL_LOST_HP"
+              },
+              {
+                "op": "MARTIAL_SELECT_REVEALED"
+              },
+              {
+                "op": "MARTIAL_TARGET_CHOICE"
+              },
+              {
+                "op": "MARTIAL_GAIN_REVEALED"
+              },
+              {
+                "op": "MARTIAL_REVEALED_RESTRICTION"
+              },
+              {
+                "op": "MARTIAL_CLEANUP_REVEALED"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        },
+        {
+          "event": "AFTER_DAMAGE"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_property",
+        "card_move",
+        "damage",
+        "hp",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
+        "（技能标签：奋武技——牌面以此标记一类技能，未附该标签的单独总说明。）"
+      ],
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "bindings": {
+            "condition": [
+              "condition"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": null,
+            "scope": null
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "AFTER_DAMAGE"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "effects",
+            3
+          ],
+          "flow": "MARTIAL_TARGET_BRANCH"
+        },
+        {
+          "ir_path": [
+            "listeners",
+            0,
+            "effects",
+            2
+          ],
+          "flow": "MARTIAL_TARGET_BRANCH"
+        }
+      ]
+    },
+    {
+      "skill_id": "ji.典韦.skill_2",
+      "name": "勍躯",
+      "source_text": "每回合限一次，当你进入濒死状态时，你可以进行一次判定，若结果花色与当前回合角色使用过的牌的花色均不相同，你回复1点体力。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/极/武/极典韦.txt",
+          "source_sha256": "9297e065ecfcd9c63348b80abe4f67a5f28e0f86328f83df316bae33ae891c8c",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "DYING_ENTER",
+        "optional": true,
+        "limit": 1,
+        "limit_scope": "TURN",
+        "when": {
+          "op": "EQ",
+          "args": [
+            {
+              "ref": "event.target"
+            },
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "MARTIAL_JUDGE_NEW_SUIT"
+          },
+          {
+            "op": "MARTIAL_RECOVER_NEW_SUIT",
+            "amount": 1
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "DYING_ENTER"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_property",
+        "judgment",
+        "hp",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
+        "（技能标签：奋武技——牌面以此标记一类技能，未附该标签的单独总说明。）"
+      ],
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "DYING_ENTER"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "TURN",
+            "increment": "ON_ACCEPTED_ACTIVATION"
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

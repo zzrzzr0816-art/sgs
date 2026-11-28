@@ -1,0 +1,338 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "标/华/孙尚香",
+  "general_id": "standard.sun_shangxiang",
+  "display_name": "孙尚香",
+  "package": "标",
+  "category": "华",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": "female",
+    "gender_evidence": "user_confirmed_20261007",
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "标",
+      "sub": "华",
+      "name": "孙尚香",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/标/华/孙尚香.txt",
+    "sha256": "d6aebe6635d8ffd04b767454f1bc700639465379b5d32dd53bdad343a16bd349",
+    "raw_text": "孙尚香\r\n\r\n【枭姬】 当你失去装备区里的一张牌时，你可以摸两张牌。\r\n【结姻】 出牌阶段限1次，你可以弃置1张牌并选择一名男性角色，你和他各摸1张牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.sun_shangxiang.skill_1",
+      "name": "枭姬",
+      "source_text": "当你失去装备区里的一张牌时，你可以摸两张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/华/孙尚香.txt",
+          "source_sha256": "d6aebe6635d8ffd04b767454f1bc700639465379b5d32dd53bdad343a16bd349",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "AFTER_CARD_MOVE",
+        "optional": true,
+        "when": {
+          "op": "GT",
+          "args": [
+            {
+              "op": "LOST_EQUIPMENT_COUNT",
+              "args": [
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            0
+          ]
+        },
+        "repeat": {
+          "op": "LOST_EQUIPMENT_COUNT",
+          "args": [
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "DRAW",
+            "player": {
+              "ref": "owner"
+            },
+            "count": 2
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "AFTER_CARD_MOVE"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "OPTIONAL_TRIGGER",
+        "triggers": [
+          "AFTER_CARD_MOVE"
+        ],
+        "conditions": [
+          "cards leave owner equipment"
+        ],
+        "costs": [],
+        "targets": [],
+        "effects": [
+          "draw 2 for each lost equipment card"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "d6aebe6635d8ffd04b767454f1bc700639465379b5d32dd53bdad343a16bd349",
+        "activation_type": "TRIGGERED_OPTIONAL",
+        "timing": [
+          {
+            "event": "AFTER_CARD_MOVE"
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "AFTER_CARD_MOVE"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "repeat": [
+              "repeat"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "rule_notes": [
+        "自己的装备区牌移动离开后，按离开的装备张数分别触发，每次可摸2张；不把失去手牌或判定牌算作失去装备。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "7d1dee41ccb164d64cfe92d53d5128dfd0a868b02bd2ff0695cb565d45412e30",
+        "notes_sha256": "d4eaac8cfbe6fa1c822b3be89a2e35f071d5f73f88c6c4a1249e6c17e1c05d41"
+      },
+      "resolution_links": []
+    },
+    {
+      "skill_id": "standard.sun_shangxiang.skill_2",
+      "name": "结姻",
+      "source_text": "出牌阶段限1次，你可以弃置1张牌并选择一名男性角色，你和他各摸1张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/华/孙尚香.txt",
+          "source_sha256": "d6aebe6635d8ffd04b767454f1bc700639465379b5d32dd53bdad343a16bd349",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "limit": 1,
+        "cards": {
+          "zones": [
+            "HAND",
+            "EQUIPMENT"
+          ],
+          "min": 1,
+          "max": 1
+        },
+        "target": {
+          "male": true,
+          "other": false
+        },
+        "costs": [
+          {
+            "op": "DISCARD_SELECTED"
+          }
+        ],
+        "effects": [
+          {
+            "op": "DRAW",
+            "player": {
+              "ref": "owner"
+            },
+            "count": 1
+          },
+          {
+            "op": "DRAW",
+            "player": {
+              "ref": "args.target"
+            },
+            "count": 1
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_move"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "OPTIONAL_ACTIVE",
+        "triggers": [
+          "PHASE_ACTIVE_WINDOW"
+        ],
+        "conditions": [
+          "owner turn"
+        ],
+        "costs": [
+          "discard 1 own card"
+        ],
+        "targets": [
+          "one male living player"
+        ],
+        "effects": [
+          "owner draws 1",
+          "target draws 1"
+        ],
+        "usage_limits": {
+          "scope": "PHASE",
+          "count": 1
+        },
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "d6aebe6635d8ffd04b767454f1bc700639465379b5d32dd53bdad343a16bd349",
+        "activation_type": "ACTIVE",
+        "timing": [
+          {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          }
+        ]
+      },
+      "rule_notes": [
+        "本项目此版本弃1张手牌或装备牌，选择男性角色，自己和目标各摸1张；不是传统版本弃两张并回复体力。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "e0b82012915361391e67ea2b8285f94ed4bc2a66aa973dce398277afade038d9",
+        "notes_sha256": "3594277382c303ea1b970fe2a001d66cb6269fb7b1bab3a1a7aaf0cdbb7c7dbb"
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "SELECTED_TARGETS_LIVING"
+          ],
+          "bindings": {
+            "cards": [
+              "cards"
+            ],
+            "costs": [
+              "costs"
+            ],
+            "target": [
+              "target"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "PHASE"
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

@@ -1,0 +1,236 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "万象/坤/马云騄",
+  "general_id": "myriad.马云騄",
+  "display_name": "马云騄",
+  "package": "万象",
+  "category": "坤",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "万象",
+      "sub": "坤",
+      "name": "马云騄",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/万象/坤/马云騄.txt",
+    "sha256": "aa6aa21f1ab0752f9af779c62e97bfe8aaa65c2f4236182ade64656da5c71af6",
+    "raw_text": "马云騄\r\n\r\n【凤魄】 你每回合使用第一张【杀】或【决斗】指定唯一目标后，若其有手牌，你可以观看之，并选择一项：1.你摸X张牌；2.此牌的伤害+X。（X为其方块手牌数且最小为1）\r\n【马术】 锁定技，你计算与其他角色的距离-1。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.马云騄.skill_1",
+      "name": "凤魄",
+      "source_text": "你每回合使用第一张【杀】或【决斗】指定唯一目标后，若其有手牌，你可以观看之，并选择一项：1.你摸X张牌；2.此牌的伤害+X。（X为其方块手牌数且最小为1）",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/坤/马云騄.txt",
+          "source_sha256": "aa6aa21f1ab0752f9af779c62e97bfe8aaa65c2f4236182ade64656da5c71af6",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "TARGET_CONFIRMED",
+        "optional": true,
+        "limit": 1,
+        "limit_scope": "TURN",
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "FENGPO_READY",
+              "args": []
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "FENGPO"
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "DAMAGE_CAUSING",
+            "optional": false,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "FENGPO_BONUS_READY",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "myriad.马云騄.skill_1"
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "FENGPO_BONUS"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "TARGET_CONFIRMED"
+        },
+        {
+          "event": "DAMAGE_CAUSING"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "TARGET_CONFIRMED"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "TURN",
+            "increment": "ON_ACCEPTED_ACTIVATION"
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "DAMAGE_CAUSING"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "myriad.马云騄.skill_2",
+      "name": "马术",
+      "source_text": "锁定技，你计算与其他角色的距离-1。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/坤/马云騄.txt",
+          "source_sha256": "aa6aa21f1ab0752f9af779c62e97bfe8aaa65c2f4236182ade64656da5c71af6",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "queries": [
+          {
+            "property": "distance",
+            "operation": "ADD",
+            "value": -1
+          }
+        ]
+      },
+      "activation_type": "PASSIVE_MODIFIER",
+      "timing": [
+        {
+          "event": "RULE_QUERY"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "distance"
+          },
+          "ir_path": [
+            "queries",
+            0
+          ],
+          "optional": false
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

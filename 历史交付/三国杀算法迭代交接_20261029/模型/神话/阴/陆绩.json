@@ -1,0 +1,164 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "神话/阴/陆绩",
+  "general_id": "myth.陆绩",
+  "display_name": "陆绩",
+  "package": "神话",
+  "category": "阴",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "怀橘",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "神话",
+      "sub": "阴",
+      "name": "陆绩",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "怀橘",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/神话/阴/陆绩.txt",
+    "sha256": "44e0b4459ed8847289b5162f146f6911c22a9b07013e14a8160c5394dd5a2fc1",
+    "raw_text": "陆绩\r\n\r\n【怀橘】 锁定技，游戏开始时，你获得3个“橘”标记。（有“橘”的角色受到伤害时，你防止此伤害，然后移去其一个“橘”；你令有“橘”的角色摸牌阶段额外摸一张牌）\r\n【遗礼】 出牌阶段开始时，若你拥有技能“怀橘”，你可以失去1点体力或移去一个“橘”，然后令一名其他角色获得一个“橘”。\r\n【整论】 若你没有“橘”，且你拥有技能“怀橘”，你可以跳过摸牌阶段然后获得一个“橘”。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myth.陆绩.skill_1",
+      "name": "怀橘",
+      "source_text": "锁定技，游戏开始时，你获得3个“橘”标记。（有“橘”的角色受到伤害时，你防止此伤害，然后移去其一个“橘”；你令有“橘”的角色摸牌阶段额外摸一张牌）",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/神话/阴/陆绩.txt",
+          "source_sha256": "44e0b4459ed8847289b5162f146f6911c22a9b07013e14a8160c5394dd5a2fc1",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move",
+        "damage"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myth.陆绩.skill_2",
+      "name": "遗礼",
+      "source_text": "出牌阶段开始时，若你拥有技能“怀橘”，你可以失去1点体力或移去一个“橘”，然后令一名其他角色获得一个“橘”。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/神话/阴/陆绩.txt",
+          "source_sha256": "44e0b4459ed8847289b5162f146f6911c22a9b07013e14a8160c5394dd5a2fc1",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move",
+        "hp"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myth.陆绩.skill_3",
+      "name": "整论",
+      "source_text": "若你没有“橘”，且你拥有技能“怀橘”，你可以跳过摸牌阶段然后获得一个“橘”。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/神话/阴/陆绩.txt",
+          "source_sha256": "44e0b4459ed8847289b5162f146f6911c22a9b07013e14a8160c5394dd5a2fc1",
+          "line_start": 5
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

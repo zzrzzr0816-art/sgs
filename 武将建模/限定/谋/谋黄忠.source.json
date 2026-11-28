@@ -1,0 +1,425 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/谋/谋黄忠",
+  "general_id": "limited.谋黄忠",
+  "display_name": "谋黄忠",
+  "package": "限定",
+  "category": "谋",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "限定",
+      "sub": "谋",
+      "name": "谋黄忠",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/限定/谋/谋黄忠.txt",
+    "sha256": "7c39aae1d21829982f97adb97bcd2d3206541add38e8e5cdf9a6ed9cef27a7c4",
+    "raw_text": "谋黄忠\r\n\r\n【烈弓】 你使用和打出牌时，或成为其他角色使用牌的目标后，若此牌的花色未被“烈弓”记录，则记录此花色。当你使用【杀】指定唯一目标后，你可以展示牌堆顶的X张牌（X为你记录的花色数-1），然后每有一张牌花色与“烈弓”记录的花色相同，你令此【杀】伤害+1，且其不能使用“烈弓”记录花色的牌响应此【杀】。若如此做，此【杀】结算结束后，清除记录的花色。出牌阶段限一次，你可以将所有与“烈弓”记录花色相同的手牌当做一张无次数限制的【杀】使用，然后你摸等于此【杀】造成过的伤害值张牌（至多四张）。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.谋黄忠.skill_1",
+      "name": "烈弓",
+      "source_text": "你使用和打出牌时，或成为其他角色使用牌的目标后，若此牌的花色未被“烈弓”记录，则记录此花色。当你使用【杀】指定唯一目标后，你可以展示牌堆顶的X张牌（X为你记录的花色数-1），然后每有一张牌花色与“烈弓”记录的花色相同，你令此【杀】伤害+1，且其不能使用“烈弓”记录花色的牌响应此【杀】。若如此做，此【杀】结算结束后，清除记录的花色。出牌阶段限一次，你可以将所有与“烈弓”记录花色相同的手牌当做一张无次数限制的【杀】使用，然后你摸等于此【杀】造成过的伤害值张牌（至多四张）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/谋/谋黄忠.txt",
+          "source_sha256": "7c39aae1d21829982f97adb97bcd2d3206541add38e8e5cdf9a6ed9cef27a7c4",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "limit": 1,
+        "limit_scope": "PHASE",
+        "condition": {
+          "op": "LIEGONG_ACTIVE_READY",
+          "args": [
+            {
+              "ref": "owner"
+            },
+            "limited.huangzhong.liegong"
+          ]
+        },
+        "effects": [
+          {
+            "op": "LIEGONG_ACTIVE"
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "CARD_USING",
+            "optional": false,
+            "when": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "LIEGONG_RECORD"
+              }
+            ]
+          },
+          {
+            "stage": "AFTER_RESPONSE",
+            "optional": false,
+            "when": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "LIEGONG_RECORD"
+              }
+            ]
+          },
+          {
+            "stage": "TARGET_CONFIRMED",
+            "optional": false,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.target"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "NE",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "LIEGONG_RECORD"
+              }
+            ]
+          },
+          {
+            "stage": "TARGET_CONFIRMED",
+            "optional": true,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "IN",
+                  "args": [
+                    {
+                      "ref": "event.payload.card_view.name"
+                    },
+                    [
+                      "杀",
+                      "火杀",
+                      "雷杀"
+                    ]
+                  ]
+                },
+                {
+                  "op": "MOU_SINGLE_TARGET",
+                  "args": []
+                },
+                {
+                  "op": "LIEGONG_REVEAL_READY",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "limited.huangzhong.liegong"
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "LIEGONG_REVEAL"
+              }
+            ]
+          },
+          {
+            "stage": "CARD_USE_END",
+            "optional": false,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "IN",
+                  "args": [
+                    {
+                      "ref": "event.payload.card_view.name"
+                    },
+                    [
+                      "杀",
+                      "火杀",
+                      "雷杀"
+                    ]
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "LIEGONG_CLEAR"
+              },
+              {
+                "op": "LIEGONG_ACTIVE_DRAW"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        },
+        {
+          "event": "CARD_USING"
+        },
+        {
+          "event": "AFTER_RESPONSE"
+        },
+        {
+          "event": "TARGET_CONFIRMED"
+        },
+        {
+          "event": "TARGET_CONFIRMED"
+        },
+        {
+          "event": "CARD_USE_END"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "bindings": {
+            "condition": [
+              "condition"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "PHASE"
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "CARD_USING"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B02",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "AFTER_RESPONSE"
+          },
+          "ir_path": [
+            "listeners",
+            1
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              1,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              1,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B03",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "TARGET_CONFIRMED"
+          },
+          "ir_path": [
+            "listeners",
+            2
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              2,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              2,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B04",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "TARGET_CONFIRMED"
+          },
+          "ir_path": [
+            "listeners",
+            3
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              3,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              3,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B05",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "CARD_USE_END"
+          },
+          "ir_path": [
+            "listeners",
+            4
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              4,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              4,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "boundary.界张飞",
+  "display_name": "界张飞",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "界限",
+  "source_category": "标界",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将文本/界限/标界/界张飞.txt",
+    "sha256": "f86f5a8e8254523d7f4e8b9cff559fe31460086dabd2d5fb7a953b9b5a048d4e",
+    "raw_text": "界张飞\r\n\r\n【咆哮】 锁定技，你使用【杀】无次数限制。你的出牌阶段使用过【杀】后，你于此阶段使用【杀】无距离限制。\r\n【厉勇】 锁定技，出牌阶段你使用的【杀】被【闪】抵消后，你本阶段下一次使用【杀】指定的目标本回合非锁定技失效，且此【杀】不可被响应且伤害值+1；此【杀】造成伤害后若目标角色未死亡，你失去1点体力。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "boundary.界张飞.skill_1",
+      "display_name": "咆哮",
+      "rule_text": "锁定技，你使用【杀】无次数限制。你的出牌阶段使用过【杀】后，你于此阶段使用【杀】无距离限制。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "quota_check"
+        ],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/界限/标界/界张飞.txt",
+          "source_sha256": "f86f5a8e8254523d7f4e8b9cff559fe31460086dabd2d5fb7a953b9b5a048d4e",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "boundary.界张飞.skill_2",
+      "display_name": "厉勇",
+      "rule_text": "锁定技，出牌阶段你使用的【杀】被【闪】抵消后，你本阶段下一次使用【杀】指定的目标本回合非锁定技失效，且此【杀】不可被响应且伤害值+1；此【杀】造成伤害后若目标角色未死亡，你失去1点体力。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/界限/标界/界张飞.txt",
+          "source_sha256": "f86f5a8e8254523d7f4e8b9cff559fe31460086dabd2d5fb7a953b9b5a048d4e",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [],
+  "source_issues": []
+}

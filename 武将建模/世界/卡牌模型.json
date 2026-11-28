@@ -1,0 +1,2995 @@
+{
+  "schema_version": "card-model/1.0",
+  "source": "卡牌数据/golden_2v2.json",
+  "definitions": [
+    {
+      "card_id": "golden.card_01",
+      "display_name": "雷杀",
+      "card_type": "基本牌",
+      "quantity": 9,
+      "suit_counts": {
+        "spade": 5,
+        "heart": 0,
+        "club": 4,
+        "diamond": 0
+      },
+      "rule_text": "【杀】的一种，出牌阶段对你攻击范围内一名其他角色使用，目标不出【闪】则受到 1 点雷电伤害。雷电伤害可经铁索连环传导。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 4,
+        "description_cell": "C4",
+        "details_cell": "J4",
+        "raw_details": "♠4、♠5、♠6、♠7、♠8、♣5、♣6、♣7、♣8",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_02",
+      "display_name": "火杀",
+      "card_type": "基本牌",
+      "quantity": 5,
+      "suit_counts": {
+        "spade": 0,
+        "heart": 3,
+        "club": 0,
+        "diamond": 2
+      },
+      "rule_text": "【杀】的一种，出牌阶段对你攻击范围内一名其他角色使用，目标不出【闪】则受到 1 点火焰伤害。火焰伤害对藤甲 +1，可经铁索连环传导。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 5,
+        "description_cell": "C5",
+        "details_cell": "J5",
+        "raw_details": "♥4、♥7、♥10、♦4、♦5",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_03",
+      "display_name": "酒",
+      "card_type": "基本牌",
+      "quantity": 5,
+      "suit_counts": {
+        "spade": 2,
+        "heart": 0,
+        "club": 2,
+        "diamond": 1
+      },
+      "rule_text": "两种用法：①出牌阶段限一次对自己使用，令本回合下一张【杀】造成的伤害 +1（俗称“酒杀”，一刀 2 血）；②你自己濒死时使用，回复 1 点体力，不能救他人。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 6,
+        "description_cell": "C6",
+        "details_cell": "J6",
+        "raw_details": "♠3、♠9、♣3、♣9、♦9",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_04",
+      "display_name": "桃",
+      "card_type": "基本牌",
+      "quantity": 12,
+      "suit_counts": {
+        "spade": 0,
+        "heart": 9,
+        "club": 0,
+        "diamond": 3
+      },
+      "rule_text": "两种用法：①出牌阶段对一名已受伤角色（含自己）使用，令其回复 1 点体力；②有角色进入濒死状态时对其使用，令其回复 1 点体力以脱离濒死。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [
+        "摘要称出牌阶段可对其他受伤角色使用，与当前开发文档及引擎仅自身普通治疗的执行范围不同，目标平台待核验。",
+        "救援每张回复1点，负体力不能保证一张脱离濒死。"
+      ],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 7,
+        "description_cell": "C7",
+        "details_cell": "J7",
+        "raw_details": "♥3、♥4、♥5、♥6、♥6、♥7、♥8、♥9、♥Q、♦2、♦3、♦Q",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_05",
+      "display_name": "闪",
+      "card_type": "基本牌",
+      "quantity": 24,
+      "suit_counts": {
+        "spade": 0,
+        "heart": 7,
+        "club": 0,
+        "diamond": 17
+      },
+      "rule_text": "以你为目标的【杀】生效前使用/打出，抵消此【杀】；也用于响应【万箭齐发】。通常只能在回合外（被指定为目标时）打出，不能主动使用。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [
+        "摘要混用使用/打出并称通常仅回合外；依当前窗口区分语义，不能按回合禁止合法响应。"
+      ],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 8,
+        "description_cell": "C8",
+        "details_cell": "J8",
+        "raw_details": "♥2、♥2、♥8、♥9、♥J、♥Q、♥K、♦2、♦2、♦3、♦4、♦5、♦6、♦6、♦7、♦7、♦8、♦8、♦9、♦10、♦10、♦J、♦J、♦J",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_06",
+      "display_name": "杀",
+      "card_type": "基本牌",
+      "quantity": 30,
+      "suit_counts": {
+        "spade": 7,
+        "heart": 3,
+        "club": 14,
+        "diamond": 6
+      },
+      "rule_text": "【出牌阶段·限一次】对你攻击范围内的一名其他角色使用；目标须打出一张【闪】抵消，否则受到你造成的 1 点普通伤害。每回合默认只能用一张【杀】。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [
+        "摘要称目标打出闪及每回合一杀；当前文档要求通常使用闪、杀额度按出牌阶段及来源计数。"
+      ],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 9,
+        "description_cell": "C9",
+        "details_cell": "J9",
+        "raw_details": "♠7、♠8、♠8、♠9、♠9、♠10、♠10、♥10、♥10、♥J、♣2、♣3、♣4、♣5、♣6、♣7、♣8、♣8*、♣9、♣9、♣10、♣10、♣J、♣J、♦6、♦7、♦8、♦9、♦10、♦K",
+        "notes": "✔ 已齐（* 依官方牌表补，待截图复核）"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_07",
+      "display_name": "白银狮子",
+      "card_type": "防具",
+      "quantity": 1,
+      "suit_counts": {
+        "spade": 0,
+        "heart": 0,
+        "club": 1,
+        "diamond": 0
+      },
+      "rule_text": "防具（军争）。锁定技：你受到大于 1 点的伤害时，将伤害改为 1 点（酒杀、闪电等最多只掉 1 血）；你失去装备区里的白银狮子后，回复 1 点体力。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 12,
+        "description_cell": "C12",
+        "details_cell": "J12",
+        "raw_details": "♣A",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_08",
+      "display_name": "藤甲",
+      "card_type": "防具",
+      "quantity": 2,
+      "suit_counts": {
+        "spade": 1,
+        "heart": 0,
+        "club": 1,
+        "diamond": 0
+      },
+      "rule_text": "防具（军争）。锁定技：【南蛮入侵】【万箭齐发】和普通【杀】对你无效；但你每次受到火焰伤害时，该伤害 +1（怕火，火杀/火攻一刀 2 血）。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 13,
+        "description_cell": "C13",
+        "details_cell": "J13",
+        "raw_details": "♠2、♣2",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_09",
+      "display_name": "骅骝",
+      "card_type": "坐骑（+1）",
+      "quantity": 1,
+      "suit_counts": {
+        "spade": 0,
+        "heart": 0,
+        "club": 0,
+        "diamond": 1
+      },
+      "rule_text": "+1 坐骑（防御马）。其他角色计算与你的距离时 +1：相邻敌人也可能杀不到你，顺手牵羊、兵粮寸断更难指定你。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 14,
+        "description_cell": "C14",
+        "details_cell": "J14",
+        "raw_details": "♦K",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_10",
+      "display_name": "朱雀羽扇",
+      "card_type": "武器",
+      "quantity": 1,
+      "suit_counts": {
+        "spade": 0,
+        "heart": 0,
+        "club": 0,
+        "diamond": 1
+      },
+      "rule_text": "武器·攻击范围 4（军争）。你可将一张普通【杀】当火【杀】使用，也可将视为使用的【杀】改为火【杀】（普通杀变火杀，克制藤甲也会被藤甲加成）。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [
+        "视为杀的转换适用范围需目标平台核验。"
+      ],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 15,
+        "description_cell": "C15",
+        "details_cell": "J15",
+        "raw_details": "♦A",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_11",
+      "display_name": "绝影",
+      "card_type": "坐骑（+1）",
+      "quantity": 1,
+      "suit_counts": {
+        "spade": 1,
+        "heart": 0,
+        "club": 0,
+        "diamond": 0
+      },
+      "rule_text": "+1 坐骑（防御马）。其他角色计算与你的距离时 +1：相邻敌人也可能杀不到你，顺手牵羊、兵粮寸断更难指定你。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 16,
+        "description_cell": "C16",
+        "details_cell": "J16",
+        "raw_details": "♠5",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_12",
+      "display_name": "的卢",
+      "card_type": "坐骑（+1）",
+      "quantity": 1,
+      "suit_counts": {
+        "spade": 0,
+        "heart": 0,
+        "club": 1,
+        "diamond": 0
+      },
+      "rule_text": "+1 坐骑（防御马）。其他角色计算与你的距离时 +1：相邻敌人也可能杀不到你，顺手牵羊、兵粮寸断更难指定你。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 17,
+        "description_cell": "C17",
+        "details_cell": "J17",
+        "raw_details": "♣5",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_13",
+      "display_name": "爪黄飞电",
+      "card_type": "坐骑（+1）",
+      "quantity": 1,
+      "suit_counts": {
+        "spade": 0,
+        "heart": 1,
+        "club": 0,
+        "diamond": 0
+      },
+      "rule_text": "+1 坐骑（防御马）。其他角色计算与你的距离时 +1：相邻敌人也可能杀不到你，顺手牵羊、兵粮寸断更难指定你。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 18,
+        "description_cell": "C18",
+        "details_cell": "J18",
+        "raw_details": "♥K",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_14",
+      "display_name": "麒麟弓",
+      "card_type": "武器",
+      "quantity": 1,
+      "suit_counts": {
+        "spade": 0,
+        "heart": 1,
+        "club": 0,
+        "diamond": 0
+      },
+      "rule_text": "武器·攻击范围 5（射程最远）。你使用【杀】对目标造成伤害时，你可弃置其装备区里的一张坐骑牌（射掉对方的马）。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 19,
+        "description_cell": "C19",
+        "details_cell": "J19",
+        "raw_details": "♥5",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_15",
+      "display_name": "方天画戟",
+      "card_type": "武器",
+      "quantity": 1,
+      "suit_counts": {
+        "spade": 0,
+        "heart": 0,
+        "club": 0,
+        "diamond": 1
+      },
+      "rule_text": "武器·攻击范围 4。若你使用的【杀】是你最后的手牌，此【杀】可额外指定至多两个目标（一张杀最多同时打 3 人）。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 20,
+        "description_cell": "C20",
+        "details_cell": "J20",
+        "raw_details": "♦Q",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_16",
+      "display_name": "大宛",
+      "card_type": "坐骑（-1）",
+      "quantity": 1,
+      "suit_counts": {
+        "spade": 1,
+        "heart": 0,
+        "club": 0,
+        "diamond": 0
+      },
+      "rule_text": "-1 坐骑（进攻马）。你计算与其他角色的距离时 -1：能杀到更远的目标，顺手牵羊、兵粮寸断也能指定距离 2 的角色。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 21,
+        "description_cell": "C21",
+        "details_cell": "J21",
+        "raw_details": "♠K",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_17",
+      "display_name": "古锭刀",
+      "card_type": "武器",
+      "quantity": 1,
+      "suit_counts": {
+        "spade": 1,
+        "heart": 0,
+        "club": 0,
+        "diamond": 0
+      },
+      "rule_text": "武器·攻击范围 2（军争）。锁定技：你使用【杀】对目标造成伤害时，若其没有手牌，此伤害 +1（无手牌时一刀 2 血）。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 22,
+        "description_cell": "C22",
+        "details_cell": "J22",
+        "raw_details": "♠A",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_18",
+      "display_name": "仁王盾",
+      "card_type": "防具",
+      "quantity": 1,
+      "suit_counts": {
+        "spade": 0,
+        "heart": 0,
+        "club": 1,
+        "diamond": 0
+      },
+      "rule_text": "防具（EX 牌）。锁定技：黑色【杀】（黑桃、梅花的普通杀与雷杀）对你无效；红桃、方块的杀与火杀仍可造成伤害。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 23,
+        "description_cell": "C23",
+        "details_cell": "J23",
+        "raw_details": "♣2",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_19",
+      "display_name": "青龙偃月刀",
+      "card_type": "武器",
+      "quantity": 1,
+      "suit_counts": {
+        "spade": 1,
+        "heart": 0,
+        "club": 0,
+        "diamond": 0
+      },
+      "rule_text": "武器·攻击范围 3。你使用的【杀】被目标的【闪】抵消时，你可对该目标再使用一张【杀】（此追杀无距离限制，只能打同一人）。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [
+        "追杀的使用许可、次数计入及无距离限制须目标平台核验。"
+      ],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 24,
+        "description_cell": "C24",
+        "details_cell": "J24",
+        "raw_details": "♠5",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_20",
+      "display_name": "雌雄双股剑",
+      "card_type": "武器",
+      "quantity": 1,
+      "suit_counts": {
+        "spade": 1,
+        "heart": 0,
+        "club": 0,
+        "diamond": 0
+      },
+      "rule_text": "武器·攻击范围 2。你使用【杀】指定一名与你性别不同的目标后，可令其二选一：①弃置一张手牌；②令你摸一张牌。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 25,
+        "description_cell": "C25",
+        "details_cell": "J25",
+        "raw_details": "♠2",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_21",
+      "display_name": "紫骍",
+      "card_type": "坐骑（-1）",
+      "quantity": 1,
+      "suit_counts": {
+        "spade": 0,
+        "heart": 0,
+        "club": 0,
+        "diamond": 1
+      },
+      "rule_text": "-1 坐骑（进攻马）。你计算与其他角色的距离时 -1：能杀到更远的目标，顺手牵羊、兵粮寸断也能指定距离 2 的角色。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 26,
+        "description_cell": "C26",
+        "details_cell": "J26",
+        "raw_details": "♦K",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_22",
+      "display_name": "贯石斧",
+      "card_type": "武器",
+      "quantity": 1,
+      "suit_counts": {
+        "spade": 0,
+        "heart": 0,
+        "club": 0,
+        "diamond": 1
+      },
+      "rule_text": "武器·攻击范围 3。你使用的【杀】被目标的【闪】抵消时，你可弃置两张牌，令此【杀】依然对其生效（强中，弃的牌可为手牌或装备）。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 27,
+        "description_cell": "C27",
+        "details_cell": "J27",
+        "raw_details": "♦5",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_23",
+      "display_name": "寒冰剑",
+      "card_type": "武器",
+      "quantity": 1,
+      "suit_counts": {
+        "spade": 1,
+        "heart": 0,
+        "club": 0,
+        "diamond": 0
+      },
+      "rule_text": "武器·攻击范围 2（EX 牌）。你使用【杀】对目标造成伤害时，若其有牌，你可防止此伤害，改为依次弃置其两张牌（不让其卖血、直接拆牌）。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 28,
+        "description_cell": "C28",
+        "details_cell": "J28",
+        "raw_details": "♠2",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_24",
+      "display_name": "赤兔",
+      "card_type": "坐骑（-1）",
+      "quantity": 1,
+      "suit_counts": {
+        "spade": 0,
+        "heart": 1,
+        "club": 0,
+        "diamond": 0
+      },
+      "rule_text": "-1 坐骑（进攻马）。你计算与其他角色的距离时 -1：能杀到更远的目标，顺手牵羊、兵粮寸断也能指定距离 2 的角色。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 29,
+        "description_cell": "C29",
+        "details_cell": "J29",
+        "raw_details": "♥5",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_25",
+      "display_name": "八卦阵",
+      "card_type": "防具",
+      "quantity": 2,
+      "suit_counts": {
+        "spade": 1,
+        "heart": 0,
+        "club": 1,
+        "diamond": 0
+      },
+      "rule_text": "防具。每当你需要使用/打出【闪】时，可进行一次判定：若判定结果为红色，视为你使用/打出一张【闪】（黑色则仍需自己补闪）。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 30,
+        "description_cell": "C30",
+        "details_cell": "J30",
+        "raw_details": "♠2、♣2",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_26",
+      "display_name": "丈八蛇矛",
+      "card_type": "武器",
+      "quantity": 1,
+      "suit_counts": {
+        "spade": 1,
+        "heart": 0,
+        "club": 0,
+        "diamond": 0
+      },
+      "rule_text": "武器·攻击范围 3。你可将两张手牌当一张【杀】使用或打出（把废牌转化为杀，决斗/南蛮时也能打出）。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 31,
+        "description_cell": "C31",
+        "details_cell": "J31",
+        "raw_details": "♠Q",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_27",
+      "display_name": "青釭剑",
+      "card_type": "武器",
+      "quantity": 1,
+      "suit_counts": {
+        "spade": 1,
+        "heart": 0,
+        "club": 0,
+        "diamond": 0
+      },
+      "rule_text": "武器·攻击范围 2。锁定技：你使用【杀】指定目标后，无视其防具（八卦阵、仁王盾、藤甲、白银狮子均不生效）。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 32,
+        "description_cell": "C32",
+        "details_cell": "J32",
+        "raw_details": "♠6",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_28",
+      "display_name": "诸葛连弩",
+      "card_type": "武器",
+      "quantity": 2,
+      "suit_counts": {
+        "spade": 0,
+        "heart": 0,
+        "club": 1,
+        "diamond": 1
+      },
+      "rule_text": "武器·攻击范围 1。装备技能：你使用【杀】无次数限制，出牌阶段手里有多少张【杀】就能出多少张。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 33,
+        "description_cell": "C33",
+        "details_cell": "J33",
+        "raw_details": "♣A、♦A",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_29",
+      "display_name": "铁索连环",
+      "card_type": "锦囊牌",
+      "quantity": 6,
+      "suit_counts": {
+        "spade": 2,
+        "heart": 0,
+        "club": 4,
+        "diamond": 0
+      },
+      "rule_text": "出牌阶段对一至两名角色使用，将其横置（进入连环状态）或重置（解除连环）；任一连环角色受到属性（火/雷）伤害时，其余连环角色依次受到同来源、同数值、同属性的传导伤害。重铸：出牌阶段可弃此牌摸一张牌，重铸不算使用、不能被无懈。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [
+        "传导伤害须逐角色结算其修改器、濒死及死亡，不直接复制最终伤害值。"
+      ],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 36,
+        "description_cell": "C36",
+        "details_cell": "J36",
+        "raw_details": "♠J、♠Q、♣10、♣J、♣Q、♣K",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_30",
+      "display_name": "兵粮寸断",
+      "card_type": "锦囊牌",
+      "quantity": 2,
+      "suit_counts": {
+        "spade": 1,
+        "heart": 0,
+        "club": 1,
+        "diamond": 0
+      },
+      "rule_text": "延时锦囊（军争）。出牌阶段对距离 1 以内的一名其他角色使用并置于其判定区；其判定阶段判定：结果不为梅花则跳过其摸牌阶段，结算后弃置。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 37,
+        "description_cell": "C37",
+        "details_cell": "J37",
+        "raw_details": "♠10、♣4",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_31",
+      "display_name": "火攻",
+      "card_type": "锦囊牌",
+      "quantity": 3,
+      "suit_counts": {
+        "spade": 0,
+        "heart": 2,
+        "club": 0,
+        "diamond": 1
+      },
+      "rule_text": "出牌阶段对一名有手牌的角色使用（可以是自己）：目标展示一张手牌，你弃置一张与之同花色的手牌后，对其造成 1 点火焰伤害。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 38,
+        "description_cell": "C38",
+        "details_cell": "J38",
+        "raw_details": "♥2、♥3、♦Q",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_32",
+      "display_name": "乐不思蜀",
+      "card_type": "锦囊牌",
+      "quantity": 3,
+      "suit_counts": {
+        "spade": 1,
+        "heart": 1,
+        "club": 1,
+        "diamond": 0
+      },
+      "rule_text": "延时锦囊。出牌阶段对一名其他角色使用并置于其判定区；其判定阶段判定：结果不为红桃则跳过其出牌阶段，结算后弃置（红桃则无事）。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 39,
+        "description_cell": "C39",
+        "details_cell": "J39",
+        "raw_details": "♠6、♥6、♣6",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_33",
+      "display_name": "借刀杀人",
+      "card_type": "锦囊牌",
+      "quantity": 2,
+      "suit_counts": {
+        "spade": 0,
+        "heart": 0,
+        "club": 2,
+        "diamond": 0
+      },
+      "rule_text": "出牌阶段对装备区有武器的一名其他角色 A 使用，并指定其攻击范围内的角色 B：A 须对 B 使用一张【杀】，否则你获得 A 装备区的武器。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 40,
+        "description_cell": "C40",
+        "details_cell": "J40",
+        "raw_details": "♣Q、♣K",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_34",
+      "display_name": "无懈可击",
+      "card_type": "锦囊牌",
+      "quantity": 7,
+      "suit_counts": {
+        "spade": 2,
+        "heart": 2,
+        "club": 2,
+        "diamond": 1
+      },
+      "rule_text": "在一张锦囊对一名角色生效前使用，抵消该锦囊对其产生的效果；也可抵消另一张【无懈可击】，双方可连锁反制。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 41,
+        "description_cell": "C41",
+        "details_cell": "J41",
+        "raw_details": "♠J、♠K、♥A、♥K、♣Q、♣K、♦Q",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_35",
+      "display_name": "桃园结义",
+      "card_type": "锦囊牌",
+      "quantity": 1,
+      "suit_counts": {
+        "spade": 0,
+        "heart": 1,
+        "club": 0,
+        "diamond": 0
+      },
+      "rule_text": "群体锦囊。出牌阶段对所有角色使用，按行动顺序结算，每名目标角色各回复 1 点体力（满血则无效果，敌我都回血）。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 42,
+        "description_cell": "C42",
+        "details_cell": "J42",
+        "raw_details": "♥A",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_36",
+      "display_name": "闪电",
+      "card_type": "锦囊牌",
+      "quantity": 2,
+      "suit_counts": {
+        "spade": 1,
+        "heart": 1,
+        "club": 0,
+        "diamond": 0
+      },
+      "rule_text": "延时锦囊。出牌阶段对自己使用并置于你的判定区；你下个判定阶段判定：结果为黑桃 2~9 则受到 3 点雷电伤害并弃置此牌，否则将其移至下家判定区（伤害无来源）。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 43,
+        "description_cell": "C43",
+        "details_cell": "J43",
+        "raw_details": "♠A、♥Q",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_37",
+      "display_name": "万箭齐发",
+      "card_type": "锦囊牌",
+      "quantity": 1,
+      "suit_counts": {
+        "spade": 0,
+        "heart": 1,
+        "club": 0,
+        "diamond": 0
+      },
+      "rule_text": "群体锦囊。出牌阶段对除你外所有角色使用，按行动顺序结算：每人须打出一张【闪】，否则受到 1 点伤害。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 44,
+        "description_cell": "C44",
+        "details_cell": "J44",
+        "raw_details": "♥A",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_38",
+      "display_name": "南蛮入侵",
+      "card_type": "锦囊牌",
+      "quantity": 3,
+      "suit_counts": {
+        "spade": 2,
+        "heart": 0,
+        "club": 1,
+        "diamond": 0
+      },
+      "rule_text": "群体锦囊。出牌阶段对除你外所有角色使用，按行动顺序结算：每人须打出一张【杀】，否则受到 1 点伤害。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 45,
+        "description_cell": "C45",
+        "details_cell": "J45",
+        "raw_details": "♠7、♠K、♣7",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_39",
+      "display_name": "决斗",
+      "card_type": "锦囊牌",
+      "quantity": 3,
+      "suit_counts": {
+        "spade": 1,
+        "heart": 0,
+        "club": 1,
+        "diamond": 1
+      },
+      "rule_text": "出牌阶段对一名其他角色使用：由目标开始，两人轮流打出一张【杀】，首先不打出【杀】的一方受到另一方造成的 1 点伤害（自己没杀也会掉血）。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 46,
+        "description_cell": "C46",
+        "details_cell": "J46",
+        "raw_details": "♠A、♣A、♦A",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_40",
+      "display_name": "无中生有",
+      "card_type": "锦囊牌",
+      "quantity": 4,
+      "suit_counts": {
+        "spade": 0,
+        "heart": 4,
+        "club": 0,
+        "diamond": 0
+      },
+      "rule_text": "出牌阶段对自己使用，摸两张牌。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 47,
+        "description_cell": "C47",
+        "details_cell": "J47",
+        "raw_details": "♥7、♥8、♥9、♥J",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_41",
+      "display_name": "五谷丰登",
+      "card_type": "锦囊牌",
+      "quantity": 2,
+      "suit_counts": {
+        "spade": 0,
+        "heart": 2,
+        "club": 0,
+        "diamond": 0
+      },
+      "rule_text": "群体锦囊。出牌阶段对所有角色使用，亮出等于存活角色数的牌，从你开始按行动顺序每人选择其中一张获得。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 48,
+        "description_cell": "C48",
+        "details_cell": "J48",
+        "raw_details": "♥3、♥4",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions"
+    },
+    {
+      "card_id": "golden.card_42",
+      "display_name": "过河拆桥",
+      "card_type": "锦囊牌",
+      "quantity": 6,
+      "suit_counts": {
+        "spade": 3,
+        "heart": 1,
+        "club": 2,
+        "diamond": 0
+      },
+      "rule_text": "出牌阶段，对任意一名区域内有牌的其他角色使用（无距离限制），你选择并弃置其手牌、装备或判定区里的一张牌。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 49,
+        "description_cell": "C49",
+        "details_cell": "J49",
+        "raw_details": "♠3、♠4、♠Q、♥Q、♣3、♣4",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions",
+      "effect_card_scope": {
+        "owner": "TARGET",
+        "zones": [
+          "HAND",
+          "EQUIPMENT",
+          "JUDGE"
+        ],
+        "excluded": [
+          "SPECIAL_ZONE",
+          "PUBLIC_ZONES"
+        ],
+        "verification_status": "USER_CONFIRMED_20261007"
+      }
+    },
+    {
+      "card_id": "golden.card_43",
+      "display_name": "顺手牵羊",
+      "card_type": "锦囊牌",
+      "quantity": 5,
+      "suit_counts": {
+        "spade": 3,
+        "heart": 0,
+        "club": 0,
+        "diamond": 2
+      },
+      "rule_text": "出牌阶段，对与你距离 1 以内、且区域内有牌的一名其他角色使用，你获得其手牌、装备区或判定区里的一张牌（受双方坐骑影响）。",
+      "execution_status": "EXECUTABLE_BASE_RULE",
+      "rule_verification_status": "pending",
+      "rule_conflicts": [],
+      "source": {
+        "sheet": "牌库清单",
+        "row": 50,
+        "description_cell": "C50",
+        "details_cell": "J50",
+        "raw_details": "♠3、♠4、♠J、♦3、♦4",
+        "notes": "✔ 已齐"
+      },
+      "execution_evidence": "世界模型/core.py + 世界模型/card_rules.py; local regression, no client verification",
+      "source_rule_verification_status": "pending",
+      "optional_effect_choices": "explicit external choice; no automatic strategic decisions",
+      "effect_card_scope": {
+        "owner": "TARGET",
+        "zones": [
+          "HAND",
+          "EQUIPMENT",
+          "JUDGE"
+        ],
+        "excluded": [
+          "SPECIAL_ZONE",
+          "PUBLIC_ZONES"
+        ],
+        "verification_status": "USER_CONFIRMED_20261007"
+      }
+    }
+  ],
+  "instances": [
+    {
+      "catalog_copy_id": "golden.card_01.copy_01",
+      "card_id": "golden.card_01",
+      "printed_name": "雷杀",
+      "printed_suit": "spade",
+      "printed_rank": 4,
+      "color": "black",
+      "source_token": "♠4",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J4"
+    },
+    {
+      "catalog_copy_id": "golden.card_01.copy_02",
+      "card_id": "golden.card_01",
+      "printed_name": "雷杀",
+      "printed_suit": "spade",
+      "printed_rank": 5,
+      "color": "black",
+      "source_token": "♠5",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J4"
+    },
+    {
+      "catalog_copy_id": "golden.card_01.copy_03",
+      "card_id": "golden.card_01",
+      "printed_name": "雷杀",
+      "printed_suit": "spade",
+      "printed_rank": 6,
+      "color": "black",
+      "source_token": "♠6",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J4"
+    },
+    {
+      "catalog_copy_id": "golden.card_01.copy_04",
+      "card_id": "golden.card_01",
+      "printed_name": "雷杀",
+      "printed_suit": "spade",
+      "printed_rank": 7,
+      "color": "black",
+      "source_token": "♠7",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J4"
+    },
+    {
+      "catalog_copy_id": "golden.card_01.copy_05",
+      "card_id": "golden.card_01",
+      "printed_name": "雷杀",
+      "printed_suit": "spade",
+      "printed_rank": 8,
+      "color": "black",
+      "source_token": "♠8",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J4"
+    },
+    {
+      "catalog_copy_id": "golden.card_01.copy_06",
+      "card_id": "golden.card_01",
+      "printed_name": "雷杀",
+      "printed_suit": "club",
+      "printed_rank": 5,
+      "color": "black",
+      "source_token": "♣5",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J4"
+    },
+    {
+      "catalog_copy_id": "golden.card_01.copy_07",
+      "card_id": "golden.card_01",
+      "printed_name": "雷杀",
+      "printed_suit": "club",
+      "printed_rank": 6,
+      "color": "black",
+      "source_token": "♣6",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J4"
+    },
+    {
+      "catalog_copy_id": "golden.card_01.copy_08",
+      "card_id": "golden.card_01",
+      "printed_name": "雷杀",
+      "printed_suit": "club",
+      "printed_rank": 7,
+      "color": "black",
+      "source_token": "♣7",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J4"
+    },
+    {
+      "catalog_copy_id": "golden.card_01.copy_09",
+      "card_id": "golden.card_01",
+      "printed_name": "雷杀",
+      "printed_suit": "club",
+      "printed_rank": 8,
+      "color": "black",
+      "source_token": "♣8",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J4"
+    },
+    {
+      "catalog_copy_id": "golden.card_02.copy_01",
+      "card_id": "golden.card_02",
+      "printed_name": "火杀",
+      "printed_suit": "heart",
+      "printed_rank": 4,
+      "color": "red",
+      "source_token": "♥4",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J5"
+    },
+    {
+      "catalog_copy_id": "golden.card_02.copy_02",
+      "card_id": "golden.card_02",
+      "printed_name": "火杀",
+      "printed_suit": "heart",
+      "printed_rank": 7,
+      "color": "red",
+      "source_token": "♥7",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J5"
+    },
+    {
+      "catalog_copy_id": "golden.card_02.copy_03",
+      "card_id": "golden.card_02",
+      "printed_name": "火杀",
+      "printed_suit": "heart",
+      "printed_rank": 10,
+      "color": "red",
+      "source_token": "♥10",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J5"
+    },
+    {
+      "catalog_copy_id": "golden.card_02.copy_04",
+      "card_id": "golden.card_02",
+      "printed_name": "火杀",
+      "printed_suit": "diamond",
+      "printed_rank": 4,
+      "color": "red",
+      "source_token": "♦4",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J5"
+    },
+    {
+      "catalog_copy_id": "golden.card_02.copy_05",
+      "card_id": "golden.card_02",
+      "printed_name": "火杀",
+      "printed_suit": "diamond",
+      "printed_rank": 5,
+      "color": "red",
+      "source_token": "♦5",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J5"
+    },
+    {
+      "catalog_copy_id": "golden.card_03.copy_01",
+      "card_id": "golden.card_03",
+      "printed_name": "酒",
+      "printed_suit": "spade",
+      "printed_rank": 3,
+      "color": "black",
+      "source_token": "♠3",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J6"
+    },
+    {
+      "catalog_copy_id": "golden.card_03.copy_02",
+      "card_id": "golden.card_03",
+      "printed_name": "酒",
+      "printed_suit": "spade",
+      "printed_rank": 9,
+      "color": "black",
+      "source_token": "♠9",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J6"
+    },
+    {
+      "catalog_copy_id": "golden.card_03.copy_03",
+      "card_id": "golden.card_03",
+      "printed_name": "酒",
+      "printed_suit": "club",
+      "printed_rank": 3,
+      "color": "black",
+      "source_token": "♣3",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J6"
+    },
+    {
+      "catalog_copy_id": "golden.card_03.copy_04",
+      "card_id": "golden.card_03",
+      "printed_name": "酒",
+      "printed_suit": "club",
+      "printed_rank": 9,
+      "color": "black",
+      "source_token": "♣9",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J6"
+    },
+    {
+      "catalog_copy_id": "golden.card_03.copy_05",
+      "card_id": "golden.card_03",
+      "printed_name": "酒",
+      "printed_suit": "diamond",
+      "printed_rank": 9,
+      "color": "red",
+      "source_token": "♦9",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J6"
+    },
+    {
+      "catalog_copy_id": "golden.card_04.copy_01",
+      "card_id": "golden.card_04",
+      "printed_name": "桃",
+      "printed_suit": "heart",
+      "printed_rank": 3,
+      "color": "red",
+      "source_token": "♥3",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J7"
+    },
+    {
+      "catalog_copy_id": "golden.card_04.copy_02",
+      "card_id": "golden.card_04",
+      "printed_name": "桃",
+      "printed_suit": "heart",
+      "printed_rank": 4,
+      "color": "red",
+      "source_token": "♥4",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J7"
+    },
+    {
+      "catalog_copy_id": "golden.card_04.copy_03",
+      "card_id": "golden.card_04",
+      "printed_name": "桃",
+      "printed_suit": "heart",
+      "printed_rank": 5,
+      "color": "red",
+      "source_token": "♥5",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J7"
+    },
+    {
+      "catalog_copy_id": "golden.card_04.copy_04",
+      "card_id": "golden.card_04",
+      "printed_name": "桃",
+      "printed_suit": "heart",
+      "printed_rank": 6,
+      "color": "red",
+      "source_token": "♥6",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J7"
+    },
+    {
+      "catalog_copy_id": "golden.card_04.copy_05",
+      "card_id": "golden.card_04",
+      "printed_name": "桃",
+      "printed_suit": "heart",
+      "printed_rank": 6,
+      "color": "red",
+      "source_token": "♥6",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J7"
+    },
+    {
+      "catalog_copy_id": "golden.card_04.copy_06",
+      "card_id": "golden.card_04",
+      "printed_name": "桃",
+      "printed_suit": "heart",
+      "printed_rank": 7,
+      "color": "red",
+      "source_token": "♥7",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J7"
+    },
+    {
+      "catalog_copy_id": "golden.card_04.copy_07",
+      "card_id": "golden.card_04",
+      "printed_name": "桃",
+      "printed_suit": "heart",
+      "printed_rank": 8,
+      "color": "red",
+      "source_token": "♥8",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J7"
+    },
+    {
+      "catalog_copy_id": "golden.card_04.copy_08",
+      "card_id": "golden.card_04",
+      "printed_name": "桃",
+      "printed_suit": "heart",
+      "printed_rank": 9,
+      "color": "red",
+      "source_token": "♥9",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J7"
+    },
+    {
+      "catalog_copy_id": "golden.card_04.copy_09",
+      "card_id": "golden.card_04",
+      "printed_name": "桃",
+      "printed_suit": "heart",
+      "printed_rank": 12,
+      "color": "red",
+      "source_token": "♥Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J7"
+    },
+    {
+      "catalog_copy_id": "golden.card_04.copy_10",
+      "card_id": "golden.card_04",
+      "printed_name": "桃",
+      "printed_suit": "diamond",
+      "printed_rank": 2,
+      "color": "red",
+      "source_token": "♦2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J7"
+    },
+    {
+      "catalog_copy_id": "golden.card_04.copy_11",
+      "card_id": "golden.card_04",
+      "printed_name": "桃",
+      "printed_suit": "diamond",
+      "printed_rank": 3,
+      "color": "red",
+      "source_token": "♦3",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J7"
+    },
+    {
+      "catalog_copy_id": "golden.card_04.copy_12",
+      "card_id": "golden.card_04",
+      "printed_name": "桃",
+      "printed_suit": "diamond",
+      "printed_rank": 12,
+      "color": "red",
+      "source_token": "♦Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J7"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_01",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "heart",
+      "printed_rank": 2,
+      "color": "red",
+      "source_token": "♥2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_02",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "heart",
+      "printed_rank": 2,
+      "color": "red",
+      "source_token": "♥2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_03",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "heart",
+      "printed_rank": 8,
+      "color": "red",
+      "source_token": "♥8",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_04",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "heart",
+      "printed_rank": 9,
+      "color": "red",
+      "source_token": "♥9",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_05",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "heart",
+      "printed_rank": 11,
+      "color": "red",
+      "source_token": "♥J",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_06",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "heart",
+      "printed_rank": 12,
+      "color": "red",
+      "source_token": "♥Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_07",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "heart",
+      "printed_rank": 13,
+      "color": "red",
+      "source_token": "♥K",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_08",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 2,
+      "color": "red",
+      "source_token": "♦2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_09",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 2,
+      "color": "red",
+      "source_token": "♦2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_10",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 3,
+      "color": "red",
+      "source_token": "♦3",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_11",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 4,
+      "color": "red",
+      "source_token": "♦4",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_12",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 5,
+      "color": "red",
+      "source_token": "♦5",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_13",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 6,
+      "color": "red",
+      "source_token": "♦6",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_14",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 6,
+      "color": "red",
+      "source_token": "♦6",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_15",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 7,
+      "color": "red",
+      "source_token": "♦7",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_16",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 7,
+      "color": "red",
+      "source_token": "♦7",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_17",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 8,
+      "color": "red",
+      "source_token": "♦8",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_18",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 8,
+      "color": "red",
+      "source_token": "♦8",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_19",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 9,
+      "color": "red",
+      "source_token": "♦9",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_20",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 10,
+      "color": "red",
+      "source_token": "♦10",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_21",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 10,
+      "color": "red",
+      "source_token": "♦10",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_22",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 11,
+      "color": "red",
+      "source_token": "♦J",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_23",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 11,
+      "color": "red",
+      "source_token": "♦J",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_24",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 11,
+      "color": "red",
+      "source_token": "♦J",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_01",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "spade",
+      "printed_rank": 7,
+      "color": "black",
+      "source_token": "♠7",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_02",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "spade",
+      "printed_rank": 8,
+      "color": "black",
+      "source_token": "♠8",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_03",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "spade",
+      "printed_rank": 8,
+      "color": "black",
+      "source_token": "♠8",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_04",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "spade",
+      "printed_rank": 9,
+      "color": "black",
+      "source_token": "♠9",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_05",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "spade",
+      "printed_rank": 9,
+      "color": "black",
+      "source_token": "♠9",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_06",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "spade",
+      "printed_rank": 10,
+      "color": "black",
+      "source_token": "♠10",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_07",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "spade",
+      "printed_rank": 10,
+      "color": "black",
+      "source_token": "♠10",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_08",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "heart",
+      "printed_rank": 10,
+      "color": "red",
+      "source_token": "♥10",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_09",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "heart",
+      "printed_rank": 10,
+      "color": "red",
+      "source_token": "♥10",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_10",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "heart",
+      "printed_rank": 11,
+      "color": "red",
+      "source_token": "♥J",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_11",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 2,
+      "color": "black",
+      "source_token": "♣2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_12",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 3,
+      "color": "black",
+      "source_token": "♣3",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_13",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 4,
+      "color": "black",
+      "source_token": "♣4",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_14",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 5,
+      "color": "black",
+      "source_token": "♣5",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_15",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 6,
+      "color": "black",
+      "source_token": "♣6",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_16",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 7,
+      "color": "black",
+      "source_token": "♣7",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_17",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 8,
+      "color": "black",
+      "source_token": "♣8",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_18",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 8,
+      "color": "black",
+      "source_token": "♣8*",
+      "verification_status": "pending_screenshot",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_19",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 9,
+      "color": "black",
+      "source_token": "♣9",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_20",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 9,
+      "color": "black",
+      "source_token": "♣9",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_21",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 10,
+      "color": "black",
+      "source_token": "♣10",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_22",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 10,
+      "color": "black",
+      "source_token": "♣10",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_23",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 11,
+      "color": "black",
+      "source_token": "♣J",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_24",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 11,
+      "color": "black",
+      "source_token": "♣J",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_25",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "diamond",
+      "printed_rank": 6,
+      "color": "red",
+      "source_token": "♦6",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_26",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "diamond",
+      "printed_rank": 7,
+      "color": "red",
+      "source_token": "♦7",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_27",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "diamond",
+      "printed_rank": 8,
+      "color": "red",
+      "source_token": "♦8",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_28",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "diamond",
+      "printed_rank": 9,
+      "color": "red",
+      "source_token": "♦9",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_29",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "diamond",
+      "printed_rank": 10,
+      "color": "red",
+      "source_token": "♦10",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_30",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "diamond",
+      "printed_rank": 13,
+      "color": "red",
+      "source_token": "♦K",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9"
+    },
+    {
+      "catalog_copy_id": "golden.card_07.copy_01",
+      "card_id": "golden.card_07",
+      "printed_name": "白银狮子",
+      "printed_suit": "club",
+      "printed_rank": 1,
+      "color": "black",
+      "source_token": "♣A",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J12"
+    },
+    {
+      "catalog_copy_id": "golden.card_08.copy_01",
+      "card_id": "golden.card_08",
+      "printed_name": "藤甲",
+      "printed_suit": "spade",
+      "printed_rank": 2,
+      "color": "black",
+      "source_token": "♠2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J13"
+    },
+    {
+      "catalog_copy_id": "golden.card_08.copy_02",
+      "card_id": "golden.card_08",
+      "printed_name": "藤甲",
+      "printed_suit": "club",
+      "printed_rank": 2,
+      "color": "black",
+      "source_token": "♣2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J13"
+    },
+    {
+      "catalog_copy_id": "golden.card_09.copy_01",
+      "card_id": "golden.card_09",
+      "printed_name": "骅骝",
+      "printed_suit": "diamond",
+      "printed_rank": 13,
+      "color": "red",
+      "source_token": "♦K",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J14"
+    },
+    {
+      "catalog_copy_id": "golden.card_10.copy_01",
+      "card_id": "golden.card_10",
+      "printed_name": "朱雀羽扇",
+      "printed_suit": "diamond",
+      "printed_rank": 1,
+      "color": "red",
+      "source_token": "♦A",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J15"
+    },
+    {
+      "catalog_copy_id": "golden.card_11.copy_01",
+      "card_id": "golden.card_11",
+      "printed_name": "绝影",
+      "printed_suit": "spade",
+      "printed_rank": 5,
+      "color": "black",
+      "source_token": "♠5",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J16"
+    },
+    {
+      "catalog_copy_id": "golden.card_12.copy_01",
+      "card_id": "golden.card_12",
+      "printed_name": "的卢",
+      "printed_suit": "club",
+      "printed_rank": 5,
+      "color": "black",
+      "source_token": "♣5",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J17"
+    },
+    {
+      "catalog_copy_id": "golden.card_13.copy_01",
+      "card_id": "golden.card_13",
+      "printed_name": "爪黄飞电",
+      "printed_suit": "heart",
+      "printed_rank": 13,
+      "color": "red",
+      "source_token": "♥K",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J18"
+    },
+    {
+      "catalog_copy_id": "golden.card_14.copy_01",
+      "card_id": "golden.card_14",
+      "printed_name": "麒麟弓",
+      "printed_suit": "heart",
+      "printed_rank": 5,
+      "color": "red",
+      "source_token": "♥5",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J19"
+    },
+    {
+      "catalog_copy_id": "golden.card_15.copy_01",
+      "card_id": "golden.card_15",
+      "printed_name": "方天画戟",
+      "printed_suit": "diamond",
+      "printed_rank": 12,
+      "color": "red",
+      "source_token": "♦Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J20"
+    },
+    {
+      "catalog_copy_id": "golden.card_16.copy_01",
+      "card_id": "golden.card_16",
+      "printed_name": "大宛",
+      "printed_suit": "spade",
+      "printed_rank": 13,
+      "color": "black",
+      "source_token": "♠K",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J21"
+    },
+    {
+      "catalog_copy_id": "golden.card_17.copy_01",
+      "card_id": "golden.card_17",
+      "printed_name": "古锭刀",
+      "printed_suit": "spade",
+      "printed_rank": 1,
+      "color": "black",
+      "source_token": "♠A",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J22"
+    },
+    {
+      "catalog_copy_id": "golden.card_18.copy_01",
+      "card_id": "golden.card_18",
+      "printed_name": "仁王盾",
+      "printed_suit": "club",
+      "printed_rank": 2,
+      "color": "black",
+      "source_token": "♣2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J23"
+    },
+    {
+      "catalog_copy_id": "golden.card_19.copy_01",
+      "card_id": "golden.card_19",
+      "printed_name": "青龙偃月刀",
+      "printed_suit": "spade",
+      "printed_rank": 5,
+      "color": "black",
+      "source_token": "♠5",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J24"
+    },
+    {
+      "catalog_copy_id": "golden.card_20.copy_01",
+      "card_id": "golden.card_20",
+      "printed_name": "雌雄双股剑",
+      "printed_suit": "spade",
+      "printed_rank": 2,
+      "color": "black",
+      "source_token": "♠2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J25"
+    },
+    {
+      "catalog_copy_id": "golden.card_21.copy_01",
+      "card_id": "golden.card_21",
+      "printed_name": "紫骍",
+      "printed_suit": "diamond",
+      "printed_rank": 13,
+      "color": "red",
+      "source_token": "♦K",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J26"
+    },
+    {
+      "catalog_copy_id": "golden.card_22.copy_01",
+      "card_id": "golden.card_22",
+      "printed_name": "贯石斧",
+      "printed_suit": "diamond",
+      "printed_rank": 5,
+      "color": "red",
+      "source_token": "♦5",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J27"
+    },
+    {
+      "catalog_copy_id": "golden.card_23.copy_01",
+      "card_id": "golden.card_23",
+      "printed_name": "寒冰剑",
+      "printed_suit": "spade",
+      "printed_rank": 2,
+      "color": "black",
+      "source_token": "♠2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J28"
+    },
+    {
+      "catalog_copy_id": "golden.card_24.copy_01",
+      "card_id": "golden.card_24",
+      "printed_name": "赤兔",
+      "printed_suit": "heart",
+      "printed_rank": 5,
+      "color": "red",
+      "source_token": "♥5",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J29"
+    },
+    {
+      "catalog_copy_id": "golden.card_25.copy_01",
+      "card_id": "golden.card_25",
+      "printed_name": "八卦阵",
+      "printed_suit": "spade",
+      "printed_rank": 2,
+      "color": "black",
+      "source_token": "♠2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J30"
+    },
+    {
+      "catalog_copy_id": "golden.card_25.copy_02",
+      "card_id": "golden.card_25",
+      "printed_name": "八卦阵",
+      "printed_suit": "club",
+      "printed_rank": 2,
+      "color": "black",
+      "source_token": "♣2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J30"
+    },
+    {
+      "catalog_copy_id": "golden.card_26.copy_01",
+      "card_id": "golden.card_26",
+      "printed_name": "丈八蛇矛",
+      "printed_suit": "spade",
+      "printed_rank": 12,
+      "color": "black",
+      "source_token": "♠Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J31"
+    },
+    {
+      "catalog_copy_id": "golden.card_27.copy_01",
+      "card_id": "golden.card_27",
+      "printed_name": "青釭剑",
+      "printed_suit": "spade",
+      "printed_rank": 6,
+      "color": "black",
+      "source_token": "♠6",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J32"
+    },
+    {
+      "catalog_copy_id": "golden.card_28.copy_01",
+      "card_id": "golden.card_28",
+      "printed_name": "诸葛连弩",
+      "printed_suit": "club",
+      "printed_rank": 1,
+      "color": "black",
+      "source_token": "♣A",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J33"
+    },
+    {
+      "catalog_copy_id": "golden.card_28.copy_02",
+      "card_id": "golden.card_28",
+      "printed_name": "诸葛连弩",
+      "printed_suit": "diamond",
+      "printed_rank": 1,
+      "color": "red",
+      "source_token": "♦A",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J33"
+    },
+    {
+      "catalog_copy_id": "golden.card_29.copy_01",
+      "card_id": "golden.card_29",
+      "printed_name": "铁索连环",
+      "printed_suit": "spade",
+      "printed_rank": 11,
+      "color": "black",
+      "source_token": "♠J",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J36"
+    },
+    {
+      "catalog_copy_id": "golden.card_29.copy_02",
+      "card_id": "golden.card_29",
+      "printed_name": "铁索连环",
+      "printed_suit": "spade",
+      "printed_rank": 12,
+      "color": "black",
+      "source_token": "♠Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J36"
+    },
+    {
+      "catalog_copy_id": "golden.card_29.copy_03",
+      "card_id": "golden.card_29",
+      "printed_name": "铁索连环",
+      "printed_suit": "club",
+      "printed_rank": 10,
+      "color": "black",
+      "source_token": "♣10",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J36"
+    },
+    {
+      "catalog_copy_id": "golden.card_29.copy_04",
+      "card_id": "golden.card_29",
+      "printed_name": "铁索连环",
+      "printed_suit": "club",
+      "printed_rank": 11,
+      "color": "black",
+      "source_token": "♣J",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J36"
+    },
+    {
+      "catalog_copy_id": "golden.card_29.copy_05",
+      "card_id": "golden.card_29",
+      "printed_name": "铁索连环",
+      "printed_suit": "club",
+      "printed_rank": 12,
+      "color": "black",
+      "source_token": "♣Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J36"
+    },
+    {
+      "catalog_copy_id": "golden.card_29.copy_06",
+      "card_id": "golden.card_29",
+      "printed_name": "铁索连环",
+      "printed_suit": "club",
+      "printed_rank": 13,
+      "color": "black",
+      "source_token": "♣K",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J36"
+    },
+    {
+      "catalog_copy_id": "golden.card_30.copy_01",
+      "card_id": "golden.card_30",
+      "printed_name": "兵粮寸断",
+      "printed_suit": "spade",
+      "printed_rank": 10,
+      "color": "black",
+      "source_token": "♠10",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J37"
+    },
+    {
+      "catalog_copy_id": "golden.card_30.copy_02",
+      "card_id": "golden.card_30",
+      "printed_name": "兵粮寸断",
+      "printed_suit": "club",
+      "printed_rank": 4,
+      "color": "black",
+      "source_token": "♣4",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J37"
+    },
+    {
+      "catalog_copy_id": "golden.card_31.copy_01",
+      "card_id": "golden.card_31",
+      "printed_name": "火攻",
+      "printed_suit": "heart",
+      "printed_rank": 2,
+      "color": "red",
+      "source_token": "♥2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J38"
+    },
+    {
+      "catalog_copy_id": "golden.card_31.copy_02",
+      "card_id": "golden.card_31",
+      "printed_name": "火攻",
+      "printed_suit": "heart",
+      "printed_rank": 3,
+      "color": "red",
+      "source_token": "♥3",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J38"
+    },
+    {
+      "catalog_copy_id": "golden.card_31.copy_03",
+      "card_id": "golden.card_31",
+      "printed_name": "火攻",
+      "printed_suit": "diamond",
+      "printed_rank": 12,
+      "color": "red",
+      "source_token": "♦Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J38"
+    },
+    {
+      "catalog_copy_id": "golden.card_32.copy_01",
+      "card_id": "golden.card_32",
+      "printed_name": "乐不思蜀",
+      "printed_suit": "spade",
+      "printed_rank": 6,
+      "color": "black",
+      "source_token": "♠6",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J39"
+    },
+    {
+      "catalog_copy_id": "golden.card_32.copy_02",
+      "card_id": "golden.card_32",
+      "printed_name": "乐不思蜀",
+      "printed_suit": "heart",
+      "printed_rank": 6,
+      "color": "red",
+      "source_token": "♥6",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J39"
+    },
+    {
+      "catalog_copy_id": "golden.card_32.copy_03",
+      "card_id": "golden.card_32",
+      "printed_name": "乐不思蜀",
+      "printed_suit": "club",
+      "printed_rank": 6,
+      "color": "black",
+      "source_token": "♣6",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J39"
+    },
+    {
+      "catalog_copy_id": "golden.card_33.copy_01",
+      "card_id": "golden.card_33",
+      "printed_name": "借刀杀人",
+      "printed_suit": "club",
+      "printed_rank": 12,
+      "color": "black",
+      "source_token": "♣Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J40"
+    },
+    {
+      "catalog_copy_id": "golden.card_33.copy_02",
+      "card_id": "golden.card_33",
+      "printed_name": "借刀杀人",
+      "printed_suit": "club",
+      "printed_rank": 13,
+      "color": "black",
+      "source_token": "♣K",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J40"
+    },
+    {
+      "catalog_copy_id": "golden.card_34.copy_01",
+      "card_id": "golden.card_34",
+      "printed_name": "无懈可击",
+      "printed_suit": "spade",
+      "printed_rank": 11,
+      "color": "black",
+      "source_token": "♠J",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J41"
+    },
+    {
+      "catalog_copy_id": "golden.card_34.copy_02",
+      "card_id": "golden.card_34",
+      "printed_name": "无懈可击",
+      "printed_suit": "spade",
+      "printed_rank": 13,
+      "color": "black",
+      "source_token": "♠K",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J41"
+    },
+    {
+      "catalog_copy_id": "golden.card_34.copy_03",
+      "card_id": "golden.card_34",
+      "printed_name": "无懈可击",
+      "printed_suit": "heart",
+      "printed_rank": 1,
+      "color": "red",
+      "source_token": "♥A",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J41"
+    },
+    {
+      "catalog_copy_id": "golden.card_34.copy_04",
+      "card_id": "golden.card_34",
+      "printed_name": "无懈可击",
+      "printed_suit": "heart",
+      "printed_rank": 13,
+      "color": "red",
+      "source_token": "♥K",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J41"
+    },
+    {
+      "catalog_copy_id": "golden.card_34.copy_05",
+      "card_id": "golden.card_34",
+      "printed_name": "无懈可击",
+      "printed_suit": "club",
+      "printed_rank": 12,
+      "color": "black",
+      "source_token": "♣Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J41"
+    },
+    {
+      "catalog_copy_id": "golden.card_34.copy_06",
+      "card_id": "golden.card_34",
+      "printed_name": "无懈可击",
+      "printed_suit": "club",
+      "printed_rank": 13,
+      "color": "black",
+      "source_token": "♣K",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J41"
+    },
+    {
+      "catalog_copy_id": "golden.card_34.copy_07",
+      "card_id": "golden.card_34",
+      "printed_name": "无懈可击",
+      "printed_suit": "diamond",
+      "printed_rank": 12,
+      "color": "red",
+      "source_token": "♦Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J41"
+    },
+    {
+      "catalog_copy_id": "golden.card_35.copy_01",
+      "card_id": "golden.card_35",
+      "printed_name": "桃园结义",
+      "printed_suit": "heart",
+      "printed_rank": 1,
+      "color": "red",
+      "source_token": "♥A",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J42"
+    },
+    {
+      "catalog_copy_id": "golden.card_36.copy_01",
+      "card_id": "golden.card_36",
+      "printed_name": "闪电",
+      "printed_suit": "spade",
+      "printed_rank": 1,
+      "color": "black",
+      "source_token": "♠A",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J43"
+    },
+    {
+      "catalog_copy_id": "golden.card_36.copy_02",
+      "card_id": "golden.card_36",
+      "printed_name": "闪电",
+      "printed_suit": "heart",
+      "printed_rank": 12,
+      "color": "red",
+      "source_token": "♥Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J43"
+    },
+    {
+      "catalog_copy_id": "golden.card_37.copy_01",
+      "card_id": "golden.card_37",
+      "printed_name": "万箭齐发",
+      "printed_suit": "heart",
+      "printed_rank": 1,
+      "color": "red",
+      "source_token": "♥A",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J44"
+    },
+    {
+      "catalog_copy_id": "golden.card_38.copy_01",
+      "card_id": "golden.card_38",
+      "printed_name": "南蛮入侵",
+      "printed_suit": "spade",
+      "printed_rank": 7,
+      "color": "black",
+      "source_token": "♠7",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J45"
+    },
+    {
+      "catalog_copy_id": "golden.card_38.copy_02",
+      "card_id": "golden.card_38",
+      "printed_name": "南蛮入侵",
+      "printed_suit": "spade",
+      "printed_rank": 13,
+      "color": "black",
+      "source_token": "♠K",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J45"
+    },
+    {
+      "catalog_copy_id": "golden.card_38.copy_03",
+      "card_id": "golden.card_38",
+      "printed_name": "南蛮入侵",
+      "printed_suit": "club",
+      "printed_rank": 7,
+      "color": "black",
+      "source_token": "♣7",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J45"
+    },
+    {
+      "catalog_copy_id": "golden.card_39.copy_01",
+      "card_id": "golden.card_39",
+      "printed_name": "决斗",
+      "printed_suit": "spade",
+      "printed_rank": 1,
+      "color": "black",
+      "source_token": "♠A",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J46"
+    },
+    {
+      "catalog_copy_id": "golden.card_39.copy_02",
+      "card_id": "golden.card_39",
+      "printed_name": "决斗",
+      "printed_suit": "club",
+      "printed_rank": 1,
+      "color": "black",
+      "source_token": "♣A",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J46"
+    },
+    {
+      "catalog_copy_id": "golden.card_39.copy_03",
+      "card_id": "golden.card_39",
+      "printed_name": "决斗",
+      "printed_suit": "diamond",
+      "printed_rank": 1,
+      "color": "red",
+      "source_token": "♦A",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J46"
+    },
+    {
+      "catalog_copy_id": "golden.card_40.copy_01",
+      "card_id": "golden.card_40",
+      "printed_name": "无中生有",
+      "printed_suit": "heart",
+      "printed_rank": 7,
+      "color": "red",
+      "source_token": "♥7",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J47"
+    },
+    {
+      "catalog_copy_id": "golden.card_40.copy_02",
+      "card_id": "golden.card_40",
+      "printed_name": "无中生有",
+      "printed_suit": "heart",
+      "printed_rank": 8,
+      "color": "red",
+      "source_token": "♥8",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J47"
+    },
+    {
+      "catalog_copy_id": "golden.card_40.copy_03",
+      "card_id": "golden.card_40",
+      "printed_name": "无中生有",
+      "printed_suit": "heart",
+      "printed_rank": 9,
+      "color": "red",
+      "source_token": "♥9",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J47"
+    },
+    {
+      "catalog_copy_id": "golden.card_40.copy_04",
+      "card_id": "golden.card_40",
+      "printed_name": "无中生有",
+      "printed_suit": "heart",
+      "printed_rank": 11,
+      "color": "red",
+      "source_token": "♥J",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J47"
+    },
+    {
+      "catalog_copy_id": "golden.card_41.copy_01",
+      "card_id": "golden.card_41",
+      "printed_name": "五谷丰登",
+      "printed_suit": "heart",
+      "printed_rank": 3,
+      "color": "red",
+      "source_token": "♥3",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J48"
+    },
+    {
+      "catalog_copy_id": "golden.card_41.copy_02",
+      "card_id": "golden.card_41",
+      "printed_name": "五谷丰登",
+      "printed_suit": "heart",
+      "printed_rank": 4,
+      "color": "red",
+      "source_token": "♥4",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J48"
+    },
+    {
+      "catalog_copy_id": "golden.card_42.copy_01",
+      "card_id": "golden.card_42",
+      "printed_name": "过河拆桥",
+      "printed_suit": "spade",
+      "printed_rank": 3,
+      "color": "black",
+      "source_token": "♠3",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J49"
+    },
+    {
+      "catalog_copy_id": "golden.card_42.copy_02",
+      "card_id": "golden.card_42",
+      "printed_name": "过河拆桥",
+      "printed_suit": "spade",
+      "printed_rank": 4,
+      "color": "black",
+      "source_token": "♠4",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J49"
+    },
+    {
+      "catalog_copy_id": "golden.card_42.copy_03",
+      "card_id": "golden.card_42",
+      "printed_name": "过河拆桥",
+      "printed_suit": "spade",
+      "printed_rank": 12,
+      "color": "black",
+      "source_token": "♠Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J49"
+    },
+    {
+      "catalog_copy_id": "golden.card_42.copy_04",
+      "card_id": "golden.card_42",
+      "printed_name": "过河拆桥",
+      "printed_suit": "heart",
+      "printed_rank": 12,
+      "color": "red",
+      "source_token": "♥Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J49"
+    },
+    {
+      "catalog_copy_id": "golden.card_42.copy_05",
+      "card_id": "golden.card_42",
+      "printed_name": "过河拆桥",
+      "printed_suit": "club",
+      "printed_rank": 3,
+      "color": "black",
+      "source_token": "♣3",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J49"
+    },
+    {
+      "catalog_copy_id": "golden.card_42.copy_06",
+      "card_id": "golden.card_42",
+      "printed_name": "过河拆桥",
+      "printed_suit": "club",
+      "printed_rank": 4,
+      "color": "black",
+      "source_token": "♣4",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J49"
+    },
+    {
+      "catalog_copy_id": "golden.card_43.copy_01",
+      "card_id": "golden.card_43",
+      "printed_name": "顺手牵羊",
+      "printed_suit": "spade",
+      "printed_rank": 3,
+      "color": "black",
+      "source_token": "♠3",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J50"
+    },
+    {
+      "catalog_copy_id": "golden.card_43.copy_02",
+      "card_id": "golden.card_43",
+      "printed_name": "顺手牵羊",
+      "printed_suit": "spade",
+      "printed_rank": 4,
+      "color": "black",
+      "source_token": "♠4",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J50"
+    },
+    {
+      "catalog_copy_id": "golden.card_43.copy_03",
+      "card_id": "golden.card_43",
+      "printed_name": "顺手牵羊",
+      "printed_suit": "spade",
+      "printed_rank": 11,
+      "color": "black",
+      "source_token": "♠J",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J50"
+    },
+    {
+      "catalog_copy_id": "golden.card_43.copy_04",
+      "card_id": "golden.card_43",
+      "printed_name": "顺手牵羊",
+      "printed_suit": "diamond",
+      "printed_rank": 3,
+      "color": "red",
+      "source_token": "♦3",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J50"
+    },
+    {
+      "catalog_copy_id": "golden.card_43.copy_05",
+      "card_id": "golden.card_43",
+      "printed_name": "顺手牵羊",
+      "printed_suit": "diamond",
+      "printed_rank": 4,
+      "color": "red",
+      "source_token": "♦4",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J50"
+    }
+  ],
+  "attribute_contract": {
+    "printed": [
+      "name",
+      "suit",
+      "rank"
+    ],
+    "effective": [
+      "name",
+      "suit",
+      "rank",
+      "color",
+      "category"
+    ],
+    "contexts": [
+      "use",
+      "response",
+      "judgment",
+      "pindian"
+    ],
+    "virtual": {
+      "subcards": "explicit list, may be empty",
+      "cost_cards": "separate from subcards",
+      "no_rank": null,
+      "no_suit": null,
+      "derivation": "must be explicitly configured"
+    }
+  }
+}

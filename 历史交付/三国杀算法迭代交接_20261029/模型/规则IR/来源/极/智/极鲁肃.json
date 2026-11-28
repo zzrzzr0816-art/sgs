@@ -1,0 +1,381 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "极/智/极鲁肃",
+  "general_id": "ji.鲁肃",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将文本/极/智/极鲁肃.txt",
+    "sha256": "e3fa0eabb0f8b0b0f3d07ffd45111e92b894f26c364f565eaaecfd836dfe2b38",
+    "raw_text": "极鲁肃\r\n\r\n【虑远】 每回合限一次，一名角色每回合首次于其摸牌阶段外获得牌后，若其手牌中没有以此法获得过的牌，你可令其从牌堆中获得一张【杀】或【闪】。\r\n【合纵】 出牌阶段各限一次，你可令一名角色：1.使用一张非虚拟非转化的【杀】（此【杀】无距离和次数限制，且不计入次数）；2.重铸手牌中所有的【闪】。然后若其因此失去牌，你可以令其摸一张牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.鲁肃.skill_1",
+      "name": "虑远",
+      "source_text": "每回合限一次，一名角色每回合首次于其摸牌阶段外获得牌后，若其手牌中没有以此法获得过的牌，你可令其从牌堆中获得一张【杀】或【闪】。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "AFTER_CARD_MOVE"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "NOT",
+                  "args": [
+                    {
+                      "op": "PHASE_IS",
+                      "args": [
+                        "DRAW",
+                        {
+                          "ref": "event.target"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "FIRST_EVENT",
+                  "args": [
+                    "GAIN_CARDS_OUTSIDE_DRAW_PHASE",
+                    {
+                      "ref": "event.target"
+                    },
+                    "TURN"
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "op": "COUNT_MATCHING",
+                      "args": [
+                        {
+                          "op": "PLAYER_CARDS",
+                          "args": [
+                            {
+                              "ref": "event.target"
+                            },
+                            [
+                              "HAND"
+                            ]
+                          ]
+                        },
+                        {
+                          "tag": "虑远"
+                        }
+                      ]
+                    },
+                    0
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "name",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": [
+                    "杀",
+                    "闪"
+                  ]
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "FIND_GAIN",
+                "player": {
+                  "ref": "event.target"
+                },
+                "zones": [
+                  "DRAW_PILE"
+                ],
+                "selector": {
+                  "names": [
+                    {
+                      "ref": "choice.name"
+                    }
+                  ]
+                },
+                "count": 1,
+                "selection": "RULE_CHOICE_UNRESOLVED",
+                "on_shortage": "GAIN_AVAILABLE",
+                "result": "gained"
+              },
+              {
+                "op": "ANNOTATE_CARD",
+                "cards": {
+                  "ref": "local.gained"
+                },
+                "tag": "虑远",
+                "duration": "PERSISTENT"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.鲁肃.skill_1",
+        "source_sha256": "aed46af43cd6766488606a7796fb44bf9cf8a0d5adaf68acdc46335caf26df75"
+      },
+      "rule_ir_sha256": "f066663ebf3fa81c9f3353d900291655a2f2a114d9c50df8828aa75723d9226f"
+    },
+    {
+      "skill_id": "ji.鲁肃.skill_2",
+      "name": "合纵",
+      "source_text": "出牌阶段各限一次，你可令一名角色：1.使用一张非虚拟非转化的【杀】（此【杀】无距离和次数限制，且不计入次数）；2.重铸手牌中所有的【闪】。然后若其因此失去牌，你可以令其摸一张牌。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [],
+                  "min": 1,
+                  "max": 1
+                }
+              },
+              {
+                "id": "mode",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": [
+                    "SLASH",
+                    "RECAST_DODGE"
+                  ]
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "CHOOSE",
+                "id": "mode",
+                "cases": {
+                  "SLASH": [
+                    {
+                      "op": "SELECT_CARDS",
+                      "choice": {
+                        "id": "cards",
+                        "player": {
+                          "ref": "owner"
+                        },
+                        "type": "CARDS",
+                        "optional": false,
+                        "selector": {
+                          "owner": {
+                            "ref": "choice.target"
+                          },
+                          "zones": [
+                            "HAND"
+                          ],
+                          "min": 1,
+                          "max": 1,
+                          "attributes": "EFFECTIVE",
+                          "names": [
+                            "杀",
+                            "火杀",
+                            "雷杀"
+                          ],
+                          "physical": true,
+                          "transformed": false
+                        }
+                      },
+                      "player": {
+                        "ref": "choice.target"
+                      },
+                      "optional": true
+                    },
+                    {
+                      "op": "USE_CARD",
+                      "player": {
+                        "ref": "choice.target"
+                      },
+                      "cards": {
+                        "ref": "choice.cards"
+                      },
+                      "virtual": false,
+                      "targets": {
+                        "ref": "choice.slash_targets"
+                      },
+                      "validation": [
+                        "NORMAL_TIMING",
+                        "NORMAL_TARGETS",
+                        "NORMAL_DISTANCE",
+                        "NORMAL_QUOTA"
+                      ],
+                      "overrides": {
+                        "distance_unlimited": true,
+                        "quota_unlimited": true,
+                        "counts_quota": false
+                      }
+                    }
+                  ],
+                  "RECAST_DODGE": [
+                    {
+                      "op": "RECAST",
+                      "cards": {
+                        "op": "SELECT",
+                        "args": [
+                          {
+                            "op": "PLAYER_CARDS",
+                            "args": [
+                              {
+                                "ref": "choice.target"
+                              },
+                              [
+                                "HAND"
+                              ]
+                            ]
+                          },
+                          {
+                            "names": [
+                              "闪"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "IF",
+                "condition": {
+                  "op": "GT",
+                  "args": [
+                    {
+                      "op": "COUNT",
+                      "args": [
+                        {
+                          "ref": "local.cards_lost_by_child"
+                        }
+                      ]
+                    },
+                    0
+                  ]
+                },
+                "then": [
+                  {
+                    "op": "CHOOSE",
+                    "id": "draw_reward",
+                    "optional": true,
+                    "cases": {
+                      "true": [
+                        {
+                          "op": "DRAW",
+                          "player": {
+                            "ref": "choice.target"
+                          },
+                          "count": 1,
+                          "endpoint": "TOP"
+                        }
+                      ],
+                      "false": []
+                    }
+                  }
+                ],
+                "otherwise": []
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id",
+                  "choice.mode"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.鲁肃.skill_2",
+        "source_sha256": "dd42cb08b704246d59c110dab5a98ff8216b5b984e1a0d526beaef3389a4ec5d"
+      },
+      "rule_ir_sha256": "6161bae7199ac945c3424a24a6a3621cb77edd45e559818387bab0fd50fe260e"
+    }
+  ],
+  "mechanism_contracts": {}
+}

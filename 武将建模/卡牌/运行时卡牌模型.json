@@ -1,0 +1,5330 @@
+{
+  "schema_version": "card-contract/2.0",
+  "rules": [
+    {
+      "id": "golden.card_01",
+      "name": "雷杀",
+      "category": "基本牌",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "EFFECT_TARGET"
+        ],
+        "count": [
+          1,
+          1
+        ],
+        "living": true,
+        "other": true,
+        "distance": "ATTACK_RANGE"
+      },
+      "usage_limit": {
+        "counter": "slash",
+        "scope": "PHASE",
+        "base": 1,
+        "modifiers": true
+      },
+      "response": {
+        "card_names": [
+          "闪"
+        ],
+        "actor": "EFFECT_TARGET",
+        "operation": "use_card"
+      },
+      "effects": [
+        {
+          "op": "DAMAGE",
+          "if": "RESPONSE_FAILED",
+          "amount": 1,
+          "nature": "THUNDER"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_01.virtual"
+    },
+    {
+      "id": "golden.card_02",
+      "name": "火杀",
+      "category": "基本牌",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "EFFECT_TARGET"
+        ],
+        "count": [
+          1,
+          1
+        ],
+        "living": true,
+        "other": true,
+        "distance": "ATTACK_RANGE"
+      },
+      "usage_limit": {
+        "counter": "slash",
+        "scope": "PHASE",
+        "base": 1,
+        "modifiers": true
+      },
+      "response": {
+        "card_names": [
+          "闪"
+        ],
+        "actor": "EFFECT_TARGET",
+        "operation": "use_card"
+      },
+      "effects": [
+        {
+          "op": "DAMAGE",
+          "if": "RESPONSE_FAILED",
+          "amount": 1,
+          "nature": "FIRE"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_02.virtual"
+    },
+    {
+      "id": "golden.card_03",
+      "name": "酒",
+      "category": "基本牌",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        },
+        {
+          "event": "DYING_RESPONSE",
+          "requested": "酒"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "EFFECT_TARGET"
+        ],
+        "count": [
+          1,
+          1
+        ],
+        "living": true,
+        "self_only": true
+      },
+      "usage_limit": {
+        "counter": "wine",
+        "scope": "TURN",
+        "base": 1,
+        "applies_to": "ACTIVE_ONLY"
+      },
+      "response": null,
+      "effects": [
+        {
+          "op": "WINE_NEXT_SLASH_BONUS",
+          "amount": 1,
+          "if": "ACTIVE_USE"
+        },
+        {
+          "op": "RECOVER",
+          "amount": 1,
+          "if": "SELF_DYING_RESCUE"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_03.virtual"
+    },
+    {
+      "id": "golden.card_04",
+      "name": "桃",
+      "category": "基本牌",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        },
+        {
+          "event": "DYING_RESPONSE",
+          "requested": "桃"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "EFFECT_TARGET"
+        ],
+        "count": [
+          1,
+          1
+        ],
+        "living": true,
+        "active": "SELF_WOUNDED",
+        "rescue": "CURRENT_DYING_PLAYER"
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "RECOVER",
+          "amount": 1
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_04.virtual"
+    },
+    {
+      "id": "golden.card_05",
+      "name": "闪",
+      "category": "基本牌",
+      "activation": [
+        {
+          "event": "RESPONSE_WINDOW_OPEN",
+          "requested": "闪"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [],
+        "count": [
+          0,
+          0
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "SATISFY_RESPONSE",
+          "operation": "WINDOW_DEFINED_USE_OR_PLAY"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "respond"
+      },
+      "lifecycle": "RESPONSE",
+      "virtual_template_id": "golden.card_05.virtual"
+    },
+    {
+      "id": "golden.card_06",
+      "name": "杀",
+      "category": "基本牌",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "EFFECT_TARGET"
+        ],
+        "count": [
+          1,
+          1
+        ],
+        "living": true,
+        "other": true,
+        "distance": "ATTACK_RANGE"
+      },
+      "usage_limit": {
+        "counter": "slash",
+        "scope": "PHASE",
+        "base": 1,
+        "modifiers": true
+      },
+      "response": {
+        "card_names": [
+          "闪"
+        ],
+        "actor": "EFFECT_TARGET",
+        "operation": "use_card"
+      },
+      "effects": [
+        {
+          "op": "DAMAGE",
+          "if": "RESPONSE_FAILED",
+          "amount": 1,
+          "nature": "NORMAL"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_06.virtual"
+    },
+    {
+      "id": "golden.card_07",
+      "name": "白银狮子",
+      "category": "防具",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "SELF_IMPLICIT"
+        ],
+        "count": [
+          0,
+          0
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "EQUIP",
+          "slot": "armor",
+          "replace": "MOVE_OLD_EQUIPMENT_TO_DISCARD"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_07.virtual",
+      "equipped_branches": [
+        {
+          "timing": {
+            "event": "DAMAGE_MODIFY"
+          },
+          "op": "CAP_DAMAGE_AT_ONE"
+        },
+        {
+          "timing": {
+            "event": "AFTER_CARD_MOVE"
+          },
+          "condition": {
+            "from_zone": "EQUIPMENT",
+            "card_name": "白银狮子"
+          },
+          "op": "RECOVER",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "golden.card_08",
+      "name": "藤甲",
+      "category": "防具",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "SELF_IMPLICIT"
+        ],
+        "count": [
+          0,
+          0
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "EQUIP",
+          "slot": "armor",
+          "replace": "MOVE_OLD_EQUIPMENT_TO_DISCARD"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_08.virtual",
+      "equipped_branches": [
+        {
+          "timing": {
+            "event": "DAMAGE_MODIFY"
+          },
+          "op": "PREVENT_NORMAL_SLASH_AND_TWO_ASSAULTS_FIRE_DAMAGE_PLUS_ONE"
+        }
+      ]
+    },
+    {
+      "id": "golden.card_09",
+      "name": "骅骝",
+      "category": "坐骑（+1）",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "SELF_IMPLICIT"
+        ],
+        "count": [
+          0,
+          0
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "EQUIP",
+          "slot": "defensive_mount",
+          "replace": "MOVE_OLD_EQUIPMENT_TO_DISCARD"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_09.virtual",
+      "equipped_branches": [
+        {
+          "timing": {
+            "event": "RULE_QUERY"
+          },
+          "op": "DISTANCE_MODIFIER",
+          "direction": "INCOMING",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "golden.card_10",
+      "name": "朱雀羽扇",
+      "category": "武器",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "SELF_IMPLICIT"
+        ],
+        "count": [
+          0,
+          0
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "EQUIP",
+          "slot": "weapon",
+          "replace": "MOVE_OLD_EQUIPMENT_TO_DISCARD"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_10.virtual",
+      "attack_range": 4,
+      "equipped_branches": [
+        {
+          "timing": {
+            "event": "CARD_USE_DECLARE"
+          },
+          "op": "OPTIONAL_NORMAL_SLASH_AS_FIRE_SLASH"
+        }
+      ]
+    },
+    {
+      "id": "golden.card_11",
+      "name": "绝影",
+      "category": "坐骑（+1）",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "SELF_IMPLICIT"
+        ],
+        "count": [
+          0,
+          0
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "EQUIP",
+          "slot": "defensive_mount",
+          "replace": "MOVE_OLD_EQUIPMENT_TO_DISCARD"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_11.virtual",
+      "equipped_branches": [
+        {
+          "timing": {
+            "event": "RULE_QUERY"
+          },
+          "op": "DISTANCE_MODIFIER",
+          "direction": "INCOMING",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "golden.card_12",
+      "name": "的卢",
+      "category": "坐骑（+1）",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "SELF_IMPLICIT"
+        ],
+        "count": [
+          0,
+          0
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "EQUIP",
+          "slot": "defensive_mount",
+          "replace": "MOVE_OLD_EQUIPMENT_TO_DISCARD"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_12.virtual",
+      "equipped_branches": [
+        {
+          "timing": {
+            "event": "RULE_QUERY"
+          },
+          "op": "DISTANCE_MODIFIER",
+          "direction": "INCOMING",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "golden.card_13",
+      "name": "爪黄飞电",
+      "category": "坐骑（+1）",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "SELF_IMPLICIT"
+        ],
+        "count": [
+          0,
+          0
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "EQUIP",
+          "slot": "defensive_mount",
+          "replace": "MOVE_OLD_EQUIPMENT_TO_DISCARD"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_13.virtual",
+      "equipped_branches": [
+        {
+          "timing": {
+            "event": "RULE_QUERY"
+          },
+          "op": "DISTANCE_MODIFIER",
+          "direction": "INCOMING",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "golden.card_14",
+      "name": "麒麟弓",
+      "category": "武器",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "SELF_IMPLICIT"
+        ],
+        "count": [
+          0,
+          0
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "EQUIP",
+          "slot": "weapon",
+          "replace": "MOVE_OLD_EQUIPMENT_TO_DISCARD"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_14.virtual",
+      "attack_range": 5,
+      "equipped_branches": [
+        {
+          "timing": {
+            "event": "AFTER_DAMAGE"
+          },
+          "op": "OPTIONAL_DISCARD_ONE_TARGET_MOUNT_AFTER_SLASH_DAMAGE"
+        }
+      ]
+    },
+    {
+      "id": "golden.card_15",
+      "name": "方天画戟",
+      "category": "武器",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "SELF_IMPLICIT"
+        ],
+        "count": [
+          0,
+          0
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "EQUIP",
+          "slot": "weapon",
+          "replace": "MOVE_OLD_EQUIPMENT_TO_DISCARD"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_15.virtual",
+      "attack_range": 4,
+      "equipped_branches": [
+        {
+          "timing": {
+            "event": "TARGET_SELECT_BEGIN"
+          },
+          "op": "LAST_HAND_SLASH_UP_TO_THREE_TARGETS"
+        }
+      ]
+    },
+    {
+      "id": "golden.card_16",
+      "name": "大宛",
+      "category": "坐骑（-1）",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "SELF_IMPLICIT"
+        ],
+        "count": [
+          0,
+          0
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "EQUIP",
+          "slot": "offensive_mount",
+          "replace": "MOVE_OLD_EQUIPMENT_TO_DISCARD"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_16.virtual",
+      "equipped_branches": [
+        {
+          "timing": {
+            "event": "RULE_QUERY"
+          },
+          "op": "DISTANCE_MODIFIER",
+          "direction": "OUTGOING",
+          "amount": -1
+        }
+      ]
+    },
+    {
+      "id": "golden.card_17",
+      "name": "古锭刀",
+      "category": "武器",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "SELF_IMPLICIT"
+        ],
+        "count": [
+          0,
+          0
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "EQUIP",
+          "slot": "weapon",
+          "replace": "MOVE_OLD_EQUIPMENT_TO_DISCARD"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_17.virtual",
+      "attack_range": 2,
+      "equipped_branches": [
+        {
+          "timing": {
+            "event": "DAMAGE_MODIFY"
+          },
+          "op": "SLASH_DAMAGE_PLUS_ONE_IF_TARGET_HAND_EMPTY"
+        }
+      ]
+    },
+    {
+      "id": "golden.card_18",
+      "name": "仁王盾",
+      "category": "防具",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "SELF_IMPLICIT"
+        ],
+        "count": [
+          0,
+          0
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "EQUIP",
+          "slot": "armor",
+          "replace": "MOVE_OLD_EQUIPMENT_TO_DISCARD"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_18.virtual",
+      "equipped_branches": [
+        {
+          "timing": {
+            "event": "TARGET_EFFECT_BEGIN"
+          },
+          "op": "PREVENT_BLACK_SLASH_NOT_COLORLESS_SLASH"
+        }
+      ]
+    },
+    {
+      "id": "golden.card_19",
+      "name": "青龙偃月刀",
+      "category": "武器",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "SELF_IMPLICIT"
+        ],
+        "count": [
+          0,
+          0
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "EQUIP",
+          "slot": "weapon",
+          "replace": "MOVE_OLD_EQUIPMENT_TO_DISCARD"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_19.virtual",
+      "attack_range": 3,
+      "equipped_branches": [
+        {
+          "timing": {
+            "event": "SLASH_DODGED"
+          },
+          "op": "OPTIONAL_FOLLOWUP_SLASH_SAME_TARGET_DISTANCE_UNLIMITED"
+        }
+      ]
+    },
+    {
+      "id": "golden.card_20",
+      "name": "雌雄双股剑",
+      "category": "武器",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "SELF_IMPLICIT"
+        ],
+        "count": [
+          0,
+          0
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "EQUIP",
+          "slot": "weapon",
+          "replace": "MOVE_OLD_EQUIPMENT_TO_DISCARD"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_20.virtual",
+      "attack_range": 2,
+      "equipped_branches": [
+        {
+          "timing": {
+            "event": "TARGET_CONFIRMED"
+          },
+          "op": "DIFFERENT_GENDER_TARGET_DISCARD_HAND_OR_SOURCE_DRAW"
+        }
+      ]
+    },
+    {
+      "id": "golden.card_21",
+      "name": "紫骍",
+      "category": "坐骑（-1）",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "SELF_IMPLICIT"
+        ],
+        "count": [
+          0,
+          0
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "EQUIP",
+          "slot": "offensive_mount",
+          "replace": "MOVE_OLD_EQUIPMENT_TO_DISCARD"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_21.virtual",
+      "equipped_branches": [
+        {
+          "timing": {
+            "event": "RULE_QUERY"
+          },
+          "op": "DISTANCE_MODIFIER",
+          "direction": "OUTGOING",
+          "amount": -1
+        }
+      ]
+    },
+    {
+      "id": "golden.card_22",
+      "name": "贯石斧",
+      "category": "武器",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "SELF_IMPLICIT"
+        ],
+        "count": [
+          0,
+          0
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "EQUIP",
+          "slot": "weapon",
+          "replace": "MOVE_OLD_EQUIPMENT_TO_DISCARD"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_22.virtual",
+      "attack_range": 3,
+      "equipped_branches": [
+        {
+          "timing": {
+            "event": "SLASH_DODGED"
+          },
+          "op": "OPTIONAL_DISCARD_TWO_HAND_EQUIPMENT_EXCLUDING_AXE_FORCE_HIT"
+        }
+      ]
+    },
+    {
+      "id": "golden.card_23",
+      "name": "寒冰剑",
+      "category": "武器",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "SELF_IMPLICIT"
+        ],
+        "count": [
+          0,
+          0
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "EQUIP",
+          "slot": "weapon",
+          "replace": "MOVE_OLD_EQUIPMENT_TO_DISCARD"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_23.virtual",
+      "attack_range": 2,
+      "equipped_branches": [
+        {
+          "timing": {
+            "event": "DAMAGE_MODIFY"
+          },
+          "op": "OPTIONAL_PREVENT_SLASH_DAMAGE_DISCARD_UP_TO_TWO_HAND_EQUIPMENT"
+        }
+      ]
+    },
+    {
+      "id": "golden.card_24",
+      "name": "赤兔",
+      "category": "坐骑（-1）",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "SELF_IMPLICIT"
+        ],
+        "count": [
+          0,
+          0
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "EQUIP",
+          "slot": "offensive_mount",
+          "replace": "MOVE_OLD_EQUIPMENT_TO_DISCARD"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_24.virtual",
+      "equipped_branches": [
+        {
+          "timing": {
+            "event": "RULE_QUERY"
+          },
+          "op": "DISTANCE_MODIFIER",
+          "direction": "OUTGOING",
+          "amount": -1
+        }
+      ]
+    },
+    {
+      "id": "golden.card_25",
+      "name": "八卦阵",
+      "category": "防具",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "SELF_IMPLICIT"
+        ],
+        "count": [
+          0,
+          0
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "EQUIP",
+          "slot": "armor",
+          "replace": "MOVE_OLD_EQUIPMENT_TO_DISCARD"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_25.virtual",
+      "equipped_branches": [
+        {
+          "timing": {
+            "event": "RESPONSE_WINDOW_OPEN"
+          },
+          "op": "OPTIONAL_JUDGE_RED_AS_DODGE_WITH_WINDOW_OPERATION"
+        }
+      ]
+    },
+    {
+      "id": "golden.card_26",
+      "name": "丈八蛇矛",
+      "category": "武器",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "SELF_IMPLICIT"
+        ],
+        "count": [
+          0,
+          0
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "EQUIP",
+          "slot": "weapon",
+          "replace": "MOVE_OLD_EQUIPMENT_TO_DISCARD"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_26.virtual",
+      "attack_range": 3,
+      "equipped_branches": [
+        {
+          "timing": {
+            "event": "RESPONSE_WINDOW_OPEN"
+          },
+          "op": "TWO_HAND_CARDS_AS_SLASH"
+        },
+        {
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "op": "TWO_HAND_CARDS_AS_SLASH"
+        }
+      ]
+    },
+    {
+      "id": "golden.card_27",
+      "name": "青釭剑",
+      "category": "武器",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "SELF_IMPLICIT"
+        ],
+        "count": [
+          0,
+          0
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "EQUIP",
+          "slot": "weapon",
+          "replace": "MOVE_OLD_EQUIPMENT_TO_DISCARD"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_27.virtual",
+      "attack_range": 2,
+      "equipped_branches": [
+        {
+          "timing": {
+            "event": "RULE_QUERY"
+          },
+          "op": "IGNORE_TARGET_ARMOR_FOR_SLASH"
+        }
+      ]
+    },
+    {
+      "id": "golden.card_28",
+      "name": "诸葛连弩",
+      "category": "武器",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "SELF_IMPLICIT"
+        ],
+        "count": [
+          0,
+          0
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "EQUIP",
+          "slot": "weapon",
+          "replace": "MOVE_OLD_EQUIPMENT_TO_DISCARD"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "use_card"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_28.virtual",
+      "attack_range": 1,
+      "equipped_branches": [
+        {
+          "timing": {
+            "event": "RULE_QUERY"
+          },
+          "op": "SLASH_LIMIT_UNBOUNDED"
+        }
+      ]
+    },
+    {
+      "id": "golden.card_29",
+      "name": "铁索连环",
+      "category": "锦囊牌",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "EFFECT_TARGET"
+        ],
+        "count": [
+          0,
+          2
+        ],
+        "living": true,
+        "allows_self": true
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "TOGGLE_CHAIN"
+        },
+        {
+          "op": "RECAST_DRAW",
+          "count": 1,
+          "if": "NO_TARGET",
+          "nullifiable": false
+        }
+      ],
+      "executor": {
+        "module": "世界模型.card_rules",
+        "operation": "begin_trick"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_29.virtual",
+      "nullification": {
+        "scope": "EACH_TARGET_SEPARATELY",
+        "chainable": true,
+        "response_order": "ACTION_ARRIVAL"
+      }
+    },
+    {
+      "id": "golden.card_30",
+      "name": "兵粮寸断",
+      "category": "锦囊牌",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "EFFECT_TARGET"
+        ],
+        "count": [
+          1,
+          1
+        ],
+        "living": true,
+        "self_only": false,
+        "other": true,
+        "no_duplicate_name": true,
+        "distance": 1
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "CARD_MOVE",
+          "to": "TARGET_JUDGE",
+          "requires_physical_carrier": true
+        }
+      ],
+      "executor": {
+        "module": "世界模型.card_rules",
+        "operation": "begin_trick"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_30.virtual",
+      "nullification": {
+        "scope": "EACH_TARGET_SEPARATELY",
+        "chainable": true,
+        "response_order": "ACTION_ARRIVAL"
+      },
+      "delayed": {
+        "timing": {
+          "event": "PHASE_START_JUDGE"
+        },
+        "judgment_purpose": "兵粮寸断",
+        "condition": {
+          "suit_not": "club"
+        },
+        "success": {
+          "op": "SKIP_PHASE",
+          "phase": "DRAW"
+        },
+        "cleanup": "DISCARD"
+      }
+    },
+    {
+      "id": "golden.card_31",
+      "name": "火攻",
+      "category": "锦囊牌",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "EFFECT_TARGET"
+        ],
+        "count": [
+          1,
+          1
+        ],
+        "living": true,
+        "requires_hand": true,
+        "allows_self": true
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "REVEAL_HAND_CARD",
+          "actor": "EFFECT_TARGET",
+          "count": 1,
+          "moves_card": false
+        },
+        {
+          "op": "OPTIONAL_DISCARD",
+          "actor": "CARD_USER",
+          "zone": "HAND",
+          "count": 1,
+          "match": "REVEALED_EFFECTIVE_SUIT"
+        },
+        {
+          "op": "DAMAGE",
+          "if": "COST_PAID",
+          "amount": 1,
+          "nature": "FIRE"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.card_rules",
+        "operation": "begin_trick"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_31.virtual",
+      "nullification": {
+        "scope": "EACH_TARGET_SEPARATELY",
+        "chainable": true,
+        "response_order": "ACTION_ARRIVAL"
+      }
+    },
+    {
+      "id": "golden.card_32",
+      "name": "乐不思蜀",
+      "category": "锦囊牌",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "EFFECT_TARGET"
+        ],
+        "count": [
+          1,
+          1
+        ],
+        "living": true,
+        "self_only": false,
+        "other": true,
+        "no_duplicate_name": true
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "CARD_MOVE",
+          "to": "TARGET_JUDGE",
+          "requires_physical_carrier": true
+        }
+      ],
+      "executor": {
+        "module": "世界模型.card_rules",
+        "operation": "begin_trick"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_32.virtual",
+      "nullification": {
+        "scope": "EACH_TARGET_SEPARATELY",
+        "chainable": true,
+        "response_order": "ACTION_ARRIVAL"
+      },
+      "delayed": {
+        "timing": {
+          "event": "PHASE_START_JUDGE"
+        },
+        "judgment_purpose": "乐不思蜀",
+        "condition": {
+          "suit_not": "heart"
+        },
+        "success": {
+          "op": "SKIP_PHASE",
+          "phase": "PLAY"
+        },
+        "cleanup": "DISCARD"
+      }
+    },
+    {
+      "id": "golden.card_33",
+      "name": "借刀杀人",
+      "category": "锦囊牌",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "WEAPON_HOLDER_AND_SLASH_USER",
+          "SLASH_VICTIM"
+        ],
+        "count": [
+          2,
+          2
+        ],
+        "distinct": true,
+        "living": true,
+        "first": {
+          "other": true,
+          "requires_equipped_weapon": true
+        },
+        "second": {
+          "distance_from_first": "FIRST_ATTACK_RANGE"
+        }
+      },
+      "usage_limit": null,
+      "response": {
+        "card_names": [
+          "杀",
+          "火杀",
+          "雷杀"
+        ],
+        "actor": "WEAPON_HOLDER_AND_SLASH_USER",
+        "operation": "use_card",
+        "target": "SLASH_VICTIM"
+      },
+      "effects": [
+        {
+          "op": "USE_SLASH",
+          "actor": "WEAPON_HOLDER_AND_SLASH_USER",
+          "target": "SLASH_VICTIM",
+          "if": "RESPONDED"
+        },
+        {
+          "op": "CARD_MOVE",
+          "card": "FIRST_TARGET_WEAPON",
+          "to": "CARD_USER_HAND",
+          "if": "NO_SLASH_USED"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.card_rules",
+        "operation": "begin_trick"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_33.virtual",
+      "nullification": {
+        "scope": "EACH_TARGET_SEPARATELY",
+        "chainable": true,
+        "response_order": "ACTION_ARRIVAL"
+      }
+    },
+    {
+      "id": "golden.card_34",
+      "name": "无懈可击",
+      "category": "锦囊牌",
+      "activation": [
+        {
+          "event": "RESPONSE_WINDOW_OPEN",
+          "requested": "无懈可击"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "PREVIOUS_TRICK_OR_NULLIFICATION_EFFECT"
+        ],
+        "count": [
+          0,
+          0
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "NEGATE_PREVIOUS_EFFECT",
+          "scope": "CURRENT_TARGET",
+          "chainable": true,
+          "response_order": "ACTION_ARRIVAL"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.core",
+        "operation": "respond"
+      },
+      "lifecycle": "RESPONSE",
+      "virtual_template_id": "golden.card_34.virtual"
+    },
+    {
+      "id": "golden.card_35",
+      "name": "桃园结义",
+      "category": "锦囊牌",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "EFFECT_TARGET"
+        ],
+        "count": "AUTO",
+        "living": true,
+        "population": "ALL_LIVING",
+        "order": "CURRENT_SEAT_ORDER_FROM_SOURCE"
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "RECOVER",
+          "amount": 1
+        }
+      ],
+      "executor": {
+        "module": "世界模型.card_rules",
+        "operation": "begin_trick"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_35.virtual",
+      "nullification": {
+        "scope": "EACH_TARGET_SEPARATELY",
+        "chainable": true,
+        "response_order": "ACTION_ARRIVAL"
+      }
+    },
+    {
+      "id": "golden.card_36",
+      "name": "闪电",
+      "category": "锦囊牌",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "EFFECT_TARGET"
+        ],
+        "count": [
+          1,
+          1
+        ],
+        "living": true,
+        "self_only": true,
+        "other": false,
+        "no_duplicate_name": true
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "CARD_MOVE",
+          "to": "TARGET_JUDGE",
+          "requires_physical_carrier": true
+        }
+      ],
+      "executor": {
+        "module": "世界模型.card_rules",
+        "operation": "begin_trick"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_36.virtual",
+      "nullification": {
+        "scope": "EACH_TARGET_SEPARATELY",
+        "chainable": true,
+        "response_order": "ACTION_ARRIVAL"
+      },
+      "delayed": {
+        "timing": {
+          "event": "PHASE_START_JUDGE"
+        },
+        "judgment_purpose": "闪电",
+        "condition": {
+          "suit": "spade",
+          "rank_between": [
+            2,
+            9
+          ]
+        },
+        "success": {
+          "op": "DAMAGE",
+          "amount": 3,
+          "nature": "THUNDER",
+          "source": null
+        },
+        "cleanup": "DISCARD_ON_HIT_ELSE_PASS_NEXT_ELIGIBLE_SEAT"
+      }
+    },
+    {
+      "id": "golden.card_37",
+      "name": "万箭齐发",
+      "category": "锦囊牌",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "EFFECT_TARGET"
+        ],
+        "count": "AUTO",
+        "living": true,
+        "population": "OTHER_LIVING",
+        "order": "CURRENT_SEAT_ORDER_FROM_SOURCE"
+      },
+      "usage_limit": null,
+      "response": {
+        "card_names": [
+          "闪"
+        ],
+        "actor": "EFFECT_TARGET",
+        "operation": "play_card",
+        "alternating": false
+      },
+      "effects": [
+        {
+          "op": "DAMAGE",
+          "if": "RESPONSE_FAILED",
+          "amount": 1,
+          "nature": "NORMAL",
+          "target": "FAILED_RESPONDER",
+          "source": "CARD_USER"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.card_rules",
+        "operation": "begin_trick"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_37.virtual",
+      "nullification": {
+        "scope": "EACH_TARGET_SEPARATELY",
+        "chainable": true,
+        "response_order": "ACTION_ARRIVAL"
+      }
+    },
+    {
+      "id": "golden.card_38",
+      "name": "南蛮入侵",
+      "category": "锦囊牌",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "EFFECT_TARGET"
+        ],
+        "count": "AUTO",
+        "living": true,
+        "population": "OTHER_LIVING",
+        "order": "CURRENT_SEAT_ORDER_FROM_SOURCE"
+      },
+      "usage_limit": null,
+      "response": {
+        "card_names": [
+          "杀"
+        ],
+        "actor": "EFFECT_TARGET",
+        "operation": "play_card",
+        "alternating": false
+      },
+      "effects": [
+        {
+          "op": "DAMAGE",
+          "if": "RESPONSE_FAILED",
+          "amount": 1,
+          "nature": "NORMAL",
+          "target": "FAILED_RESPONDER",
+          "source": "CARD_USER"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.card_rules",
+        "operation": "begin_trick"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_38.virtual",
+      "nullification": {
+        "scope": "EACH_TARGET_SEPARATELY",
+        "chainable": true,
+        "response_order": "ACTION_ARRIVAL"
+      }
+    },
+    {
+      "id": "golden.card_39",
+      "name": "决斗",
+      "category": "锦囊牌",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "EFFECT_TARGET"
+        ],
+        "count": [
+          1,
+          1
+        ],
+        "living": true,
+        "other": true
+      },
+      "usage_limit": null,
+      "response": {
+        "card_names": [
+          "杀"
+        ],
+        "actor": "EFFECT_TARGET",
+        "operation": "play_card",
+        "alternating": true
+      },
+      "effects": [
+        {
+          "op": "DAMAGE",
+          "if": "RESPONSE_FAILED",
+          "amount": 1,
+          "nature": "NORMAL",
+          "target": "FAILED_RESPONDER",
+          "source": "OTHER_DUEL_PARTICIPANT"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.card_rules",
+        "operation": "begin_trick"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_39.virtual",
+      "nullification": {
+        "scope": "EACH_TARGET_SEPARATELY",
+        "chainable": true,
+        "response_order": "ACTION_ARRIVAL"
+      }
+    },
+    {
+      "id": "golden.card_40",
+      "name": "无中生有",
+      "category": "锦囊牌",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "EFFECT_TARGET"
+        ],
+        "count": [
+          1,
+          1
+        ],
+        "living": true,
+        "self_only": true
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "DRAW",
+          "count": 2
+        }
+      ],
+      "executor": {
+        "module": "世界模型.card_rules",
+        "operation": "begin_trick"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_40.virtual",
+      "nullification": {
+        "scope": "EACH_TARGET_SEPARATELY",
+        "chainable": true,
+        "response_order": "ACTION_ARRIVAL"
+      }
+    },
+    {
+      "id": "golden.card_41",
+      "name": "五谷丰登",
+      "category": "锦囊牌",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "EFFECT_TARGET"
+        ],
+        "count": "AUTO",
+        "living": true,
+        "population": "ALL_LIVING",
+        "order": "CURRENT_SEAT_ORDER_FROM_SOURCE"
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "REVEAL_DRAW_PILE",
+          "count": "ELIGIBLE_TARGET_COUNT",
+          "to": "PROCESSING"
+        },
+        {
+          "op": "SELECT_AND_OBTAIN",
+          "actor": "CURRENT_EFFECT_TARGET",
+          "count": 1
+        },
+        {
+          "op": "DISCARD_REMAINING_POOL"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.card_rules",
+        "operation": "begin_trick"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_41.virtual",
+      "nullification": {
+        "scope": "EACH_TARGET_SEPARATELY",
+        "chainable": true,
+        "response_order": "ACTION_ARRIVAL"
+      }
+    },
+    {
+      "id": "golden.card_42",
+      "name": "过河拆桥",
+      "category": "锦囊牌",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "EFFECT_TARGET"
+        ],
+        "count": [
+          1,
+          1
+        ],
+        "living": true,
+        "other": true,
+        "requires_cards_in": [
+          "HAND",
+          "EQUIPMENT",
+          "JUDGE"
+        ]
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "SELECT_CARD",
+          "actor": "CARD_USER",
+          "owner": "EFFECT_TARGET",
+          "zones": [
+            "HAND",
+            "EQUIPMENT",
+            "JUDGE"
+          ],
+          "hidden_hand": "OPAQUE_REFERENCE"
+        },
+        {
+          "op": "CARD_MOVE",
+          "to": "DISCARD_PILE",
+          "reason": "discard"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.card_rules",
+        "operation": "begin_trick"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_42.virtual",
+      "nullification": {
+        "scope": "EACH_TARGET_SEPARATELY",
+        "chainable": true,
+        "response_order": "ACTION_ARRIVAL"
+      }
+    },
+    {
+      "id": "golden.card_43",
+      "name": "顺手牵羊",
+      "category": "锦囊牌",
+      "activation": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "cost": {
+        "op": "MOVE_USE_MATERIALS",
+        "from": [
+          "HAND"
+        ],
+        "to": "PROCESSING"
+      },
+      "target": {
+        "roles": [
+          "EFFECT_TARGET"
+        ],
+        "count": [
+          1,
+          1
+        ],
+        "living": true,
+        "other": true,
+        "requires_cards_in": [
+          "HAND",
+          "EQUIPMENT",
+          "JUDGE"
+        ],
+        "distance": 1
+      },
+      "usage_limit": null,
+      "response": null,
+      "effects": [
+        {
+          "op": "SELECT_CARD",
+          "actor": "CARD_USER",
+          "owner": "EFFECT_TARGET",
+          "zones": [
+            "HAND",
+            "EQUIPMENT",
+            "JUDGE"
+          ],
+          "hidden_hand": "OPAQUE_REFERENCE"
+        },
+        {
+          "op": "CARD_MOVE",
+          "to": "CARD_USER_HAND",
+          "reason": "obtain"
+        }
+      ],
+      "executor": {
+        "module": "世界模型.card_rules",
+        "operation": "begin_trick"
+      },
+      "lifecycle": "CARD_USE",
+      "virtual_template_id": "golden.card_43.virtual",
+      "nullification": {
+        "scope": "EACH_TARGET_SEPARATELY",
+        "chainable": true,
+        "response_order": "ACTION_ARRIVAL"
+      }
+    }
+  ],
+  "virtual_templates": [
+    {
+      "id": "golden.card_01.virtual",
+      "name": "雷杀",
+      "rule_ref": "golden.card_01",
+      "category": "基本牌",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "SHARED_RULE_EXECUTOR",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_02.virtual",
+      "name": "火杀",
+      "rule_ref": "golden.card_02",
+      "category": "基本牌",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "SHARED_RULE_EXECUTOR",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_03.virtual",
+      "name": "酒",
+      "rule_ref": "golden.card_03",
+      "category": "基本牌",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "SHARED_RULE_EXECUTOR",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_04.virtual",
+      "name": "桃",
+      "rule_ref": "golden.card_04",
+      "category": "基本牌",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "SHARED_RULE_EXECUTOR",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_05.virtual",
+      "name": "闪",
+      "rule_ref": "golden.card_05",
+      "category": "基本牌",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "SHARED_RULE_EXECUTOR",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_06.virtual",
+      "name": "杀",
+      "rule_ref": "golden.card_06",
+      "category": "基本牌",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "SHARED_RULE_EXECUTOR",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_07.virtual",
+      "name": "白银狮子",
+      "rule_ref": "golden.card_07",
+      "category": "防具",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "UNSUPPORTED_PERSISTENT_EQUIPMENT",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_08.virtual",
+      "name": "藤甲",
+      "rule_ref": "golden.card_08",
+      "category": "防具",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "UNSUPPORTED_PERSISTENT_EQUIPMENT",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_09.virtual",
+      "name": "骅骝",
+      "rule_ref": "golden.card_09",
+      "category": "坐骑（+1）",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "UNSUPPORTED_PERSISTENT_EQUIPMENT",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_10.virtual",
+      "name": "朱雀羽扇",
+      "rule_ref": "golden.card_10",
+      "category": "武器",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "UNSUPPORTED_PERSISTENT_EQUIPMENT",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_11.virtual",
+      "name": "绝影",
+      "rule_ref": "golden.card_11",
+      "category": "坐骑（+1）",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "UNSUPPORTED_PERSISTENT_EQUIPMENT",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_12.virtual",
+      "name": "的卢",
+      "rule_ref": "golden.card_12",
+      "category": "坐骑（+1）",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "UNSUPPORTED_PERSISTENT_EQUIPMENT",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_13.virtual",
+      "name": "爪黄飞电",
+      "rule_ref": "golden.card_13",
+      "category": "坐骑（+1）",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "UNSUPPORTED_PERSISTENT_EQUIPMENT",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_14.virtual",
+      "name": "麒麟弓",
+      "rule_ref": "golden.card_14",
+      "category": "武器",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "UNSUPPORTED_PERSISTENT_EQUIPMENT",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_15.virtual",
+      "name": "方天画戟",
+      "rule_ref": "golden.card_15",
+      "category": "武器",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "UNSUPPORTED_PERSISTENT_EQUIPMENT",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_16.virtual",
+      "name": "大宛",
+      "rule_ref": "golden.card_16",
+      "category": "坐骑（-1）",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "UNSUPPORTED_PERSISTENT_EQUIPMENT",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_17.virtual",
+      "name": "古锭刀",
+      "rule_ref": "golden.card_17",
+      "category": "武器",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "UNSUPPORTED_PERSISTENT_EQUIPMENT",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_18.virtual",
+      "name": "仁王盾",
+      "rule_ref": "golden.card_18",
+      "category": "防具",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "UNSUPPORTED_PERSISTENT_EQUIPMENT",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_19.virtual",
+      "name": "青龙偃月刀",
+      "rule_ref": "golden.card_19",
+      "category": "武器",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "UNSUPPORTED_PERSISTENT_EQUIPMENT",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_20.virtual",
+      "name": "雌雄双股剑",
+      "rule_ref": "golden.card_20",
+      "category": "武器",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "UNSUPPORTED_PERSISTENT_EQUIPMENT",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_21.virtual",
+      "name": "紫骍",
+      "rule_ref": "golden.card_21",
+      "category": "坐骑（-1）",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "UNSUPPORTED_PERSISTENT_EQUIPMENT",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_22.virtual",
+      "name": "贯石斧",
+      "rule_ref": "golden.card_22",
+      "category": "武器",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "UNSUPPORTED_PERSISTENT_EQUIPMENT",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_23.virtual",
+      "name": "寒冰剑",
+      "rule_ref": "golden.card_23",
+      "category": "武器",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "UNSUPPORTED_PERSISTENT_EQUIPMENT",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_24.virtual",
+      "name": "赤兔",
+      "rule_ref": "golden.card_24",
+      "category": "坐骑（-1）",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "UNSUPPORTED_PERSISTENT_EQUIPMENT",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_25.virtual",
+      "name": "八卦阵",
+      "rule_ref": "golden.card_25",
+      "category": "防具",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "UNSUPPORTED_PERSISTENT_EQUIPMENT",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_26.virtual",
+      "name": "丈八蛇矛",
+      "rule_ref": "golden.card_26",
+      "category": "武器",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "UNSUPPORTED_PERSISTENT_EQUIPMENT",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_27.virtual",
+      "name": "青釭剑",
+      "rule_ref": "golden.card_27",
+      "category": "武器",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "UNSUPPORTED_PERSISTENT_EQUIPMENT",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_28.virtual",
+      "name": "诸葛连弩",
+      "rule_ref": "golden.card_28",
+      "category": "武器",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "UNSUPPORTED_PERSISTENT_EQUIPMENT",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_29.virtual",
+      "name": "铁索连环",
+      "rule_ref": "golden.card_29",
+      "category": "锦囊牌",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "SHARED_RULE_EXECUTOR",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_30.virtual",
+      "name": "兵粮寸断",
+      "rule_ref": "golden.card_30",
+      "category": "锦囊牌",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "REQUIRES_ONE_PHYSICAL_CARRIER",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_31.virtual",
+      "name": "火攻",
+      "rule_ref": "golden.card_31",
+      "category": "锦囊牌",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "SHARED_RULE_EXECUTOR",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_32.virtual",
+      "name": "乐不思蜀",
+      "rule_ref": "golden.card_32",
+      "category": "锦囊牌",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "REQUIRES_ONE_PHYSICAL_CARRIER",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_33.virtual",
+      "name": "借刀杀人",
+      "rule_ref": "golden.card_33",
+      "category": "锦囊牌",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "SHARED_RULE_EXECUTOR",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_34.virtual",
+      "name": "无懈可击",
+      "rule_ref": "golden.card_34",
+      "category": "锦囊牌",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "SHARED_RULE_EXECUTOR",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_35.virtual",
+      "name": "桃园结义",
+      "rule_ref": "golden.card_35",
+      "category": "锦囊牌",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "SHARED_RULE_EXECUTOR",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_36.virtual",
+      "name": "闪电",
+      "rule_ref": "golden.card_36",
+      "category": "锦囊牌",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "REQUIRES_ONE_PHYSICAL_CARRIER",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_37.virtual",
+      "name": "万箭齐发",
+      "rule_ref": "golden.card_37",
+      "category": "锦囊牌",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "SHARED_RULE_EXECUTOR",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_38.virtual",
+      "name": "南蛮入侵",
+      "rule_ref": "golden.card_38",
+      "category": "锦囊牌",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "SHARED_RULE_EXECUTOR",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_39.virtual",
+      "name": "决斗",
+      "rule_ref": "golden.card_39",
+      "category": "锦囊牌",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "SHARED_RULE_EXECUTOR",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_40.virtual",
+      "name": "无中生有",
+      "rule_ref": "golden.card_40",
+      "category": "锦囊牌",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "SHARED_RULE_EXECUTOR",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_41.virtual",
+      "name": "五谷丰登",
+      "rule_ref": "golden.card_41",
+      "category": "锦囊牌",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "SHARED_RULE_EXECUTOR",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_42.virtual",
+      "name": "过河拆桥",
+      "rule_ref": "golden.card_42",
+      "category": "锦囊牌",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "SHARED_RULE_EXECUTOR",
+      "cost_cards_are_subcards": false
+    },
+    {
+      "id": "golden.card_43.virtual",
+      "name": "顺手牵羊",
+      "rule_ref": "golden.card_43",
+      "category": "锦囊牌",
+      "is_virtual": true,
+      "source_skill": "REQUIRED_AT_INSTANTIATION",
+      "subcards": "DECLARED_PHYSICAL_MATERIALS",
+      "attribute_policy": {
+        "suit_policy": "NONE",
+        "rank_policy": "UNRESOLVED",
+        "color_policy": "DECLARED_BY_TRANSFORMATION"
+      },
+      "material_color_policy": "MATERIAL_COLOR_AGREEMENT",
+      "no_material_color": null,
+      "usage_permission": "SOURCE_SKILL_AND_CURRENT_WINDOW_REQUIRED",
+      "normal_validation": true,
+      "execution_support": "SHARED_RULE_EXECUTOR",
+      "cost_cards_are_subcards": false
+    }
+  ],
+  "physical_instances": [
+    {
+      "catalog_copy_id": "golden.card_01.copy_01",
+      "card_id": "golden.card_01",
+      "printed_name": "雷杀",
+      "printed_suit": "spade",
+      "printed_rank": 4,
+      "color": "black",
+      "source_token": "♠4",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J4",
+      "rule_ref": "golden.card_01",
+      "virtual_template_ref": "golden.card_01.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_01.copy_02",
+      "card_id": "golden.card_01",
+      "printed_name": "雷杀",
+      "printed_suit": "spade",
+      "printed_rank": 5,
+      "color": "black",
+      "source_token": "♠5",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J4",
+      "rule_ref": "golden.card_01",
+      "virtual_template_ref": "golden.card_01.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_01.copy_03",
+      "card_id": "golden.card_01",
+      "printed_name": "雷杀",
+      "printed_suit": "spade",
+      "printed_rank": 6,
+      "color": "black",
+      "source_token": "♠6",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J4",
+      "rule_ref": "golden.card_01",
+      "virtual_template_ref": "golden.card_01.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_01.copy_04",
+      "card_id": "golden.card_01",
+      "printed_name": "雷杀",
+      "printed_suit": "spade",
+      "printed_rank": 7,
+      "color": "black",
+      "source_token": "♠7",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J4",
+      "rule_ref": "golden.card_01",
+      "virtual_template_ref": "golden.card_01.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_01.copy_05",
+      "card_id": "golden.card_01",
+      "printed_name": "雷杀",
+      "printed_suit": "spade",
+      "printed_rank": 8,
+      "color": "black",
+      "source_token": "♠8",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J4",
+      "rule_ref": "golden.card_01",
+      "virtual_template_ref": "golden.card_01.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_01.copy_06",
+      "card_id": "golden.card_01",
+      "printed_name": "雷杀",
+      "printed_suit": "club",
+      "printed_rank": 5,
+      "color": "black",
+      "source_token": "♣5",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J4",
+      "rule_ref": "golden.card_01",
+      "virtual_template_ref": "golden.card_01.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_01.copy_07",
+      "card_id": "golden.card_01",
+      "printed_name": "雷杀",
+      "printed_suit": "club",
+      "printed_rank": 6,
+      "color": "black",
+      "source_token": "♣6",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J4",
+      "rule_ref": "golden.card_01",
+      "virtual_template_ref": "golden.card_01.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_01.copy_08",
+      "card_id": "golden.card_01",
+      "printed_name": "雷杀",
+      "printed_suit": "club",
+      "printed_rank": 7,
+      "color": "black",
+      "source_token": "♣7",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J4",
+      "rule_ref": "golden.card_01",
+      "virtual_template_ref": "golden.card_01.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_01.copy_09",
+      "card_id": "golden.card_01",
+      "printed_name": "雷杀",
+      "printed_suit": "club",
+      "printed_rank": 8,
+      "color": "black",
+      "source_token": "♣8",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J4",
+      "rule_ref": "golden.card_01",
+      "virtual_template_ref": "golden.card_01.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_02.copy_01",
+      "card_id": "golden.card_02",
+      "printed_name": "火杀",
+      "printed_suit": "heart",
+      "printed_rank": 4,
+      "color": "red",
+      "source_token": "♥4",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J5",
+      "rule_ref": "golden.card_02",
+      "virtual_template_ref": "golden.card_02.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_02.copy_02",
+      "card_id": "golden.card_02",
+      "printed_name": "火杀",
+      "printed_suit": "heart",
+      "printed_rank": 7,
+      "color": "red",
+      "source_token": "♥7",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J5",
+      "rule_ref": "golden.card_02",
+      "virtual_template_ref": "golden.card_02.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_02.copy_03",
+      "card_id": "golden.card_02",
+      "printed_name": "火杀",
+      "printed_suit": "heart",
+      "printed_rank": 10,
+      "color": "red",
+      "source_token": "♥10",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J5",
+      "rule_ref": "golden.card_02",
+      "virtual_template_ref": "golden.card_02.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_02.copy_04",
+      "card_id": "golden.card_02",
+      "printed_name": "火杀",
+      "printed_suit": "diamond",
+      "printed_rank": 4,
+      "color": "red",
+      "source_token": "♦4",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J5",
+      "rule_ref": "golden.card_02",
+      "virtual_template_ref": "golden.card_02.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_02.copy_05",
+      "card_id": "golden.card_02",
+      "printed_name": "火杀",
+      "printed_suit": "diamond",
+      "printed_rank": 5,
+      "color": "red",
+      "source_token": "♦5",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J5",
+      "rule_ref": "golden.card_02",
+      "virtual_template_ref": "golden.card_02.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_03.copy_01",
+      "card_id": "golden.card_03",
+      "printed_name": "酒",
+      "printed_suit": "spade",
+      "printed_rank": 3,
+      "color": "black",
+      "source_token": "♠3",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J6",
+      "rule_ref": "golden.card_03",
+      "virtual_template_ref": "golden.card_03.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_03.copy_02",
+      "card_id": "golden.card_03",
+      "printed_name": "酒",
+      "printed_suit": "spade",
+      "printed_rank": 9,
+      "color": "black",
+      "source_token": "♠9",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J6",
+      "rule_ref": "golden.card_03",
+      "virtual_template_ref": "golden.card_03.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_03.copy_03",
+      "card_id": "golden.card_03",
+      "printed_name": "酒",
+      "printed_suit": "club",
+      "printed_rank": 3,
+      "color": "black",
+      "source_token": "♣3",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J6",
+      "rule_ref": "golden.card_03",
+      "virtual_template_ref": "golden.card_03.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_03.copy_04",
+      "card_id": "golden.card_03",
+      "printed_name": "酒",
+      "printed_suit": "club",
+      "printed_rank": 9,
+      "color": "black",
+      "source_token": "♣9",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J6",
+      "rule_ref": "golden.card_03",
+      "virtual_template_ref": "golden.card_03.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_03.copy_05",
+      "card_id": "golden.card_03",
+      "printed_name": "酒",
+      "printed_suit": "diamond",
+      "printed_rank": 9,
+      "color": "red",
+      "source_token": "♦9",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J6",
+      "rule_ref": "golden.card_03",
+      "virtual_template_ref": "golden.card_03.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_04.copy_01",
+      "card_id": "golden.card_04",
+      "printed_name": "桃",
+      "printed_suit": "heart",
+      "printed_rank": 3,
+      "color": "red",
+      "source_token": "♥3",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J7",
+      "rule_ref": "golden.card_04",
+      "virtual_template_ref": "golden.card_04.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_04.copy_02",
+      "card_id": "golden.card_04",
+      "printed_name": "桃",
+      "printed_suit": "heart",
+      "printed_rank": 4,
+      "color": "red",
+      "source_token": "♥4",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J7",
+      "rule_ref": "golden.card_04",
+      "virtual_template_ref": "golden.card_04.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_04.copy_03",
+      "card_id": "golden.card_04",
+      "printed_name": "桃",
+      "printed_suit": "heart",
+      "printed_rank": 5,
+      "color": "red",
+      "source_token": "♥5",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J7",
+      "rule_ref": "golden.card_04",
+      "virtual_template_ref": "golden.card_04.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_04.copy_04",
+      "card_id": "golden.card_04",
+      "printed_name": "桃",
+      "printed_suit": "heart",
+      "printed_rank": 6,
+      "color": "red",
+      "source_token": "♥6",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J7",
+      "rule_ref": "golden.card_04",
+      "virtual_template_ref": "golden.card_04.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_04.copy_05",
+      "card_id": "golden.card_04",
+      "printed_name": "桃",
+      "printed_suit": "heart",
+      "printed_rank": 6,
+      "color": "red",
+      "source_token": "♥6",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J7",
+      "rule_ref": "golden.card_04",
+      "virtual_template_ref": "golden.card_04.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_04.copy_06",
+      "card_id": "golden.card_04",
+      "printed_name": "桃",
+      "printed_suit": "heart",
+      "printed_rank": 7,
+      "color": "red",
+      "source_token": "♥7",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J7",
+      "rule_ref": "golden.card_04",
+      "virtual_template_ref": "golden.card_04.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_04.copy_07",
+      "card_id": "golden.card_04",
+      "printed_name": "桃",
+      "printed_suit": "heart",
+      "printed_rank": 8,
+      "color": "red",
+      "source_token": "♥8",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J7",
+      "rule_ref": "golden.card_04",
+      "virtual_template_ref": "golden.card_04.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_04.copy_08",
+      "card_id": "golden.card_04",
+      "printed_name": "桃",
+      "printed_suit": "heart",
+      "printed_rank": 9,
+      "color": "red",
+      "source_token": "♥9",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J7",
+      "rule_ref": "golden.card_04",
+      "virtual_template_ref": "golden.card_04.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_04.copy_09",
+      "card_id": "golden.card_04",
+      "printed_name": "桃",
+      "printed_suit": "heart",
+      "printed_rank": 12,
+      "color": "red",
+      "source_token": "♥Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J7",
+      "rule_ref": "golden.card_04",
+      "virtual_template_ref": "golden.card_04.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_04.copy_10",
+      "card_id": "golden.card_04",
+      "printed_name": "桃",
+      "printed_suit": "diamond",
+      "printed_rank": 2,
+      "color": "red",
+      "source_token": "♦2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J7",
+      "rule_ref": "golden.card_04",
+      "virtual_template_ref": "golden.card_04.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_04.copy_11",
+      "card_id": "golden.card_04",
+      "printed_name": "桃",
+      "printed_suit": "diamond",
+      "printed_rank": 3,
+      "color": "red",
+      "source_token": "♦3",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J7",
+      "rule_ref": "golden.card_04",
+      "virtual_template_ref": "golden.card_04.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_04.copy_12",
+      "card_id": "golden.card_04",
+      "printed_name": "桃",
+      "printed_suit": "diamond",
+      "printed_rank": 12,
+      "color": "red",
+      "source_token": "♦Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J7",
+      "rule_ref": "golden.card_04",
+      "virtual_template_ref": "golden.card_04.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_01",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "heart",
+      "printed_rank": 2,
+      "color": "red",
+      "source_token": "♥2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8",
+      "rule_ref": "golden.card_05",
+      "virtual_template_ref": "golden.card_05.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_02",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "heart",
+      "printed_rank": 2,
+      "color": "red",
+      "source_token": "♥2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8",
+      "rule_ref": "golden.card_05",
+      "virtual_template_ref": "golden.card_05.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_03",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "heart",
+      "printed_rank": 8,
+      "color": "red",
+      "source_token": "♥8",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8",
+      "rule_ref": "golden.card_05",
+      "virtual_template_ref": "golden.card_05.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_04",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "heart",
+      "printed_rank": 9,
+      "color": "red",
+      "source_token": "♥9",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8",
+      "rule_ref": "golden.card_05",
+      "virtual_template_ref": "golden.card_05.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_05",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "heart",
+      "printed_rank": 11,
+      "color": "red",
+      "source_token": "♥J",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8",
+      "rule_ref": "golden.card_05",
+      "virtual_template_ref": "golden.card_05.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_06",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "heart",
+      "printed_rank": 12,
+      "color": "red",
+      "source_token": "♥Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8",
+      "rule_ref": "golden.card_05",
+      "virtual_template_ref": "golden.card_05.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_07",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "heart",
+      "printed_rank": 13,
+      "color": "red",
+      "source_token": "♥K",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8",
+      "rule_ref": "golden.card_05",
+      "virtual_template_ref": "golden.card_05.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_08",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 2,
+      "color": "red",
+      "source_token": "♦2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8",
+      "rule_ref": "golden.card_05",
+      "virtual_template_ref": "golden.card_05.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_09",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 2,
+      "color": "red",
+      "source_token": "♦2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8",
+      "rule_ref": "golden.card_05",
+      "virtual_template_ref": "golden.card_05.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_10",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 3,
+      "color": "red",
+      "source_token": "♦3",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8",
+      "rule_ref": "golden.card_05",
+      "virtual_template_ref": "golden.card_05.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_11",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 4,
+      "color": "red",
+      "source_token": "♦4",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8",
+      "rule_ref": "golden.card_05",
+      "virtual_template_ref": "golden.card_05.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_12",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 5,
+      "color": "red",
+      "source_token": "♦5",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8",
+      "rule_ref": "golden.card_05",
+      "virtual_template_ref": "golden.card_05.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_13",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 6,
+      "color": "red",
+      "source_token": "♦6",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8",
+      "rule_ref": "golden.card_05",
+      "virtual_template_ref": "golden.card_05.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_14",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 6,
+      "color": "red",
+      "source_token": "♦6",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8",
+      "rule_ref": "golden.card_05",
+      "virtual_template_ref": "golden.card_05.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_15",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 7,
+      "color": "red",
+      "source_token": "♦7",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8",
+      "rule_ref": "golden.card_05",
+      "virtual_template_ref": "golden.card_05.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_16",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 7,
+      "color": "red",
+      "source_token": "♦7",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8",
+      "rule_ref": "golden.card_05",
+      "virtual_template_ref": "golden.card_05.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_17",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 8,
+      "color": "red",
+      "source_token": "♦8",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8",
+      "rule_ref": "golden.card_05",
+      "virtual_template_ref": "golden.card_05.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_18",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 8,
+      "color": "red",
+      "source_token": "♦8",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8",
+      "rule_ref": "golden.card_05",
+      "virtual_template_ref": "golden.card_05.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_19",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 9,
+      "color": "red",
+      "source_token": "♦9",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8",
+      "rule_ref": "golden.card_05",
+      "virtual_template_ref": "golden.card_05.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_20",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 10,
+      "color": "red",
+      "source_token": "♦10",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8",
+      "rule_ref": "golden.card_05",
+      "virtual_template_ref": "golden.card_05.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_21",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 10,
+      "color": "red",
+      "source_token": "♦10",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8",
+      "rule_ref": "golden.card_05",
+      "virtual_template_ref": "golden.card_05.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_22",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 11,
+      "color": "red",
+      "source_token": "♦J",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8",
+      "rule_ref": "golden.card_05",
+      "virtual_template_ref": "golden.card_05.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_23",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 11,
+      "color": "red",
+      "source_token": "♦J",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8",
+      "rule_ref": "golden.card_05",
+      "virtual_template_ref": "golden.card_05.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_05.copy_24",
+      "card_id": "golden.card_05",
+      "printed_name": "闪",
+      "printed_suit": "diamond",
+      "printed_rank": 11,
+      "color": "red",
+      "source_token": "♦J",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J8",
+      "rule_ref": "golden.card_05",
+      "virtual_template_ref": "golden.card_05.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_01",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "spade",
+      "printed_rank": 7,
+      "color": "black",
+      "source_token": "♠7",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_02",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "spade",
+      "printed_rank": 8,
+      "color": "black",
+      "source_token": "♠8",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_03",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "spade",
+      "printed_rank": 8,
+      "color": "black",
+      "source_token": "♠8",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_04",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "spade",
+      "printed_rank": 9,
+      "color": "black",
+      "source_token": "♠9",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_05",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "spade",
+      "printed_rank": 9,
+      "color": "black",
+      "source_token": "♠9",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_06",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "spade",
+      "printed_rank": 10,
+      "color": "black",
+      "source_token": "♠10",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_07",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "spade",
+      "printed_rank": 10,
+      "color": "black",
+      "source_token": "♠10",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_08",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "heart",
+      "printed_rank": 10,
+      "color": "red",
+      "source_token": "♥10",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_09",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "heart",
+      "printed_rank": 10,
+      "color": "red",
+      "source_token": "♥10",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_10",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "heart",
+      "printed_rank": 11,
+      "color": "red",
+      "source_token": "♥J",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_11",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 2,
+      "color": "black",
+      "source_token": "♣2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_12",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 3,
+      "color": "black",
+      "source_token": "♣3",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_13",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 4,
+      "color": "black",
+      "source_token": "♣4",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_14",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 5,
+      "color": "black",
+      "source_token": "♣5",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_15",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 6,
+      "color": "black",
+      "source_token": "♣6",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_16",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 7,
+      "color": "black",
+      "source_token": "♣7",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_17",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 8,
+      "color": "black",
+      "source_token": "♣8",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_18",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 8,
+      "color": "black",
+      "source_token": "♣8*",
+      "verification_status": "pending_screenshot",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_19",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 9,
+      "color": "black",
+      "source_token": "♣9",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_20",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 9,
+      "color": "black",
+      "source_token": "♣9",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_21",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 10,
+      "color": "black",
+      "source_token": "♣10",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_22",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 10,
+      "color": "black",
+      "source_token": "♣10",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_23",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 11,
+      "color": "black",
+      "source_token": "♣J",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_24",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "club",
+      "printed_rank": 11,
+      "color": "black",
+      "source_token": "♣J",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_25",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "diamond",
+      "printed_rank": 6,
+      "color": "red",
+      "source_token": "♦6",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_26",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "diamond",
+      "printed_rank": 7,
+      "color": "red",
+      "source_token": "♦7",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_27",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "diamond",
+      "printed_rank": 8,
+      "color": "red",
+      "source_token": "♦8",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_28",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "diamond",
+      "printed_rank": 9,
+      "color": "red",
+      "source_token": "♦9",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_29",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "diamond",
+      "printed_rank": 10,
+      "color": "red",
+      "source_token": "♦10",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_06.copy_30",
+      "card_id": "golden.card_06",
+      "printed_name": "杀",
+      "printed_suit": "diamond",
+      "printed_rank": 13,
+      "color": "red",
+      "source_token": "♦K",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J9",
+      "rule_ref": "golden.card_06",
+      "virtual_template_ref": "golden.card_06.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_07.copy_01",
+      "card_id": "golden.card_07",
+      "printed_name": "白银狮子",
+      "printed_suit": "club",
+      "printed_rank": 1,
+      "color": "black",
+      "source_token": "♣A",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J12",
+      "rule_ref": "golden.card_07",
+      "virtual_template_ref": "golden.card_07.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_08.copy_01",
+      "card_id": "golden.card_08",
+      "printed_name": "藤甲",
+      "printed_suit": "spade",
+      "printed_rank": 2,
+      "color": "black",
+      "source_token": "♠2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J13",
+      "rule_ref": "golden.card_08",
+      "virtual_template_ref": "golden.card_08.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_08.copy_02",
+      "card_id": "golden.card_08",
+      "printed_name": "藤甲",
+      "printed_suit": "club",
+      "printed_rank": 2,
+      "color": "black",
+      "source_token": "♣2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J13",
+      "rule_ref": "golden.card_08",
+      "virtual_template_ref": "golden.card_08.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_09.copy_01",
+      "card_id": "golden.card_09",
+      "printed_name": "骅骝",
+      "printed_suit": "diamond",
+      "printed_rank": 13,
+      "color": "red",
+      "source_token": "♦K",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J14",
+      "rule_ref": "golden.card_09",
+      "virtual_template_ref": "golden.card_09.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_10.copy_01",
+      "card_id": "golden.card_10",
+      "printed_name": "朱雀羽扇",
+      "printed_suit": "diamond",
+      "printed_rank": 1,
+      "color": "red",
+      "source_token": "♦A",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J15",
+      "rule_ref": "golden.card_10",
+      "virtual_template_ref": "golden.card_10.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_11.copy_01",
+      "card_id": "golden.card_11",
+      "printed_name": "绝影",
+      "printed_suit": "spade",
+      "printed_rank": 5,
+      "color": "black",
+      "source_token": "♠5",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J16",
+      "rule_ref": "golden.card_11",
+      "virtual_template_ref": "golden.card_11.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_12.copy_01",
+      "card_id": "golden.card_12",
+      "printed_name": "的卢",
+      "printed_suit": "club",
+      "printed_rank": 5,
+      "color": "black",
+      "source_token": "♣5",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J17",
+      "rule_ref": "golden.card_12",
+      "virtual_template_ref": "golden.card_12.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_13.copy_01",
+      "card_id": "golden.card_13",
+      "printed_name": "爪黄飞电",
+      "printed_suit": "heart",
+      "printed_rank": 13,
+      "color": "red",
+      "source_token": "♥K",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J18",
+      "rule_ref": "golden.card_13",
+      "virtual_template_ref": "golden.card_13.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_14.copy_01",
+      "card_id": "golden.card_14",
+      "printed_name": "麒麟弓",
+      "printed_suit": "heart",
+      "printed_rank": 5,
+      "color": "red",
+      "source_token": "♥5",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J19",
+      "rule_ref": "golden.card_14",
+      "virtual_template_ref": "golden.card_14.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_15.copy_01",
+      "card_id": "golden.card_15",
+      "printed_name": "方天画戟",
+      "printed_suit": "diamond",
+      "printed_rank": 12,
+      "color": "red",
+      "source_token": "♦Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J20",
+      "rule_ref": "golden.card_15",
+      "virtual_template_ref": "golden.card_15.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_16.copy_01",
+      "card_id": "golden.card_16",
+      "printed_name": "大宛",
+      "printed_suit": "spade",
+      "printed_rank": 13,
+      "color": "black",
+      "source_token": "♠K",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J21",
+      "rule_ref": "golden.card_16",
+      "virtual_template_ref": "golden.card_16.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_17.copy_01",
+      "card_id": "golden.card_17",
+      "printed_name": "古锭刀",
+      "printed_suit": "spade",
+      "printed_rank": 1,
+      "color": "black",
+      "source_token": "♠A",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J22",
+      "rule_ref": "golden.card_17",
+      "virtual_template_ref": "golden.card_17.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_18.copy_01",
+      "card_id": "golden.card_18",
+      "printed_name": "仁王盾",
+      "printed_suit": "club",
+      "printed_rank": 2,
+      "color": "black",
+      "source_token": "♣2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J23",
+      "rule_ref": "golden.card_18",
+      "virtual_template_ref": "golden.card_18.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_19.copy_01",
+      "card_id": "golden.card_19",
+      "printed_name": "青龙偃月刀",
+      "printed_suit": "spade",
+      "printed_rank": 5,
+      "color": "black",
+      "source_token": "♠5",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J24",
+      "rule_ref": "golden.card_19",
+      "virtual_template_ref": "golden.card_19.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_20.copy_01",
+      "card_id": "golden.card_20",
+      "printed_name": "雌雄双股剑",
+      "printed_suit": "spade",
+      "printed_rank": 2,
+      "color": "black",
+      "source_token": "♠2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J25",
+      "rule_ref": "golden.card_20",
+      "virtual_template_ref": "golden.card_20.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_21.copy_01",
+      "card_id": "golden.card_21",
+      "printed_name": "紫骍",
+      "printed_suit": "diamond",
+      "printed_rank": 13,
+      "color": "red",
+      "source_token": "♦K",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J26",
+      "rule_ref": "golden.card_21",
+      "virtual_template_ref": "golden.card_21.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_22.copy_01",
+      "card_id": "golden.card_22",
+      "printed_name": "贯石斧",
+      "printed_suit": "diamond",
+      "printed_rank": 5,
+      "color": "red",
+      "source_token": "♦5",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J27",
+      "rule_ref": "golden.card_22",
+      "virtual_template_ref": "golden.card_22.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_23.copy_01",
+      "card_id": "golden.card_23",
+      "printed_name": "寒冰剑",
+      "printed_suit": "spade",
+      "printed_rank": 2,
+      "color": "black",
+      "source_token": "♠2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J28",
+      "rule_ref": "golden.card_23",
+      "virtual_template_ref": "golden.card_23.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_24.copy_01",
+      "card_id": "golden.card_24",
+      "printed_name": "赤兔",
+      "printed_suit": "heart",
+      "printed_rank": 5,
+      "color": "red",
+      "source_token": "♥5",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J29",
+      "rule_ref": "golden.card_24",
+      "virtual_template_ref": "golden.card_24.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_25.copy_01",
+      "card_id": "golden.card_25",
+      "printed_name": "八卦阵",
+      "printed_suit": "spade",
+      "printed_rank": 2,
+      "color": "black",
+      "source_token": "♠2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J30",
+      "rule_ref": "golden.card_25",
+      "virtual_template_ref": "golden.card_25.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_25.copy_02",
+      "card_id": "golden.card_25",
+      "printed_name": "八卦阵",
+      "printed_suit": "club",
+      "printed_rank": 2,
+      "color": "black",
+      "source_token": "♣2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J30",
+      "rule_ref": "golden.card_25",
+      "virtual_template_ref": "golden.card_25.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_26.copy_01",
+      "card_id": "golden.card_26",
+      "printed_name": "丈八蛇矛",
+      "printed_suit": "spade",
+      "printed_rank": 12,
+      "color": "black",
+      "source_token": "♠Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J31",
+      "rule_ref": "golden.card_26",
+      "virtual_template_ref": "golden.card_26.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_27.copy_01",
+      "card_id": "golden.card_27",
+      "printed_name": "青釭剑",
+      "printed_suit": "spade",
+      "printed_rank": 6,
+      "color": "black",
+      "source_token": "♠6",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J32",
+      "rule_ref": "golden.card_27",
+      "virtual_template_ref": "golden.card_27.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_28.copy_01",
+      "card_id": "golden.card_28",
+      "printed_name": "诸葛连弩",
+      "printed_suit": "club",
+      "printed_rank": 1,
+      "color": "black",
+      "source_token": "♣A",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J33",
+      "rule_ref": "golden.card_28",
+      "virtual_template_ref": "golden.card_28.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_28.copy_02",
+      "card_id": "golden.card_28",
+      "printed_name": "诸葛连弩",
+      "printed_suit": "diamond",
+      "printed_rank": 1,
+      "color": "red",
+      "source_token": "♦A",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J33",
+      "rule_ref": "golden.card_28",
+      "virtual_template_ref": "golden.card_28.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_29.copy_01",
+      "card_id": "golden.card_29",
+      "printed_name": "铁索连环",
+      "printed_suit": "spade",
+      "printed_rank": 11,
+      "color": "black",
+      "source_token": "♠J",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J36",
+      "rule_ref": "golden.card_29",
+      "virtual_template_ref": "golden.card_29.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_29.copy_02",
+      "card_id": "golden.card_29",
+      "printed_name": "铁索连环",
+      "printed_suit": "spade",
+      "printed_rank": 12,
+      "color": "black",
+      "source_token": "♠Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J36",
+      "rule_ref": "golden.card_29",
+      "virtual_template_ref": "golden.card_29.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_29.copy_03",
+      "card_id": "golden.card_29",
+      "printed_name": "铁索连环",
+      "printed_suit": "club",
+      "printed_rank": 10,
+      "color": "black",
+      "source_token": "♣10",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J36",
+      "rule_ref": "golden.card_29",
+      "virtual_template_ref": "golden.card_29.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_29.copy_04",
+      "card_id": "golden.card_29",
+      "printed_name": "铁索连环",
+      "printed_suit": "club",
+      "printed_rank": 11,
+      "color": "black",
+      "source_token": "♣J",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J36",
+      "rule_ref": "golden.card_29",
+      "virtual_template_ref": "golden.card_29.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_29.copy_05",
+      "card_id": "golden.card_29",
+      "printed_name": "铁索连环",
+      "printed_suit": "club",
+      "printed_rank": 12,
+      "color": "black",
+      "source_token": "♣Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J36",
+      "rule_ref": "golden.card_29",
+      "virtual_template_ref": "golden.card_29.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_29.copy_06",
+      "card_id": "golden.card_29",
+      "printed_name": "铁索连环",
+      "printed_suit": "club",
+      "printed_rank": 13,
+      "color": "black",
+      "source_token": "♣K",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J36",
+      "rule_ref": "golden.card_29",
+      "virtual_template_ref": "golden.card_29.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_30.copy_01",
+      "card_id": "golden.card_30",
+      "printed_name": "兵粮寸断",
+      "printed_suit": "spade",
+      "printed_rank": 10,
+      "color": "black",
+      "source_token": "♠10",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J37",
+      "rule_ref": "golden.card_30",
+      "virtual_template_ref": "golden.card_30.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_30.copy_02",
+      "card_id": "golden.card_30",
+      "printed_name": "兵粮寸断",
+      "printed_suit": "club",
+      "printed_rank": 4,
+      "color": "black",
+      "source_token": "♣4",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J37",
+      "rule_ref": "golden.card_30",
+      "virtual_template_ref": "golden.card_30.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_31.copy_01",
+      "card_id": "golden.card_31",
+      "printed_name": "火攻",
+      "printed_suit": "heart",
+      "printed_rank": 2,
+      "color": "red",
+      "source_token": "♥2",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J38",
+      "rule_ref": "golden.card_31",
+      "virtual_template_ref": "golden.card_31.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_31.copy_02",
+      "card_id": "golden.card_31",
+      "printed_name": "火攻",
+      "printed_suit": "heart",
+      "printed_rank": 3,
+      "color": "red",
+      "source_token": "♥3",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J38",
+      "rule_ref": "golden.card_31",
+      "virtual_template_ref": "golden.card_31.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_31.copy_03",
+      "card_id": "golden.card_31",
+      "printed_name": "火攻",
+      "printed_suit": "diamond",
+      "printed_rank": 12,
+      "color": "red",
+      "source_token": "♦Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J38",
+      "rule_ref": "golden.card_31",
+      "virtual_template_ref": "golden.card_31.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_32.copy_01",
+      "card_id": "golden.card_32",
+      "printed_name": "乐不思蜀",
+      "printed_suit": "spade",
+      "printed_rank": 6,
+      "color": "black",
+      "source_token": "♠6",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J39",
+      "rule_ref": "golden.card_32",
+      "virtual_template_ref": "golden.card_32.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_32.copy_02",
+      "card_id": "golden.card_32",
+      "printed_name": "乐不思蜀",
+      "printed_suit": "heart",
+      "printed_rank": 6,
+      "color": "red",
+      "source_token": "♥6",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J39",
+      "rule_ref": "golden.card_32",
+      "virtual_template_ref": "golden.card_32.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_32.copy_03",
+      "card_id": "golden.card_32",
+      "printed_name": "乐不思蜀",
+      "printed_suit": "club",
+      "printed_rank": 6,
+      "color": "black",
+      "source_token": "♣6",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J39",
+      "rule_ref": "golden.card_32",
+      "virtual_template_ref": "golden.card_32.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_33.copy_01",
+      "card_id": "golden.card_33",
+      "printed_name": "借刀杀人",
+      "printed_suit": "club",
+      "printed_rank": 12,
+      "color": "black",
+      "source_token": "♣Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J40",
+      "rule_ref": "golden.card_33",
+      "virtual_template_ref": "golden.card_33.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_33.copy_02",
+      "card_id": "golden.card_33",
+      "printed_name": "借刀杀人",
+      "printed_suit": "club",
+      "printed_rank": 13,
+      "color": "black",
+      "source_token": "♣K",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J40",
+      "rule_ref": "golden.card_33",
+      "virtual_template_ref": "golden.card_33.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_34.copy_01",
+      "card_id": "golden.card_34",
+      "printed_name": "无懈可击",
+      "printed_suit": "spade",
+      "printed_rank": 11,
+      "color": "black",
+      "source_token": "♠J",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J41",
+      "rule_ref": "golden.card_34",
+      "virtual_template_ref": "golden.card_34.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_34.copy_02",
+      "card_id": "golden.card_34",
+      "printed_name": "无懈可击",
+      "printed_suit": "spade",
+      "printed_rank": 13,
+      "color": "black",
+      "source_token": "♠K",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J41",
+      "rule_ref": "golden.card_34",
+      "virtual_template_ref": "golden.card_34.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_34.copy_03",
+      "card_id": "golden.card_34",
+      "printed_name": "无懈可击",
+      "printed_suit": "heart",
+      "printed_rank": 1,
+      "color": "red",
+      "source_token": "♥A",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J41",
+      "rule_ref": "golden.card_34",
+      "virtual_template_ref": "golden.card_34.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_34.copy_04",
+      "card_id": "golden.card_34",
+      "printed_name": "无懈可击",
+      "printed_suit": "heart",
+      "printed_rank": 13,
+      "color": "red",
+      "source_token": "♥K",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J41",
+      "rule_ref": "golden.card_34",
+      "virtual_template_ref": "golden.card_34.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_34.copy_05",
+      "card_id": "golden.card_34",
+      "printed_name": "无懈可击",
+      "printed_suit": "club",
+      "printed_rank": 12,
+      "color": "black",
+      "source_token": "♣Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J41",
+      "rule_ref": "golden.card_34",
+      "virtual_template_ref": "golden.card_34.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_34.copy_06",
+      "card_id": "golden.card_34",
+      "printed_name": "无懈可击",
+      "printed_suit": "club",
+      "printed_rank": 13,
+      "color": "black",
+      "source_token": "♣K",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J41",
+      "rule_ref": "golden.card_34",
+      "virtual_template_ref": "golden.card_34.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_34.copy_07",
+      "card_id": "golden.card_34",
+      "printed_name": "无懈可击",
+      "printed_suit": "diamond",
+      "printed_rank": 12,
+      "color": "red",
+      "source_token": "♦Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J41",
+      "rule_ref": "golden.card_34",
+      "virtual_template_ref": "golden.card_34.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_35.copy_01",
+      "card_id": "golden.card_35",
+      "printed_name": "桃园结义",
+      "printed_suit": "heart",
+      "printed_rank": 1,
+      "color": "red",
+      "source_token": "♥A",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J42",
+      "rule_ref": "golden.card_35",
+      "virtual_template_ref": "golden.card_35.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_36.copy_01",
+      "card_id": "golden.card_36",
+      "printed_name": "闪电",
+      "printed_suit": "spade",
+      "printed_rank": 1,
+      "color": "black",
+      "source_token": "♠A",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J43",
+      "rule_ref": "golden.card_36",
+      "virtual_template_ref": "golden.card_36.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_36.copy_02",
+      "card_id": "golden.card_36",
+      "printed_name": "闪电",
+      "printed_suit": "heart",
+      "printed_rank": 12,
+      "color": "red",
+      "source_token": "♥Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J43",
+      "rule_ref": "golden.card_36",
+      "virtual_template_ref": "golden.card_36.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_37.copy_01",
+      "card_id": "golden.card_37",
+      "printed_name": "万箭齐发",
+      "printed_suit": "heart",
+      "printed_rank": 1,
+      "color": "red",
+      "source_token": "♥A",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J44",
+      "rule_ref": "golden.card_37",
+      "virtual_template_ref": "golden.card_37.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_38.copy_01",
+      "card_id": "golden.card_38",
+      "printed_name": "南蛮入侵",
+      "printed_suit": "spade",
+      "printed_rank": 7,
+      "color": "black",
+      "source_token": "♠7",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J45",
+      "rule_ref": "golden.card_38",
+      "virtual_template_ref": "golden.card_38.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_38.copy_02",
+      "card_id": "golden.card_38",
+      "printed_name": "南蛮入侵",
+      "printed_suit": "spade",
+      "printed_rank": 13,
+      "color": "black",
+      "source_token": "♠K",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J45",
+      "rule_ref": "golden.card_38",
+      "virtual_template_ref": "golden.card_38.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_38.copy_03",
+      "card_id": "golden.card_38",
+      "printed_name": "南蛮入侵",
+      "printed_suit": "club",
+      "printed_rank": 7,
+      "color": "black",
+      "source_token": "♣7",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J45",
+      "rule_ref": "golden.card_38",
+      "virtual_template_ref": "golden.card_38.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_39.copy_01",
+      "card_id": "golden.card_39",
+      "printed_name": "决斗",
+      "printed_suit": "spade",
+      "printed_rank": 1,
+      "color": "black",
+      "source_token": "♠A",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J46",
+      "rule_ref": "golden.card_39",
+      "virtual_template_ref": "golden.card_39.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_39.copy_02",
+      "card_id": "golden.card_39",
+      "printed_name": "决斗",
+      "printed_suit": "club",
+      "printed_rank": 1,
+      "color": "black",
+      "source_token": "♣A",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J46",
+      "rule_ref": "golden.card_39",
+      "virtual_template_ref": "golden.card_39.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_39.copy_03",
+      "card_id": "golden.card_39",
+      "printed_name": "决斗",
+      "printed_suit": "diamond",
+      "printed_rank": 1,
+      "color": "red",
+      "source_token": "♦A",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J46",
+      "rule_ref": "golden.card_39",
+      "virtual_template_ref": "golden.card_39.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_40.copy_01",
+      "card_id": "golden.card_40",
+      "printed_name": "无中生有",
+      "printed_suit": "heart",
+      "printed_rank": 7,
+      "color": "red",
+      "source_token": "♥7",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J47",
+      "rule_ref": "golden.card_40",
+      "virtual_template_ref": "golden.card_40.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_40.copy_02",
+      "card_id": "golden.card_40",
+      "printed_name": "无中生有",
+      "printed_suit": "heart",
+      "printed_rank": 8,
+      "color": "red",
+      "source_token": "♥8",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J47",
+      "rule_ref": "golden.card_40",
+      "virtual_template_ref": "golden.card_40.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_40.copy_03",
+      "card_id": "golden.card_40",
+      "printed_name": "无中生有",
+      "printed_suit": "heart",
+      "printed_rank": 9,
+      "color": "red",
+      "source_token": "♥9",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J47",
+      "rule_ref": "golden.card_40",
+      "virtual_template_ref": "golden.card_40.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_40.copy_04",
+      "card_id": "golden.card_40",
+      "printed_name": "无中生有",
+      "printed_suit": "heart",
+      "printed_rank": 11,
+      "color": "red",
+      "source_token": "♥J",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J47",
+      "rule_ref": "golden.card_40",
+      "virtual_template_ref": "golden.card_40.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_41.copy_01",
+      "card_id": "golden.card_41",
+      "printed_name": "五谷丰登",
+      "printed_suit": "heart",
+      "printed_rank": 3,
+      "color": "red",
+      "source_token": "♥3",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J48",
+      "rule_ref": "golden.card_41",
+      "virtual_template_ref": "golden.card_41.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_41.copy_02",
+      "card_id": "golden.card_41",
+      "printed_name": "五谷丰登",
+      "printed_suit": "heart",
+      "printed_rank": 4,
+      "color": "red",
+      "source_token": "♥4",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J48",
+      "rule_ref": "golden.card_41",
+      "virtual_template_ref": "golden.card_41.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_42.copy_01",
+      "card_id": "golden.card_42",
+      "printed_name": "过河拆桥",
+      "printed_suit": "spade",
+      "printed_rank": 3,
+      "color": "black",
+      "source_token": "♠3",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J49",
+      "rule_ref": "golden.card_42",
+      "virtual_template_ref": "golden.card_42.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_42.copy_02",
+      "card_id": "golden.card_42",
+      "printed_name": "过河拆桥",
+      "printed_suit": "spade",
+      "printed_rank": 4,
+      "color": "black",
+      "source_token": "♠4",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J49",
+      "rule_ref": "golden.card_42",
+      "virtual_template_ref": "golden.card_42.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_42.copy_03",
+      "card_id": "golden.card_42",
+      "printed_name": "过河拆桥",
+      "printed_suit": "spade",
+      "printed_rank": 12,
+      "color": "black",
+      "source_token": "♠Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J49",
+      "rule_ref": "golden.card_42",
+      "virtual_template_ref": "golden.card_42.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_42.copy_04",
+      "card_id": "golden.card_42",
+      "printed_name": "过河拆桥",
+      "printed_suit": "heart",
+      "printed_rank": 12,
+      "color": "red",
+      "source_token": "♥Q",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J49",
+      "rule_ref": "golden.card_42",
+      "virtual_template_ref": "golden.card_42.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_42.copy_05",
+      "card_id": "golden.card_42",
+      "printed_name": "过河拆桥",
+      "printed_suit": "club",
+      "printed_rank": 3,
+      "color": "black",
+      "source_token": "♣3",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J49",
+      "rule_ref": "golden.card_42",
+      "virtual_template_ref": "golden.card_42.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_42.copy_06",
+      "card_id": "golden.card_42",
+      "printed_name": "过河拆桥",
+      "printed_suit": "club",
+      "printed_rank": 4,
+      "color": "black",
+      "source_token": "♣4",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J49",
+      "rule_ref": "golden.card_42",
+      "virtual_template_ref": "golden.card_42.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_43.copy_01",
+      "card_id": "golden.card_43",
+      "printed_name": "顺手牵羊",
+      "printed_suit": "spade",
+      "printed_rank": 3,
+      "color": "black",
+      "source_token": "♠3",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J50",
+      "rule_ref": "golden.card_43",
+      "virtual_template_ref": "golden.card_43.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_43.copy_02",
+      "card_id": "golden.card_43",
+      "printed_name": "顺手牵羊",
+      "printed_suit": "spade",
+      "printed_rank": 4,
+      "color": "black",
+      "source_token": "♠4",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J50",
+      "rule_ref": "golden.card_43",
+      "virtual_template_ref": "golden.card_43.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_43.copy_03",
+      "card_id": "golden.card_43",
+      "printed_name": "顺手牵羊",
+      "printed_suit": "spade",
+      "printed_rank": 11,
+      "color": "black",
+      "source_token": "♠J",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J50",
+      "rule_ref": "golden.card_43",
+      "virtual_template_ref": "golden.card_43.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_43.copy_04",
+      "card_id": "golden.card_43",
+      "printed_name": "顺手牵羊",
+      "printed_suit": "diamond",
+      "printed_rank": 3,
+      "color": "red",
+      "source_token": "♦3",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J50",
+      "rule_ref": "golden.card_43",
+      "virtual_template_ref": "golden.card_43.virtual"
+    },
+    {
+      "catalog_copy_id": "golden.card_43.copy_05",
+      "card_id": "golden.card_43",
+      "printed_name": "顺手牵羊",
+      "printed_suit": "diamond",
+      "printed_rank": 4,
+      "color": "red",
+      "source_token": "♦4",
+      "verification_status": "user_supplied",
+      "source_cell": "牌库清单!J50",
+      "rule_ref": "golden.card_43",
+      "virtual_template_ref": "golden.card_43.virtual"
+    }
+  ],
+  "lifecycles": {
+    "CARD_USE": [
+      "CARD_USE_DECLARE",
+      "CARD_USE_VALIDATE",
+      "TARGET_SELECT_BEGIN",
+      "TARGET_VALIDATE",
+      "CARD_USE_COST",
+      "CARD_USE_CONFIRMED",
+      "CARD_USING",
+      "TARGET_SELECTED",
+      "TARGET_SPECIFYING",
+      "TARGET_VALIDATE",
+      "BECOME_TARGET_CONFIRMING",
+      "TARGET_CONFIRMED",
+      "BECOME_TARGET",
+      "AFTER_TARGET_SPECIFIED",
+      "AFTER_BECOME_TARGET",
+      "CARD_RESOLVE_BEGIN",
+      "TARGET_EFFECT_BEGIN",
+      "TARGET_EFFECT_END",
+      "CARD_RESOLVE_END",
+      "CARD_USE_END"
+    ],
+    "CARD_USE_CLEANUP": {
+      "after": "CARD_USE_END",
+      "move": "REMAINING_PROCESSING_MATERIALS_TO_DISCARD"
+    },
+    "RESPONSE": [
+      "RESPONSE_WINDOW_OPEN",
+      "BEFORE_RESPONSE",
+      "AFTER_RESPONSE",
+      "RESPONSE_WINDOW_CLOSE"
+    ]
+  }
+}

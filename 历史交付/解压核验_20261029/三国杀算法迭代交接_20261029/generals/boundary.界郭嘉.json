@@ -1,0 +1,96 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "boundary.界郭嘉",
+  "display_name": "界郭嘉",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "界限",
+  "source_category": "标界",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将文本/界限/标界/界郭嘉.txt",
+    "sha256": "dfc63a3607cbcfa7c6161a6aeb5fc1e3ca827d72f15d0613e8b7efa8aa858d19",
+    "raw_text": "界郭嘉\r\n\r\n【天妒】 当你的判定牌生效后，你可以获得此牌。\r\n【遗计】 当你受到1点伤害后，你可以摸两张牌，然后你可以将至多两张手牌交给一至两名其他角色。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "boundary.界郭嘉.skill_1",
+      "display_name": "天妒",
+      "rule_text": "当你的判定牌生效后，你可以获得此牌。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "judge_effect_after"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/界限/标界/界郭嘉.txt",
+          "source_sha256": "dfc63a3607cbcfa7c6161a6aeb5fc1e3ca827d72f15d0613e8b7efa8aa858d19",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "boundary.界郭嘉.skill_2",
+      "display_name": "遗计",
+      "rule_text": "当你受到1点伤害后，你可以摸两张牌，然后你可以将至多两张手牌交给一至两名其他角色。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "damage_after"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/界限/标界/界郭嘉.txt",
+          "source_sha256": "dfc63a3607cbcfa7c6161a6aeb5fc1e3ca827d72f15d0613e8b7efa8aa858d19",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [],
+  "source_issues": []
+}

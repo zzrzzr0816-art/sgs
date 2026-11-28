@@ -1,0 +1,92 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "myth.鲁肃",
+  "display_name": "鲁肃",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "神话",
+  "source_category": "林",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将文本/神话/林/鲁肃.txt",
+    "sha256": "85223391d1c263ece8639498937ecd06940fb9bc6635342fa34573625220b002",
+    "raw_text": "鲁肃\r\n\r\n【好施】 摸牌阶段，你可以多摸两张牌，然后若手牌数大于5，则你将一半的手牌（向下取整）交给手牌最少的一名其他角色。\r\n【缔盟】 出牌阶段限一次，你可以交换两名其他角色的手牌，并弃置等于其手牌数差值的牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myth.鲁肃.skill_1",
+      "display_name": "好施",
+      "rule_text": "摸牌阶段，你可以多摸两张牌，然后若手牌数大于5，则你将一半的手牌（向下取整）交给手牌最少的一名其他角色。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/神话/林/鲁肃.txt",
+          "source_sha256": "85223391d1c263ece8639498937ecd06940fb9bc6635342fa34573625220b002",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "myth.鲁肃.skill_2",
+      "display_name": "缔盟",
+      "rule_text": "出牌阶段限一次，你可以交换两名其他角色的手牌，并弃置等于其手牌数差值的牌。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": true,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/神话/林/鲁肃.txt",
+          "source_sha256": "85223391d1c263ece8639498937ecd06940fb9bc6635342fa34573625220b002",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [],
+  "source_issues": []
+}

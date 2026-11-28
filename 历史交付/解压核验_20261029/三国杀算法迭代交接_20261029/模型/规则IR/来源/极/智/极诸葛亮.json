@@ -1,0 +1,365 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "极/智/极诸葛亮",
+  "general_id": "ji.诸葛亮",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将文本/极/智/极诸葛亮.txt",
+    "sha256": "ccdd5aea6f0c5fe11ebe12c4bb4ccefe0457bf74ed61ca8bb98b303285b2df2c",
+    "raw_text": "极诸葛亮\r\n\r\n【三顾】 锁定技，每当有三张牌指定你为目标后，你获得3点[谋略值]，然后你观看牌堆顶的三张牌，以任意顺序放回牌堆顶或牌堆底。\r\n【演势】 出牌阶段限一次，你可以从牌堆顶或牌堆底摸一张牌。若你本阶段将此牌使用，则你可以弃置1张牌，再次发动“演势”，从牌堆另一端摸一张牌。\r\n（注：本武将技能涉及牌面未单独给出总说明的机制资源——谋略值。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.诸葛亮.skill_1",
+      "name": "三顾",
+      "source_text": "锁定技，每当有三张牌指定你为目标后，你获得3点[谋略值]，然后你观看牌堆顶的三张牌，以任意顺序放回牌堆顶或牌堆底。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "AFTER_BECOME_TARGET"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "ADD_STATE",
+                "name": "targeted_card_count",
+                "value": 1
+              },
+              {
+                "op": "IF",
+                "condition": {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "op": "MOD",
+                      "args": [
+                        {
+                          "op": "STATE",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "targeted_card_count"
+                          ]
+                        },
+                        3
+                      ]
+                    },
+                    0
+                  ]
+                },
+                "then": [
+                  {
+                    "op": "ADD_MARK",
+                    "player": {
+                      "ref": "owner"
+                    },
+                    "mark": "谋略值",
+                    "value": 3
+                  },
+                  {
+                    "op": "PRIVATE_VIEW",
+                    "player": {
+                      "ref": "owner"
+                    },
+                    "cards": {
+                      "op": "TOP_CARDS",
+                      "args": [
+                        3
+                      ]
+                    },
+                    "result": "viewed"
+                  },
+                  {
+                    "op": "REORDER_DECK",
+                    "cards": {
+                      "ref": "local.viewed"
+                    },
+                    "top": {
+                      "ref": "choice.top"
+                    },
+                    "bottom": {
+                      "ref": "choice.bottom"
+                    },
+                    "partition": "ALL_DISTINCT_UIDS_EXACTLY_ONCE",
+                    "visibility": [
+                      {
+                        "ref": "owner"
+                      }
+                    ]
+                  }
+                ],
+                "otherwise": []
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {
+          "targeted_card_count": {
+            "initial": 0,
+            "scope": "MATCH"
+          }
+        },
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.诸葛亮.skill_1",
+        "source_sha256": "8323c869f492e5ace98a0cf5e1bb27debfa31a7e881a58e4fedfc068ef047a41"
+      },
+      "rule_ir_sha256": "466872eea8052944540312f0cd5509bd42d2e77e09f733fa8c05fc909112a1c7"
+    },
+    {
+      "skill_id": "ji.诸葛亮.skill_2",
+      "name": "演势",
+      "source_text": "出牌阶段限一次，你可以从牌堆顶或牌堆底摸一张牌。若你本阶段将此牌使用，则你可以弃置1张牌，再次发动“演势”，从牌堆另一端摸一张牌。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "endpoint",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": [
+                    "TOP",
+                    "BOTTOM"
+                  ]
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "DRAW",
+                "player": {
+                  "ref": "owner"
+                },
+                "count": 1,
+                "endpoint": {
+                  "ref": "choice.endpoint"
+                },
+                "result": "drawn"
+              },
+              {
+                "op": "ANNOTATE_CARD",
+                "cards": {
+                  "ref": "local.drawn"
+                },
+                "tag": "演势",
+                "endpoint": {
+                  "ref": "choice.endpoint"
+                },
+                "duration": "PHASE_END"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "CARD_USE_END"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "PHASE_IS",
+                  "args": [
+                    "PLAY"
+                  ]
+                },
+                {
+                  "op": "HISTORY",
+                  "args": [
+                    "THIS_CARD_DRAWN_BY_YANSHI_IN_PHASE",
+                    {
+                      "ref": "owner"
+                    },
+                    "EVENT"
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "cards",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "CARDS",
+                "optional": false,
+                "selector": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT"
+                  ],
+                  "min": 1,
+                  "max": 1,
+                  "attributes": "EFFECTIVE"
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "DISCARD",
+                "cards": {
+                  "ref": "choice.cards"
+                },
+                "actor": {
+                  "ref": "owner"
+                },
+                "destination": "DISCARD_PILE"
+              },
+              {
+                "op": "DRAW",
+                "player": {
+                  "ref": "owner"
+                },
+                "count": 1,
+                "endpoint": {
+                  "op": "ENDPOINT",
+                  "args": [
+                    {
+                      "op": "EVENT_CARD",
+                      "args": []
+                    },
+                    "OPPOSITE"
+                  ]
+                }
+              },
+              {
+                "op": "ANNOTATE_CARD",
+                "cards": {
+                  "ref": "local.drawn"
+                },
+                "tag": "演势",
+                "endpoint": {
+                  "op": "ENDPOINT",
+                  "args": [
+                    {
+                      "op": "EVENT_CARD",
+                      "args": []
+                    },
+                    "OPPOSITE"
+                  ]
+                },
+                "duration": "PHASE_END"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "CARD_USE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.诸葛亮.skill_2",
+        "source_sha256": "e862e58e7d52a52ef6dab429a9b51e15fc2a71bce81bc504c35eed01571ca281"
+      },
+      "rule_ir_sha256": "35d7c8860797f4f238ee95c1ca00c41f8ca9c805e0fa0e98f99baea96cc22d91"
+    }
+  ],
+  "mechanism_contracts": {}
+}

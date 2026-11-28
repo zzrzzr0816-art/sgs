@@ -1,0 +1,92 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "annual.沮授",
+  "display_name": "沮授",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "一将",
+  "source_category": "将4",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将原始信息/一将/将4/沮授.txt",
+    "sha256": "5912e3bc1167c460af7df176f6b542916619c29a8d3be4c73e22285d99a096fe",
+    "raw_text": "沮授\r\n\r\n【渐营】 你于出牌阶段使用牌时，若此牌与你于此阶段使用的上一张牌花色或点数相同，则你可以摸一张牌。出牌阶段限一次，你可以指定一种花色，令你本阶段使用的下一张基本牌或普通锦囊牌视为此花色。\r\n【矢北】 锁定技，当你受到伤害后，根据本回合你受伤害次数执行对应项：1.回复1点体力；2.随机弃置你与伤害来源各一张牌；3.失去所有体力。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "annual.沮授.skill_1",
+      "display_name": "渐营",
+      "rule_text": "你于出牌阶段使用牌时，若此牌与你于此阶段使用的上一张牌花色或点数相同，则你可以摸一张牌。出牌阶段限一次，你可以指定一种花色，令你本阶段使用的下一张基本牌或普通锦囊牌视为此花色。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": true,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/一将/将4/沮授.txt",
+          "source_sha256": "5912e3bc1167c460af7df176f6b542916619c29a8d3be4c73e22285d99a096fe",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "annual.沮授.skill_2",
+      "display_name": "矢北",
+      "rule_text": "锁定技，当你受到伤害后，根据本回合你受伤害次数执行对应项：1.回复1点体力；2.随机弃置你与伤害来源各一张牌；3.失去所有体力。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/一将/将4/沮授.txt",
+          "source_sha256": "5912e3bc1167c460af7df176f6b542916619c29a8d3be4c73e22285d99a096fe",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [],
+  "source_issues": []
+}

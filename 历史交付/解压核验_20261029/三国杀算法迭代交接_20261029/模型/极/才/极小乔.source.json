@@ -1,0 +1,345 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "极/才/极小乔",
+  "general_id": "ji.小乔",
+  "display_name": "极小乔",
+  "package": "极",
+  "category": "才",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "极",
+      "sub": "才",
+      "name": "极小乔",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/极/才/极小乔.txt",
+    "sha256": "783715feb5412d9ffbf1f70fad6a58a07c5633d1dfb7b9c6bea331b823ffeadb",
+    "raw_text": "极小乔\r\n\r\n【同心】 [韵律技]，出牌阶段限一次，平：你可以令一名其他角色交给你一张手牌，然后若其手牌数小于等于你，则你令其摸一张牌；仄：你可以交给一名其他角色一张手牌，然后若其手牌数大于等于你，则你对其造成1点伤害。转韵：出牌阶段，使用本回合未使用过的类型的牌。\r\n【韶颜】 每回合限一次，当其他角色使用牌指定你为目标后，若其手牌数大于你，则你摸一张牌。\r\n（机制说明·韵律技：一种特殊的转换技，分为“平”和“仄”两种状态。游戏开始时，韵律技均处于“平”状态；满足“转韵”条件后，韵律技会转换到另一个状态，且重置技能发动次数。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.小乔.skill_1",
+      "name": "同心",
+      "source_text": "[韵律技]，出牌阶段限一次，平：你可以令一名其他角色交给你一张手牌，然后若其手牌数小于等于你，则你令其摸一张牌；仄：你可以交给一名其他角色一张手牌，然后若其手牌数大于等于你，则你对其造成1点伤害。转韵：出牌阶段，使用本回合未使用过的类型的牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/极/才/极小乔.txt",
+          "source_sha256": "783715feb5412d9ffbf1f70fad6a58a07c5633d1dfb7b9c6bea331b823ffeadb",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "limit": 1,
+        "limit_scope": "PHASE",
+        "target": {
+          "other": true
+        },
+        "initial_state": {
+          "rhythm": "PING"
+        },
+        "public_states": [
+          "rhythm"
+        ],
+        "rhythm_transfer": {
+          "state_key": "rhythm",
+          "states": [
+            "PING",
+            "ZE"
+          ],
+          "zones": [
+            "HAND"
+          ]
+        },
+        "effects": [
+          {
+            "op": "RHYTHM_TRANSFER"
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "CARD_USING",
+            "optional": false,
+            "when": {
+              "op": "FIRST_USED_CATEGORY_IN_PLAY",
+              "args": []
+            },
+            "effects": [
+              {
+                "op": "FLIP_RHYTHM_RESET_QUOTA",
+                "state_key": "rhythm",
+                "states": [
+                  "PING",
+                  "ZE"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        },
+        {
+          "event": "CARD_USING"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_move",
+        "damage",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "SELECTED_TARGETS_LIVING"
+          ],
+          "bindings": {
+            "target": [
+              "target"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "PHASE"
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "CARD_USING"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "effects",
+            0
+          ],
+          "flow": "RHYTHM_TRANSFER"
+        },
+        {
+          "ir_path": [
+            "listeners",
+            0,
+            "effects",
+            0
+          ],
+          "flow": "RHYTHM_RESET"
+        }
+      ]
+    },
+    {
+      "skill_id": "ji.小乔.skill_2",
+      "name": "韶颜",
+      "source_text": "每回合限一次，当其他角色使用牌指定你为目标后，若其手牌数大于你，则你摸一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/极/才/极小乔.txt",
+          "source_sha256": "783715feb5412d9ffbf1f70fad6a58a07c5633d1dfb7b9c6bea331b823ffeadb",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "AFTER_BECOME_TARGET",
+        "optional": true,
+        "limit": 1,
+        "limit_scope": "TURN",
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "NE",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "GT",
+              "args": [
+                {
+                  "op": "HAND_COUNT",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    }
+                  ]
+                },
+                {
+                  "op": "HAND_COUNT",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "DRAW",
+            "player": {
+              "ref": "owner"
+            },
+            "count": 1
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "AFTER_BECOME_TARGET"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "AFTER_BECOME_TARGET"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "TURN",
+            "increment": "ON_ACCEPTED_ACTIVATION"
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

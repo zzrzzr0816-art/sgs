@@ -1,0 +1,225 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "万象/兑/赵襄",
+  "general_id": "myriad.赵襄",
+  "display_name": "赵襄",
+  "package": "万象",
+  "category": "兑",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "梅影",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "万象",
+      "sub": "兑",
+      "name": "赵襄",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "梅影",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/万象/兑/赵襄.txt",
+    "sha256": "49587f85ec20c842d57a3b0424e1be2befa8306ae3248572b571dfd145b0d129",
+    "raw_text": "赵襄\r\n\r\n【芳魂】 当你使用【杀】指定目标后或成为【杀】的目标后，你获得1个“梅影”标记。你可以移去1个“梅影”标记发动龙胆，并于结算后摸一张牌。\r\n【扶汉】 限定技，回合开始时，你可以移去所有“梅影”标记并摸等量的牌（至多5张），然后随机观看五名蜀势力武将，获得其中一个武将的所有技能。若你是体力值最低的角色，你回复1点体力。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.赵襄.skill_1",
+      "name": "芳魂",
+      "source_text": "当你使用【杀】指定目标后或成为【杀】的目标后，你获得1个“梅影”标记。你可以移去1个“梅影”标记发动龙胆，并于结算后摸一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/兑/赵襄.txt",
+          "source_sha256": "49587f85ec20c842d57a3b0424e1be2befa8306ae3248572b571dfd145b0d129",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "listeners": [
+          {
+            "stage": "TARGET_CONFIRMED",
+            "optional": false,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OR",
+                  "args": [
+                    {
+                      "op": "EQ",
+                      "args": [
+                        {
+                          "ref": "event.source"
+                        },
+                        {
+                          "ref": "owner"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "EQ",
+                      "args": [
+                        {
+                          "ref": "event.target"
+                        },
+                        {
+                          "ref": "owner"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "IN",
+                  "args": [
+                    {
+                      "ref": "event.payload.card_view.name"
+                    },
+                    [
+                      "杀",
+                      "火杀",
+                      "雷杀"
+                    ]
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "FANGHUN_MARK"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "PASSIVE_MODIFIER",
+      "timing": [
+        {
+          "event": "TARGET_CONFIRMED"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "TARGET_CONFIRMED"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "myriad.赵襄.skill_2",
+      "name": "扶汉",
+      "source_text": "限定技，回合开始时，你可以移去所有“梅影”标记并摸等量的牌（至多5张），然后随机观看五名蜀势力武将，获得其中一个武将的所有技能。若你是体力值最低的角色，你回复1点体力。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/兑/赵襄.txt",
+          "source_sha256": "49587f85ec20c842d57a3b0424e1be2befa8306ae3248572b571dfd145b0d129",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "limited": true,
+        "limit": 1,
+        "limit_scope": "MATCH",
+        "stage": "TURN_START",
+        "optional": true,
+        "when": {
+          "op": "EQ",
+          "args": [
+            {
+              "ref": "event.source"
+            },
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "FUHAN"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "TURN_START"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "TURN_START"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "MATCH",
+            "increment": "ON_ACCEPTED_ACTIVATION"
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

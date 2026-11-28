@@ -1,0 +1,962 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "极/才/极蔡文姬",
+  "general_id": "ji.蔡文姬",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将原始信息/极/才/极蔡文姬.txt",
+    "sha256": "3f0198353684c776c2d673734648dc17d393c9de19795cec4c1efebe18371256",
+    "raw_text": "极蔡文姬\r\n\r\n【悲笳】 [韵律技]，每回合限一次，平：你可以将一张点数大于你上一张使用的牌当做任意普通锦囊牌使用；仄：你可以将一张点数小于你上一张使用的牌当做任意基本牌使用；转韵：出牌阶段，使用一张点数等于你上一张使用的牌。\r\n【思赋】 出牌阶段各限一次，你可以选择一个本回合你使用/未使用过的牌的点数，然后从牌堆中随机获得一张该点数的牌。\r\n（机制说明·韵律技：一种特殊的转换技，分为“平”和“仄”两种状态。游戏开始时，韵律技均处于“平”状态；满足“转韵”条件后，韵律技会转换到另一个状态，且重置技能发动次数。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.蔡文姬.skill_1",
+      "name": "悲笳",
+      "source_text": "[韵律技]，每回合限一次，平：你可以将一张点数大于你上一张使用的牌当做任意普通锦囊牌使用；仄：你可以将一张点数小于你上一张使用的牌当做任意基本牌使用；转韵：出牌阶段，使用一张点数等于你上一张使用的牌。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRANSFORMATION",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "op": "STATE",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "rhythm"
+                      ]
+                    },
+                    "PING"
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "name",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": {
+                    "op": "AVAILABLE_NAMES",
+                    "args": [
+                      "NORMAL_TRICK"
+                    ]
+                  }
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "TRANSFORM_CARD",
+                "materials": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT"
+                  ],
+                  "count": 1,
+                  "rank_condition": {
+                    "op": "GT",
+                    "args": [
+                      {
+                        "ref": "material.rank"
+                      },
+                      {
+                        "op": "CARD_PROPERTY",
+                        "args": [
+                          {
+                            "op": "LAST_CARD",
+                            "args": [
+                              {
+                                "ref": "owner"
+                              },
+                              "MATCH"
+                            ]
+                          },
+                          "rank"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "outputs": [
+                  "NORMAL_TRICK"
+                ],
+                "output_name": {
+                  "ref": "choice.name"
+                },
+                "attribute_policy": {
+                  "suit": "NONE",
+                  "rank": "UNRESOLVED",
+                  "color": "MATERIAL_AGREEMENT"
+                },
+                "validation": [
+                  "NORMAL_TIMING",
+                  "NORMAL_TARGETS",
+                  "NORMAL_DISTANCE",
+                  "NORMAL_QUOTA"
+                ],
+                "targets": {
+                  "ref": "choice.targets"
+                }
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRANSFORMATION",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "op": "STATE",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "rhythm"
+                      ]
+                    },
+                    "ZE"
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "name",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": {
+                    "op": "AVAILABLE_NAMES",
+                    "args": [
+                      "BASIC"
+                    ]
+                  }
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "TRANSFORM_CARD",
+                "materials": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT"
+                  ],
+                  "count": 1,
+                  "rank_condition": {
+                    "op": "LT",
+                    "args": [
+                      {
+                        "ref": "material.rank"
+                      },
+                      {
+                        "op": "CARD_PROPERTY",
+                        "args": [
+                          {
+                            "op": "LAST_CARD",
+                            "args": [
+                              {
+                                "ref": "owner"
+                              },
+                              "MATCH"
+                            ]
+                          },
+                          "rank"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "outputs": [
+                  "BASIC"
+                ],
+                "output_name": {
+                  "ref": "choice.name"
+                },
+                "attribute_policy": {
+                  "suit": "NONE",
+                  "rank": "UNRESOLVED",
+                  "color": "MATERIAL_AGREEMENT"
+                },
+                "validation": [
+                  "NORMAL_TIMING",
+                  "NORMAL_TARGETS",
+                  "NORMAL_DISTANCE",
+                  "NORMAL_QUOTA"
+                ],
+                "targets": {
+                  "ref": "choice.targets"
+                }
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          },
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "CARD_USING"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "PHASE_IS",
+                  "args": [
+                    "PLAY"
+                  ]
+                },
+                {
+                  "op": "AND",
+                  "args": [
+                    {
+                      "op": "EQ",
+                      "args": [
+                        {
+                          "ref": "event.source"
+                        },
+                        {
+                          "ref": "owner"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "EQ",
+                      "args": [
+                        {
+                          "op": "CARD_PROPERTY",
+                          "args": [
+                            {
+                              "op": "EVENT_CARD",
+                              "args": []
+                            },
+                            "rank"
+                          ]
+                        },
+                        {
+                          "op": "CARD_PROPERTY",
+                          "args": [
+                            {
+                              "op": "LAST_CARD",
+                              "args": [
+                                {
+                                  "ref": "owner"
+                                },
+                                "MATCH",
+                                "BEFORE_CURRENT_CARD"
+                              ]
+                            },
+                            "rank"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "SWITCH_STATE",
+                "name": "rhythm",
+                "states": [
+                  "PING",
+                  "ZE"
+                ]
+              },
+              {
+                "op": "RESET_QUOTA",
+                "skill": "悲笳",
+                "scope": "CURRENT_LIMIT_SCOPE"
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B02"
+          },
+          {
+            "activation_type": "TRANSFORMATION",
+            "timing": [
+              {
+                "event": "RESPONSE_WINDOW_OPEN",
+                "responses": [
+                  "无懈可击"
+                ]
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "op": "STATE",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "rhythm"
+                      ]
+                    },
+                    "PING"
+                  ]
+                },
+                {
+                  "op": "IN",
+                  "args": [
+                    {
+                      "ref": "choice.name"
+                    },
+                    [
+                      "无懈可击"
+                    ]
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.response_action"
+                    },
+                    "USE_CARD"
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "name",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": {
+                    "op": "AVAILABLE_NAMES",
+                    "args": [
+                      "NORMAL_TRICK"
+                    ]
+                  }
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "TRANSFORM_CARD",
+                "materials": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT"
+                  ],
+                  "count": 1,
+                  "rank_condition": {
+                    "op": "GT",
+                    "args": [
+                      {
+                        "ref": "material.rank"
+                      },
+                      {
+                        "op": "CARD_PROPERTY",
+                        "args": [
+                          {
+                            "op": "LAST_CARD",
+                            "args": [
+                              {
+                                "ref": "owner"
+                              },
+                              "MATCH"
+                            ]
+                          },
+                          "rank"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "outputs": [
+                  "NORMAL_TRICK"
+                ],
+                "output_name": {
+                  "ref": "choice.name"
+                },
+                "attribute_policy": {
+                  "suit": "NONE",
+                  "rank": "UNRESOLVED",
+                  "color": "MATERIAL_AGREEMENT"
+                },
+                "validation": [
+                  "NORMAL_TIMING",
+                  "NORMAL_TARGETS",
+                  "NORMAL_DISTANCE",
+                  "NORMAL_QUOTA"
+                ],
+                "targets": {
+                  "ref": "choice.targets"
+                }
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B03"
+          },
+          {
+            "activation_type": "TRANSFORMATION",
+            "timing": [
+              {
+                "event": "RESPONSE_WINDOW_OPEN",
+                "responses": [
+                  "闪"
+                ]
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "op": "STATE",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "rhythm"
+                      ]
+                    },
+                    "ZE"
+                  ]
+                },
+                {
+                  "op": "IN",
+                  "args": [
+                    {
+                      "ref": "choice.name"
+                    },
+                    [
+                      "闪"
+                    ]
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.response_action"
+                    },
+                    "USE_CARD"
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "name",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": {
+                    "op": "AVAILABLE_NAMES",
+                    "args": [
+                      "BASIC"
+                    ]
+                  }
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "TRANSFORM_CARD",
+                "materials": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT"
+                  ],
+                  "count": 1,
+                  "rank_condition": {
+                    "op": "LT",
+                    "args": [
+                      {
+                        "ref": "material.rank"
+                      },
+                      {
+                        "op": "CARD_PROPERTY",
+                        "args": [
+                          {
+                            "op": "LAST_CARD",
+                            "args": [
+                              {
+                                "ref": "owner"
+                              },
+                              "MATCH"
+                            ]
+                          },
+                          "rank"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "outputs": [
+                  "BASIC"
+                ],
+                "output_name": {
+                  "ref": "choice.name"
+                },
+                "attribute_policy": {
+                  "suit": "NONE",
+                  "rank": "UNRESOLVED",
+                  "color": "MATERIAL_AGREEMENT"
+                },
+                "validation": [
+                  "NORMAL_TIMING",
+                  "NORMAL_TARGETS",
+                  "NORMAL_DISTANCE",
+                  "NORMAL_QUOTA"
+                ],
+                "targets": {
+                  "ref": "choice.targets"
+                }
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B04"
+          },
+          {
+            "activation_type": "TRANSFORMATION",
+            "timing": [
+              {
+                "event": "DYING_RESPONSE",
+                "responses": [
+                  "桃",
+                  "酒"
+                ]
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "op": "STATE",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "rhythm"
+                      ]
+                    },
+                    "ZE"
+                  ]
+                },
+                {
+                  "op": "IN",
+                  "args": [
+                    {
+                      "ref": "choice.name"
+                    },
+                    [
+                      "桃",
+                      "酒"
+                    ]
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.response_action"
+                    },
+                    "USE_CARD"
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "name",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": {
+                    "op": "AVAILABLE_NAMES",
+                    "args": [
+                      "BASIC"
+                    ]
+                  }
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "TRANSFORM_CARD",
+                "materials": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT"
+                  ],
+                  "count": 1,
+                  "rank_condition": {
+                    "op": "LT",
+                    "args": [
+                      {
+                        "ref": "material.rank"
+                      },
+                      {
+                        "op": "CARD_PROPERTY",
+                        "args": [
+                          {
+                            "op": "LAST_CARD",
+                            "args": [
+                              {
+                                "ref": "owner"
+                              },
+                              "MATCH"
+                            ]
+                          },
+                          "rank"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "outputs": [
+                  "BASIC"
+                ],
+                "output_name": {
+                  "ref": "choice.name"
+                },
+                "attribute_policy": {
+                  "suit": "NONE",
+                  "rank": "UNRESOLVED",
+                  "color": "MATERIAL_AGREEMENT"
+                },
+                "validation": [
+                  "NORMAL_TIMING",
+                  "NORMAL_TARGETS",
+                  "NORMAL_DISTANCE",
+                  "NORMAL_QUOTA"
+                ],
+                "targets": {
+                  "ref": "choice.targets"
+                }
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B05"
+          }
+        ],
+        "state": {
+          "rhythm": {
+            "initial": "PING",
+            "scope": "MATCH"
+          }
+        },
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.蔡文姬.skill_1",
+        "source_sha256": "8025032d2a538fa02a94367c5835648c44bba32ba4226d4273c3f3f95cad6c6a"
+      },
+      "rule_ir_sha256": "118c4bf5fef12ef05a2babeb7753ef59bc3a548fe770f09eb4ff7bb18763675d"
+    },
+    {
+      "skill_id": "ji.蔡文姬.skill_2",
+      "name": "思赋",
+      "source_text": "出牌阶段各限一次，你可以选择一个本回合你使用/未使用过的牌的点数，然后从牌堆中随机获得一张该点数的牌。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "mode",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": [
+                    "USED",
+                    "UNUSED"
+                  ]
+                }
+              },
+              {
+                "id": "rank",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "INTEGER",
+                "optional": false,
+                "selector": {
+                  "min": 1,
+                  "max": 13,
+                  "condition": {
+                    "op": "EQ",
+                    "args": [
+                      {
+                        "op": "IN",
+                        "args": [
+                          {
+                            "ref": "choice.rank"
+                          },
+                          {
+                            "op": "USED_RANKS",
+                            "args": [
+                              {
+                                "ref": "owner"
+                              },
+                              "TURN"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "op": "EQ",
+                        "args": [
+                          {
+                            "ref": "choice.mode"
+                          },
+                          "USED"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "FIND_GAIN",
+                "player": {
+                  "ref": "owner"
+                },
+                "zones": [
+                  "DRAW_PILE"
+                ],
+                "selector": {
+                  "rank": {
+                    "ref": "choice.rank"
+                  }
+                },
+                "count": 1,
+                "selection": "UNIFORM_RANDOM",
+                "on_shortage": "GAIN_AVAILABLE",
+                "result": "gained"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id",
+                  "choice.mode"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.蔡文姬.skill_2",
+        "source_sha256": "fe9511030122c21e5ac5747f794804e4a8e8b3376815813fbee725be7bbe797a"
+      },
+      "rule_ir_sha256": "cfc3106b9ff0e774868711e802376656419e9674c0b45e0f4853d34d6e520bd8"
+    }
+  ],
+  "mechanism_contracts": {}
+}

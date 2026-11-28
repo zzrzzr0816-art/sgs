@@ -1,0 +1,92 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "limited.卞夫人",
+  "display_name": "卞夫人",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "限定",
+  "source_category": "始",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将原始信息/限定/始/卞夫人.txt",
+    "sha256": "2cdc122f11fbf5904b0528e1c6735554ae0670fe4a89ddd0193590e886659106",
+    "raw_text": "卞夫人\r\n\r\n【挽危】 出牌阶段限1次，你可以弃置至多3张手牌，并选择1名其他角色，其摸等同于你弃置数量的牌。若弃置牌的类型均不同，其回复1点体力。\r\n【约俭】 结束阶段，若你的手牌数小于当前体力值，则将手牌数摸至当前体力值。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.卞夫人.skill_1",
+      "display_name": "挽危",
+      "rule_text": "出牌阶段限1次，你可以弃置至多3张手牌，并选择1名其他角色，其摸等同于你弃置数量的牌。若弃置牌的类型均不同，其回复1点体力。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": true,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/始/卞夫人.txt",
+          "source_sha256": "2cdc122f11fbf5904b0528e1c6735554ae0670fe4a89ddd0193590e886659106",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "limited.卞夫人.skill_2",
+      "display_name": "约俭",
+      "rule_text": "结束阶段，若你的手牌数小于当前体力值，则将手牌数摸至当前体力值。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/始/卞夫人.txt",
+          "source_sha256": "2cdc122f11fbf5904b0528e1c6735554ae0670fe4a89ddd0193590e886659106",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [],
+  "source_issues": []
+}

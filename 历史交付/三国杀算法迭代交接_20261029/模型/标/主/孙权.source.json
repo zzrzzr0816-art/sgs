@@ -1,0 +1,192 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "标/主/孙权",
+  "general_id": "standard.sun_quan",
+  "display_name": "孙权",
+  "package": "标",
+  "category": "主",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": "male",
+    "gender_evidence": "user_confirmed_20261007",
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "标",
+      "sub": "主",
+      "name": "孙权",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/标/主/孙权.txt",
+    "sha256": "76ba4df0b1ef35b14eb25ee9c6af4df9adda7dca7b6625418ee27f8f0bf0ba23",
+    "raw_text": "孙权\r\n\r\n【制衡】 出牌阶段限一次，你可以弃置任意张牌，然后摸等量的牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.sun_quan.skill_1",
+      "name": "制衡",
+      "source_text": "出牌阶段限一次，你可以弃置任意张牌，然后摸等量的牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/主/孙权.txt",
+          "source_sha256": "76ba4df0b1ef35b14eb25ee9c6af4df9adda7dca7b6625418ee27f8f0bf0ba23",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "limit": 1,
+        "cards": {
+          "zones": [
+            "HAND",
+            "EQUIPMENT"
+          ],
+          "min": 1,
+          "max": "AVAILABLE"
+        },
+        "costs": [
+          {
+            "op": "DISCARD_SELECTED"
+          }
+        ],
+        "effects": [
+          {
+            "op": "DRAW",
+            "player": {
+              "ref": "owner"
+            },
+            "count": {
+              "op": "SELECTED_COUNT",
+              "args": []
+            }
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_move"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "OPTIONAL_ACTIVE",
+        "triggers": [
+          "PHASE_ACTIVE_WINDOW"
+        ],
+        "conditions": [
+          "owner turn"
+        ],
+        "costs": [
+          "discard selected own cards"
+        ],
+        "targets": [],
+        "effects": [
+          "draw discarded count"
+        ],
+        "usage_limits": {
+          "scope": "PHASE",
+          "count": 1
+        },
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "76ba4df0b1ef35b14eb25ee9c6af4df9adda7dca7b6625418ee27f8f0bf0ba23",
+        "activation_type": "ACTIVE",
+        "timing": [
+          {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          }
+        ]
+      },
+      "rule_notes": [
+        "每个出牌阶段限一次，至少弃1张手牌或装备牌，摸等量牌；判定区和特殊区不能作为此技能成本。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "949443448d30a53102bb536532d84f8327d436b716eabca3b298a946b25515f3",
+        "notes_sha256": "c58f2a490db5bb5b914ec8eab5220e06d5465ab9717a38e5b19f3d4e8a93a120"
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "bindings": {
+            "cards": [
+              "cards"
+            ],
+            "costs": [
+              "costs"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "PHASE"
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

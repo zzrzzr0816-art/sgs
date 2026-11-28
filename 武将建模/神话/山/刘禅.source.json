@@ -1,0 +1,272 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "神话/山/刘禅",
+  "general_id": "myth.刘禅",
+  "display_name": "刘禅",
+  "package": "神话",
+  "category": "山",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "神话",
+      "sub": "山",
+      "name": "刘禅",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/神话/山/刘禅.txt",
+    "sha256": "b3873a025af6cd7f9a0d64056c30e5fc3948b11a6d0e8f43fe5fb27297cbd339",
+    "raw_text": "刘禅\r\n\r\n【享乐】 锁定技，当你成为一名角色使用【杀】的目标后，除非该角色弃置一张基本牌，否则此【杀】对你无效。\r\n【放权】 你可以跳过出牌阶段，若如此做，此回合结束后，你可以弃置一张手牌并令一名其他角色获得一个额外的回合。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myth.刘禅.skill_1",
+      "name": "享乐",
+      "source_text": "锁定技，当你成为一名角色使用【杀】的目标后，除非该角色弃置一张基本牌，否则此【杀】对你无效。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/山/刘禅.txt",
+          "source_sha256": "b3873a025af6cd7f9a0d64056c30e5fc3948b11a6d0e8f43fe5fb27297cbd339",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "AFTER_BECOME_TARGET",
+        "optional": false,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "IN",
+              "args": [
+                {
+                  "ref": "event.payload.card_view.name"
+                },
+                [
+                  "杀",
+                  "火杀",
+                  "雷杀"
+                ]
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "XIANGLE_DEMAND"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_MANDATORY",
+      "timing": [
+        {
+          "event": "AFTER_BECOME_TARGET"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "AFTER_BECOME_TARGET"
+          },
+          "ir_path": [],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [],
+      "rule_notes": [
+        "锁定技，无发动选择；由【杀】的使用者决定是否弃置一张基本牌。",
+        "使用者没有基本牌手牌时不能弃置，此【杀】直接对刘禅无效。",
+        "无效只作用于刘禅这一个目标：【杀】本身仍被使用并结算，其他目标不受影响。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "6a0b3f4019972efd0fa2d4e949546c647700d9ae3aafacdfbdd4548ecd91c29c",
+        "notes_sha256": "3b25258feb36a4dd2927e18636d8b1d2dc556dec36bad4f2ce7ae5a4eed55add"
+      }
+    },
+    {
+      "skill_id": "myth.刘禅.skill_2",
+      "name": "放权",
+      "source_text": "你可以跳过出牌阶段，若如此做，此回合结束后，你可以弃置一张手牌并令一名其他角色获得一个额外的回合。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/山/刘禅.txt",
+          "source_sha256": "b3873a025af6cd7f9a0d64056c30e5fc3948b11a6d0e8f43fe5fb27297cbd339",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "effects": [
+          {
+            "op": "FANGQUAN_SKIP"
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "TURN_END",
+            "optional": true,
+            "when": {
+              "op": "FANGQUAN_ARMED"
+            },
+            "choice_cards": {
+              "zones": [
+                "HAND"
+              ],
+              "min": 1,
+              "max": 1
+            },
+            "choice_target": {
+              "living": true,
+              "other": true
+            },
+            "effects": [
+              {
+                "op": "DISCARD_SELECTED"
+              },
+              {
+                "op": "FANGQUAN_GRANT",
+                "target": {
+                  "ref": "args.target"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        },
+        {
+          "event": "TURN_END"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "bindings": {
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": null,
+            "scope": null
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "TURN_END"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "choice_cards": [
+              "listeners",
+              0,
+              "choice_cards"
+            ],
+            "choice_target": [
+              "listeners",
+              0,
+              "choice_target"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [],
+      "rule_notes": [
+        "出牌阶段主动发动，发动后当前出牌阶段立即结束，不能再使用牌或发动其他主动技。",
+        "额外回合在本回合结束后立即进行，不增加正常回合计数。",
+        "弃牌与指定角色都在回合结束时决定；此时若已无手牌则无法完成该分支。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "8ce0ddda8ee751664e28f98b50099c35fb6a4cb624fdd3c404fd3118d9bfc1ee",
+        "notes_sha256": "991b07c4f45587ba243d259745956e2ad87cc7497d74f80eee246570a91e029e"
+      }
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "一将/将2/公孙瓒",
+  "general_id": "annual.公孙瓒",
+  "display_name": "公孙瓒",
+  "package": "一将",
+  "category": "将2",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "一将",
+      "sub": "将2",
+      "name": "公孙瓒",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/一将/将2/公孙瓒.txt",
+    "sha256": "18f52f6d0eaa2a6007cadcdd24cdb681cd260375fe92ee523b9b540b6de16a67",
+    "raw_text": "公孙瓒\r\n\r\n【义从】 锁定技，若你的体力值不小于2，你计算与其他角色的距离-1；若你的体力值不大于2，其他角色计算与你的距离+1。\r\n【趫猛】 趫[qiáo]猛，当你使用黑色【杀】指定一名角色为目标后，你可以弃置其一张牌，然后若此牌为装备牌，你获得之。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "annual.公孙瓒.skill_1",
+      "name": "义从",
+      "source_text": "锁定技，若你的体力值不小于2，你计算与其他角色的距离-1；若你的体力值不大于2，其他角色计算与你的距离+1。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/一将/将2/公孙瓒.txt",
+          "source_sha256": "18f52f6d0eaa2a6007cadcdd24cdb681cd260375fe92ee523b9b540b6de16a67",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "hp"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "annual.公孙瓒.skill_2",
+      "name": "趫猛",
+      "source_text": "趫[qiáo]猛，当你使用黑色【杀】指定一名角色为目标后，你可以弃置其一张牌，然后若此牌为装备牌，你获得之。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/一将/将2/公孙瓒.txt",
+          "source_sha256": "18f52f6d0eaa2a6007cadcdd24cdb681cd260375fe92ee523b9b540b6de16a67",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

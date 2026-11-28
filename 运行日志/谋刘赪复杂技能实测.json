@@ -1,0 +1,5271 @@
+{
+  "scenario": "残局测试：P1谋刘赪已有1枚椎，杀与铁索，青釭剑；敌P2两血空手带绝影，P3已阵亡；队友P4中乐。初始椎来自此前对局。体力上限4为测试参数。牌堆不向模型公开。",
+  "decisions": [
+    {
+      "action": {
+        "candidate_id": "A001",
+        "type": "use_card",
+        "actor": "P1",
+        "targets": [
+          "P2"
+        ],
+        "card_uid": "golden.card_06.copy_30",
+        "effective_card_name": "杀"
+      },
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A001",
+        "reason_short": "对0手张飞出杀必中（2→1）并触发掠影抽牌、可拆P4的乐，再接铁索连环触发莺舞虚拟杀补刀，本回合可确定击杀P2终结对局。",
+        "team_intent": "本回合按杀P2→掠影/铁索莺舞两段伤害击杀0手P2终结对局；若出现意外救援，则改拆绝影留杀等P4行动配合。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "high",
+        "request_number": 2,
+        "elapsed_ms": 35464,
+        "usage": {
+          "prompt_tokens": 5670,
+          "completion_tokens": 8106,
+          "total_tokens": 13776
+        },
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A001",
+              "plan": "先杀P2：其0手无闪，2→1；掠影抽1并拆P4乐。再铁索P2+P4触发莺舞，虚拟杀P2补刀，濒死无人救则终局。",
+              "gain": "终局机会：杀+虚拟杀两段1伤，P2 2→0；合计我耗杀、铁索各1，P2失2血，P4乐被拆。条件：P2无桃/无懈且P4不救，当前可见成立。",
+              "risk": "风险：若P2有未知桃或无懈则补刀可能被阻，但P2手0、P3死，公开无救援；失败则P2留1血下回合摸2，P4乐若未拆将跳过。",
+              "replan_when": "若P2未被击杀或出现救援，则改用掠影拆P2绝影并留杀，等P4正常摸牌后配合烈弓再杀。"
+            },
+            {
+              "first_candidate_id": "A003",
+              "plan": "重铸铁索摸1，不净增牌；若得杀/补刀锦囊再攻P2，否则用现杀打P2触发掠影，拆P4乐后结束。",
+              "gain": "过程收益：重铸仅换牌，杀P2条件命中2→1，掠影抽1并拆P4乐；无确定减员，仅保留未知摸牌机会。",
+              "risk": "风险：消耗铁索，失去本回合铁索双目标触发莺舞的第二段；P2下回合摸2有咆哮，P4仍可能被乐跳过。",
+              "replan_when": "若重铸得杀或可补刀牌，改走A001式杀+铁索两段；若得桃/无懈且P2不可杀，则留防保P4。"
+            },
+            {
+              "first_candidate_id": "A000",
+              "plan": "结束出牌，保留杀、铁索与椎1；P2先动，P4大概率判乐跳过，下回合再找集火窗口。",
+              "gain": "过程收益：保留杀、铁索和椎1，不冒本回合消耗；但无伤害、无拆乐，P2下回合可摸2回血或进攻。",
+              "risk": "风险：P2张飞咆哮，摸2后可能多杀反打；P4被乐跳过出牌，我方下一击杀窗口延后。",
+              "replan_when": "若P2回合后血线/手牌仍可击杀，下回合用杀+铁索两段；若P4被压血则优先拆绝影/救援。"
+            }
+          ],
+          "preferred_candidate_id": "A001",
+          "matchup_analysis": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "limited.谋刘赪.skill_1",
+                "limited.谋刘赪.skill_2"
+              ],
+              "threat_or_synergy": "自己：椎1，杀/锦囊每个目标+1；满2抽1并可拆或虚拟杀。当前杀P2得2可掠影拆乐，铁索双目标再触发莺舞补刀。",
+              "response_plan": "按杀P2→掠影拆P4乐→铁索P2+P4→莺舞杀P2执行；若P2未被击杀再留椎防反打。"
+            },
+            {
+              "player": "P2",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "敌方：2血0手，绝影+1；咆哮无杀次数，蛇矛两牌当无距离杀。若活到下回合摸2可多杀反打。",
+              "response_plan": "本回合优先击杀：杀无闪，铁索+莺舞虚拟杀补刀；若不能杀则拆绝影并留防。"
+            },
+            {
+              "player": "P4",
+              "skill_ids": [
+                "standard.huang_zhong.skill_1"
+              ],
+              "threat_or_synergy": "队友：4血0手，头上乐非红桃将跳过出牌。烈弓杀无距离，但禁闪需其手牌数≥目标。",
+              "response_plan": "本线先杀P2终局可无视乐；若未终局，用掠影拆其乐，勿把0手当防御。"
+            }
+          ]
+        },
+        "planning_call": {
+          "requested_model": "deepseek-flash",
+          "returned_model": "deepseek-flash",
+          "thinking_enabled": true,
+          "reasoning_observed": true,
+          "reasoning_effort": "high",
+          "request_number": 1,
+          "elapsed_ms": 67733,
+          "usage": {
+            "prompt_tokens": 5060,
+            "completion_tokens": 13154,
+            "total_tokens": 18214
+          }
+        }
+      },
+      "marks_before": 1,
+      "marks_after": 2,
+      "events": [
+        {
+          "event_id": "E1",
+          "parent_event_id": null,
+          "timing_id": "use_declared",
+          "actor": "P1",
+          "card_name": "杀"
+        },
+        {
+          "event_id": "E2",
+          "parent_event_id": null,
+          "timing_id": "card_using",
+          "actor": "P1",
+          "card_name": "杀",
+          "card_uids": [
+            "golden.card_06.copy_30"
+          ]
+        },
+        {
+          "event_id": "E3",
+          "parent_event_id": null,
+          "timing_id": "finish_use_queued",
+          "actor": "P1",
+          "card_uids": [
+            "golden.card_06.copy_30"
+          ],
+          "use_id": "E2"
+        },
+        {
+          "event_id": "E4",
+          "parent_event_id": null,
+          "timing_id": "target_specifying",
+          "actor": "P1",
+          "target": "P2",
+          "use_id": "E2"
+        },
+        {
+          "event_id": "E5",
+          "parent_event_id": null,
+          "timing_id": "target_confirming",
+          "actor": "P2",
+          "source": "P1",
+          "use_id": "E2"
+        },
+        {
+          "event_id": "E6",
+          "parent_event_id": null,
+          "timing_id": "target_specified",
+          "actor": "P1",
+          "target": "P2",
+          "use_id": "E2"
+        },
+        {
+          "event_id": "E7",
+          "parent_event_id": null,
+          "timing_id": "mark_changed",
+          "actor": "P1",
+          "mark": "椎",
+          "before": 1,
+          "after": 2,
+          "reason": "掠影",
+          "use_id": "E2",
+          "target": "P2"
+        },
+        {
+          "event_id": "E8",
+          "parent_event_id": null,
+          "timing_id": "target_confirmed",
+          "actor": "P2",
+          "source": "P1",
+          "use_id": "E2"
+        },
+        {
+          "event_id": "E9",
+          "parent_event_id": null,
+          "timing_id": "slash_queued",
+          "source": "P1",
+          "target": "P2",
+          "amount": 1,
+          "use_id": "E2",
+          "card_name": "杀",
+          "color": "red",
+          "nature": "normal",
+          "ignore_armor": true,
+          "forbid_dodge": false,
+          "source_hand_count": 1,
+          "target_hand_count": 0
+        },
+        {
+          "event_id": "E10",
+          "parent_event_id": "E9",
+          "timing_id": "response_opened",
+          "actor": "P2",
+          "target": "P2",
+          "kind": "slash"
+        }
+      ]
+    },
+    {
+      "action": {
+        "candidate_id": "A000",
+        "type": "decline_response",
+        "actor": "P2",
+        "targets": []
+      },
+      "decision": {
+        "source": "forced_rule",
+        "reason_short": "当前只有一个合法动作。",
+        "team_intent": ""
+      },
+      "marks_before": 2,
+      "marks_after": 0,
+      "events": [
+        {
+          "event_id": "E11",
+          "parent_event_id": "E9",
+          "timing_id": "damage_queued",
+          "source": "P1",
+          "target": "P2",
+          "amount": 1,
+          "card_name": "杀",
+          "color": "red",
+          "nature": "normal",
+          "ignore_armor": true
+        },
+        {
+          "event_id": "E12",
+          "parent_event_id": "E11",
+          "timing_id": "damage_after",
+          "target": "P2",
+          "source": "P1",
+          "amount": 1,
+          "nature": "normal"
+        },
+        {
+          "event_id": "E13",
+          "parent_event_id": "E3",
+          "timing_id": "use_finished",
+          "actor": "P1",
+          "use_id": "E2"
+        },
+        {
+          "event_id": "E14",
+          "parent_event_id": "E3",
+          "timing_id": "mark_changed",
+          "actor": "P1",
+          "mark": "椎",
+          "before": 2,
+          "after": 0,
+          "reason": "skill_cost",
+          "source_skill": "limited.谋刘赪.skill_1"
+        },
+        {
+          "event_id": "E15",
+          "parent_event_id": "E3",
+          "timing_id": "skill_triggered",
+          "actor": "P1",
+          "source_skill": "limited.谋刘赪.skill_1",
+          "use_id": "E2"
+        },
+        {
+          "event_id": "E16",
+          "parent_event_id": "E3",
+          "timing_id": "liucheng_followup_queued",
+          "actor": "P1",
+          "card_name": "过河拆桥",
+          "source_skill": "limited.谋刘赪.skill_1"
+        },
+        {
+          "event_id": "E17",
+          "parent_event_id": "E3",
+          "timing_id": "draw_queued",
+          "actor": "P1",
+          "amount": 1
+        },
+        {
+          "event_id": "E18",
+          "parent_event_id": "E17",
+          "timing_id": "cards_drawn",
+          "actor": "P1",
+          "card_uids": [
+            "golden.card_05.copy_07"
+          ]
+        },
+        {
+          "event_id": "E19",
+          "parent_event_id": "E16",
+          "timing_id": "response_opened",
+          "actor": "P1",
+          "target": "P1",
+          "kind": "skill_choice"
+        }
+      ]
+    },
+    {
+      "action": {
+        "candidate_id": "A002",
+        "actor": "P1",
+        "targets": [
+          "P4"
+        ],
+        "type": "use_card",
+        "effective_card_name": "过河拆桥",
+        "virtual": true,
+        "subcards": [],
+        "source_skill": "limited.谋刘赪.skill_1",
+        "quota_policy": "not_applicable",
+        "context": {
+          "window_id": "W19"
+        }
+      },
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A002",
+        "reason_short": "用掠影虚拟拆移除P4判定区的乐不思蜀，解除我方被控并保住黄忠下回合输出；该普通锦囊仍为莺舞再积1椎，配合铁索凑满2椎触发虚拟杀，P2空手1血必中即终局。绝影并不阻挡我方杀（P1青釭剑范围2可及距离2，P4烈弓无距离），拆P2价值远低。",
+        "team_intent": "本回合以铁索连环指定P2凑第2椎触发莺舞，摸1后虚拟无次数杀击杀空手1血P2终结；若未终结，则靠已解乐的P4烈弓与P1下回合继续集火P2。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "high",
+        "request_number": 4,
+        "elapsed_ms": 98184,
+        "usage": {
+          "prompt_tokens": 6532,
+          "completion_tokens": 21136,
+          "total_tokens": 27668
+        },
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A001",
+              "plan": "选A001拆P2绝影，再以铁索连环指定P2触发莺舞，摸1后虚拟杀P2；若命中则P2进入濒死，敌方无救援即终局。",
+              "gain": "终局机会：P1拆P2绝影敌装-1；铁索耗1手牌；莺舞摸1。虚拟杀命中则P2 hp1→0，濒死无桃即死亡，敌方全灭，团队终局胜。",
+              "risk": "风险：P2手牌0，拆无无懈；虚拟杀仅防隐藏桃/酒救回。若未杀成，P2下回合咆哮可能反打，我耗铁索且P4仍被乐。",
+              "replan_when": "若P2被救回或虚拟杀未命中，转拆P4乐不思蜀或拆P2剩余装备，保留P4出牌配合。"
+            },
+            {
+              "first_candidate_id": "A002",
+              "plan": "选A002拆P4乐不思蜀，再铁索P2触发莺舞，摸1后虚拟杀P2；若命中则P2濒死，敌方无救援即终局。",
+              "gain": "终局机会：P4判定区乐-1，若未终局则P4下回合可正常出牌；虚拟杀命中P2 hp1→0，敌方全灭，团队终局胜。",
+              "risk": "风险：P2留绝影，虚拟杀需距离2；若P2有闪/救回则杀败，我耗铁索，P2下回合咆哮反打，P4仍可能被集火。",
+              "replan_when": "若杀不中或P2被救，转拆P2绝影并留闪/桃保护P4，等待P4烈弓接续击杀。"
+            },
+            {
+              "first_candidate_id": "A000",
+              "plan": "选A000不拆，铁索连环指定P2和P4凑2椎，触发莺舞摸1后虚拟杀P2；若命中则P2濒死，敌方无救援即终局。",
+              "gain": "终局机会：不用技能拆；铁索耗1手牌并连P2/P4；莺舞摸1。虚拟杀命中P2 hp1→0，敌方全灭，团队终局胜。",
+              "risk": "风险：P2留绝影，虚拟杀需距离2；若杀不中，P4被链，后续属性伤害可能传导我方，且P4乐未解。",
+              "replan_when": "若杀不中或P2被救，转拆P4乐或拆P2绝影，重新评估是否留闪防P2咆哮。"
+            }
+          ],
+          "preferred_candidate_id": "A001",
+          "matchup_analysis": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "limited.谋刘赪.skill_1",
+                "limited.谋刘赪.skill_2"
+              ],
+              "threat_or_synergy": "谋刘赪杀/普通锦囊积椎，满2摸1并虚拟拆/杀；当前椎0，可用虚拟拆+铁索凑2触发莺舞，虚拟杀P2。",
+              "response_plan": "优先A001拆P2绝影，铁索P2触发莺舞虚拟杀P2；若未杀成，留闪防P2下回合咆哮，配合P4烈弓。"
+            },
+            {
+              "player": "P2",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "张飞咆哮无杀次数限制，蛇矛两张当无距离杀；P2现hp1手牌0，下回合若摸到杀可爆发，须优先击杀。",
+              "response_plan": "当前用A001拆其绝影并虚拟杀击杀；若未杀成，P4黄忠烈弓可无距离杀，需优先集火P2并留救援。"
+            },
+            {
+              "player": "P4",
+              "skill_ids": [
+                "standard.huang_zhong.skill_1"
+              ],
+              "threat_or_synergy": "黄忠烈弓杀无距离，手牌≥目标时禁闪；P4现hp4手牌0且有乐不思蜀，若解乐可下回合摸2并输出P2。",
+              "response_plan": "若本回合不能终局，应拆P4乐使其正常出牌；P4烈弓可接续杀P2，需为其留救援/无懈。"
+            }
+          ]
+        },
+        "planning_call": {
+          "requested_model": "deepseek-flash",
+          "returned_model": "deepseek-flash",
+          "thinking_enabled": true,
+          "reasoning_observed": true,
+          "reasoning_effort": "high",
+          "request_number": 3,
+          "elapsed_ms": 69864,
+          "usage": {
+            "prompt_tokens": 5891,
+            "completion_tokens": 15020,
+            "total_tokens": 20911
+          }
+        }
+      },
+      "marks_before": 0,
+      "marks_after": 1,
+      "events": [
+        {
+          "event_id": "E20",
+          "parent_event_id": "E16",
+          "timing_id": "card_using",
+          "actor": "P1",
+          "card_name": "过河拆桥",
+          "card_uids": [],
+          "virtual": true,
+          "source_skill": "limited.谋刘赪.skill_1"
+        },
+        {
+          "event_id": "E21",
+          "parent_event_id": "E16",
+          "timing_id": "finish_use_queued",
+          "actor": "P1",
+          "card_uids": [],
+          "use_id": "E20"
+        },
+        {
+          "event_id": "E22",
+          "parent_event_id": "E16",
+          "timing_id": "target_specified",
+          "actor": "P1",
+          "target": "P4",
+          "use_id": "E20"
+        },
+        {
+          "event_id": "E23",
+          "parent_event_id": "E16",
+          "timing_id": "mark_changed",
+          "actor": "P1",
+          "mark": "椎",
+          "before": 0,
+          "after": 1,
+          "reason": "莺舞",
+          "use_id": "E20",
+          "target": "P4"
+        },
+        {
+          "event_id": "E24",
+          "parent_event_id": "E16",
+          "timing_id": "trick_gate_queued",
+          "effect": {
+            "kind": "trick_effect",
+            "event_id": "E20",
+            "source": "P1",
+            "target": "P4",
+            "card_name": "过河拆桥",
+            "use_id": "E20"
+          }
+        },
+        {
+          "event_id": "E25",
+          "parent_event_id": "E20",
+          "timing_id": "trick_effect",
+          "actor": "P1",
+          "target": "P4",
+          "card_name": "过河拆桥"
+        },
+        {
+          "event_id": "E26",
+          "parent_event_id": "E20",
+          "timing_id": "response_opened",
+          "actor": "P1",
+          "target": "P4",
+          "kind": "trick_choice"
+        }
+      ]
+    },
+    {
+      "action": {
+        "candidate_id": "A000",
+        "actor": "P1",
+        "targets": [],
+        "type": "choose_cards",
+        "zone": "judgment",
+        "selected_uid": "golden.card_32.copy_01",
+        "context": {
+          "window_id": "W26"
+        }
+      },
+      "decision": {
+        "source": "forced_rule",
+        "reason_short": "当前只有一个合法动作。",
+        "team_intent": "本回合以铁索连环指定P2凑第2椎触发莺舞，摸1后虚拟无次数杀击杀空手1血P2终结；若未终结，则靠已解乐的P4烈弓与P1下回合继续集火P2。"
+      },
+      "marks_before": 1,
+      "marks_after": 1,
+      "events": [
+        {
+          "event_id": "E27",
+          "parent_event_id": "E20",
+          "timing_id": "cards_discarded",
+          "actor": "P4",
+          "target": "P4",
+          "card_uids": [
+            "golden.card_32.copy_01"
+          ],
+          "from_zone": "judgment",
+          "hidden_transfer": false
+        },
+        {
+          "event_id": "E28",
+          "parent_event_id": "E21",
+          "timing_id": "use_finished",
+          "actor": "P1",
+          "use_id": "E20"
+        }
+      ]
+    },
+    {
+      "action": {
+        "candidate_id": "A003",
+        "type": "use_card",
+        "actor": "P1",
+        "targets": [
+          "P2"
+        ],
+        "card_uid": "golden.card_29.copy_06",
+        "effective_card_name": "铁索连环"
+      },
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A003",
+        "reason_short": "铁索指定唯一存活敌人P2凑满2椎触发莺舞，摸1后虚拟无次数杀；P2空手1血无防具，青釭剑范围2可及且无法闪/无懈，命中即敌方全灭。",
+        "team_intent": "本回合用铁索+莺舞虚拟杀终结P2；若出现未预见的响应，保留闪并让P4下回合补刀。 ",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "high",
+        "request_number": 6,
+        "elapsed_ms": 9523,
+        "usage": {
+          "prompt_tokens": 6436,
+          "completion_tokens": 1667,
+          "total_tokens": 8103
+        },
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A003",
+              "plan": "铁索指定P2，触发莺舞：摸1并视为对其使用无次数限制杀；P2空手1血，青釭剑范围2可及，杀必中，若无人救则击杀P2终局。",
+              "gain": "我方消耗铁索1张，莺舞摸1张；敌方P2受1伤害进入濒死，无手牌无救援则死亡，敌方全灭。",
+              "risk": "铁索为锦囊，若被无懈则莺舞不触发；但P2手牌0、P3已死，可见无无懈来源。虚拟杀无闪响应，风险极低。",
+              "replan_when": "若P2非空手、有防具或桃，或铁索被无懈，则改为重铸/结束出牌，等下回合集火。"
+            },
+            {
+              "first_candidate_id": "A001",
+              "plan": "重铸铁索摸1张未知牌，保留闪，结束出牌；等P2下回合动作后再由P4/P1接续。",
+              "gain": "我方手牌净不增（弃1摸1），保留闪可防P2可能的杀；无确定敌方减员。",
+              "risk": "放弃当前击杀，P2下回合摸2，张飞咆哮可多杀，可能反杀P1或P4；我方失去可靠终局机会。",
+              "replan_when": "若重铸摸到杀或锦囊可补刀，或P2回合后仍1血且无防具，则再集火P2。"
+            },
+            {
+              "first_candidate_id": "A000",
+              "plan": "结束出牌，保留铁索和闪；让P4先行动，P2下回合摸牌后再判断。",
+              "gain": "保留铁索未来可凑椎，闪保护自己；无确定资源变化，无敌方减员。",
+              "risk": "P2先行动，摸2后咆哮可能连续杀，我方可能掉血甚至减员；当前确定击杀机会被放弃。",
+              "replan_when": "若P2回合未威胁或P4摸到杀/锦囊，则下回合用铁索+虚拟杀击杀P2。"
+            }
+          ],
+          "preferred_candidate_id": "A003",
+          "matchup_analysis": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "limited.谋刘赪.skill_1",
+                "limited.谋刘赪.skill_2"
+              ],
+              "threat_or_synergy": "当前椎1，铁索为普通锦囊可触发莺舞凑2椎，摸1并虚拟无次数杀；已用普通杀，虚拟杀不受次数限制。",
+              "response_plan": "用铁索指定P2触发莺舞，虚拟杀击杀空手1血P2；保留闪防P2回合。"
+            },
+            {
+              "player": "P2",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "1血0手牌，下回合摸2；咆哮无杀次数，蛇矛两牌当无距离杀，若存活可反打。",
+              "response_plan": "必须本回合击杀；铁索+莺舞虚拟杀，P2无手牌不能闪或无懈。"
+            },
+            {
+              "player": "P4",
+              "skill_ids": [
+                "standard.huang_zhong.skill_1"
+              ],
+              "threat_or_synergy": "队友4血0手牌；烈弓杀无距离，手牌数≥目标时可禁闪，但当前0手牌需摸牌。",
+              "response_plan": "若P1未击杀，P4下回合摸2用烈弓补刀P2；当前可被铁索横置但无碍。"
+            }
+          ]
+        },
+        "planning_call": {
+          "requested_model": "deepseek-flash",
+          "returned_model": "deepseek-flash",
+          "thinking_enabled": true,
+          "reasoning_observed": true,
+          "reasoning_effort": "high",
+          "request_number": 5,
+          "elapsed_ms": 28172,
+          "usage": {
+            "prompt_tokens": 5971,
+            "completion_tokens": 5872,
+            "total_tokens": 11843
+          }
+        }
+      },
+      "marks_before": 1,
+      "marks_after": 0,
+      "events": [
+        {
+          "event_id": "E29",
+          "parent_event_id": null,
+          "timing_id": "use_declared",
+          "actor": "P1",
+          "card_name": "铁索连环"
+        },
+        {
+          "event_id": "E30",
+          "parent_event_id": null,
+          "timing_id": "card_using",
+          "actor": "P1",
+          "card_name": "铁索连环",
+          "card_uids": [
+            "golden.card_29.copy_06"
+          ]
+        },
+        {
+          "event_id": "E31",
+          "parent_event_id": null,
+          "timing_id": "finish_use_queued",
+          "actor": "P1",
+          "card_uids": [
+            "golden.card_29.copy_06"
+          ],
+          "use_id": "E30"
+        },
+        {
+          "event_id": "E32",
+          "parent_event_id": null,
+          "timing_id": "target_specified",
+          "actor": "P1",
+          "target": "P2",
+          "use_id": "E30"
+        },
+        {
+          "event_id": "E33",
+          "parent_event_id": null,
+          "timing_id": "mark_changed",
+          "actor": "P1",
+          "mark": "椎",
+          "before": 1,
+          "after": 2,
+          "reason": "莺舞",
+          "use_id": "E30",
+          "target": "P2"
+        },
+        {
+          "event_id": "E34",
+          "parent_event_id": null,
+          "timing_id": "trick_gate_queued",
+          "effect": {
+            "kind": "trick_effect",
+            "event_id": "E30",
+            "source": "P1",
+            "target": "P2",
+            "card_name": "铁索连环",
+            "use_id": "E30"
+          }
+        },
+        {
+          "event_id": "E35",
+          "parent_event_id": "E30",
+          "timing_id": "trick_effect",
+          "actor": "P1",
+          "target": "P2",
+          "card_name": "铁索连环"
+        },
+        {
+          "event_id": "E36",
+          "parent_event_id": "E30",
+          "timing_id": "chain_changed",
+          "target": "P2",
+          "chained": true
+        },
+        {
+          "event_id": "E37",
+          "parent_event_id": "E31",
+          "timing_id": "use_finished",
+          "actor": "P1",
+          "use_id": "E30"
+        },
+        {
+          "event_id": "E38",
+          "parent_event_id": "E31",
+          "timing_id": "mark_changed",
+          "actor": "P1",
+          "mark": "椎",
+          "before": 2,
+          "after": 0,
+          "reason": "skill_cost",
+          "source_skill": "limited.谋刘赪.skill_2"
+        },
+        {
+          "event_id": "E39",
+          "parent_event_id": "E31",
+          "timing_id": "skill_triggered",
+          "actor": "P1",
+          "source_skill": "limited.谋刘赪.skill_2",
+          "use_id": "E30"
+        },
+        {
+          "event_id": "E40",
+          "parent_event_id": "E31",
+          "timing_id": "liucheng_followup_queued",
+          "actor": "P1",
+          "card_name": "杀",
+          "source_skill": "limited.谋刘赪.skill_2"
+        },
+        {
+          "event_id": "E41",
+          "parent_event_id": "E31",
+          "timing_id": "draw_queued",
+          "actor": "P1",
+          "amount": 1
+        },
+        {
+          "event_id": "E42",
+          "parent_event_id": "E41",
+          "timing_id": "cards_drawn",
+          "actor": "P1",
+          "card_uids": [
+            "golden.card_05.copy_17"
+          ]
+        },
+        {
+          "event_id": "E43",
+          "parent_event_id": "E40",
+          "timing_id": "response_opened",
+          "actor": "P1",
+          "target": "P1",
+          "kind": "skill_choice"
+        }
+      ]
+    },
+    {
+      "action": {
+        "candidate_id": "A001",
+        "actor": "P1",
+        "targets": [
+          "P2"
+        ],
+        "type": "use_card",
+        "effective_card_name": "杀",
+        "virtual": true,
+        "subcards": [],
+        "source_skill": "limited.谋刘赪.skill_2",
+        "quota_policy": "ignore_limit_count_use",
+        "context": {
+          "window_id": "W43"
+        }
+      },
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A001",
+        "reason_short": "P2仅1血且手牌为0，无法出闪或桃，P3已死不能救援；青釭剑范围2可越过绝影命中，此杀能直接击杀P2终结对局。",
+        "team_intent": "立即用莺舞虚拟杀击杀P2；若出现异常未死亡，则保留两闪并让P4下回合补刀。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "high",
+        "request_number": 8,
+        "elapsed_ms": 5398,
+        "usage": {
+          "prompt_tokens": 6270,
+          "completion_tokens": 895,
+          "total_tokens": 7165
+        },
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A001",
+              "plan": "莺舞追加虚拟杀指P2；青釭剑范围2抵绝影，P2手0无闪，P4手0待机，击杀后终局。",
+              "gain": "终局机会/减员机会：按公开合计我方8血2牌，敌1血0牌；P2血1→0，P1耗0实体牌，P4无伤，敌仅P2可动且无救援，合计确认后团队胜。",
+              "risk": "P2手0无法闪/桃，P3死不能救；无懈不可响应杀。若异常救回，P1仅耗虚拟杀0牌，P2下回合先动可咆哮反打，P4无手。",
+              "replan_when": "若结算显示P2未死亡或有桃救回，则转A000保两闪，P4下回合烈弓补刀；若P2获防具则考虑拆顺。"
+            },
+            {
+              "first_candidate_id": "A000",
+              "plan": "不发动莺舞杀，保留两闪和青釭剑，结束出牌；P2先于P4行动，观察其摸2后是否出杀，P4烈弓待补。",
+              "gain": "过程收益：按公开合计P2仍1血0牌，P1保留2闪，P4无伤，未减员；仅保防御和等待P4接续。",
+              "risk": "P2下回合先摸2未知，张飞咆哮多杀可打P4/P1；P1两闪可自保但不能替P4闪；错过本回合必杀，敌方可能回血或拆控。",
+              "replan_when": "若P2摸牌后无杀或P4烈弓可击杀，则让P4补刀；若P2获桃/防具/回复，则优先拆顺其关键牌。"
+            },
+            {
+              "first_candidate_id": "A002",
+              "plan": "不取；若选则莺舞虚拟杀指P4，P4手0必吃1伤，P1得1椎，P2仍1血，无终局推进。",
+              "gain": "过程收益：P1得1椎，P4血4→3，P2仍1血0牌；我方合计-1血，无减员/终局收益。",
+              "risk": "P4手0无法闪，必掉血；P2仍1血且下回合先动，可咆哮反打；我方净损血且未推进终局。",
+              "replan_when": "若误选后P4濒危或P2将获回复/装备，立即停杀P4，保留闪给P2反打，改让P4烈弓补刀。"
+            }
+          ],
+          "preferred_candidate_id": "A001",
+          "matchup_analysis": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "limited.谋刘赪.skill_1",
+                "limited.谋刘赪.skill_2"
+              ],
+              "threat_or_synergy": "椎0；莺舞追加杀可无次数限制指P2，掠影使杀得椎；青釭剑范围2抵绝影。",
+              "response_plan": "选A001虚拟杀P2；不选A002伤P4；若P2未死，保留两闪，等P4烈弓补刀。"
+            },
+            {
+              "player": "P2",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "血1手0，绝影+1距；咆哮无杀次数，蛇矛需两牌当杀；若存活下回合先动可多杀。",
+              "response_plan": "用A001在P2行动前杀；P2无手不能闪/桃，P3已死不能救；无懈不响应杀。"
+            },
+            {
+              "player": "P4",
+              "skill_ids": [
+                "standard.huang_zhong.skill_1"
+              ],
+              "threat_or_synergy": "手0血4；烈弓杀无距离，手牌≥目标时禁闪；但当前无杀，需摸牌后接续。",
+              "response_plan": "P1先A001杀P2；若未死，P4在P2行动后摸牌，烈弓补杀；P1闪只保护自己。"
+            }
+          ]
+        },
+        "planning_call": {
+          "requested_model": "deepseek-flash",
+          "returned_model": "deepseek-flash",
+          "thinking_enabled": true,
+          "reasoning_observed": true,
+          "reasoning_effort": "high",
+          "request_number": 7,
+          "elapsed_ms": 36694,
+          "usage": {
+            "prompt_tokens": 5666,
+            "completion_tokens": 7078,
+            "total_tokens": 12744
+          }
+        }
+      },
+      "marks_before": 0,
+      "marks_after": 1,
+      "events": [
+        {
+          "event_id": "E44",
+          "parent_event_id": "E40",
+          "timing_id": "card_using",
+          "actor": "P1",
+          "card_name": "杀",
+          "card_uids": [],
+          "virtual": true,
+          "source_skill": "limited.谋刘赪.skill_2"
+        },
+        {
+          "event_id": "E45",
+          "parent_event_id": "E40",
+          "timing_id": "finish_use_queued",
+          "actor": "P1",
+          "card_uids": [],
+          "use_id": "E44"
+        },
+        {
+          "event_id": "E46",
+          "parent_event_id": "E40",
+          "timing_id": "target_specified",
+          "actor": "P1",
+          "target": "P2",
+          "use_id": "E44"
+        },
+        {
+          "event_id": "E47",
+          "parent_event_id": "E40",
+          "timing_id": "mark_changed",
+          "actor": "P1",
+          "mark": "椎",
+          "before": 0,
+          "after": 1,
+          "reason": "掠影",
+          "use_id": "E44",
+          "target": "P2"
+        },
+        {
+          "event_id": "E48",
+          "parent_event_id": "E40",
+          "timing_id": "slash_queued",
+          "source": "P1",
+          "target": "P2",
+          "amount": 1,
+          "use_id": "E44",
+          "card_name": "杀",
+          "color": null,
+          "nature": "normal",
+          "ignore_armor": true,
+          "forbid_dodge": false,
+          "source_hand_count": 2,
+          "target_hand_count": 0
+        },
+        {
+          "event_id": "E49",
+          "parent_event_id": "E48",
+          "timing_id": "response_opened",
+          "actor": "P2",
+          "target": "P2",
+          "kind": "slash"
+        }
+      ]
+    },
+    {
+      "action": {
+        "candidate_id": "A000",
+        "type": "decline_response",
+        "actor": "P2",
+        "targets": []
+      },
+      "decision": {
+        "source": "forced_rule",
+        "reason_short": "当前只有一个合法动作。",
+        "team_intent": ""
+      },
+      "marks_before": 1,
+      "marks_after": 1,
+      "events": [
+        {
+          "event_id": "E50",
+          "parent_event_id": "E48",
+          "timing_id": "damage_queued",
+          "source": "P1",
+          "target": "P2",
+          "amount": 1,
+          "card_name": "杀",
+          "color": null,
+          "nature": "normal",
+          "ignore_armor": true
+        },
+        {
+          "event_id": "E51",
+          "parent_event_id": "E50",
+          "timing_id": "damage_after",
+          "target": "P2",
+          "source": "P1",
+          "amount": 1,
+          "nature": "normal"
+        },
+        {
+          "event_id": "E52",
+          "parent_event_id": "E50",
+          "timing_id": "dying_queued",
+          "target": "P2",
+          "index": 0,
+          "order": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ]
+        },
+        {
+          "event_id": "E53",
+          "parent_event_id": "E52",
+          "timing_id": "response_opened",
+          "actor": "P1",
+          "target": "P2",
+          "kind": "rescue"
+        }
+      ]
+    },
+    {
+      "action": {
+        "candidate_id": "A000",
+        "type": "decline_response",
+        "actor": "P1",
+        "targets": []
+      },
+      "decision": {
+        "source": "forced_rule",
+        "reason_short": "当前只有一个合法动作。",
+        "team_intent": "立即用莺舞虚拟杀击杀P2；若出现异常未死亡，则保留两闪并让P4下回合补刀。"
+      },
+      "marks_before": 1,
+      "marks_after": 1,
+      "events": [
+        {
+          "event_id": "E54",
+          "parent_event_id": "E52",
+          "timing_id": "response_opened",
+          "actor": "P2",
+          "target": "P2",
+          "kind": "rescue"
+        }
+      ]
+    },
+    {
+      "action": {
+        "candidate_id": "A000",
+        "type": "decline_response",
+        "actor": "P2",
+        "targets": []
+      },
+      "decision": {
+        "source": "forced_rule",
+        "reason_short": "当前只有一个合法动作。",
+        "team_intent": ""
+      },
+      "marks_before": 1,
+      "marks_after": 1,
+      "events": [
+        {
+          "event_id": "E55",
+          "parent_event_id": "E52",
+          "timing_id": "response_opened",
+          "actor": "P4",
+          "target": "P2",
+          "kind": "rescue"
+        }
+      ]
+    },
+    {
+      "action": {
+        "candidate_id": "A000",
+        "type": "decline_response",
+        "actor": "P4",
+        "targets": []
+      },
+      "decision": {
+        "source": "forced_rule",
+        "reason_short": "当前只有一个合法动作。",
+        "team_intent": ""
+      },
+      "marks_before": 1,
+      "marks_after": 1,
+      "events": [
+        {
+          "event_id": "E56",
+          "parent_event_id": "E52",
+          "timing_id": "equipment_lost",
+          "actor": "P2",
+          "card_uids": [
+            "golden.card_11.copy_01"
+          ],
+          "card_name": "绝影"
+        },
+        {
+          "event_id": "E57",
+          "parent_event_id": "E52",
+          "timing_id": "player_died",
+          "target": "P2"
+        },
+        {
+          "event_id": "E58",
+          "parent_event_id": "E52",
+          "timing_id": "game_over",
+          "losing_team": [
+            "P2",
+            "P3"
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "event_id": "E1",
+      "parent_event_id": null,
+      "timing_id": "use_declared",
+      "actor": "P1",
+      "card_name": "杀"
+    },
+    {
+      "event_id": "E2",
+      "parent_event_id": null,
+      "timing_id": "card_using",
+      "actor": "P1",
+      "card_name": "杀",
+      "card_uids": [
+        "golden.card_06.copy_30"
+      ]
+    },
+    {
+      "event_id": "E3",
+      "parent_event_id": null,
+      "timing_id": "finish_use_queued",
+      "actor": "P1",
+      "card_uids": [
+        "golden.card_06.copy_30"
+      ],
+      "use_id": "E2"
+    },
+    {
+      "event_id": "E4",
+      "parent_event_id": null,
+      "timing_id": "target_specifying",
+      "actor": "P1",
+      "target": "P2",
+      "use_id": "E2"
+    },
+    {
+      "event_id": "E5",
+      "parent_event_id": null,
+      "timing_id": "target_confirming",
+      "actor": "P2",
+      "source": "P1",
+      "use_id": "E2"
+    },
+    {
+      "event_id": "E6",
+      "parent_event_id": null,
+      "timing_id": "target_specified",
+      "actor": "P1",
+      "target": "P2",
+      "use_id": "E2"
+    },
+    {
+      "event_id": "E7",
+      "parent_event_id": null,
+      "timing_id": "mark_changed",
+      "actor": "P1",
+      "mark": "椎",
+      "before": 1,
+      "after": 2,
+      "reason": "掠影",
+      "use_id": "E2",
+      "target": "P2"
+    },
+    {
+      "event_id": "E8",
+      "parent_event_id": null,
+      "timing_id": "target_confirmed",
+      "actor": "P2",
+      "source": "P1",
+      "use_id": "E2"
+    },
+    {
+      "event_id": "E9",
+      "parent_event_id": null,
+      "timing_id": "slash_queued",
+      "source": "P1",
+      "target": "P2",
+      "amount": 1,
+      "use_id": "E2",
+      "card_name": "杀",
+      "color": "red",
+      "nature": "normal",
+      "ignore_armor": true,
+      "forbid_dodge": false,
+      "source_hand_count": 1,
+      "target_hand_count": 0
+    },
+    {
+      "event_id": "E10",
+      "parent_event_id": "E9",
+      "timing_id": "response_opened",
+      "actor": "P2",
+      "target": "P2",
+      "kind": "slash"
+    },
+    {
+      "event_id": "E11",
+      "parent_event_id": "E9",
+      "timing_id": "damage_queued",
+      "source": "P1",
+      "target": "P2",
+      "amount": 1,
+      "card_name": "杀",
+      "color": "red",
+      "nature": "normal",
+      "ignore_armor": true
+    },
+    {
+      "event_id": "E12",
+      "parent_event_id": "E11",
+      "timing_id": "damage_after",
+      "target": "P2",
+      "source": "P1",
+      "amount": 1,
+      "nature": "normal"
+    },
+    {
+      "event_id": "E13",
+      "parent_event_id": "E3",
+      "timing_id": "use_finished",
+      "actor": "P1",
+      "use_id": "E2"
+    },
+    {
+      "event_id": "E14",
+      "parent_event_id": "E3",
+      "timing_id": "mark_changed",
+      "actor": "P1",
+      "mark": "椎",
+      "before": 2,
+      "after": 0,
+      "reason": "skill_cost",
+      "source_skill": "limited.谋刘赪.skill_1"
+    },
+    {
+      "event_id": "E15",
+      "parent_event_id": "E3",
+      "timing_id": "skill_triggered",
+      "actor": "P1",
+      "source_skill": "limited.谋刘赪.skill_1",
+      "use_id": "E2"
+    },
+    {
+      "event_id": "E16",
+      "parent_event_id": "E3",
+      "timing_id": "liucheng_followup_queued",
+      "actor": "P1",
+      "card_name": "过河拆桥",
+      "source_skill": "limited.谋刘赪.skill_1"
+    },
+    {
+      "event_id": "E17",
+      "parent_event_id": "E3",
+      "timing_id": "draw_queued",
+      "actor": "P1",
+      "amount": 1
+    },
+    {
+      "event_id": "E18",
+      "parent_event_id": "E17",
+      "timing_id": "cards_drawn",
+      "actor": "P1",
+      "card_uids": [
+        "golden.card_05.copy_07"
+      ]
+    },
+    {
+      "event_id": "E19",
+      "parent_event_id": "E16",
+      "timing_id": "response_opened",
+      "actor": "P1",
+      "target": "P1",
+      "kind": "skill_choice"
+    },
+    {
+      "event_id": "E20",
+      "parent_event_id": "E16",
+      "timing_id": "card_using",
+      "actor": "P1",
+      "card_name": "过河拆桥",
+      "card_uids": [],
+      "virtual": true,
+      "source_skill": "limited.谋刘赪.skill_1"
+    },
+    {
+      "event_id": "E21",
+      "parent_event_id": "E16",
+      "timing_id": "finish_use_queued",
+      "actor": "P1",
+      "card_uids": [],
+      "use_id": "E20"
+    },
+    {
+      "event_id": "E22",
+      "parent_event_id": "E16",
+      "timing_id": "target_specified",
+      "actor": "P1",
+      "target": "P4",
+      "use_id": "E20"
+    },
+    {
+      "event_id": "E23",
+      "parent_event_id": "E16",
+      "timing_id": "mark_changed",
+      "actor": "P1",
+      "mark": "椎",
+      "before": 0,
+      "after": 1,
+      "reason": "莺舞",
+      "use_id": "E20",
+      "target": "P4"
+    },
+    {
+      "event_id": "E24",
+      "parent_event_id": "E16",
+      "timing_id": "trick_gate_queued",
+      "effect": {
+        "kind": "trick_effect",
+        "event_id": "E20",
+        "source": "P1",
+        "target": "P4",
+        "card_name": "过河拆桥",
+        "use_id": "E20"
+      }
+    },
+    {
+      "event_id": "E25",
+      "parent_event_id": "E20",
+      "timing_id": "trick_effect",
+      "actor": "P1",
+      "target": "P4",
+      "card_name": "过河拆桥"
+    },
+    {
+      "event_id": "E26",
+      "parent_event_id": "E20",
+      "timing_id": "response_opened",
+      "actor": "P1",
+      "target": "P4",
+      "kind": "trick_choice"
+    },
+    {
+      "event_id": "E27",
+      "parent_event_id": "E20",
+      "timing_id": "cards_discarded",
+      "actor": "P4",
+      "target": "P4",
+      "card_uids": [
+        "golden.card_32.copy_01"
+      ],
+      "from_zone": "judgment",
+      "hidden_transfer": false
+    },
+    {
+      "event_id": "E28",
+      "parent_event_id": "E21",
+      "timing_id": "use_finished",
+      "actor": "P1",
+      "use_id": "E20"
+    },
+    {
+      "event_id": "E29",
+      "parent_event_id": null,
+      "timing_id": "use_declared",
+      "actor": "P1",
+      "card_name": "铁索连环"
+    },
+    {
+      "event_id": "E30",
+      "parent_event_id": null,
+      "timing_id": "card_using",
+      "actor": "P1",
+      "card_name": "铁索连环",
+      "card_uids": [
+        "golden.card_29.copy_06"
+      ]
+    },
+    {
+      "event_id": "E31",
+      "parent_event_id": null,
+      "timing_id": "finish_use_queued",
+      "actor": "P1",
+      "card_uids": [
+        "golden.card_29.copy_06"
+      ],
+      "use_id": "E30"
+    },
+    {
+      "event_id": "E32",
+      "parent_event_id": null,
+      "timing_id": "target_specified",
+      "actor": "P1",
+      "target": "P2",
+      "use_id": "E30"
+    },
+    {
+      "event_id": "E33",
+      "parent_event_id": null,
+      "timing_id": "mark_changed",
+      "actor": "P1",
+      "mark": "椎",
+      "before": 1,
+      "after": 2,
+      "reason": "莺舞",
+      "use_id": "E30",
+      "target": "P2"
+    },
+    {
+      "event_id": "E34",
+      "parent_event_id": null,
+      "timing_id": "trick_gate_queued",
+      "effect": {
+        "kind": "trick_effect",
+        "event_id": "E30",
+        "source": "P1",
+        "target": "P2",
+        "card_name": "铁索连环",
+        "use_id": "E30"
+      }
+    },
+    {
+      "event_id": "E35",
+      "parent_event_id": "E30",
+      "timing_id": "trick_effect",
+      "actor": "P1",
+      "target": "P2",
+      "card_name": "铁索连环"
+    },
+    {
+      "event_id": "E36",
+      "parent_event_id": "E30",
+      "timing_id": "chain_changed",
+      "target": "P2",
+      "chained": true
+    },
+    {
+      "event_id": "E37",
+      "parent_event_id": "E31",
+      "timing_id": "use_finished",
+      "actor": "P1",
+      "use_id": "E30"
+    },
+    {
+      "event_id": "E38",
+      "parent_event_id": "E31",
+      "timing_id": "mark_changed",
+      "actor": "P1",
+      "mark": "椎",
+      "before": 2,
+      "after": 0,
+      "reason": "skill_cost",
+      "source_skill": "limited.谋刘赪.skill_2"
+    },
+    {
+      "event_id": "E39",
+      "parent_event_id": "E31",
+      "timing_id": "skill_triggered",
+      "actor": "P1",
+      "source_skill": "limited.谋刘赪.skill_2",
+      "use_id": "E30"
+    },
+    {
+      "event_id": "E40",
+      "parent_event_id": "E31",
+      "timing_id": "liucheng_followup_queued",
+      "actor": "P1",
+      "card_name": "杀",
+      "source_skill": "limited.谋刘赪.skill_2"
+    },
+    {
+      "event_id": "E41",
+      "parent_event_id": "E31",
+      "timing_id": "draw_queued",
+      "actor": "P1",
+      "amount": 1
+    },
+    {
+      "event_id": "E42",
+      "parent_event_id": "E41",
+      "timing_id": "cards_drawn",
+      "actor": "P1",
+      "card_uids": [
+        "golden.card_05.copy_17"
+      ]
+    },
+    {
+      "event_id": "E43",
+      "parent_event_id": "E40",
+      "timing_id": "response_opened",
+      "actor": "P1",
+      "target": "P1",
+      "kind": "skill_choice"
+    },
+    {
+      "event_id": "E44",
+      "parent_event_id": "E40",
+      "timing_id": "card_using",
+      "actor": "P1",
+      "card_name": "杀",
+      "card_uids": [],
+      "virtual": true,
+      "source_skill": "limited.谋刘赪.skill_2"
+    },
+    {
+      "event_id": "E45",
+      "parent_event_id": "E40",
+      "timing_id": "finish_use_queued",
+      "actor": "P1",
+      "card_uids": [],
+      "use_id": "E44"
+    },
+    {
+      "event_id": "E46",
+      "parent_event_id": "E40",
+      "timing_id": "target_specified",
+      "actor": "P1",
+      "target": "P2",
+      "use_id": "E44"
+    },
+    {
+      "event_id": "E47",
+      "parent_event_id": "E40",
+      "timing_id": "mark_changed",
+      "actor": "P1",
+      "mark": "椎",
+      "before": 0,
+      "after": 1,
+      "reason": "掠影",
+      "use_id": "E44",
+      "target": "P2"
+    },
+    {
+      "event_id": "E48",
+      "parent_event_id": "E40",
+      "timing_id": "slash_queued",
+      "source": "P1",
+      "target": "P2",
+      "amount": 1,
+      "use_id": "E44",
+      "card_name": "杀",
+      "color": null,
+      "nature": "normal",
+      "ignore_armor": true,
+      "forbid_dodge": false,
+      "source_hand_count": 2,
+      "target_hand_count": 0
+    },
+    {
+      "event_id": "E49",
+      "parent_event_id": "E48",
+      "timing_id": "response_opened",
+      "actor": "P2",
+      "target": "P2",
+      "kind": "slash"
+    },
+    {
+      "event_id": "E50",
+      "parent_event_id": "E48",
+      "timing_id": "damage_queued",
+      "source": "P1",
+      "target": "P2",
+      "amount": 1,
+      "card_name": "杀",
+      "color": null,
+      "nature": "normal",
+      "ignore_armor": true
+    },
+    {
+      "event_id": "E51",
+      "parent_event_id": "E50",
+      "timing_id": "damage_after",
+      "target": "P2",
+      "source": "P1",
+      "amount": 1,
+      "nature": "normal"
+    },
+    {
+      "event_id": "E52",
+      "parent_event_id": "E50",
+      "timing_id": "dying_queued",
+      "target": "P2",
+      "index": 0,
+      "order": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ]
+    },
+    {
+      "event_id": "E53",
+      "parent_event_id": "E52",
+      "timing_id": "response_opened",
+      "actor": "P1",
+      "target": "P2",
+      "kind": "rescue"
+    },
+    {
+      "event_id": "E54",
+      "parent_event_id": "E52",
+      "timing_id": "response_opened",
+      "actor": "P2",
+      "target": "P2",
+      "kind": "rescue"
+    },
+    {
+      "event_id": "E55",
+      "parent_event_id": "E52",
+      "timing_id": "response_opened",
+      "actor": "P4",
+      "target": "P2",
+      "kind": "rescue"
+    },
+    {
+      "event_id": "E56",
+      "parent_event_id": "E52",
+      "timing_id": "equipment_lost",
+      "actor": "P2",
+      "card_uids": [
+        "golden.card_11.copy_01"
+      ],
+      "card_name": "绝影"
+    },
+    {
+      "event_id": "E57",
+      "parent_event_id": "E52",
+      "timing_id": "player_died",
+      "target": "P2"
+    },
+    {
+      "event_id": "E58",
+      "parent_event_id": "E52",
+      "timing_id": "game_over",
+      "losing_team": [
+        "P2",
+        "P3"
+      ]
+    }
+  ],
+  "model_audit": [
+    {
+      "actor": "P1",
+      "visible_request": {
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "players": {
+            "P1": {
+              "gender": "female",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 2,
+              "general_id": "limited.谋刘赪",
+              "skill_revision": "user_text_20261005",
+              "equipment": [
+                {
+                  "uid": "golden.card_27.copy_01",
+                  "name": "青釭剑",
+                  "suit": "spade",
+                  "rank": 6
+                }
+              ],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 1,
+              "marks": {
+                "椎": 1
+              }
+            },
+            "P2": {
+              "gender": "male",
+              "alive": true,
+              "hp": 2,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.zhang_fei",
+              "skill_revision": "user_text_20261005",
+              "equipment": [
+                {
+                  "uid": "golden.card_11.copy_01",
+                  "name": "绝影",
+                  "suit": "spade",
+                  "rank": 5
+                }
+              ],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 2
+            },
+            "P3": {
+              "gender": "male",
+              "alive": false,
+              "hp": 0,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.huang_gai",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 3
+            },
+            "P4": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.huang_zhong",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [
+                {
+                  "uid": "golden.card_32.copy_01",
+                  "name": "乐不思蜀",
+                  "suit": "spade",
+                  "rank": 6
+                }
+              ],
+              "chained": false,
+              "initial_position": 4
+            }
+          },
+          "visible_hands": {
+            "P1": [
+              {
+                "uid": "golden.card_06.copy_30",
+                "name": "杀",
+                "suit": "diamond",
+                "rank": 13
+              },
+              {
+                "uid": "golden.card_29.copy_06",
+                "name": "铁索连环",
+                "suit": "club",
+                "rank": 13
+              }
+            ],
+            "P4": []
+          },
+          "seat_order": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "teams": [
+            [
+              "P1",
+              "P4"
+            ],
+            [
+              "P2",
+              "P3"
+            ]
+          ],
+          "current_player": "P1",
+          "current_phase": "play",
+          "phase_id": "liucheng-midgame-probe",
+          "slash_used": 0,
+          "alcohol_used": 0,
+          "drunk": {},
+          "skill_counters": {
+            "zhiheng": 0,
+            "shemao": 0
+          },
+          "response_window": {
+            "active": false
+          },
+          "public_history": [],
+          "harvest_pool": [],
+          "turn_skips": {},
+          "hidden_information": [
+            "enemy_hands",
+            "deck_order",
+            "future_draws"
+          ]
+        },
+        "rules": [
+          {
+            "player": "P1",
+            "general": "谋刘赪",
+            "skills": [
+              {
+                "display_name": "掠影",
+                "rule_text": "你使用【杀】指定一名角色为目标后，你获得一个“椎”标记。你使用【杀】结算结束后，若你拥有至少两个“椎”标记，则你移除两个“椎”标记，然后摸一张牌，且可以选择一名角色视为对其使用一张【过河拆桥】。"
+              },
+              {
+                "display_name": "莺舞",
+                "rule_text": "你使用普通锦囊牌指定一名角色为目标后，若你拥有技能“掠影”，则你获得一个“椎”标记。你使用普通锦囊牌结算结束后，若你拥有至少两个“椎”标记，则你移除两个“椎”标记，然后摸一张牌，且可以选择一名角色视为对其使用一张无次数限制的【杀】。"
+              }
+            ]
+          },
+          {
+            "player": "P2",
+            "general": "张飞",
+            "skills": [
+              {
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ]
+          },
+          {
+            "player": "P3",
+            "general": "黄盖",
+            "skills": [
+              {
+                "display_name": "苦肉",
+                "rule_text": "出牌阶段，你可以失去1点体力，然后摸两张牌。"
+              }
+            ]
+          },
+          {
+            "player": "P4",
+            "general": "黄忠",
+            "skills": [
+              {
+                "display_name": "烈弓",
+                "rule_text": "你使用【杀】无距离限制。当你使用【杀】指定目标后，若你的手牌数大于等于其手牌数，该角色不能使用【闪】。"
+              }
+            ]
+          }
+        ],
+        "card_rules": [
+          {
+            "card_name": "乐不思蜀",
+            "rule_text": "延时锦囊。出牌阶段对一名其他角色使用并置于其判定区；其判定阶段判定：结果不为红桃则跳过其出牌阶段，结算后弃置（红桃则无事）。"
+          },
+          {
+            "card_name": "杀",
+            "rule_text": "【出牌阶段·限一次】对你攻击范围内的一名其他角色使用；目标须打出一张【闪】抵消，否则受到你造成的 1 点普通伤害。每回合默认只能用一张【杀】。"
+          },
+          {
+            "card_name": "绝影",
+            "rule_text": "+1 坐骑（防御马）。其他角色计算与你的距离时 +1：相邻敌人也可能杀不到你，顺手牵羊、兵粮寸断更难指定你。"
+          },
+          {
+            "card_name": "铁索连环",
+            "rule_text": "出牌阶段对一至两名角色使用，将其横置（进入连环状态）或重置（解除连环）；任一连环角色受到属性（火/雷）伤害时，其余连环角色依次受到同来源、同数值、同属性的传导伤害。重铸：出牌阶段可弃此牌摸一张牌，重铸不算使用、不能被无懈。"
+          },
+          {
+            "card_name": "青釭剑",
+            "rule_text": "武器·攻击范围 2。锁定技：你使用【杀】指定目标后，无视其防具（八卦阵、仁王盾、藤甲、白银狮子均不生效）。"
+          }
+        ],
+        "reward_objective": {
+          "version": "team-victory/1",
+          "terminal_reward": {
+            "team_win": 1,
+            "team_loss": -1,
+            "ongoing": 0
+          },
+          "priority_order": [
+            {
+              "tier": 1,
+              "objective": "团队最终获胜",
+              "meaning": "敌方两人均确认死亡且我方至少一人存活；我方全灭为失败。终局结果不可被摸牌/伤害抵消。"
+            },
+            {
+              "tier": 2,
+              "objective": "敌方减员与我方保全",
+              "meaning": "击杀减少敌方后续行动和救援；须扣除我方死亡、核心暴露与被反杀风险，不能为减员葬送获胜机会。"
+            },
+            {
+              "tier": 3,
+              "objective": "推进胜利的过程收益",
+              "meaning": "伤害、净牌差、有效过牌、回复、救援、控制、装备、距离与队友接续，按当下能否兑现判断；不规定伤害一定高于摸牌，也不做固定血牌兑换。"
+            }
+          ],
+          "accounting_rules": [
+            "ongoing=0仅表示尚无终局信号，不表示摸牌/伤害无价值；过程收益按层级和局势比较，不加进终局奖励。",
+            "濒死/体力<=0不等于死亡；救援结算完并确认alive=false才计减员。",
+            "毛摸牌与净手牌变化分开；制衡弃n摸n、铁索重铸不计净增n或1；队内递牌是内部转移。",
+            "牌差包括减少敌方资源，但要扣己方消耗；装备替换、解除判定和关键牌价值需单独说明。",
+            "伤害、减员和终局有因果重叠，不累加成能刷高的统一总分；过程指标不能超过终局奖励。",
+            "受伤触发摸牌/回血也要记自己掉血、救援牌与行动时机；自伤不是无成本收益。",
+            "未发生的结果是模型预测，命中、救援、反制分支分别写，不伪装成已结算奖励或胜率。",
+            "若暂时不能赢，比较哪条路线让下一次击杀或团队存活更可靠；并非每一步都要直接攻击。"
+          ],
+          "learning_status": "这是提示、结构化目标与结算审计；尚未用奖励训练/微调模型，也没有经对局校准的Q值或胜率。"
+        },
+        "recent_team_outcome": null,
+        "skill_dossiers": [
+          {
+            "player": "P1",
+            "general_id": "limited.谋刘赪",
+            "general": "谋刘赪",
+            "relation": "self",
+            "skills": [
+              {
+                "skill_id": "limited.谋刘赪.skill_1",
+                "display_name": "掠影",
+                "rule_text": "你使用【杀】指定一名角色为目标后，你获得一个“椎”标记。你使用【杀】结算结束后，若你拥有至少两个“椎”标记，则你移除两个“椎”标记，然后摸一张牌，且可以选择一名角色视为对其使用一张【过河拆桥】。"
+              },
+              {
+                "skill_id": "limited.谋刘赪.skill_2",
+                "display_name": "莺舞",
+                "rule_text": "你使用普通锦囊牌指定一名角色为目标后，若你拥有技能“掠影”，则你获得一个“椎”标记。你使用普通锦囊牌结算结束后，若你拥有至少两个“椎”标记，则你移除两个“椎”标记，然后摸一张牌，且可以选择一名角色视为对其使用一张无次数限制的【杀】。"
+              }
+            ],
+            "source_issues": [],
+            "mechanism_notes": [],
+            "rules_status": "user_supplied",
+            "execution_supported": true
+          },
+          {
+            "player": "P2",
+            "general_id": "standard.zhang_fei",
+            "general": "张飞",
+            "relation": "enemy",
+            "skills": [
+              {
+                "skill_id": "standard.zhang_fei.skill_1",
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "skill_id": "standard.zhang_fei.skill_2",
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ],
+            "source_issues": [],
+            "mechanism_notes": [],
+            "rules_status": "user_supplied",
+            "execution_supported": true
+          },
+          {
+            "player": "P4",
+            "general_id": "standard.huang_zhong",
+            "general": "黄忠",
+            "relation": "ally",
+            "skills": [
+              {
+                "skill_id": "standard.huang_zhong.skill_1",
+                "display_name": "烈弓",
+                "rule_text": "你使用【杀】无距离限制。当你使用【杀】指定目标后，若你的手牌数大于等于其手牌数，该角色不能使用【闪】。"
+              }
+            ],
+            "source_issues": [],
+            "mechanism_notes": [],
+            "rules_status": "user_supplied",
+            "execution_supported": true
+          }
+        ],
+        "matchup_facts": {
+          "skill_effect_facts": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "limited.谋刘赪.skill_1",
+                "limited.谋刘赪.skill_2"
+              ],
+              "public_marks": {
+                "椎": 1
+              },
+              "fact": "椎为两技能共用、跨回合保留的标记；每个杀/普通锦囊的角色目标加1，每次牌结算结束满2仅扣2、必摸1，再可选拆/无次数限制杀。虚拟拆/杀同样积标记；重铸和延时锦囊不积标记。额外杀仍受距离、防具和闪影响；无次数限制表示发动时可超过次数，不表示这张杀不计入次数。自身出牌阶段莺舞杀令slash_used加1，之后手牌普通杀仍检查次数，回合外不占当前玩家次数。"
+            },
+            {
+              "player": "P2",
+              "skill_id": "standard.zhang_fei.skill_1",
+              "fact": "咆哮无杀次数限制；敌方牌名未知，不能只按一张杀预留防御，也不能把手牌数当确定杀数。"
+            },
+            {
+              "player": "P4",
+              "skill_id": "standard.huang_zhong.skill_1",
+              "fact": "烈弓杀无距离限制，指定目标时比较扣除杀成本后的手牌；满足条件禁闪，防具免伤和救援仍须分别检查。"
+            }
+          ],
+          "current_attack_checks": [],
+          "instructions": "这些是公开条件核算，不是策略推荐。逐人考虑技能和装备；禁闪不等于无视防具，不把未知手牌当已知。"
+        },
+        "planning_constraints": {
+          "counterspell": "无懈只反制锦囊效果或另一张无懈，不能抵消杀。",
+          "response_scope": "闪只能在自己的对应响应窗口打出，不能替队友闪杀。保护队友可通过击杀/控制敌人、合法无懈或桃救援；酒只能救自己，不能用酒救队友。队友手牌可见不等于可代用。",
+          "end_play": "结束出牌后仍需按当前体力弃牌；不能假设超上限手牌全部保留。",
+          "phase_counters": "检查当前技能次数与杀次数，已用制衡不可本阶段再次制衡。",
+          "hand_limit": 4,
+          "excess_cards_now": 0
+        },
+        "identities": {
+          "self": "P1",
+          "teammates": [
+            "P4"
+          ],
+          "enemies": [
+            "P2",
+            "P3"
+          ]
+        },
+        "action_context": [
+          {
+            "candidate_ids": [
+              "A000"
+            ],
+            "affected_players": [],
+            "resource_exchange": []
+          },
+          {
+            "candidate_ids": [
+              "A001"
+            ],
+            "affected_players": [
+              {
+                "id": "P2",
+                "relation": "敌方"
+              }
+            ],
+            "resource_exchange": [
+              "支付杀或虚拟杀成本，目标可能响应或有防具；酒增伤只用于下一张杀，不能把预期命中当确定收益。"
+            ]
+          },
+          {
+            "candidate_ids": [
+              "A002"
+            ],
+            "affected_players": [
+              {
+                "id": "P4",
+                "relation": "队友"
+              }
+            ],
+            "resource_exchange": [
+              "支付杀或虚拟杀成本，目标可能响应或有防具；酒增伤只用于下一张杀，不能把预期命中当确定收益。"
+            ]
+          },
+          {
+            "candidate_ids": [
+              "A003"
+            ],
+            "affected_players": [],
+            "resource_exchange": [
+              "弃一张铁索摸一张未知牌，不净增牌数；可观察新牌再规划。"
+            ]
+          },
+          {
+            "candidate_ids": [
+              "A004"
+            ],
+            "affected_players": [
+              {
+                "id": "P1",
+                "relation": "自己"
+              }
+            ],
+            "resource_exchange": []
+          },
+          {
+            "candidate_ids": [
+              "A005"
+            ],
+            "affected_players": [
+              {
+                "id": "P2",
+                "relation": "敌方"
+              }
+            ],
+            "resource_exchange": []
+          },
+          {
+            "candidate_ids": [
+              "A006"
+            ],
+            "affected_players": [
+              {
+                "id": "P4",
+                "relation": "队友"
+              }
+            ],
+            "resource_exchange": []
+          },
+          {
+            "candidate_ids": [
+              "A007"
+            ],
+            "affected_players": [
+              {
+                "id": "P1",
+                "relation": "自己"
+              },
+              {
+                "id": "P2",
+                "relation": "敌方"
+              }
+            ],
+            "resource_exchange": []
+          },
+          {
+            "candidate_ids": [
+              "A008"
+            ],
+            "affected_players": [
+              {
+                "id": "P1",
+                "relation": "自己"
+              },
+              {
+                "id": "P4",
+                "relation": "队友"
+              }
+            ],
+            "resource_exchange": []
+          },
+          {
+            "candidate_ids": [
+              "A009"
+            ],
+            "affected_players": [
+              {
+                "id": "P2",
+                "relation": "敌方"
+              },
+              {
+                "id": "P4",
+                "relation": "队友"
+              }
+            ],
+            "resource_exchange": []
+          }
+        ],
+        "team_benefit_accounts": {
+          "public_totals": {
+            "our_team": {
+              "hp": 8,
+              "hand_cards": 2,
+              "equipment_cards": 1,
+              "living_players": 2
+            },
+            "enemy_team": {
+              "hp": 2,
+              "hand_cards": 0,
+              "equipment_cards": 1,
+              "living_players": 1
+            }
+          },
+          "next_normal_turn_order": [
+            "P2",
+            "P4",
+            "P1"
+          ],
+          "visible_teammate_hands": {
+            "P4": []
+          },
+          "candidate_accounts": [
+            {
+              "candidate_id": "A000",
+              "paid_cards": 0
+            },
+            {
+              "candidate_id": "A001",
+              "paid_cards": 1
+            },
+            {
+              "candidate_id": "A002",
+              "paid_cards": 1
+            },
+            {
+              "candidate_id": "A003",
+              "paid_cards": 1,
+              "branches": {
+                "resolves": {
+                  "our_team_hand_delta": 0
+                }
+              }
+            },
+            {
+              "candidate_id": "A004",
+              "paid_cards": 1
+            },
+            {
+              "candidate_id": "A005",
+              "paid_cards": 1
+            },
+            {
+              "candidate_id": "A006",
+              "paid_cards": 1
+            },
+            {
+              "candidate_id": "A007",
+              "paid_cards": 1
+            },
+            {
+              "candidate_id": "A008",
+              "paid_cards": 1
+            },
+            {
+              "candidate_id": "A009",
+              "paid_cards": 1
+            }
+          ],
+          "comparison_dimensions": [
+            "团队存活与确定击杀",
+            "我方与敌方血量变化",
+            "双方手牌和装备变化",
+            "控制解除或关键回合被跳过",
+            "队友出手前的敌方行动",
+            "救援成本与剩余防御",
+            "连环对双方的伤害"
+          ],
+          "instructions": "账目保留血、牌、回合等原单位，不求固定兑换分。对每条方案分别核算成功与被响应两种团队后果；未知概率不填写数字。公开合计仅供记账，不能代替逐人血线和技能分析。队友可见牌并不等于可由当前玩家使用。"
+        },
+        "teammate_intents": {},
+        "intent_caution": "队友意图是上次决策的可修订目标，可能已过时；必须按当前局势检查，不能当作确定未来动作。",
+        "legal_candidates": [
+          {
+            "candidate_id": "A000",
+            "type": "end_play_phase",
+            "actor": "P1",
+            "targets": []
+          },
+          {
+            "candidate_id": "A001",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P2"
+            ],
+            "card_uid": "golden.card_06.copy_30",
+            "effective_card_name": "杀"
+          },
+          {
+            "candidate_id": "A002",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P4"
+            ],
+            "card_uid": "golden.card_06.copy_30",
+            "effective_card_name": "杀"
+          },
+          {
+            "candidate_id": "A003",
+            "type": "recast_card",
+            "actor": "P1",
+            "targets": [],
+            "card_uid": "golden.card_29.copy_06",
+            "effective_card_name": "铁索连环"
+          },
+          {
+            "candidate_id": "A004",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P1"
+            ],
+            "card_uid": "golden.card_29.copy_06",
+            "effective_card_name": "铁索连环"
+          },
+          {
+            "candidate_id": "A005",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P2"
+            ],
+            "card_uid": "golden.card_29.copy_06",
+            "effective_card_name": "铁索连环"
+          },
+          {
+            "candidate_id": "A006",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P4"
+            ],
+            "card_uid": "golden.card_29.copy_06",
+            "effective_card_name": "铁索连环"
+          },
+          {
+            "candidate_id": "A007",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P1",
+              "P2"
+            ],
+            "card_uid": "golden.card_29.copy_06",
+            "effective_card_name": "铁索连环"
+          },
+          {
+            "candidate_id": "A008",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P1",
+              "P4"
+            ],
+            "card_uid": "golden.card_29.copy_06",
+            "effective_card_name": "铁索连环"
+          },
+          {
+            "candidate_id": "A009",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P2",
+              "P4"
+            ],
+            "card_uid": "golden.card_29.copy_06",
+            "effective_card_name": "铁索连环"
+          }
+        ],
+        "previous_team_intent": "",
+        "execution_limits": [
+          "no_dynamic_skills_or_extra_modifiers"
+        ],
+        "enabled_tricks": [
+          "万箭齐发",
+          "乐不思蜀",
+          "五谷丰登",
+          "借刀杀人",
+          "兵粮寸断",
+          "决斗",
+          "南蛮入侵",
+          "无中生有",
+          "无懈可击",
+          "桃园结义",
+          "火攻",
+          "过河拆桥",
+          "铁索连环",
+          "闪电",
+          "顺手牵羊"
+        ],
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A001",
+              "plan": "先杀P2：其0手无闪，2→1；掠影抽1并拆P4乐。再铁索P2+P4触发莺舞，虚拟杀P2补刀，濒死无人救则终局。",
+              "gain": "终局机会：杀+虚拟杀两段1伤，P2 2→0；合计我耗杀、铁索各1，P2失2血，P4乐被拆。条件：P2无桃/无懈且P4不救，当前可见成立。",
+              "risk": "风险：若P2有未知桃或无懈则补刀可能被阻，但P2手0、P3死，公开无救援；失败则P2留1血下回合摸2，P4乐若未拆将跳过。",
+              "replan_when": "若P2未被击杀或出现救援，则改用掠影拆P2绝影并留杀，等P4正常摸牌后配合烈弓再杀。"
+            },
+            {
+              "first_candidate_id": "A003",
+              "plan": "重铸铁索摸1，不净增牌；若得杀/补刀锦囊再攻P2，否则用现杀打P2触发掠影，拆P4乐后结束。",
+              "gain": "过程收益：重铸仅换牌，杀P2条件命中2→1，掠影抽1并拆P4乐；无确定减员，仅保留未知摸牌机会。",
+              "risk": "风险：消耗铁索，失去本回合铁索双目标触发莺舞的第二段；P2下回合摸2有咆哮，P4仍可能被乐跳过。",
+              "replan_when": "若重铸得杀或可补刀牌，改走A001式杀+铁索两段；若得桃/无懈且P2不可杀，则留防保P4。"
+            },
+            {
+              "first_candidate_id": "A000",
+              "plan": "结束出牌，保留杀、铁索与椎1；P2先动，P4大概率判乐跳过，下回合再找集火窗口。",
+              "gain": "过程收益：保留杀、铁索和椎1，不冒本回合消耗；但无伤害、无拆乐，P2下回合可摸2回血或进攻。",
+              "risk": "风险：P2张飞咆哮，摸2后可能多杀反打；P4被乐跳过出牌，我方下一击杀窗口延后。",
+              "replan_when": "若P2回合后血线/手牌仍可击杀，下回合用杀+铁索两段；若P4被压血则优先拆绝影/救援。"
+            }
+          ],
+          "preferred_candidate_id": "A001",
+          "matchup_analysis": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "limited.谋刘赪.skill_1",
+                "limited.谋刘赪.skill_2"
+              ],
+              "threat_or_synergy": "自己：椎1，杀/锦囊每个目标+1；满2抽1并可拆或虚拟杀。当前杀P2得2可掠影拆乐，铁索双目标再触发莺舞补刀。",
+              "response_plan": "按杀P2→掠影拆P4乐→铁索P2+P4→莺舞杀P2执行；若P2未被击杀再留椎防反打。"
+            },
+            {
+              "player": "P2",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "敌方：2血0手，绝影+1；咆哮无杀次数，蛇矛两牌当无距离杀。若活到下回合摸2可多杀反打。",
+              "response_plan": "本回合优先击杀：杀无闪，铁索+莺舞虚拟杀补刀；若不能杀则拆绝影并留防。"
+            },
+            {
+              "player": "P4",
+              "skill_ids": [
+                "standard.huang_zhong.skill_1"
+              ],
+              "threat_or_synergy": "队友：4血0手，头上乐非红桃将跳过出牌。烈弓杀无距离，但禁闪需其手牌数≥目标。",
+              "response_plan": "本线先杀P2终局可无视乐；若未终局，用掠影拆其乐，勿把0手当防御。"
+            }
+          ]
+        }
+      },
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A001",
+        "reason_short": "对0手张飞出杀必中（2→1）并触发掠影抽牌、可拆P4的乐，再接铁索连环触发莺舞虚拟杀补刀，本回合可确定击杀P2终结对局。",
+        "team_intent": "本回合按杀P2→掠影/铁索莺舞两段伤害击杀0手P2终结对局；若出现意外救援，则改拆绝影留杀等P4行动配合。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "high",
+        "request_number": 2,
+        "elapsed_ms": 35464,
+        "usage": {
+          "prompt_tokens": 5670,
+          "completion_tokens": 8106,
+          "total_tokens": 13776
+        },
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A001",
+              "plan": "先杀P2：其0手无闪，2→1；掠影抽1并拆P4乐。再铁索P2+P4触发莺舞，虚拟杀P2补刀，濒死无人救则终局。",
+              "gain": "终局机会：杀+虚拟杀两段1伤，P2 2→0；合计我耗杀、铁索各1，P2失2血，P4乐被拆。条件：P2无桃/无懈且P4不救，当前可见成立。",
+              "risk": "风险：若P2有未知桃或无懈则补刀可能被阻，但P2手0、P3死，公开无救援；失败则P2留1血下回合摸2，P4乐若未拆将跳过。",
+              "replan_when": "若P2未被击杀或出现救援，则改用掠影拆P2绝影并留杀，等P4正常摸牌后配合烈弓再杀。"
+            },
+            {
+              "first_candidate_id": "A003",
+              "plan": "重铸铁索摸1，不净增牌；若得杀/补刀锦囊再攻P2，否则用现杀打P2触发掠影，拆P4乐后结束。",
+              "gain": "过程收益：重铸仅换牌，杀P2条件命中2→1，掠影抽1并拆P4乐；无确定减员，仅保留未知摸牌机会。",
+              "risk": "风险：消耗铁索，失去本回合铁索双目标触发莺舞的第二段；P2下回合摸2有咆哮，P4仍可能被乐跳过。",
+              "replan_when": "若重铸得杀或可补刀牌，改走A001式杀+铁索两段；若得桃/无懈且P2不可杀，则留防保P4。"
+            },
+            {
+              "first_candidate_id": "A000",
+              "plan": "结束出牌，保留杀、铁索与椎1；P2先动，P4大概率判乐跳过，下回合再找集火窗口。",
+              "gain": "过程收益：保留杀、铁索和椎1，不冒本回合消耗；但无伤害、无拆乐，P2下回合可摸2回血或进攻。",
+              "risk": "风险：P2张飞咆哮，摸2后可能多杀反打；P4被乐跳过出牌，我方下一击杀窗口延后。",
+              "replan_when": "若P2回合后血线/手牌仍可击杀，下回合用杀+铁索两段；若P4被压血则优先拆绝影/救援。"
+            }
+          ],
+          "preferred_candidate_id": "A001",
+          "matchup_analysis": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "limited.谋刘赪.skill_1",
+                "limited.谋刘赪.skill_2"
+              ],
+              "threat_or_synergy": "自己：椎1，杀/锦囊每个目标+1；满2抽1并可拆或虚拟杀。当前杀P2得2可掠影拆乐，铁索双目标再触发莺舞补刀。",
+              "response_plan": "按杀P2→掠影拆P4乐→铁索P2+P4→莺舞杀P2执行；若P2未被击杀再留椎防反打。"
+            },
+            {
+              "player": "P2",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "敌方：2血0手，绝影+1；咆哮无杀次数，蛇矛两牌当无距离杀。若活到下回合摸2可多杀反打。",
+              "response_plan": "本回合优先击杀：杀无闪，铁索+莺舞虚拟杀补刀；若不能杀则拆绝影并留防。"
+            },
+            {
+              "player": "P4",
+              "skill_ids": [
+                "standard.huang_zhong.skill_1"
+              ],
+              "threat_or_synergy": "队友：4血0手，头上乐非红桃将跳过出牌。烈弓杀无距离，但禁闪需其手牌数≥目标。",
+              "response_plan": "本线先杀P2终局可无视乐；若未终局，用掠影拆其乐，勿把0手当防御。"
+            }
+          ]
+        },
+        "planning_call": {
+          "requested_model": "deepseek-flash",
+          "returned_model": "deepseek-flash",
+          "thinking_enabled": true,
+          "reasoning_observed": true,
+          "reasoning_effort": "high",
+          "request_number": 1,
+          "elapsed_ms": 67733,
+          "usage": {
+            "prompt_tokens": 5060,
+            "completion_tokens": 13154,
+            "total_tokens": 18214
+          }
+        }
+      }
+    },
+    {
+      "actor": "P1",
+      "visible_request": {
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "players": {
+            "P1": {
+              "gender": "female",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 2,
+              "general_id": "limited.谋刘赪",
+              "skill_revision": "user_text_20261005",
+              "equipment": [
+                {
+                  "uid": "golden.card_27.copy_01",
+                  "name": "青釭剑",
+                  "suit": "spade",
+                  "rank": 6
+                }
+              ],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 1,
+              "marks": {
+                "椎": 0
+              }
+            },
+            "P2": {
+              "gender": "male",
+              "alive": true,
+              "hp": 1,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.zhang_fei",
+              "skill_revision": "user_text_20261005",
+              "equipment": [
+                {
+                  "uid": "golden.card_11.copy_01",
+                  "name": "绝影",
+                  "suit": "spade",
+                  "rank": 5
+                }
+              ],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 2
+            },
+            "P3": {
+              "gender": "male",
+              "alive": false,
+              "hp": 0,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.huang_gai",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 3
+            },
+            "P4": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.huang_zhong",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [
+                {
+                  "uid": "golden.card_32.copy_01",
+                  "name": "乐不思蜀",
+                  "suit": "spade",
+                  "rank": 6
+                }
+              ],
+              "chained": false,
+              "initial_position": 4
+            }
+          },
+          "visible_hands": {
+            "P1": [
+              {
+                "uid": "golden.card_29.copy_06",
+                "name": "铁索连环",
+                "suit": "club",
+                "rank": 13
+              },
+              {
+                "uid": "golden.card_05.copy_07",
+                "name": "闪",
+                "suit": "heart",
+                "rank": 13
+              }
+            ],
+            "P4": []
+          },
+          "seat_order": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "teams": [
+            [
+              "P1",
+              "P4"
+            ],
+            [
+              "P2",
+              "P3"
+            ]
+          ],
+          "current_player": "P1",
+          "current_phase": "play",
+          "phase_id": "liucheng-midgame-probe",
+          "slash_used": 1,
+          "alcohol_used": 0,
+          "drunk": {},
+          "skill_counters": {
+            "zhiheng": 0,
+            "shemao": 0
+          },
+          "response_window": {
+            "active": true,
+            "window_id": "W19",
+            "actor": "P1",
+            "source": null,
+            "target": "P1",
+            "required_operation": "use_card",
+            "card_name": null,
+            "remaining": 1,
+            "kind": "skill_choice",
+            "source_hand_count_at_target_specified": 0,
+            "target_hand_count_at_target_specified": 0,
+            "ignore_armor": false,
+            "armor_attempted": false,
+            "skill_choice": "liucheng_followup",
+            "followup_card": "过河拆桥",
+            "source_skill": "limited.谋刘赪.skill_1"
+          },
+          "public_history": [
+            {
+              "event_id": "E1",
+              "parent_event_id": null,
+              "timing_id": "use_declared",
+              "actor": "P1",
+              "card_name": "杀"
+            },
+            {
+              "event_id": "E2",
+              "parent_event_id": null,
+              "timing_id": "card_using",
+              "actor": "P1",
+              "card_name": "杀",
+              "card_uids": [
+                "golden.card_06.copy_30"
+              ]
+            },
+            {
+              "event_id": "E3",
+              "parent_event_id": null,
+              "timing_id": "finish_use_queued",
+              "actor": "P1",
+              "card_uids": [
+                "golden.card_06.copy_30"
+              ],
+              "use_id": "E2"
+            },
+            {
+              "event_id": "E4",
+              "parent_event_id": null,
+              "timing_id": "target_specifying",
+              "actor": "P1",
+              "target": "P2",
+              "use_id": "E2"
+            },
+            {
+              "event_id": "E5",
+              "parent_event_id": null,
+              "timing_id": "target_confirming",
+              "actor": "P2",
+              "source": "P1",
+              "use_id": "E2"
+            },
+            {
+              "event_id": "E6",
+              "parent_event_id": null,
+              "timing_id": "target_specified",
+              "actor": "P1",
+              "target": "P2",
+              "use_id": "E2"
+            },
+            {
+              "event_id": "E7",
+              "parent_event_id": null,
+              "timing_id": "mark_changed",
+              "actor": "P1",
+              "mark": "椎",
+              "before": 1,
+              "after": 2,
+              "reason": "掠影",
+              "use_id": "E2",
+              "target": "P2"
+            },
+            {
+              "event_id": "E8",
+              "parent_event_id": null,
+              "timing_id": "target_confirmed",
+              "actor": "P2",
+              "source": "P1",
+              "use_id": "E2"
+            },
+            {
+              "event_id": "E9",
+              "parent_event_id": null,
+              "timing_id": "slash_queued",
+              "source": "P1",
+              "target": "P2",
+              "amount": 1,
+              "use_id": "E2",
+              "card_name": "杀",
+              "color": "red",
+              "nature": "normal",
+              "ignore_armor": true,
+              "forbid_dodge": false,
+              "source_hand_count": 1,
+              "target_hand_count": 0
+            },
+            {
+              "event_id": "E10",
+              "parent_event_id": "E9",
+              "timing_id": "response_opened",
+              "actor": "P2",
+              "target": "P2",
+              "kind": "slash"
+            },
+            {
+              "event_id": "E11",
+              "parent_event_id": "E9",
+              "timing_id": "damage_queued",
+              "source": "P1",
+              "target": "P2",
+              "amount": 1,
+              "card_name": "杀",
+              "color": "red",
+              "nature": "normal",
+              "ignore_armor": true
+            },
+            {
+              "event_id": "E12",
+              "parent_event_id": "E11",
+              "timing_id": "damage_after",
+              "target": "P2",
+              "source": "P1",
+              "amount": 1,
+              "nature": "normal"
+            },
+            {
+              "event_id": "E13",
+              "parent_event_id": "E3",
+              "timing_id": "use_finished",
+              "actor": "P1",
+              "use_id": "E2"
+            },
+            {
+              "event_id": "E14",
+              "parent_event_id": "E3",
+              "timing_id": "mark_changed",
+              "actor": "P1",
+              "mark": "椎",
+              "before": 2,
+              "after": 0,
+              "reason": "skill_cost",
+              "source_skill": "limited.谋刘赪.skill_1"
+            },
+            {
+              "event_id": "E15",
+              "parent_event_id": "E3",
+              "timing_id": "skill_triggered",
+              "actor": "P1",
+              "source_skill": "limited.谋刘赪.skill_1",
+              "use_id": "E2"
+            },
+            {
+              "event_id": "E16",
+              "parent_event_id": "E3",
+              "timing_id": "liucheng_followup_queued",
+              "actor": "P1",
+              "card_name": "过河拆桥",
+              "source_skill": "limited.谋刘赪.skill_1"
+            },
+            {
+              "event_id": "E17",
+              "parent_event_id": "E3",
+              "timing_id": "draw_queued",
+              "actor": "P1",
+              "amount": 1
+            },
+            {
+              "event_id": "E18",
+              "parent_event_id": "E17",
+              "timing_id": "cards_drawn",
+              "actor": "P1",
+              "card_uids": [
+                "golden.card_05.copy_07"
+              ]
+            },
+            {
+              "event_id": "E19",
+              "parent_event_id": "E16",
+              "timing_id": "response_opened",
+              "actor": "P1",
+              "target": "P1",
+              "kind": "skill_choice"
+            }
+          ],
+          "harvest_pool": [],
+          "turn_skips": {},
+          "hidden_information": [
+            "enemy_hands",
+            "deck_order",
+            "future_draws"
+          ]
+        },
+        "rules": [
+          {
+            "player": "P1",
+            "general": "谋刘赪",
+            "skills": [
+              {
+                "display_name": "掠影",
+                "rule_text": "你使用【杀】指定一名角色为目标后，你获得一个“椎”标记。你使用【杀】结算结束后，若你拥有至少两个“椎”标记，则你移除两个“椎”标记，然后摸一张牌，且可以选择一名角色视为对其使用一张【过河拆桥】。"
+              },
+              {
+                "display_name": "莺舞",
+                "rule_text": "你使用普通锦囊牌指定一名角色为目标后，若你拥有技能“掠影”，则你获得一个“椎”标记。你使用普通锦囊牌结算结束后，若你拥有至少两个“椎”标记，则你移除两个“椎”标记，然后摸一张牌，且可以选择一名角色视为对其使用一张无次数限制的【杀】。"
+              }
+            ]
+          },
+          {
+            "player": "P2",
+            "general": "张飞",
+            "skills": [
+              {
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ]
+          },
+          {
+            "player": "P3",
+            "general": "黄盖",
+            "skills": [
+              {
+                "display_name": "苦肉",
+                "rule_text": "出牌阶段，你可以失去1点体力，然后摸两张牌。"
+              }
+            ]
+          },
+          {
+            "player": "P4",
+            "general": "黄忠",
+            "skills": [
+              {
+                "display_name": "烈弓",
+                "rule_text": "你使用【杀】无距离限制。当你使用【杀】指定目标后，若你的手牌数大于等于其手牌数，该角色不能使用【闪】。"
+              }
+            ]
+          }
+        ],
+        "card_rules": [
+          {
+            "card_name": "乐不思蜀",
+            "rule_text": "延时锦囊。出牌阶段对一名其他角色使用并置于其判定区；其判定阶段判定：结果不为红桃则跳过其出牌阶段，结算后弃置（红桃则无事）。"
+          },
+          {
+            "card_name": "绝影",
+            "rule_text": "+1 坐骑（防御马）。其他角色计算与你的距离时 +1：相邻敌人也可能杀不到你，顺手牵羊、兵粮寸断更难指定你。"
+          },
+          {
+            "card_name": "铁索连环",
+            "rule_text": "出牌阶段对一至两名角色使用，将其横置（进入连环状态）或重置（解除连环）；任一连环角色受到属性（火/雷）伤害时，其余连环角色依次受到同来源、同数值、同属性的传导伤害。重铸：出牌阶段可弃此牌摸一张牌，重铸不算使用、不能被无懈。"
+          },
+          {
+            "card_name": "闪",
+            "rule_text": "以你为目标的【杀】生效前使用/打出，抵消此【杀】；也用于响应【万箭齐发】。通常只能在回合外（被指定为目标时）打出，不能主动使用。"
+          },
+          {
+            "card_name": "青釭剑",
+            "rule_text": "武器·攻击范围 2。锁定技：你使用【杀】指定目标后，无视其防具（八卦阵、仁王盾、藤甲、白银狮子均不生效）。"
+          }
+        ],
+        "reward_objective": {
+          "version": "team-victory/1",
+          "terminal_reward": {
+            "team_win": 1,
+            "team_loss": -1,
+            "ongoing": 0
+          },
+          "priority_order": [
+            {
+              "tier": 1,
+              "objective": "团队最终获胜",
+              "meaning": "敌方两人均确认死亡且我方至少一人存活；我方全灭为失败。终局结果不可被摸牌/伤害抵消。"
+            },
+            {
+              "tier": 2,
+              "objective": "敌方减员与我方保全",
+              "meaning": "击杀减少敌方后续行动和救援；须扣除我方死亡、核心暴露与被反杀风险，不能为减员葬送获胜机会。"
+            },
+            {
+              "tier": 3,
+              "objective": "推进胜利的过程收益",
+              "meaning": "伤害、净牌差、有效过牌、回复、救援、控制、装备、距离与队友接续，按当下能否兑现判断；不规定伤害一定高于摸牌，也不做固定血牌兑换。"
+            }
+          ],
+          "accounting_rules": [
+            "ongoing=0仅表示尚无终局信号，不表示摸牌/伤害无价值；过程收益按层级和局势比较，不加进终局奖励。",
+            "濒死/体力<=0不等于死亡；救援结算完并确认alive=false才计减员。",
+            "毛摸牌与净手牌变化分开；制衡弃n摸n、铁索重铸不计净增n或1；队内递牌是内部转移。",
+            "牌差包括减少敌方资源，但要扣己方消耗；装备替换、解除判定和关键牌价值需单独说明。",
+            "伤害、减员和终局有因果重叠，不累加成能刷高的统一总分；过程指标不能超过终局奖励。",
+            "受伤触发摸牌/回血也要记自己掉血、救援牌与行动时机；自伤不是无成本收益。",
+            "未发生的结果是模型预测，命中、救援、反制分支分别写，不伪装成已结算奖励或胜率。",
+            "若暂时不能赢，比较哪条路线让下一次击杀或团队存活更可靠；并非每一步都要直接攻击。"
+          ],
+          "learning_status": "这是提示、结构化目标与结算审计；尚未用奖励训练/微调模型，也没有经对局校准的Q值或胜率。"
+        },
+        "recent_team_outcome": {
+          "actor": "P2",
+          "result": {
+            "outcome": "ongoing",
+            "terminal_reward": 0,
+            "enemy_eliminated": [],
+            "our_eliminated": [],
+            "net_public_resources": {
+              "our_team": {
+                "hp_delta": 0,
+                "hand_delta": 1,
+                "equipment_delta": 0
+              },
+              "enemy_team": {
+                "hp_delta": -1,
+                "hand_delta": 0,
+                "equipment_delta": 0
+              }
+            },
+            "events": {
+              "our_team": {
+                "damage_taken": 0,
+                "hp_lost": 0,
+                "hp_recovered": 0,
+                "gross_drawn": 1
+              },
+              "enemy_team": {
+                "damage_taken": 1,
+                "hp_lost": 0,
+                "hp_recovered": 0,
+                "gross_drawn": 0
+              }
+            },
+            "note": "终局奖励独立；过程指标不相加成总分。仅记录此次实际结算，未结算救援不计击杀。死亡的血牌清除会体现在资源变化中，不另叠加死亡奖励。"
+          },
+          "scope": "最近一次实际推进的公开结果；不是此前整条计划的最终收益，也不预测尚未结算的响应。"
+        },
+        "skill_dossiers": [
+          {
+            "player": "P1",
+            "general_id": "limited.谋刘赪",
+            "general": "谋刘赪",
+            "relation": "self",
+            "skills": [
+              {
+                "skill_id": "limited.谋刘赪.skill_1",
+                "display_name": "掠影",
+                "rule_text": "你使用【杀】指定一名角色为目标后，你获得一个“椎”标记。你使用【杀】结算结束后，若你拥有至少两个“椎”标记，则你移除两个“椎”标记，然后摸一张牌，且可以选择一名角色视为对其使用一张【过河拆桥】。"
+              },
+              {
+                "skill_id": "limited.谋刘赪.skill_2",
+                "display_name": "莺舞",
+                "rule_text": "你使用普通锦囊牌指定一名角色为目标后，若你拥有技能“掠影”，则你获得一个“椎”标记。你使用普通锦囊牌结算结束后，若你拥有至少两个“椎”标记，则你移除两个“椎”标记，然后摸一张牌，且可以选择一名角色视为对其使用一张无次数限制的【杀】。"
+              }
+            ],
+            "source_issues": [],
+            "mechanism_notes": [],
+            "rules_status": "user_supplied",
+            "execution_supported": true
+          },
+          {
+            "player": "P2",
+            "general_id": "standard.zhang_fei",
+            "general": "张飞",
+            "relation": "enemy",
+            "skills": [
+              {
+                "skill_id": "standard.zhang_fei.skill_1",
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "skill_id": "standard.zhang_fei.skill_2",
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ],
+            "source_issues": [],
+            "mechanism_notes": [],
+            "rules_status": "user_supplied",
+            "execution_supported": true
+          },
+          {
+            "player": "P4",
+            "general_id": "standard.huang_zhong",
+            "general": "黄忠",
+            "relation": "ally",
+            "skills": [
+              {
+                "skill_id": "standard.huang_zhong.skill_1",
+                "display_name": "烈弓",
+                "rule_text": "你使用【杀】无距离限制。当你使用【杀】指定目标后，若你的手牌数大于等于其手牌数，该角色不能使用【闪】。"
+              }
+            ],
+            "source_issues": [],
+            "mechanism_notes": [],
+            "rules_status": "user_supplied",
+            "execution_supported": true
+          }
+        ],
+        "matchup_facts": {
+          "skill_effect_facts": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "limited.谋刘赪.skill_1",
+                "limited.谋刘赪.skill_2"
+              ],
+              "public_marks": {
+                "椎": 0
+              },
+              "fact": "椎为两技能共用、跨回合保留的标记；每个杀/普通锦囊的角色目标加1，每次牌结算结束满2仅扣2、必摸1，再可选拆/无次数限制杀。虚拟拆/杀同样积标记；重铸和延时锦囊不积标记。额外杀仍受距离、防具和闪影响；无次数限制表示发动时可超过次数，不表示这张杀不计入次数。自身出牌阶段莺舞杀令slash_used加1，之后手牌普通杀仍检查次数，回合外不占当前玩家次数。"
+            },
+            {
+              "player": "P2",
+              "skill_id": "standard.zhang_fei.skill_1",
+              "fact": "咆哮无杀次数限制；敌方牌名未知，不能只按一张杀预留防御，也不能把手牌数当确定杀数。"
+            },
+            {
+              "player": "P4",
+              "skill_id": "standard.huang_zhong.skill_1",
+              "fact": "烈弓杀无距离限制，指定目标时比较扣除杀成本后的手牌；满足条件禁闪，防具免伤和救援仍须分别检查。"
+            }
+          ],
+          "current_attack_checks": [],
+          "instructions": "这些是公开条件核算，不是策略推荐。逐人考虑技能和装备；禁闪不等于无视防具，不把未知手牌当已知。"
+        },
+        "planning_constraints": {
+          "counterspell": "无懈只反制锦囊效果或另一张无懈，不能抵消杀。",
+          "response_scope": "闪只能在自己的对应响应窗口打出，不能替队友闪杀。保护队友可通过击杀/控制敌人、合法无懈或桃救援；酒只能救自己，不能用酒救队友。队友手牌可见不等于可代用。",
+          "end_play": "结束出牌后仍需按当前体力弃牌；不能假设超上限手牌全部保留。",
+          "phase_counters": "检查当前技能次数与杀次数，已用制衡不可本阶段再次制衡。",
+          "hand_limit": 4,
+          "excess_cards_now": 0
+        },
+        "identities": {
+          "self": "P1",
+          "teammates": [
+            "P4"
+          ],
+          "enemies": [
+            "P2",
+            "P3"
+          ]
+        },
+        "action_context": [
+          {
+            "candidate_ids": [
+              "A000"
+            ],
+            "affected_players": [
+              {
+                "id": "P1",
+                "relation": "自己"
+              }
+            ],
+            "resource_exchange": []
+          },
+          {
+            "candidate_ids": [
+              "A001"
+            ],
+            "affected_players": [
+              {
+                "id": "P2",
+                "relation": "敌方"
+              }
+            ],
+            "resource_exchange": [
+              "消耗拆，生效令目标区域少一张牌；可破坏防御或解除判定区控制，隐藏手牌牌名未知。",
+              "此技能牌不消耗实体手牌；每个角色目标仍增加一枚椎，结算结束满两枚仍触发对应技能。"
+            ]
+          },
+          {
+            "candidate_ids": [
+              "A002"
+            ],
+            "affected_players": [
+              {
+                "id": "P4",
+                "relation": "队友"
+              }
+            ],
+            "resource_exchange": [
+              "消耗拆，生效令目标区域少一张牌；可破坏防御或解除判定区控制，隐藏手牌牌名未知。",
+              "此技能牌不消耗实体手牌；每个角色目标仍增加一枚椎，结算结束满两枚仍触发对应技能。"
+            ]
+          }
+        ],
+        "team_benefit_accounts": {
+          "public_totals": {
+            "our_team": {
+              "hp": 8,
+              "hand_cards": 2,
+              "equipment_cards": 1,
+              "living_players": 2
+            },
+            "enemy_team": {
+              "hp": 1,
+              "hand_cards": 0,
+              "equipment_cards": 1,
+              "living_players": 1
+            }
+          },
+          "next_normal_turn_order": [
+            "P2",
+            "P4",
+            "P1"
+          ],
+          "visible_teammate_hands": {
+            "P4": []
+          },
+          "candidate_accounts": [
+            {
+              "candidate_id": "A000",
+              "paid_cards": 0
+            },
+            {
+              "candidate_id": "A001",
+              "paid_cards": 0,
+              "branches": {
+                "resolves": {
+                  "source_hand_delta": -1,
+                  "target_zone_cards_delta": -1,
+                  "target_team": "enemy_team"
+                },
+                "nullified": {
+                  "source_hand_delta": -1
+                }
+              },
+              "note": "拆队友判定牌虽减少我方区域牌数，但可能解除控制；不能用牌数直接判断收益。"
+            },
+            {
+              "candidate_id": "A002",
+              "paid_cards": 0,
+              "branches": {
+                "resolves": {
+                  "source_hand_delta": -1,
+                  "target_zone_cards_delta": -1,
+                  "target_team": "our_team"
+                },
+                "nullified": {
+                  "source_hand_delta": -1
+                }
+              },
+              "note": "拆队友判定牌虽减少我方区域牌数，但可能解除控制；不能用牌数直接判断收益。"
+            }
+          ],
+          "comparison_dimensions": [
+            "团队存活与确定击杀",
+            "我方与敌方血量变化",
+            "双方手牌和装备变化",
+            "控制解除或关键回合被跳过",
+            "队友出手前的敌方行动",
+            "救援成本与剩余防御",
+            "连环对双方的伤害"
+          ],
+          "instructions": "账目保留血、牌、回合等原单位，不求固定兑换分。对每条方案分别核算成功与被响应两种团队后果；未知概率不填写数字。公开合计仅供记账，不能代替逐人血线和技能分析。队友可见牌并不等于可由当前玩家使用。"
+        },
+        "teammate_intents": {},
+        "intent_caution": "队友意图是上次决策的可修订目标，可能已过时；必须按当前局势检查，不能当作确定未来动作。",
+        "legal_candidates": [
+          {
+            "candidate_id": "A000",
+            "actor": "P1",
+            "targets": [],
+            "type": "decline_skill",
+            "source_skill": "limited.谋刘赪.skill_1",
+            "context": {
+              "window_id": "W19"
+            }
+          },
+          {
+            "candidate_id": "A001",
+            "actor": "P1",
+            "targets": [
+              "P2"
+            ],
+            "type": "use_card",
+            "effective_card_name": "过河拆桥",
+            "virtual": true,
+            "subcards": [],
+            "source_skill": "limited.谋刘赪.skill_1",
+            "quota_policy": "not_applicable",
+            "context": {
+              "window_id": "W19"
+            }
+          },
+          {
+            "candidate_id": "A002",
+            "actor": "P1",
+            "targets": [
+              "P4"
+            ],
+            "type": "use_card",
+            "effective_card_name": "过河拆桥",
+            "virtual": true,
+            "subcards": [],
+            "source_skill": "limited.谋刘赪.skill_1",
+            "quota_policy": "not_applicable",
+            "context": {
+              "window_id": "W19"
+            }
+          }
+        ],
+        "previous_team_intent": "本回合按杀P2→掠影/铁索莺舞两段伤害击杀0手P2终结对局；若出现意外救援，则改拆绝影留杀等P4行动配合。",
+        "execution_limits": [
+          "no_dynamic_skills_or_extra_modifiers"
+        ],
+        "enabled_tricks": [
+          "万箭齐发",
+          "乐不思蜀",
+          "五谷丰登",
+          "借刀杀人",
+          "兵粮寸断",
+          "决斗",
+          "南蛮入侵",
+          "无中生有",
+          "无懈可击",
+          "桃园结义",
+          "火攻",
+          "过河拆桥",
+          "铁索连环",
+          "闪电",
+          "顺手牵羊"
+        ],
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A001",
+              "plan": "选A001拆P2绝影，再以铁索连环指定P2触发莺舞，摸1后虚拟杀P2；若命中则P2进入濒死，敌方无救援即终局。",
+              "gain": "终局机会：P1拆P2绝影敌装-1；铁索耗1手牌；莺舞摸1。虚拟杀命中则P2 hp1→0，濒死无桃即死亡，敌方全灭，团队终局胜。",
+              "risk": "风险：P2手牌0，拆无无懈；虚拟杀仅防隐藏桃/酒救回。若未杀成，P2下回合咆哮可能反打，我耗铁索且P4仍被乐。",
+              "replan_when": "若P2被救回或虚拟杀未命中，转拆P4乐不思蜀或拆P2剩余装备，保留P4出牌配合。"
+            },
+            {
+              "first_candidate_id": "A002",
+              "plan": "选A002拆P4乐不思蜀，再铁索P2触发莺舞，摸1后虚拟杀P2；若命中则P2濒死，敌方无救援即终局。",
+              "gain": "终局机会：P4判定区乐-1，若未终局则P4下回合可正常出牌；虚拟杀命中P2 hp1→0，敌方全灭，团队终局胜。",
+              "risk": "风险：P2留绝影，虚拟杀需距离2；若P2有闪/救回则杀败，我耗铁索，P2下回合咆哮反打，P4仍可能被集火。",
+              "replan_when": "若杀不中或P2被救，转拆P2绝影并留闪/桃保护P4，等待P4烈弓接续击杀。"
+            },
+            {
+              "first_candidate_id": "A000",
+              "plan": "选A000不拆，铁索连环指定P2和P4凑2椎，触发莺舞摸1后虚拟杀P2；若命中则P2濒死，敌方无救援即终局。",
+              "gain": "终局机会：不用技能拆；铁索耗1手牌并连P2/P4；莺舞摸1。虚拟杀命中P2 hp1→0，敌方全灭，团队终局胜。",
+              "risk": "风险：P2留绝影，虚拟杀需距离2；若杀不中，P4被链，后续属性伤害可能传导我方，且P4乐未解。",
+              "replan_when": "若杀不中或P2被救，转拆P4乐或拆P2绝影，重新评估是否留闪防P2咆哮。"
+            }
+          ],
+          "preferred_candidate_id": "A001",
+          "matchup_analysis": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "limited.谋刘赪.skill_1",
+                "limited.谋刘赪.skill_2"
+              ],
+              "threat_or_synergy": "谋刘赪杀/普通锦囊积椎，满2摸1并虚拟拆/杀；当前椎0，可用虚拟拆+铁索凑2触发莺舞，虚拟杀P2。",
+              "response_plan": "优先A001拆P2绝影，铁索P2触发莺舞虚拟杀P2；若未杀成，留闪防P2下回合咆哮，配合P4烈弓。"
+            },
+            {
+              "player": "P2",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "张飞咆哮无杀次数限制，蛇矛两张当无距离杀；P2现hp1手牌0，下回合若摸到杀可爆发，须优先击杀。",
+              "response_plan": "当前用A001拆其绝影并虚拟杀击杀；若未杀成，P4黄忠烈弓可无距离杀，需优先集火P2并留救援。"
+            },
+            {
+              "player": "P4",
+              "skill_ids": [
+                "standard.huang_zhong.skill_1"
+              ],
+              "threat_or_synergy": "黄忠烈弓杀无距离，手牌≥目标时禁闪；P4现hp4手牌0且有乐不思蜀，若解乐可下回合摸2并输出P2。",
+              "response_plan": "若本回合不能终局，应拆P4乐使其正常出牌；P4烈弓可接续杀P2，需为其留救援/无懈。"
+            }
+          ]
+        }
+      },
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A002",
+        "reason_short": "用掠影虚拟拆移除P4判定区的乐不思蜀，解除我方被控并保住黄忠下回合输出；该普通锦囊仍为莺舞再积1椎，配合铁索凑满2椎触发虚拟杀，P2空手1血必中即终局。绝影并不阻挡我方杀（P1青釭剑范围2可及距离2，P4烈弓无距离），拆P2价值远低。",
+        "team_intent": "本回合以铁索连环指定P2凑第2椎触发莺舞，摸1后虚拟无次数杀击杀空手1血P2终结；若未终结，则靠已解乐的P4烈弓与P1下回合继续集火P2。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "high",
+        "request_number": 4,
+        "elapsed_ms": 98184,
+        "usage": {
+          "prompt_tokens": 6532,
+          "completion_tokens": 21136,
+          "total_tokens": 27668
+        },
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A001",
+              "plan": "选A001拆P2绝影，再以铁索连环指定P2触发莺舞，摸1后虚拟杀P2；若命中则P2进入濒死，敌方无救援即终局。",
+              "gain": "终局机会：P1拆P2绝影敌装-1；铁索耗1手牌；莺舞摸1。虚拟杀命中则P2 hp1→0，濒死无桃即死亡，敌方全灭，团队终局胜。",
+              "risk": "风险：P2手牌0，拆无无懈；虚拟杀仅防隐藏桃/酒救回。若未杀成，P2下回合咆哮可能反打，我耗铁索且P4仍被乐。",
+              "replan_when": "若P2被救回或虚拟杀未命中，转拆P4乐不思蜀或拆P2剩余装备，保留P4出牌配合。"
+            },
+            {
+              "first_candidate_id": "A002",
+              "plan": "选A002拆P4乐不思蜀，再铁索P2触发莺舞，摸1后虚拟杀P2；若命中则P2濒死，敌方无救援即终局。",
+              "gain": "终局机会：P4判定区乐-1，若未终局则P4下回合可正常出牌；虚拟杀命中P2 hp1→0，敌方全灭，团队终局胜。",
+              "risk": "风险：P2留绝影，虚拟杀需距离2；若P2有闪/救回则杀败，我耗铁索，P2下回合咆哮反打，P4仍可能被集火。",
+              "replan_when": "若杀不中或P2被救，转拆P2绝影并留闪/桃保护P4，等待P4烈弓接续击杀。"
+            },
+            {
+              "first_candidate_id": "A000",
+              "plan": "选A000不拆，铁索连环指定P2和P4凑2椎，触发莺舞摸1后虚拟杀P2；若命中则P2濒死，敌方无救援即终局。",
+              "gain": "终局机会：不用技能拆；铁索耗1手牌并连P2/P4；莺舞摸1。虚拟杀命中P2 hp1→0，敌方全灭，团队终局胜。",
+              "risk": "风险：P2留绝影，虚拟杀需距离2；若杀不中，P4被链，后续属性伤害可能传导我方，且P4乐未解。",
+              "replan_when": "若杀不中或P2被救，转拆P4乐或拆P2绝影，重新评估是否留闪防P2咆哮。"
+            }
+          ],
+          "preferred_candidate_id": "A001",
+          "matchup_analysis": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "limited.谋刘赪.skill_1",
+                "limited.谋刘赪.skill_2"
+              ],
+              "threat_or_synergy": "谋刘赪杀/普通锦囊积椎，满2摸1并虚拟拆/杀；当前椎0，可用虚拟拆+铁索凑2触发莺舞，虚拟杀P2。",
+              "response_plan": "优先A001拆P2绝影，铁索P2触发莺舞虚拟杀P2；若未杀成，留闪防P2下回合咆哮，配合P4烈弓。"
+            },
+            {
+              "player": "P2",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "张飞咆哮无杀次数限制，蛇矛两张当无距离杀；P2现hp1手牌0，下回合若摸到杀可爆发，须优先击杀。",
+              "response_plan": "当前用A001拆其绝影并虚拟杀击杀；若未杀成，P4黄忠烈弓可无距离杀，需优先集火P2并留救援。"
+            },
+            {
+              "player": "P4",
+              "skill_ids": [
+                "standard.huang_zhong.skill_1"
+              ],
+              "threat_or_synergy": "黄忠烈弓杀无距离，手牌≥目标时禁闪；P4现hp4手牌0且有乐不思蜀，若解乐可下回合摸2并输出P2。",
+              "response_plan": "若本回合不能终局，应拆P4乐使其正常出牌；P4烈弓可接续杀P2，需为其留救援/无懈。"
+            }
+          ]
+        },
+        "planning_call": {
+          "requested_model": "deepseek-flash",
+          "returned_model": "deepseek-flash",
+          "thinking_enabled": true,
+          "reasoning_observed": true,
+          "reasoning_effort": "high",
+          "request_number": 3,
+          "elapsed_ms": 69864,
+          "usage": {
+            "prompt_tokens": 5891,
+            "completion_tokens": 15020,
+            "total_tokens": 20911
+          }
+        }
+      }
+    },
+    {
+      "actor": "P1",
+      "visible_request": {
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "players": {
+            "P1": {
+              "gender": "female",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 2,
+              "general_id": "limited.谋刘赪",
+              "skill_revision": "user_text_20261005",
+              "equipment": [
+                {
+                  "uid": "golden.card_27.copy_01",
+                  "name": "青釭剑",
+                  "suit": "spade",
+                  "rank": 6
+                }
+              ],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 1,
+              "marks": {
+                "椎": 1
+              }
+            },
+            "P2": {
+              "gender": "male",
+              "alive": true,
+              "hp": 1,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.zhang_fei",
+              "skill_revision": "user_text_20261005",
+              "equipment": [
+                {
+                  "uid": "golden.card_11.copy_01",
+                  "name": "绝影",
+                  "suit": "spade",
+                  "rank": 5
+                }
+              ],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 2
+            },
+            "P3": {
+              "gender": "male",
+              "alive": false,
+              "hp": 0,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.huang_gai",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 3
+            },
+            "P4": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.huang_zhong",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 4
+            }
+          },
+          "visible_hands": {
+            "P1": [
+              {
+                "uid": "golden.card_29.copy_06",
+                "name": "铁索连环",
+                "suit": "club",
+                "rank": 13
+              },
+              {
+                "uid": "golden.card_05.copy_07",
+                "name": "闪",
+                "suit": "heart",
+                "rank": 13
+              }
+            ],
+            "P4": []
+          },
+          "seat_order": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "teams": [
+            [
+              "P1",
+              "P4"
+            ],
+            [
+              "P2",
+              "P3"
+            ]
+          ],
+          "current_player": "P1",
+          "current_phase": "play",
+          "phase_id": "liucheng-midgame-probe",
+          "slash_used": 1,
+          "alcohol_used": 0,
+          "drunk": {},
+          "skill_counters": {
+            "zhiheng": 0,
+            "shemao": 0
+          },
+          "response_window": {
+            "active": false
+          },
+          "public_history": [
+            {
+              "event_id": "E9",
+              "parent_event_id": null,
+              "timing_id": "slash_queued",
+              "source": "P1",
+              "target": "P2",
+              "amount": 1,
+              "use_id": "E2",
+              "card_name": "杀",
+              "color": "red",
+              "nature": "normal",
+              "ignore_armor": true,
+              "forbid_dodge": false,
+              "source_hand_count": 1,
+              "target_hand_count": 0
+            },
+            {
+              "event_id": "E10",
+              "parent_event_id": "E9",
+              "timing_id": "response_opened",
+              "actor": "P2",
+              "target": "P2",
+              "kind": "slash"
+            },
+            {
+              "event_id": "E11",
+              "parent_event_id": "E9",
+              "timing_id": "damage_queued",
+              "source": "P1",
+              "target": "P2",
+              "amount": 1,
+              "card_name": "杀",
+              "color": "red",
+              "nature": "normal",
+              "ignore_armor": true
+            },
+            {
+              "event_id": "E12",
+              "parent_event_id": "E11",
+              "timing_id": "damage_after",
+              "target": "P2",
+              "source": "P1",
+              "amount": 1,
+              "nature": "normal"
+            },
+            {
+              "event_id": "E13",
+              "parent_event_id": "E3",
+              "timing_id": "use_finished",
+              "actor": "P1",
+              "use_id": "E2"
+            },
+            {
+              "event_id": "E14",
+              "parent_event_id": "E3",
+              "timing_id": "mark_changed",
+              "actor": "P1",
+              "mark": "椎",
+              "before": 2,
+              "after": 0,
+              "reason": "skill_cost",
+              "source_skill": "limited.谋刘赪.skill_1"
+            },
+            {
+              "event_id": "E15",
+              "parent_event_id": "E3",
+              "timing_id": "skill_triggered",
+              "actor": "P1",
+              "source_skill": "limited.谋刘赪.skill_1",
+              "use_id": "E2"
+            },
+            {
+              "event_id": "E16",
+              "parent_event_id": "E3",
+              "timing_id": "liucheng_followup_queued",
+              "actor": "P1",
+              "card_name": "过河拆桥",
+              "source_skill": "limited.谋刘赪.skill_1"
+            },
+            {
+              "event_id": "E17",
+              "parent_event_id": "E3",
+              "timing_id": "draw_queued",
+              "actor": "P1",
+              "amount": 1
+            },
+            {
+              "event_id": "E18",
+              "parent_event_id": "E17",
+              "timing_id": "cards_drawn",
+              "actor": "P1",
+              "card_uids": [
+                "golden.card_05.copy_07"
+              ]
+            },
+            {
+              "event_id": "E19",
+              "parent_event_id": "E16",
+              "timing_id": "response_opened",
+              "actor": "P1",
+              "target": "P1",
+              "kind": "skill_choice"
+            },
+            {
+              "event_id": "E20",
+              "parent_event_id": "E16",
+              "timing_id": "card_using",
+              "actor": "P1",
+              "card_name": "过河拆桥",
+              "card_uids": [],
+              "virtual": true,
+              "source_skill": "limited.谋刘赪.skill_1"
+            },
+            {
+              "event_id": "E21",
+              "parent_event_id": "E16",
+              "timing_id": "finish_use_queued",
+              "actor": "P1",
+              "card_uids": [],
+              "use_id": "E20"
+            },
+            {
+              "event_id": "E22",
+              "parent_event_id": "E16",
+              "timing_id": "target_specified",
+              "actor": "P1",
+              "target": "P4",
+              "use_id": "E20"
+            },
+            {
+              "event_id": "E23",
+              "parent_event_id": "E16",
+              "timing_id": "mark_changed",
+              "actor": "P1",
+              "mark": "椎",
+              "before": 0,
+              "after": 1,
+              "reason": "莺舞",
+              "use_id": "E20",
+              "target": "P4"
+            },
+            {
+              "event_id": "E24",
+              "parent_event_id": "E16",
+              "timing_id": "trick_gate_queued",
+              "effect": {
+                "kind": "trick_effect",
+                "event_id": "E20",
+                "source": "P1",
+                "target": "P4",
+                "card_name": "过河拆桥",
+                "use_id": "E20"
+              }
+            },
+            {
+              "event_id": "E25",
+              "parent_event_id": "E20",
+              "timing_id": "trick_effect",
+              "actor": "P1",
+              "target": "P4",
+              "card_name": "过河拆桥"
+            },
+            {
+              "event_id": "E26",
+              "parent_event_id": "E20",
+              "timing_id": "response_opened",
+              "actor": "P1",
+              "target": "P4",
+              "kind": "trick_choice"
+            },
+            {
+              "event_id": "E27",
+              "parent_event_id": "E20",
+              "timing_id": "cards_discarded",
+              "actor": "P4",
+              "target": "P4",
+              "card_uids": [
+                "golden.card_32.copy_01"
+              ],
+              "from_zone": "judgment",
+              "hidden_transfer": false
+            },
+            {
+              "event_id": "E28",
+              "parent_event_id": "E21",
+              "timing_id": "use_finished",
+              "actor": "P1",
+              "use_id": "E20"
+            }
+          ],
+          "harvest_pool": [],
+          "turn_skips": {},
+          "hidden_information": [
+            "enemy_hands",
+            "deck_order",
+            "future_draws"
+          ]
+        },
+        "rules": [
+          {
+            "player": "P1",
+            "general": "谋刘赪",
+            "skills": [
+              {
+                "display_name": "掠影",
+                "rule_text": "你使用【杀】指定一名角色为目标后，你获得一个“椎”标记。你使用【杀】结算结束后，若你拥有至少两个“椎”标记，则你移除两个“椎”标记，然后摸一张牌，且可以选择一名角色视为对其使用一张【过河拆桥】。"
+              },
+              {
+                "display_name": "莺舞",
+                "rule_text": "你使用普通锦囊牌指定一名角色为目标后，若你拥有技能“掠影”，则你获得一个“椎”标记。你使用普通锦囊牌结算结束后，若你拥有至少两个“椎”标记，则你移除两个“椎”标记，然后摸一张牌，且可以选择一名角色视为对其使用一张无次数限制的【杀】。"
+              }
+            ]
+          },
+          {
+            "player": "P2",
+            "general": "张飞",
+            "skills": [
+              {
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ]
+          },
+          {
+            "player": "P3",
+            "general": "黄盖",
+            "skills": [
+              {
+                "display_name": "苦肉",
+                "rule_text": "出牌阶段，你可以失去1点体力，然后摸两张牌。"
+              }
+            ]
+          },
+          {
+            "player": "P4",
+            "general": "黄忠",
+            "skills": [
+              {
+                "display_name": "烈弓",
+                "rule_text": "你使用【杀】无距离限制。当你使用【杀】指定目标后，若你的手牌数大于等于其手牌数，该角色不能使用【闪】。"
+              }
+            ]
+          }
+        ],
+        "card_rules": [
+          {
+            "card_name": "绝影",
+            "rule_text": "+1 坐骑（防御马）。其他角色计算与你的距离时 +1：相邻敌人也可能杀不到你，顺手牵羊、兵粮寸断更难指定你。"
+          },
+          {
+            "card_name": "铁索连环",
+            "rule_text": "出牌阶段对一至两名角色使用，将其横置（进入连环状态）或重置（解除连环）；任一连环角色受到属性（火/雷）伤害时，其余连环角色依次受到同来源、同数值、同属性的传导伤害。重铸：出牌阶段可弃此牌摸一张牌，重铸不算使用、不能被无懈。"
+          },
+          {
+            "card_name": "闪",
+            "rule_text": "以你为目标的【杀】生效前使用/打出，抵消此【杀】；也用于响应【万箭齐发】。通常只能在回合外（被指定为目标时）打出，不能主动使用。"
+          },
+          {
+            "card_name": "青釭剑",
+            "rule_text": "武器·攻击范围 2。锁定技：你使用【杀】指定目标后，无视其防具（八卦阵、仁王盾、藤甲、白银狮子均不生效）。"
+          }
+        ],
+        "reward_objective": {
+          "version": "team-victory/1",
+          "terminal_reward": {
+            "team_win": 1,
+            "team_loss": -1,
+            "ongoing": 0
+          },
+          "priority_order": [
+            {
+              "tier": 1,
+              "objective": "团队最终获胜",
+              "meaning": "敌方两人均确认死亡且我方至少一人存活；我方全灭为失败。终局结果不可被摸牌/伤害抵消。"
+            },
+            {
+              "tier": 2,
+              "objective": "敌方减员与我方保全",
+              "meaning": "击杀减少敌方后续行动和救援；须扣除我方死亡、核心暴露与被反杀风险，不能为减员葬送获胜机会。"
+            },
+            {
+              "tier": 3,
+              "objective": "推进胜利的过程收益",
+              "meaning": "伤害、净牌差、有效过牌、回复、救援、控制、装备、距离与队友接续，按当下能否兑现判断；不规定伤害一定高于摸牌，也不做固定血牌兑换。"
+            }
+          ],
+          "accounting_rules": [
+            "ongoing=0仅表示尚无终局信号，不表示摸牌/伤害无价值；过程收益按层级和局势比较，不加进终局奖励。",
+            "濒死/体力<=0不等于死亡；救援结算完并确认alive=false才计减员。",
+            "毛摸牌与净手牌变化分开；制衡弃n摸n、铁索重铸不计净增n或1；队内递牌是内部转移。",
+            "牌差包括减少敌方资源，但要扣己方消耗；装备替换、解除判定和关键牌价值需单独说明。",
+            "伤害、减员和终局有因果重叠，不累加成能刷高的统一总分；过程指标不能超过终局奖励。",
+            "受伤触发摸牌/回血也要记自己掉血、救援牌与行动时机；自伤不是无成本收益。",
+            "未发生的结果是模型预测，命中、救援、反制分支分别写，不伪装成已结算奖励或胜率。",
+            "若暂时不能赢，比较哪条路线让下一次击杀或团队存活更可靠；并非每一步都要直接攻击。"
+          ],
+          "learning_status": "这是提示、结构化目标与结算审计；尚未用奖励训练/微调模型，也没有经对局校准的Q值或胜率。"
+        },
+        "recent_team_outcome": {
+          "actor": "P1",
+          "result": {
+            "outcome": "ongoing",
+            "terminal_reward": 0,
+            "enemy_eliminated": [],
+            "our_eliminated": [],
+            "net_public_resources": {
+              "our_team": {
+                "hp_delta": 0,
+                "hand_delta": 0,
+                "equipment_delta": 0
+              },
+              "enemy_team": {
+                "hp_delta": 0,
+                "hand_delta": 0,
+                "equipment_delta": 0
+              }
+            },
+            "events": {
+              "our_team": {
+                "damage_taken": 0,
+                "hp_lost": 0,
+                "hp_recovered": 0,
+                "gross_drawn": 0
+              },
+              "enemy_team": {
+                "damage_taken": 0,
+                "hp_lost": 0,
+                "hp_recovered": 0,
+                "gross_drawn": 0
+              }
+            },
+            "note": "终局奖励独立；过程指标不相加成总分。仅记录此次实际结算，未结算救援不计击杀。死亡的血牌清除会体现在资源变化中，不另叠加死亡奖励。"
+          },
+          "scope": "最近一次实际推进的公开结果；不是此前整条计划的最终收益，也不预测尚未结算的响应。"
+        },
+        "skill_dossiers": [
+          {
+            "player": "P1",
+            "general_id": "limited.谋刘赪",
+            "general": "谋刘赪",
+            "relation": "self",
+            "skills": [
+              {
+                "skill_id": "limited.谋刘赪.skill_1",
+                "display_name": "掠影",
+                "rule_text": "你使用【杀】指定一名角色为目标后，你获得一个“椎”标记。你使用【杀】结算结束后，若你拥有至少两个“椎”标记，则你移除两个“椎”标记，然后摸一张牌，且可以选择一名角色视为对其使用一张【过河拆桥】。"
+              },
+              {
+                "skill_id": "limited.谋刘赪.skill_2",
+                "display_name": "莺舞",
+                "rule_text": "你使用普通锦囊牌指定一名角色为目标后，若你拥有技能“掠影”，则你获得一个“椎”标记。你使用普通锦囊牌结算结束后，若你拥有至少两个“椎”标记，则你移除两个“椎”标记，然后摸一张牌，且可以选择一名角色视为对其使用一张无次数限制的【杀】。"
+              }
+            ],
+            "source_issues": [],
+            "mechanism_notes": [],
+            "rules_status": "user_supplied",
+            "execution_supported": true
+          },
+          {
+            "player": "P2",
+            "general_id": "standard.zhang_fei",
+            "general": "张飞",
+            "relation": "enemy",
+            "skills": [
+              {
+                "skill_id": "standard.zhang_fei.skill_1",
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "skill_id": "standard.zhang_fei.skill_2",
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ],
+            "source_issues": [],
+            "mechanism_notes": [],
+            "rules_status": "user_supplied",
+            "execution_supported": true
+          },
+          {
+            "player": "P4",
+            "general_id": "standard.huang_zhong",
+            "general": "黄忠",
+            "relation": "ally",
+            "skills": [
+              {
+                "skill_id": "standard.huang_zhong.skill_1",
+                "display_name": "烈弓",
+                "rule_text": "你使用【杀】无距离限制。当你使用【杀】指定目标后，若你的手牌数大于等于其手牌数，该角色不能使用【闪】。"
+              }
+            ],
+            "source_issues": [],
+            "mechanism_notes": [],
+            "rules_status": "user_supplied",
+            "execution_supported": true
+          }
+        ],
+        "matchup_facts": {
+          "skill_effect_facts": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "limited.谋刘赪.skill_1",
+                "limited.谋刘赪.skill_2"
+              ],
+              "public_marks": {
+                "椎": 1
+              },
+              "fact": "椎为两技能共用、跨回合保留的标记；每个杀/普通锦囊的角色目标加1，每次牌结算结束满2仅扣2、必摸1，再可选拆/无次数限制杀。虚拟拆/杀同样积标记；重铸和延时锦囊不积标记。额外杀仍受距离、防具和闪影响；无次数限制表示发动时可超过次数，不表示这张杀不计入次数。自身出牌阶段莺舞杀令slash_used加1，之后手牌普通杀仍检查次数，回合外不占当前玩家次数。"
+            },
+            {
+              "player": "P2",
+              "skill_id": "standard.zhang_fei.skill_1",
+              "fact": "咆哮无杀次数限制；敌方牌名未知，不能只按一张杀预留防御，也不能把手牌数当确定杀数。"
+            },
+            {
+              "player": "P4",
+              "skill_id": "standard.huang_zhong.skill_1",
+              "fact": "烈弓杀无距离限制，指定目标时比较扣除杀成本后的手牌；满足条件禁闪，防具免伤和救援仍须分别检查。"
+            }
+          ],
+          "current_attack_checks": [],
+          "instructions": "这些是公开条件核算，不是策略推荐。逐人考虑技能和装备；禁闪不等于无视防具，不把未知手牌当已知。"
+        },
+        "planning_constraints": {
+          "counterspell": "无懈只反制锦囊效果或另一张无懈，不能抵消杀。",
+          "response_scope": "闪只能在自己的对应响应窗口打出，不能替队友闪杀。保护队友可通过击杀/控制敌人、合法无懈或桃救援；酒只能救自己，不能用酒救队友。队友手牌可见不等于可代用。",
+          "end_play": "结束出牌后仍需按当前体力弃牌；不能假设超上限手牌全部保留。",
+          "phase_counters": "检查当前技能次数与杀次数，已用制衡不可本阶段再次制衡。",
+          "hand_limit": 4,
+          "excess_cards_now": 0
+        },
+        "identities": {
+          "self": "P1",
+          "teammates": [
+            "P4"
+          ],
+          "enemies": [
+            "P2",
+            "P3"
+          ]
+        },
+        "action_context": [
+          {
+            "candidate_ids": [
+              "A000"
+            ],
+            "affected_players": [],
+            "resource_exchange": []
+          },
+          {
+            "candidate_ids": [
+              "A001"
+            ],
+            "affected_players": [],
+            "resource_exchange": [
+              "弃一张铁索摸一张未知牌，不净增牌数；可观察新牌再规划。"
+            ]
+          },
+          {
+            "candidate_ids": [
+              "A002"
+            ],
+            "affected_players": [
+              {
+                "id": "P1",
+                "relation": "自己"
+              }
+            ],
+            "resource_exchange": []
+          },
+          {
+            "candidate_ids": [
+              "A003"
+            ],
+            "affected_players": [
+              {
+                "id": "P2",
+                "relation": "敌方"
+              }
+            ],
+            "resource_exchange": []
+          },
+          {
+            "candidate_ids": [
+              "A004"
+            ],
+            "affected_players": [
+              {
+                "id": "P4",
+                "relation": "队友"
+              }
+            ],
+            "resource_exchange": []
+          },
+          {
+            "candidate_ids": [
+              "A005"
+            ],
+            "affected_players": [
+              {
+                "id": "P1",
+                "relation": "自己"
+              },
+              {
+                "id": "P2",
+                "relation": "敌方"
+              }
+            ],
+            "resource_exchange": []
+          },
+          {
+            "candidate_ids": [
+              "A006"
+            ],
+            "affected_players": [
+              {
+                "id": "P1",
+                "relation": "自己"
+              },
+              {
+                "id": "P4",
+                "relation": "队友"
+              }
+            ],
+            "resource_exchange": []
+          },
+          {
+            "candidate_ids": [
+              "A007"
+            ],
+            "affected_players": [
+              {
+                "id": "P2",
+                "relation": "敌方"
+              },
+              {
+                "id": "P4",
+                "relation": "队友"
+              }
+            ],
+            "resource_exchange": []
+          }
+        ],
+        "team_benefit_accounts": {
+          "public_totals": {
+            "our_team": {
+              "hp": 8,
+              "hand_cards": 2,
+              "equipment_cards": 1,
+              "living_players": 2
+            },
+            "enemy_team": {
+              "hp": 1,
+              "hand_cards": 0,
+              "equipment_cards": 1,
+              "living_players": 1
+            }
+          },
+          "next_normal_turn_order": [
+            "P2",
+            "P4",
+            "P1"
+          ],
+          "visible_teammate_hands": {
+            "P4": []
+          },
+          "candidate_accounts": [
+            {
+              "candidate_id": "A000",
+              "paid_cards": 0
+            },
+            {
+              "candidate_id": "A001",
+              "paid_cards": 1,
+              "branches": {
+                "resolves": {
+                  "our_team_hand_delta": 0
+                }
+              }
+            },
+            {
+              "candidate_id": "A002",
+              "paid_cards": 1
+            },
+            {
+              "candidate_id": "A003",
+              "paid_cards": 1
+            },
+            {
+              "candidate_id": "A004",
+              "paid_cards": 1
+            },
+            {
+              "candidate_id": "A005",
+              "paid_cards": 1
+            },
+            {
+              "candidate_id": "A006",
+              "paid_cards": 1
+            },
+            {
+              "candidate_id": "A007",
+              "paid_cards": 1
+            }
+          ],
+          "comparison_dimensions": [
+            "团队存活与确定击杀",
+            "我方与敌方血量变化",
+            "双方手牌和装备变化",
+            "控制解除或关键回合被跳过",
+            "队友出手前的敌方行动",
+            "救援成本与剩余防御",
+            "连环对双方的伤害"
+          ],
+          "instructions": "账目保留血、牌、回合等原单位，不求固定兑换分。对每条方案分别核算成功与被响应两种团队后果；未知概率不填写数字。公开合计仅供记账，不能代替逐人血线和技能分析。队友可见牌并不等于可由当前玩家使用。"
+        },
+        "teammate_intents": {},
+        "intent_caution": "队友意图是上次决策的可修订目标，可能已过时；必须按当前局势检查，不能当作确定未来动作。",
+        "legal_candidates": [
+          {
+            "candidate_id": "A000",
+            "type": "end_play_phase",
+            "actor": "P1",
+            "targets": []
+          },
+          {
+            "candidate_id": "A001",
+            "type": "recast_card",
+            "actor": "P1",
+            "targets": [],
+            "card_uid": "golden.card_29.copy_06",
+            "effective_card_name": "铁索连环"
+          },
+          {
+            "candidate_id": "A002",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P1"
+            ],
+            "card_uid": "golden.card_29.copy_06",
+            "effective_card_name": "铁索连环"
+          },
+          {
+            "candidate_id": "A003",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P2"
+            ],
+            "card_uid": "golden.card_29.copy_06",
+            "effective_card_name": "铁索连环"
+          },
+          {
+            "candidate_id": "A004",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P4"
+            ],
+            "card_uid": "golden.card_29.copy_06",
+            "effective_card_name": "铁索连环"
+          },
+          {
+            "candidate_id": "A005",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P1",
+              "P2"
+            ],
+            "card_uid": "golden.card_29.copy_06",
+            "effective_card_name": "铁索连环"
+          },
+          {
+            "candidate_id": "A006",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P1",
+              "P4"
+            ],
+            "card_uid": "golden.card_29.copy_06",
+            "effective_card_name": "铁索连环"
+          },
+          {
+            "candidate_id": "A007",
+            "type": "use_card",
+            "actor": "P1",
+            "targets": [
+              "P2",
+              "P4"
+            ],
+            "card_uid": "golden.card_29.copy_06",
+            "effective_card_name": "铁索连环"
+          }
+        ],
+        "previous_team_intent": "本回合以铁索连环指定P2凑第2椎触发莺舞，摸1后虚拟无次数杀击杀空手1血P2终结；若未终结，则靠已解乐的P4烈弓与P1下回合继续集火P2。",
+        "execution_limits": [
+          "no_dynamic_skills_or_extra_modifiers"
+        ],
+        "enabled_tricks": [
+          "万箭齐发",
+          "乐不思蜀",
+          "五谷丰登",
+          "借刀杀人",
+          "兵粮寸断",
+          "决斗",
+          "南蛮入侵",
+          "无中生有",
+          "无懈可击",
+          "桃园结义",
+          "火攻",
+          "过河拆桥",
+          "铁索连环",
+          "闪电",
+          "顺手牵羊"
+        ],
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A003",
+              "plan": "铁索指定P2，触发莺舞：摸1并视为对其使用无次数限制杀；P2空手1血，青釭剑范围2可及，杀必中，若无人救则击杀P2终局。",
+              "gain": "我方消耗铁索1张，莺舞摸1张；敌方P2受1伤害进入濒死，无手牌无救援则死亡，敌方全灭。",
+              "risk": "铁索为锦囊，若被无懈则莺舞不触发；但P2手牌0、P3已死，可见无无懈来源。虚拟杀无闪响应，风险极低。",
+              "replan_when": "若P2非空手、有防具或桃，或铁索被无懈，则改为重铸/结束出牌，等下回合集火。"
+            },
+            {
+              "first_candidate_id": "A001",
+              "plan": "重铸铁索摸1张未知牌，保留闪，结束出牌；等P2下回合动作后再由P4/P1接续。",
+              "gain": "我方手牌净不增（弃1摸1），保留闪可防P2可能的杀；无确定敌方减员。",
+              "risk": "放弃当前击杀，P2下回合摸2，张飞咆哮可多杀，可能反杀P1或P4；我方失去可靠终局机会。",
+              "replan_when": "若重铸摸到杀或锦囊可补刀，或P2回合后仍1血且无防具，则再集火P2。"
+            },
+            {
+              "first_candidate_id": "A000",
+              "plan": "结束出牌，保留铁索和闪；让P4先行动，P2下回合摸牌后再判断。",
+              "gain": "保留铁索未来可凑椎，闪保护自己；无确定资源变化，无敌方减员。",
+              "risk": "P2先行动，摸2后咆哮可能连续杀，我方可能掉血甚至减员；当前确定击杀机会被放弃。",
+              "replan_when": "若P2回合未威胁或P4摸到杀/锦囊，则下回合用铁索+虚拟杀击杀P2。"
+            }
+          ],
+          "preferred_candidate_id": "A003",
+          "matchup_analysis": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "limited.谋刘赪.skill_1",
+                "limited.谋刘赪.skill_2"
+              ],
+              "threat_or_synergy": "当前椎1，铁索为普通锦囊可触发莺舞凑2椎，摸1并虚拟无次数杀；已用普通杀，虚拟杀不受次数限制。",
+              "response_plan": "用铁索指定P2触发莺舞，虚拟杀击杀空手1血P2；保留闪防P2回合。"
+            },
+            {
+              "player": "P2",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "1血0手牌，下回合摸2；咆哮无杀次数，蛇矛两牌当无距离杀，若存活可反打。",
+              "response_plan": "必须本回合击杀；铁索+莺舞虚拟杀，P2无手牌不能闪或无懈。"
+            },
+            {
+              "player": "P4",
+              "skill_ids": [
+                "standard.huang_zhong.skill_1"
+              ],
+              "threat_or_synergy": "队友4血0手牌；烈弓杀无距离，手牌数≥目标时可禁闪，但当前0手牌需摸牌。",
+              "response_plan": "若P1未击杀，P4下回合摸2用烈弓补刀P2；当前可被铁索横置但无碍。"
+            }
+          ]
+        }
+      },
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A003",
+        "reason_short": "铁索指定唯一存活敌人P2凑满2椎触发莺舞，摸1后虚拟无次数杀；P2空手1血无防具，青釭剑范围2可及且无法闪/无懈，命中即敌方全灭。",
+        "team_intent": "本回合用铁索+莺舞虚拟杀终结P2；若出现未预见的响应，保留闪并让P4下回合补刀。 ",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "high",
+        "request_number": 6,
+        "elapsed_ms": 9523,
+        "usage": {
+          "prompt_tokens": 6436,
+          "completion_tokens": 1667,
+          "total_tokens": 8103
+        },
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A003",
+              "plan": "铁索指定P2，触发莺舞：摸1并视为对其使用无次数限制杀；P2空手1血，青釭剑范围2可及，杀必中，若无人救则击杀P2终局。",
+              "gain": "我方消耗铁索1张，莺舞摸1张；敌方P2受1伤害进入濒死，无手牌无救援则死亡，敌方全灭。",
+              "risk": "铁索为锦囊，若被无懈则莺舞不触发；但P2手牌0、P3已死，可见无无懈来源。虚拟杀无闪响应，风险极低。",
+              "replan_when": "若P2非空手、有防具或桃，或铁索被无懈，则改为重铸/结束出牌，等下回合集火。"
+            },
+            {
+              "first_candidate_id": "A001",
+              "plan": "重铸铁索摸1张未知牌，保留闪，结束出牌；等P2下回合动作后再由P4/P1接续。",
+              "gain": "我方手牌净不增（弃1摸1），保留闪可防P2可能的杀；无确定敌方减员。",
+              "risk": "放弃当前击杀，P2下回合摸2，张飞咆哮可多杀，可能反杀P1或P4；我方失去可靠终局机会。",
+              "replan_when": "若重铸摸到杀或锦囊可补刀，或P2回合后仍1血且无防具，则再集火P2。"
+            },
+            {
+              "first_candidate_id": "A000",
+              "plan": "结束出牌，保留铁索和闪；让P4先行动，P2下回合摸牌后再判断。",
+              "gain": "保留铁索未来可凑椎，闪保护自己；无确定资源变化，无敌方减员。",
+              "risk": "P2先行动，摸2后咆哮可能连续杀，我方可能掉血甚至减员；当前确定击杀机会被放弃。",
+              "replan_when": "若P2回合未威胁或P4摸到杀/锦囊，则下回合用铁索+虚拟杀击杀P2。"
+            }
+          ],
+          "preferred_candidate_id": "A003",
+          "matchup_analysis": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "limited.谋刘赪.skill_1",
+                "limited.谋刘赪.skill_2"
+              ],
+              "threat_or_synergy": "当前椎1，铁索为普通锦囊可触发莺舞凑2椎，摸1并虚拟无次数杀；已用普通杀，虚拟杀不受次数限制。",
+              "response_plan": "用铁索指定P2触发莺舞，虚拟杀击杀空手1血P2；保留闪防P2回合。"
+            },
+            {
+              "player": "P2",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "1血0手牌，下回合摸2；咆哮无杀次数，蛇矛两牌当无距离杀，若存活可反打。",
+              "response_plan": "必须本回合击杀；铁索+莺舞虚拟杀，P2无手牌不能闪或无懈。"
+            },
+            {
+              "player": "P4",
+              "skill_ids": [
+                "standard.huang_zhong.skill_1"
+              ],
+              "threat_or_synergy": "队友4血0手牌；烈弓杀无距离，手牌数≥目标时可禁闪，但当前0手牌需摸牌。",
+              "response_plan": "若P1未击杀，P4下回合摸2用烈弓补刀P2；当前可被铁索横置但无碍。"
+            }
+          ]
+        },
+        "planning_call": {
+          "requested_model": "deepseek-flash",
+          "returned_model": "deepseek-flash",
+          "thinking_enabled": true,
+          "reasoning_observed": true,
+          "reasoning_effort": "high",
+          "request_number": 5,
+          "elapsed_ms": 28172,
+          "usage": {
+            "prompt_tokens": 5971,
+            "completion_tokens": 5872,
+            "total_tokens": 11843
+          }
+        }
+      }
+    },
+    {
+      "actor": "P1",
+      "visible_request": {
+        "visible_state": {
+          "actor": "P1",
+          "team": [
+            "P1",
+            "P4"
+          ],
+          "players": {
+            "P1": {
+              "gender": "female",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 2,
+              "general_id": "limited.谋刘赪",
+              "skill_revision": "user_text_20261005",
+              "equipment": [
+                {
+                  "uid": "golden.card_27.copy_01",
+                  "name": "青釭剑",
+                  "suit": "spade",
+                  "rank": 6
+                }
+              ],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 1,
+              "marks": {
+                "椎": 0
+              }
+            },
+            "P2": {
+              "gender": "male",
+              "alive": true,
+              "hp": 1,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.zhang_fei",
+              "skill_revision": "user_text_20261005",
+              "equipment": [
+                {
+                  "uid": "golden.card_11.copy_01",
+                  "name": "绝影",
+                  "suit": "spade",
+                  "rank": 5
+                }
+              ],
+              "judgment": [],
+              "chained": true,
+              "initial_position": 2
+            },
+            "P3": {
+              "gender": "male",
+              "alive": false,
+              "hp": 0,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.huang_gai",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 3
+            },
+            "P4": {
+              "gender": "male",
+              "alive": true,
+              "hp": 4,
+              "max_hp": 4,
+              "hand_count": 0,
+              "general_id": "standard.huang_zhong",
+              "skill_revision": "user_text_20261005",
+              "equipment": [],
+              "judgment": [],
+              "chained": false,
+              "initial_position": 4
+            }
+          },
+          "visible_hands": {
+            "P1": [
+              {
+                "uid": "golden.card_05.copy_07",
+                "name": "闪",
+                "suit": "heart",
+                "rank": 13
+              },
+              {
+                "uid": "golden.card_05.copy_17",
+                "name": "闪",
+                "suit": "diamond",
+                "rank": 8
+              }
+            ],
+            "P4": []
+          },
+          "seat_order": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "teams": [
+            [
+              "P1",
+              "P4"
+            ],
+            [
+              "P2",
+              "P3"
+            ]
+          ],
+          "current_player": "P1",
+          "current_phase": "play",
+          "phase_id": "liucheng-midgame-probe",
+          "slash_used": 1,
+          "alcohol_used": 0,
+          "drunk": {},
+          "skill_counters": {
+            "zhiheng": 0,
+            "shemao": 0
+          },
+          "response_window": {
+            "active": true,
+            "window_id": "W43",
+            "actor": "P1",
+            "source": null,
+            "target": "P1",
+            "required_operation": "use_card",
+            "card_name": null,
+            "remaining": 1,
+            "kind": "skill_choice",
+            "source_hand_count_at_target_specified": 0,
+            "target_hand_count_at_target_specified": 0,
+            "ignore_armor": false,
+            "armor_attempted": false,
+            "skill_choice": "liucheng_followup",
+            "followup_card": "杀",
+            "source_skill": "limited.谋刘赪.skill_2"
+          },
+          "public_history": [
+            {
+              "event_id": "E24",
+              "parent_event_id": "E16",
+              "timing_id": "trick_gate_queued",
+              "effect": {
+                "kind": "trick_effect",
+                "event_id": "E20",
+                "source": "P1",
+                "target": "P4",
+                "card_name": "过河拆桥",
+                "use_id": "E20"
+              }
+            },
+            {
+              "event_id": "E25",
+              "parent_event_id": "E20",
+              "timing_id": "trick_effect",
+              "actor": "P1",
+              "target": "P4",
+              "card_name": "过河拆桥"
+            },
+            {
+              "event_id": "E26",
+              "parent_event_id": "E20",
+              "timing_id": "response_opened",
+              "actor": "P1",
+              "target": "P4",
+              "kind": "trick_choice"
+            },
+            {
+              "event_id": "E27",
+              "parent_event_id": "E20",
+              "timing_id": "cards_discarded",
+              "actor": "P4",
+              "target": "P4",
+              "card_uids": [
+                "golden.card_32.copy_01"
+              ],
+              "from_zone": "judgment",
+              "hidden_transfer": false
+            },
+            {
+              "event_id": "E28",
+              "parent_event_id": "E21",
+              "timing_id": "use_finished",
+              "actor": "P1",
+              "use_id": "E20"
+            },
+            {
+              "event_id": "E29",
+              "parent_event_id": null,
+              "timing_id": "use_declared",
+              "actor": "P1",
+              "card_name": "铁索连环"
+            },
+            {
+              "event_id": "E30",
+              "parent_event_id": null,
+              "timing_id": "card_using",
+              "actor": "P1",
+              "card_name": "铁索连环",
+              "card_uids": [
+                "golden.card_29.copy_06"
+              ]
+            },
+            {
+              "event_id": "E31",
+              "parent_event_id": null,
+              "timing_id": "finish_use_queued",
+              "actor": "P1",
+              "card_uids": [
+                "golden.card_29.copy_06"
+              ],
+              "use_id": "E30"
+            },
+            {
+              "event_id": "E32",
+              "parent_event_id": null,
+              "timing_id": "target_specified",
+              "actor": "P1",
+              "target": "P2",
+              "use_id": "E30"
+            },
+            {
+              "event_id": "E33",
+              "parent_event_id": null,
+              "timing_id": "mark_changed",
+              "actor": "P1",
+              "mark": "椎",
+              "before": 1,
+              "after": 2,
+              "reason": "莺舞",
+              "use_id": "E30",
+              "target": "P2"
+            },
+            {
+              "event_id": "E34",
+              "parent_event_id": null,
+              "timing_id": "trick_gate_queued",
+              "effect": {
+                "kind": "trick_effect",
+                "event_id": "E30",
+                "source": "P1",
+                "target": "P2",
+                "card_name": "铁索连环",
+                "use_id": "E30"
+              }
+            },
+            {
+              "event_id": "E35",
+              "parent_event_id": "E30",
+              "timing_id": "trick_effect",
+              "actor": "P1",
+              "target": "P2",
+              "card_name": "铁索连环"
+            },
+            {
+              "event_id": "E36",
+              "parent_event_id": "E30",
+              "timing_id": "chain_changed",
+              "target": "P2",
+              "chained": true
+            },
+            {
+              "event_id": "E37",
+              "parent_event_id": "E31",
+              "timing_id": "use_finished",
+              "actor": "P1",
+              "use_id": "E30"
+            },
+            {
+              "event_id": "E38",
+              "parent_event_id": "E31",
+              "timing_id": "mark_changed",
+              "actor": "P1",
+              "mark": "椎",
+              "before": 2,
+              "after": 0,
+              "reason": "skill_cost",
+              "source_skill": "limited.谋刘赪.skill_2"
+            },
+            {
+              "event_id": "E39",
+              "parent_event_id": "E31",
+              "timing_id": "skill_triggered",
+              "actor": "P1",
+              "source_skill": "limited.谋刘赪.skill_2",
+              "use_id": "E30"
+            },
+            {
+              "event_id": "E40",
+              "parent_event_id": "E31",
+              "timing_id": "liucheng_followup_queued",
+              "actor": "P1",
+              "card_name": "杀",
+              "source_skill": "limited.谋刘赪.skill_2"
+            },
+            {
+              "event_id": "E41",
+              "parent_event_id": "E31",
+              "timing_id": "draw_queued",
+              "actor": "P1",
+              "amount": 1
+            },
+            {
+              "event_id": "E42",
+              "parent_event_id": "E41",
+              "timing_id": "cards_drawn",
+              "actor": "P1",
+              "card_uids": [
+                "golden.card_05.copy_17"
+              ]
+            },
+            {
+              "event_id": "E43",
+              "parent_event_id": "E40",
+              "timing_id": "response_opened",
+              "actor": "P1",
+              "target": "P1",
+              "kind": "skill_choice"
+            }
+          ],
+          "harvest_pool": [],
+          "turn_skips": {},
+          "hidden_information": [
+            "enemy_hands",
+            "deck_order",
+            "future_draws"
+          ]
+        },
+        "rules": [
+          {
+            "player": "P1",
+            "general": "谋刘赪",
+            "skills": [
+              {
+                "display_name": "掠影",
+                "rule_text": "你使用【杀】指定一名角色为目标后，你获得一个“椎”标记。你使用【杀】结算结束后，若你拥有至少两个“椎”标记，则你移除两个“椎”标记，然后摸一张牌，且可以选择一名角色视为对其使用一张【过河拆桥】。"
+              },
+              {
+                "display_name": "莺舞",
+                "rule_text": "你使用普通锦囊牌指定一名角色为目标后，若你拥有技能“掠影”，则你获得一个“椎”标记。你使用普通锦囊牌结算结束后，若你拥有至少两个“椎”标记，则你移除两个“椎”标记，然后摸一张牌，且可以选择一名角色视为对其使用一张无次数限制的【杀】。"
+              }
+            ]
+          },
+          {
+            "player": "P2",
+            "general": "张飞",
+            "skills": [
+              {
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ]
+          },
+          {
+            "player": "P3",
+            "general": "黄盖",
+            "skills": [
+              {
+                "display_name": "苦肉",
+                "rule_text": "出牌阶段，你可以失去1点体力，然后摸两张牌。"
+              }
+            ]
+          },
+          {
+            "player": "P4",
+            "general": "黄忠",
+            "skills": [
+              {
+                "display_name": "烈弓",
+                "rule_text": "你使用【杀】无距离限制。当你使用【杀】指定目标后，若你的手牌数大于等于其手牌数，该角色不能使用【闪】。"
+              }
+            ]
+          }
+        ],
+        "card_rules": [
+          {
+            "card_name": "绝影",
+            "rule_text": "+1 坐骑（防御马）。其他角色计算与你的距离时 +1：相邻敌人也可能杀不到你，顺手牵羊、兵粮寸断更难指定你。"
+          },
+          {
+            "card_name": "闪",
+            "rule_text": "以你为目标的【杀】生效前使用/打出，抵消此【杀】；也用于响应【万箭齐发】。通常只能在回合外（被指定为目标时）打出，不能主动使用。"
+          },
+          {
+            "card_name": "青釭剑",
+            "rule_text": "武器·攻击范围 2。锁定技：你使用【杀】指定目标后，无视其防具（八卦阵、仁王盾、藤甲、白银狮子均不生效）。"
+          }
+        ],
+        "reward_objective": {
+          "version": "team-victory/1",
+          "terminal_reward": {
+            "team_win": 1,
+            "team_loss": -1,
+            "ongoing": 0
+          },
+          "priority_order": [
+            {
+              "tier": 1,
+              "objective": "团队最终获胜",
+              "meaning": "敌方两人均确认死亡且我方至少一人存活；我方全灭为失败。终局结果不可被摸牌/伤害抵消。"
+            },
+            {
+              "tier": 2,
+              "objective": "敌方减员与我方保全",
+              "meaning": "击杀减少敌方后续行动和救援；须扣除我方死亡、核心暴露与被反杀风险，不能为减员葬送获胜机会。"
+            },
+            {
+              "tier": 3,
+              "objective": "推进胜利的过程收益",
+              "meaning": "伤害、净牌差、有效过牌、回复、救援、控制、装备、距离与队友接续，按当下能否兑现判断；不规定伤害一定高于摸牌，也不做固定血牌兑换。"
+            }
+          ],
+          "accounting_rules": [
+            "ongoing=0仅表示尚无终局信号，不表示摸牌/伤害无价值；过程收益按层级和局势比较，不加进终局奖励。",
+            "濒死/体力<=0不等于死亡；救援结算完并确认alive=false才计减员。",
+            "毛摸牌与净手牌变化分开；制衡弃n摸n、铁索重铸不计净增n或1；队内递牌是内部转移。",
+            "牌差包括减少敌方资源，但要扣己方消耗；装备替换、解除判定和关键牌价值需单独说明。",
+            "伤害、减员和终局有因果重叠，不累加成能刷高的统一总分；过程指标不能超过终局奖励。",
+            "受伤触发摸牌/回血也要记自己掉血、救援牌与行动时机；自伤不是无成本收益。",
+            "未发生的结果是模型预测，命中、救援、反制分支分别写，不伪装成已结算奖励或胜率。",
+            "若暂时不能赢，比较哪条路线让下一次击杀或团队存活更可靠；并非每一步都要直接攻击。"
+          ],
+          "learning_status": "这是提示、结构化目标与结算审计；尚未用奖励训练/微调模型，也没有经对局校准的Q值或胜率。"
+        },
+        "recent_team_outcome": {
+          "actor": "P1",
+          "result": {
+            "outcome": "ongoing",
+            "terminal_reward": 0,
+            "enemy_eliminated": [],
+            "our_eliminated": [],
+            "net_public_resources": {
+              "our_team": {
+                "hp_delta": 0,
+                "hand_delta": 0,
+                "equipment_delta": 0
+              },
+              "enemy_team": {
+                "hp_delta": 0,
+                "hand_delta": 0,
+                "equipment_delta": 0
+              }
+            },
+            "events": {
+              "our_team": {
+                "damage_taken": 0,
+                "hp_lost": 0,
+                "hp_recovered": 0,
+                "gross_drawn": 1
+              },
+              "enemy_team": {
+                "damage_taken": 0,
+                "hp_lost": 0,
+                "hp_recovered": 0,
+                "gross_drawn": 0
+              }
+            },
+            "note": "终局奖励独立；过程指标不相加成总分。仅记录此次实际结算，未结算救援不计击杀。死亡的血牌清除会体现在资源变化中，不另叠加死亡奖励。"
+          },
+          "scope": "最近一次实际推进的公开结果；不是此前整条计划的最终收益，也不预测尚未结算的响应。"
+        },
+        "skill_dossiers": [
+          {
+            "player": "P1",
+            "general_id": "limited.谋刘赪",
+            "general": "谋刘赪",
+            "relation": "self",
+            "skills": [
+              {
+                "skill_id": "limited.谋刘赪.skill_1",
+                "display_name": "掠影",
+                "rule_text": "你使用【杀】指定一名角色为目标后，你获得一个“椎”标记。你使用【杀】结算结束后，若你拥有至少两个“椎”标记，则你移除两个“椎”标记，然后摸一张牌，且可以选择一名角色视为对其使用一张【过河拆桥】。"
+              },
+              {
+                "skill_id": "limited.谋刘赪.skill_2",
+                "display_name": "莺舞",
+                "rule_text": "你使用普通锦囊牌指定一名角色为目标后，若你拥有技能“掠影”，则你获得一个“椎”标记。你使用普通锦囊牌结算结束后，若你拥有至少两个“椎”标记，则你移除两个“椎”标记，然后摸一张牌，且可以选择一名角色视为对其使用一张无次数限制的【杀】。"
+              }
+            ],
+            "source_issues": [],
+            "mechanism_notes": [],
+            "rules_status": "user_supplied",
+            "execution_supported": true
+          },
+          {
+            "player": "P2",
+            "general_id": "standard.zhang_fei",
+            "general": "张飞",
+            "relation": "enemy",
+            "skills": [
+              {
+                "skill_id": "standard.zhang_fei.skill_1",
+                "display_name": "咆哮",
+                "rule_text": "锁定技，你使用【杀】无次数限制。"
+              },
+              {
+                "skill_id": "standard.zhang_fei.skill_2",
+                "display_name": "蛇矛",
+                "rule_text": "出牌阶段限一次，你可以将两张手牌当【杀】使用，且此杀无距离限制。"
+              }
+            ],
+            "source_issues": [],
+            "mechanism_notes": [],
+            "rules_status": "user_supplied",
+            "execution_supported": true
+          },
+          {
+            "player": "P4",
+            "general_id": "standard.huang_zhong",
+            "general": "黄忠",
+            "relation": "ally",
+            "skills": [
+              {
+                "skill_id": "standard.huang_zhong.skill_1",
+                "display_name": "烈弓",
+                "rule_text": "你使用【杀】无距离限制。当你使用【杀】指定目标后，若你的手牌数大于等于其手牌数，该角色不能使用【闪】。"
+              }
+            ],
+            "source_issues": [],
+            "mechanism_notes": [],
+            "rules_status": "user_supplied",
+            "execution_supported": true
+          }
+        ],
+        "matchup_facts": {
+          "skill_effect_facts": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "limited.谋刘赪.skill_1",
+                "limited.谋刘赪.skill_2"
+              ],
+              "public_marks": {
+                "椎": 0
+              },
+              "fact": "椎为两技能共用、跨回合保留的标记；每个杀/普通锦囊的角色目标加1，每次牌结算结束满2仅扣2、必摸1，再可选拆/无次数限制杀。虚拟拆/杀同样积标记；重铸和延时锦囊不积标记。额外杀仍受距离、防具和闪影响；无次数限制表示发动时可超过次数，不表示这张杀不计入次数。自身出牌阶段莺舞杀令slash_used加1，之后手牌普通杀仍检查次数，回合外不占当前玩家次数。"
+            },
+            {
+              "player": "P2",
+              "skill_id": "standard.zhang_fei.skill_1",
+              "fact": "咆哮无杀次数限制；敌方牌名未知，不能只按一张杀预留防御，也不能把手牌数当确定杀数。"
+            },
+            {
+              "player": "P4",
+              "skill_id": "standard.huang_zhong.skill_1",
+              "fact": "烈弓杀无距离限制，指定目标时比较扣除杀成本后的手牌；满足条件禁闪，防具免伤和救援仍须分别检查。"
+            }
+          ],
+          "current_attack_checks": [],
+          "instructions": "这些是公开条件核算，不是策略推荐。逐人考虑技能和装备；禁闪不等于无视防具，不把未知手牌当已知。"
+        },
+        "planning_constraints": {
+          "counterspell": "无懈只反制锦囊效果或另一张无懈，不能抵消杀。",
+          "response_scope": "闪只能在自己的对应响应窗口打出，不能替队友闪杀。保护队友可通过击杀/控制敌人、合法无懈或桃救援；酒只能救自己，不能用酒救队友。队友手牌可见不等于可代用。",
+          "end_play": "结束出牌后仍需按当前体力弃牌；不能假设超上限手牌全部保留。",
+          "phase_counters": "检查当前技能次数与杀次数，已用制衡不可本阶段再次制衡。",
+          "hand_limit": 4,
+          "excess_cards_now": 0
+        },
+        "identities": {
+          "self": "P1",
+          "teammates": [
+            "P4"
+          ],
+          "enemies": [
+            "P2",
+            "P3"
+          ]
+        },
+        "action_context": [
+          {
+            "candidate_ids": [
+              "A000"
+            ],
+            "affected_players": [
+              {
+                "id": "P1",
+                "relation": "自己"
+              }
+            ],
+            "resource_exchange": []
+          },
+          {
+            "candidate_ids": [
+              "A001"
+            ],
+            "affected_players": [
+              {
+                "id": "P2",
+                "relation": "敌方"
+              }
+            ],
+            "resource_exchange": [
+              "支付杀或虚拟杀成本，目标可能响应或有防具；酒增伤只用于下一张杀，不能把预期命中当确定收益。",
+              "此技能牌不消耗实体手牌；每个角色目标仍增加一枚椎，结算结束满两枚仍触发对应技能。",
+              "莺舞杀使用时忽略次数上限，但自己的出牌阶段仍把杀次数加一；之后普通杀能否使用需重新核对次数。"
+            ]
+          },
+          {
+            "candidate_ids": [
+              "A002"
+            ],
+            "affected_players": [
+              {
+                "id": "P4",
+                "relation": "队友"
+              }
+            ],
+            "resource_exchange": [
+              "支付杀或虚拟杀成本，目标可能响应或有防具；酒增伤只用于下一张杀，不能把预期命中当确定收益。",
+              "此技能牌不消耗实体手牌；每个角色目标仍增加一枚椎，结算结束满两枚仍触发对应技能。",
+              "莺舞杀使用时忽略次数上限，但自己的出牌阶段仍把杀次数加一；之后普通杀能否使用需重新核对次数。"
+            ]
+          }
+        ],
+        "team_benefit_accounts": {
+          "public_totals": {
+            "our_team": {
+              "hp": 8,
+              "hand_cards": 2,
+              "equipment_cards": 1,
+              "living_players": 2
+            },
+            "enemy_team": {
+              "hp": 1,
+              "hand_cards": 0,
+              "equipment_cards": 1,
+              "living_players": 1
+            }
+          },
+          "next_normal_turn_order": [
+            "P2",
+            "P4",
+            "P1"
+          ],
+          "visible_teammate_hands": {
+            "P4": []
+          },
+          "candidate_accounts": [
+            {
+              "candidate_id": "A000",
+              "paid_cards": 0
+            },
+            {
+              "candidate_id": "A001",
+              "paid_cards": 0
+            },
+            {
+              "candidate_id": "A002",
+              "paid_cards": 0
+            }
+          ],
+          "comparison_dimensions": [
+            "团队存活与确定击杀",
+            "我方与敌方血量变化",
+            "双方手牌和装备变化",
+            "控制解除或关键回合被跳过",
+            "队友出手前的敌方行动",
+            "救援成本与剩余防御",
+            "连环对双方的伤害"
+          ],
+          "instructions": "账目保留血、牌、回合等原单位，不求固定兑换分。对每条方案分别核算成功与被响应两种团队后果；未知概率不填写数字。公开合计仅供记账，不能代替逐人血线和技能分析。队友可见牌并不等于可由当前玩家使用。"
+        },
+        "teammate_intents": {},
+        "intent_caution": "队友意图是上次决策的可修订目标，可能已过时；必须按当前局势检查，不能当作确定未来动作。",
+        "legal_candidates": [
+          {
+            "candidate_id": "A000",
+            "actor": "P1",
+            "targets": [],
+            "type": "decline_skill",
+            "source_skill": "limited.谋刘赪.skill_2",
+            "context": {
+              "window_id": "W43"
+            }
+          },
+          {
+            "candidate_id": "A001",
+            "actor": "P1",
+            "targets": [
+              "P2"
+            ],
+            "type": "use_card",
+            "effective_card_name": "杀",
+            "virtual": true,
+            "subcards": [],
+            "source_skill": "limited.谋刘赪.skill_2",
+            "quota_policy": "ignore_limit_count_use",
+            "context": {
+              "window_id": "W43"
+            }
+          },
+          {
+            "candidate_id": "A002",
+            "actor": "P1",
+            "targets": [
+              "P4"
+            ],
+            "type": "use_card",
+            "effective_card_name": "杀",
+            "virtual": true,
+            "subcards": [],
+            "source_skill": "limited.谋刘赪.skill_2",
+            "quota_policy": "ignore_limit_count_use",
+            "context": {
+              "window_id": "W43"
+            }
+          }
+        ],
+        "previous_team_intent": "本回合用铁索+莺舞虚拟杀终结P2；若出现未预见的响应，保留闪并让P4下回合补刀。 ",
+        "execution_limits": [
+          "no_dynamic_skills_or_extra_modifiers"
+        ],
+        "enabled_tricks": [
+          "万箭齐发",
+          "乐不思蜀",
+          "五谷丰登",
+          "借刀杀人",
+          "兵粮寸断",
+          "决斗",
+          "南蛮入侵",
+          "无中生有",
+          "无懈可击",
+          "桃园结义",
+          "火攻",
+          "过河拆桥",
+          "铁索连环",
+          "闪电",
+          "顺手牵羊"
+        ],
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A001",
+              "plan": "莺舞追加虚拟杀指P2；青釭剑范围2抵绝影，P2手0无闪，P4手0待机，击杀后终局。",
+              "gain": "终局机会/减员机会：按公开合计我方8血2牌，敌1血0牌；P2血1→0，P1耗0实体牌，P4无伤，敌仅P2可动且无救援，合计确认后团队胜。",
+              "risk": "P2手0无法闪/桃，P3死不能救；无懈不可响应杀。若异常救回，P1仅耗虚拟杀0牌，P2下回合先动可咆哮反打，P4无手。",
+              "replan_when": "若结算显示P2未死亡或有桃救回，则转A000保两闪，P4下回合烈弓补刀；若P2获防具则考虑拆顺。"
+            },
+            {
+              "first_candidate_id": "A000",
+              "plan": "不发动莺舞杀，保留两闪和青釭剑，结束出牌；P2先于P4行动，观察其摸2后是否出杀，P4烈弓待补。",
+              "gain": "过程收益：按公开合计P2仍1血0牌，P1保留2闪，P4无伤，未减员；仅保防御和等待P4接续。",
+              "risk": "P2下回合先摸2未知，张飞咆哮多杀可打P4/P1；P1两闪可自保但不能替P4闪；错过本回合必杀，敌方可能回血或拆控。",
+              "replan_when": "若P2摸牌后无杀或P4烈弓可击杀，则让P4补刀；若P2获桃/防具/回复，则优先拆顺其关键牌。"
+            },
+            {
+              "first_candidate_id": "A002",
+              "plan": "不取；若选则莺舞虚拟杀指P4，P4手0必吃1伤，P1得1椎，P2仍1血，无终局推进。",
+              "gain": "过程收益：P1得1椎，P4血4→3，P2仍1血0牌；我方合计-1血，无减员/终局收益。",
+              "risk": "P4手0无法闪，必掉血；P2仍1血且下回合先动，可咆哮反打；我方净损血且未推进终局。",
+              "replan_when": "若误选后P4濒危或P2将获回复/装备，立即停杀P4，保留闪给P2反打，改让P4烈弓补刀。"
+            }
+          ],
+          "preferred_candidate_id": "A001",
+          "matchup_analysis": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "limited.谋刘赪.skill_1",
+                "limited.谋刘赪.skill_2"
+              ],
+              "threat_or_synergy": "椎0；莺舞追加杀可无次数限制指P2，掠影使杀得椎；青釭剑范围2抵绝影。",
+              "response_plan": "选A001虚拟杀P2；不选A002伤P4；若P2未死，保留两闪，等P4烈弓补刀。"
+            },
+            {
+              "player": "P2",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "血1手0，绝影+1距；咆哮无杀次数，蛇矛需两牌当杀；若存活下回合先动可多杀。",
+              "response_plan": "用A001在P2行动前杀；P2无手不能闪/桃，P3已死不能救；无懈不响应杀。"
+            },
+            {
+              "player": "P4",
+              "skill_ids": [
+                "standard.huang_zhong.skill_1"
+              ],
+              "threat_or_synergy": "手0血4；烈弓杀无距离，手牌≥目标时禁闪；但当前无杀，需摸牌后接续。",
+              "response_plan": "P1先A001杀P2；若未死，P4在P2行动后摸牌，烈弓补杀；P1闪只保护自己。"
+            }
+          ]
+        }
+      },
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A001",
+        "reason_short": "P2仅1血且手牌为0，无法出闪或桃，P3已死不能救援；青釭剑范围2可越过绝影命中，此杀能直接击杀P2终结对局。",
+        "team_intent": "立即用莺舞虚拟杀击杀P2；若出现异常未死亡，则保留两闪并让P4下回合补刀。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "high",
+        "request_number": 8,
+        "elapsed_ms": 5398,
+        "usage": {
+          "prompt_tokens": 6270,
+          "completion_tokens": 895,
+          "total_tokens": 7165
+        },
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A001",
+              "plan": "莺舞追加虚拟杀指P2；青釭剑范围2抵绝影，P2手0无闪，P4手0待机，击杀后终局。",
+              "gain": "终局机会/减员机会：按公开合计我方8血2牌，敌1血0牌；P2血1→0，P1耗0实体牌，P4无伤，敌仅P2可动且无救援，合计确认后团队胜。",
+              "risk": "P2手0无法闪/桃，P3死不能救；无懈不可响应杀。若异常救回，P1仅耗虚拟杀0牌，P2下回合先动可咆哮反打，P4无手。",
+              "replan_when": "若结算显示P2未死亡或有桃救回，则转A000保两闪，P4下回合烈弓补刀；若P2获防具则考虑拆顺。"
+            },
+            {
+              "first_candidate_id": "A000",
+              "plan": "不发动莺舞杀，保留两闪和青釭剑，结束出牌；P2先于P4行动，观察其摸2后是否出杀，P4烈弓待补。",
+              "gain": "过程收益：按公开合计P2仍1血0牌，P1保留2闪，P4无伤，未减员；仅保防御和等待P4接续。",
+              "risk": "P2下回合先摸2未知，张飞咆哮多杀可打P4/P1；P1两闪可自保但不能替P4闪；错过本回合必杀，敌方可能回血或拆控。",
+              "replan_when": "若P2摸牌后无杀或P4烈弓可击杀，则让P4补刀；若P2获桃/防具/回复，则优先拆顺其关键牌。"
+            },
+            {
+              "first_candidate_id": "A002",
+              "plan": "不取；若选则莺舞虚拟杀指P4，P4手0必吃1伤，P1得1椎，P2仍1血，无终局推进。",
+              "gain": "过程收益：P1得1椎，P4血4→3，P2仍1血0牌；我方合计-1血，无减员/终局收益。",
+              "risk": "P4手0无法闪，必掉血；P2仍1血且下回合先动，可咆哮反打；我方净损血且未推进终局。",
+              "replan_when": "若误选后P4濒危或P2将获回复/装备，立即停杀P4，保留闪给P2反打，改让P4烈弓补刀。"
+            }
+          ],
+          "preferred_candidate_id": "A001",
+          "matchup_analysis": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "limited.谋刘赪.skill_1",
+                "limited.谋刘赪.skill_2"
+              ],
+              "threat_or_synergy": "椎0；莺舞追加杀可无次数限制指P2，掠影使杀得椎；青釭剑范围2抵绝影。",
+              "response_plan": "选A001虚拟杀P2；不选A002伤P4；若P2未死，保留两闪，等P4烈弓补刀。"
+            },
+            {
+              "player": "P2",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "血1手0，绝影+1距；咆哮无杀次数，蛇矛需两牌当杀；若存活下回合先动可多杀。",
+              "response_plan": "用A001在P2行动前杀；P2无手不能闪/桃，P3已死不能救；无懈不响应杀。"
+            },
+            {
+              "player": "P4",
+              "skill_ids": [
+                "standard.huang_zhong.skill_1"
+              ],
+              "threat_or_synergy": "手0血4；烈弓杀无距离，手牌≥目标时禁闪；但当前无杀，需摸牌后接续。",
+              "response_plan": "P1先A001杀P2；若未死，P4在P2行动后摸牌，烈弓补杀；P1闪只保护自己。"
+            }
+          ]
+        },
+        "planning_call": {
+          "requested_model": "deepseek-flash",
+          "returned_model": "deepseek-flash",
+          "thinking_enabled": true,
+          "reasoning_observed": true,
+          "reasoning_effort": "high",
+          "request_number": 7,
+          "elapsed_ms": 36694,
+          "usage": {
+            "prompt_tokens": 5666,
+            "completion_tokens": 7078,
+            "total_tokens": 12744
+          }
+        }
+      }
+    }
+  ],
+  "enemy_defeated": true,
+  "error": null,
+  "usage": {
+    "prompt_tokens": 47496,
+    "completion_tokens": 72928,
+    "total_tokens": 120424
+  },
+  "failures": [],
+  "settled_reward": {
+    "outcome": "team_win",
+    "terminal_reward": 1,
+    "enemy_eliminated": [
+      "P2"
+    ],
+    "our_eliminated": [],
+    "net_public_resources": {
+      "our_team": {
+        "hp_delta": 0,
+        "hand_delta": 0,
+        "equipment_delta": 0
+      },
+      "enemy_team": {
+        "hp_delta": -2,
+        "hand_delta": 0,
+        "equipment_delta": -1
+      }
+    },
+    "events": {
+      "our_team": {
+        "damage_taken": 0,
+        "hp_lost": 0,
+        "hp_recovered": 0,
+        "gross_drawn": 2
+      },
+      "enemy_team": {
+        "damage_taken": 2,
+        "hp_lost": 0,
+        "hp_recovered": 0,
+        "gross_drawn": 0
+      }
+    },
+    "note": "终局奖励独立；过程指标不相加成总分。仅记录此次实际结算，未结算救援不计击杀。死亡的血牌清除会体现在资源变化中，不另叠加死亡奖励。"
+  },
+  "limitation": "单一可见残局不证明全局最优胜率；非完整随机对局。"
+}

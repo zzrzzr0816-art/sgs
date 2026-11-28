@@ -1,0 +1,63 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "standard.liu_bei",
+  "display_name": "刘备",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "标",
+  "source_category": "主",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将文本/标/主/刘备.txt",
+    "sha256": "9bafba796a6203d31f71ab349ba065e099f1b94477332ea6d3abf3bbdf5b8599",
+    "raw_text": "刘备\r\n\r\n【仁德】 你可将任意张手牌交给其他角色，此阶段给出第二张牌时，回复1点体力。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.liu_bei.skill_1",
+      "display_name": "仁德",
+      "rule_text": "你可将任意张手牌交给其他角色，此阶段给出第二张牌时，回复1点体力。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "play_phase"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "未明确发动阶段和阶段给牌累计口径",
+        "第二张时机是累计达到2还是每两张，以及回复能否重复待确认",
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/主/刘备.txt",
+          "source_sha256": "9bafba796a6203d31f71ab349ba065e099f1b94477332ea6d3abf3bbdf5b8599",
+          "line_start": 3
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  }
+}

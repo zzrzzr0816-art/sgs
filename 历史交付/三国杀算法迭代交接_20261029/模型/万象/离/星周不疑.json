@@ -1,0 +1,127 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "万象/离/星周不疑",
+  "general_id": "myriad.星周不疑",
+  "display_name": "星周不疑",
+  "package": "万象",
+  "category": "离",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "万象",
+      "sub": "离",
+      "name": "星周不疑",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/万象/离/星周不疑.txt",
+    "sha256": "eb36b9f5ef2377a3ba8b2ed3a4bd11ccf72b1aef23f64f607cd08f6e6d3dacd1",
+    "raw_text": "星周不疑\r\n\r\n【慧夭】 出牌阶段限一次，你可以受到1点无来源伤害，然后摸一张牌且本回合手牌上限+1。若如此做，你须选择一名其他角色，令其视为对另一名你选择的角色造成过1点伤害。\r\n【雀颂】 一名角色的结束阶段，若你于此回合内受到过伤害，则你可令一名角色选择一项执行：1.摸三张牌并复原武将牌；2.回复1点体力。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.星周不疑.skill_1",
+      "name": "慧夭",
+      "source_text": "出牌阶段限一次，你可以受到1点无来源伤害，然后摸一张牌且本回合手牌上限+1。若如此做，你须选择一名其他角色，令其视为对另一名你选择的角色造成过1点伤害。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/离/星周不疑.txt",
+          "source_sha256": "eb36b9f5ef2377a3ba8b2ed3a4bd11ccf72b1aef23f64f607cd08f6e6d3dacd1",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property",
+        "damage"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myriad.星周不疑.skill_2",
+      "name": "雀颂",
+      "source_text": "一名角色的结束阶段，若你于此回合内受到过伤害，则你可令一名角色选择一项执行：1.摸三张牌并复原武将牌；2.回复1点体力。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/离/星周不疑.txt",
+          "source_sha256": "eb36b9f5ef2377a3ba8b2ed3a4bd11ccf72b1aef23f64f607cd08f6e6d3dacd1",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "character_change",
+        "damage",
+        "hp"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

@@ -1,0 +1,201 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "万象/巽/曹婴",
+  "general_id": "myriad.曹婴",
+  "display_name": "曹婴",
+  "package": "万象",
+  "category": "巽",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "万象",
+      "sub": "巽",
+      "name": "曹婴",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/万象/巽/曹婴.txt",
+    "sha256": "70d08d2758e6b1e3be899a7a16dda543ac374caa4e23f37db4393926743b5340",
+    "raw_text": "曹婴\r\n\r\n【凌人】 出牌阶段限一次，当你使用【杀】或伤害类锦囊牌指定目标后，你可以猜测其中一个目标的手牌中是否有基本牌、锦囊牌或装备牌：至少猜对一项则此牌对其伤害+1；至少猜对两项则你摸两张牌；猜对三项则你获得“[奸雄]”和“[行殇]”直到你下回合开始。\r\n【伏间】 锁定技，结束阶段，若全场角色均有手牌，则你随机观看一名其他角色的X张手牌（X为全场手牌数最少的角色手牌数）。\r\n【奸雄】 当你受到伤害后，你可以获得造成此伤害的牌。\r\n【行殇】 当其他角色死亡时，你可以获得其所有牌。\r\n（注：[奸雄]、[行殇]为【凌人】猜对三项后临时获得的技能，持续到下回合开始，描述取自技能浮窗截图。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.曹婴.skill_1",
+      "name": "凌人",
+      "source_text": "出牌阶段限一次，当你使用【杀】或伤害类锦囊牌指定目标后，你可以猜测其中一个目标的手牌中是否有基本牌、锦囊牌或装备牌：至少猜对一项则此牌对其伤害+1；至少猜对两项则你摸两张牌；猜对三项则你获得“[奸雄]”和“[行殇]”直到你下回合开始。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/巽/曹婴.txt",
+          "source_sha256": "70d08d2758e6b1e3be899a7a16dda543ac374caa4e23f37db4393926743b5340",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move",
+        "damage",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myriad.曹婴.skill_2",
+      "name": "伏间",
+      "source_text": "锁定技，结束阶段，若全场角色均有手牌，则你随机观看一名其他角色的X张手牌（X为全场手牌数最少的角色手牌数）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/巽/曹婴.txt",
+          "source_sha256": "70d08d2758e6b1e3be899a7a16dda543ac374caa4e23f37db4393926743b5340",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myriad.曹婴.skill_3",
+      "name": "奸雄",
+      "source_text": "当你受到伤害后，你可以获得造成此伤害的牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/巽/曹婴.txt",
+          "source_sha256": "70d08d2758e6b1e3be899a7a16dda543ac374caa4e23f37db4393926743b5340",
+          "line_start": 5
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move",
+        "damage"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myriad.曹婴.skill_4",
+      "name": "行殇",
+      "source_text": "当其他角色死亡时，你可以获得其所有牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/万象/巽/曹婴.txt",
+          "source_sha256": "70d08d2758e6b1e3be899a7a16dda543ac374caa4e23f37db4393926743b5340",
+          "line_start": 6
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

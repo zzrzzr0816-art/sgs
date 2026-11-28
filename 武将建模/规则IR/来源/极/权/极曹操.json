@@ -1,0 +1,443 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "极/权/极曹操",
+  "general_id": "ji.曹操",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将原始信息/极/权/极曹操.txt",
+    "sha256": "5c2cf213751e3dfc4b150043201a4f077d18527bbf45dd55bf9729c2245fb2b1",
+    "raw_text": "极曹操\r\n\r\n【煮酒】 出牌阶段限一次，你可以与一名角色交换一张手牌，若交换的牌颜色：相同，你回复1点体力；不同，你对其造成1点伤害。\r\n【得鹿】 出牌阶段限一次，你可以与至多四名体力值不大于你的角色进行一次[逐鹿]，胜者依次获得败者区域内的随机一张牌。此次你拼点的牌点数+X（X为参与拼点的角色数）。\r\n（机制：逐鹿——本模式的多人拼点玩法，技能文本中称“逐鹿牌/拼点牌”，牌面未在各武将处附其完整通用规则。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.曹操.skill_1",
+      "name": "煮酒",
+      "source_text": "出牌阶段限一次，你可以与一名角色交换一张手牌，若交换的牌颜色：相同，你回复1点体力；不同，你对其造成1点伤害。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "ref": "owner"
+                    }
+                  ],
+                  "min": 1,
+                  "max": 1,
+                  "requires_hand": true
+                }
+              },
+              {
+                "id": "mine",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "CARDS",
+                "optional": false,
+                "selector": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND"
+                  ],
+                  "min": 1,
+                  "max": 1,
+                  "attributes": "EFFECTIVE"
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "SELECT_CARDS",
+                "choice": {
+                  "id": "their",
+                  "player": {
+                    "ref": "owner"
+                  },
+                  "type": "CARDS",
+                  "optional": false,
+                  "selector": {
+                    "owner": {
+                      "ref": "choice.target"
+                    },
+                    "zones": [
+                      "HAND"
+                    ],
+                    "min": 1,
+                    "max": 1,
+                    "attributes": "EFFECTIVE"
+                  }
+                },
+                "player": {
+                  "ref": "choice.target"
+                }
+              },
+              {
+                "op": "LET",
+                "name": "same_color",
+                "value": {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "op": "CARD_PROPERTY",
+                      "args": [
+                        {
+                          "ref": "choice.mine"
+                        },
+                        "color"
+                      ]
+                    },
+                    {
+                      "op": "CARD_PROPERTY",
+                      "args": [
+                        {
+                          "ref": "choice.their"
+                        },
+                        "color"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "SWAP_CARDS",
+                "a": {
+                  "ref": "choice.mine"
+                },
+                "b": {
+                  "ref": "choice.their"
+                },
+                "simultaneous": true
+              },
+              {
+                "op": "IF",
+                "condition": {
+                  "ref": "local.same_color"
+                },
+                "then": [
+                  {
+                    "op": "RECOVER",
+                    "target": {
+                      "ref": "owner"
+                    },
+                    "amount": 1
+                  }
+                ],
+                "otherwise": [
+                  {
+                    "op": "DAMAGE",
+                    "source": {
+                      "ref": "owner"
+                    },
+                    "target": {
+                      "ref": "choice.target"
+                    },
+                    "amount": 1,
+                    "nature": "NORMAL"
+                  }
+                ]
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "mechanisms": [
+          "ZHULU"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.曹操.skill_1",
+        "source_sha256": "9cfd997af4471bc1b7c2f1a497075a589249f7d8dc397241ed701f782bb37f0a"
+      },
+      "rule_ir_sha256": "001572759c938361dd6a024143b2324aff7c26ba42cea55af897b00cf7aeb8ad"
+    },
+    {
+      "skill_id": "ji.曹操.skill_2",
+      "name": "得鹿",
+      "source_text": "出牌阶段限一次，你可以与至多四名体力值不大于你的角色进行一次[逐鹿]，胜者依次获得败者区域内的随机一张牌。此次你拼点的牌点数+X（X为参与拼点的角色数）。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "targets",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "ref": "owner"
+                    }
+                  ],
+                  "min": 1,
+                  "max": 4,
+                  "requires_hand": true,
+                  "condition": {
+                    "op": "LE",
+                    "args": [
+                      {
+                        "op": "HP",
+                        "args": [
+                          {
+                            "ref": "item"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "HP",
+                        "args": [
+                          {
+                            "ref": "owner"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "ZHULU",
+                "participants": {
+                  "op": "SET_UNION",
+                  "args": [
+                    [
+                      {
+                        "ref": "owner"
+                      }
+                    ],
+                    {
+                      "ref": "choice.targets"
+                    }
+                  ]
+                },
+                "result": "contest",
+                "material": {
+                  "owner": "EACH_PARTICIPANT",
+                  "zones": [
+                    "HAND"
+                  ],
+                  "count": 1
+                },
+                "choices_visibility": "PRIVATE_UNTIL_ALL_SUBMITTED",
+                "reveal": "SIMULTANEOUS",
+                "winner": "UNIQUE_MAX_EFFECTIVE_RANK",
+                "normal_pindian_validation": true,
+                "rank_modifiers": [
+                  {
+                    "player": {
+                      "ref": "owner"
+                    },
+                    "operation": "ADD",
+                    "value": {
+                      "op": "ADD",
+                      "args": [
+                        1,
+                        {
+                          "op": "COUNT",
+                          "args": [
+                            {
+                              "ref": "choice.targets"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "IF",
+                "condition": {
+                  "op": "NE",
+                  "args": [
+                    {
+                      "ref": "local.contest.winner"
+                    },
+                    null
+                  ]
+                },
+                "then": [
+                  {
+                    "op": "FOR_EACH",
+                    "collection": {
+                      "ref": "local.contest.non_winners"
+                    },
+                    "order": "SEAT_ORDER",
+                    "effects": [
+                      {
+                        "op": "FIND_GAIN",
+                        "player": {
+                          "ref": "local.contest.winner"
+                        },
+                        "zones": [
+                          "HAND",
+                          "EQUIPMENT",
+                          "JUDGE"
+                        ],
+                        "selector": {
+                          "owner": {
+                            "ref": "item"
+                          }
+                        },
+                        "count": 1,
+                        "selection": "UNIFORM_RANDOM",
+                        "on_shortage": "GAIN_AVAILABLE",
+                        "result": "gained"
+                      }
+                    ]
+                  }
+                ],
+                "otherwise": []
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "mechanisms": [
+          "ZHULU"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.曹操.skill_2",
+        "source_sha256": "48afbeee86c529c90cb9f845b34117ba13b82f1beac74cc007bdbd4fd97f4784"
+      },
+      "rule_ir_sha256": "1bc0e229577327f48ab4a8d8ad227240d1e44be4a0bfd1f724266178ab3e2889"
+    }
+  ],
+  "mechanism_contracts": {
+    "ZHULU": {
+      "evidence_sha256": "c0308f64fbd6ee37871c1b87c631b358b6e9ea192de394961d8a4231472e3e68",
+      "contract": {
+        "type": "PINDIAN_SUBTYPE",
+        "participant_count": {
+          "min": 2,
+          "max": {
+            "ref": "skill.participant_limit"
+          }
+        },
+        "material": {
+          "owner": "EACH_PARTICIPANT",
+          "zones": [
+            "HAND"
+          ],
+          "count": 1
+        },
+        "reveal": {
+          "event": "PINDIAN_REVEAL",
+          "simultaneous": true
+        },
+        "result": {
+          "event": "PINDIAN_RESULT",
+          "winner": "UNIQUE_MAX_EFFECTIVE_RANK",
+          "tied_max_winner": null
+        },
+        "cleanup": {
+          "event": "PINDIAN_END",
+          "policy": "INHERIT_PINDIAN_AND_SKILL_OVERRIDES"
+        }
+      }
+    }
+  }
+}

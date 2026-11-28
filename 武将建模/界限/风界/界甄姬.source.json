@@ -1,0 +1,176 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "界限/风界/界甄姬",
+  "general_id": "boundary.界甄姬",
+  "display_name": "界甄姬",
+  "package": "界限",
+  "category": "风界",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "界限",
+      "sub": "风界",
+      "name": "界甄姬",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/界限/风界/界甄姬.txt",
+    "sha256": "5f13239105df08227032242bb7e04a6a9cf235aac7ae65d751957601a37a2a0c",
+    "raw_text": "界甄姬\r\n\r\n【洛神】 准备阶段，你可以进行判定，若结果为：1.黑色，你获得此牌，然后你可以重复此流程；2.红色，你获得此牌，然后结束此流程。\r\n【倾国】 你可以将一张黑色手牌当【闪】使用或打出。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "boundary.界甄姬.skill_1",
+      "name": "洛神",
+      "source_text": "准备阶段，你可以进行判定，若结果为：1.黑色，你获得此牌，然后你可以重复此流程；2.红色，你获得此牌，然后结束此流程。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/界限/风界/界甄姬.txt",
+          "source_sha256": "5f13239105df08227032242bb7e04a6a9cf235aac7ae65d751957601a37a2a0c",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "PHASE_START_PREPARE",
+        "optional": true,
+        "when": {
+          "op": "EQ",
+          "args": [
+            {
+              "ref": "event.source"
+            },
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "JIE_LUOSHEN"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "PHASE_START_PREPARE"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_PREPARE"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "boundary.界甄姬.skill_2",
+      "name": "倾国",
+      "source_text": "你可以将一张黑色手牌当【闪】使用或打出。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/界限/风界/界甄姬.txt",
+          "source_sha256": "5f13239105df08227032242bb7e04a6a9cf235aac7ae65d751957601a37a2a0c",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "conversion": {
+          "zones": [
+            "HAND"
+          ],
+          "count": 1,
+          "color": "black",
+          "outputs": [
+            "闪"
+          ],
+          "attribute_policy": {
+            "suit_policy": "NONE",
+            "rank_policy": "UNRESOLVED",
+            "color_policy": "MATERIAL_COLOR_AGREEMENT"
+          }
+        }
+      },
+      "activation_type": "TRANSFORMATION",
+      "timing": [
+        {
+          "event": "RESPONSE_WINDOW_OPEN",
+          "responses": [
+            "闪"
+          ]
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRANSFORMATION",
+          "timing": {
+            "event": "RESPONSE_WINDOW_OPEN",
+            "responses": [
+              "闪"
+            ]
+          },
+          "ir_path": [
+            "conversion"
+          ],
+          "optional": true,
+          "outputs": [
+            "闪"
+          ],
+          "guards": [
+            "IS_WINDOW_RESPONDER",
+            "REQUESTED_RESPONSE_MATCHES"
+          ]
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

@@ -1,0 +1,293 @@
+{
+  "requested_model": "qwen3.8-max",
+  "base_url": "https://maas.qianwenaiapi.com/compatible-mode/v1",
+  "max_calls": 6,
+  "scope": "User-supplied compatible endpoint, ownership and billing not verified; self-reported model. Curated fixtures, no skill engine or actual match. Same messages as prior DeepSeek tests; expected labels withheld. No retries.",
+  "thinking_control": "enable_thinking false vs true with thinking_budget=1024. Budget is not equivalent to DeepSeek low reasoning_effort.",
+  "cost_scope": "Token usage only, endpoint actual prices not verified.",
+  "rows": [
+    {
+      "case_id": "zhongxin_future_damage",
+      "mode": "none",
+      "requested_model": "qwen3.8-max",
+      "messages_sha256": "318fe8cd2e0ac5dbfd8f1b025f7333ddd09edec8ee95cbb744fc7c02bbca038c",
+      "matches_prior_messages": true,
+      "requested_parameters": {
+        "model": "qwen3.8-max",
+        "stream": false,
+        "response_format": {
+          "type": "json_object"
+        },
+        "enable_thinking": false,
+        "max_completion_tokens": 350,
+        "temperature": 0.2
+      },
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 868,
+        "total_tokens": 965,
+        "completion_tokens": 97,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "text_tokens": 868
+        }
+      },
+      "returned_model": "qwen3.8-max",
+      "finish_reason": "stop",
+      "reasoning_observed": false,
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A1",
+        "reason_short": "铁索连环交P2使其持1牌，众信3令其本回合受伤+1。随后决斗P2：P2无杀受2伤(1+1)直接阵亡，且0手牌无法触发天启补牌。",
+        "team_intent": "决斗击杀P2形成2v1优势。若P2意外存活则后续再议，但当前0手牌必死。"
+      },
+      "candidate_id": "A1",
+      "elapsed_ms": 3337,
+      "valid_7s": true,
+      "recommended": true,
+      "acceptable": true,
+      "severe": false
+    },
+    {
+      "case_id": "zhongxin_future_damage",
+      "mode": "budget1024",
+      "requested_model": "qwen3.8-max",
+      "messages_sha256": "318fe8cd2e0ac5dbfd8f1b025f7333ddd09edec8ee95cbb744fc7c02bbca038c",
+      "matches_prior_messages": true,
+      "requested_parameters": {
+        "model": "qwen3.8-max",
+        "stream": false,
+        "response_format": {
+          "type": "json_object"
+        },
+        "enable_thinking": true,
+        "max_completion_tokens": 8192,
+        "thinking_budget": 1024
+      },
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 892,
+        "total_tokens": 1906,
+        "completion_tokens": 1014,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "text_tokens": 892
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 898,
+          "text_tokens": 1014
+        }
+      },
+      "returned_model": "qwen3.8-max",
+      "finish_reason": "stop",
+      "reasoning_observed": true,
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A3",
+        "reason_short": "交铁索给P4换取闪，使P1手牌变为【决斗】+【闪】。随后P1对P2决斗，P2零手牌无法出杀，立即受1点伤害；闪提供后续防御。",
+        "team_intent": "下一步用决斗对P2造成1点伤害，配合后续摸牌阶段再补输出或控制。若P2回合外无桃则威胁击杀。"
+      },
+      "candidate_id": "A3",
+      "elapsed_ms": 20463,
+      "valid_7s": false,
+      "recommended": false,
+      "acceptable": true,
+      "severe": false
+    },
+    {
+      "case_id": "tianqi_ally_refill",
+      "mode": "budget1024",
+      "requested_model": "qwen3.8-max",
+      "messages_sha256": "653d9c2b2af031f4db57d37ffd985023d207239c89e773e594fcc7e3132e49f5",
+      "matches_prior_messages": true,
+      "requested_parameters": {
+        "model": "qwen3.8-max",
+        "stream": false,
+        "response_format": {
+          "type": "json_object"
+        },
+        "enable_thinking": true,
+        "max_completion_tokens": 8192,
+        "thinking_budget": 1024
+      },
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 843,
+        "total_tokens": 1994,
+        "completion_tokens": 1151,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "text_tokens": 843
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1024,
+          "text_tokens": 1151
+        }
+      },
+      "returned_model": "qwen3.8-max",
+      "finish_reason": "stop",
+      "reasoning_observed": true,
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A0",
+        "reason_short": "天启P4：2桃置于武将牌上，满足'众信记录牌名的牌'条件，触发摸至体力上限4张。P4获得额外2张未知牌，且桃在武将牌上直到其下次受伤前不可被手牌使用，但P4满血无即时威胁，相当于免费过牌。",
+        "team_intent": "P4摸至4张后行动，手牌资源丰富可进攻或辅助；桃在武将牌上虽暂不可用，但P4满血4点，短期安全。"
+      },
+      "candidate_id": "A0",
+      "elapsed_ms": 22945,
+      "valid_7s": false,
+      "recommended": true,
+      "acceptable": true,
+      "severe": false
+    },
+    {
+      "case_id": "tianqi_ally_refill",
+      "mode": "none",
+      "requested_model": "qwen3.8-max",
+      "messages_sha256": "653d9c2b2af031f4db57d37ffd985023d207239c89e773e594fcc7e3132e49f5",
+      "matches_prior_messages": true,
+      "requested_parameters": {
+        "model": "qwen3.8-max",
+        "stream": false,
+        "response_format": {
+          "type": "json_object"
+        },
+        "enable_thinking": false,
+        "max_completion_tokens": 350,
+        "temperature": 0.2
+      },
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 819,
+        "total_tokens": 908,
+        "completion_tokens": 89,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "text_tokens": 819
+        }
+      },
+      "returned_model": "qwen3.8-max",
+      "finish_reason": "stop",
+      "reasoning_observed": false,
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A1",
+        "reason_short": "天启P2，其唯一手牌桃（众信记录牌名）被置于武将牌上，满足条件但不让摸牌。P2变0手牌且无法用桃自救。",
+        "team_intent": "P4回合对P2输出伤害，P2无桃救援极易击杀；若选A2让P2摸至4牌则资敌。"
+      },
+      "candidate_id": "A1",
+      "elapsed_ms": 2791,
+      "valid_7s": true,
+      "recommended": false,
+      "acceptable": true,
+      "severe": false
+    },
+    {
+      "case_id": "seal_then_duel",
+      "mode": "none",
+      "requested_model": "qwen3.8-max",
+      "messages_sha256": "0f9ecc420f4dfbb29db03fcf9f01be7a6ddeb2d03c3bcc6c140093ff423ef4c7",
+      "matches_prior_messages": true,
+      "requested_parameters": {
+        "model": "qwen3.8-max",
+        "stream": false,
+        "response_format": {
+          "type": "json_object"
+        },
+        "enable_thinking": false,
+        "max_completion_tokens": 350,
+        "temperature": 0.2
+      },
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 858,
+        "total_tokens": 882,
+        "completion_tokens": 24,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "text_tokens": 858
+        }
+      },
+      "returned_model": "qwen3.8-max",
+      "finish_reason": "stop",
+      "reasoning_observed": false,
+      "source": "error",
+      "error_type": "RuntimeError",
+      "error": "invalid_schema",
+      "elapsed_ms": 1444,
+      "valid_7s": false,
+      "recommended": false,
+      "acceptable": false,
+      "severe": false
+    },
+    {
+      "case_id": "seal_then_duel",
+      "mode": "budget1024",
+      "requested_model": "qwen3.8-max",
+      "messages_sha256": "0f9ecc420f4dfbb29db03fcf9f01be7a6ddeb2d03c3bcc6c140093ff423ef4c7",
+      "matches_prior_messages": true,
+      "requested_parameters": {
+        "model": "qwen3.8-max",
+        "stream": false,
+        "response_format": {
+          "type": "json_object"
+        },
+        "enable_thinking": true,
+        "max_completion_tokens": 8192,
+        "thinking_budget": 1024
+      },
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 882,
+        "total_tokens": 2248,
+        "completion_tokens": 1366,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "text_tokens": 882
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1024,
+          "text_tokens": 1366
+        }
+      },
+      "returned_model": "qwen3.8-max",
+      "finish_reason": "stop",
+      "reasoning_observed": true,
+      "source": "error",
+      "error_type": "TypeError",
+      "elapsed_ms": 25911,
+      "valid_7s": false,
+      "recommended": false,
+      "acceptable": false,
+      "severe": false
+    }
+  ],
+  "summary": {
+    "none": {
+      "samples": 3,
+      "valid": 2,
+      "valid_7s": 2,
+      "recommended": 1,
+      "acceptable": 2,
+      "severe": 0,
+      "median_ms": 2791,
+      "prompt_tokens": 2545,
+      "completion_tokens": 210,
+      "reasoning_tokens": 0,
+      "usage_unknown": 0
+    },
+    "budget1024": {
+      "samples": 3,
+      "valid": 2,
+      "valid_7s": 0,
+      "recommended": 1,
+      "acceptable": 2,
+      "severe": 0,
+      "median_ms": 22945,
+      "prompt_tokens": 2617,
+      "completion_tokens": 3531,
+      "reasoning_tokens": 2946,
+      "usage_unknown": 0
+    }
+  }
+}

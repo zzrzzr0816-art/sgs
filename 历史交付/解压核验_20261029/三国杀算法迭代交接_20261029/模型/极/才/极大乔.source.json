@@ -1,0 +1,313 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "极/才/极大乔",
+  "general_id": "ji.大乔",
+  "display_name": "极大乔",
+  "package": "极",
+  "category": "才",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "极",
+      "sub": "才",
+      "name": "极大乔",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/极/才/极大乔.txt",
+    "sha256": "5e0ef0c7437abfef361c8d550ea1a16a9aa6c3b64db0dcc4153063f754f53f0e",
+    "raw_text": "极大乔\r\n\r\n【节烈】 出牌阶段限一次，你可以选择一名其他角色并选择一项：1.令其使用一张手牌，若此牌为红色【杀】，则你失去一点体力，然后你可以再次发动“节烈”；2.你下次发动相知时，令其获得相同效果。\r\n【相知】 [韵律技]，出牌阶段限一次，平：你可以摸一张牌。仄：你可以回复一点体力。转韵：你发动节烈后。\r\n（机制说明·韵律技：一种特殊的转换技，分为“平”和“仄”两种状态。游戏开始时，韵律技均处于“平”状态；满足“转韵”条件后，韵律技会转换到另一个状态，且重置技能发动次数。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.大乔.skill_1",
+      "name": "节烈",
+      "source_text": "出牌阶段限一次，你可以选择一名其他角色并选择一项：1.令其使用一张手牌，若此牌为红色【杀】，则你失去一点体力，然后你可以再次发动“节烈”；2.你下次发动相知时，令其获得相同效果。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/极/才/极大乔.txt",
+          "source_sha256": "5e0ef0c7437abfef361c8d550ea1a16a9aa6c3b64db0dcc4153063f754f53f0e",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "limit": 1,
+        "target": {
+          "other": true
+        },
+        "talent_command": {
+          "modes": [
+            "USE_HAND",
+            "COPY_NEXT"
+          ],
+          "mandatory_if_legal": true
+        },
+        "effects": [
+          {
+            "op": "TALENT_COMMAND_OR_COPY"
+          },
+          {
+            "op": "TALENT_RED_SLASH_COST_AND_RESET"
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_move",
+        "hp",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "SELECTED_TARGETS_LIVING"
+          ],
+          "bindings": {
+            "target": [
+              "target"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "PHASE"
+          }
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "effects",
+            0
+          ],
+          "flow": "REQUESTED_CARD_USE"
+        }
+      ]
+    },
+    {
+      "skill_id": "ji.大乔.skill_2",
+      "name": "相知",
+      "source_text": "[韵律技]，出牌阶段限一次，平：你可以摸一张牌。仄：你可以回复一点体力。转韵：你发动节烈后。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/极/才/极大乔.txt",
+          "source_sha256": "5e0ef0c7437abfef361c8d550ea1a16a9aa6c3b64db0dcc4153063f754f53f0e",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "limit": 1,
+        "initial_state": {
+          "rhythm": "平"
+        },
+        "public_states": [
+          "rhythm"
+        ],
+        "talent_rhythm": {
+          "states": [
+            "平",
+            "仄"
+          ],
+          "state_key": "rhythm",
+          "draw": 1,
+          "recover": 1,
+          "copy_from": "ji.大乔.skill_1"
+        },
+        "effects": [
+          {
+            "op": "TALENT_RHYTHM_SELF"
+          },
+          {
+            "op": "TALENT_RHYTHM_COPIES"
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "SKILL_END",
+            "optional": false,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.skill"
+                    },
+                    "ji.大乔.skill_1"
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "TALENT_FLIP"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        },
+        {
+          "event": "SKILL_END"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "hp"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "bindings": {
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "PHASE"
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "SKILL_END"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

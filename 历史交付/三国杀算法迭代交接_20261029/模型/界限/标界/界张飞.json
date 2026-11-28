@@ -1,0 +1,126 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "界限/标界/界张飞",
+  "general_id": "boundary.界张飞",
+  "display_name": "界张飞",
+  "package": "界限",
+  "category": "标界",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "界限",
+      "sub": "标界",
+      "name": "界张飞",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/界限/标界/界张飞.txt",
+    "sha256": "f86f5a8e8254523d7f4e8b9cff559fe31460086dabd2d5fb7a953b9b5a048d4e",
+    "raw_text": "界张飞\r\n\r\n【咆哮】 锁定技，你使用【杀】无次数限制。你的出牌阶段使用过【杀】后，你于此阶段使用【杀】无距离限制。\r\n【厉勇】 锁定技，出牌阶段你使用的【杀】被【闪】抵消后，你本阶段下一次使用【杀】指定的目标本回合非锁定技失效，且此【杀】不可被响应且伤害值+1；此【杀】造成伤害后若目标角色未死亡，你失去1点体力。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "boundary.界张飞.skill_1",
+      "name": "咆哮",
+      "source_text": "锁定技，你使用【杀】无次数限制。你的出牌阶段使用过【杀】后，你于此阶段使用【杀】无距离限制。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/界限/标界/界张飞.txt",
+          "source_sha256": "f86f5a8e8254523d7f4e8b9cff559fe31460086dabd2d5fb7a953b9b5a048d4e",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "boundary.界张飞.skill_2",
+      "name": "厉勇",
+      "source_text": "锁定技，出牌阶段你使用的【杀】被【闪】抵消后，你本阶段下一次使用【杀】指定的目标本回合非锁定技失效，且此【杀】不可被响应且伤害值+1；此【杀】造成伤害后若目标角色未死亡，你失去1点体力。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/界限/标界/界张飞.txt",
+          "source_sha256": "f86f5a8e8254523d7f4e8b9cff559fe31460086dabd2d5fb7a953b9b5a048d4e",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "damage",
+        "hp",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

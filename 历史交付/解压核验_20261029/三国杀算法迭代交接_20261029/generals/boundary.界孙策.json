@@ -1,0 +1,158 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "boundary.界孙策",
+  "display_name": "界孙策",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "界限",
+  "source_category": "山界",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将文本/界限/山界/界孙策.txt",
+    "sha256": "1b58bbb173c949bbeab5ed6fd50c16d4699d591d83f4be019fb03bcbc86fee41",
+    "raw_text": "界孙策\r\n\r\n【激昂】 当你使用【决斗】或红色【杀】指定目标后，或成为【决斗】或红色【杀】的目标后，你可以摸一张牌。\r\n【魂姿】 觉醒技，准备阶段，若你的体力值不大于2，则你减1点体力上限，然后获得技能[英姿]和[英魂]。\r\n【英姿】 锁定技，摸牌阶段，你多摸一张牌；你的手牌上限等于X（X为你的体力上限）。\r\n【英魂】 准备阶段，若你已受伤，你可以选择一名其他角色并选择一项：1.令其摸X张牌，然后弃置一张牌；2.令其摸一张牌，然后弃置X张牌。（X为你已损失的体力值）\r\n（注：[英姿]、[英魂]为【魂姿】觉醒后获得的技能，描述取自点击技能名弹出的浮窗截图。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "boundary.界孙策.skill_1",
+      "display_name": "激昂",
+      "rule_text": "当你使用【决斗】或红色【杀】指定目标后，或成为【决斗】或红色【杀】的目标后，你可以摸一张牌。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/界限/山界/界孙策.txt",
+          "source_sha256": "1b58bbb173c949bbeab5ed6fd50c16d4699d591d83f4be019fb03bcbc86fee41",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "boundary.界孙策.skill_2",
+      "display_name": "魂姿",
+      "rule_text": "觉醒技，准备阶段，若你的体力值不大于2，则你减1点体力上限，然后获得技能[英姿]和[英魂]。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/界限/山界/界孙策.txt",
+          "source_sha256": "1b58bbb173c949bbeab5ed6fd50c16d4699d591d83f4be019fb03bcbc86fee41",
+          "line_start": 4
+        }
+      ]
+    },
+    {
+      "skill_id": "boundary.界孙策.skill_3",
+      "display_name": "英姿",
+      "rule_text": "锁定技，摸牌阶段，你多摸一张牌；你的手牌上限等于X（X为你的体力上限）。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "draw_phase"
+        ],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/界限/山界/界孙策.txt",
+          "source_sha256": "1b58bbb173c949bbeab5ed6fd50c16d4699d591d83f4be019fb03bcbc86fee41",
+          "line_start": 5
+        }
+      ]
+    },
+    {
+      "skill_id": "boundary.界孙策.skill_4",
+      "display_name": "英魂",
+      "rule_text": "准备阶段，若你已受伤，你可以选择一名其他角色并选择一项：1.令其摸X张牌，然后弃置一张牌；2.令其摸一张牌，然后弃置X张牌。（X为你已损失的体力值）",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/界限/山界/界孙策.txt",
+          "source_sha256": "1b58bbb173c949bbeab5ed6fd50c16d4699d591d83f4be019fb03bcbc86fee41",
+          "line_start": 6
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [
+    "（注：[英姿]、[英魂]为【魂姿】觉醒后获得的技能，描述取自点击技能名弹出的浮窗截图。）"
+  ],
+  "source_issues": []
+}

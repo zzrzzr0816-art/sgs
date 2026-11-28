@@ -1,0 +1,545 @@
+{
+  "schema_version": "structured-character-rules/1.0",
+  "template_id": "极/智/极荀攸",
+  "general_id": "ji.荀攸",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "mechanism_contracts": {},
+  "modeling_status": "STRUCTURED_WITH_RULE_GAPS",
+  "execution_status": "NOT_INSTALLED",
+  "game_runtime_compatible": false,
+  "runtime_requirements": [
+    "RULE_IR_INTERPRETER",
+    "EVENT_CONTINUATIONS",
+    "SCOPED_HISTORY_AND_CHOICES"
+  ],
+  "skills": [
+    {
+      "skill_id": "ji.荀攸.skill_1",
+      "name": "帷谟",
+      "modeling_status": "STRUCTURED_WITH_RULE_GAPS",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "MATCH_START"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": true,
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "LET",
+                "name": "x",
+                "value": {
+                  "op": "MIN",
+                  "args": [
+                    3,
+                    {
+                      "op": "COUNT",
+                      "args": [
+                        {
+                          "op": "PLAYERS",
+                          "args": [
+                            "MATCH"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "DRAW",
+                "player": {
+                  "ref": "owner"
+                },
+                "count": {
+                  "ref": "local.x"
+                },
+                "endpoint": "TOP"
+              },
+              {
+                "op": "SELECT_CARDS",
+                "choice": {
+                  "id": "cards",
+                  "player": {
+                    "ref": "owner"
+                  },
+                  "type": "CARDS",
+                  "optional": false,
+                  "selector": {
+                    "owner": {
+                      "ref": "owner"
+                    },
+                    "zones": [
+                      "HAND"
+                    ],
+                    "min": {
+                      "ref": "local.x"
+                    },
+                    "max": {
+                      "ref": "local.x"
+                    },
+                    "attributes": "EFFECTIVE"
+                  }
+                },
+                "player": {
+                  "ref": "owner"
+                }
+              },
+              {
+                "op": "MOVE_CARDS",
+                "cards": {
+                  "ref": "choice.cards"
+                },
+                "zone": "SPECIAL_ZONE",
+                "owner": {
+                  "ref": "owner"
+                },
+                "special": "帷谟",
+                "face_up": true
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          },
+          {
+            "activation_type": "TRIGGERED_MANDATORY",
+            "timing": [
+              {
+                "event": "AFTER_CARD_MOVE"
+              }
+            ],
+            "optional": false,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "HISTORY",
+                  "args": [
+                    "HAND_OR_WEIMO_COUNT_CHANGED_BY_EVENT",
+                    {
+                      "ref": "owner"
+                    },
+                    "EVENT"
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "op": "HAND_COUNT",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "COUNT",
+                      "args": [
+                        {
+                          "op": "PLAYER_CARDS",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            [
+                              "SPECIAL_ZONE"
+                            ],
+                            "帷谟"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "DRAW",
+                "player": {
+                  "ref": "owner"
+                },
+                "count": 1,
+                "endpoint": "TOP"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 2,
+                "scope": "TURN",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              },
+              {
+                "count": 4,
+                "scope": "ROUND",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B01"
+          },
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "AFTER_CARD_MOVE"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "HISTORY",
+                  "args": [
+                    "HAND_OR_WEIMO_COUNT_CHANGED_BY_EVENT",
+                    {
+                      "ref": "owner"
+                    },
+                    "EVENT"
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "op": "HAND_COUNT",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "COUNT",
+                      "args": [
+                        {
+                          "op": "PLAYER_CARDS",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            [
+                              "SPECIAL_ZONE"
+                            ],
+                            "帷谟"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "weimo",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "CARDS",
+                "optional": false,
+                "selector": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "SPECIAL_ZONE"
+                  ],
+                  "min": 1,
+                  "max": 1,
+                  "attributes": "EFFECTIVE",
+                  "special": "帷谟"
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "MOVE_CARDS",
+                "cards": {
+                  "ref": "choice.weimo"
+                },
+                "zone": "HAND",
+                "owner": {
+                  "ref": "owner"
+                }
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B02"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [
+          "WEIMO_EQUALITY_SUBBRANCH_SNAPSHOT_ORDER"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.荀攸.skill_1",
+        "source_sha256": "f66720fbd8875f3ffc56d60f45e9880c0bb31ce19bd74f365610e7d52b43f39f"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "MATERIAL_SELECTION",
+            "selector": {
+              "owner": {
+                "ref": "owner"
+              },
+              "zones": [
+                "HAND"
+              ],
+              "min": {
+                "ref": "local.x"
+              },
+              "max": {
+                "ref": "local.x"
+              },
+              "attributes": "EFFECTIVE"
+            },
+            "ir_path": [
+              "branches",
+              0,
+              "effects",
+              2,
+              "choice"
+            ],
+            "resource_direction": "SELECTOR_OWNER_DEFINED"
+          },
+          {
+            "role": "MATERIAL_SELECTION",
+            "selector": {
+              "owner": {
+                "ref": "owner"
+              },
+              "zones": [
+                "SPECIAL_ZONE"
+              ],
+              "min": 1,
+              "max": 1,
+              "attributes": "EFFECTIVE",
+              "special": "帷谟"
+            },
+            "ir_path": [
+              "branches",
+              2,
+              "choices",
+              0
+            ],
+            "resource_direction": "SELECTOR_OWNER_DEFINED"
+          }
+        ]
+      }
+    },
+    {
+      "skill_id": "ji.荀攸.skill_2",
+      "name": "览策",
+      "modeling_status": "STRUCTURED_WITH_RULE_GAPS",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "cards",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "CARDS",
+                "optional": false,
+                "selector": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT"
+                  ],
+                  "min": 0,
+                  "max": 2,
+                  "attributes": "EFFECTIVE"
+                }
+              },
+              {
+                "id": "name",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": {
+                    "op": "AVAILABLE_NAMES",
+                    "args": [
+                      "NORMAL_TRICK"
+                    ]
+                  }
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "MOVE_CARDS",
+                "cards": {
+                  "ref": "choice.cards"
+                },
+                "zone": "SPECIAL_ZONE",
+                "owner": {
+                  "ref": "owner"
+                },
+                "special": "帷谟",
+                "face_up": true
+              },
+              {
+                "op": "USE_CARD",
+                "player": {
+                  "ref": "owner"
+                },
+                "name": {
+                  "ref": "choice.name"
+                },
+                "targets": {
+                  "ref": "choice.targets"
+                },
+                "virtual": true,
+                "validation": [
+                  "SKILL_GRANTED_USE_WINDOW",
+                  "NORMAL_TARGETS",
+                  "NORMAL_DISTANCE",
+                  "NORMAL_QUOTA"
+                ],
+                "optional": true,
+                "target_count_max": {
+                  "op": "SUM",
+                  "args": [
+                    {
+                      "op": "CARD_PROPERTY",
+                      "args": [
+                        {
+                          "ref": "choice.cards"
+                        },
+                        "legal_target_count"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [
+          "LANCe_MATERIAL_TARGET_COUNT_CONTEXT_NOT_SPECIFIED"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.荀攸.skill_2",
+        "source_sha256": "b3b6ee38b973790b1e157a967f35998d0d0e2a818deb6b88e3d99f0b2a742fde"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "MATERIAL_SELECTION",
+            "selector": {
+              "owner": {
+                "ref": "owner"
+              },
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "min": 0,
+              "max": 2,
+              "attributes": "EFFECTIVE"
+            },
+            "ir_path": [
+              "branches",
+              0,
+              "choices",
+              0
+            ],
+            "resource_direction": "SELECTOR_OWNER_DEFINED"
+          }
+        ]
+      }
+    }
+  ]
+}

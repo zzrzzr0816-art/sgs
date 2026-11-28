@@ -1,0 +1,695 @@
+{
+  "schema_version": "structured-character-rules/1.0",
+  "template_id": "极/武/极孙尚香",
+  "general_id": "ji.孙尚香",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "mechanism_contracts": {
+    "FENWU": {
+      "evidence_sha256": "68df738577c16ba6f17008c3889a90142a247e4d1c43023e762f267fe58cdecd",
+      "contract": {
+        "usage_limit": {
+          "scope": "ROUND",
+          "count": {
+            "op": "MIN",
+            "args": [
+              5,
+              {
+                "op": "ADD",
+                "args": [
+                  1,
+                  {
+                    "ref": "round.owner_damage_dealt"
+                  },
+                  {
+                    "ref": "round.owner_damage_received"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "quota_recheck": "BEFORE_EACH_ACTIVATION",
+        "reset": "ROUND_BOUNDARY"
+      }
+    }
+  },
+  "modeling_status": "STRUCTURED",
+  "execution_status": "NOT_INSTALLED",
+  "game_runtime_compatible": false,
+  "runtime_requirements": [
+    "RULE_IR_INTERPRETER",
+    "EVENT_CONTINUATIONS",
+    "SCOPED_HISTORY_AND_CHOICES"
+  ],
+  "skills": [
+    {
+      "skill_id": "ji.孙尚香.skill_1",
+      "name": "枭捷",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "cards",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "CARDS",
+                "optional": false,
+                "selector": {
+                  "owner": null,
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT",
+                    "JUDGE"
+                  ],
+                  "min": 1,
+                  "max": 1,
+                  "attributes": "EFFECTIVE",
+                  "owner_zone_predicate": {
+                    "op": "OR",
+                    "args": [
+                      {
+                        "op": "EQ",
+                        "args": [
+                          {
+                            "ref": "material.owner"
+                          },
+                          {
+                            "ref": "owner"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "IN",
+                        "args": [
+                          {
+                            "ref": "material.zone"
+                          },
+                          [
+                            "EQUIPMENT",
+                            "JUDGE"
+                          ]
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "name",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": [
+                    "杀",
+                    "酒"
+                  ]
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "LET",
+                "name": "discard_owner",
+                "value": {
+                  "op": "CARD_PROPERTY",
+                  "args": [
+                    {
+                      "ref": "choice.cards"
+                    },
+                    "owner"
+                  ]
+                }
+              },
+              {
+                "op": "LET",
+                "name": "discard_category",
+                "value": {
+                  "op": "CARD_PROPERTY",
+                  "args": [
+                    {
+                      "ref": "choice.cards"
+                    },
+                    "category"
+                  ]
+                }
+              },
+              {
+                "op": "DISCARD",
+                "cards": {
+                  "ref": "choice.cards"
+                },
+                "actor": {
+                  "ref": "owner"
+                },
+                "destination": "DISCARD_PILE"
+              },
+              {
+                "op": "DEFER",
+                "node": "CARD_USE_END",
+                "child": {
+                  "op": "USE_CARD",
+                  "player": {
+                    "ref": "owner"
+                  },
+                  "name": {
+                    "ref": "choice.name"
+                  },
+                  "targets": {
+                    "ref": "choice.targets"
+                  },
+                  "virtual": true,
+                  "validation": [
+                    "SKILL_GRANTED_USE_WINDOW",
+                    "NORMAL_TARGETS",
+                    "NORMAL_DISTANCE",
+                    "NORMAL_QUOTA"
+                  ],
+                  "overrides": {
+                    "quota_unlimited": {
+                      "op": "EQ",
+                      "args": [
+                        {
+                          "ref": "local.discard_owner"
+                        },
+                        {
+                          "ref": "owner"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "effects": [
+                  {
+                    "op": "FOR_EACH",
+                    "collection": {
+                      "ref": "child.targets"
+                    },
+                    "effects": [
+                      {
+                        "op": "MODIFIER",
+                        "property": "damage_received_bonus",
+                        "operation": "ADD",
+                        "value": 1,
+                        "player": {
+                          "ref": "item"
+                        },
+                        "expires": "TURN_END"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "IF",
+                    "condition": {
+                      "op": "NE",
+                      "args": [
+                        {
+                          "ref": "local.discard_category"
+                        },
+                        "装备牌"
+                      ]
+                    },
+                    "then": [
+                      {
+                        "op": "DISABLE_SKILL",
+                        "player": {
+                          "ref": "owner"
+                        },
+                        "skill": "枭捷",
+                        "expires": "TURN_END"
+                      }
+                    ],
+                    "otherwise": []
+                  }
+                ]
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": {
+                  "op": "MIN",
+                  "args": [
+                    5,
+                    {
+                      "op": "ADD",
+                      "args": [
+                        1,
+                        {
+                          "op": "ROUND_DAMAGE",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "DEALT"
+                          ]
+                        },
+                        {
+                          "op": "ROUND_DAMAGE",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "RECEIVED"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "scope": "ROUND",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "TURN_END",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "mechanisms": [
+          "FENWU"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.孙尚香.skill_1",
+        "source_sha256": "5fb3104ec6c9d63562e22de563d30e2f548cf1d08a5f688dcb5897ddf87decfb"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "OTHER_PLAYER_SELECTION",
+            "selector": {
+              "owner": null,
+              "zones": [
+                "HAND",
+                "EQUIPMENT",
+                "JUDGE"
+              ],
+              "min": 1,
+              "max": 1,
+              "attributes": "EFFECTIVE",
+              "owner_zone_predicate": {
+                "op": "OR",
+                "args": [
+                  {
+                    "op": "EQ",
+                    "args": [
+                      {
+                        "ref": "material.owner"
+                      },
+                      {
+                        "ref": "owner"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "IN",
+                    "args": [
+                      {
+                        "ref": "material.zone"
+                      },
+                      [
+                        "EQUIPMENT",
+                        "JUDGE"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            },
+            "ir_path": [
+              "branches",
+              0,
+              "choices",
+              0
+            ],
+            "resource_direction": "SELECTOR_OWNER_DEFINED"
+          }
+        ]
+      }
+    },
+    {
+      "skill_id": "ji.孙尚香.skill_2",
+      "name": "骄豪",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "ref": "owner"
+                    }
+                  ],
+                  "min": 1,
+                  "max": 1,
+                  "requires_hand": true,
+                  "condition": {
+                    "op": "LE",
+                    "args": [
+                      {
+                        "op": "ABS",
+                        "args": [
+                          {
+                            "op": "SUB",
+                            "args": [
+                              {
+                                "op": "HAND_COUNT",
+                                "args": [
+                                  {
+                                    "ref": "owner"
+                                  }
+                                ]
+                              },
+                              {
+                                "op": "HAND_COUNT",
+                                "args": [
+                                  {
+                                    "ref": "item"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      3
+                    ]
+                  }
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "LET",
+                "name": "my_revealed",
+                "value": []
+              },
+              {
+                "op": "LET",
+                "name": "their_revealed",
+                "value": []
+              },
+              {
+                "op": "REPEAT_UNTIL",
+                "max_iterations": null,
+                "body": [
+                  {
+                    "op": "SIMULTANEOUS_REVEAL",
+                    "selections": [
+                      {
+                        "player": {
+                          "ref": "owner"
+                        },
+                        "zone": "HAND",
+                        "count": 1,
+                        "exclude": {
+                          "ref": "local.my_revealed"
+                        }
+                      },
+                      {
+                        "player": {
+                          "ref": "choice.target"
+                        },
+                        "zone": "HAND",
+                        "count": 1,
+                        "exclude": {
+                          "ref": "local.their_revealed"
+                        }
+                      }
+                    ],
+                    "result": "pair"
+                  },
+                  {
+                    "op": "LET",
+                    "name": "my_revealed",
+                    "value": {
+                      "op": "SET_UNION",
+                      "args": [
+                        {
+                          "ref": "local.my_revealed"
+                        },
+                        [
+                          {
+                            "ref": "local.pair.self"
+                          }
+                        ]
+                      ]
+                    }
+                  },
+                  {
+                    "op": "LET",
+                    "name": "their_revealed",
+                    "value": {
+                      "op": "SET_UNION",
+                      "args": [
+                        {
+                          "ref": "local.their_revealed"
+                        },
+                        [
+                          {
+                            "ref": "local.pair.other"
+                          }
+                        ]
+                      ]
+                    }
+                  }
+                ],
+                "stop_condition": {
+                  "op": "OR",
+                  "args": [
+                    {
+                      "op": "EQ",
+                      "args": [
+                        {
+                          "op": "CARD_PROPERTY",
+                          "args": [
+                            {
+                              "ref": "local.pair.self"
+                            },
+                            "category"
+                          ]
+                        },
+                        {
+                          "op": "CARD_PROPERTY",
+                          "args": [
+                            {
+                              "ref": "local.pair.other"
+                            },
+                            "category"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "op": "EQ",
+                      "args": [
+                        {
+                          "op": "COUNT",
+                          "args": [
+                            {
+                              "ref": "local.my_revealed"
+                            }
+                          ]
+                        },
+                        {
+                          "op": "HAND_COUNT",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "op": "EQ",
+                      "args": [
+                        {
+                          "op": "COUNT",
+                          "args": [
+                            {
+                              "ref": "local.their_revealed"
+                            }
+                          ]
+                        },
+                        {
+                          "op": "HAND_COUNT",
+                          "args": [
+                            {
+                              "ref": "choice.target"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "LET",
+                "name": "remaining",
+                "value": {
+                  "op": "SET_DIFFERENCE",
+                  "args": [
+                    {
+                      "op": "PLAYER_CARDS",
+                      "args": [
+                        {
+                          "ref": "choice.target"
+                        },
+                        [
+                          "HAND"
+                        ]
+                      ]
+                    },
+                    {
+                      "ref": "local.their_revealed"
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "DISCARD",
+                "cards": {
+                  "ref": "local.remaining"
+                },
+                "actor": {
+                  "ref": "owner"
+                },
+                "destination": "DISCARD_PILE"
+              },
+              {
+                "op": "MOVE_CARDS",
+                "cards": {
+                  "op": "OBTAINABLE",
+                  "args": [
+                    {
+                      "op": "SELECT",
+                      "args": [
+                        {
+                          "ref": "local.remaining"
+                        },
+                        {
+                          "category_not": "基本牌"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "zone": "HAND",
+                "owner": {
+                  "ref": "owner"
+                }
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "mechanisms": [
+          "FENWU"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.孙尚香.skill_2",
+        "source_sha256": "c175fcb850216b28cf44b15c780583e9698cfb5790ec3d9444b5fb9579125f73"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    }
+  ]
+}

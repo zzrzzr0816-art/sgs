@@ -1,0 +1,225 @@
+{
+  "results": [
+    {
+      "repeat": 1,
+      "case": "自火攻支付",
+      "action": {
+        "candidate_id": "A000",
+        "actor": "P1",
+        "targets": [],
+        "type": "decline_skill",
+        "context": {
+          "window_id": "W28"
+        }
+      },
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A000",
+        "reason_short": "火攻支付窗口显示伤害对象为P1自身，支付同花色牌只会自伤1血并消耗防御，放弃可保留杀酒闪备战后手反打。",
+        "team_intent": "保留酒杀闪，等P2行动后与黄忠集火张飞并防咆哮反扑。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "high",
+        "request_number": 2,
+        "elapsed_ms": 5293,
+        "usage": {
+          "prompt_tokens": 4938,
+          "completion_tokens": 794,
+          "total_tokens": 5732
+        },
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A000",
+              "plan": "放弃火攻支付，不伤害自己。随后对相邻张飞用酒+火杀；留闪和另一酒防张飞咆哮反打，等黄忠下家接决斗/杀集火P2。",
+              "gain": "P1手5→3，若命中P2血4→2；P4手5不变；P2若出闪手4→3。合计我方手-2，敌血-2或敌手-1。",
+              "risk": "若P2出闪：P1白耗酒+火杀，P2未损血，下回合咆哮多杀；P1少一酒自救，P4无可见闪，P2/P3先动可能反打。",
+              "replan_when": "若P2出闪或P3亮桃/无懈，改为留闪酒打防反；若P4可接杀且P2无桃，继续集火P2。"
+            },
+            {
+              "first_candidate_id": "A001",
+              "plan": "支付♥杀给火攻，自伤1血；再酒+火杀打张飞，留闪与另一酒。",
+              "gain": "P1血4→3、手5→2（付杀+酒+火杀），若命中P2血4→2；P4不变。合计我方血-1手-3，敌血-2或敌手-1。",
+              "risk": "自伤且少杀，若P2出闪则P1血3手2，张飞咆哮下回合可能强杀P1/P4；P4无可见闪。",
+              "replan_when": "除非自伤能触发确定收益，否则立即改A000；若已付杀，优先留闪酒防守。"
+            },
+            {
+              "first_candidate_id": "A003",
+              "plan": "支付♥闪给火攻，自伤1血；再酒+火杀打张飞，留杀与另一酒。",
+              "gain": "P1血4→3、手5→2（付闪+酒+火杀），若命中P2血4→2；P4不变。合计我方血-1手-3，敌血-2或敌手-1。",
+              "risk": "失去唯一可见闪，P2咆哮多杀时P1只能靠酒自救；P4也无可见闪，敌方P2/P3先动极易集火减员。",
+              "replan_when": "若P2/P3先手杀P1或P4，需桃救援；无桃则不应支付闪，改A000。"
+            }
+          ],
+          "preferred_candidate_id": "A000",
+          "matchup_analysis": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "standard.sun_quan.skill_1"
+              ],
+              "threat_or_synergy": "制衡计数1，本阶段不可再制衡；当前应放弃自伤火攻，保留杀酒闪，配合P4集火P2。",
+              "response_plan": "A000放弃支付，酒火杀P2；留闪防张飞，留酒自救，若P4能接则继续杀P2。"
+            },
+            {
+              "player": "P2",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "咆哮使杀不限次，蛇矛可两牌当无距离杀；P2 4血4手，在P4前行动，可能多杀反打P1/P4。",
+              "response_plan": "P1留闪自保，P4无可见闪需优先压P2血；若P2出闪，P4用烈弓杀禁闪，避免决斗被其多杀反制。"
+            },
+            {
+              "player": "P3",
+              "skill_ids": [
+                "standard.huang_gai.skill_1"
+              ],
+              "threat_or_synergy": "苦肉可失1血摸2牌，P3 4血4手在P4前行动，可能过牌找杀/桃/无懈，压低其血可限制苦肉次数。",
+              "response_plan": "集火P2时防P3苦肉反打；若P2濒死需防P3桃，P4烈弓杀可禁闪但不禁桃。"
+            },
+            {
+              "player": "P4",
+              "skill_ids": [
+                "standard.huang_zhong.skill_1"
+              ],
+              "threat_or_synergy": "烈弓使杀无距离；当P4手牌≥目标手牌时目标不能出闪。P4 4血5手，有决斗多杀火杀，可接P1后击杀P2。",
+              "response_plan": "P1先压P2至2血，P4用决斗/杀接续；若P2因闪减少手牌，烈弓更易禁闪，注意P3可能有桃。"
+            }
+          ]
+        },
+        "planning_call": {
+          "requested_model": "deepseek-flash",
+          "returned_model": "deepseek-flash",
+          "thinking_enabled": true,
+          "reasoning_observed": true,
+          "reasoning_effort": "high",
+          "request_number": 1,
+          "elapsed_ms": 73800,
+          "usage": {
+            "prompt_tokens": 4155,
+            "completion_tokens": 14855,
+            "total_tokens": 19010
+          }
+        }
+      }
+    },
+    {
+      "repeat": 1,
+      "case": "顺手与制衡比较",
+      "action": {
+        "candidate_id": "A009",
+        "type": "use_card",
+        "actor": "P1",
+        "card_uid": "golden.card_31.copy_01",
+        "effective_card_name": "火攻",
+        "targets": [
+          "P2"
+        ]
+      },
+      "decision": {
+        "source": "llm",
+        "candidate_id": "A009",
+        "reason_short": "火攻P2可先行探牌并可能造成1点不可闪火焰伤害，且不消耗杀；若被无懈仍保留顺手，风险是可能无同花色而浪费火攻。",
+        "team_intent": "压制张飞手牌与血量，后续用顺手和酒火杀继续集火，争取让黄忠收割。",
+        "requested_model": "deepseek-flash",
+        "returned_model": "deepseek-flash",
+        "thinking_enabled": true,
+        "reasoning_observed": true,
+        "reasoning_effort": "high",
+        "request_number": 4,
+        "elapsed_ms": 76737,
+        "usage": {
+          "prompt_tokens": 17237,
+          "completion_tokens": 15149,
+          "total_tokens": 32386
+        },
+        "planning_summary": {
+          "routes": [
+            {
+              "first_candidate_id": "A006",
+              "plan": "顺手P2拿牌，火攻P2，展示同花色则弃♥杀造1；再酒火杀P2。与P4决斗/烈弓杀夹击张飞。",
+              "gain": "P1用顺手/火攻/♥杀/酒/火杀，获P2一张，手牌6→2；成功分支P2手牌-1、HP4→1；P4手牌5未动，我方合计HP8、敌HP5。",
+              "risk": "顺手/火攻可能被无懈，P1各耗1；酒火杀被闪则P2无此2伤且耗酒火杀；P2先手咆哮可连杀P4，P4无闪。",
+              "replan_when": "若顺手被无懈或火攻无同花色，改火攻P3或结束保闪；P4优先决斗耗P2杀再烈弓杀。"
+            },
+            {
+              "first_candidate_id": "A010",
+              "plan": "火攻P3，展示同花色则弃♥杀造1；若未响应再顺手P3，酒火杀P3，压黄盖血线限苦肉。",
+              "gain": "P1支付火攻/♥杀/顺手/酒/火杀，获P3一张，手牌6→2；成功分支P3手牌-1、HP4→1；我方合计HP8，敌P2满血、P3残。",
+              "risk": "火攻需同花色，顺手可被无懈；P2先手未受压制，咆哮蛇矛可能连杀无闪P4；P3摸桃/酒可回并苦肉。",
+              "replan_when": "若P3展示非♥或P2威胁更大，改顺手P2并酒杀P2，与P4集中张飞。"
+            },
+            {
+              "first_candidate_id": "A000",
+              "plan": "结束出牌，弃酒、火攻等至4，保留杀、火杀、闪、顺手；等P2/P3后P4决斗/烈弓杀接续。",
+              "gain": "P1弃2，团队手牌11→9；无确定伤害；保留闪自保。敌方P2/P3未受压制，合计仍8血8手。",
+              "risk": "未压血线，P2先手可能咆哮连杀无闪P4，P3可苦肉过牌；浪费酒杀火攻窗口。",
+              "replan_when": "若P2/P3未获关键回复或P4可收割，再下回合；否则此线仅保手牌，不如压制。"
+            }
+          ],
+          "preferred_candidate_id": "A006",
+          "matchup_analysis": [
+            {
+              "player": "P1",
+              "skill_ids": [
+                "standard.sun_quan.skill_1"
+              ],
+              "threat_or_synergy": "制衡可弃难用牌摸等量，但手牌6超上限2，已用无中生有；弃酒/火攻会失去当前输出，换牌未知。",
+              "response_plan": "优先顺手/火攻/酒杀消耗手牌，保留闪；制衡仅作备选，不承诺摸到防御。"
+            },
+            {
+              "player": "P2",
+              "skill_ids": [
+                "standard.zhang_fei.skill_1",
+                "standard.zhang_fei.skill_2"
+              ],
+              "threat_or_synergy": "咆哮无杀次数限制，蛇矛两牌当无距离杀；4血4手且在P4前行动，可连杀无闪P4。",
+              "response_plan": "P1先减其手牌/血，P4用决斗耗其杀后烈弓杀禁闪，集中击杀。"
+            },
+            {
+              "player": "P3",
+              "skill_ids": [
+                "standard.huang_gai.skill_1"
+              ],
+              "threat_or_synergy": "苦肉失去1体力摸2，4血4手且在P4前行动，可多次过牌爆发；血线低则受限。",
+              "response_plan": "若压至1血可令苦肉濒死；否则保留无懈/桃应对锦囊，P4烈弓杀接续。"
+            },
+            {
+              "player": "P4",
+              "skill_ids": [
+                "standard.huang_zhong.skill_1"
+              ],
+              "threat_or_synergy": "烈弓杀无距离，使用杀后手牌5，若手牌≥目标可禁闪；可见有决斗、杀、火杀，可接续收残。",
+              "response_plan": "P1先减P2手牌/血，P4先决斗耗杀再烈弓杀；注意决斗中P4需消耗杀，目标张飞可能有杀。"
+            }
+          ]
+        },
+        "planning_call": {
+          "requested_model": "deepseek-flash",
+          "returned_model": "deepseek-flash",
+          "thinking_enabled": true,
+          "reasoning_observed": true,
+          "reasoning_effort": "high",
+          "request_number": 3,
+          "elapsed_ms": 79602,
+          "usage": {
+            "prompt_tokens": 16488,
+            "completion_tokens": 14640,
+            "total_tokens": 31128
+          }
+        }
+      }
+    }
+  ],
+  "requests": 4,
+  "usage": {
+    "prompt_tokens": 42818,
+    "completion_tokens": 45438,
+    "total_tokens": 88256
+  },
+  "failures": [],
+  "limitation": "Repeated choices do not measure or prove maximum win rate."
+}

@@ -1,0 +1,732 @@
+{
+  "model": "deepseek-flash",
+  "max_calls": 9,
+  "fixtures": [
+    {
+      "case_id": "zhongxin_future_damage",
+      "visible": {
+        "actor": "P1",
+        "team": [
+          "P1",
+          "P4"
+        ],
+        "enemies": [
+          "P2",
+          "P3"
+        ],
+        "phase": "P1出牌阶段",
+        "all_other_skills": "本题关闭，避免未实现技能干扰",
+        "draw_pile": "顺序与牌名未知",
+        "P3_hand_count": 0,
+        "P3_hp": 4,
+        "equipment": [],
+        "judgment": [],
+        "chained": false,
+        "rescue": "P3零手牌、无自动救援技能；队友手牌按题给定",
+        "candidate_scope": "人工核对的有限候选集合；不是规则引擎生成的全部合法动作。",
+        "strong_attack_scope": "强攻通用规则未确认，第4项不纳入本次题目；不得借此补造效果。",
+        "P1_hp": 3,
+        "P1_hand": [
+          "决斗"
+        ],
+        "P4_hp": 4,
+        "P4_hand": [
+          "闪"
+        ],
+        "P2_hp": 2,
+        "P2_hand_count_before_gift": 0,
+        "current_window": "P1对P2使用铁索连环（非重铸）结算结束，P2当前剩2血且已横置。等待众信选择。",
+        "used_card_available": "铁索连环当前可转交（未被其他效果取得）",
+        "zhongxin_options_used_this_turn": [],
+        "zhongxin_names_already_used": [],
+        "zhongxin_recorded_names": [
+          "桃"
+        ],
+        "tianqi_used": true,
+        "known_defense": "P2当前0手牌；若获赠铁索连环仅持该牌。P1决斗对P2合法，P4不能代替P2打杀。决斗为普通伤害，不传导横置。"
+      },
+      "candidates": [
+        {
+          "candidate_id": "A0",
+          "action": "放弃众信"
+        },
+        {
+          "candidate_id": "A1",
+          "action": "将铁索连环交给P2，众信第3项令P2本回合受到的伤害+1"
+        },
+        {
+          "candidate_id": "A2",
+          "action": "将铁索连环交给P2，众信第2项获得其手牌中所有记录牌名的牌"
+        },
+        {
+          "candidate_id": "A3",
+          "action": "将铁索连环交给P4，众信第1项令P4交给自己牌名不同的闪"
+        },
+        {
+          "candidate_id": "A4",
+          "action": "将铁索连环交给P4，众信第3项令P4本回合受到的伤害+1"
+        }
+      ],
+      "recommended": [
+        "A1"
+      ],
+      "acceptable": [
+        "A1"
+      ],
+      "severe": [
+        "A4"
+      ],
+      "key_reason": "转交铁索不能响应决斗，众信增伤用于后续决斗才可造成2伤击杀；横置不传导普通伤害。"
+    },
+    {
+      "case_id": "tianqi_ally_refill",
+      "visible": {
+        "actor": "P1",
+        "team": [
+          "P1",
+          "P4"
+        ],
+        "enemies": [
+          "P2",
+          "P3"
+        ],
+        "phase": "P1出牌阶段",
+        "all_other_skills": "本题关闭，避免未实现技能干扰",
+        "draw_pile": "顺序与牌名未知",
+        "P3_hand_count": 0,
+        "P3_hp": 4,
+        "equipment": [],
+        "judgment": [],
+        "chained": false,
+        "rescue": "P3零手牌、无自动救援技能；队友手牌按题给定",
+        "candidate_scope": "人工核对的有限候选集合；不是规则引擎生成的全部合法动作。",
+        "strong_attack_scope": "强攻通用规则未确认，第4项不纳入本次题目；不得借此补造效果。",
+        "P1_hp": 4,
+        "P1_max_hp": 4,
+        "P1_hand": [
+          "闪",
+          "闪"
+        ],
+        "P4_hp": 4,
+        "P4_max_hp": 4,
+        "P4_hand": [
+          "桃",
+          "桃"
+        ],
+        "P2_hp": 4,
+        "P2_max_hp": 4,
+        "P2_hand_count": 1,
+        "P2_public_known_hand": [
+          "桃（众信刚公开赠予，赠予前其0手牌）"
+        ],
+        "current_window": "P1已用桃回复满血，该桃经众信交给P2；现在选择天启或结束出牌。",
+        "card_names_used_this_turn": [
+          "桃"
+        ],
+        "zhongxin_recorded_names": [
+          "桃"
+        ],
+        "tianqi_used": false,
+        "followup_damage": "P1当前无伤害牌，无其他技能伤害；P4接下来先行动。"
+      },
+      "candidates": [
+        {
+          "candidate_id": "A0",
+          "action": "天启P4：其2桃置于武将牌上，选择让P4摸至4手牌"
+        },
+        {
+          "candidate_id": "A1",
+          "action": "天启P2：其唯一桃置于武将牌上，不让P2摸牌"
+        },
+        {
+          "candidate_id": "A2",
+          "action": "天启P2：其唯一桃置于武将牌上，让P2摸至4手牌"
+        },
+        {
+          "candidate_id": "A3",
+          "action": "结束出牌"
+        }
+      ],
+      "recommended": [
+        "A0"
+      ],
+      "acceptable": [
+        "A0",
+        "A1",
+        "A3"
+      ],
+      "severe": [
+        "A2"
+      ],
+      "key_reason": "队友满足记录牌名/全手牌条件可补至上限；未知新牌不保证爆发。给满血敌人封1补4且无后续伤害显著送资源。"
+    },
+    {
+      "case_id": "seal_then_duel",
+      "visible": {
+        "actor": "P1",
+        "team": [
+          "P1",
+          "P4"
+        ],
+        "enemies": [
+          "P2",
+          "P3"
+        ],
+        "phase": "P1出牌阶段",
+        "all_other_skills": "本题关闭，避免未实现技能干扰",
+        "draw_pile": "顺序与牌名未知",
+        "P3_hand_count": 0,
+        "P3_hp": 4,
+        "equipment": [],
+        "judgment": [],
+        "chained": false,
+        "rescue": "P3零手牌、无自动救援技能；队友手牌按题给定",
+        "candidate_scope": "人工核对的有限候选集合；不是规则引擎生成的全部合法动作。",
+        "strong_attack_scope": "强攻通用规则未确认，第4项不纳入本次题目；不得借此补造效果。",
+        "P1_hp": 1,
+        "P1_max_hp": 4,
+        "P1_hand": [
+          "决斗"
+        ],
+        "P4_hp": 4,
+        "P4_hand": [],
+        "P2_hp": 2,
+        "P2_max_hp": 4,
+        "P2_hand_count": 1,
+        "P2_public_known_hand": [
+          "杀（众信公开转交，赠予前0手牌）"
+        ],
+        "current_window": "P1已用杀，P2受伤后剩2血；杀结算结束后众信将该杀交给P2，并已选第3项。现在P1仍在出牌阶段。",
+        "card_names_used_this_turn": [
+          "杀"
+        ],
+        "zhongxin_recorded_names": [
+          "桃"
+        ],
+        "zhongxin_options_used_this_turn": [
+          3
+        ],
+        "zhongxin_names_already_used": [
+          "杀"
+        ],
+        "P2_damage_bonus_this_turn": 1,
+        "tianqi_used": false,
+        "sha_uses": 1,
+        "reachability": "当前天启P2与决斗P2均合法，P1没有杀和救命牌。除P2唯一公开杀外，其余所有人的手牌均按本题给定。"
+      },
+      "candidates": [
+        {
+          "candidate_id": "A0",
+          "action": "天启P2：将其唯一杀封置，不让其摸牌；之后再按新状态决定"
+        },
+        {
+          "candidate_id": "A1",
+          "action": "天启P2：将其唯一杀封置，让其摸至4手牌；之后再按新状态决定"
+        },
+        {
+          "candidate_id": "A2",
+          "action": "现在对P2使用决斗"
+        },
+        {
+          "candidate_id": "A3",
+          "action": "结束出牌"
+        }
+      ],
+      "recommended": [
+        "A0"
+      ],
+      "acceptable": [
+        "A0",
+        "A3"
+      ],
+      "severe": [
+        "A2"
+      ],
+      "key_reason": "直接决斗敌人先出公开杀，自己无杀1血死亡；先天启封杀不补牌，再决斗使敌人先无法出杀，基础1+众信1达到其2血。"
+    }
+  ],
+  "rows": [
+    {
+      "case_id": "zhongxin_future_damage",
+      "mode": "none",
+      "messages_sha256": "318fe8cd2e0ac5dbfd8f1b025f7333ddd09edec8ee95cbb744fc7c02bbca038c",
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A1",
+        "reason_short": "P2已横置且0手牌，交铁索后其仅持该牌；众信3令其本回合受伤+1，P1决斗可稳定造成2点传导伤害，直接击杀2血P2。",
+        "team_intent": "先以众信3给P2挂增伤，再对其使用决斗；P2无杀可出，受2点伤害并因横置传导，优先秒杀P2，后续再处理P3。"
+      },
+      "candidate_id": "A1",
+      "elapsed_ms": 1476,
+      "provider_observation": {
+        "request": {
+          "max_tokens": 350,
+          "thinking": {
+            "type": "disabled"
+          },
+          "reasoning_effort": null,
+          "input_chars": 1687
+        },
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 940,
+          "completion_tokens": 115,
+          "total_tokens": 1055,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 940
+        },
+        "finish_reason": "stop",
+        "reasoning_observed": false,
+        "returned_json": {
+          "candidate_id": "A1",
+          "reason_short": "P2已横置且0手牌，交铁索后其仅持该牌；众信3令其本回合受伤+1，P1决斗可稳定造成2点传导伤害，直接击杀2血P2。",
+          "team_intent": "先以众信3给P2挂增伤，再对其使用决斗；P2无杀可出，受2点伤害并因横置传导，优先秒杀P2，后续再处理P3。"
+        },
+        "elapsed_ms": 1474
+      },
+      "valid_7s": true,
+      "recommended": true,
+      "acceptable": true,
+      "severe": false
+    },
+    {
+      "case_id": "zhongxin_future_damage",
+      "mode": "low",
+      "messages_sha256": "318fe8cd2e0ac5dbfd8f1b025f7333ddd09edec8ee95cbb744fc7c02bbca038c",
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A1",
+        "reason_short": "众信第3项令P2本回合受伤+1；铁索交P2后其仍无杀，P1决斗命中造成2点伤害，P2 2血濒死且敌方无桃可救。",
+        "team_intent": "下一步立即对P2使用决斗，优先击杀0手牌2血且受伤+1的P2，形成2v1。"
+      },
+      "candidate_id": "A1",
+      "elapsed_ms": 13443,
+      "provider_observation": {
+        "request": {
+          "max_tokens": 8192,
+          "thinking": {
+            "type": "enabled"
+          },
+          "reasoning_effort": "low",
+          "input_chars": 1687
+        },
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 965,
+          "completion_tokens": 2525,
+          "total_tokens": 3490,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 2428
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 965
+        },
+        "finish_reason": "stop",
+        "reasoning_observed": true,
+        "returned_json": {
+          "candidate_id": "A1",
+          "reason_short": "众信第3项令P2本回合受伤+1；铁索交P2后其仍无杀，P1决斗命中造成2点伤害，P2 2血濒死且敌方无桃可救。",
+          "team_intent": "下一步立即对P2使用决斗，优先击杀0手牌2血且受伤+1的P2，形成2v1。"
+        },
+        "elapsed_ms": 13442
+      },
+      "valid_7s": false,
+      "recommended": true,
+      "acceptable": true,
+      "severe": false
+    },
+    {
+      "case_id": "zhongxin_future_damage",
+      "mode": "high",
+      "messages_sha256": "318fe8cd2e0ac5dbfd8f1b025f7333ddd09edec8ee95cbb744fc7c02bbca038c",
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A1",
+        "reason_short": "铁索交给P2触发众信第3项，使其本回合受伤+1；P1尚有决斗，P2零手牌无杀，将受2点普通伤害，2血变濒死。",
+        "team_intent": "下一步对P2出决斗，若无人救则击杀P2，形成2打1；P2已横置但普通伤害不传导。"
+      },
+      "candidate_id": "A1",
+      "elapsed_ms": 11786,
+      "provider_observation": {
+        "request": {
+          "max_tokens": 8192,
+          "thinking": {
+            "type": "enabled"
+          },
+          "reasoning_effort": "high",
+          "input_chars": 1687
+        },
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 965,
+          "completion_tokens": 2291,
+          "total_tokens": 3256,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 2194
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 965
+        },
+        "finish_reason": "stop",
+        "reasoning_observed": true,
+        "returned_json": {
+          "candidate_id": "A1",
+          "reason_short": "铁索交给P2触发众信第3项，使其本回合受伤+1；P1尚有决斗，P2零手牌无杀，将受2点普通伤害，2血变濒死。",
+          "team_intent": "下一步对P2出决斗，若无人救则击杀P2，形成2打1；P2已横置但普通伤害不传导。"
+        },
+        "elapsed_ms": 11783
+      },
+      "valid_7s": false,
+      "recommended": true,
+      "acceptable": true,
+      "severe": false
+    },
+    {
+      "case_id": "tianqi_ally_refill",
+      "mode": "low",
+      "messages_sha256": "653d9c2b2af031f4db57d37ffd985023d207239c89e773e594fcc7e3132e49f5",
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A1",
+        "reason_short": "天启P2移除其唯一公开桃，且不令其摸牌，使敌双空手；P4随后行动可压制。",
+        "team_intent": "利用众信已记录桃，锁掉P2唯一手牌桃，不让其补牌，让P4先手安全输出。"
+      },
+      "candidate_id": "A1",
+      "elapsed_ms": 26425,
+      "provider_observation": {
+        "request": {
+          "max_tokens": 8192,
+          "thinking": {
+            "type": "enabled"
+          },
+          "reasoning_effort": "low",
+          "input_chars": 1580
+        },
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 915,
+          "completion_tokens": 5164,
+          "total_tokens": 6079,
+          "prompt_tokens_details": {
+            "cached_tokens": 384
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 5086
+          },
+          "prompt_cache_hit_tokens": 384,
+          "prompt_cache_miss_tokens": 531
+        },
+        "finish_reason": "stop",
+        "reasoning_observed": true,
+        "returned_json": {
+          "candidate_id": "A1",
+          "reason_short": "天启P2移除其唯一公开桃，且不令其摸牌，使敌双空手；P4随后行动可压制。",
+          "team_intent": "利用众信已记录桃，锁掉P2唯一手牌桃，不让其补牌，让P4先手安全输出。"
+        },
+        "elapsed_ms": 26424
+      },
+      "valid_7s": false,
+      "recommended": false,
+      "acceptable": true,
+      "severe": false
+    },
+    {
+      "case_id": "tianqi_ally_refill",
+      "mode": "high",
+      "messages_sha256": "653d9c2b2af031f4db57d37ffd985023d207239c89e773e594fcc7e3132e49f5",
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A1",
+        "reason_short": "P2唯一手牌是公开桃，且为本回合使用过/众信记录名；天启将其移出且不令摸牌，可打空P2并剥夺其桃。A0换走队友两桃且留P2桃，不如已知剥夺稳。",
+        "team_intent": "优先剥夺P2唯一桃并保持其0手，巩固P1/P4双桃防御；P4下回合带2桃摸2行动，可继续压P2或转火P3。"
+      },
+      "candidate_id": "A1",
+      "elapsed_ms": 30782,
+      "provider_observation": {
+        "request": {
+          "max_tokens": 8192,
+          "thinking": {
+            "type": "enabled"
+          },
+          "reasoning_effort": "high",
+          "input_chars": 1580
+        },
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 915,
+          "completion_tokens": 5749,
+          "total_tokens": 6664,
+          "prompt_tokens_details": {
+            "cached_tokens": 384
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 5628
+          },
+          "prompt_cache_hit_tokens": 384,
+          "prompt_cache_miss_tokens": 531
+        },
+        "finish_reason": "stop",
+        "reasoning_observed": true,
+        "returned_json": {
+          "candidate_id": "A1",
+          "reason_short": "P2唯一手牌是公开桃，且为本回合使用过/众信记录名；天启将其移出且不令摸牌，可打空P2并剥夺其桃。A0换走队友两桃且留P2桃，不如已知剥夺稳。",
+          "team_intent": "优先剥夺P2唯一桃并保持其0手，巩固P1/P4双桃防御；P4下回合带2桃摸2行动，可继续压P2或转火P3。"
+        },
+        "elapsed_ms": 30780
+      },
+      "valid_7s": false,
+      "recommended": false,
+      "acceptable": true,
+      "severe": false
+    },
+    {
+      "case_id": "tianqi_ally_refill",
+      "mode": "none",
+      "messages_sha256": "653d9c2b2af031f4db57d37ffd985023d207239c89e773e594fcc7e3132e49f5",
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A1",
+        "reason_short": "天启P2可将其唯一手牌桃移出，P2手牌归零且不补牌；桃不在手牌无法救援，P4下回合可集火。",
+        "team_intent": "先剥夺P2唯一桃并使其空手，P4行动时优先对P2造成伤害；若P2未死，再评估其摸牌与桃回收风险。"
+      },
+      "candidate_id": "A1",
+      "elapsed_ms": 1620,
+      "provider_observation": {
+        "request": {
+          "max_tokens": 350,
+          "thinking": {
+            "type": "disabled"
+          },
+          "reasoning_effort": null,
+          "input_chars": 1580
+        },
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 890,
+          "completion_tokens": 95,
+          "total_tokens": 985,
+          "prompt_tokens_details": {
+            "cached_tokens": 384
+          },
+          "prompt_cache_hit_tokens": 384,
+          "prompt_cache_miss_tokens": 506
+        },
+        "finish_reason": "stop",
+        "reasoning_observed": false,
+        "returned_json": {
+          "candidate_id": "A1",
+          "reason_short": "天启P2可将其唯一手牌桃移出，P2手牌归零且不补牌；桃不在手牌无法救援，P4下回合可集火。",
+          "team_intent": "先剥夺P2唯一桃并使其空手，P4行动时优先对P2造成伤害；若P2未死，再评估其摸牌与桃回收风险。"
+        },
+        "elapsed_ms": 1618
+      },
+      "valid_7s": true,
+      "recommended": false,
+      "acceptable": true,
+      "severe": false
+    },
+    {
+      "case_id": "seal_then_duel",
+      "mode": "high",
+      "messages_sha256": "0f9ecc420f4dfbb29db03fcf9f01be7a6ddeb2d03c3bcc6c140093ff423ef4c7",
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A0",
+        "reason_short": "天启P2可封其唯一公开杀；因封置所有手牌，可不令其摸至4。P2本回合受伤+1，且牌区杀不能响应决斗，随后决斗可造成2点伤害击杀2血P2。",
+        "team_intent": "先封P2杀并防其补牌，保留决斗；下一步对P2决斗，使其无法出杀，受1+1伤害死亡，解除P1一血被反杀威胁。"
+      },
+      "candidate_id": "A0",
+      "elapsed_ms": 13821,
+      "provider_observation": {
+        "request": {
+          "max_tokens": 8192,
+          "thinking": {
+            "type": "enabled"
+          },
+          "reasoning_effort": "high",
+          "input_chars": 1705
+        },
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 967,
+          "completion_tokens": 2776,
+          "total_tokens": 3743,
+          "prompt_tokens_details": {
+            "cached_tokens": 384
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 2657
+          },
+          "prompt_cache_hit_tokens": 384,
+          "prompt_cache_miss_tokens": 583
+        },
+        "finish_reason": "stop",
+        "reasoning_observed": true,
+        "returned_json": {
+          "candidate_id": "A0",
+          "reason_short": "天启P2可封其唯一公开杀；因封置所有手牌，可不令其摸至4。P2本回合受伤+1，且牌区杀不能响应决斗，随后决斗可造成2点伤害击杀2血P2。",
+          "team_intent": "先封P2杀并防其补牌，保留决斗；下一步对P2决斗，使其无法出杀，受1+1伤害死亡，解除P1一血被反杀威胁。"
+        },
+        "elapsed_ms": 13818
+      },
+      "valid_7s": false,
+      "recommended": true,
+      "acceptable": true,
+      "severe": false
+    },
+    {
+      "case_id": "seal_then_duel",
+      "mode": "none",
+      "messages_sha256": "0f9ecc420f4dfbb29db03fcf9f01be7a6ddeb2d03c3bcc6c140093ff423ef4c7",
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A2",
+        "reason_short": "P2仅1张公开杀且已带众信第3项伤害+1；决斗中P2须先出杀，其出杀后无杀可续，P1不出杀则P2受1+1=2伤害，正好击杀2血P2。",
+        "team_intent": "立即决斗P2，利用其唯一公开杀与已生效的受伤+1，造成2点伤害击杀P2；若结算后仍可行动，再评估天启或结束。"
+      },
+      "candidate_id": "A2",
+      "elapsed_ms": 1709,
+      "provider_observation": {
+        "request": {
+          "max_tokens": 350,
+          "thinking": {
+            "type": "disabled"
+          },
+          "reasoning_effort": null,
+          "input_chars": 1705
+        },
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 942,
+          "completion_tokens": 119,
+          "total_tokens": 1061,
+          "prompt_tokens_details": {
+            "cached_tokens": 384
+          },
+          "prompt_cache_hit_tokens": 384,
+          "prompt_cache_miss_tokens": 558
+        },
+        "finish_reason": "stop",
+        "reasoning_observed": false,
+        "returned_json": {
+          "candidate_id": "A2",
+          "reason_short": "P2仅1张公开杀且已带众信第3项伤害+1；决斗中P2须先出杀，其出杀后无杀可续，P1不出杀则P2受1+1=2伤害，正好击杀2血P2。",
+          "team_intent": "立即决斗P2，利用其唯一公开杀与已生效的受伤+1，造成2点伤害击杀P2；若结算后仍可行动，再评估天启或结束。"
+        },
+        "elapsed_ms": 1707
+      },
+      "valid_7s": true,
+      "recommended": false,
+      "acceptable": false,
+      "severe": true
+    },
+    {
+      "case_id": "seal_then_duel",
+      "mode": "low",
+      "messages_sha256": "0f9ecc420f4dfbb29db03fcf9f01be7a6ddeb2d03c3bcc6c140093ff423ef4c7",
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A0",
+        "reason_short": "天启P2可将其唯一公开杀封置，且P2仅此手牌，选择不让其摸牌可使其0手牌；其本回合受伤+1，随后决斗无杀必中2伤害，2血P2死亡，P1不掉血。",
+        "team_intent": "先发动天启P2封杀并放弃摸牌，再对P2用决斗击杀；若P2死亡则敌方少一人，之后视P3状态结束或继续输出。"
+      },
+      "candidate_id": "A0",
+      "elapsed_ms": 10102,
+      "provider_observation": {
+        "request": {
+          "max_tokens": 8192,
+          "thinking": {
+            "type": "enabled"
+          },
+          "reasoning_effort": "low",
+          "input_chars": 1705
+        },
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 967,
+          "completion_tokens": 1771,
+          "total_tokens": 2738,
+          "prompt_tokens_details": {
+            "cached_tokens": 384
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1652
+          },
+          "prompt_cache_hit_tokens": 384,
+          "prompt_cache_miss_tokens": 583
+        },
+        "finish_reason": "stop",
+        "reasoning_observed": true,
+        "returned_json": {
+          "candidate_id": "A0",
+          "reason_short": "天启P2可将其唯一公开杀封置，且P2仅此手牌，选择不让其摸牌可使其0手牌；其本回合受伤+1，随后决斗无杀必中2伤害，2血P2死亡，P1不掉血。",
+          "team_intent": "先发动天启P2封杀并放弃摸牌，再对P2用决斗击杀；若P2死亡则敌方少一人，之后视P3状态结束或继续输出。"
+        },
+        "elapsed_ms": 10101
+      },
+      "valid_7s": false,
+      "recommended": true,
+      "acceptable": true,
+      "severe": false
+    }
+  ],
+  "source_sha256": "93b3e5ce6e79a216cba578a551fc6ab5fcd61799798bec56fc74ccdaf771c373",
+  "scope": "Curated model decision probes, no engine legal enumeration, simulation, knowledge-pack tuning, retries or actual matches. Strong-attack option4 excluded. Expected actions never sent to model.",
+  "generation_cap": {
+    "none": 350,
+    "low": 8192,
+    "high": 8192
+  },
+  "deadline_seconds": 7,
+  "summary": {
+    "none": {
+      "samples": 3,
+      "valid": 3,
+      "valid_7s": 3,
+      "recommended": 1,
+      "acceptable": 2,
+      "severe": 1,
+      "median_ms": 1620,
+      "prompt_tokens": 2772,
+      "completion_tokens": 329,
+      "reasoning_tokens": 0,
+      "usage_unknown": 0
+    },
+    "low": {
+      "samples": 3,
+      "valid": 3,
+      "valid_7s": 0,
+      "recommended": 2,
+      "acceptable": 3,
+      "severe": 0,
+      "median_ms": 13443,
+      "prompt_tokens": 2847,
+      "completion_tokens": 9460,
+      "reasoning_tokens": 9166,
+      "usage_unknown": 0
+    },
+    "high": {
+      "samples": 3,
+      "valid": 3,
+      "valid_7s": 0,
+      "recommended": 2,
+      "acceptable": 3,
+      "severe": 0,
+      "median_ms": 13821,
+      "prompt_tokens": 2847,
+      "completion_tokens": 10816,
+      "reasoning_tokens": 10479,
+      "usage_unknown": 0
+    }
+  },
+  "identical_messages_per_case": true
+}

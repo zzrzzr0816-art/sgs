@@ -1,0 +1,95 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "standard.yuan_shu",
+  "display_name": "袁术",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "标",
+  "source_category": "名",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将原始信息/标/名/袁术.txt",
+    "sha256": "0e8a8aaf4c79ac3d6e513b0043c7350886d0509ff4f4db8ba9886a069fa836aa",
+    "raw_text": "袁术\r\n\r\n【同疾】 当其他角色成为【杀】的目标时，若你在该角色攻击范围内且你不是此【杀】的使用者，则其可以交给你1张牌，将此【杀】转移给你。\r\n【妄尊】 锁定技，其他角色的准备阶段，若其体力值大于你，你摸一张牌；然后若其体力值全场唯一最大，其手牌上限-1。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.yuan_shu.skill_1",
+      "display_name": "同疾",
+      "rule_text": "当其他角色成为【杀】的目标时，若你在该角色攻击范围内且你不是此【杀】的使用者，则其可以交给你1张牌，将此【杀】转移给你。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "target_confirming"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/标/名/袁术.txt",
+          "source_sha256": "0e8a8aaf4c79ac3d6e513b0043c7350886d0509ff4f4db8ba9886a069fa836aa",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "standard.yuan_shu.skill_2",
+      "display_name": "妄尊",
+      "rule_text": "锁定技，其他角色的准备阶段，若其体力值大于你，你摸一张牌；然后若其体力值全场唯一最大，其手牌上限-1。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "prepare_phase"
+        ],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "手牌上限-1的作用对象与持续期限待确认",
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/标/名/袁术.txt",
+          "source_sha256": "0e8a8aaf4c79ac3d6e513b0043c7350886d0509ff4f4db8ba9886a069fa836aa",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  }
+}

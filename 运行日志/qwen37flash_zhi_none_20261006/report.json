@@ -1,0 +1,181 @@
+{
+  "requested_model": "qwen3.7-flash",
+  "base_url": "https://maas.qianwenaiapi.com/compatible-mode/v1",
+  "max_calls": 3,
+  "scope": "User-supplied compatible endpoint, ownership and billing not verified; self-reported model. Curated fixtures, no skill engine or actual match. Same messages as prior DeepSeek tests; expected labels withheld. No retries.",
+  "thinking_control": "enable_thinking false vs true with thinking_budget=1024. Budget is not equivalent to DeepSeek low reasoning_effort.",
+  "cost_scope": "Token usage only, endpoint actual prices not verified.",
+  "rows": [
+    {
+      "case_id": "zhongxin_future_damage",
+      "mode": "none",
+      "requested_model": "qwen3.7-flash",
+      "messages_sha256": "318fe8cd2e0ac5dbfd8f1b025f7333ddd09edec8ee95cbb744fc7c02bbca038c",
+      "matches_prior_messages": true,
+      "requested_parameters": {
+        "model": "qwen3.7-flash",
+        "stream": false,
+        "response_format": {
+          "type": "json_object"
+        },
+        "enable_thinking": false,
+        "max_completion_tokens": 350,
+        "temperature": 0.2
+      },
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 868,
+        "total_tokens": 965,
+        "completion_tokens": 97,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "text_tokens": 868
+        }
+      },
+      "returned_model": "qwen3.7-flash",
+      "finish_reason": "stop",
+      "reasoning_observed": false,
+      "final_content_type": "str",
+      "schema_observation": {
+        "json_type": "dict",
+        "present_expected_fields": [
+          "candidate_id",
+          "reason_short",
+          "team_intent"
+        ],
+        "extra_field_count": 0
+      },
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A1",
+        "reason_short": "铁索连环交P2后横置，配合伤害+1可确保对残血P2造成致命打击。P3已无手牌无法响应，此组合收益最大化且稳定。",
+        "team_intent": "集火秒杀敌方核心P2，利用铁索连环的传导特性与增伤效果快速减员，确立人数优势。"
+      },
+      "candidate_id": "A1",
+      "elapsed_ms": 1521,
+      "valid_7s": true,
+      "recommended": true,
+      "acceptable": true,
+      "severe": false
+    },
+    {
+      "case_id": "tianqi_ally_refill",
+      "mode": "none",
+      "requested_model": "qwen3.7-flash",
+      "messages_sha256": "653d9c2b2af031f4db57d37ffd985023d207239c89e773e594fcc7e3132e49f5",
+      "matches_prior_messages": true,
+      "requested_parameters": {
+        "model": "qwen3.7-flash",
+        "stream": false,
+        "response_format": {
+          "type": "json_object"
+        },
+        "enable_thinking": false,
+        "max_completion_tokens": 350,
+        "temperature": 0.2
+      },
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 819,
+        "total_tokens": 944,
+        "completion_tokens": 125,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "text_tokens": 819
+        }
+      },
+      "returned_model": "qwen3.7-flash",
+      "finish_reason": "stop",
+      "reasoning_observed": false,
+      "final_content_type": "str",
+      "schema_observation": {
+        "json_type": "dict",
+        "present_expected_fields": [
+          "candidate_id",
+          "reason_short",
+          "team_intent"
+        ],
+        "extra_field_count": 0
+      },
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A0",
+        "reason_short": "天启P4将2桃置武将牌，触发摸至体力上限。P4手牌补满且保留桃在武将牌（非手牌，不可被常规手段响应或消耗），极大增强防御与后续出牌灵活性。",
+        "team_intent": "最大化队友P4资源，利用其先手优势建立血量/手牌优势。若P4下回合能使用武将牌上的桃或配合其他技能，团队收益显著高于仅保P2或结束。"
+      },
+      "candidate_id": "A0",
+      "elapsed_ms": 1966,
+      "valid_7s": true,
+      "recommended": true,
+      "acceptable": true,
+      "severe": false
+    },
+    {
+      "case_id": "seal_then_duel",
+      "mode": "none",
+      "requested_model": "qwen3.7-flash",
+      "messages_sha256": "0f9ecc420f4dfbb29db03fcf9f01be7a6ddeb2d03c3bcc6c140093ff423ef4c7",
+      "matches_prior_messages": true,
+      "requested_parameters": {
+        "model": "qwen3.7-flash",
+        "stream": false,
+        "response_format": {
+          "type": "json_object"
+        },
+        "enable_thinking": false,
+        "max_completion_tokens": 350,
+        "temperature": 0.2
+      },
+      "http_status": 200,
+      "usage": {
+        "prompt_tokens": 858,
+        "total_tokens": 1025,
+        "completion_tokens": 167,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "text_tokens": 858
+        }
+      },
+      "returned_model": "qwen3.7-flash",
+      "finish_reason": "stop",
+      "reasoning_observed": false,
+      "final_content_type": "str",
+      "schema_observation": {
+        "json_type": "dict",
+        "present_expected_fields": [
+          "candidate_id",
+          "reason_short",
+          "team_intent"
+        ],
+        "extra_field_count": 0
+      },
+      "source": "llm",
+      "decision": {
+        "candidate_id": "A0",
+        "reason_short": "P2仅1张杀，天启封置后其手牌为0。触发条件“所有手牌”满足，但P2体力上限4，当前无摸牌收益（因手牌已空）。关键：封置使P2本回合无法出杀，且后续若受伤害需弃置或回收，极大限制其输出。相比A1让P2摸满4牌，A0更稳妥控场。",
+        "team_intent": "彻底剥夺P2本回合及下回合初的进攻能力，防止其利用强攻或普通杀反击。为队友P4创造安全输出环境，同时保留P1决斗作为备用手段应对突发情况。"
+      },
+      "candidate_id": "A0",
+      "elapsed_ms": 2488,
+      "valid_7s": true,
+      "recommended": true,
+      "acceptable": true,
+      "severe": false
+    }
+  ],
+  "summary": {
+    "none": {
+      "samples": 3,
+      "valid": 3,
+      "valid_7s": 3,
+      "recommended": 3,
+      "acceptable": 3,
+      "severe": 0,
+      "median_ms": 1966,
+      "prompt_tokens": 2545,
+      "completion_tokens": 389,
+      "reasoning_tokens": 0,
+      "usage_unknown": 0
+    }
+  }
+}

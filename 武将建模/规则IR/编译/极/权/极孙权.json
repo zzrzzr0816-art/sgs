@@ -1,0 +1,437 @@
+{
+  "schema_version": "structured-character-rules/1.0",
+  "template_id": "极/权/极孙权",
+  "general_id": "ji.孙权",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "mechanism_contracts": {
+    "ZHULU": {
+      "evidence_sha256": "c0308f64fbd6ee37871c1b87c631b358b6e9ea192de394961d8a4231472e3e68",
+      "contract": {
+        "type": "PINDIAN_SUBTYPE",
+        "participant_count": {
+          "min": 2,
+          "max": {
+            "ref": "skill.participant_limit"
+          }
+        },
+        "material": {
+          "owner": "EACH_PARTICIPANT",
+          "zones": [
+            "HAND"
+          ],
+          "count": 1
+        },
+        "reveal": {
+          "event": "PINDIAN_REVEAL",
+          "simultaneous": true
+        },
+        "result": {
+          "event": "PINDIAN_RESULT",
+          "winner": "UNIQUE_MAX_EFFECTIVE_RANK",
+          "tied_max_winner": null
+        },
+        "cleanup": {
+          "event": "PINDIAN_END",
+          "policy": "INHERIT_PINDIAN_AND_SKILL_OVERRIDES"
+        }
+      }
+    }
+  },
+  "modeling_status": "STRUCTURED_WITH_RULE_GAPS",
+  "execution_status": "NOT_INSTALLED",
+  "game_runtime_compatible": false,
+  "runtime_requirements": [
+    "RULE_IR_INTERPRETER",
+    "EVENT_CONTINUATIONS",
+    "SCOPED_HISTORY_AND_CHOICES"
+  ],
+  "skills": [
+    {
+      "skill_id": "ji.孙权.skill_1",
+      "name": "纵阅",
+      "modeling_status": "STRUCTURED_WITH_RULE_GAPS",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "cards",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "CARDS",
+                "optional": false,
+                "selector": {
+                  "owner": {
+                    "ref": "owner"
+                  },
+                  "zones": [
+                    "HAND",
+                    "EQUIPMENT"
+                  ],
+                  "min": 0,
+                  "max": 3,
+                  "attributes": "EFFECTIVE"
+                }
+              },
+              {
+                "id": "participants",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [],
+                  "min": {
+                    "op": "ADD",
+                    "args": [
+                      1,
+                      {
+                        "op": "COUNT",
+                        "args": [
+                          {
+                            "ref": "choice.cards"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "max": {
+                    "op": "ADD",
+                    "args": [
+                      1,
+                      {
+                        "op": "COUNT",
+                        "args": [
+                          {
+                            "ref": "choice.cards"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "requires_hand": true
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "MOVE_CARDS",
+                "cards": {
+                  "ref": "choice.cards"
+                },
+                "zone": "DRAW_PILE",
+                "owner": null,
+                "top": true,
+                "order": {
+                  "ref": "choice.order"
+                }
+              },
+              {
+                "op": "ZHULU",
+                "participants": {
+                  "ref": "choice.participants"
+                },
+                "result": "contest",
+                "material": {
+                  "owner": "EACH_PARTICIPANT",
+                  "zones": [
+                    "HAND"
+                  ],
+                  "count": 1
+                },
+                "choices_visibility": "PRIVATE_UNTIL_ALL_SUBMITTED",
+                "reveal": "SIMULTANEOUS",
+                "winner": "UNIQUE_MAX_EFFECTIVE_RANK",
+                "normal_pindian_validation": true
+              },
+              {
+                "op": "IF",
+                "condition": {
+                  "op": "NE",
+                  "args": [
+                    {
+                      "ref": "local.contest.winner"
+                    },
+                    null
+                  ]
+                },
+                "then": [
+                  {
+                    "op": "DRAW",
+                    "player": {
+                      "ref": "local.contest.winner"
+                    },
+                    "count": 2,
+                    "endpoint": "TOP"
+                  }
+                ],
+                "otherwise": []
+              },
+              {
+                "op": "MOVE_CARDS",
+                "cards": {
+                  "op": "OBTAINABLE",
+                  "args": [
+                    {
+                      "op": "SELECT",
+                      "args": [
+                        {
+                          "ref": "local.contest.submitted_cards"
+                        },
+                        {
+                          "owner_not": {
+                            "ref": "owner"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "zone": "HAND",
+                "owner": {
+                  "ref": "owner"
+                }
+              },
+              {
+                "op": "SET_STATE",
+                "name": "zongyue_activated",
+                "value": true,
+                "scope": "TURN"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [
+          "ZONGYUE_ZERO_MATERIAL_ONE_PARTICIPANT_CONFLICT_WITH_ZHULU_MIN_TWO"
+        ],
+        "mechanisms": [
+          "ZHULU"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.孙权.skill_1",
+        "source_sha256": "69d7e3bd3d841de5b226efffdeee71e599f93b0b894cd565a8b29b8ea338ef58"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": [
+          {
+            "role": "MATERIAL_SELECTION",
+            "selector": {
+              "owner": {
+                "ref": "owner"
+              },
+              "zones": [
+                "HAND",
+                "EQUIPMENT"
+              ],
+              "min": 0,
+              "max": 3,
+              "attributes": "EFFECTIVE"
+            },
+            "ir_path": [
+              "branches",
+              0,
+              "choices",
+              0
+            ],
+            "resource_direction": "SELECTOR_OWNER_DEFINED"
+          },
+          {
+            "role": "PINDIAN_MATERIAL",
+            "selector": {
+              "owner": "EACH_PARTICIPANT",
+              "zones": [
+                "HAND"
+              ],
+              "count": 1
+            },
+            "ir_path": [
+              "branches",
+              0,
+              "effects",
+              1
+            ],
+            "resource_direction": "EACH_PARTICIPANT_SUBMITS_OWN_HAND_CARD",
+            "conditions": [
+              "LEGAL_PINDIAN_PARTICIPANT",
+              "UNIQUE_MAX_EFFECTIVE_RANK_WINS"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "skill_id": "ji.孙权.skill_2",
+      "name": "戮衡",
+      "modeling_status": "STRUCTURED",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "PHASE_START_FINISH"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "STATE",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "zongyue_activated"
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "ref": "owner"
+                    }
+                  ],
+                  "min": 1,
+                  "max": 1,
+                  "allowed": {
+                    "op": "MAX_HAND_PLAYERS",
+                    "args": [
+                      {
+                        "op": "HISTORY",
+                        "args": [
+                          "ZHULU_PARTICIPANTS",
+                          "ALL",
+                          "TURN"
+                        ]
+                      },
+                      {
+                        "exclude": [
+                          {
+                            "ref": "owner"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "USE_CARD",
+                "player": {
+                  "ref": "owner"
+                },
+                "name": "杀",
+                "targets": {
+                  "ref": "choice.target"
+                },
+                "virtual": true,
+                "validation": [
+                  "SKILL_GRANTED_USE_WINDOW",
+                  "NORMAL_TARGETS",
+                  "NORMAL_DISTANCE",
+                  "NORMAL_QUOTA"
+                ]
+              }
+            ],
+            "usage_limits": [],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "mechanisms": [
+          "ZHULU"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.孙权.skill_2",
+        "source_sha256": "789db29b42b6f6053de6cceaaf40047cf473bad66604ed2e0056252a723a0b05"
+      },
+      "card_needs": {
+        "schema_version": "card-needs/1.0",
+        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+        "requirements": []
+      }
+    }
+  ]
+}

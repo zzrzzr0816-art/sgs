@@ -1,0 +1,286 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "标/谋/陆逊",
+  "general_id": "standard.lu_xun",
+  "display_name": "陆逊",
+  "package": "标",
+  "category": "谋",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": "male",
+    "gender_evidence": "user_confirmed_20261007",
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "标",
+      "sub": "谋",
+      "name": "陆逊",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/标/谋/陆逊.txt",
+    "sha256": "18199a426057200d3b5f221938dd84a2bbfc7b1fe391a2d8ea13364aed3e1a47",
+    "raw_text": "陆逊\r\n\r\n【谦逊】 锁定技，你不能被选择为【顺手牵羊】和【乐不思蜀】的目标。\r\n【连营】 当你失去最后的手牌时，你可以摸一张牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.lu_xun.skill_1",
+      "name": "谦逊",
+      "source_text": "锁定技，你不能被选择为【顺手牵羊】和【乐不思蜀】的目标。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/谋/陆逊.txt",
+          "source_sha256": "18199a426057200d3b5f221938dd84a2bbfc7b1fe391a2d8ea13364aed3e1a47",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "queries": [
+          {
+            "property": "prohibited_names",
+            "value": [
+              "顺手牵羊",
+              "乐不思蜀"
+            ]
+          }
+        ]
+      },
+      "activation_type": "PASSIVE_MODIFIER",
+      "timing": [
+        {
+          "event": "RULE_QUERY"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "mechanism_candidates": [],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "LOCKED",
+        "triggers": [
+          "RULE_QUERY"
+        ],
+        "conditions": [
+          "target=owner",
+          "card name is 顺手牵羊 or 乐不思蜀"
+        ],
+        "costs": [],
+        "targets": [],
+        "effects": [
+          "prohibit target selection"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "18199a426057200d3b5f221938dd84a2bbfc7b1fe391a2d8ea13364aed3e1a47",
+        "activation_type": "PASSIVE_MODIFIER",
+        "timing": [
+          {
+            "event": "RULE_QUERY"
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "prohibited_names"
+          },
+          "ir_path": [
+            "queries",
+            0
+          ],
+          "optional": false
+        }
+      ],
+      "rule_notes": [
+        "对顺手牵羊和乐不思蜀的目标限制，不等于免疫全部锦囊或全部黑色牌。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "c40df53d8d2d35481908ea899ae1beb835a6e18dd663e37f97306769831cf494",
+        "notes_sha256": "3cee9bb4a90a3fa779a0c2b6a2015cacacf09959f8322b57187cb066a6dd2b7a"
+      },
+      "resolution_links": []
+    },
+    {
+      "skill_id": "standard.lu_xun.skill_2",
+      "name": "连营",
+      "source_text": "当你失去最后的手牌时，你可以摸一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/谋/陆逊.txt",
+          "source_sha256": "18199a426057200d3b5f221938dd84a2bbfc7b1fe391a2d8ea13364aed3e1a47",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "AFTER_CARD_MOVE",
+        "optional": true,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "GT",
+              "args": [
+                {
+                  "op": "LOST_HAND_COUNT",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                0
+              ]
+            },
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "op": "HAND_COUNT",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                0
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "DRAW",
+            "player": {
+              "ref": "owner"
+            },
+            "count": 1
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "AFTER_CARD_MOVE"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "OPTIONAL_TRIGGER",
+        "triggers": [
+          "AFTER_CARD_MOVE"
+        ],
+        "conditions": [
+          "owner had hand cards and now has none"
+        ],
+        "costs": [],
+        "targets": [],
+        "effects": [
+          "draw 1"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "18199a426057200d3b5f221938dd84a2bbfc7b1fe391a2d8ea13364aed3e1a47",
+        "activation_type": "TRIGGERED_OPTIONAL",
+        "timing": [
+          {
+            "event": "AFTER_CARD_MOVE"
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "AFTER_CARD_MOVE"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "rule_notes": [
+        "失去自己的手牌之后，当前手牌数为0才可摸1张；仅失去装备而手牌未发生减少不触发。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "0bed8d159c78f5cc9f552a4f620ca8d98d79df306e414b027cf6546ae4dfb04a",
+        "notes_sha256": "bffffc1af98485fd3df61c76ba9cac7e7f72922f585abf90ca6e25efdda4db5b"
+      },
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

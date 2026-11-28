@@ -1,0 +1,406 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "极/才/极大乔",
+  "general_id": "ji.大乔",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将原始信息/极/才/极大乔.txt",
+    "sha256": "5e0ef0c7437abfef361c8d550ea1a16a9aa6c3b64db0dcc4153063f754f53f0e",
+    "raw_text": "极大乔\r\n\r\n【节烈】 出牌阶段限一次，你可以选择一名其他角色并选择一项：1.令其使用一张手牌，若此牌为红色【杀】，则你失去一点体力，然后你可以再次发动“节烈”；2.你下次发动相知时，令其获得相同效果。\r\n【相知】 [韵律技]，出牌阶段限一次，平：你可以摸一张牌。仄：你可以回复一点体力。转韵：你发动节烈后。\r\n（机制说明·韵律技：一种特殊的转换技，分为“平”和“仄”两种状态。游戏开始时，韵律技均处于“平”状态；满足“转韵”条件后，韵律技会转换到另一个状态，且重置技能发动次数。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.大乔.skill_1",
+      "name": "节烈",
+      "source_text": "出牌阶段限一次，你可以选择一名其他角色并选择一项：1.令其使用一张手牌，若此牌为红色【杀】，则你失去一点体力，然后你可以再次发动“节烈”；2.你下次发动相知时，令其获得相同效果。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [
+              {
+                "id": "target",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "PLAYERS",
+                "optional": false,
+                "selector": {
+                  "living": true,
+                  "exclude": [
+                    {
+                      "ref": "owner"
+                    }
+                  ],
+                  "min": 1,
+                  "max": 1
+                }
+              },
+              {
+                "id": "mode",
+                "player": {
+                  "ref": "owner"
+                },
+                "type": "ENUM",
+                "optional": false,
+                "selector": {
+                  "values": [
+                    "USE",
+                    "COPY_NEXT"
+                  ]
+                }
+              }
+            ],
+            "targets": [],
+            "effects": [
+              {
+                "op": "CHOOSE",
+                "id": "mode",
+                "cases": {
+                  "USE": [
+                    {
+                      "op": "DEFER",
+                      "node": "CARD_USE_END",
+                      "child": {
+                        "op": "USE_CARD",
+                        "player": {
+                          "ref": "choice.target"
+                        },
+                        "name": {
+                          "ref": "choice.card_name"
+                        },
+                        "targets": {
+                          "ref": "choice.card_targets"
+                        },
+                        "virtual": false,
+                        "validation": [
+                          "SKILL_GRANTED_USE_WINDOW",
+                          "NORMAL_TARGETS",
+                          "NORMAL_DISTANCE",
+                          "NORMAL_QUOTA"
+                        ],
+                        "physical": true,
+                        "materials": {
+                          "ref": "choice.target_card"
+                        }
+                      },
+                      "effects": [
+                        {
+                          "op": "IF",
+                          "condition": {
+                            "op": "AND",
+                            "args": [
+                              {
+                                "op": "CARD_IN",
+                                "args": [
+                                  {
+                                    "ref": "child.card"
+                                  },
+                                  [
+                                    "杀",
+                                    "火杀",
+                                    "雷杀"
+                                  ]
+                                ]
+                              },
+                              {
+                                "op": "EQ",
+                                "args": [
+                                  {
+                                    "op": "CARD_PROPERTY",
+                                    "args": [
+                                      {
+                                        "ref": "child.card"
+                                      },
+                                      "color"
+                                    ]
+                                  },
+                                  "red"
+                                ]
+                              }
+                            ]
+                          },
+                          "then": [
+                            {
+                              "op": "LOSE_HP",
+                              "target": {
+                                "ref": "owner"
+                              },
+                              "amount": 1
+                            },
+                            {
+                              "op": "REFUND_QUOTA",
+                              "skill": "节烈",
+                              "scope": "PHASE"
+                            }
+                          ],
+                          "otherwise": []
+                        }
+                      ]
+                    }
+                  ],
+                  "COPY_NEXT": [
+                    {
+                      "op": "SET_STATE",
+                      "name": "xiangzhi_copy_target",
+                      "value": {
+                        "ref": "choice.target"
+                      },
+                      "scope": "MATCH"
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "SWITCH_STATE",
+                "skill": "相知",
+                "name": "rhythm",
+                "states": [
+                  "PING",
+                  "ZE"
+                ]
+              },
+              {
+                "op": "RESET_QUOTA",
+                "skill": "相知",
+                "scope": "PHASE"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.大乔.skill_1",
+        "source_sha256": "81bbc593ff635c4e3cb4a03a420b1159800fdeccd9aafd48243a847f9e00fb75"
+      },
+      "rule_ir_sha256": "687f3d7fbf5f8eb28cbea23518590b354d8ee9c59a118a6daa0710ea0908a57f"
+    },
+    {
+      "skill_id": "ji.大乔.skill_2",
+      "name": "相知",
+      "source_text": "[韵律技]，出牌阶段限一次，平：你可以摸一张牌。仄：你可以回复一点体力。转韵：你发动节烈后。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "IF",
+                "condition": {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "op": "STATE",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "rhythm"
+                      ]
+                    },
+                    "PING"
+                  ]
+                },
+                "then": [
+                  {
+                    "op": "DRAW",
+                    "player": {
+                      "ref": "owner"
+                    },
+                    "count": 1,
+                    "endpoint": "TOP"
+                  }
+                ],
+                "otherwise": [
+                  {
+                    "op": "RECOVER",
+                    "target": {
+                      "ref": "owner"
+                    },
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "op": "IF",
+                "condition": {
+                  "op": "PLAYER_ALIVE",
+                  "args": [
+                    {
+                      "op": "STATE",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "xiangzhi_copy_target"
+                      ]
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "op": "IF",
+                    "condition": {
+                      "op": "EQ",
+                      "args": [
+                        {
+                          "op": "STATE",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "rhythm"
+                          ]
+                        },
+                        "PING"
+                      ]
+                    },
+                    "then": [
+                      {
+                        "op": "DRAW",
+                        "player": {
+                          "op": "STATE",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "xiangzhi_copy_target"
+                          ]
+                        },
+                        "count": 1,
+                        "endpoint": "TOP"
+                      }
+                    ],
+                    "otherwise": [
+                      {
+                        "op": "RECOVER",
+                        "target": {
+                          "op": "STATE",
+                          "args": [
+                            {
+                              "ref": "owner"
+                            },
+                            "xiangzhi_copy_target"
+                          ]
+                        },
+                        "amount": 1
+                      }
+                    ]
+                  },
+                  {
+                    "op": "SET_STATE",
+                    "name": "xiangzhi_copy_target",
+                    "value": null,
+                    "scope": "MATCH"
+                  }
+                ],
+                "otherwise": []
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {
+          "rhythm": {
+            "initial": "PING",
+            "scope": "MATCH"
+          },
+          "xiangzhi_copy_target": {
+            "initial": null,
+            "scope": "MATCH"
+          }
+        },
+        "rule_dependencies": [],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.大乔.skill_2",
+        "source_sha256": "050e0ff078d0b6ea9975dc891c9033be4dc06f0adb99cae5b4b16e24ba793136"
+      },
+      "rule_ir_sha256": "a22b6dbeb03dd89283788a4747e808c9c14d87a3ac6bbb4e5126df933eea3406"
+    }
+  ],
+  "mechanism_contracts": {}
+}

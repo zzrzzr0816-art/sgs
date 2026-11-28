@@ -1,0 +1,11 @@
+{
+  "schema_version": "runtime-character/1.0",
+  "template_id": "标/谋/周瑜",
+  "general_id": "standard.zhou_yu",
+  "execution_status": "EXECUTABLE",
+  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":"male","faction":null},
+  "skills": [
+    {"skill_id":"standard.zhou_yu.skill_1","name":"反间","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"}],"optional":true,"priority":0,"executable_ir":{"active":true,"limit":1,"requires_hand":true,"target":{"other":true},"effects":[{"op":"TARGET_SUIT_RANDOM_HAND"}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW","SELECTED_TARGETS_LIVING"],"bindings":{"target":["target"],"requires_hand":["requires_hand"],"effects":["effects"]},"usage_limit":{"count":1,"scope":"PHASE"}}],"resolution_links":[],"rule_notes":["对方先选择花色，再随机获得自己的一张手牌；不是发动者指定给哪张牌。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"ACTIVE_PRECONDITION","selector":{"zones":["HAND"],"min":1},"mandatory":true,"ir_path":["requires_hand"]}]}},
+    {"skill_id":"standard.zhou_yu.skill_2","name":"英姿","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"DRAW_MODIFY"}],"optional":true,"priority":0,"executable_ir":{"stage":"DRAW_MODIFY","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"event.payload.reason"},"phase_draw"]}]},"effects":[{"op":"EVENT_ADD","field":"count","value":1}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"DRAW_MODIFY"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"rule_notes":["仅正常摸牌阶段的 DRAW_MODIFY 节点可令本次摸牌数+1；技能摸牌或直接摸牌不触发。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
+  ]
+}

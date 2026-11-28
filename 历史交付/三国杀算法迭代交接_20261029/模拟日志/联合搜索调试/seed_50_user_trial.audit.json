@@ -1,0 +1,3724 @@
+{
+  "seed": 50,
+  "terminal": {
+    "started": true,
+    "ended": true,
+    "winner": 0,
+    "coverage": "RULE_SLICE"
+  },
+  "actions": 397,
+  "decisions": 87,
+  "search_completed": 6,
+  "changed": 1,
+  "max_ms": 619.17,
+  "suspects": [],
+  "errors": [],
+  "audit": [
+    {
+      "record": 37,
+      "turn": 1,
+      "actor": "P1",
+      "text": "  ▶ [主动出牌] P1 极赵云[joint_search_v1] 使用【酒♠3 #03-01】 → P1极赵云",
+      "spent": [
+        "酒"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_SHALLOW_UNCERTAINTY",
+        "selected_action_id": "7c0bd0eed955dbbb5857b92e",
+        "baseline_action_id": "7c0bd0eed955dbbb5857b92e",
+        "rankings": [
+          {
+            "action_id": "f6e9fe46222094c92a7f6312",
+            "type": "USE_CARD",
+            "parameters": {
+              "player": "P1",
+              "uid": "golden.card_06.copy_22",
+              "targets": [
+                "P2"
+              ]
+            },
+            "score": 0.9932,
+            "all_sample_terminal_win": false
+          },
+          {
+            "action_id": "9fc0532c359b14243ec53066",
+            "type": "END_PLAY_PHASE",
+            "parameters": {},
+            "score": 0.0,
+            "all_sample_terminal_win": false
+          },
+          {
+            "action_id": "7c0bd0eed955dbbb5857b92e",
+            "type": "USE_CARD",
+            "parameters": {
+              "player": "P1",
+              "uid": "golden.card_03.copy_01",
+              "targets": [
+                "P1"
+              ]
+            },
+            "score": -0.1985,
+            "all_sample_terminal_win": false
+          },
+          {
+            "action_id": "29199c7adb50d580d2963cd4",
+            "type": "USE_CARD",
+            "parameters": {
+              "player": "P1",
+              "uid": "golden.card_06.copy_22",
+              "targets": [
+                "P4"
+              ]
+            },
+            "score": -0.9246,
+            "all_sample_terminal_win": false
+          }
+        ],
+        "nodes": 48,
+        "completed_round": false,
+        "completed_depth": 1,
+        "legal_candidate_count": 4,
+        "searched_candidate_count": 4,
+        "stop_reason": "one_action_horizon_cannot_veto_nonterminal_plan",
+        "search_round_finished": true,
+        "elapsed_ms": 606.12,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "酒",
+        "杀",
+        "闪",
+        "桃",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 4,
+        "P3": 4,
+        "P4": 3
+      },
+      "hp_after": {
+        "P1": 4,
+        "P2": 4,
+        "P3": 4,
+        "P4": 3
+      }
+    },
+    {
+      "record": 38,
+      "turn": 1,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": {\"activate\": true}}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "ea59a8181d711a87c599c5d5",
+        "baseline_action_id": "ea59a8181d711a87c599c5d5",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 1.24,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "酒",
+        "杀",
+        "闪",
+        "桃",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 4,
+        "P3": 4,
+        "P4": 3
+      },
+      "hp_after": {
+        "P1": 4,
+        "P2": 4,
+        "P3": 4,
+        "P4": 3
+      }
+    },
+    {
+      "record": 39,
+      "turn": 1,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": 2}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "61d509e8d2839d215dcaa348",
+        "baseline_action_id": "61d509e8d2839d215dcaa348",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 1.32,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "酒",
+        "杀",
+        "闪",
+        "桃",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 4,
+        "P3": 4,
+        "P4": 3
+      },
+      "hp_after": {
+        "P1": 4,
+        "P2": 4,
+        "P3": 4,
+        "P4": 3
+      }
+    },
+    {
+      "record": 40,
+      "turn": 1,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": \"P1\"}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "f163641692a7ce8e5faedff2",
+        "baseline_action_id": "f163641692a7ce8e5faedff2",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 1.33,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "酒",
+        "杀",
+        "闪",
+        "桃",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 4,
+        "P3": 4,
+        "P4": 3
+      },
+      "hp_after": {
+        "P1": 4,
+        "P2": 4,
+        "P3": 4,
+        "P4": 3
+      }
+    },
+    {
+      "record": 48,
+      "turn": 1,
+      "actor": "P1",
+      "text": "  ▶ [主动出牌] P1 极赵云[joint_search_v1] 使用【杀♣10 #06-22】 → P2极曹操",
+      "spent": [
+        "杀"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_UNVALUED_FUTURE_EFFECT",
+        "selected_action_id": "43577ac7b7dc5f37fd92067b",
+        "baseline_action_id": "43577ac7b7dc5f37fd92067b",
+        "rankings": [
+          {
+            "action_id": "711f123420b3930868012c9d",
+            "type": "USE_CARD",
+            "parameters": {
+              "player": "P1",
+              "uid": "golden.card_06.copy_22",
+              "targets": [
+                "P4"
+              ]
+            },
+            "score": 2.0771,
+            "all_sample_terminal_win": false
+          },
+          {
+            "action_id": "43577ac7b7dc5f37fd92067b",
+            "type": "USE_CARD",
+            "parameters": {
+              "player": "P1",
+              "uid": "golden.card_06.copy_22",
+              "targets": [
+                "P2"
+              ]
+            },
+            "score": 2.0547,
+            "all_sample_terminal_win": false
+          },
+          {
+            "action_id": "bc84859391ebc6e145360174",
+            "type": "USE_CARD",
+            "parameters": {
+              "player": "P1",
+              "uid": "golden.card_03.copy_05",
+              "targets": [
+                "P1"
+              ]
+            },
+            "score": 2.0547,
+            "all_sample_terminal_win": false
+          },
+          {
+            "action_id": "488275158d71c1dc27da281c",
+            "type": "END_PLAY_PHASE",
+            "parameters": {},
+            "score": 0.0,
+            "all_sample_terminal_win": false
+          }
+        ],
+        "nodes": 52,
+        "completed_round": false,
+        "completed_depth": 2,
+        "legal_candidate_count": 4,
+        "searched_candidate_count": 4,
+        "stop_reason": "leaf_value_omits_delayed_or_unprojected_skill_effect",
+        "search_round_finished": true,
+        "elapsed_ms": 502.32,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "杀",
+        "闪",
+        "桃",
+        "闪",
+        "酒",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 4,
+        "P3": 4,
+        "P4": 3
+      },
+      "hp_after": {
+        "P1": 4,
+        "P2": 4,
+        "P3": 4,
+        "P4": 3
+      }
+    },
+    {
+      "record": 54,
+      "turn": 1,
+      "actor": "P1",
+      "text": "  ▶ [主动出牌] P1 极赵云[joint_search_v1] 使用【酒♦9 #03-05】 → P1极赵云",
+      "spent": [
+        "酒"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "SHARED_SAMPLE_TWO_ACTION_SEARCH",
+        "selected_action_id": "b5718f61d11e9d29ecfb5c46",
+        "baseline_action_id": "7a88f2fd6699cf1beff88ddc",
+        "rankings": [
+          {
+            "action_id": "b5718f61d11e9d29ecfb5c46",
+            "type": "USE_CARD",
+            "parameters": {
+              "player": "P1",
+              "uid": "golden.card_03.copy_05",
+              "targets": [
+                "P1"
+              ]
+            },
+            "score": 0.7,
+            "all_sample_terminal_win": false
+          },
+          {
+            "action_id": "7a88f2fd6699cf1beff88ddc",
+            "type": "END_PLAY_PHASE",
+            "parameters": {},
+            "score": 0.0,
+            "all_sample_terminal_win": false
+          }
+        ],
+        "nodes": 22,
+        "completed_round": true,
+        "completed_depth": 2,
+        "legal_candidate_count": 2,
+        "searched_candidate_count": 2,
+        "elapsed_ms": 314.53,
+        "budget_ms": 600,
+        "changed": true
+      },
+      "own_hand": [
+        "闪",
+        "桃",
+        "闪",
+        "酒",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 3
+      },
+      "hp_after": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 3
+      }
+    },
+    {
+      "record": 55,
+      "turn": 1,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": {\"activate\": true}}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "4d74763fc2ac46a61dbdf164",
+        "baseline_action_id": "4d74763fc2ac46a61dbdf164",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 1.49,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "桃",
+        "闪",
+        "酒",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 3
+      },
+      "hp_after": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 3
+      }
+    },
+    {
+      "record": 56,
+      "turn": 1,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": 2}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "6632437c5f66e6affe5fff32",
+        "baseline_action_id": "6632437c5f66e6affe5fff32",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 1.53,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "桃",
+        "闪",
+        "酒",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 3
+      },
+      "hp_after": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 3
+      }
+    },
+    {
+      "record": 57,
+      "turn": 1,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": \"P1\"}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "d05b44291beaba51186c1357",
+        "baseline_action_id": "d05b44291beaba51186c1357",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 1.5,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "桃",
+        "闪",
+        "酒",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 3
+      },
+      "hp_after": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 3
+      }
+    },
+    {
+      "record": 65,
+      "turn": 1,
+      "actor": "P1",
+      "text": "  ▶ [主动出牌] P1 极赵云[joint_search_v1] 使用【青龙偃月刀♠5 #19-01】",
+      "spent": [
+        "青龙偃月刀"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "SHARED_SAMPLE_ONE_ACTION_SEARCH",
+        "selected_action_id": "13c77a87d6f04111c8b8dee3",
+        "baseline_action_id": "13c77a87d6f04111c8b8dee3",
+        "rankings": [
+          {
+            "action_id": "13c77a87d6f04111c8b8dee3",
+            "type": "USE_CARD",
+            "parameters": {
+              "player": "P1",
+              "uid": "golden.card_19.copy_01",
+              "targets": []
+            },
+            "score": 1.25,
+            "all_sample_terminal_win": false
+          },
+          {
+            "action_id": "603ed09336d9d31c46a0b6bb",
+            "type": "USE_CARD",
+            "parameters": {
+              "player": "P1",
+              "uid": "golden.card_43.copy_02",
+              "targets": [
+                "P2"
+              ]
+            },
+            "score": 0.7172,
+            "all_sample_terminal_win": false
+          },
+          {
+            "action_id": "69477582d6fc6d13f0350bfe",
+            "type": "END_PLAY_PHASE",
+            "parameters": {},
+            "score": 0.0,
+            "all_sample_terminal_win": false
+          },
+          {
+            "action_id": "f4b640c0a8a04b5211d3fd9d",
+            "type": "USE_CARD",
+            "parameters": {
+              "player": "P1",
+              "uid": "golden.card_43.copy_02",
+              "targets": [
+                "P4"
+              ]
+            },
+            "score": -1.25,
+            "all_sample_terminal_win": false
+          }
+        ],
+        "nodes": 68,
+        "completed_round": true,
+        "completed_depth": 1,
+        "legal_candidate_count": 4,
+        "searched_candidate_count": 4,
+        "stop_reason": "deadline",
+        "elapsed_ms": 600.96,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "桃",
+        "闪",
+        "闪",
+        "顺手牵羊",
+        "青龙偃月刀"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 3
+      },
+      "hp_after": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 3
+      }
+    },
+    {
+      "record": 66,
+      "turn": 1,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": {\"activate\": true}}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "1ca3a496b668cfffcd69f084",
+        "baseline_action_id": "1ca3a496b668cfffcd69f084",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 1.77,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "桃",
+        "闪",
+        "闪",
+        "顺手牵羊",
+        "青龙偃月刀"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 3
+      },
+      "hp_after": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 3
+      }
+    },
+    {
+      "record": 67,
+      "turn": 1,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": 2}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "6d560cc81898e65c92c38823",
+        "baseline_action_id": "6d560cc81898e65c92c38823",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 1.62,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "桃",
+        "闪",
+        "闪",
+        "顺手牵羊",
+        "青龙偃月刀"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 3
+      },
+      "hp_after": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 3
+      }
+    },
+    {
+      "record": 68,
+      "turn": 1,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": \"P1\"}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "a4e385593f0351926b062009",
+        "baseline_action_id": "a4e385593f0351926b062009",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 1.63,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "桃",
+        "闪",
+        "闪",
+        "顺手牵羊",
+        "青龙偃月刀"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 3
+      },
+      "hp_after": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 3
+      }
+    },
+    {
+      "record": 77,
+      "turn": 1,
+      "actor": "P1",
+      "text": "  ▶ [主动出牌] P1 极赵云[joint_search_v1] 使用【顺手牵羊♠4 #43-02】 → P2极曹操",
+      "spent": [
+        "顺手牵羊"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "SHARED_SAMPLE_ONE_ACTION_SEARCH",
+        "selected_action_id": "0cee2c98d1bf7771b8ec01b6",
+        "baseline_action_id": "0cee2c98d1bf7771b8ec01b6",
+        "rankings": [
+          {
+            "action_id": "0cee2c98d1bf7771b8ec01b6",
+            "type": "USE_CARD",
+            "parameters": {
+              "player": "P1",
+              "uid": "golden.card_43.copy_02",
+              "targets": [
+                "P2"
+              ]
+            },
+            "score": 1.25,
+            "all_sample_terminal_win": false
+          },
+          {
+            "action_id": "6a9c8e1bd76a79bf8f97e1ad",
+            "type": "END_PLAY_PHASE",
+            "parameters": {},
+            "score": 0.0,
+            "all_sample_terminal_win": false
+          },
+          {
+            "action_id": "e74b88082f9d1cb2875b209d",
+            "type": "USE_CARD",
+            "parameters": {
+              "player": "P1",
+              "uid": "golden.card_36.copy_02",
+              "targets": [
+                "P1"
+              ]
+            },
+            "score": 0.0,
+            "all_sample_terminal_win": false
+          },
+          {
+            "action_id": "83d93c5ac537b60c150ca00c",
+            "type": "USE_CARD",
+            "parameters": {
+              "player": "P1",
+              "uid": "golden.card_43.copy_02",
+              "targets": [
+                "P4"
+              ]
+            },
+            "score": -1.0,
+            "all_sample_terminal_win": false
+          }
+        ],
+        "nodes": 111,
+        "completed_round": true,
+        "completed_depth": 1,
+        "legal_candidate_count": 4,
+        "searched_candidate_count": 4,
+        "stop_reason": "deadline",
+        "elapsed_ms": 604.61,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "桃",
+        "闪",
+        "闪",
+        "顺手牵羊",
+        "闪",
+        "闪电"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 3
+      },
+      "hp_after": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 3
+      }
+    },
+    {
+      "record": 86,
+      "turn": 1,
+      "actor": "P1",
+      "text": "  ▶ [主动出牌] P1 极赵云[joint_search_v1] 使用【闪电♥12 #36-02】 → P1极赵云",
+      "spent": [
+        "闪电"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_UNVALUED_FUTURE_EFFECT",
+        "selected_action_id": "5027a9d6a20a9c69c2bb6bb0",
+        "baseline_action_id": "5027a9d6a20a9c69c2bb6bb0",
+        "rankings": [
+          {
+            "action_id": "5027a9d6a20a9c69c2bb6bb0",
+            "type": "USE_CARD",
+            "parameters": {
+              "player": "P1",
+              "uid": "golden.card_36.copy_02",
+              "targets": [
+                "P1"
+              ]
+            },
+            "score": 0.0,
+            "all_sample_terminal_win": false
+          },
+          {
+            "action_id": "b3f626124140fb0daa3e929c",
+            "type": "END_PLAY_PHASE",
+            "parameters": {},
+            "score": 0.0,
+            "all_sample_terminal_win": false
+          }
+        ],
+        "nodes": 6,
+        "completed_round": false,
+        "completed_depth": 2,
+        "legal_candidate_count": 2,
+        "searched_candidate_count": 2,
+        "stop_reason": "leaf_value_omits_delayed_or_unprojected_skill_effect",
+        "search_round_finished": true,
+        "elapsed_ms": 58.63,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "桃",
+        "闪",
+        "闪",
+        "闪",
+        "闪电"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 3
+      },
+      "hp_after": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 3
+      }
+    },
+    {
+      "record": 94,
+      "turn": 1,
+      "actor": "P1",
+      "text": "  ▶ [回合流程] P1 极赵云[joint_search_v1] 弃牌：",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "f9433ddd11d7b4e48e45d6d3",
+        "baseline_action_id": "f9433ddd11d7b4e48e45d6d3",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 2.69,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "桃",
+        "闪",
+        "闪",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 3
+      },
+      "hp_after": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 3
+      }
+    },
+    {
+      "record": 139,
+      "turn": 2,
+      "actor": "P4",
+      "text": "  ▶ [响应选择] P4 极甄姬[joint_search_v1] 技能/效果选择 {\"answer\": {\"activate\": true, \"target\": \"P1\"}}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "3754b232b477623b6e57be6e",
+        "baseline_action_id": "3754b232b477623b6e57be6e",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 2.7,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "火杀",
+        "杀",
+        "五谷丰登",
+        "桃",
+        "南蛮入侵"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 3
+      },
+      "hp_after": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 2
+      }
+    },
+    {
+      "record": 152,
+      "turn": 2,
+      "actor": "P4",
+      "text": "  ▶ [响应处理] P4 极甄姬[joint_search_v1] 展示手牌 {\"player\": \"P4\", \"use_id\": \"E000152\", \"uid\": \"golden.card_02.copy_05\"}",
+      "spent": [
+        "火杀"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "d54810765c9d2ee5d693464b",
+        "baseline_action_id": "d54810765c9d2ee5d693464b",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 2.98,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "火杀",
+        "杀",
+        "五谷丰登",
+        "桃",
+        "南蛮入侵",
+        "五谷丰登"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 2
+      },
+      "hp_after": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 2
+      }
+    },
+    {
+      "record": 157,
+      "turn": 2,
+      "actor": "P1",
+      "text": "  ▶ [响应选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": \"golden.card_05.copy_07\"}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "4d18e5d996589916c85682a2",
+        "baseline_action_id": "4d18e5d996589916c85682a2",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 2.25,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "桃",
+        "闪",
+        "闪",
+        "火杀"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 4,
+        "P4": 2
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 2
+      }
+    },
+    {
+      "record": 168,
+      "turn": 2,
+      "actor": "P4",
+      "text": "  ▶ [响应选择] P4 极甄姬[joint_search_v1] 技能/效果选择 {\"answer\": \"golden.card_38.copy_03\"}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "9dc23cf85bf92704268acc2d",
+        "baseline_action_id": "9dc23cf85bf92704268acc2d",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 2.28,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "火杀",
+        "杀",
+        "五谷丰登",
+        "桃",
+        "南蛮入侵",
+        "五谷丰登"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 2
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 2
+      }
+    },
+    {
+      "record": 204,
+      "turn": 3,
+      "actor": "P4",
+      "text": "  ▶ [响应出牌] P4 极甄姬[joint_search_v1] 响应出牌【杀♣7 #06-16】",
+      "spent": [
+        "杀"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "72589cd98bd2fc0db9602875",
+        "baseline_action_id": "72589cd98bd2fc0db9602875",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 5.47,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "杀",
+        "五谷丰登",
+        "桃",
+        "五谷丰登"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 2
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 2
+      }
+    },
+    {
+      "record": 210,
+      "turn": 3,
+      "actor": "P1",
+      "text": "  ▶ [响应出牌] P1 极赵云[joint_search_v1] 响应出牌【火杀♥4 #02-01】",
+      "spent": [
+        "火杀"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "a9f7ed2948d99b33934223f4",
+        "baseline_action_id": "a9f7ed2948d99b33934223f4",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 16.48,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "桃",
+        "闪",
+        "火杀",
+        "顺手牵羊"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 2
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 2
+      }
+    },
+    {
+      "record": 211,
+      "turn": 3,
+      "actor": "P1",
+      "text": "  ▶ [响应选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": {\"activate\": true}}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "82a88acbd5c180e45d9f5b1a",
+        "baseline_action_id": "82a88acbd5c180e45d9f5b1a",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 2.42,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "桃",
+        "闪",
+        "火杀",
+        "顺手牵羊"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 2
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 2
+      }
+    },
+    {
+      "record": 212,
+      "turn": 3,
+      "actor": "P1",
+      "text": "  ▶ [响应选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": 2}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "28751dd37a5cbbd7eba32fc6",
+        "baseline_action_id": "28751dd37a5cbbd7eba32fc6",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 2.39,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "桃",
+        "闪",
+        "火杀",
+        "顺手牵羊"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 2
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 2
+      }
+    },
+    {
+      "record": 254,
+      "turn": 3,
+      "actor": "P4",
+      "text": "  ▶ [响应选择] P4 极甄姬[joint_search_v1] 技能/效果选择 {\"answer\": {\"activate\": true, \"target\": \"P1\"}}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "3c4e86fbfd835c5a63b6128c",
+        "baseline_action_id": "3c4e86fbfd835c5a63b6128c",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 2.88,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "五谷丰登",
+        "桃",
+        "五谷丰登"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 2
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 1
+      }
+    },
+    {
+      "record": 266,
+      "turn": 3,
+      "actor": "P1",
+      "text": "  ▶ [响应出牌] P1 极赵云[joint_search_v1] 求桃救援【桃♥7 #04-06】→ P4",
+      "spent": [
+        "桃"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "103039d8257b552e9d07be9e",
+        "baseline_action_id": "103039d8257b552e9d07be9e",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 3.56,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "桃",
+        "闪",
+        "顺手牵羊",
+        "雌雄双股剑"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 0
+      }
+    },
+    {
+      "record": 267,
+      "turn": 3,
+      "actor": "P1",
+      "text": "  ▶ [响应选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": {\"activate\": true}}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "550111c47da4acaf250158a1",
+        "baseline_action_id": "550111c47da4acaf250158a1",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 2.98,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "桃",
+        "闪",
+        "顺手牵羊",
+        "雌雄双股剑"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 0
+      }
+    },
+    {
+      "record": 268,
+      "turn": 3,
+      "actor": "P4",
+      "text": "  ▶ [响应选择] P4 极甄姬[joint_search_v1] 技能/效果选择 {\"answer\": {\"activate\": true, \"target\": \"P1\"}}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "415b0a4cebeb36bcfc5938c5",
+        "baseline_action_id": "415b0a4cebeb36bcfc5938c5",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 2.98,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "五谷丰登",
+        "桃",
+        "五谷丰登",
+        "方天画戟"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 1
+      }
+    },
+    {
+      "record": 278,
+      "turn": 3,
+      "actor": "P1",
+      "text": "  ▶ [响应选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": 2}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "9bfe315ff9e72f181a16d5c2",
+        "baseline_action_id": "9bfe315ff9e72f181a16d5c2",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 3.12,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "闪",
+        "顺手牵羊",
+        "雌雄双股剑",
+        "杀"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 1
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 1
+      }
+    },
+    {
+      "record": 290,
+      "turn": 3,
+      "actor": "P4",
+      "text": "  ▶ [响应出牌] P4 极甄姬[joint_search_v1] 求桃救援【桃♦3 #04-11】→ P4",
+      "spent": [
+        "桃"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "a29ffe8fa4b93af090377321",
+        "baseline_action_id": "a29ffe8fa4b93af090377321",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 3.68,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "五谷丰登",
+        "桃",
+        "五谷丰登",
+        "方天画戟",
+        "仁王盾"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 0
+      }
+    },
+    {
+      "record": 291,
+      "turn": 3,
+      "actor": "P4",
+      "text": "  ▶ [响应选择] P4 极甄姬[joint_search_v1] 技能/效果选择 {\"answer\": {\"activate\": true, \"target\": \"P1\"}}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "71e5cb223224ca86983fd5b6",
+        "baseline_action_id": "71e5cb223224ca86983fd5b6",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 3.21,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "五谷丰登",
+        "桃",
+        "五谷丰登",
+        "方天画戟",
+        "仁王盾"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 1
+      }
+    },
+    {
+      "record": 317,
+      "turn": 3,
+      "actor": "P1",
+      "text": "  ▶ [响应出牌] P1 极赵云[joint_search_v1] 响应出牌【闪♦7 #05-16】",
+      "spent": [
+        "闪"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "c149322bc653bd5227bc21ac",
+        "baseline_action_id": "c149322bc653bd5227bc21ac",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 9.94,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "闪",
+        "顺手牵羊",
+        "雌雄双股剑",
+        "杀",
+        "爪黄飞电",
+        "杀"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 0
+      }
+    },
+    {
+      "record": 318,
+      "turn": 3,
+      "actor": "P1",
+      "text": "  ▶ [响应选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": \"DAMAGE\"}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "e3989821fa7ad7d7923d0cf8",
+        "baseline_action_id": "e3989821fa7ad7d7923d0cf8",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 3.45,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "闪",
+        "顺手牵羊",
+        "雌雄双股剑",
+        "杀",
+        "爪黄飞电",
+        "杀"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 4,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 378,
+      "turn": 4,
+      "actor": "P1",
+      "text": "  ▶ [回合流程] P1 极赵云[joint_search_v1] 弃牌：",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "ff36bde6216a2e0c2eba1aa7",
+        "baseline_action_id": "ff36bde6216a2e0c2eba1aa7",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 7.3,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "顺手牵羊",
+        "雌雄双股剑",
+        "杀",
+        "爪黄飞电",
+        "杀",
+        "闪",
+        "火攻"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 424,
+      "turn": 5,
+      "actor": "P1",
+      "text": "  ▶ [响应出牌] P1 极赵云[joint_search_v1] 响应出牌【闪♦4 #05-11】",
+      "spent": [
+        "闪"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "d9f22018d5855da442a6f893",
+        "baseline_action_id": "d9f22018d5855da442a6f893",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 9.2,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "杀",
+        "闪",
+        "火攻"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 425,
+      "turn": 5,
+      "actor": "P1",
+      "text": "  ▶ [响应选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": {\"activate\": true}}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "49151ee8875164e88f183b2a",
+        "baseline_action_id": "49151ee8875164e88f183b2a",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 7.07,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "杀",
+        "闪",
+        "火攻"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 426,
+      "turn": 5,
+      "actor": "P1",
+      "text": "  ▶ [响应选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": 2}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "a255a2c21f98f31762ba7b82",
+        "baseline_action_id": "a255a2c21f98f31762ba7b82",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 4.12,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "杀",
+        "闪",
+        "火攻"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 427,
+      "turn": 5,
+      "actor": "P1",
+      "text": "  ▶ [响应选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": \"P1\"}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "80e2e60a1fdfbc67272eb89d",
+        "baseline_action_id": "80e2e60a1fdfbc67272eb89d",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 3.82,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "杀",
+        "闪",
+        "火攻"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 433,
+      "turn": 5,
+      "actor": "P1",
+      "text": "  ▶ [响应选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": \"golden.card_38.copy_02\"}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "30bd72190a9c902603e70c87",
+        "baseline_action_id": "30bd72190a9c902603e70c87",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 3.97,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "杀",
+        "火攻",
+        "南蛮入侵",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 3,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 443,
+      "turn": 5,
+      "actor": "P1",
+      "text": "  ▶ [响应选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": \"golden.card_26.copy_01\"}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "9cde57dcc33228b09b27b311",
+        "baseline_action_id": "9cde57dcc33228b09b27b311",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 3.94,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "杀",
+        "火攻",
+        "闪",
+        "丈八蛇矛"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 3,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 3,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 454,
+      "turn": 5,
+      "actor": "P1",
+      "text": "  ▶ [响应处理] P1 极赵云[joint_search_v1] 展示手牌 {\"player\": \"P1\", \"use_id\": \"E000451\", \"uid\": \"golden.card_05.copy_06\"}",
+      "spent": [
+        "闪"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "ab34feee18ba8222a1de16e2",
+        "baseline_action_id": "ab34feee18ba8222a1de16e2",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 3.53,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "杀",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 3,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 3,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 517,
+      "turn": 6,
+      "actor": "P1",
+      "text": "  ▶ [响应出牌] P1 极赵云[joint_search_v1] 响应出牌【闪♥12 #05-06】",
+      "spent": [
+        "闪"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "3f22b3b9185eb1bedde184a2",
+        "baseline_action_id": "3f22b3b9185eb1bedde184a2",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 8.31,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "杀",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 3,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 3,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 567,
+      "turn": 7,
+      "actor": "P1",
+      "text": "  ▶ [主动出牌] P1 极赵云[joint_search_v1] 使用【杀♠10 #06-07】 → P2极曹操",
+      "spent": [
+        "杀"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_INCOMPLETE_SEARCH",
+        "selected_action_id": "ed8ccab6bf65bbe152c0fe80",
+        "baseline_action_id": "ed8ccab6bf65bbe152c0fe80",
+        "rankings": [],
+        "nodes": 18,
+        "completed_round": false,
+        "completed_depth": 0,
+        "legal_candidate_count": 5,
+        "searched_candidate_count": 4,
+        "stop_reason": "deadline",
+        "elapsed_ms": 609.17,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "杀",
+        "闪",
+        "雷杀"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 3,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 3,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 568,
+      "turn": 7,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": {\"activate\": true}}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "4fdc771b272293a26402c01e",
+        "baseline_action_id": "4fdc771b272293a26402c01e",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 5.38,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "杀",
+        "闪",
+        "雷杀"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 3,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 3,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 569,
+      "turn": 7,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": 2}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "97d97383ce71fdc79518ca7b",
+        "baseline_action_id": "97d97383ce71fdc79518ca7b",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 4.95,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "杀",
+        "闪",
+        "雷杀"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 3,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 3,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 570,
+      "turn": 7,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": \"P1\"}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "0a77fa57b7e6b033bad5b037",
+        "baseline_action_id": "0a77fa57b7e6b033bad5b037",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 4.83,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "杀",
+        "闪",
+        "雷杀"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 3,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 3,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 582,
+      "turn": 7,
+      "actor": "P1",
+      "text": "  ▶ [主动出牌] P1 极赵云[joint_search_v1] 使用【桃♥6 #04-05】 → P1极赵云",
+      "spent": [
+        "桃"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_INCOMPLETE_SEARCH",
+        "selected_action_id": "3437b43f95c1991b122caa9c",
+        "baseline_action_id": "3437b43f95c1991b122caa9c",
+        "rankings": [],
+        "nodes": 18,
+        "completed_round": false,
+        "completed_depth": 0,
+        "legal_candidate_count": 4,
+        "searched_candidate_count": 4,
+        "stop_reason": "deadline",
+        "elapsed_ms": 619.17,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "雷杀",
+        "桃",
+        "雷杀"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 583,
+      "turn": 7,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": {\"activate\": true}}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "8381a101a9d38d8afbc1005b",
+        "baseline_action_id": "8381a101a9d38d8afbc1005b",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 4.81,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "雷杀",
+        "桃",
+        "雷杀"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 584,
+      "turn": 7,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": 2}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "8628ae903493494238fdf1e9",
+        "baseline_action_id": "8628ae903493494238fdf1e9",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 5.07,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "雷杀",
+        "桃",
+        "雷杀"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 2,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 589,
+      "turn": 7,
+      "actor": "P1",
+      "text": "  ▶ [主动出牌] P1 极赵云[joint_search_v1] 使用【雷杀♣7 #01-08】 → P2极曹操",
+      "spent": [
+        "雷杀"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "SHARED_SAMPLE_TWO_ACTION_SEARCH",
+        "selected_action_id": "63c119b86bc40eafb3708add",
+        "baseline_action_id": "63c119b86bc40eafb3708add",
+        "rankings": [
+          {
+            "action_id": "63c119b86bc40eafb3708add",
+            "type": "USE_CARD",
+            "parameters": {
+              "player": "P1",
+              "uid": "golden.card_01.copy_08",
+              "targets": [
+                "P2"
+              ]
+            },
+            "score": 1.9328,
+            "all_sample_terminal_win": false
+          },
+          {
+            "action_id": "04eac2d1d27e14dcaa148b3c",
+            "type": "USE_CARD",
+            "parameters": {
+              "player": "P1",
+              "uid": "golden.card_01.copy_08",
+              "targets": [
+                "P3"
+              ]
+            },
+            "score": 0.8629,
+            "all_sample_terminal_win": false
+          },
+          {
+            "action_id": "dcefe5ec86e49fefc37b63dd",
+            "type": "END_PLAY_PHASE",
+            "parameters": {},
+            "score": 0.0,
+            "all_sample_terminal_win": false
+          }
+        ],
+        "nodes": 16,
+        "completed_round": true,
+        "completed_depth": 2,
+        "legal_candidate_count": 3,
+        "searched_candidate_count": 3,
+        "elapsed_ms": 238.77,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "雷杀",
+        "雷杀"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 4,
+        "P2": 2,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 648,
+      "turn": 8,
+      "actor": "P1",
+      "text": "  ▶ [响应出牌] P1 极赵云[joint_search_v1] 响应出牌【闪♦9 #05-19】",
+      "spent": [
+        "闪"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "431b9375bcab644abb4dc5ad",
+        "baseline_action_id": "431b9375bcab644abb4dc5ad",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 9.61,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "雷杀"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 1,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 4,
+        "P2": 1,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 649,
+      "turn": 8,
+      "actor": "P1",
+      "text": "  ▶ [响应选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": {\"activate\": true}}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "a0d14f18db6b07f8788d1b9e",
+        "baseline_action_id": "a0d14f18db6b07f8788d1b9e",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 5.35,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "雷杀"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 1,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 4,
+        "P2": 1,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 650,
+      "turn": 8,
+      "actor": "P1",
+      "text": "  ▶ [响应选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": 2}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "1877f0b78046ea6f0f289c1c",
+        "baseline_action_id": "1877f0b78046ea6f0f289c1c",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 6.48,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "雷杀"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 1,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 4,
+        "P2": 1,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 651,
+      "turn": 8,
+      "actor": "P1",
+      "text": "  ▶ [响应选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": \"P1\"}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "e813be89b569e5ac233d757b",
+        "baseline_action_id": "e813be89b569e5ac233d757b",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 5.35,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "闪",
+        "雷杀"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 1,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 4,
+        "P2": 1,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 657,
+      "turn": 8,
+      "actor": "P1",
+      "text": "  ▶ [响应选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": \"golden.card_06.copy_05\"}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "2a333bd96f79d21320f71622",
+        "baseline_action_id": "2a333bd96f79d21320f71622",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 6.89,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "杀",
+        "杀"
+      ],
+      "hp_before": {
+        "P1": 4,
+        "P2": 1,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 1,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 721,
+      "turn": 9,
+      "actor": "P1",
+      "text": "  ▶ [响应出牌] P1 极赵云[joint_search_v1] 响应出牌【闪♦10 #05-20】",
+      "spent": [
+        "闪"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "421bc77382dde92251c54c71",
+        "baseline_action_id": "421bc77382dde92251c54c71",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 10.5,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "杀",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 1,
+        "P3": 4,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 1,
+        "P3": 4,
+        "P4": 0
+      }
+    },
+    {
+      "record": 722,
+      "turn": 9,
+      "actor": "P1",
+      "text": "  ▶ [响应选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": {\"activate\": true}}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "568289bf33cb2947cd1737d8",
+        "baseline_action_id": "568289bf33cb2947cd1737d8",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 5.65,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "杀",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 1,
+        "P3": 4,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 1,
+        "P3": 4,
+        "P4": 0
+      }
+    },
+    {
+      "record": 723,
+      "turn": 9,
+      "actor": "P1",
+      "text": "  ▶ [响应选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": 2}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "8f69505384c0e3032129be54",
+        "baseline_action_id": "8f69505384c0e3032129be54",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 5.95,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "杀",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 1,
+        "P3": 4,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 1,
+        "P3": 4,
+        "P4": 0
+      }
+    },
+    {
+      "record": 724,
+      "turn": 9,
+      "actor": "P1",
+      "text": "  ▶ [响应选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": \"P1\"}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "1b80a487231e2e41a9f47da0",
+        "baseline_action_id": "1b80a487231e2e41a9f47da0",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 6.49,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "杀",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 1,
+        "P3": 4,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 1,
+        "P3": 4,
+        "P4": 0
+      }
+    },
+    {
+      "record": 725,
+      "turn": 9,
+      "actor": "P1",
+      "text": "  ▶ [响应选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": \"DAMAGE\"}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "ea7feb24170c54c08ee40a01",
+        "baseline_action_id": "ea7feb24170c54c08ee40a01",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 5.75,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "杀",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 1,
+        "P3": 4,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 1,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 780,
+      "turn": 10,
+      "actor": "P1",
+      "text": "  ▶ [主动出牌] P1 极赵云[joint_search_v1] 使用【杀♣8 #06-17】 → P2极曹操",
+      "spent": [
+        "杀"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_INCOMPLETE_SEARCH",
+        "selected_action_id": "f10638f9b9e9b2cf684125fe",
+        "baseline_action_id": "f10638f9b9e9b2cf684125fe",
+        "rankings": [],
+        "nodes": 13,
+        "completed_round": false,
+        "completed_depth": 0,
+        "legal_candidate_count": 11,
+        "searched_candidate_count": 4,
+        "stop_reason": "deadline",
+        "elapsed_ms": 603.36,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "杀",
+        "火杀",
+        "雷杀",
+        "雷杀",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 1,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 1,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 781,
+      "turn": 10,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": {\"activate\": true}}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "15948ae1071c7c2b1b9ed38f",
+        "baseline_action_id": "15948ae1071c7c2b1b9ed38f",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 5.81,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "杀",
+        "火杀",
+        "雷杀",
+        "雷杀",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 1,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 1,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 782,
+      "turn": 10,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": 2}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "c16e49f4d4e1f9d090d65105",
+        "baseline_action_id": "c16e49f4d4e1f9d090d65105",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 6.86,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "杀",
+        "火杀",
+        "雷杀",
+        "雷杀",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 1,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 1,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 803,
+      "turn": 10,
+      "actor": "P1",
+      "text": "  ▶ [回合流程] P1 极赵云[joint_search_v1] 弃牌：",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "e1a11d814acec43aea96ca16",
+        "baseline_action_id": "e1a11d814acec43aea96ca16",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 5.6,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "火杀",
+        "雷杀",
+        "雷杀",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 827,
+      "turn": 11,
+      "actor": "P1",
+      "text": "  ▶ [响应出牌] P1 极赵云[joint_search_v1] 响应出牌【雷杀♠7 #01-04】",
+      "spent": [
+        "雷杀"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "966812403992e2a51f15ac31",
+        "baseline_action_id": "966812403992e2a51f15ac31",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 17.76,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "雷杀",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 828,
+      "turn": 11,
+      "actor": "P1",
+      "text": "  ▶ [响应选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": {\"activate\": true}}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "9f0a233d3c9a6b0afcc3509e",
+        "baseline_action_id": "9f0a233d3c9a6b0afcc3509e",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 6.13,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "雷杀",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 829,
+      "turn": 11,
+      "actor": "P1",
+      "text": "  ▶ [响应选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": 1}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "597307be8decbcfb9c712180",
+        "baseline_action_id": "597307be8decbcfb9c712180",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 6.12,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "雷杀",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 856,
+      "turn": 11,
+      "actor": "P1",
+      "text": "  ▶ [响应出牌] P1 极赵云[joint_search_v1] 响应出牌【闪♦6 #05-13】",
+      "spent": [
+        "闪"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "a1fdf0265b737e32814bdb21",
+        "baseline_action_id": "a1fdf0265b737e32814bdb21",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 13.37,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "闪"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 873,
+      "turn": 11,
+      "actor": "P1",
+      "text": "  ▶ [响应选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": {\"activate\": true}}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "1ae9688d933c2ab27b823342",
+        "baseline_action_id": "1ae9688d933c2ab27b823342",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 7.75,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀"
+      ],
+      "hp_before": {
+        "P1": 1,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 1,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 924,
+      "turn": 12,
+      "actor": "P1",
+      "text": "  ▶ [主动出牌] P1 极赵云[joint_search_v1] 使用【桃♥4 #04-02】 → P1极赵云",
+      "spent": [
+        "桃"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_INCOMPLETE_SEARCH",
+        "selected_action_id": "671892131b9251c6e8e93d94",
+        "baseline_action_id": "671892131b9251c6e8e93d94",
+        "rankings": [],
+        "nodes": 15,
+        "completed_round": false,
+        "completed_depth": 0,
+        "legal_candidate_count": 3,
+        "searched_candidate_count": 3,
+        "stop_reason": "deadline",
+        "elapsed_ms": 603.59,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "桃"
+      ],
+      "hp_before": {
+        "P1": 1,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 1,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 925,
+      "turn": 12,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": {\"activate\": true}}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "f1ef7517b33ffd0d86c4bacd",
+        "baseline_action_id": "f1ef7517b33ffd0d86c4bacd",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 6.59,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "桃"
+      ],
+      "hp_before": {
+        "P1": 1,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 1,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 926,
+      "turn": 12,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": 1}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "5f562cd57b065a838d021e0f",
+        "baseline_action_id": "5f562cd57b065a838d021e0f",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 7.21,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "桃"
+      ],
+      "hp_before": {
+        "P1": 1,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 1,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 927,
+      "turn": 12,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": \"P1\"}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "0ed3d25a2ea319111b2540a5",
+        "baseline_action_id": "0ed3d25a2ea319111b2540a5",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 7.53,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "桃"
+      ],
+      "hp_before": {
+        "P1": 1,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 2,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 935,
+      "turn": 12,
+      "actor": "P1",
+      "text": "  ▶ [主动出牌] P1 极赵云[joint_search_v1] 使用【桃♦2 #04-10】 → P1极赵云",
+      "spent": [
+        "桃"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_INCOMPLETE_SEARCH",
+        "selected_action_id": "906576d7a8dd156c73cc021f",
+        "baseline_action_id": "906576d7a8dd156c73cc021f",
+        "rankings": [],
+        "nodes": 12,
+        "completed_round": false,
+        "completed_depth": 0,
+        "legal_candidate_count": 3,
+        "searched_candidate_count": 3,
+        "stop_reason": "deadline",
+        "elapsed_ms": 614.0,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "桃"
+      ],
+      "hp_before": {
+        "P1": 2,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 2,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 936,
+      "turn": 12,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": {\"activate\": true}}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "d1560d2d21dde80c80248c2c",
+        "baseline_action_id": "d1560d2d21dde80c80248c2c",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 6.79,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "桃"
+      ],
+      "hp_before": {
+        "P1": 2,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 2,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 937,
+      "turn": 12,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": 1}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "e91c9233964db29c564bca61",
+        "baseline_action_id": "e91c9233964db29c564bca61",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 6.59,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "桃"
+      ],
+      "hp_before": {
+        "P1": 2,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 2,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 938,
+      "turn": 12,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": \"P1\"}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "2654c56c23adb8f9b11c2202",
+        "baseline_action_id": "2654c56c23adb8f9b11c2202",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 6.59,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "桃"
+      ],
+      "hp_before": {
+        "P1": 2,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 946,
+      "turn": 12,
+      "actor": "P1",
+      "text": "  ▶ [主动出牌] P1 极赵云[joint_search_v1] 使用【雷杀♠8 #01-05】 → P3极祝融",
+      "spent": [
+        "雷杀"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_INCOMPLETE_SEARCH",
+        "selected_action_id": "12419b5e281f94d1834cca36",
+        "baseline_action_id": "12419b5e281f94d1834cca36",
+        "rankings": [],
+        "nodes": 15,
+        "completed_round": false,
+        "completed_depth": 0,
+        "legal_candidate_count": 3,
+        "searched_candidate_count": 3,
+        "stop_reason": "deadline",
+        "elapsed_ms": 613.46,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "八卦阵"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 947,
+      "turn": 12,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": {\"activate\": true}}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "2c3f7d7ea99628873e557b1f",
+        "baseline_action_id": "2c3f7d7ea99628873e557b1f",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 6.81,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "八卦阵"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 948,
+      "turn": 12,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": 1}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "76a5d56d4b4846c838e06101",
+        "baseline_action_id": "76a5d56d4b4846c838e06101",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 6.69,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "八卦阵"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 949,
+      "turn": 12,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": \"P1\"}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "d9878e67a87e09def5a2f4b3",
+        "baseline_action_id": "d9878e67a87e09def5a2f4b3",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 6.85,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "雷杀",
+        "八卦阵"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 3,
+        "P4": 0
+      }
+    },
+    {
+      "record": 959,
+      "turn": 12,
+      "actor": "P1",
+      "text": "  ▶ [主动出牌] P1 极赵云[joint_search_v1] 使用【杀♦10 #06-29】 → P3极祝融",
+      "spent": [
+        "杀"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "SHARED_SAMPLE_TWO_ACTION_SEARCH",
+        "selected_action_id": "c770eda4396001a1de0b1299",
+        "baseline_action_id": "c770eda4396001a1de0b1299",
+        "rankings": [
+          {
+            "action_id": "c770eda4396001a1de0b1299",
+            "type": "USE_CARD",
+            "parameters": {
+              "player": "P1",
+              "uid": "golden.card_06.copy_29",
+              "targets": [
+                "P3"
+              ]
+            },
+            "score": 1.6828,
+            "all_sample_terminal_win": false
+          },
+          {
+            "action_id": "7cb2d155e9559af0e9c91430",
+            "type": "USE_CARD",
+            "parameters": {
+              "player": "P1",
+              "uid": "golden.card_25.copy_02",
+              "targets": []
+            },
+            "score": 1.6828,
+            "all_sample_terminal_win": false
+          },
+          {
+            "action_id": "54c36363d402317f19fece1e",
+            "type": "END_PLAY_PHASE",
+            "parameters": {},
+            "score": 0.0,
+            "all_sample_terminal_win": false
+          }
+        ],
+        "nodes": 18,
+        "completed_round": true,
+        "completed_depth": 2,
+        "legal_candidate_count": 3,
+        "searched_candidate_count": 3,
+        "elapsed_ms": 227.62,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "八卦阵",
+        "杀"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 2,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 2,
+        "P4": 0
+      }
+    },
+    {
+      "record": 965,
+      "turn": 12,
+      "actor": "P1",
+      "text": "  ▶ [主动出牌] P1 极赵云[joint_search_v1] 使用【八卦阵♣2 #25-02】",
+      "spent": [
+        "八卦阵"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "SHARED_SAMPLE_TWO_ACTION_SEARCH",
+        "selected_action_id": "d85526797a9595ec093e537c",
+        "baseline_action_id": "d85526797a9595ec093e537c",
+        "rankings": [
+          {
+            "action_id": "d85526797a9595ec093e537c",
+            "type": "USE_CARD",
+            "parameters": {
+              "player": "P1",
+              "uid": "golden.card_25.copy_02",
+              "targets": []
+            },
+            "score": 0.25,
+            "all_sample_terminal_win": false
+          },
+          {
+            "action_id": "b72be3b369230fb39b3a5406",
+            "type": "END_PLAY_PHASE",
+            "parameters": {},
+            "score": 0.0,
+            "all_sample_terminal_win": false
+          }
+        ],
+        "nodes": 6,
+        "completed_round": true,
+        "completed_depth": 2,
+        "legal_candidate_count": 2,
+        "searched_candidate_count": 2,
+        "elapsed_ms": 104.69,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "八卦阵"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 1,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 1,
+        "P4": 0
+      }
+    },
+    {
+      "record": 1011,
+      "turn": 13,
+      "actor": "P1",
+      "text": "  ▶ [主动出牌] P1 极赵云[joint_search_v1] 使用【杀♠10 #06-06】 → P3极祝融",
+      "spent": [
+        "杀"
+      ],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_INCOMPLETE_SEARCH",
+        "selected_action_id": "72ee9dbc4632ee957242c67d",
+        "baseline_action_id": "72ee9dbc4632ee957242c67d",
+        "rankings": [],
+        "nodes": 10,
+        "completed_round": false,
+        "completed_depth": 0,
+        "legal_candidate_count": 7,
+        "searched_candidate_count": 4,
+        "stop_reason": "deadline",
+        "elapsed_ms": 604.08,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "杀",
+        "铁索连环"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 1,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 1,
+        "P4": 0
+      }
+    },
+    {
+      "record": 1012,
+      "turn": 13,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": {\"activate\": true}}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "d861de6ccb01a501d3918a2d",
+        "baseline_action_id": "d861de6ccb01a501d3918a2d",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 7.17,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "杀",
+        "铁索连环"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 1,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 1,
+        "P4": 0
+      }
+    },
+    {
+      "record": 1013,
+      "turn": 13,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": 1}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "55129670edeccd20b8122a62",
+        "baseline_action_id": "55129670edeccd20b8122a62",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 7.21,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "杀",
+        "铁索连环"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 1,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 1,
+        "P4": 0
+      }
+    },
+    {
+      "record": 1014,
+      "turn": 13,
+      "actor": "P1",
+      "text": "  ▶ [技能/效果选择] P1 极赵云[joint_search_v1] 技能/效果选择 {\"answer\": \"P1\"}",
+      "spent": [],
+      "decision": {
+        "policy": "joint_search_v1",
+        "mode": "BASELINE_RESPONSE",
+        "selected_action_id": "e3b12aec41e2337329e27661",
+        "baseline_action_id": "e3b12aec41e2337329e27661",
+        "rankings": [],
+        "nodes": 0,
+        "completed_round": false,
+        "completed_depth": 0,
+        "elapsed_ms": 7.65,
+        "budget_ms": 600,
+        "changed": false
+      },
+      "own_hand": [
+        "杀",
+        "铁索连环"
+      ],
+      "hp_before": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 1,
+        "P4": 0
+      },
+      "hp_after": {
+        "P1": 3,
+        "P2": 0,
+        "P3": 1,
+        "P4": 0
+      }
+    }
+  ]
+}

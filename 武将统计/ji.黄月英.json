@@ -1,0 +1,158 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "ji.黄月英",
+  "display_name": "极黄月英",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "极",
+  "source_category": "才",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将原始信息/极/才/极黄月英.txt",
+    "sha256": "6cff7947b86c42d36282303b903dc0ac9017b9f7e2d2601b6ec697cffe2b0cf5",
+    "raw_text": "极黄月英\r\n\r\n【妙笔】 当你于出牌阶段内使用的锦囊牌结算结束后，你可以将此牌置于其中一个目标的武将牌上（相同牌名的牌每回合限一次）。拥有“妙笔”牌的角色的准备阶段，其须选择一项：1.交给你一张锦囊牌，然后移去“妙笔”牌；2.你对其依次使用“妙笔”牌。\r\n【慧心】 回合开始时，若你装备区牌的数量为：偶数，本回合你视为拥有技能“[集智]”；奇数，本回合你视为拥有技能“[祭风]”。\r\n【集智】 当你使用一张普通锦囊牌时，你可以摸一张牌。\r\n【祭风】 出牌阶段限一次，你可以弃置一张手牌，然后从牌堆中随机获得一张锦囊牌。\r\n（注：[集智]、[祭风]为【慧心】依装备区牌数奇偶在本回合临时赋予的技能，描述取自单独技能截图。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.黄月英.skill_1",
+      "display_name": "妙笔",
+      "rule_text": "当你于出牌阶段内使用的锦囊牌结算结束后，你可以将此牌置于其中一个目标的武将牌上（相同牌名的牌每回合限一次）。拥有“妙笔”牌的角色的准备阶段，其须选择一项：1.交给你一张锦囊牌，然后移去“妙笔”牌；2.你对其依次使用“妙笔”牌。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/极/才/极黄月英.txt",
+          "source_sha256": "6cff7947b86c42d36282303b903dc0ac9017b9f7e2d2601b6ec697cffe2b0cf5",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "ji.黄月英.skill_2",
+      "display_name": "慧心",
+      "rule_text": "回合开始时，若你装备区牌的数量为：偶数，本回合你视为拥有技能“[集智]”；奇数，本回合你视为拥有技能“[祭风]”。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/极/才/极黄月英.txt",
+          "source_sha256": "6cff7947b86c42d36282303b903dc0ac9017b9f7e2d2601b6ec697cffe2b0cf5",
+          "line_start": 4
+        }
+      ]
+    },
+    {
+      "skill_id": "ji.黄月英.skill_3",
+      "display_name": "集智",
+      "rule_text": "当你使用一张普通锦囊牌时，你可以摸一张牌。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "card_using"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/极/才/极黄月英.txt",
+          "source_sha256": "6cff7947b86c42d36282303b903dc0ac9017b9f7e2d2601b6ec697cffe2b0cf5",
+          "line_start": 5
+        }
+      ]
+    },
+    {
+      "skill_id": "ji.黄月英.skill_4",
+      "display_name": "祭风",
+      "rule_text": "出牌阶段限一次，你可以弃置一张手牌，然后从牌堆中随机获得一张锦囊牌。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": true,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/极/才/极黄月英.txt",
+          "source_sha256": "6cff7947b86c42d36282303b903dc0ac9017b9f7e2d2601b6ec697cffe2b0cf5",
+          "line_start": 6
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [
+    "（注：[集智]、[祭风]为【慧心】依装备区牌数奇偶在本回合临时赋予的技能，描述取自单独技能截图。）"
+  ],
+  "source_issues": []
+}

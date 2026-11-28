@@ -1,0 +1,382 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "界限/标界/界张飞",
+  "general_id": "boundary.界张飞",
+  "display_name": "界张飞",
+  "package": "界限",
+  "category": "标界",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "界限",
+      "sub": "标界",
+      "name": "界张飞",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/界限/标界/界张飞.txt",
+    "sha256": "f86f5a8e8254523d7f4e8b9cff559fe31460086dabd2d5fb7a953b9b5a048d4e",
+    "raw_text": "界张飞\r\n\r\n【咆哮】 锁定技，你使用【杀】无次数限制。你的出牌阶段使用过【杀】后，你于此阶段使用【杀】无距离限制。\r\n【厉勇】 锁定技，出牌阶段你使用的【杀】被【闪】抵消后，你本阶段下一次使用【杀】指定的目标本回合非锁定技失效，且此【杀】不可被响应且伤害值+1；此【杀】造成伤害后若目标角色未死亡，你失去1点体力。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "boundary.界张飞.skill_1",
+      "name": "咆哮",
+      "source_text": "锁定技，你使用【杀】无次数限制。你的出牌阶段使用过【杀】后，你于此阶段使用【杀】无距离限制。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/界限/标界/界张飞.txt",
+          "source_sha256": "f86f5a8e8254523d7f4e8b9cff559fe31460086dabd2d5fb7a953b9b5a048d4e",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "queries": [
+          {
+            "property": "slash_limit",
+            "operation": "SET",
+            "value": null
+          },
+          {
+            "property": "slash_distance_unlimited",
+            "when": {
+              "op": "MARK",
+              "args": [
+                {
+                  "ref": "owner"
+                },
+                "used"
+              ]
+            },
+            "value": true
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "CARD_USE_CONFIRMED",
+            "optional": false,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "IN",
+                  "args": [
+                    {
+                      "ref": "event.payload.card_view.name"
+                    },
+                    [
+                      "杀",
+                      "火杀",
+                      "雷杀"
+                    ]
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "PAOXIAO_MARK"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "PASSIVE_MODIFIER",
+      "timing": [
+        {
+          "event": "RULE_QUERY"
+        },
+        {
+          "event": "CARD_USE_CONFIRMED"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "CARD_USE_CONFIRMED"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "slash_limit"
+          },
+          "ir_path": [
+            "queries",
+            0
+          ],
+          "optional": false
+        },
+        {
+          "branch_id": "B02",
+          "activation_type": "PASSIVE_MODIFIER",
+          "timing": {
+            "event": "RULE_QUERY",
+            "property": "slash_distance_unlimited"
+          },
+          "ir_path": [
+            "queries",
+            1
+          ],
+          "optional": false
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "boundary.界张飞.skill_2",
+      "name": "厉勇",
+      "source_text": "锁定技，出牌阶段你使用的【杀】被【闪】抵消后，你本阶段下一次使用【杀】指定的目标本回合非锁定技失效，且此【杀】不可被响应且伤害值+1；此【杀】造成伤害后若目标角色未死亡，你失去1点体力。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/界限/标界/界张飞.txt",
+          "source_sha256": "f86f5a8e8254523d7f4e8b9cff559fe31460086dabd2d5fb7a953b9b5a048d4e",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "listeners": [
+          {
+            "stage": "SLASH_DODGED",
+            "optional": false,
+            "when": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "LIYONG_ARM"
+              }
+            ]
+          },
+          {
+            "stage": "TARGET_CONFIRMED",
+            "optional": false,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "IN",
+                  "args": [
+                    {
+                      "ref": "event.payload.card_view.name"
+                    },
+                    [
+                      "杀",
+                      "火杀",
+                      "雷杀"
+                    ]
+                  ]
+                },
+                {
+                  "op": "MARK",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    },
+                    "armed"
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "LIYONG_STRIKE"
+              }
+            ]
+          },
+          {
+            "stage": "AFTER_DAMAGE",
+            "optional": false,
+            "when": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "LIYONG_PENALTY"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "PASSIVE_MODIFIER",
+      "timing": [
+        {
+          "event": "SLASH_DODGED"
+        },
+        {
+          "event": "TARGET_CONFIRMED"
+        },
+        {
+          "event": "AFTER_DAMAGE"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "SLASH_DODGED"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "TARGET_CONFIRMED"
+          },
+          "ir_path": [
+            "listeners",
+            1
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              1,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              1,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B02",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "AFTER_DAMAGE"
+          },
+          "ir_path": [
+            "listeners",
+            2
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              2,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              2,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

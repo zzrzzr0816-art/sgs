@@ -1,0 +1,238 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "界限/标界/界夏侯惇",
+  "general_id": "boundary.界夏侯惇",
+  "display_name": "界夏侯惇",
+  "package": "界限",
+  "category": "标界",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": "male",
+    "gender_evidence": "same character as 标/猛/夏侯惇 archived record (male)",
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "界限",
+      "sub": "标界",
+      "name": "界夏侯惇",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/界限/标界/界夏侯惇.txt",
+    "sha256": "4762d5f703cffd623bc9f084bf377f5d899a52b0c277351bc77e40a7a1654607",
+    "raw_text": "界夏侯惇\r\n\r\n【刚烈】 当你受到1点伤害后，你可以进行判定，若结果为：红色，你对伤害来源造成1点伤害；黑色，你弃置其一张牌。\r\n【清俭】 每回合限一次，当你于摸牌阶段外获得牌后，你可将任意张手牌扣置于武将牌上；下个任意角色的回合结束时，将这些牌交给其他角色，若你交出的牌大于一张，则你摸一张牌。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "boundary.界夏侯惇.skill_1",
+      "name": "刚烈",
+      "source_text": "当你受到1点伤害后，你可以进行判定，若结果为：红色，你对伤害来源造成1点伤害；黑色，你弃置其一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/界限/标界/界夏侯惇.txt",
+          "source_sha256": "4762d5f703cffd623bc9f084bf377f5d899a52b0c277351bc77e40a7a1654607",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "AFTER_DAMAGE",
+        "optional": true,
+        "when": {
+          "op": "EQ",
+          "args": [
+            {
+              "ref": "event.target"
+            },
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "JIE_GANGLIE"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "AFTER_DAMAGE"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "AFTER_DAMAGE"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "boundary.界夏侯惇.skill_2",
+      "name": "清俭",
+      "source_text": "每回合限一次，当你于摸牌阶段外获得牌后，你可将任意张手牌扣置于武将牌上；下个任意角色的回合结束时，将这些牌交给其他角色，若你交出的牌大于一张，则你摸一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/界限/标界/界夏侯惇.txt",
+          "source_sha256": "4762d5f703cffd623bc9f084bf377f5d899a52b0c277351bc77e40a7a1654607",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "AFTER_CARD_MOVE",
+        "optional": true,
+        "limit": 1,
+        "limit_scope": "TURN",
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "GT",
+              "args": [
+                {
+                  "op": "GAINED_CARD_COUNT",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                0
+              ]
+            },
+            {
+              "op": "NE",
+              "args": [
+                {
+                  "ref": "world.phase_state.phase"
+                },
+                "DRAW"
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "QINGJIAN_SET_ASIDE"
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "TURN_END",
+            "optional": false,
+            "persistent_rule": true,
+            "when": {
+              "op": "QINGJIAN_DUE"
+            },
+            "effects": [
+              {
+                "op": "QINGJIAN_GIVE"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "AFTER_CARD_MOVE"
+        },
+        {
+          "event": "TURN_END"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "AFTER_CARD_MOVE"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "TURN",
+            "increment": "ON_ACCEPTED_ACTIVATION"
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "TURN_END"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

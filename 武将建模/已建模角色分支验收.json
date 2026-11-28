@@ -1,0 +1,1703 @@
+{
+  "schema_version": "character-branch-audit/1.0",
+  "full_characters": 27,
+  "partial_characters": 1,
+  "executable_skills": 44,
+  "event_branches": 53,
+  "characters": [
+    {
+      "template_id": "标/主/刘备",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.liu_bei.skill_1",
+          "name": "仁德",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "ACTIVE",
+              "timing": {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              },
+              "ir_path": [],
+              "optional": true,
+              "guards": [
+                "OWNER_ALIVE",
+                "OWNER_TURN",
+                "UNBLOCKED_PLAY_WINDOW",
+                "SELECTED_TARGETS_LIVING"
+              ],
+              "bindings": {
+                "cards": [
+                  "cards"
+                ],
+                "target": [
+                  "target"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              },
+              "usage_limit": {
+                "count": null,
+                "scope": null
+              }
+            },
+            {
+              "branch_id": "B01",
+              "activation_type": "TRIGGERED_MANDATORY",
+              "timing": {
+                "event": "AFTER_CARD_MOVE"
+              },
+              "ir_path": [
+                "listeners",
+                0
+              ],
+              "optional": false,
+              "bindings": {
+                "when": [
+                  "listeners",
+                  0,
+                  "when"
+                ],
+                "effects": [
+                  "listeners",
+                  0,
+                  "effects"
+                ]
+              }
+            },
+            {
+              "branch_id": "B02",
+              "activation_type": "TRIGGERED_MANDATORY",
+              "timing": {
+                "event": "COUNTER_CHANGED"
+              },
+              "ir_path": [
+                "listeners",
+                1
+              ],
+              "optional": false,
+              "bindings": {
+                "when": [
+                  "listeners",
+                  1,
+                  "when"
+                ],
+                "effects": [
+                  "listeners",
+                  1,
+                  "effects"
+                ]
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": [
+            {
+              "ir_path": [
+                "listeners",
+                1,
+                "effects",
+                0
+              ],
+              "flow": "VIRTUAL_CARD_CHOICE"
+            }
+          ]
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/主/孙权",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.sun_quan.skill_1",
+          "name": "制衡",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "ACTIVE",
+              "timing": {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              },
+              "ir_path": [],
+              "optional": true,
+              "guards": [
+                "OWNER_ALIVE",
+                "OWNER_TURN",
+                "UNBLOCKED_PLAY_WINDOW"
+              ],
+              "bindings": {
+                "cards": [
+                  "cards"
+                ],
+                "costs": [
+                  "costs"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              },
+              "usage_limit": {
+                "count": 1,
+                "scope": "PHASE"
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/主/曹操",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.cao_cao.skill_1",
+          "name": "奸雄",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRIGGERED_OPTIONAL",
+              "timing": {
+                "event": "AFTER_DAMAGE"
+              },
+              "ir_path": [],
+              "optional": true,
+              "bindings": {
+                "when": [
+                  "when"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/华/大乔",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.da_qiao.skill_1",
+          "name": "国色",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRANSFORMATION",
+              "timing": {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              },
+              "ir_path": [
+                "conversion"
+              ],
+              "optional": true,
+              "outputs": [
+                "乐不思蜀"
+              ],
+              "guards": [
+                "OWNER_TURN",
+                "UNBLOCKED_PLAY_WINDOW",
+                "NORMAL_CARD_USE_VALIDATION"
+              ]
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        },
+        {
+          "skill_id": "standard.da_qiao.skill_2",
+          "name": "流离",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRIGGERED_OPTIONAL",
+              "timing": {
+                "event": "BECOME_TARGET"
+              },
+              "ir_path": [],
+              "optional": true,
+              "bindings": {
+                "when": [
+                  "when"
+                ],
+                "choice_cards": [
+                  "choice_cards"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/华/孙尚香",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.sun_shangxiang.skill_1",
+          "name": "枭姬",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRIGGERED_OPTIONAL",
+              "timing": {
+                "event": "AFTER_CARD_MOVE"
+              },
+              "ir_path": [],
+              "optional": true,
+              "bindings": {
+                "when": [
+                  "when"
+                ],
+                "repeat": [
+                  "repeat"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        },
+        {
+          "skill_id": "standard.sun_shangxiang.skill_2",
+          "name": "结姻",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "ACTIVE",
+              "timing": {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              },
+              "ir_path": [],
+              "optional": true,
+              "guards": [
+                "OWNER_ALIVE",
+                "OWNER_TURN",
+                "UNBLOCKED_PLAY_WINDOW",
+                "SELECTED_TARGETS_LIVING"
+              ],
+              "bindings": {
+                "cards": [
+                  "cards"
+                ],
+                "costs": [
+                  "costs"
+                ],
+                "target": [
+                  "target"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              },
+              "usage_limit": {
+                "count": 1,
+                "scope": "PHASE"
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/华/小乔",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.xiao_qiao.skill_1",
+          "name": "天香",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRIGGERED_OPTIONAL",
+              "timing": {
+                "event": "BEFORE_DAMAGE"
+              },
+              "ir_path": [],
+              "optional": true,
+              "bindings": {
+                "when": [
+                  "when"
+                ],
+                "choice_cards": [
+                  "choice_cards"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": [
+            {
+              "ir_path": [
+                "effects",
+                2
+              ],
+              "flow": "POST_DAMAGE_DRAW"
+            }
+          ]
+        },
+        {
+          "skill_id": "standard.xiao_qiao.skill_2",
+          "name": "红颜",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "LOCKED",
+              "timing": {
+                "event": "CARD_PROPERTY_QUERY",
+                "property": "suit"
+              },
+              "ir_path": [
+                "card_properties",
+                0
+              ],
+              "optional": false
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/华/甄姬",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.zhen_ji.skill_1",
+          "name": "洛神",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRIGGERED_OPTIONAL",
+              "timing": {
+                "event": "PHASE_START_PREPARE"
+              },
+              "ir_path": [],
+              "optional": true,
+              "bindings": {
+                "when": [
+                  "when"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": [
+            {
+              "ir_path": [
+                "effects",
+                0
+              ],
+              "flow": "JUDGMENT_REPEAT"
+            }
+          ]
+        },
+        {
+          "skill_id": "standard.zhen_ji.skill_2",
+          "name": "倾国",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRANSFORMATION",
+              "timing": {
+                "event": "RESPONSE_WINDOW_OPEN",
+                "responses": [
+                  "闪"
+                ]
+              },
+              "ir_path": [
+                "conversion"
+              ],
+              "optional": true,
+              "outputs": [
+                "闪"
+              ],
+              "guards": [
+                "IS_WINDOW_RESPONDER",
+                "REQUESTED_RESPONSE_MATCHES"
+              ]
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/华/黄月英",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.huang_yueying.skill_1",
+          "name": "集智",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRIGGERED_OPTIONAL",
+              "timing": {
+                "event": "CARD_USING"
+              },
+              "ir_path": [],
+              "optional": true,
+              "bindings": {
+                "when": [
+                  "when"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        },
+        {
+          "skill_id": "standard.huang_yueying.skill_2",
+          "name": "奇才",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "PASSIVE_MODIFIER",
+              "timing": {
+                "event": "RULE_QUERY",
+                "property": "trick_distance_unlimited"
+              },
+              "ir_path": [
+                "queries",
+                0
+              ],
+              "optional": false
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/名/华佗",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.hua_tuo.skill_1",
+          "name": "急救",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRANSFORMATION",
+              "timing": {
+                "event": "DYING_RESPONSE",
+                "responses": [
+                  "桃"
+                ]
+              },
+              "ir_path": [
+                "conversion"
+              ],
+              "optional": true,
+              "outputs": [
+                "桃"
+              ],
+              "guards": [
+                "ACTIVE_DYING_STACK",
+                "NORMAL_RESCUE_VALIDATION"
+              ]
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        },
+        {
+          "skill_id": "standard.hua_tuo.skill_2",
+          "name": "青囊",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "ACTIVE",
+              "timing": {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              },
+              "ir_path": [],
+              "optional": true,
+              "guards": [
+                "OWNER_ALIVE",
+                "OWNER_TURN",
+                "UNBLOCKED_PLAY_WINDOW",
+                "SELECTED_TARGETS_LIVING"
+              ],
+              "bindings": {
+                "cards": [
+                  "cards"
+                ],
+                "costs": [
+                  "costs"
+                ],
+                "target": [
+                  "target"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              },
+              "usage_limit": {
+                "count": 1,
+                "scope": "PHASE"
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/名/华雄",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.hua_xiong.skill_1",
+          "name": "耀武",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRIGGERED_MANDATORY",
+              "timing": {
+                "event": "TARGET_CONFIRMED"
+              },
+              "ir_path": [],
+              "optional": false,
+              "bindings": {
+                "when": [
+                  "when"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/名/吕布",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.lv_bu.skill_1",
+          "name": "无双",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "PASSIVE_MODIFIER",
+              "timing": {
+                "event": "RULE_QUERY",
+                "property": "slash_response_count"
+              },
+              "ir_path": [
+                "queries",
+                0
+              ],
+              "optional": false
+            },
+            {
+              "branch_id": "B01",
+              "activation_type": "PASSIVE_MODIFIER",
+              "timing": {
+                "event": "RULE_QUERY",
+                "property": "duel_response_count"
+              },
+              "ir_path": [
+                "queries",
+                1
+              ],
+              "optional": false
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/名/袁术",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.yuan_shu.skill_1",
+          "name": "同疾",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRIGGERED_OPTIONAL",
+              "timing": {
+                "event": "BECOME_TARGET"
+              },
+              "ir_path": [],
+              "optional": true,
+              "bindings": {
+                "when": [
+                  "when"
+                ],
+                "choice_player": [
+                  "choice_player"
+                ],
+                "choice_cards": [
+                  "choice_cards"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        },
+        {
+          "skill_id": "standard.yuan_shu.skill_2",
+          "name": "妄尊",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRIGGERED_MANDATORY",
+              "timing": {
+                "event": "PHASE_START_PREPARE"
+              },
+              "ir_path": [],
+              "optional": false,
+              "bindings": {
+                "when": [
+                  "when"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/猛/夏侯惇",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.xiahou_dun.skill_1",
+          "name": "刚烈",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRIGGERED_OPTIONAL",
+              "timing": {
+                "event": "AFTER_DAMAGE"
+              },
+              "ir_path": [],
+              "optional": true,
+              "bindings": {
+                "when": [
+                  "when"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": [
+            {
+              "ir_path": [
+                "effects",
+                0
+              ],
+              "flow": "JUDGMENT_BRANCH"
+            }
+          ]
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/猛/甘宁",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.gan_ning.skill_1",
+          "name": "奇袭",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRANSFORMATION",
+              "timing": {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              },
+              "ir_path": [
+                "conversion"
+              ],
+              "optional": true,
+              "outputs": [
+                "过河拆桥"
+              ],
+              "guards": [
+                "OWNER_TURN",
+                "UNBLOCKED_PLAY_WINDOW",
+                "NORMAL_CARD_USE_VALIDATION"
+              ]
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/猛/许褚",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.xu_chu.skill_1",
+          "name": "裸衣",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRIGGERED_OPTIONAL",
+              "timing": {
+                "event": "DAMAGE_MODIFY"
+              },
+              "ir_path": [],
+              "optional": true,
+              "bindings": {
+                "when": [
+                  "when"
+                ],
+                "choice_cards": [
+                  "choice_cards"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/猛/黄盖",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.huang_gai.skill_1",
+          "name": "苦肉",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "ACTIVE",
+              "timing": {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              },
+              "ir_path": [],
+              "optional": true,
+              "guards": [
+                "OWNER_ALIVE",
+                "OWNER_TURN",
+                "UNBLOCKED_PLAY_WINDOW"
+              ],
+              "bindings": {
+                "effects": [
+                  "effects"
+                ]
+              },
+              "usage_limit": {
+                "count": null,
+                "scope": null
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/虎/关羽",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.guan_yu.skill_1",
+          "name": "武圣",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRANSFORMATION",
+              "timing": {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              },
+              "ir_path": [
+                "conversion"
+              ],
+              "optional": true,
+              "outputs": [
+                "杀"
+              ],
+              "guards": [
+                "OWNER_TURN",
+                "UNBLOCKED_PLAY_WINDOW",
+                "NORMAL_CARD_USE_VALIDATION"
+              ]
+            },
+            {
+              "branch_id": "B01",
+              "activation_type": "TRANSFORMATION",
+              "timing": {
+                "event": "RESPONSE_WINDOW_OPEN",
+                "responses": [
+                  "杀"
+                ]
+              },
+              "ir_path": [
+                "conversion"
+              ],
+              "optional": true,
+              "outputs": [
+                "杀"
+              ],
+              "guards": [
+                "IS_WINDOW_RESPONDER",
+                "REQUESTED_RESPONSE_MATCHES"
+              ]
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        },
+        {
+          "skill_id": "standard.guan_yu.skill_2",
+          "name": "青龙",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "PASSIVE_MODIFIER",
+              "timing": {
+                "event": "RULE_QUERY",
+                "property": "attack_range"
+              },
+              "ir_path": [
+                "queries",
+                0
+              ],
+              "optional": false
+            },
+            {
+              "branch_id": "B01",
+              "activation_type": "PASSIVE_MODIFIER",
+              "timing": {
+                "event": "RULE_QUERY",
+                "property": "slash_followup_on_dodge"
+              },
+              "ir_path": [
+                "queries",
+                1
+              ],
+              "optional": false
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": [
+            {
+              "ir_path": [
+                "queries",
+                1
+              ],
+              "flow": "SLASH_FOLLOWUP"
+            }
+          ]
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/虎/张飞",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.zhang_fei.skill_1",
+          "name": "咆哮",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "PASSIVE_MODIFIER",
+              "timing": {
+                "event": "RULE_QUERY",
+                "property": "slash_limit"
+              },
+              "ir_path": [
+                "queries",
+                0
+              ],
+              "optional": false
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        },
+        {
+          "skill_id": "standard.zhang_fei.skill_2",
+          "name": "蛇矛",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRANSFORMATION",
+              "timing": {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              },
+              "ir_path": [
+                "conversion"
+              ],
+              "optional": true,
+              "outputs": [
+                "杀"
+              ],
+              "guards": [
+                "OWNER_TURN",
+                "UNBLOCKED_PLAY_WINDOW",
+                "NORMAL_CARD_USE_VALIDATION"
+              ]
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/虎/赵云",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.zhao_yun.skill_1",
+          "name": "龙胆",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRANSFORMATION",
+              "timing": {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              },
+              "ir_path": [
+                "conversion"
+              ],
+              "optional": true,
+              "outputs": [
+                "杀"
+              ],
+              "guards": [
+                "OWNER_TURN",
+                "UNBLOCKED_PLAY_WINDOW",
+                "NORMAL_CARD_USE_VALIDATION"
+              ]
+            },
+            {
+              "branch_id": "B01",
+              "activation_type": "TRANSFORMATION",
+              "timing": {
+                "event": "RESPONSE_WINDOW_OPEN",
+                "responses": [
+                  "杀",
+                  "闪"
+                ]
+              },
+              "ir_path": [
+                "conversion"
+              ],
+              "optional": true,
+              "outputs": [
+                "杀",
+                "闪"
+              ],
+              "guards": [
+                "IS_WINDOW_RESPONDER",
+                "REQUESTED_RESPONSE_MATCHES"
+              ]
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        },
+        {
+          "skill_id": "standard.zhao_yun.skill_2",
+          "name": "青釭",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "PASSIVE_MODIFIER",
+              "timing": {
+                "event": "RULE_QUERY",
+                "property": "attack_range"
+              },
+              "ir_path": [
+                "queries",
+                0
+              ],
+              "optional": false
+            },
+            {
+              "branch_id": "B01",
+              "activation_type": "PASSIVE_MODIFIER",
+              "timing": {
+                "event": "RULE_QUERY",
+                "property": "ignore_armor"
+              },
+              "ir_path": [
+                "queries",
+                1
+              ],
+              "optional": false
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/虎/马超",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.ma_chao.skill_1",
+          "name": "马术",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "PASSIVE_MODIFIER",
+              "timing": {
+                "event": "RULE_QUERY",
+                "property": "distance"
+              },
+              "ir_path": [
+                "queries",
+                0
+              ],
+              "optional": false
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        },
+        {
+          "skill_id": "standard.ma_chao.skill_2",
+          "name": "铁骑",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRIGGERED_OPTIONAL",
+              "timing": {
+                "event": "TARGET_CONFIRMED"
+              },
+              "ir_path": [],
+              "optional": true,
+              "bindings": {
+                "when": [
+                  "when"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": [
+            {
+              "ir_path": [
+                "effects",
+                0
+              ],
+              "flow": "JUDGMENT_BRANCH"
+            }
+          ]
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/虎/黄忠",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.huang_zhong.skill_1",
+          "name": "烈弓",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRIGGERED_MANDATORY",
+              "timing": {
+                "event": "TARGET_CONFIRMED"
+              },
+              "ir_path": [],
+              "optional": false,
+              "bindings": {
+                "when": [
+                  "when"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              }
+            },
+            {
+              "branch_id": "B01",
+              "activation_type": "PASSIVE_MODIFIER",
+              "timing": {
+                "event": "RULE_QUERY",
+                "property": "slash_distance_unlimited"
+              },
+              "ir_path": [
+                "queries",
+                0
+              ],
+              "optional": false
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/谋/司马懿",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.sima_yi.skill_1",
+          "name": "反馈",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRIGGERED_OPTIONAL",
+              "timing": {
+                "event": "AFTER_DAMAGE"
+              },
+              "ir_path": [],
+              "optional": true,
+              "bindings": {
+                "when": [
+                  "when"
+                ],
+                "choice_cards": [
+                  "choice_cards"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        },
+        {
+          "skill_id": "standard.sima_yi.skill_2",
+          "name": "鬼才",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRIGGERED_OPTIONAL",
+              "timing": {
+                "event": "JUDGMENT_REPLACE"
+              },
+              "ir_path": [],
+              "optional": true,
+              "bindings": {
+                "when": [
+                  "when"
+                ],
+                "choice_cards": [
+                  "choice_cards"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": [
+            {
+              "ir_path": [
+                "effects",
+                0
+              ],
+              "flow": "CARD_REPLACEMENT"
+            }
+          ]
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/谋/吕蒙",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.lv_meng.skill_1",
+          "name": "克己",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRIGGERED_MANDATORY",
+              "timing": {
+                "event": "CARD_USING"
+              },
+              "ir_path": [],
+              "optional": false,
+              "bindings": {
+                "when": [
+                  "when"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/谋/周瑜",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.zhou_yu.skill_1",
+          "name": "反间",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "ACTIVE",
+              "timing": {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              },
+              "ir_path": [],
+              "optional": true,
+              "guards": [
+                "OWNER_ALIVE",
+                "OWNER_TURN",
+                "UNBLOCKED_PLAY_WINDOW",
+                "SELECTED_TARGETS_LIVING"
+              ],
+              "bindings": {
+                "target": [
+                  "target"
+                ],
+                "requires_hand": [
+                  "requires_hand"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              },
+              "usage_limit": {
+                "count": 1,
+                "scope": "PHASE"
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        },
+        {
+          "skill_id": "standard.zhou_yu.skill_2",
+          "name": "英姿",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRIGGERED_OPTIONAL",
+              "timing": {
+                "event": "DRAW_MODIFY"
+              },
+              "ir_path": [],
+              "optional": true,
+              "bindings": {
+                "when": [
+                  "when"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/谋/郭嘉",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.guo_jia.skill_1",
+          "name": "天妒",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRIGGERED_OPTIONAL",
+              "timing": {
+                "event": "JUDGMENT_RESULT"
+              },
+              "ir_path": [],
+              "optional": true,
+              "bindings": {
+                "when": [
+                  "when"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        },
+        {
+          "skill_id": "standard.guo_jia.skill_2",
+          "name": "遗计",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRIGGERED_OPTIONAL",
+              "timing": {
+                "event": "AFTER_DAMAGE"
+              },
+              "ir_path": [],
+              "optional": true,
+              "bindings": {
+                "when": [
+                  "when"
+                ],
+                "repeat": [
+                  "repeat"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "标/谋/陆逊",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "standard.lu_xun.skill_1",
+          "name": "谦逊",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "PASSIVE_MODIFIER",
+              "timing": {
+                "event": "RULE_QUERY",
+                "property": "prohibited_names"
+              },
+              "ir_path": [
+                "queries",
+                0
+              ],
+              "optional": false
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        },
+        {
+          "skill_id": "standard.lu_xun.skill_2",
+          "name": "连营",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRIGGERED_OPTIONAL",
+              "timing": {
+                "event": "AFTER_CARD_MOVE"
+              },
+              "ir_path": [],
+              "optional": true,
+              "bindings": {
+                "when": [
+                  "when"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "神话/风/张角",
+      "execution_status": "EXECUTABLE",
+      "skills": [
+        {
+          "skill_id": "myth.张角.skill_1",
+          "name": "雷击",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRIGGERED_OPTIONAL",
+              "timing": {
+                "event": "CARD_USING"
+              },
+              "ir_path": [
+                "listeners",
+                0
+              ],
+              "optional": true,
+              "bindings": {
+                "when": [
+                  "listeners",
+                  0,
+                  "when"
+                ],
+                "choice_target": [
+                  "listeners",
+                  0,
+                  "choice_target"
+                ],
+                "effects": [
+                  "listeners",
+                  0,
+                  "effects"
+                ]
+              }
+            },
+            {
+              "branch_id": "B01",
+              "activation_type": "TRIGGERED_OPTIONAL",
+              "timing": {
+                "event": "CARD_PLAYING"
+              },
+              "ir_path": [
+                "listeners",
+                1
+              ],
+              "optional": true,
+              "bindings": {
+                "when": [
+                  "listeners",
+                  1,
+                  "when"
+                ],
+                "choice_target": [
+                  "listeners",
+                  1,
+                  "choice_target"
+                ],
+                "effects": [
+                  "listeners",
+                  1,
+                  "effects"
+                ]
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": [
+            {
+              "ir_path": [
+                "listeners",
+                0,
+                "effects",
+                0
+              ],
+              "flow": "JUDGMENT_BRANCH"
+            },
+            {
+              "ir_path": [
+                "listeners",
+                1,
+                "effects",
+                0
+              ],
+              "flow": "JUDGMENT_BRANCH"
+            }
+          ]
+        },
+        {
+          "skill_id": "myth.张角.skill_2",
+          "name": "鬼道",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "TRIGGERED_OPTIONAL",
+              "timing": {
+                "event": "JUDGMENT_REPLACE"
+              },
+              "ir_path": [],
+              "optional": true,
+              "bindings": {
+                "when": [
+                  "when"
+                ],
+                "choice_cards": [
+                  "choice_cards"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": [
+            {
+              "ir_path": [
+                "effects",
+                0
+              ],
+              "flow": "CARD_REPLACEMENT"
+            }
+          ]
+        }
+      ],
+      "uncompiled_skills": []
+    },
+    {
+      "template_id": "万象/兑/司马师",
+      "execution_status": "UNCOMPILED",
+      "skills": [
+        {
+          "skill_id": "myriad.司马师.skill_2",
+          "name": "败移",
+          "branches": [
+            {
+              "branch_id": "B00",
+              "activation_type": "LIMITED",
+              "timing": {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              },
+              "ir_path": [],
+              "optional": true,
+              "guards": [
+                "OWNER_ALIVE",
+                "OWNER_TURN",
+                "UNBLOCKED_PLAY_WINDOW",
+                "SELECTED_TARGETS_LIVING"
+              ],
+              "bindings": {
+                "condition": [
+                  "condition"
+                ],
+                "target": [
+                  "target"
+                ],
+                "effects": [
+                  "effects"
+                ]
+              },
+              "usage_limit": {
+                "count": 1,
+                "scope": "MATCH"
+              }
+            }
+          ],
+          "has_notes": true,
+          "resolution_links": []
+        }
+      ],
+      "uncompiled_skills": [
+        "景略"
+      ]
+    }
+  ],
+  "status": "STRUCTURE_AND_EXECUTION_REGRESSION_PASSED",
+  "validation": {
+    "unittest_tests": 539,
+    "unittest_seconds": 44.821,
+    "rule_oracles": 6,
+    "replay": "PASSED_BY_EXISTING_EXECUTION_CASES",
+    "paid_model_calls": 0,
+    "scope_limit": "Not exhaustive character-combination or model-strategy verification"
+  }
+}

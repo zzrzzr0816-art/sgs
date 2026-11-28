@@ -1,0 +1,548 @@
+- generic [active] [ref=e1]:
+  - iframe [ref=e2]:
+    - generic [ref=f1e1]:
+      - generic [ref=f1e2]:
+        - generic [ref=f1e3]:
+          - heading "项目十模块进度" [level=1] [ref=f1e4]
+          - paragraph [ref=f1e5]: 看模块做到哪一级，也看谁现在在做什么。
+        - generic [ref=f1e6]:
+          - button "暂停主线开发" [ref=f1e7] [cursor=pointer]
+          - button "恢复已排主线任务" [ref=f1e8] [cursor=pointer]
+      - status [ref=f1e9]:
+        - strong [ref=f1e10]: 主线开发已暂停
+        - paragraph [ref=f1e11]: Grok不会被自动重启开发。获准进行的进度页维护会单独显示。
+        - paragraph [ref=f1e12]: 页面连接：2026/10/17 01:27:28 · 模块盘点：2026/10/17 01:22:33 · 每5秒刷新
+      - generic [ref=f1e13]:
+        - generic [ref=f1e14]: 0 · 尚无实现
+        - generic [ref=f1e15]: 基础 · 已有代码或原型
+        - generic [ref=f1e16]: 可用 · 限定范围已跑通
+        - generic [ref=f1e17]: 成熟 · 多场景长期验收
+      - paragraph [ref=f1e18]: 0 0项 ／ 基础 7项 ／ 可用 3项 ／ 成熟 0项
+      - paragraph [ref=f1e19]: 四档是能力阶段，不是工时百分比。单个模块可用，不代表完整系统已交付。
+      - generic "十模块能力进度" [ref=f1e20]:
+        - article [ref=f1e21]:
+          - generic [ref=f1e22]:
+            - generic [ref=f1e23]: "01"
+            - heading "画面采集与录像回放" [level=3] [ref=f1e24]
+            - generic [ref=f1e25]: 限定本地录像可用
+          - generic "画面采集与录像回放：可用" [ref=f1e26]:
+            - generic [ref=f1e27]: "0"
+            - generic [ref=f1e28]: 基础
+            - generic [ref=f1e29]: 可用
+            - generic [ref=f1e30]: 成熟
+          - generic [ref=f1e31]:
+            - paragraph [ref=f1e32]: 12段录像可播放、按时间取帧；已有窗口截图代码。
+            - paragraph [ref=f1e33]: 还差：实时持续采集、稳定帧率和长时间运行未验收。
+          - generic [ref=f1e34]: 当前无人执行
+        - article [ref=f1e35]:
+          - generic [ref=f1e36]:
+            - generic [ref=f1e37]: "02"
+            - heading "本地视觉识别" [level=3] [ref=f1e38]
+            - generic [ref=f1e39]: 固定布局候选原型
+          - generic "本地视觉识别：基础" [ref=f1e40]:
+            - generic [ref=f1e41]: "0"
+            - generic [ref=f1e42]: 基础
+            - generic [ref=f1e43]: 可用
+            - generic [ref=f1e44]: 成熟
+          - generic [ref=f1e45]:
+            - paragraph [ref=f1e46]: 有模板、OCR与V01手牌候选；真实帧中仍有误识和未知。
+            - paragraph [ref=f1e47]: 还差：武将、血量、装备、技能弹窗稳定识别；视觉模型训练。
+          - generic [ref=f1e48]: 当前无人执行
+        - article [ref=f1e49]:
+          - generic [ref=f1e50]:
+            - generic [ref=f1e51]: "03"
+            - heading "跨帧事件与状态跟踪" [level=3] [ref=f1e52]
+            - generic [ref=f1e53]: 已有跟踪和状态原型
+          - generic "跨帧事件与状态跟踪：基础" [ref=f1e54]:
+            - generic [ref=f1e55]: "0"
+            - generic [ref=f1e56]: 基础
+            - generic [ref=f1e57]: 可用
+            - generic [ref=f1e58]: 成熟
+          - generic [ref=f1e59]:
+            - paragraph [ref=f1e60]: 有对象跟踪、事件拼接、四人状态、历史快照及少量人工标签。
+            - paragraph [ref=f1e61]: 还差：连续录像自动还原整局，摸牌/出牌/技能因果完整衔接。
+          - generic [ref=f1e62]: 当前无人执行
+        - article [ref=f1e63]:
+          - generic [ref=f1e64]:
+            - generic [ref=f1e65]: "04"
+            - heading "规则与武将模型库" [level=3] [ref=f1e66]
+            - generic [ref=f1e67]: 限定已支持规则可用
+          - generic "规则与武将模型库：可用" [ref=f1e68]:
+            - generic [ref=f1e69]: "0"
+            - generic [ref=f1e70]: 基础
+            - generic [ref=f1e71]: 可用
+            - generic [ref=f1e72]: 成熟
+          - generic [ref=f1e73]:
+            - paragraph [ref=f1e74]: 351名/701段技能资料；28名/45个技能进入运行模型；43种牌/160副本。
+            - paragraph [ref=f1e75]: 还差：其余武将可执行化与未支持机制；资料不等于能运行。
+          - generic [ref=f1e76]: 当前无人执行
+        - article [ref=f1e77]:
+          - generic [ref=f1e78]:
+            - generic [ref=f1e79]: "05"
+            - heading "世界模型与规则执行器" [level=3] [ref=f1e80]
+            - generic [ref=f1e81]: 限定离线规则世界可用
+          - generic "世界模型与规则执行器：可用" [ref=f1e82]:
+            - generic [ref=f1e83]: "0"
+            - generic [ref=f1e84]: 基础
+            - generic [ref=f1e85]: 可用
+            - generic [ref=f1e86]: 成熟
+          - generic [ref=f1e87]:
+            - paragraph [ref=f1e88]: 已有合法动作、结算、阶段、计次、挂起与回放，英姿反间已执行验证。
+            - paragraph [ref=f1e89]: 还差：连续视觉状态进入部分信息世界的完整适配。
+          - generic [ref=f1e90]: 当前无人执行
+        - article [ref=f1e91]:
+          - generic [ref=f1e92]:
+            - generic [ref=f1e93]: "06"
+            - heading "隐藏信息与不确定性管理" [level=3] [ref=f1e94]
+            - generic [ref=f1e95]: 已有表示与推测原型
+          - generic "隐藏信息与不确定性管理：基础" [ref=f1e96]:
+            - generic [ref=f1e97]: "0"
+            - generic [ref=f1e98]: 基础
+            - generic [ref=f1e99]: 可用
+            - generic [ref=f1e100]: 成熟
+          - generic [ref=f1e101]:
+            - paragraph [ref=f1e102]: 能区分未知/候选/过期；有公开牌、响应软证据、场景采样。
+            - paragraph [ref=f1e103]: 还差：推测权重实战校准，并与视觉事件/洗牌等完整接通。
+          - generic [ref=f1e104]: 当前无人执行
+        - article [ref=f1e105]:
+          - generic [ref=f1e106]:
+            - generic [ref=f1e107]: "07"
+            - heading "策略与决策引擎" [level=3] [ref=f1e108]
+            - generic [ref=f1e109]: 已有离线局部决策
+          - generic "策略与决策引擎：基础" [ref=f1e110]:
+            - generic [ref=f1e111]: "0"
+            - generic [ref=f1e112]: 基础
+            - generic [ref=f1e113]: 可用
+            - generic [ref=f1e114]: 成熟
+          - generic [ref=f1e115]:
+            - paragraph [ref=f1e116]: 有出牌评分、资源保留、技能链、队友配合、搜索和限时框架。
+            - paragraph [ref=f1e117]: 还差：真实画面到持续决策；选将、留牌、响应全链路与实战效果。
+          - generic [ref=f1e118]: 当前无人执行
+        - article [ref=f1e119]:
+          - generic [ref=f1e120]:
+            - generic [ref=f1e121]: "08"
+            - heading "数据、训练与评测" [level=3] [ref=f1e122]
+            - generic [ref=f1e123]: 标注/评测基础已做
+          - generic "数据、训练与评测：基础" [ref=f1e124]:
+            - generic [ref=f1e125]: "0"
+            - generic [ref=f1e126]: 基础
+            - generic [ref=f1e127]: 可用
+            - generic [ref=f1e128]: 成熟
+          - generic [ref=f1e129]:
+            - paragraph [ref=f1e130]: 有录像、标注格式、测试和基准。视觉训练执行：0；未发现已交付训练权重。
+            - paragraph [ref=f1e131]: 还差：可信标注集、完整视觉训练/验证流程与独立成绩；非现有测试数量。
+          - generic [ref=f1e132]: 当前无人执行
+        - article [ref=f1e133]:
+          - generic [ref=f1e134]:
+            - generic [ref=f1e135]: "09"
+            - heading "用户界面与人工纠正" [level=3] [ref=f1e136]
+            - generic [ref=f1e137]: 基础牌试用原型
+          - generic "用户界面与人工纠正：基础" [ref=f1e138]:
+            - generic [ref=f1e139]: "0"
+            - generic [ref=f1e140]: 基础
+            - generic [ref=f1e141]: 可用
+            - generic [ref=f1e142]: 成熟
+          - generic [ref=f1e143]:
+            - paragraph [ref=f1e144]: 可选录像、手动纠正并看基础牌建议；保存恢复与技能界面有代码。
+            - paragraph [ref=f1e145]: 还差：保存恢复、技能页面和真实录像完整流程尚未通过验收。
+          - generic [ref=f1e146]:
+            - generic [ref=f1e147]: Codex · 工作中
+            - generic [ref=f1e148]: Grok · 已暂停
+        - article [ref=f1e149]:
+          - generic [ref=f1e150]:
+            - generic [ref=f1e151]: "10"
+            - heading "运行管理与诊断" [level=3] [ref=f1e152]
+            - generic [ref=f1e153]: 已有本地管理工具
+          - generic "运行管理与诊断：基础" [ref=f1e154]:
+            - generic [ref=f1e155]: "0"
+            - generic [ref=f1e156]: 基础
+            - generic [ref=f1e157]: 可用
+            - generic [ref=f1e158]: 成熟
+          - generic [ref=f1e159]:
+            - paragraph [ref=f1e160]: 有本地服务、日志、开发队列；本次补独立守护和工作位置日志。
+            - paragraph [ref=f1e161]: 还差：产品统一启动配置、长期运行和异常恢复的整体验收。
+          - generic [ref=f1e162]: Codex · 工作中
+      - generic [ref=f1e164]:
+        - generic [ref=f1e165]:
+          - generic [ref=f1e166]:
+            - heading "Codex 工作与日志" [level=2] [ref=f1e167]
+            - generic [ref=f1e168]: 工作中
+          - paragraph [ref=f1e169]: 9. 用户界面与人工纠正、10. 运行管理与诊断
+          - paragraph [ref=f1e170]: 正在验证新进度页和独立巡检
+          - paragraph [ref=f1e171]: 十模块四档、双方位置与日志已实现；37项测试通过。每分钟独立巡检已安装；PAUSE仍存在，不启动主线。
+          - generic [ref=f1e172]: 最近工作记录：2026/10/17 01:25:23
+          - generic "Codex最近事件日志" [ref=f1e173]:
+            - generic [ref=f1e174]:
+              - time [ref=f1e175]: 2026/10/17 01:25:23 · dashboard
+              - generic [ref=f1e176]: 完成模块四档和工作位置日志、每分钟独立巡检；37项测试通过，含用户暂停不重启/避免并发/限次恢复/陈旧状态拒绝。正在浏览器检查显示。
+            - generic [ref=f1e177]:
+              - time [ref=f1e178]: 2026/10/17 01:22:33 · dashboard
+              - generic [ref=f1e179]: 开始调整十模块四档进度、双方工作位置和日志、每分钟Grok守护；主线保持暂停。
+            - generic [ref=f1e180]:
+              - time [ref=f1e181]: 2026/10/17 00:59:12 · GB-008/GB-010
+              - generic [ref=f1e182]: 两技能和后台投影相关111测试/49子例通过，四角色独立门禁PASS；008验收完成，010后台完成。Grok单独010UI拥有HTML/试用说明，独立于005浏览器证据阻塞先实现页面；006必须等待010UI与005全部通过，不能提前交付。
+            - generic [ref=f1e183]:
+              - time [ref=f1e184]: 2026/10/16 23:56:01 · GB-008
+              - generic [ref=f1e185]: 用户授权Codex接管反间规则与测试：GB008引擎/模型/测试归Codex，Grok继续GB005保存恢复及后续页面，禁止同时写引擎或模型。010后台适配与页面的进一步归属待明确合同后分开。
+            - generic [ref=f1e186]:
+              - time [ref=f1e187]: 2026/10/16 23:48:21 · GB-007
+              - generic [ref=f1e188]: Codex已直接实现并验收英姿：160通过+54子例，独立门禁PASS。mark读取合同见GB008任务补充。007转ACCEPTED，008解锁；Grok先完成005实测证据再自主008。005刷新无frame先restore真实重读，不需要放宽key或等待设计确认。Codex交还007引擎/模型文件给后续008，自己不再同时写这些文件。
+            - generic [ref=f1e189]:
+              - time [ref=f1e190]: 2026/10/16 23:43:29 · GB-007
+              - generic [ref=f1e191]: 用户授权Codex直接接管英姿。已确认007 worker退出，当前守护idle。GB007所有allowed_files归Codex，GB008仍受依赖阻挡；Grok仅继续GB005 trial.html/docs录像试用说明，不碰引擎/模型/英姿测试。
+            - generic [ref=f1e192]:
+              - time [ref=f1e193]: 2026/10/16 23:40:31 · GB-007
+              - generic [ref=f1e194]: "本轮attempt-6仍因max turns reached结束（48轮），不是新断线；不再仅增加次数/重复派单。Codex实际只读运行python -X utf8 scripts/verify_trial_skill_mvp.py --skill yingzi：RUNTIME_GATE_NOT_MET: Skill branches must match precise IR nodes: limited.谋周瑜.skill_1。具体修复方向：源模型event_branches必须由world_model.skill_branches.branches_for(executable_ir)产生，resolution_links同样使用现有推导，不能手写旧分支或删除validate_branches；这只是第一个编译门禁，仍须验证0..3条件的DRAW一次捕获、回合标记过期和运行行为。先解决这一最小复现再考虑续跑，禁止无改动反复启动，尚无test_trial_yingzi_ir.py。"
+            - generic [ref=f1e195]:
+              - time [ref=f1e196]: 2026/10/16 23:29:38 · GB-007/GB-005
+              - generic [ref=f1e197]: 读实际失败日志两项均max turns reached，陈旧PROVIDER_RESTART_LIMIT不代表本轮断线。仅这两项各续一次48轮/10分钟，历史attempt/provider预算保留，前3工具指定验收并补实际缺口，禁止全仓测试。007确保DRAW捕获和turn-end清除，005真实browser证据。
+            - generic [ref=f1e198]:
+              - time [ref=f1e199]: 2026/10/16 23:09:30 · GB-009
+              - generic [ref=f1e200]: Codex独立运行指定tests/test_trial_roster_runtime.py + tests/test_runtime_compiler.py：26 passed,21 subtests passed in0.36s，offline网络0。已能确认实际代码修复跑通。不要反复扩大全仓回归，后续仅指定门禁/相关回归；完整技能/页面仍待后续。
+            - generic [ref=f1e201]:
+              - time [ref=f1e202]: 2026/10/16 23:04:03 · GB-009
+              - generic [ref=f1e203]: 直连实际任务12工具轮成功，已落盘哈希修复；12轮限额耗尽，没有网络错误。仅放宽此剩余测试交付为32轮/10分钟，一次续跑；保留历史计数。
+            - generic [ref=f1e204]:
+              - time [ref=f1e205]: 2026/10/16 23:02:36 · GB-009
+              - generic [ref=f1e206]: Codex具体反例：verify_runtime中digest_matches_index错误地要求content_sha256==index_sha256==file_sha256。运行索引保存canonical JSON内容哈希，不是带缩进文件字节哈希；3个已编译角色全部误判UNSUPPORTED。应对齐编译器/索引实际哈希定义，同时保留身份和内容篡改拒绝。请写正例3角色可执行及篡改拒绝测试，不要绕过校验。只修改你分配的trial_roster.py和测试文件，完成报告后退出。
+            - generic [ref=f1e207]:
+              - time [ref=f1e208]: 2026/10/16 22:53:17 · GB-009
+              - generic [ref=f1e209]: 用户明确要求处理好。重建失败上下文按正确OpenAI工具格式、max_tokens512在7.55秒返回200有效工具调用。SGS别名设置每次4096输出预算，上游等待由90改180秒，并记录安全的阶段/参数/异常类型（无正文/密钥），透明转发。仅做一次带明确差异的实际任务验证，不重置原累计探测上限。24项离线检查通过。
+            - generic [ref=f1e210]:
+              - time [ref=f1e211]: 2026/10/16 22:42:09 · GB-009
+              - generic [ref=f1e212]: 转发通道短序列通过但实际attempt6仍传输失败，不能宣称实际恢复/不能仅凭短探针放行当验收。保留已有trial_roster.py；未新增skill实现或测试报告。不再启动额外付费请求或清零累计预算。实际故障端尚未确定。
+            - generic [ref=f1e213]:
+              - time [ref=f1e214]: 2026/10/16 22:37:48 · GB-009
+              - generic [ref=f1e215]: 新会话并非唯一修复：原通道3次read+write已执行但最后回复reqwest失败（exit1）；同样5轮经本机HTTP1转发22.13s exit0且文件内容正确。同一模型/上游/密钥，转发0次自动重试、不记录正文/鉴权。已切worker别名，supervisor负责本地服务自恢复；本轮23项离线检查通过。真实任务再验证一次，不把探针成功说成整体恢复。
+            - generic [ref=f1e216]:
+              - time [ref=f1e217]: 2026/10/16 22:29:21 · GB-009
+              - generic [ref=f1e218]: 实际诊断：旧009历史264779bytes+工具定义53281bytes；精简新会话单write工具真实5.62秒成功，exit0。尚不能证明唯一故障根因。保留现有roster文件，改checkpoint_fresh与5个代码工具，不重放旧会话；只安排一次针对性修正后的任务启动，旧累计探测预算未清零。009先完成验收再进入007，避免再次把恢复空转当进展。
+            - generic [ref=f1e219]:
+              - time [ref=f1e220]: 2026/10/16 22:15:29
+              - generic [ref=f1e221]: 用户要求加快恢复。自动小探测间隔30/60/120秒，守护阻塞时每5秒检查。当前待探测提前至30秒内，保留auto_probes_used=2不清零；不改变token/timeout/每任务额外恢复2次上限，鉴权余额仍停。16项测试通过。
+            - generic [ref=f1e222]:
+              - time [ref=f1e223]: 2026/10/16 21:46:48 · GB-007
+              - generic [ref=f1e224]: 用户授权再次测试，8-token上限单次小请求实际返回OK。已恢复007/009原session并增加各一次恢复启动额度，未清空历史attempts或覆盖日志。后续断线先全局停止模型任务，5/15/30分钟最多3次小探测，通过才重启；自测有实质进展才补充探测预算，每任务额外恢复最多2次。
+            - generic [ref=f1e225]:
+              - time [ref=f1e226]: 2026/10/16 21:16:25 · GB-007
+              - generic [ref=f1e227]: 007和009各两次启动均在qiyuan chat/completions流中断，没有技能交付。已阻止同一接口继续消耗005等独立任务启动次数；没有推断余额/鉴权问题，保留队列/session。守护空闲不发模型请求，需确认服务恢复后解除全局阻断。
+        - generic [ref=f1e228]:
+          - generic [ref=f1e229]:
+            - heading "Grok 工作与日志" [level=2] [ref=f1e230]
+            - generic [ref=f1e231]: 已暂停
+          - paragraph [ref=f1e232]: 9. 用户界面与人工纠正
+          - paragraph [ref=f1e233]: 用户主动暂停。守护只检查，不启动开发。 上一轮因工具调用步数上限结束，尚未提交完整页面验收。
+          - paragraph
+          - generic [ref=f1e234]: 最近工作记录：2026/10/17 01:02:45 · GB-010UI
+          - generic "Grok最近事件日志" [ref=f1e235]:
+            - generic [ref=f1e236]:
+              - time [ref=f1e237]: 2026/10/17 01:25:21 · watchdog
+              - generic [ref=f1e238]: 用户主动暂停：仅巡检，不启动、不恢复任务。
+            - generic [ref=f1e239]:
+              - time [ref=f1e240]: 2026/10/17 01:02:46 · GB-010UI
+              - generic [ref=f1e241]: Resume from saved files; no rollback.
+            - generic [ref=f1e242]:
+              - time [ref=f1e243]: 2026/10/17 00:59:16 · GB-010UI
+              - generic [ref=f1e244]: Independent implementation started, 10-minute limit.
+            - generic [ref=f1e245]:
+              - time [ref=f1e246]: 2026/10/17 00:12:45 · GB-005
+              - generic [ref=f1e247]: Attempt limit reached; preserving work and stopping this dependency chain.
+            - generic [ref=f1e248]:
+              - time [ref=f1e249]: 2026/10/17 00:12:15 · GB-005
+              - generic [ref=f1e250]: Resume from saved files; no rollback.
+            - generic [ref=f1e251]:
+              - time [ref=f1e252]: 2026/10/17 00:02:14 · GB-005
+              - generic [ref=f1e253]: Independent implementation started, 10-minute limit.
+            - generic [ref=f1e254]:
+              - time [ref=f1e255]: 2026/10/16 23:57:44 · GB-005
+              - generic [ref=f1e256]: Attempt limit reached; preserving work and stopping this dependency chain.
+            - generic [ref=f1e257]:
+              - time [ref=f1e258]: 2026/10/16 23:57:14 · GB-005
+              - generic [ref=f1e259]: Resume from saved files; no rollback.
+            - generic [ref=f1e260]:
+              - time [ref=f1e261]: 2026/10/16 23:48:22 · GB-005
+              - generic [ref=f1e262]: Independent implementation started, 10-minute limit.
+            - generic [ref=f1e263]:
+              - time [ref=f1e264]: 2026/10/16 23:46:22 · GB-005
+              - generic [ref=f1e265]: Attempt limit reached; preserving work and stopping this dependency chain.
+            - generic [ref=f1e266]:
+              - time [ref=f1e267]: 2026/10/16 23:45:52 · GB-005
+              - generic [ref=f1e268]: Resume from saved files; no rollback.
+            - generic [ref=f1e269]:
+              - time [ref=f1e270]: 2026/10/16 23:43:30 · GB-005
+              - generic [ref=f1e271]: Independent implementation started, 10-minute limit.
+            - generic [ref=f1e272]:
+              - time [ref=f1e273]: 2026/10/16 23:41:55 · GB-005
+              - generic [ref=f1e274]: Attempt limit reached; preserving work and stopping this dependency chain.
+            - generic [ref=f1e275]:
+              - time [ref=f1e276]: 2026/10/16 23:41:25 · GB-005
+              - generic [ref=f1e277]: Resume from saved files; no rollback.
+            - generic [ref=f1e278]:
+              - time [ref=f1e279]: 2026/10/16 23:34:55 · GB-005
+              - generic [ref=f1e280]: Independent implementation started, 10-minute limit.
+            - generic [ref=f1e281]:
+              - time [ref=f1e282]: 2026/10/16 23:34:55 · GB-007
+              - generic [ref=f1e283]: Attempt limit reached; preserving work and stopping this dependency chain.
+            - generic [ref=f1e284]:
+              - time [ref=f1e285]: 2026/10/16 23:34:25 · GB-007
+              - generic [ref=f1e286]: Resume from saved files; no rollback.
+            - generic [ref=f1e287]:
+              - time [ref=f1e288]: 2026/10/16 23:29:38 · GB-007
+              - generic [ref=f1e289]: Independent implementation started, 10-minute limit.
+          - group [ref=f1e290]:
+            - generic "查看最近模型实际输出（保留原文）" [ref=f1e291] [cursor=pointer]
+      - generic [ref=f1e292]:
+        - heading "Grok 独立巡检与恢复" [level=2] [ref=f1e293]
+        - paragraph [ref=f1e294]: 巡检中 · 尊重用户暂停
+        - paragraph [ref=f1e295]: 用户主动暂停：仅巡检，不启动、不恢复任务。
+        - text: 上次巡检：2026/10/17 01:27:21 · 下一次计划：2026/10/17 01:28:21
+        - paragraph [ref=f1e296]: 每1分钟本地检查；任务运行上限10分钟。用户暂停、鉴权/余额错误、重试额度耗尽、代码失败不会被当作普通断线强行重启。Codex没有额度时，本地守护仍可运行；不会自动增加开发范围或重置计费请求预算。
+      - alert
+  - banner [ref=e3]:
+    - generic [ref=e4]: 本地试用 / 真实录像
+    - heading "录像牌局：读帧、纠正、看条件提示" [level=1] [ref=e5]
+    - paragraph [ref=e6]: 按“录像 → 手动纠正 → 建议”三列顺序操作。识别结果始终是候选，只有你的手动确认才作为建议依据。
+  - main [ref=e7]:
+    - region [ref=e8]:
+      - heading "一、录像与当前帧" [level=2] [ref=e9]
+      - generic [ref=e10]:
+        - generic [ref=e11]:
+          - generic [ref=e12]: 录像
+          - combobox "录像" [ref=e13]:
+            - option "请选择录像…" [selected]
+            - option "06b592915bd41c9602c3ab9258446797.mp4"
+            - option "1d5c3478998485b40c1f8a399d344d42.mp4"
+            - option "20e938f007c6bac42124c2837fc0ff36.mp4"
+            - option "56c547b6e0637e0501b40013c81b52cc.mp4"
+            - option "5ec1410fe2fea0918818f9c8f640273c.mp4"
+            - option "6409af2b9097366bff85d37e94dbb7ea.mp4"
+            - option "77d982182c5e2bca1d4358fc4a5683e9.mp4"
+            - option "8ad1637639f8e85c7cd60283d2a2afcf.mp4"
+            - option "a4741e4f1cf4beec8b337039cf1380c5.mp4"
+            - option "b64bd4101f38f09fb84bd00a3e08efb9.mp4"
+            - option "c93108554ad92d98e6e4a4747db7e9de.mp4"
+            - option "e3403840cbe7840ef5c5e54713ed95f3.mp4"
+        - button "刷新列表" [ref=e15] [cursor=pointer]
+      - generic [ref=e17]:
+        - generic [ref=e18]:
+          - generic [ref=e19]: 定位时间（秒）
+          - spinbutton "定位时间（秒）" [ref=e20]
+        - button "跳到该时间" [ref=e22] [cursor=pointer]
+        - button "读取当前画面" [ref=e24] [cursor=pointer]
+      - paragraph [ref=e25]: 录像可用内置进度条与播放按钮自行定位；上面的定位框只用于精确跳转。重新读数会重置右侧手动表单。
+      - generic [ref=e26]:
+        - img "当前帧截图，读取后显示" [ref=e27]
+        - paragraph [ref=e28]: 尚未读取画面。选好录像并把进度停到要分析的瞬间，再点“读取当前画面”。
+      - status [ref=e29]: 录像列表已加载：12 段录像，牌名 43 条，已支持算法的基础牌 28 种。
+    - region [ref=e30]:
+      - heading "二、手动纠正" [level=2] [ref=e31]
+      - generic [ref=e32]:
+        - heading "我的手牌" [level=3] [ref=e33]
+        - paragraph [ref=e34]: 每张牌的名称须核对；花色与点数可以留空，相关限制仍需自行确认。
+        - table [ref=e35]:
+          - rowgroup [ref=e36]:
+            - row [ref=e37]:
+              - columnheader "名称" [ref=e38]
+              - columnheader "花色" [ref=e39]
+              - columnheader "点数" [ref=e40]
+              - columnheader [ref=e41]
+          - rowgroup [ref=e42]:
+            - row [ref=e43]:
+              - cell [ref=e44]:
+                - combobox "牌名" [ref=e45]
+              - cell "不填" [ref=e46]:
+                - combobox "花色" [ref=e47]:
+                  - option "不填" [selected]
+                  - option "黑桃"
+                  - option "梅花"
+                  - option "红桃"
+                  - option "方块"
+              - cell [ref=e48]:
+                - spinbutton "点数" [ref=e49]
+              - cell [ref=e50]:
+                - button "删除" [ref=e51] [cursor=pointer]
+        - generic [ref=e52]:
+          - button "添加一张" [ref=e53] [cursor=pointer]
+          - button "从候选逐张添加" [disabled] [ref=e54]
+          - generic [ref=e55]: 候选不会自动确认；提交前请核对所有牌名。
+      - generic [ref=e56]:
+        - heading "四人状态" [level=3] [ref=e57]
+        - paragraph [ref=e58]: 位置固定：P1 自己、P2 上方、P3 左侧、P4 右侧。阵营必须你自己确认，页面不会按显示顺序推断。体力、上限、手数留空表示未知，需要在出建议前补齐。
+        - table [ref=e59]:
+          - rowgroup [ref=e60]:
+            - row [ref=e61]:
+              - columnheader "位置 / 角色" [ref=e62]
+              - columnheader "武将（可编辑）" [ref=e63]
+              - columnheader "体力" [ref=e64]
+              - columnheader "上限" [ref=e65]
+              - columnheader "手数" [ref=e66]
+              - columnheader "阵营" [ref=e67]
+              - columnheader "范围" [ref=e68]
+              - columnheader "装备" [ref=e69]
+              - columnheader "连环" [ref=e70]
+          - rowgroup [ref=e71]:
+            - row [ref=e72]:
+              - cell "P1 自己" [ref=e73]:
+                - text: P1
+                - generic [ref=e74]: 自己
+              - cell [ref=e75]:
+                - combobox "自己武将" [ref=e76]
+              - cell [ref=e77]:
+                - spinbutton "自己体力" [ref=e78]
+              - cell [ref=e79]:
+                - spinbutton "自己上限" [ref=e80]
+              - cell [ref=e81]:
+                - spinbutton "自己手数" [ref=e82]
+              - cell "未确认" [ref=e83]:
+                - combobox "自己阵营" [ref=e84]:
+                  - option "未确认" [selected]
+                  - option "0 我方"
+                  - option "1 对方"
+              - cell [ref=e85]:
+                - checkbox "自己在你的攻击范围内" [ref=e87]
+              - cell [ref=e88]:
+                - textbox "自己装备" [ref=e89]:
+                  - /placeholder: 无则留空
+              - cell [ref=e90]:
+                - checkbox "自己连环" [ref=e91]
+            - row [ref=e92]:
+              - cell "P2 上方" [ref=e93]:
+                - text: P2
+                - generic [ref=e94]: 上方
+              - cell [ref=e95]:
+                - combobox "上方武将" [ref=e96]
+              - cell [ref=e97]:
+                - spinbutton "上方体力" [ref=e98]
+              - cell [ref=e99]:
+                - spinbutton "上方上限" [ref=e100]
+              - cell [ref=e101]:
+                - spinbutton "上方手数" [ref=e102]
+              - cell "未确认" [ref=e103]:
+                - combobox "上方阵营" [ref=e104]:
+                  - option "未确认" [selected]
+                  - option "0 我方"
+                  - option "1 对方"
+              - cell [ref=e105]:
+                - checkbox "上方在你的攻击范围内" [ref=e107]
+              - cell [ref=e108]:
+                - textbox "上方装备" [ref=e109]:
+                  - /placeholder: 无则留空
+              - cell [ref=e110]:
+                - checkbox "上方连环" [ref=e111]
+            - row [ref=e112]:
+              - cell "P3 左侧" [ref=e113]:
+                - text: P3
+                - generic [ref=e114]: 左侧
+              - cell [ref=e115]:
+                - combobox "左侧武将" [ref=e116]
+              - cell [ref=e117]:
+                - spinbutton "左侧体力" [ref=e118]
+              - cell [ref=e119]:
+                - spinbutton "左侧上限" [ref=e120]
+              - cell [ref=e121]:
+                - spinbutton "左侧手数" [ref=e122]
+              - cell "未确认" [ref=e123]:
+                - combobox "左侧阵营" [ref=e124]:
+                  - option "未确认" [selected]
+                  - option "0 我方"
+                  - option "1 对方"
+              - cell [ref=e125]:
+                - checkbox "左侧在你的攻击范围内" [ref=e127]
+              - cell [ref=e128]:
+                - textbox "左侧装备" [ref=e129]:
+                  - /placeholder: 无则留空
+              - cell [ref=e130]:
+                - checkbox "左侧连环" [ref=e131]
+            - row [ref=e132]:
+              - cell "P4 右侧" [ref=e133]:
+                - text: P4
+                - generic [ref=e134]: 右侧
+              - cell [ref=e135]:
+                - combobox "右侧武将" [ref=e136]
+              - cell [ref=e137]:
+                - spinbutton "右侧体力" [ref=e138]
+              - cell [ref=e139]:
+                - spinbutton "右侧上限" [ref=e140]
+              - cell [ref=e141]:
+                - spinbutton "右侧手数" [ref=e142]
+              - cell "未确认" [ref=e143]:
+                - combobox "右侧阵营" [ref=e144]:
+                  - option "未确认" [selected]
+                  - option "0 我方"
+                  - option "1 对方"
+              - cell [ref=e145]:
+                - checkbox "右侧在你的攻击范围内" [ref=e147]
+              - cell [ref=e148]:
+                - textbox "右侧装备" [ref=e149]:
+                  - /placeholder: 无则留空
+              - cell [ref=e150]:
+                - checkbox "右侧连环" [ref=e151]
+        - paragraph [ref=e152]: “范围”指该角色当前是否在你的攻击范围内。装备用逗号分隔，使用实际牌名，例如：赤兔、八卦阵；没有装备请留空。连环状态也须核对。
+      - generic [ref=e153]:
+        - heading "技能区（英姿 · 反间）" [level=3] [ref=e154]
+        - paragraph [ref=e155]: 本区默认全部留空，表示尚未确认，不会被当成 0。只有你逐项核对后才会作为技能建议的依据。英姿加成在摸牌时已结算，不能拿当前手牌回推；反间次数要算上当前这次已摸的牌。
+        - generic [ref=e156]:
+          - generic [ref=e157]:
+            - generic [ref=e158]: 本回合摸牌时已结算的英姿加成（0～3，未知留空）
+            - spinbutton "本回合摸牌时已结算的英姿加成（0～3，未知留空）" [ref=e159]
+          - generic [ref=e160]:
+            - generic [ref=e161]: 本回合已发动反间次数（0～4，含当前已摸的这次）
+            - spinbutton "本回合已发动反间次数（0～4，含当前已摸的这次）" [ref=e162]
+        - generic [ref=e163]:
+          - generic [ref=e164]:
+            - generic [ref=e165]: 反间步骤
+            - combobox "反间步骤" [ref=e166]:
+              - option "未知（不提交技能建议）" [selected]
+              - option "DECLARE 宣告发动，尚未摸牌"
+              - option "REVEAL 摸牌后的展示步骤"
+          - generic [ref=e167]:
+            - generic [ref=e168]: 本次反间目标
+            - combobox "本次反间目标" [ref=e169]:
+              - option "未知" [selected]
+              - option "P2 上方"
+              - option "P3 左侧"
+              - option "P4 右侧"
+        - generic [ref=e170]:
+          - generic [ref=e171]:
+            - generic [ref=e172]: 本次新摸到的那张牌（手牌第几张，从 1 开始）
+            - spinbutton "本次新摸到的那张牌（手牌第几张，从 1 开始）" [ref=e173]
+          - generic [ref=e174]:
+            - generic [ref=e175]: 本次展示的两张牌（手牌第几张，逗号分隔，如 2,3）
+            - textbox "本次展示的两张牌（手牌第几张，逗号分隔，如 2,3）" [ref=e176]:
+              - /placeholder: 未知留空
+        - paragraph [ref=e177]: 手牌序号从 1 开始，按上面“我的手牌”的行序数。展示两张必须是两张不同的、且包含本次新摸到的那张。
+      - generic [ref=e178]:
+        - heading "保存与恢复本次纠正" [level=3] [ref=e179]
+        - paragraph [ref=e180]: 保存写在这台电脑的浏览器 localStorage，只触发本地保存：不发模型请求，也不上传录像或截图。恢复时会先切回同一段录像并真实重读该时间点，不会复用旧帧标识，两项确认会被取消，任何旧建议一律作废；重读成功后才填回你保存的手动内容，之后仍需你重新勾选两项确认才会请求建议。
+        - generic [ref=e181]:
+          - button "保存本次纠正" [ref=e182] [cursor=pointer]
+          - button "恢复已保存纠正" [ref=e183] [cursor=pointer]
+        - generic [ref=e184]: 本机还没有保存过纠正。
+      - generic [ref=e185]:
+        - heading "提交前确认" [level=3] [ref=e186]
+        - generic [ref=e187]:
+          - generic [ref=e188]:
+            - text: 本阶段已用杀次数
+            - spinbutton "本阶段已用杀次数" [ref=e189]
+          - generic [ref=e190]:
+            - text: 本回合已用酒次数
+            - spinbutton "本回合已用酒次数" [ref=e191]
+        - generic [ref=e192]:
+          - checkbox "确认手牌已核对" [ref=e193]
+          - generic [ref=e194]: 确认手牌已核对
+        - generic [ref=e195]:
+          - checkbox "确认上方技能区（英姿加成、反间次数、步骤、目标、新牌与展示牌）都是按真实画面人工确认的，没有依赖自动识别或对隐藏信息的推断" [ref=e196]
+          - generic [ref=e197]: 确认上方技能区（英姿加成、反间次数、步骤、目标、新牌与展示牌）都是按真实画面人工确认的，没有依赖自动识别或对隐藏信息的推断
+        - generic [ref=e198]:
+          - checkbox "我正在出牌；本次只分析基础牌。反间本身是目标参与的技能流程，不是自动识别出的阶段，需你人工确认：只有在你确实处于自己的出牌阶段，或正处在反间的宣告 / 展示步骤时才能勾选" [ref=e199]
+          - generic [ref=e200]: 我正在出牌；本次只分析基础牌。反间本身是目标参与的技能流程，不是自动识别出的阶段，需你人工确认：只有在你确实处于自己的出牌阶段，或正处在反间的宣告 / 展示步骤时才能勾选
+        - paragraph [ref=e201]: 两项确认都勾选后才能请求建议
+        - generic [ref=e202]:
+          - button "给出建议" [disabled] [ref=e203]
+          - button "放弃本次手动修改" [disabled] [ref=e204]
+        - paragraph [ref=e205]: “放弃本次手动修改”会把第二列恢复成这一帧的候选值与初始状态。修改任意字段都会让右侧已有建议标记为过期，需要重新请求。
+      - group [ref=e206]:
+        - generic "查看将提交的原始数据" [ref=e207] [cursor=pointer]
+    - region [ref=e208]:
+      - heading "三、建议" [level=2] [ref=e209]
+      - paragraph [ref=e211]: 还没有建议。完成前两列并勾选两项确认后，点“给出建议”。

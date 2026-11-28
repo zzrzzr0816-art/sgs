@@ -1,0 +1,164 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/竹/刘伶",
+  "general_id": "limited.刘伶",
+  "display_name": "刘伶",
+  "package": "限定",
+  "category": "竹",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "醉",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "限定",
+      "sub": "竹",
+      "name": "刘伶",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "醉",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/限定/竹/刘伶.txt",
+    "sha256": "09947a11f99df267c994f50ec250296989bfa3f3a03e89da92fd59c72b136ac4",
+    "raw_text": "刘伶\r\n\r\n【酒颂】 你可以将一张锦囊牌当【酒】使用。当一名角色使用【酒】时，你获得一个\"醉\"标记。（\"醉\"的数量至多为3）\r\n【酕醄】 酕（máo）醄（táo），其他角色使用基本牌或非延时锦囊牌指定唯一目标时，你可以弃置1个\"醉\"标记，令此牌改为随机指定一个目标（不受距离限制）。若此法未成功改变牌的目标，则你从牌堆中随机获得一张锦囊牌（每回合限一张）。\r\n【避仕】 锁定技，你不能被选择为伤害类锦囊牌的目标。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.刘伶.skill_1",
+      "name": "酒颂",
+      "source_text": "你可以将一张锦囊牌当【酒】使用。当一名角色使用【酒】时，你获得一个\"醉\"标记。（\"醉\"的数量至多为3）",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/竹/刘伶.txt",
+          "source_sha256": "09947a11f99df267c994f50ec250296989bfa3f3a03e89da92fd59c72b136ac4",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "limited.刘伶.skill_2",
+      "name": "酕醄",
+      "source_text": "酕（máo）醄（táo），其他角色使用基本牌或非延时锦囊牌指定唯一目标时，你可以弃置1个\"醉\"标记，令此牌改为随机指定一个目标（不受距离限制）。若此法未成功改变牌的目标，则你从牌堆中随机获得一张锦囊牌（每回合限一张）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/竹/刘伶.txt",
+          "source_sha256": "09947a11f99df267c994f50ec250296989bfa3f3a03e89da92fd59c72b136ac4",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "limited.刘伶.skill_3",
+      "name": "避仕",
+      "source_text": "锁定技，你不能被选择为伤害类锦囊牌的目标。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/竹/刘伶.txt",
+          "source_sha256": "09947a11f99df267c994f50ec250296989bfa3f3a03e89da92fd59c72b136ac4",
+          "line_start": 5
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "damage"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

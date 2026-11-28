@@ -1,0 +1,168 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "神话/神/神孙策",
+  "general_id": "myth.神孙策",
+  "display_name": "神孙策",
+  "package": "神话",
+  "category": "神",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 1,
+    "max_hp": 6,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "平定",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "神话",
+      "sub": "神",
+      "name": "神孙策",
+      "hp": 1,
+      "max": 6,
+      "armor": 0,
+      "marks": "平定",
+      "note": "开局1血上限6"
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/神话/神/神孙策.txt",
+    "sha256": "9dab7dd258412765f32a9450ab61ccc5b946e0f3de2d4a71a0f80f22c2c0273b",
+    "raw_text": "神孙策\r\n\r\n【英霸】 出牌阶段限一次，你可以选择一名体力值上限大于1的其他角色，令其减少1点体力值上限并获得“平定”标记，然后你减少1点体力值上限。你对拥有“平定”标记的角色使用牌没有距离限制。\r\n【覆海】 锁定技，拥有“平定”标记的角色不能响应你对其使用的牌。你使用牌指定有“平定”标记的角色为目标时，你摸一张牌（每回合你至多以此法获得两张牌）。拥有“平定”标记的角色死亡时，你增加X点体力值上限并摸X张牌（X为其拥有的“平定”标记数）。\r\n【冯河】 冯[píng]河，锁定技，你的手牌数上限等于已损失体力值。当你受到其他角色造成的伤害时，若你有手牌且体力上限大于1，则防止本次伤害，然后减少1点体力值上限并将1张手牌交给一名其他角色，然后若你拥有技能“英霸”，令伤害来源获得1个“平定”标记。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myth.神孙策.skill_1",
+      "name": "英霸",
+      "source_text": "出牌阶段限一次，你可以选择一名体力值上限大于1的其他角色，令其减少1点体力值上限并获得“平定”标记，然后你减少1点体力值上限。你对拥有“平定”标记的角色使用牌没有距离限制。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/神话/神/神孙策.txt",
+          "source_sha256": "9dab7dd258412765f32a9450ab61ccc5b946e0f3de2d4a71a0f80f22c2c0273b",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move",
+        "hp",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myth.神孙策.skill_2",
+      "name": "覆海",
+      "source_text": "锁定技，拥有“平定”标记的角色不能响应你对其使用的牌。你使用牌指定有“平定”标记的角色为目标时，你摸一张牌（每回合你至多以此法获得两张牌）。拥有“平定”标记的角色死亡时，你增加X点体力值上限并摸X张牌（X为其拥有的“平定”标记数）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/神话/神/神孙策.txt",
+          "source_sha256": "9dab7dd258412765f32a9450ab61ccc5b946e0f3de2d4a71a0f80f22c2c0273b",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move",
+        "hp",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "myth.神孙策.skill_3",
+      "name": "冯河",
+      "source_text": "冯[píng]河，锁定技，你的手牌数上限等于已损失体力值。当你受到其他角色造成的伤害时，若你有手牌且体力上限大于1，则防止本次伤害，然后减少1点体力值上限并将1张手牌交给一名其他角色，然后若你拥有技能“英霸”，令伤害来源获得1个“平定”标记。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/神话/神/神孙策.txt",
+          "source_sha256": "9dab7dd258412765f32a9450ab61ccc5b946e0f3de2d4a71a0f80f22c2c0273b",
+          "line_start": 5
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_move",
+        "damage",
+        "hp"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

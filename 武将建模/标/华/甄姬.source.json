@@ -1,0 +1,315 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "标/华/甄姬",
+  "general_id": "standard.zhen_ji",
+  "display_name": "甄姬",
+  "package": "标",
+  "category": "华",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": "female",
+    "gender_evidence": "user_confirmed_20261007",
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "标",
+      "sub": "华",
+      "name": "甄姬",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/标/华/甄姬.txt",
+    "sha256": "a1298ed8d8baeee9f6a2ecfb4aaa4aa5929eab02f9254a6def9226cb3337d1f9",
+    "raw_text": "甄姬\r\n\r\n【洛神】 准备阶段可判定：若为黑色，则获得之，并可重复此流程。\r\n【倾国】 你可以将一张黑色手牌当【闪】使用或打出。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.zhen_ji.skill_1",
+      "name": "洛神",
+      "source_text": "准备阶段可判定：若为黑色，则获得之，并可重复此流程。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/标/华/甄姬.txt",
+          "source_sha256": "a1298ed8d8baeee9f6a2ecfb4aaa4aa5929eab02f9254a6def9226cb3337d1f9",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "PHASE_START_PREPARE",
+        "optional": true,
+        "when": {
+          "op": "EQ",
+          "args": [
+            {
+              "ref": "event.source"
+            },
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "JUDGE_WHILE",
+            "condition": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "judgment.color"
+                },
+                "black"
+              ]
+            },
+            "success": [
+              {
+                "op": "GAIN_LAST_JUDGMENT",
+                "player": {
+                  "ref": "owner"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "PHASE_START_PREPARE"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_move",
+        "judgment"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "OPTIONAL_TRIGGER",
+        "triggers": [
+          "PHASE_START_PREPARE"
+        ],
+        "conditions": [
+          "source=owner"
+        ],
+        "costs": [],
+        "targets": [],
+        "effects": [
+          "judge; if black gain judgment card",
+          "may repeat while black; stop on red/pass"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "a1298ed8d8baeee9f6a2ecfb4aaa4aa5929eab02f9254a6def9226cb3337d1f9",
+        "activation_type": "TRIGGERED_OPTIONAL",
+        "timing": [
+          {
+            "event": "PHASE_START_PREPARE"
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_PREPARE"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "rule_notes": [
+        "自己准备阶段开始时可进行判定，黑色可获得当前判定牌并选择继续，非黑色停止；每次继续均是新判定。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "d5bc286991c73f2af3e14636e75637f9214bb4ca2db0d14bb98c1b981fd821bb",
+        "notes_sha256": "8367609e3b1231d63a6567fcdcd126a1b323b29557eb895a82dd56c2c250ceaa"
+      },
+      "resolution_links": [
+        {
+          "ir_path": [
+            "effects",
+            0
+          ],
+          "flow": "JUDGMENT_REPEAT"
+        }
+      ]
+    },
+    {
+      "skill_id": "standard.zhen_ji.skill_2",
+      "name": "倾国",
+      "source_text": "你可以将一张黑色手牌当【闪】使用或打出。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/标/华/甄姬.txt",
+          "source_sha256": "a1298ed8d8baeee9f6a2ecfb4aaa4aa5929eab02f9254a6def9226cb3337d1f9",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "conversion": {
+          "zones": [
+            "HAND"
+          ],
+          "count": 1,
+          "color": "black",
+          "outputs": [
+            "闪"
+          ],
+          "attribute_policy": {
+            "suit_policy": "NONE",
+            "rank_policy": "UNRESOLVED",
+            "color_policy": "MATERIAL_COLOR_AGREEMENT"
+          }
+        }
+      },
+      "activation_type": "TRANSFORMATION",
+      "timing": [
+        {
+          "event": "RESPONSE_WINDOW_OPEN",
+          "responses": [
+            "闪"
+          ]
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "CONVERSION",
+        "triggers": [
+          "RESPONSE_WINDOW_OPEN"
+        ],
+        "conditions": [
+          "one black hand card"
+        ],
+        "costs": [
+          "one own hand subcard"
+        ],
+        "targets": [],
+        "effects": [
+          "virtual 闪; suit absent; rank deferred until specific rule"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "a1298ed8d8baeee9f6a2ecfb4aaa4aa5929eab02f9254a6def9226cb3337d1f9",
+        "activation_type": "TRANSFORMATION",
+        "timing": [
+          {
+            "event": "RESPONSE_WINDOW_OPEN",
+            "responses": [
+              "闪"
+            ]
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRANSFORMATION",
+          "timing": {
+            "event": "RESPONSE_WINDOW_OPEN",
+            "responses": [
+              "闪"
+            ]
+          },
+          "ir_path": [
+            "conversion"
+          ],
+          "optional": true,
+          "outputs": [
+            "闪"
+          ],
+          "guards": [
+            "IS_WINDOW_RESPONDER",
+            "REQUESTED_RESPONSE_MATCHES"
+          ]
+        }
+      ],
+      "rule_notes": [
+        "选择1张黑色手牌转化为闪，只能在允许闪的响应窗口使用；不是主动出闪。",
+        "本版转化牌无花色，点数标记未裁定；颜色按有效材料颜色一致性计算，不从实体材料自动继承花色或点数。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "3531cabe8825025acb6bd09684a6f6d89fc4842976d464aaa4dea71a52b56f75",
+        "notes_sha256": "bb70386e46930824a2a4496782c642b0e0d426a929a2c1fc58cae7e8141a155a"
+      },
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": "runtime-character/1.0",
+  "template_id": "标/华/小乔",
+  "general_id": "standard.xiao_qiao",
+  "execution_status": "EXECUTABLE",
+  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":"female","faction":null},
+  "skills": [
+    {"skill_id":"standard.xiao_qiao.skill_1","name":"天香","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"DAMAGE_RECEIVING"}],"optional":true,"priority":0,"executable_ir":{"stage":"DAMAGE_RECEIVING","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},{"op":"GT","args":[{"op":"HEART_HAND_COUNT","args":[{"ref":"owner"}]},0]}]},"choice_cards":{"zones":["HAND"],"min":1,"max":1,"suit":"heart"},"effects":[{"op":"DISCARD_SELECTED"},{"op":"TRANSFER_DAMAGE_TO_CHOSEN_OTHER"},{"op":"POST_DAMAGE_LOST_HP_DRAW"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"DAMAGE_RECEIVING"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"choice_cards":["choice_cards"],"effects":["effects"]}}],"resolution_links":[{"ir_path":["effects",2],"flow":"POST_DAMAGE_DRAW"}],"rule_notes":["在伤害应用前弃1张有效红桃手牌并转移当前伤害；不是额外创造一份并保留原伤害。","受转移者先完成伤害及濒死救援，存活才按最终已损失体力摸牌，死亡不摸。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_SELECTION","selector":{"zones":["HAND"],"min":1,"max":1,"suit":"heart"},"mandatory":true,"ir_path":["choice_cards"]}]}},
+    {"skill_id":"standard.xiao_qiao.skill_2","name":"红颜","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"LOCKED","timing":[{"event":"CARD_PROPERTY_QUERY"}],"optional":false,"priority":0,"executable_ir":{"card_properties":[{"property":"suit","from":"spade","to":"heart"}]},"event_branches":[{"branch_id":"B00","activation_type":"LOCKED","timing":{"event":"CARD_PROPERTY_QUERY","property":"suit"},"ir_path":["card_properties",0],"optional":false}],"resolution_links":[],"rule_notes":["黑桃改为红桃属于有效花色修改；读取有效属性，不能只看牌面印刷花色；以各具体技能的适用范围和例外为准。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"ATTRIBUTE_SYNERGY","selector":{"attribute":"suit","from":"spade","to":"heart"},"mandatory":false,"ir_path":["card_properties",0]}]}}
+  ]
+}

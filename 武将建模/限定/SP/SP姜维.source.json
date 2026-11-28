@@ -1,0 +1,261 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/SP/SP姜维",
+  "general_id": "limited.SP姜维",
+  "display_name": "SP姜维",
+  "package": "限定",
+  "category": "SP",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "限定",
+      "sub": "SP",
+      "name": "SP姜维",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/限定/SP/SP姜维.txt",
+    "sha256": "b234158915e5ca54e93bc05e5c2b413b21618c4df39b4267be657d51df5d24f9",
+    "raw_text": "SP姜维\r\n\r\n【困奋】 结束阶段，你可以失去1点体力，然后摸两张牌。\r\n【逢亮】 觉醒技，当你进入濒死状态时，你减1点体力上限并将体力回复至3点，然后获得技能\"[挑衅]\"。\r\n【挑衅】 出牌阶段限一次，你可以选择一名其他角色，然后除非该角色对你使用一张【杀】（须可指定你为杀的合法目标），否则你弃置其一张牌。\r\n（注：[挑衅]为【逢亮】觉醒后获得的技能，描述取自单独技能截图。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.SP姜维.skill_1",
+      "name": "困奋",
+      "source_text": "结束阶段，你可以失去1点体力，然后摸两张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/SP/SP姜维.txt",
+          "source_sha256": "b234158915e5ca54e93bc05e5c2b413b21618c4df39b4267be657d51df5d24f9",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "PHASE_START_FINISH",
+        "optional": true,
+        "when": {
+          "op": "EQ",
+          "args": [
+            {
+              "ref": "event.source"
+            },
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "KUNFEN"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "PHASE_START_FINISH"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_FINISH"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "limited.SP姜维.skill_2",
+      "name": "逢亮",
+      "source_text": "觉醒技，当你进入濒死状态时，你减1点体力上限并将体力回复至3点，然后获得技能\"[挑衅]\"。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/SP/SP姜维.txt",
+          "source_sha256": "b234158915e5ca54e93bc05e5c2b413b21618c4df39b4267be657d51df5d24f9",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "DYING_ENTER",
+        "optional": false,
+        "limit": 1,
+        "limit_scope": "MATCH",
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "LIVING",
+              "args": [
+                {
+                  "ref": "owner"
+                }
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "FENGLIANG",
+            "skill": "limited.SP姜维.skill_3"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_MANDATORY",
+      "timing": [
+        {
+          "event": "DYING_ENTER"
+        }
+      ],
+      "optional": false,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "DYING_ENTER"
+          },
+          "ir_path": [],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "MATCH",
+            "increment": "ON_ACCEPTED_ACTIVATION"
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "limited.SP姜维.skill_3",
+      "name": "挑衅",
+      "source_text": "出牌阶段限一次，你可以选择一名其他角色，然后除非该角色对你使用一张【杀】（须可指定你为杀的合法目标），否则你弃置其一张牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/SP/SP姜维.txt",
+          "source_sha256": "b234158915e5ca54e93bc05e5c2b413b21618c4df39b4267be657d51df5d24f9",
+          "line_start": 5
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "limit": 1,
+        "limit_scope": "PHASE",
+        "target": {
+          "other": true
+        },
+        "effects": [
+          {
+            "op": "TAOXIN"
+          }
+        ]
+      },
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "SELECTED_TARGETS_LIVING"
+          ],
+          "bindings": {
+            "target": [
+              "target"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "PHASE"
+          }
+        }
+      ],
+      "resolution_links": [],
+      "granted_only": true
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

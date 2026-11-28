@@ -1,0 +1,10 @@
+{
+  "schema_version": "runtime-character/1.0",
+  "template_id": "界限/将3界/界朱然",
+  "general_id": "boundary.界朱然",
+  "execution_status": "EXECUTABLE",
+  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
+  "skills": [
+    {"skill_id":"boundary.界朱然.skill_1","name":"胆守","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"TARGET_CONFIRMED"},{"event":"TURN_START"},{"event":"PHASE_START_FINISH"}],"optional":false,"priority":0,"executable_ir":{"listeners":[{"stage":"TARGET_CONFIRMED","optional":false,"persistent_rule":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},{"op":"NE","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"NE","args":[{"ref":"event.source"},null]}]},"effects":[{"op":"DANSHOU_HIT"}]},{"stage":"TURN_START","optional":false,"persistent_rule":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"DANSHOU_RESET"}]},{"stage":"PHASE_START_FINISH","optional":false,"persistent_rule":true,"when":{"op":"AND","args":[{"op":"NE","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"NE","args":[{"ref":"event.source"},null]}]},"effects":[{"op":"DANSHOU_RESOLVE"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"TARGET_CONFIRMED"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"TURN_START"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}},{"branch_id":"B02","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"PHASE_START_FINISH"},"ir_path":["listeners",2],"optional":false,"bindings":{"when":["listeners",2,"when"],"effects":["listeners",2,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
+  ]
+}

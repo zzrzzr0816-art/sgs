@@ -1,0 +1,300 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "界限/风界/界张角",
+  "general_id": "boundary.界张角",
+  "display_name": "界张角",
+  "package": "界限",
+  "category": "风界",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "界限",
+      "sub": "风界",
+      "name": "界张角",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/界限/风界/界张角.txt",
+    "sha256": "a1da4b441cf608045701f0e5c6c7df69a933fa7483a6a8547f37c0e082956627",
+    "raw_text": "界张角\r\n\r\n【雷击】 你使用或打出【闪】时，可以令一名其他角色进行判定，若结果为：黑桃，你对其造成2点雷电伤害；梅花，你回复1点体力，并对其造成1点雷电伤害。\r\n【鬼道】 当一名角色的判定牌生效前，你可以打出一张黑色牌替换之。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "boundary.界张角.skill_1",
+      "name": "雷击",
+      "source_text": "你使用或打出【闪】时，可以令一名其他角色进行判定，若结果为：黑桃，你对其造成2点雷电伤害；梅花，你回复1点体力，并对其造成1点雷电伤害。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/界限/风界/界张角.txt",
+          "source_sha256": "a1da4b441cf608045701f0e5c6c7df69a933fa7483a6a8547f37c0e082956627",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "listeners": [
+          {
+            "stage": "CARD_USING",
+            "optional": true,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.payload.card_view.name"
+                    },
+                    "闪"
+                  ]
+                }
+              ]
+            },
+            "choice_target": {
+              "living": true,
+              "other": true
+            },
+            "effects": [
+              {
+                "op": "JIE_LEIJI"
+              }
+            ]
+          },
+          {
+            "stage": "CARD_PLAYING",
+            "optional": true,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.payload.card_view.name"
+                    },
+                    "闪"
+                  ]
+                }
+              ]
+            },
+            "choice_target": {
+              "living": true,
+              "other": true
+            },
+            "effects": [
+              {
+                "op": "JIE_LEIJI"
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "CARD_USING"
+        },
+        {
+          "event": "CARD_PLAYING"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "CARD_USING"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "choice_target": [
+              "listeners",
+              0,
+              "choice_target"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "CARD_PLAYING"
+          },
+          "ir_path": [
+            "listeners",
+            1
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              1,
+              "when"
+            ],
+            "choice_target": [
+              "listeners",
+              1,
+              "choice_target"
+            ],
+            "effects": [
+              "listeners",
+              1,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": []
+    },
+    {
+      "skill_id": "boundary.界张角.skill_2",
+      "name": "鬼道",
+      "source_text": "当一名角色的判定牌生效前，你可以打出一张黑色牌替换之。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/界限/风界/界张角.txt",
+          "source_sha256": "a1da4b441cf608045701f0e5c6c7df69a933fa7483a6a8547f37c0e082956627",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "JUDGMENT_REPLACE",
+        "optional": true,
+        "when": {
+          "op": "GT",
+          "args": [
+            {
+              "op": "OWN_CARD_COUNT",
+              "args": [
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            0
+          ]
+        },
+        "choice_cards": {
+          "zones": [
+            "HAND",
+            "EQUIPMENT"
+          ],
+          "min": 1,
+          "max": 1,
+          "color": "black"
+        },
+        "effects": [
+          {
+            "op": "REPLACE_JUDGMENT_WITH_PLAYED_CARD",
+            "old_destination": "HAND"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "JUDGMENT_REPLACE"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "JUDGMENT_REPLACE"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "choice_cards": [
+              "choice_cards"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "effects",
+            0
+          ],
+          "flow": "CARD_REPLACEMENT"
+        }
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

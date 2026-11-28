@@ -1,0 +1,251 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "神话/风/夏侯渊",
+  "general_id": "myth.夏侯渊",
+  "display_name": "夏侯渊",
+  "package": "神话",
+  "category": "风",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "神话",
+      "sub": "风",
+      "name": "夏侯渊",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/神话/风/夏侯渊.txt",
+    "sha256": "fa6506a51d08a37d97f2ccf034d57241f3ca182e33783e74a8064cd3c66874e1",
+    "raw_text": "夏侯渊\r\n\r\n【神速】 你可以做出如下选择：1.跳过判定阶段和摸牌阶段；2.跳过出牌阶段；你每选择一项，便视为使用一张无视距离和防具的【杀】。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myth.夏侯渊.skill_1",
+      "name": "神速",
+      "source_text": "你可以做出如下选择：1.跳过判定阶段和摸牌阶段；2.跳过出牌阶段；你每选择一项，便视为使用一张无视距离和防具的【杀】。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/神话/风/夏侯渊.txt",
+          "source_sha256": "fa6506a51d08a37d97f2ccf034d57241f3ca182e33783e74a8064cd3c66874e1",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "listeners": [
+          {
+            "stage": "PHASE_START_JUDGE",
+            "optional": true,
+            "when": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "choice_target": {
+              "living": true,
+              "other": true
+            },
+            "effects": [
+              {
+                "op": "USE_DECLARED_VIRTUAL_CARD",
+                "name": "杀",
+                "target": {
+                  "ref": "args.target"
+                },
+                "authorized_stage": "PHASE_START_JUDGE",
+                "ignore_limit": false,
+                "ignore_distance": true,
+                "ignore_armor": true
+              },
+              {
+                "op": "SKIP_CURRENT_PHASE",
+                "player": {
+                  "ref": "owner"
+                }
+              },
+              {
+                "op": "SKIP_PHASE",
+                "player": {
+                  "ref": "owner"
+                },
+                "phase": "DRAW"
+              }
+            ]
+          },
+          {
+            "stage": "PHASE_START_PLAY",
+            "optional": true,
+            "when": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.source"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "choice_target": {
+              "living": true,
+              "other": true
+            },
+            "effects": [
+              {
+                "op": "USE_DECLARED_VIRTUAL_CARD",
+                "name": "杀",
+                "target": {
+                  "ref": "args.target"
+                },
+                "authorized_stage": "PHASE_START_PLAY",
+                "ignore_limit": false,
+                "ignore_distance": true,
+                "ignore_armor": true
+              },
+              {
+                "op": "SKIP_CURRENT_PHASE",
+                "player": {
+                  "ref": "owner"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "PHASE_START_JUDGE"
+        },
+        {
+          "event": "PHASE_START_PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_JUDGE"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "choice_target": [
+              "listeners",
+              0,
+              "choice_target"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_PLAY"
+          },
+          "ir_path": [
+            "listeners",
+            1
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              1,
+              "when"
+            ],
+            "choice_target": [
+              "listeners",
+              1,
+              "choice_target"
+            ],
+            "effects": [
+              "listeners",
+              1,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [
+        {
+          "ir_path": [
+            "listeners",
+            0,
+            "effects",
+            0
+          ],
+          "flow": "VIRTUAL_CARD_CHOICE"
+        },
+        {
+          "ir_path": [
+            "listeners",
+            1,
+            "effects",
+            0
+          ],
+          "flow": "VIRTUAL_CARD_CHOICE"
+        }
+      ],
+      "rule_notes": [
+        "两项为两个独立时机：判定阶段开始选第一项，出牌阶段开始选第二项；可只选一项。",
+        "先视为使用一张【杀】，再跳过对应阶段；因此【杀】的响应与结算完成后才进入跳过。",
+        "第一项在判定阶段开始时取消本次判定结算，并把摸牌阶段加入跳过队列。",
+        "第二项把当前出牌阶段置空，随后由正常阶段推进进入弃牌阶段。",
+        "视为使用的【杀】无视距离与防具，但仍受正常【杀】次数限制与目标合法性约束。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "e44d0b65dd2f6427640885ecb6032dc107c1fd9fb8000746c591d3e8f60c6bc9",
+        "notes_sha256": "8e30a7c73d84df4d63de2612cb2bf5598598a5aad08ca8047c5de06e028c6716"
+      }
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

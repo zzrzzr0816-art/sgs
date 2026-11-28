@@ -1,0 +1,337 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "标/华/大乔",
+  "general_id": "standard.da_qiao",
+  "display_name": "大乔",
+  "package": "标",
+  "category": "华",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": "female",
+    "gender_evidence": "user_confirmed_20261007",
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "标",
+      "sub": "华",
+      "name": "大乔",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/标/华/大乔.txt",
+    "sha256": "686090f9e792911efc243faec6436673f8daa1ce54420e70595f018acfb62e8d",
+    "raw_text": "大乔\r\n\r\n【国色】 你可以将一张方块牌当【乐不思蜀】使用。\r\n【流离】 当你成为【杀】的目标时，你可以弃一张牌，并将此【杀】转移给你攻击范围内的另一名角色（该角色不得是【杀】的使用者）。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.da_qiao.skill_1",
+      "name": "国色",
+      "source_text": "你可以将一张方块牌当【乐不思蜀】使用。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/标/华/大乔.txt",
+          "source_sha256": "686090f9e792911efc243faec6436673f8daa1ce54420e70595f018acfb62e8d",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "conversion": {
+          "zones": [
+            "HAND",
+            "EQUIPMENT"
+          ],
+          "count": 1,
+          "suit": "diamond",
+          "outputs": [
+            "乐不思蜀"
+          ],
+          "category": "锦囊牌",
+          "attribute_policy": {
+            "suit_policy": "NONE",
+            "rank_policy": "UNRESOLVED",
+            "color_policy": "MATERIAL_COLOR_AGREEMENT"
+          }
+        }
+      },
+      "activation_type": "TRANSFORMATION",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "CONVERSION",
+        "triggers": [
+          "PHASE_ACTIVE_WINDOW"
+        ],
+        "conditions": [
+          "material effective suit=diamond"
+        ],
+        "costs": [
+          "one own card becomes subcard"
+        ],
+        "targets": [
+          "乐不思蜀 target query"
+        ],
+        "effects": [
+          "virtual 乐不思蜀"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "686090f9e792911efc243faec6436673f8daa1ce54420e70595f018acfb62e8d",
+        "activation_type": "TRANSFORMATION",
+        "timing": [
+          {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRANSFORMATION",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [
+            "conversion"
+          ],
+          "optional": true,
+          "outputs": [
+            "乐不思蜀"
+          ],
+          "guards": [
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "NORMAL_CARD_USE_VALIDATION"
+          ]
+        }
+      ],
+      "rule_notes": [
+        "选择1张有效方块手牌或装备牌转化为乐不思蜀；材料花色条件不等于虚拟牌继承该花色。",
+        "本版转化牌无花色，点数标记未裁定；颜色按有效材料颜色一致性计算，不从实体材料自动继承花色或点数。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "278e92a04f77a76ade9e193e8242b8f93cea594b9dbd88329851279787df06cb",
+        "notes_sha256": "e6c6055e62eafe6dbcbea006a312d5f9d5bc3ec63b4767cdfff6f7317c338361"
+      },
+      "resolution_links": []
+    },
+    {
+      "skill_id": "standard.da_qiao.skill_2",
+      "name": "流离",
+      "source_text": "当你成为【杀】的目标时，你可以弃一张牌，并将此【杀】转移给你攻击范围内的另一名角色（该角色不得是【杀】的使用者）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/标/华/大乔.txt",
+          "source_sha256": "686090f9e792911efc243faec6436673f8daa1ce54420e70595f018acfb62e8d",
+          "line_start": 4
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "BECOME_TARGET_CONFIRMING",
+        "optional": true,
+        "when": {
+          "op": "AND",
+          "args": [
+            {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            {
+              "op": "IN",
+              "args": [
+                {
+                  "ref": "event.payload.card_view.name"
+                },
+                [
+                  "杀",
+                  "火杀",
+                  "雷杀"
+                ]
+              ]
+            },
+            {
+              "op": "GT",
+              "args": [
+                {
+                  "op": "OWN_CARD_COUNT",
+                  "args": [
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                0
+              ]
+            }
+          ]
+        },
+        "choice_cards": {
+          "zones": [
+            "HAND",
+            "EQUIPMENT"
+          ],
+          "min": 1,
+          "max": 1
+        },
+        "effects": [
+          {
+            "op": "DISCARD_SELECTED"
+          },
+          {
+            "op": "REDIRECT_TO_CHOSEN_IN_OWNER_RANGE"
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "BECOME_TARGET_CONFIRMING"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "OPTIONAL_TRIGGER",
+        "triggers": [
+          "BECOME_TARGET"
+        ],
+        "conditions": [
+          "incoming effective name is slash"
+        ],
+        "costs": [
+          "discard one own card"
+        ],
+        "targets": [
+          "other than current target and card user; in owner attack range"
+        ],
+        "effects": [
+          "replace target; revalidate target; restart target confirmation"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "686090f9e792911efc243faec6436673f8daa1ce54420e70595f018acfb62e8d",
+        "activation_type": "TRIGGERED_OPTIONAL",
+        "timing": [
+          {
+            "event": "BECOME_TARGET"
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "BECOME_TARGET_CONFIRMING"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "choice_cards": [
+              "choice_cards"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "rule_notes": [
+        "在 BECOME_TARGET 节点弃1张手牌或装备牌，将杀目标转为其他合法角色；成本支付后重算可达范围，不能转给自己或伤害牌使用者。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "9103879367a70d0e4ff999d5298c8db93e90e8e976cf44666193c228b4327184",
+        "notes_sha256": "98048e8729d1a231ba4fd3965f45e50113943dbd501aa179766815ec9ce02835"
+      },
+      "resolution_links": []
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

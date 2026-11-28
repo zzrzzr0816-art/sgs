@@ -1,0 +1,128 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "限定/杰/蔡邕",
+  "general_id": "limited.蔡邕",
+  "display_name": "蔡邕",
+  "package": "限定",
+  "category": "杰",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "UNCOMPILED",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "限定",
+      "sub": "杰",
+      "name": "蔡邕",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/限定/杰/蔡邕.txt",
+    "sha256": "50113174c7aeda9c687a82560f7a9c6ad0d50d1b833cbfa30d429b5cad2483a3",
+    "raw_text": "蔡邕\r\n\r\n【辟撰】 当你使用黑色牌后，或你成为其他角色使用黑色牌的目标后，你可以将牌堆顶的一张牌置于武将牌上，称为\"书\"；你至多拥有四张\"书\"，你每有一张\"书\"，手牌上限+1。\r\n【通博】 摸牌阶段结束后，你可以用任意张牌替换等量的\"书\"，然后若你的\"书\"包含四种花色，你将所有\"书\"交给任意名角色\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.蔡邕.skill_1",
+      "name": "辟撰",
+      "source_text": "当你使用黑色牌后，或你成为其他角色使用黑色牌的目标后，你可以将牌堆顶的一张牌置于武将牌上，称为\"书\"；你至多拥有四张\"书\"，你每有一张\"书\"，手牌上限+1。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/杰/蔡邕.txt",
+          "source_sha256": "50113174c7aeda9c687a82560f7a9c6ad0d50d1b833cbfa30d429b5cad2483a3",
+          "line_start": 3
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "character_change",
+        "special_zone",
+        "card_move",
+        "response"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    },
+    {
+      "skill_id": "limited.蔡邕.skill_2",
+      "name": "通博",
+      "source_text": "摸牌阶段结束后，你可以用任意张牌替换等量的\"书\"，然后若你的\"书\"包含四种花色，你将所有\"书\"交给任意名角色",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/限定/杰/蔡邕.txt",
+          "source_sha256": "50113174c7aeda9c687a82560f7a9c6ad0d50d1b833cbfa30d429b5cad2483a3",
+          "line_start": 4
+        }
+      ],
+      "status": "UNCOMPILED",
+      "executable_ir": null,
+      "activation_type": null,
+      "timing": [],
+      "optional": null,
+      "priority": null,
+      "mechanism_candidates": [
+        "card_property",
+        "card_move"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

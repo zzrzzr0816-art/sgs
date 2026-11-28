@@ -1,0 +1,193 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "标/猛/夏侯惇",
+  "general_id": "standard.xiahou_dun",
+  "display_name": "夏侯惇",
+  "package": "标",
+  "category": "猛",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": "male",
+    "gender_evidence": "user_confirmed_20261007",
+    "faction": null
+  },
+  "hp_source": {
+    "path": "_hp_data",
+    "record": {
+      "series": "标",
+      "sub": "猛",
+      "name": "夏侯惇",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将文本/标/猛/夏侯惇.txt",
+    "sha256": "98d53c3e596b62c9e1b26e056ab96940ecc6e49566639590157656f9b7144872",
+    "raw_text": "夏侯惇\r\n\r\n【刚烈】 你受到伤害后，可判定：若不为红桃，伤害源弃置两张手牌或受到1点伤害。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.xiahou_dun.skill_1",
+      "name": "刚烈",
+      "source_text": "你受到伤害后，可判定：若不为红桃，伤害源弃置两张手牌或受到1点伤害。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/猛/夏侯惇.txt",
+          "source_sha256": "98d53c3e596b62c9e1b26e056ab96940ecc6e49566639590157656f9b7144872",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "AFTER_DAMAGE",
+        "optional": true,
+        "when": {
+          "op": "EQ",
+          "args": [
+            {
+              "ref": "event.target"
+            },
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "JUDGE_BRANCH",
+            "branches": [
+              {
+                "condition": {
+                  "op": "NE",
+                  "args": [
+                    {
+                      "ref": "judgment.suit"
+                    },
+                    "heart"
+                  ]
+                },
+                "effects": [
+                  {
+                    "op": "SOURCE_DISCARD_TWO_OR_DAMAGE"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "AFTER_DAMAGE"
+        }
+      ],
+      "optional": true,
+      "priority": 0,
+      "mechanism_candidates": [
+        "card_move",
+        "judgment",
+        "damage"
+      ],
+      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+      "required_ir_fields": [
+        "activation",
+        "triggers",
+        "conditions",
+        "costs",
+        "targets",
+        "effects",
+        "usage_limits",
+        "duration",
+        "branches",
+        "choice_windows"
+      ],
+      "open_questions": [],
+      "rule_model": {
+        "activation": "OPTIONAL_TRIGGER",
+        "triggers": [
+          "AFTER_DAMAGE"
+        ],
+        "conditions": [
+          "target=owner"
+        ],
+        "costs": [],
+        "targets": [
+          "damage source"
+        ],
+        "effects": [
+          "judge; if not heart: source chooses discard 2 hand cards or suffer 1 damage"
+        ],
+        "usage_limits": {},
+        "duration": "AS_SPECIFIED",
+        "choice_windows": [
+          "EXPLICIT_PLAYER_CHOICE"
+        ],
+        "branches": [],
+        "open_questions": [],
+        "execution_status": "READY",
+        "source_sha256": "98d53c3e596b62c9e1b26e056ab96940ecc6e49566639590157656f9b7144872",
+        "activation_type": "TRIGGERED_OPTIONAL",
+        "timing": [
+          {
+            "event": "AFTER_DAMAGE"
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "AFTER_DAMAGE"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        }
+      ],
+      "rule_notes": [
+        "自己受到伤害后可判定，非红桃才执行来源弃2张手牌或受1点伤害；无存活伤害来源无后续，手牌不足2张不能选弃牌。"
+      ],
+      "rule_notes_binding": {
+        "program_sha256": "5cbc0988b70247413a091b27768db3338f5ddff1fca97ab69bcdf57f1db272bb",
+        "notes_sha256": "3c200f524a20b150a677d499b54fd1911f40df972c9e0531dd7c3ecac92058c4"
+      },
+      "resolution_links": [
+        {
+          "ir_path": [
+            "effects",
+            0
+          ],
+          "flow": "JUDGMENT_BRANCH"
+        }
+      ]
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

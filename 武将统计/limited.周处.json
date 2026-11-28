@@ -1,0 +1,126 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "limited.周处",
+  "display_name": "周处",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "限定",
+  "source_category": "始",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将原始信息/限定/始/周处.txt",
+    "sha256": "c118d24fa1c37c873034f2d703ac03a11dbf323925af9b1ba495f7a228fbefdb",
+    "raw_text": "周处\r\n\r\n【乡害】 锁定技，场上所有其他角色的手牌上限-1。你手牌区的所有装备牌只能当做【酒】使用。\r\n【除害】 [使命技]，出牌阶段限一次，你可以摸一张牌，并与一名其他角色拼点，此次你的拼点牌点数+X（X为4减去你装备区的装备数量）。若你赢：你观看其手牌，然后从牌堆或弃牌堆中获得其手牌中拥有的类型的牌各一张；当你于此阶段对其造成伤害后，你将牌堆或弃牌堆中一张你空置装备栏对应类型的装备牌，置入你的装备区。成功：当一张装备牌进入你的装备区后，若你的装备区有不少于3张装备，则你将体力值回复至上限，获得[彰名]，失去\"乡害\"。失败：若你于使命达成前，你使用\"除害\"拼点没赢，且你的拼点结果不大于6点，则使命失败。\r\n【彰名】 锁定技，你使用梅花牌不能被响应。每回合限一次，你对其他角色造成伤害后，其随机弃置一张手牌，然后你从牌堆或弃牌堆中获得与其弃置牌类型不同的牌各一张（若其无法弃置手牌，则改为获得所有类型的牌各一张），以此法获得的牌不计入本回合手牌上限。\r\n（机制说明·使命技：使命技拥有成功和失败两种情况以及对应的条件。使命技无论成功或失败，该技能均会失效，然后获得新的效果。）\r\n（注：[彰名]为【除害】使命技成功后获得的技能，描述取自单独技能截图。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "limited.周处.skill_1",
+      "display_name": "乡害",
+      "rule_text": "锁定技，场上所有其他角色的手牌上限-1。你手牌区的所有装备牌只能当做【酒】使用。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/始/周处.txt",
+          "source_sha256": "c118d24fa1c37c873034f2d703ac03a11dbf323925af9b1ba495f7a228fbefdb",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "limited.周处.skill_2",
+      "display_name": "除害",
+      "rule_text": "[使命技]，出牌阶段限一次，你可以摸一张牌，并与一名其他角色拼点，此次你的拼点牌点数+X（X为4减去你装备区的装备数量）。若你赢：你观看其手牌，然后从牌堆或弃牌堆中获得其手牌中拥有的类型的牌各一张；当你于此阶段对其造成伤害后，你将牌堆或弃牌堆中一张你空置装备栏对应类型的装备牌，置入你的装备区。成功：当一张装备牌进入你的装备区后，若你的装备区有不少于3张装备，则你将体力值回复至上限，获得[彰名]，失去\"乡害\"。失败：若你于使命达成前，你使用\"除害\"拼点没赢，且你的拼点结果不大于6点，则使命失败。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": true,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/始/周处.txt",
+          "source_sha256": "c118d24fa1c37c873034f2d703ac03a11dbf323925af9b1ba495f7a228fbefdb",
+          "line_start": 4
+        }
+      ]
+    },
+    {
+      "skill_id": "limited.周处.skill_3",
+      "display_name": "彰名",
+      "rule_text": "锁定技，你使用梅花牌不能被响应。每回合限一次，你对其他角色造成伤害后，其随机弃置一张手牌，然后你从牌堆或弃牌堆中获得与其弃置牌类型不同的牌各一张（若其无法弃置手牌，则改为获得所有类型的牌各一张），以此法获得的牌不计入本回合手牌上限。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/限定/始/周处.txt",
+          "source_sha256": "c118d24fa1c37c873034f2d703ac03a11dbf323925af9b1ba495f7a228fbefdb",
+          "line_start": 5
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [
+    "（机制说明·使命技：使命技拥有成功和失败两种情况以及对应的条件。使命技无论成功或失败，该技能均会失效，然后获得新的效果。）",
+    "（注：[彰名]为【除害】使命技成功后获得的技能，描述取自单独技能截图。）"
+  ],
+  "source_issues": []
+}

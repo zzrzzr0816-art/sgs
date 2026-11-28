@@ -1,0 +1,95 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "standard.sima_yi",
+  "display_name": "司马懿",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "标",
+  "source_category": "谋",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将文本/标/谋/司马懿.txt",
+    "sha256": "7631cc1c3e01aa548ac1fc51135f104d3084c56691a2080b77297bb18d12bb3f",
+    "raw_text": "司马懿\r\n\r\n【反馈】 当你受到伤害后，你可以获得伤害来源的一张牌。\r\n【鬼才】 当一名角色的判定牌生效前，你可以打出一张手牌代替之。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "standard.sima_yi.skill_1",
+      "display_name": "反馈",
+      "rule_text": "当你受到伤害后，你可以获得伤害来源的一张牌。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "damage_after"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "可获得伤害来源的区域未明确",
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/谋/司马懿.txt",
+          "source_sha256": "7631cc1c3e01aa548ac1fc51135f104d3084c56691a2080b77297bb18d12bb3f",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "standard.sima_yi.skill_2",
+      "display_name": "鬼才",
+      "rule_text": "当一名角色的判定牌生效前，你可以打出一张手牌代替之。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [
+          "judge_effect_before"
+        ],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将文本/标/谋/司马懿.txt",
+          "source_sha256": "7631cc1c3e01aa548ac1fc51135f104d3084c56691a2080b77297bb18d12bb3f",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  }
+}

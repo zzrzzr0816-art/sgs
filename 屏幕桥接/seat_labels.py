@@ -1,0 +1,403 @@
+"""Seat-foot labels (``N号位 距离:N``) and the SELF display name with variant prefix.
+
+The in-match 2v2 board prints one footer line under every seat card::
+
+    TOP   三号位 距离:2
+    LEFT  四号位 距离:1
+    RIGHT 二号位 距离:1
+    SELF  一号位
+
+The seat digit is rendered with a pixel-stable font, so it is read with the
+profile templates (``seat_label_<n>.png``) instead of OCR; OCR is only a
+fallback for the (optional) distance number.  Every read carries its reason, so
+"not visible" (raised card / fade / popup) is never turned into a guessed seat.
+
+``SELF`` is the authoritative source for ``own_seat``: the footer says
+``一号位``, no drafting/inference is needed.  The SELF name strip may carry a
+variant prefix painted in another colour (``界魏延``): the base name comes from
+the existing name-strip templates, the prefix is classified by the colour of the
+glyph directly above the base name, and the result is returned as
+``display_name / general_name / variant_prefix`` so existing consumers that key
+on the base name keep working.
+"""
+from __future__ import annotations
+
+import json
+import re
+from functools import lru_cache
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from .trial_roster import source_rows
+
+ROOT = Path(__file__).resolve().parents[1]
+PROFILE_DIR = Path(__file__).parent / 'profiles/wechat_431'
+CONFIG_PATH = PROFILE_DIR / 'seat_labels.json'
+ROLES = ('TOP', 'LEFT', 'RIGHT', 'SELF')
+REASONS = ('SEAT_LABEL', 'SEAT_LABEL_CACHED', 'LABEL_NOT_VISIBLE',
+           'NO_SEAT_EVIDENCE')
+DEFAULT_SEAT_THRESHOLD = 0.60
+DEFAULT_SEAT_MARGIN = 0.10
+
+
+def load_config():
+    try:
+        return json.loads(CONFIG_PATH.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+
+
+@lru_cache(maxsize=1)
+def _config():
+    return load_config()
+
+
+@lru_cache(maxsize=1)
+def _seat_templates():
+    config = _config()
+    bank = {}
+    for digit, name in (config.get('seat_templates') or {}).items():
+        path = PROFILE_DIR / name
+        try:
+            image = cv2.imdecode(np.frombuffer(path.read_bytes(), np.uint8),
+                                 cv2.IMREAD_GRAYSCALE)
+        except OSError:
+            continue
+        if image is not None:
+            bank[str(digit)] = image
+    return bank
+
+
+def _threshold():
+    return float((_config().get('thresholds') or {}).get(
+        'seat_template', DEFAULT_SEAT_THRESHOLD))
+
+
+def _margin():
+    return float((_config().get('thresholds') or {}).get(
+        'seat_margin', DEFAULT_SEAT_MARGIN))
+
+
+def _region(role):
+    return tuple((_config().get('seat_regions') or {}).get(role) or (0, 0, 0, 0))
+
+
+def _clip_region(image, rect, pad=0):
+    height, width = image.shape[:2]
+    x1, y1, x2, y2 = (int(value) for value in rect)
+    return (max(0, x1 - pad), max(0, y1 - pad),
+            min(width, x2 + pad), min(height, y2 + pad))
+
+
+def _match_seat(gray, role):
+    """Return ``(digit, score, margin, reason)`` for one seat footer line."""
+    x1, y1, x2, y2 = _region(role)
+    if x2 - x1 < 20 or y2 - y1 < 8 or y2 > gray.shape[0] or x2 > gray.shape[1]:
+        return None, 0.0, 0.0, 'NO_SEAT_REGION'
+    roi = gray[y1:y2, x1:x2]
+    scores = {}
+    for digit, template in _seat_templates().items():
+        if template.shape[0] > roi.shape[0] or template.shape[1] > roi.shape[1]:
+            continue
+        scores[digit] = float(cv2.matchTemplate(
+            roi, template, cv2.TM_CCOEFF_NORMED).max())
+    if not scores:
+        return None, 0.0, 0.0, 'NO_SEAT_TEMPLATE'
+    ranked = sorted(scores.items(), key=lambda row: row[1], reverse=True)
+    digit, score = ranked[0]
+    second = ranked[1][1] if len(ranked) > 1 else 0.0
+    if score >= _threshold() and score - second >= _margin():
+        return digit, score, score - second, 'SEAT_LABEL'
+    return None, score, score - second, 'LABEL_NOT_VISIBLE'
+
+
+def _read_distance(image, role):
+    """Optional OCR of ``距离:N``; ``None`` when the line is unreadable."""
+    rect = (_config().get('distance_ocr_regions') or {}).get(role)
+    if not rect:
+        return None
+    x1, y1, x2, y2 = _clip_region(image, rect)
+    if x2 - x1 < 10 or y2 - y1 < 8:
+        return None
+    crop = image[y1:y2, x1:x2]
+    if crop.ndim == 3:
+        low = crop.min(axis=2)
+        high = crop.max(axis=2)
+        mask = ((low > 140) & ((high - low) < 80)).astype(np.uint8)
+        if int(mask.sum()) < 20:
+            return None
+        gray = np.where(mask > 0, 0, 255).astype(np.uint8)
+        gray = cv2.morphologyEx(gray, cv2.MORPH_CLOSE, np.ones((2, 2), np.uint8))
+    else:
+        gray = crop
+    scale = 8
+    canvas = cv2.resize(gray, None, fx=scale, fy=scale,
+                        interpolation=cv2.INTER_CUBIC)
+    canvas = cv2.copyMakeBorder(canvas, 24, 24, 24, 24, cv2.BORDER_CONSTANT,
+                                value=255)
+    try:
+        from .local_ocr import _winsdk_regions
+        text = _winsdk_regions({'label': canvas})['label'].get('text', '')
+    except Exception:
+        return None
+    compact = ''.join(str(text).split())
+    pattern = _config().get('distance_regex') or '距离[:：·．]?(\\d{1,2})'
+    match = re.search(pattern, compact)
+    if match:
+        return int(match.group(1))
+    digits = re.findall(r'\d', compact)
+    return int(digits[-1]) if len(digits) == 1 else None
+
+
+def _reference_shape():
+    size = _config().get('reference_size') or [431, 788]
+    return (int(size[1]), int(size[0]))
+
+
+def read_seat_labels(image):
+    """Per-frame seat-label observation, one entry per seat role.
+
+    Seat ``None`` means the footer line was not readable this frame; the reason
+    says why, so callers can fall back to a session-stable seat map (the seat
+    number cannot change inside one match) instead of guessing.
+    """
+    if image is None or image.shape[:2] != _reference_shape():
+        return {}
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if image.ndim == 3 else image
+    result = {}
+    for role in ROLES:
+        digit, score, margin, reason = _match_seat(gray, role)
+        row = {'seat': int(digit) if digit else None,
+               'distance': None,
+               'source': 'SEAT_LABEL' if digit else 'NONE',
+               'confidence': round(score, 3),
+               'margin': round(margin, 3),
+               'reason': reason}
+        if not digit:
+            row['reason'] = REASONS[2] if reason == 'LABEL_NOT_VISIBLE' else reason
+        elif role != 'SELF':
+            row['distance'] = _read_distance(image, role)
+        result[role] = row
+    return result
+
+
+def read_own_seat(image):
+    """The SELF footer seat number (1..4), or ``None`` when not visible."""
+    row = (read_seat_labels(image) or {}).get('SELF') or {}
+    return row.get('seat')
+
+
+def split_display_name(text):
+    """Split a prefixed display name: ``界魏延`` -> base ``魏延`` + prefix ``界``."""
+    value = (text or '').strip()
+    config = _config()
+    prefixes = config.get('prefix_prefixes') or ['界', 'SP', '神', '谋', '极', '志',
+                                                 '标界', '界限']
+    for prefix in sorted(prefixes, key=len, reverse=True):
+        if prefix and value.startswith(prefix) and len(value) > len(prefix):
+            return {'display_name': value,
+                    'general_name': value[len(prefix):],
+                    'variant_prefix': prefix}
+    return {'display_name': value, 'general_name': value,
+            'variant_prefix': None}
+
+
+@lru_cache(maxsize=1)
+def _name_strips():
+    from .portrait_names import _strips
+    return _strips()
+
+
+@lru_cache(maxsize=1)
+def _names_to_templates():
+    index = {}
+    for template, row in source_rows().items():
+        index.setdefault(row['name'], []).append(template)
+    return index
+
+
+def _self_name_roi(image):
+    rect = _clip_region(image, _config().get('self_name_roi') or (300, 595, 352, 700))
+    return rect
+
+
+def _match_base_name(image):
+    """Match the SELF vertical name strip against the existing name templates."""
+    from .portrait_names import _ink
+    x1, y1, x2, y2 = _self_name_roi(image)
+    if x2 - x1 < 12 or y2 - y1 < 24:
+        return None, 0.0, 0.0, None, (x1, y1, x2, y2)
+    crop = image[y1:y2, x1:x2]
+    ink = _ink(crop)
+    candidates = {}
+    for variant, template in _name_strips().items():
+        name = variant.split('|', 1)[0]
+        if template.shape[0] > ink.shape[0] or template.shape[1] > ink.shape[1]:
+            continue
+        scores = cv2.matchTemplate(ink, template, cv2.TM_CCOEFF_NORMED)
+        _, best, _, location = cv2.minMaxLoc(scores)
+        if best > candidates.get(name, (0.0, None))[0]:
+            candidates[name] = (float(best), location)
+    if not candidates:
+        return None, 0.0, 0.0, None, (x1, y1, x2, y2)
+    ranked = sorted(((score, name, location)
+                     for name, (score, location) in candidates.items()),
+                    reverse=True)
+    best_score, best_name, location = ranked[0]
+    second = ranked[1][0] if len(ranked) > 1 else 0.0
+    config = _config().get('thresholds') or {}
+    name_threshold = float(config.get('name_template', 0.66))
+    name_margin = float(config.get('name_margin', 0.12))
+    if best_score >= name_threshold and best_score - second >= name_margin:
+        return best_name, best_score, best_score - second, location, (x1, y1, x2, y2)
+    return None, best_score, best_score - second, location, (x1, y1, x2, y2)
+
+
+def _prefix_for_band(image, roi, location, template_shape):
+    """Classify the coloured variant glyph painted directly above the base name."""
+    config = _config()
+    x1, y1, _, _ = roi
+    band_height = int((config.get('self_name_scan') or {}).get('prefix_band_height', 18))
+    if location is None:
+        return None
+    mx, my = int(location[0]), int(location[1])
+    width = int(template_shape[1])
+    top = max(y1, y1 + my - band_height)
+    bottom = max(top + 1, y1 + my - 1)
+    left = max(x1, x1 + mx - 2)
+    right = min(x1 + 200, x1 + mx + width + 2)
+    band = image[top:bottom, left:right]
+    if band.size == 0:
+        return None
+    hsv = cv2.cvtColor(band, cv2.COLOR_BGR2HSV)
+    hue = hsv[:, :, 0].astype(int)
+    sat = hsv[:, :, 1].astype(int)
+    val = hsv[:, :, 2].astype(int)
+    for prefix, ranges in (config.get('variant_prefix_colors') or {}).items():
+        for low, high in ranges:
+            hits = int((((hue >= low) & (hue <= high)) & (sat > 70) & (val > 110)).sum())
+            if hits >= 8:
+                return prefix
+    return None
+
+
+def read_self_general(image):
+    """Read the SELF name strip: display name, base name, variant prefix, id."""
+    if image is None or (image.ndim == 3 and image.shape[:2] != (788, 431)) or \
+            (image.ndim == 2 and image.shape[:2] != (788, 431)):
+        return None
+    name, score, margin, location, roi = _match_base_name(image)
+    x1, y1, _, _ = roi
+    if not name:
+        return {'display_name': None, 'general_name': None, 'variant_prefix': None,
+                'general_id': None, 'source': 'SELF_NAME_STRIP',
+                'reason': 'NAME_NOT_VISIBLE', 'confidence': round(score, 3)}
+    prefix = _prefix_for_band(image, roi, location, _name_strips().get(name).shape
+                              if name in _name_strips() else (20, 10))
+    display = f'{prefix}{name}' if prefix else name
+    templates = _names_to_templates().get(display) or ()
+    general_id = None
+    if len(templates) == 1:
+        general_id = templates[0]
+    elif templates:
+        exact = [template for template in templates
+                 if template.replace('\\', '/').split('/')[-1] == display]
+        general_id = exact[0] if len(exact) == 1 else None
+    return {'display_name': display, 'general_name': name,
+            'variant_prefix': prefix, 'general_id': general_id,
+            'general_candidates': list(templates),
+            'source': 'SELF_NAME_STRIP', 'confidence': round(score, 3),
+            'reason': 'NAME_TEMPLATE_MATCH'}
+
+
+class SeatLabelReader:
+    """Session reader: per-frame footers + session-stable seat numbers.
+
+    Seat numbers cannot change inside one match, so a footer hidden by a raised
+    card/fade reuses the last confirmed number (``SEAT_LABEL_CACHED``) instead
+    of guessing; ``own_seat`` therefore stays correct from the first readable
+    frame on.
+    """
+
+    CACHE_LIMIT = 96
+
+    def __init__(self):
+        self._label_cache = {}
+        self._seat_fix = {}
+        self._self_name = None
+        self._name_fix = False
+
+    def reset(self):
+        self._label_cache.clear()
+        self._seat_fix.clear()
+        self._self_name = None
+        self._name_fix = False
+
+    def _signature(self, image, role):
+        x1, y1, x2, y2 = _region(role)
+        if x2 - x1 < 8 or y2 - y1 < 4:
+            return None
+        crop = image[y1:y2, x1:x2]
+        return (role, crop.shape, (crop // 16).tobytes())
+
+    def read(self, image):
+        if image is None or image.shape[:2] != _reference_shape():
+            return {}
+        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if image.ndim == 3 else image
+        result = {}
+        for role in ROLES:
+            key = self._signature(gray, role)
+            row = self._label_cache.get(key) if key else None
+            if row is None:
+                digit, score, margin, reason = _match_seat(gray, role)
+                row = {'seat': int(digit) if digit else None,
+                       'distance': None, 'source': 'SEAT_LABEL' if digit else 'NONE',
+                       'confidence': round(score, 3), 'margin': round(margin, 3),
+                       'reason': reason}
+                if digit:
+                    row['distance'] = (_read_distance(image, role)
+                                       if role != 'SELF' else None)
+                    self._seat_fix[role] = int(digit)
+                else:
+                    row['reason'] = ('LABEL_NOT_VISIBLE' if reason == 'LABEL_NOT_VISIBLE'
+                                     else reason)
+                if key:
+                    if len(self._label_cache) >= self.CACHE_LIMIT:
+                        self._label_cache.pop(next(iter(self._label_cache)))
+                    self._label_cache[key] = row
+            if row['seat'] is not None:
+                self._seat_fix.setdefault(role, row['seat'])
+            elif role in self._seat_fix:
+                row = {**row, 'seat': self._seat_fix[role],
+                       'source': 'SEAT_LABEL_CACHED', 'reason': 'LABEL_NOT_VISIBLE',
+                       'confidence': row.get('confidence', 0.0)}
+            result[role] = row
+        return result
+
+    def own_seat(self, image):
+        labels = self.read(image)
+        return (labels.get('SELF') or {}).get('seat')
+
+    def self_general(self, image):
+        if self._self_name is None:
+            name = read_self_general(image)
+            if name and name.get('display_name'):
+                self._self_name = name
+                if name.get('general_id'):
+                    self._name_fix = True
+            return name
+        if self._name_fix:
+            return self._self_name
+        name = read_self_general(image)
+        if name and name.get('general_id'):
+            self._self_name = name
+            self._name_fix = True
+            return name
+        return self._self_name
+
+    def read_view(self, image):
+        labels = self.read(image)
+        return {'seats': labels, 'own_seat': (labels.get('SELF') or {}).get('seat'),
+                'self': self.self_general(image)}

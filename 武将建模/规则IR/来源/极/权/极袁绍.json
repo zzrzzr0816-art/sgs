@@ -1,0 +1,292 @@
+{
+  "schema_version": "structured-character-authoring/1.0",
+  "template_id": "极/权/极袁绍",
+  "general_id": "ji.袁绍",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "source": {
+    "path": "武将原始信息/极/权/极袁绍.txt",
+    "sha256": "baaa555c5ce66ee4536bf47df9067000376317e37219c25c6a9e1aeb3a846fa1",
+    "raw_text": "极袁绍\r\n\r\n【盟首】 每轮限一次，当你受到其他角色造成的伤害时，若其本轮造成的伤害值不大于你，则你可以防止之。\r\n【尊北】 出牌阶段限一次，你可以与所有角色进行一次[逐鹿]，胜者视为使用一张【万箭齐发】。此牌结算结束后，你摸X张牌（X为受到伤害的角色数）。\r\n（机制：逐鹿——本模式的多人拼点玩法，技能文本中称“逐鹿牌/拼点牌”，牌面未在各武将处附其完整通用规则。）\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "ji.袁绍.skill_1",
+      "name": "盟首",
+      "source_text": "每轮限一次，当你受到其他角色造成的伤害时，若其本轮造成的伤害值不大于你，则你可以防止之。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "TRIGGERED_OPTIONAL",
+            "timing": [
+              {
+                "event": "DAMAGE_RECEIVING"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.target"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "NE",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "LE",
+                  "args": [
+                    {
+                      "op": "ROUND_DAMAGE",
+                      "args": [
+                        {
+                          "ref": "event.source"
+                        },
+                        "DEALT"
+                      ]
+                    },
+                    {
+                      "op": "ROUND_DAMAGE",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        },
+                        "DEALT"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "PREVENT_EVENT"
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "ROUND",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "mechanisms": [
+          "ZHULU"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.袁绍.skill_1",
+        "source_sha256": "82c1e2b3ac53cb46c9039841199f8ec81a65d782cc92d315b069589160f142f9"
+      },
+      "rule_ir_sha256": "ce0b0bb2c7bbf1378a9a8b0100b688dbfc7d9d2967b72853190698cbc782ba77"
+    },
+    {
+      "skill_id": "ji.袁绍.skill_2",
+      "name": "尊北",
+      "source_text": "出牌阶段限一次，你可以与所有角色进行一次[逐鹿]，胜者视为使用一张【万箭齐发】。此牌结算结束后，你摸X张牌（X为受到伤害的角色数）。",
+      "rule_ir": {
+        "branches": [
+          {
+            "activation_type": "ACTIVE",
+            "timing": [
+              {
+                "event": "PHASE_ACTIVE_WINDOW",
+                "phase": "PLAY"
+              }
+            ],
+            "optional": true,
+            "priority": 0,
+            "conditions": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "OWNER_TURN",
+                  "args": []
+                },
+                {
+                  "op": "UNBLOCKED_PLAY_WINDOW",
+                  "args": []
+                },
+                true
+              ]
+            },
+            "costs": [],
+            "choices": [],
+            "targets": [],
+            "effects": [
+              {
+                "op": "ZHULU",
+                "participants": {
+                  "op": "ALIVE_PLAYERS",
+                  "args": []
+                },
+                "result": "contest",
+                "material": {
+                  "owner": "EACH_PARTICIPANT",
+                  "zones": [
+                    "HAND"
+                  ],
+                  "count": 1
+                },
+                "choices_visibility": "PRIVATE_UNTIL_ALL_SUBMITTED",
+                "reveal": "SIMULTANEOUS",
+                "winner": "UNIQUE_MAX_EFFECTIVE_RANK",
+                "normal_pindian_validation": true
+              },
+              {
+                "op": "IF",
+                "condition": {
+                  "op": "NE",
+                  "args": [
+                    {
+                      "ref": "local.contest.winner"
+                    },
+                    null
+                  ]
+                },
+                "then": [
+                  {
+                    "op": "DEFER",
+                    "node": "CARD_USE_END",
+                    "child": {
+                      "op": "USE_CARD",
+                      "player": {
+                        "ref": "local.contest.winner"
+                      },
+                      "name": "万箭齐发",
+                      "targets": [],
+                      "virtual": true,
+                      "validation": [
+                        "SKILL_GRANTED_USE_WINDOW",
+                        "NORMAL_TARGETS",
+                        "NORMAL_DISTANCE",
+                        "NORMAL_QUOTA"
+                      ]
+                    },
+                    "effects": [
+                      {
+                        "op": "DRAW",
+                        "player": {
+                          "ref": "owner"
+                        },
+                        "count": {
+                          "op": "COUNT",
+                          "args": [
+                            {
+                              "op": "DISTINCT",
+                              "args": [
+                                {
+                                  "ref": "child.damaged_players"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "endpoint": "TOP"
+                      }
+                    ]
+                  }
+                ],
+                "otherwise": []
+              }
+            ],
+            "usage_limits": [
+              {
+                "count": 1,
+                "scope": "PHASE",
+                "key": [
+                  "owner",
+                  "skill_id"
+                ],
+                "increment": "ON_ACCEPTED_ACTIVATION"
+              }
+            ],
+            "duration": "CURRENT_EVENT",
+            "branch_id": "B00"
+          }
+        ],
+        "state": {},
+        "rule_dependencies": [],
+        "mechanisms": [
+          "ZHULU"
+        ],
+        "schema_version": "skill-rule-ir/1.0",
+        "skill_id": "ji.袁绍.skill_2",
+        "source_sha256": "10c42c3644d5a791e7017ec3ff0fb3c0409750134a06f53d363575a2301c382f"
+      },
+      "rule_ir_sha256": "a59c261abb9a1b6abc43630d1511b7fdcabbafae3da39cbc3a40e1633a609a11"
+    }
+  ],
+  "mechanism_contracts": {
+    "ZHULU": {
+      "evidence_sha256": "c0308f64fbd6ee37871c1b87c631b358b6e9ea192de394961d8a4231472e3e68",
+      "contract": {
+        "type": "PINDIAN_SUBTYPE",
+        "participant_count": {
+          "min": 2,
+          "max": {
+            "ref": "skill.participant_limit"
+          }
+        },
+        "material": {
+          "owner": "EACH_PARTICIPANT",
+          "zones": [
+            "HAND"
+          ],
+          "count": 1
+        },
+        "reveal": {
+          "event": "PINDIAN_REVEAL",
+          "simultaneous": true
+        },
+        "result": {
+          "event": "PINDIAN_RESULT",
+          "winner": "UNIQUE_MAX_EFFECTIVE_RANK",
+          "tied_max_winner": null
+        },
+        "cleanup": {
+          "event": "PINDIAN_END",
+          "policy": "INHERIT_PINDIAN_AND_SKILL_OVERRIDES"
+        }
+      }
+    }
+  }
+}

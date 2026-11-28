@@ -1,0 +1,92 @@
+{
+  "product_id": "wechat_miniprogram_target",
+  "ruleset_version": "user_text_20261005",
+  "mode_id": "2v2",
+  "general_id": "myriad.苏飞",
+  "display_name": "苏飞",
+  "skill_revision": "user_text_20261005",
+  "verification_status": "pending",
+  "execution_status": "not_implemented",
+  "source_collection": "万象",
+  "source_category": "离",
+  "client_version": null,
+  "max_hp": null,
+  "gender": null,
+  "faction": null,
+  "source": {
+    "path": "武将原始信息/万象/离/苏飞.txt",
+    "sha256": "cc33fbaaba6cbf54890b86ee0055492067f1486cbae6ee035f3382e9f9432e62",
+    "raw_text": "苏飞\r\n\r\n【诤荐】 锁定技，结束阶段，你选择一名角色。你的下个回合开始时，该角色摸x张牌（x为其成为“诤荐”目标后使用或打出牌的数量，至多为其体力上限且不大于5）。\r\n【告援】 当你成为【杀】的目标时，你可以弃一张牌，将此【杀】转移给有“诤荐”标记的角色（不能是此【杀】的使用者）。\r\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.苏飞.skill_1",
+      "display_name": "诤荐",
+      "rule_text": "锁定技，结束阶段，你选择一名角色。你的下个回合开始时，该角色摸x张牌（x为其成为“诤荐”目标后使用或打出牌的数量，至多为其体力上限且不大于5）。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": true,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/离/苏飞.txt",
+          "source_sha256": "cc33fbaaba6cbf54890b86ee0055492067f1486cbae6ee035f3382e9f9432e62",
+          "line_start": 3
+        }
+      ]
+    },
+    {
+      "skill_id": "myriad.苏飞.skill_2",
+      "display_name": "告援",
+      "rule_text": "当你成为【杀】的目标时，你可以弃一张牌，将此【杀】转移给有“诤荐”标记的角色（不能是此【杀】的使用者）。",
+      "verification_status": "pending",
+      "execution_status": "not_implemented",
+      "timing_id": null,
+      "trigger_unit": null,
+      "optional": null,
+      "conditions": [],
+      "costs": [],
+      "effects": [],
+      "counters": null,
+      "interpretation_draft": {
+        "candidate_timing_ids": [],
+        "locked_label_in_text": false,
+        "phase_once_explicit": false,
+        "requires_manual_review": true
+      },
+      "open_questions": [
+        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+      ],
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/离/苏飞.txt",
+          "source_sha256": "cc33fbaaba6cbf54890b86ee0055492067f1486cbae6ee035f3382e9f9432e62",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "strategy": {
+    "tags": [],
+    "notes": []
+  },
+  "source_notes": [],
+  "source_issues": []
+}
