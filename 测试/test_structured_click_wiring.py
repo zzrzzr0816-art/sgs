@@ -257,7 +257,12 @@ def _use_card_steps_frames(base=None):
     target_selected['selected_targets'] = ['TOP']
     done = json.loads(json.dumps(target_selected))
     done['stage'] = 'PLAY'
-    return [initial, selected, selected, target_selected, target_selected, done]
+    # 出牌成功后：手牌减少、选中与目标清空（与真实客户端一致）
+    done['hand'] = done['hand'][1:]
+    done['hand'][0]['selected'] = False
+    done['selected_targets'] = []
+    return ([initial, selected, selected, target_selected, target_selected, done]
+            + [done] * 6)
 
 
 def _use_card_action():

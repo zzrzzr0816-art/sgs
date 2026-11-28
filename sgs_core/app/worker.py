@@ -656,7 +656,11 @@ class ScreenWorker:
                     frame['discard_count']=max(0,len(frame['hand'])-own_hp)
                     frame['discard_count_source']='HAND_MINUS_SELF_HP'
                     frame['stage']='DISCARD_SELECTION'
-            if any(word in compact for word in ('请出','打出','打H','打州','响应')):
+            if '无懈' in compact:
+                # 敌方锦囊/技能生效前的无懈可击窗口
+                frame['requested_response']=['无懈可击']
+                frame['response_kind']='NULLIFICATION'
+            if any(word in compact for word in ('请出','打出','打H','打州','响应')) or '无懈' in compact:
                 requested=[name for name in ('闪','杀','桃','酒','无懈可击') if name in compact]
                 if '杀' in requested:requested=['杀','火杀','雷杀']
                 if requested:frame['requested_response']=requested

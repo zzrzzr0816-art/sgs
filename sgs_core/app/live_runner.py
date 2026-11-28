@@ -1388,6 +1388,10 @@ class LiveRunner:
                 frame = next_frame()
                 if selected_count(frame) > before:
                     break
+        # 选牌后若未生效，重试一次“牌框中心”（重叠手牌常见）。
+        for spec in specs:
+            if selected_count(frame) >= required:
+                break
         # 建议牌面不足时，用保留价值最低的已确认手牌补足。
         while selected_count(frame) < required:
             options = [card for card in (frame.get('hand') or ())

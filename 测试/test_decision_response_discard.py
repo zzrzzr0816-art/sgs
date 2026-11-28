@@ -314,7 +314,14 @@ def _use_card_frames(target_frame_builder):
     target = target_frame_builder(selected)
     done = json.loads(json.dumps(target))
     done['stage'] = 'PLAY'
-    return [initial, selected, selected, target, target, done]
+    # 出牌成功后：手牌减少、选中/目标证据清空（与真实客户端一致）
+    if done.get('hand'):
+        done['hand'] = done['hand'][1:]
+        if done['hand']:
+            done['hand'][0]['selected'] = False
+    done['selected_targets'] = None
+    done['target_lines'] = []
+    return [initial, selected, selected, target, target, done] + [done] * 6
 
 
 def _plan_use_card():
