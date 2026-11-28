@@ -670,8 +670,15 @@ class ScreenWorker:
             if frame.get('ocr_combined'):
                 texts=frame['ocr_extra']
             else:
-                regions={key:value for key,value in INTERFACE_REGIONS.items() if key!='own_seat'}
-                regions.update(EXTRA_REGIONS)
+                if not frame.get('hand') and not frame.get('controls'):
+                    # 大厅/结算等非战斗帧：只读必要区域，避免动画背景让 OCR 缓存
+                    # 全部失效（每帧 3–6 秒延迟会导致点击被判过期）。
+                    minimal=('lobby_bar','room_start_btn','return_room_btn','play_prompt')
+                    regions={key:EXTRA_REGIONS[key] for key in minimal if key in EXTRA_REGIONS}
+                    regions['prompt']=INTERFACE_REGIONS['prompt']
+                else:
+                    regions={key:value for key,value in INTERFACE_REGIONS.items() if key!='own_seat'}
+                    regions.update(EXTRA_REGIONS)
                 texts=self._ocr_texts(image,gray,regions)
             frame['ocr_extra']=texts;joined=''.join(texts.values())
             def ensure(cid,label,center):

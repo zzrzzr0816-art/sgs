@@ -572,7 +572,10 @@ class LiveRunner:
             self.single_requested = False
             return
         age = time.monotonic() - packet['monotonic_ns'] / 1e9
-        if age > self.max_frame_age:
+        combat = analysis.get('stage') in ('PLAY','SELECT_TARGET','SELECT_CARD',
+                                           'DISCARD_SELECTION','PROMPT_PANEL','SKILL_PROMPT')
+        age_limit = self.max_frame_age if combat else max(self.max_frame_age, 10.0)
+        if age > age_limit:
             self._note_refusal(REASON_STALE)
             self._log({'kind': 'CLICK_REFUSED', 'reason_code': REASON_STALE,
                        'reason': f'画面已过期({age:.1f}s)', 'plan': plan,
