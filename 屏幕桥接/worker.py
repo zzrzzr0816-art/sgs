@@ -564,6 +564,9 @@ class ScreenWorker:
                 regions.update(EXTRA_REGIONS)
             else:
                 regions['play_prompt']=EXTRA_REGIONS['play_prompt']
+                # 出牌/结束按钮是灰字，white_text 过滤会读不到；用灰度区域补读
+                regions['play_left_button']=EXTRA_REGIONS['play_left_button']
+                regions['play_right_button']=EXTRA_REGIONS['play_right_button']
             texts=self._ocr_texts(image,gray,regions);frame['ocr']=texts;frame['prompt']=texts.get('prompt','')
             frame['ocr_extra']=texts;frame['ocr_combined']=True
             for key,point in [('left_button',[157,517]),('right_button',[272,517])]:

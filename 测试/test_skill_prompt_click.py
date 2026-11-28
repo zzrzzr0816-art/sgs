@@ -204,12 +204,28 @@ def test_target_window_clicks_unique_confirmed_target_from_target_line():
     assert plan['point'] == [154, 522]
 
 
-def test_target_window_without_unique_target_waits():
+def test_target_window_tries_ranked_candidate_when_ambiguous():
+    # 目标线缺失但有敌人锚点：按“距离可读≤1优先，其次体力低”依次尝试目标；
+    # 选中证据由执行器验证，未选中不会确认。
     frame = panel_frame(stage='SELECT_TARGET', prompt='请选择目标',
                         skill_window=skill_window('强袭', phase='SELECT_TARGET'),
                         prompt_observation={'prompt_text': '请选择目标',
                                             'prompt_class': 'SELECT_TARGET'},
                         target_lines=[])
+    plan = UiPilot().plan(frame)
+    assert plan['kind'] == 'CLICK' and plan['step'] == 'SELECT_TARGET'
+    assert plan.get('point') in ([78, 375], [218, 180], [360, 375])
+
+
+def test_target_window_without_any_enemy_waits():
+    frame = panel_frame(stage='SELECT_TARGET', prompt='请选择目标',
+                        skill_window=skill_window('强袭', phase='SELECT_TARGET'),
+                        prompt_observation={'prompt_text': '请选择目标',
+                                            'prompt_class': 'SELECT_TARGET'},
+                        target_lines=[])
+    for role, row in (frame.get('board') or {}).items():
+        if isinstance(row, dict):
+            row['relationship'] = 'ALLY'
     plan = UiPilot().plan(frame)
     assert plan['kind'] == 'WAIT'
     assert 'target_evidence' in plan['blocked_by']

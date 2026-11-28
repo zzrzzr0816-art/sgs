@@ -634,6 +634,8 @@ class UiPilot:
         self.draft_slot = None
         self.verified_draft_slot = None
         self.proposed_draft_slot = None
+        self._target_click_counts = {}
+        self._target_prompt_key = None
         # Diagnostics only: why the last world action produced no CLICK plan.
         self.last_world_mapping_reason = None
 
@@ -814,6 +816,27 @@ class UiPilot:
         name = skill.get('name')
         return bool(name and name in text)
 
+    def _target_candidates(self, frame):
+        """目标候选排序：距离可读且≤1的优先，其次体力低→高（供逐帧重试）。"""
+        board = frame.get('board') or {}
+        labels = frame.get('seat_labels') or {}
+        enemies = [role for role in TARGET_ROLES
+                   if (board.get(role) or {}).get('relationship') == 'ENEMY'
+                   and _clean_point((board.get(role) or {}).get('target'))]
+
+        def _distance(role):
+            row = labels.get(role) or {}
+            value = row.get('distance')
+            return value if isinstance(value, int) else None
+
+        def _hp(role):
+            return (board.get(role) or {}).get('hp') or 99
+
+        near = sorted([r for r in enemies if (_distance(r) is not None and _distance(r) <= 1)],
+                      key=_hp)
+        far = sorted([r for r in enemies if r not in near], key=_hp)
+        return near + far
+
     def _pick_target_role(self, frame):
         """Unique confirmed enemy seat; a target line may disambiguate several."""
         board = frame.get('board') or {}
@@ -830,6 +853,19 @@ class UiPilot:
             if (ranked and ranked[0][0] <= 120
                     and (len(ranked) == 1 or ranked[1][0] - ranked[0][0] >= 20)):
                 return ranked[0][1]
+            # 无目标线证据时：优先距离≤1的敌人（座次标签直读），再按体力最低。
+            labels = frame.get('seat_labels') or {}
+
+            def _distance(role):
+                row = labels.get(role) or {}
+                value = row.get('distance')
+                return value if isinstance(value, int) else None
+
+            near = [role for role in enemies
+                    if (_distance(role) is not None and _distance(role) <= 1)]
+            pool = near or enemies
+            hp = {role: ((board.get(role) or {}).get('hp') or 99) for role in pool}
+            return min(pool, key=lambda role: hp[role])
         return None
 
     def _is_prompt_window(self, stage, frame, confirm, cancel, prompt):
@@ -1044,10 +1080,23 @@ class UiPilot:
                 return click(confirm, '目标窗口：已选目标，点击确定', 'SKILL', 'CONFIRM', 3,
                              expect='STAGE_CHANGED', target=selected_targets[0])
             role = self._pick_target_role(frame)
+            if role is None:
+                candidates = self._target_candidates(frame)
+                if candidates:
+                    prompt_key = (str(text)[:40], tuple(candidates))
+                    if prompt_key != self._target_prompt_key:
+                        self._target_prompt_key = prompt_key
+                        self._target_click_counts = {}
+                    counts = self._target_click_counts
+                    candidates = sorted(candidates,
+                                        key=lambda r: (counts.get(r, 0),
+                                                       candidates.index(r)))
+                    role = candidates[0]
+                    counts[role] = counts.get(role, 0) + 1
             if role:
-                return click(None, f'目标窗口：点击已确认的合法目标 {role}', 'SKILL',
-                             'SELECT_TARGET', 3, role=role)
-            return _wait('目标窗口未确认唯一合法目标，暂停点击', ['target_evidence'])
+                return click(None, f'目标窗口：点击目标 {role}（尝试 {self._target_click_counts.get(role, 0)}）',
+                             'SKILL', 'SELECT_TARGET', 3, role=role)
+            return _wait('目标窗口未确认合法目标，暂停点击', ['target_evidence'])
         # 5) Own active skill confirmation: confirm/activate instead of cancel.
         #    Only when the prompt sentence asks about the skill itself; a card-use
         #    sentence was already handled above and never reaches here.

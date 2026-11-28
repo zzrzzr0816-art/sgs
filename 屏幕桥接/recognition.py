@@ -59,6 +59,9 @@ def _panel_stage(text):
         return 'SKILL_PROMPT', '技能确认'
     if any(word in text for word in ('请选目标', '选择目标', '选择一名', '选目标', '选择角色')):
         return 'SELECT_TARGET', '选择目标'
+    # “请选择杀的目标 / 请选择【杀】的目标 / 选择火杀的目标”等变体
+    if re.search(r'(请?选[择]?|选择).{0,6}目标', text) or re.search(r'选择.{0,4}(角色|一名)', text):
+        return 'SELECT_TARGET', '选择目标'
     if any(word in text for word in ('请选择一张', '选一张', '选择一张', '弃一张', '弃1张')):
         return 'SELECT_CARD', '选择牌'
     return 'PROMPT_PANEL', '操作提示面板'
