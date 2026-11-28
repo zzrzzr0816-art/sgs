@@ -903,6 +903,12 @@ class UiPilot:
         class_hint = str((observation or {}).get('prompt_class') or '')
         if has_window and confirm:
             return True
+        # 普通出牌栏 = 确定 + 结束出牌：绝不当成弹窗（否则整段卡在 WAIT）
+        bar_labels = {str(label) for label in
+                      (c.get('label_zh') for c in frame.get('controls') or ()
+                       if isinstance(c, dict))}
+        if '结束出牌' in bar_labels:
+            return False
         # A modal prompt has both 确定/取消; a normal PLAY action bar does not
         # (e.g. frame 2445: 确定 + 结束出牌 must stay a normal USE_CARD plan).
         return bool(confirm and cancel and class_hint in

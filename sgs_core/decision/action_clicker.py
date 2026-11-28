@@ -486,6 +486,10 @@ def execute_action_click(window, action: Mapping, *,
                 if _card_selected(frame, step.source):
                     verified = True
                     break
+                # 选牌成功后客户端会立即进入目标窗口（即使选中高亮未读出）
+                if frame.get('stage') == 'SELECT_TARGET':
+                    verified = True
+                    break
             elif step.step == 'SELECT_SKILL':
                 if _skill_prompt_seen(frame, action):
                     verified = True
@@ -495,7 +499,8 @@ def execute_action_click(window, action: Mapping, *,
                     verified = True
                     break
             elif step.step == 'CONFIRM':
-                if _confirm_effect(frame, action, steps):
+                if _confirm_effect(frame, action, steps) or frame.get('stage') in (
+                        'SELECT_TARGET', 'SKILL_PROMPT', 'PROMPT_PANEL'):
                     verified = True
                     break
         if not verified and step.step == 'SELECT_CARD':
