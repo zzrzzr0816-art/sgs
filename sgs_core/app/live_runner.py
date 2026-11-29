@@ -30,7 +30,7 @@ from .live_input import (ClickRefused, click_client, refusal_code, validate_poin
 from sgs_core.decision.action_clicker import (ActionClickRefused, execute_action_click,
                              find_confirm, find_hand_card)
 from sgs_core.decision.ui_policy import (build_suggestion_plan, suggestion_action_from_row,
-                        suggestion_missing_card)
+                        suggestion_missing_card, suggestion_substitute_card)
 from sgs_core.vision.target_line import evaluate_target_selection
 from .worker import ScreenWorker
 
@@ -51,7 +51,7 @@ CARD_SELECTED_TIMEOUT = 1.2
 # SELECT_TARGET 的验证放宽：4s 内接受目标线/选中环/高亮/控件变化任一证据。
 TARGET_STEP_TIMEOUT = 2.0
 # AI 建议新鲜度：按写入时间与当前帧时间比较（影子引擎帧号与 worker 帧号不同域）。
-AI_FRESH_MAX_AGE = 4.0
+AI_FRESH_MAX_AGE = 6.0
 AI_FRESH_MAX_FUTURE = 2.0
 # Frame retention: periodic keeps today's behaviour (first frame + every 60th
 # frame + pre-click evidence); all saves every captured frame up to a budget;
@@ -1298,14 +1298,22 @@ class LiveRunner:
         # 采用前校验建议牌在当前识别手牌中（转化技按材料牌）。
         missing = suggestion_missing_card(frame, action)
         if missing is not None:
-            self._ai_ignore(identity, 'AI_SUGGESTION_CARD_NOT_IN_HAND', row,
-                            missing_card=missing,
-                            suggestion_card=action.get('card'),
-                            recognized_hand=[(card.get('name'), card.get('suit'),
-                                              card.get('rank'))
-                                             for card in (frame.get('hand') or ())
-                                             if isinstance(card, dict)])
-            return None
+            # 花色/点数识别偏差时，用识别到的同名真实牌替换（不放弃 AI 建议）。
+            substituted = suggestion_substitute_card(frame, action)
+            if substituted is not None:
+                action = substituted
+                self._log({'kind': 'AI_SUGGESTION_SUBSTITUTED',
+                           'suggestion_id': identity,
+                           'original': row.get('card'), 'used': action.get('card')})
+            else:
+                self._ai_ignore(identity, 'AI_SUGGESTION_CARD_NOT_IN_HAND', row,
+                                missing_card=missing,
+                                suggestion_card=action.get('card'),
+                                recognized_hand=[(card.get('name'), card.get('suit'),
+                                                  card.get('rank'))
+                                                 for card in (frame.get('hand') or ())
+                                                 if isinstance(card, dict)])
+                return None
         plan = build_suggestion_plan(frame, action, action_id=f'AI:{identity}')
         if plan is None:
             self._ai_ignore(identity, 'no_evidence', row)

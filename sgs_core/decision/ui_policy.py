@@ -440,6 +440,38 @@ def suggestion_missing_card(frame, action):
     return None
 
 
+def suggestion_substitute_card(frame, action):
+    """AI 建议的牌与识别手牌只差花色/点数时，用识别到的同名真实牌替换。
+
+    影子引擎手牌与实机手牌可能有轻微错位（同步不完整）：只要牌名一致，
+    就按识别到的真实牌去执行，比直接放弃建议更接近“聪明地打”。
+    """
+    if not isinstance(frame, dict) or not isinstance(action, dict):
+        return None
+    kind = str(action.get('kind') or '').upper()
+    if kind not in ('USE_CARD', 'RESPOND'):
+        return None
+    face = action.get('card')
+    if not isinstance(face, dict) or not face.get('name'):
+        return None
+    name = str(face.get('name'))
+    for card in frame.get('hand') or ():
+        if not isinstance(card, dict):
+            continue
+        if card.get('status') != 'RECOGNIZED':
+            continue
+        if str(card.get('name') or '') != name:
+            continue
+        center = card.get('center')
+        replaced = dict(action)
+        replaced['card'] = {'name': name, 'suit': card.get('suit'),
+                            'rank': card.get('rank'), 'center': center}
+        if isinstance(center, (list, tuple)) and len(center) == 2:
+            replaced['card_center'] = list(center)
+        return replaced
+    return None
+
+
 def _frame_prompt_text(frame):
     """Best visible prompt sentence, from OCR/parsed prompt or the skill window."""
     for key in ('prompt', 'prompt_text'):
