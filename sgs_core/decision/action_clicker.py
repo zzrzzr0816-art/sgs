@@ -830,8 +830,9 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
 
     targets = list((action or {}).get('targets') or action.get('target_seats') or [])
     if targets:
-        # 2) 最多等 0.25s 让目标窗口出现
-        limit = min(deadline - 0.45, time.monotonic() + 0.25)
+        # 2) 最多等 0.45s 让目标窗口真正出现（只认 SELECT_TARGET/目标线；
+        #    出牌阶段也可能有“取消”字样，不能用它提前判断）。
+        limit = min(deadline - 0.55, time.monotonic() + 0.45)
         while time.monotonic() < limit:
             time.sleep(0.02)
             try:
@@ -839,8 +840,7 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
             except ActionClickRefused:
                 break
             if (probe.get('stage') == 'SELECT_TARGET'
-                    or probe.get('target_lines')
-                    or '取消' in labels_of(probe)):
+                    or probe.get('target_lines')):
                 break
         for seat in targets:
             probe = fresh()
@@ -870,8 +870,17 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
             return
         if frame.get('stage') not in ('SELECT_TARGET', 'PLAY'):
             return
+    try:
+        last = fresh()
+        detail = {'receipts': receipts,
+                  'last_stage': last.get('stage'),
+                  'hand_before': hand_before,
+                  'hand_after': len(last.get('hand') or ()),
+                  'elapsed_ms': round((time.monotonic() - started) * 1000, 1)}
+    except ActionClickRefused:
+        detail = {'receipts': receipts}
     raise ActionClickRefused('FAST_CLICK_NOT_VERIFIED',
-                             '1 秒内未观察到出牌效果', {'receipts': receipts})
+                             '预算内未观察到出牌效果', detail)
 
 
 
