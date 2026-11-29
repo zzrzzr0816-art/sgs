@@ -49,8 +49,8 @@ CARD_SELECTED_TIMEOUT = 1.2
 # SELECT_TARGET 的验证放宽：4s 内接受目标线/选中环/高亮/控件变化任一证据。
 TARGET_STEP_TIMEOUT = 2.0
 # AI 建议新鲜度：按写入时间与当前帧时间比较（影子引擎帧号与 worker 帧号不同域）。
-AI_FRESH_MAX_AGE = 1.5
-AI_FRESH_MAX_FUTURE = 1.0
+AI_FRESH_MAX_AGE = 4.0
+AI_FRESH_MAX_FUTURE = 2.0
 # Frame retention: periodic keeps today's behaviour (first frame + every 60th
 # frame + pre-click evidence); all saves every captured frame up to a budget;
 # off saves nothing. Continuous frames are needed for replay acceptance.

@@ -1986,12 +1986,52 @@ class LiveShadow:
     def _generals_ready(self):
         return len(self.seat_general) >= 4
 
+    def _generals_from_frame(self):
+        """从识别结果（latest-runner.json）读取四将身份：日志还没写全时也能开局。"""
+        frame = self._read_raw_frame()
+        if not isinstance(frame, dict):
+            return {}
+        board = frame.get('board') or {}
+        labels = frame.get('seat_labels') or {}
+        gen = {}
+        for role in ('TOP', 'LEFT', 'RIGHT', 'SELF'):
+            row = board.get(role)
+            if not isinstance(row, dict):
+                continue
+            value = row.get('general_id') or row.get('general_name')
+            if not value:
+                continue
+            seat = (labels.get(role) or {}).get('seat')
+            if seat is None and role == 'SELF':
+                seat = frame.get('own_seat')
+            if seat is None:
+                continue
+            gen[int(seat)] = value
+        return gen
+
     def _try_start(self):
         if self.have_match:
             return True
-        if self.first_rec_seat is None:
-            return False
         self._derive_seat_general(self.recent_lines)
+        if not self._generals_ready():
+            # 日志叙事里四将还没齐：用识别结果补；仍缺的座位用通用武将占位，
+            # 让模拟局先跑起来（我方座位真实武将优先，AI 建议主要依赖我方手牌/局面）。
+            frame_gen = self._generals_from_frame()
+            merged = dict(self.seat_general)
+            for seat, general in frame_gen.items():
+                merged.setdefault(int(seat), general)
+            if len(merged) >= 2:
+                default_general = '华佗'
+                for seat in range(1, 5):
+                    merged.setdefault(seat, default_general)
+                filled = {k: v for k, v in merged.items() if k not in self.seat_general}
+                self.seat_general = merged
+                self._write_line(f"{self.current_clock_str} [INFO] 四将身份"
+                                 f"{'(含占位)' if filled else ''}：{merged}")
+        if self.first_rec_seat is None:
+            if not self._generals_ready():
+                return False
+            self.first_rec_seat = 1
         if not self._generals_ready():
             return False
         try:
