@@ -333,7 +333,15 @@ def plan_action_click(frame: Mapping, action: Mapping,
                 frame.get('prompt'), frame.get('ocr_combined'),
                 (extra or {}).get('prompt'), (extra or {}).get('play_prompt'),
                 (extra or {}).get('center_prompt')))
-            if name not in text and frame.get('stage') in PROMPT_STAGES:
+            confirmed = False
+            for key in ('skill_window', 'skill_prompt'):
+                row = frame.get(key)
+                if isinstance(row, Mapping):
+                    row_name = row.get('skill') or row.get('name')
+                    if str(row_name or '') == name:
+                        confirmed = True
+                        break
+            if not confirmed and name not in text and frame.get('stage') in PROMPT_STAGES:
                 raise ActionClickRefused('PROMPT_MISMATCH',
                                          f'当前提示不是【{name}】的发动窗口',
                                          {'skill': name, 'prompt': text[:80]})

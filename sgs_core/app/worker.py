@@ -1284,7 +1284,11 @@ class ScreenWorker:
             frame['plan']={'kind':'WAIT','reason_zh':'等待稳定识别：'+'、'.join(
                 gap.replace('.',' ') for gap in motion_gaps[:4]),'blocked_by':motion_gaps}
         constraints=getattr(self,'constraint_report',None)
-        if (frame.get('plan') or {}).get('kind')=='CLICK' and constraints is not None:
+        combat_now = frame.get('stage') in ('PLAY','SELECT_TARGET','SELECT_CARD',
+                                            'DISCARD_SELECTION','PROMPT_PANEL',
+                                            'SKILL_PROMPT')
+        if (combat_now and (frame.get('plan') or {}).get('kind')=='CLICK'
+                and constraints is not None):
             blocked=constraints.get('blocked_fields') or {}
             # 牌面身份（face:）冲突只让该牌退化为 UNKNOWN，不阻断整个回合的出牌；
             # 手牌/装备/回合/阶段类冲突才阻断。
