@@ -3553,6 +3553,13 @@ class LiveShadow:
                                 m = re.search(r"证据帧\s*(\d+)", line)
                                 if m:
                                     self.worker_frame = int(m.group(1))
+                                # 持久累积“座位→武将”，避免 recent_lines 窗口滚动后
+                                # 四将永远凑不齐（引擎无法开局 → 实机没有 AI 建议）。
+                                if getattr(ev, 'seat', None) and getattr(ev, 'general', None):
+                                    try:
+                                        self.seat_general.setdefault(int(ev.seat), ev.general)
+                                    except (TypeError, ValueError):
+                                        pass
                                 self.handle_event(ev)
                                 self._sync_hand()
                                 self._maybe_suggest()
