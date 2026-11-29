@@ -19,6 +19,7 @@ from .action_clicker import (ActionClickRefused, classify_skill_trigger,
                              find_confirm, find_hand_card, plan_action_click)
 from 决策引擎.play_policy import WEIGHTS
 from 世界模型.card_models import rule_for
+from sgs_core.decision.skills import FALLBACK_ACTIVE
 
 FRAME_WIDTH, FRAME_HEIGHT = 431, 788
 # Screen-seat id (stable snapshot P1..P4) -> screen seat role.
@@ -679,6 +680,8 @@ class UiPilot:
         self.draft_confirm_fallback = False
         # Diagnostics only: why the last world action produced no CLICK plan.
         self.last_world_mapping_reason = None
+        self._turn_skill_used = set()
+        self._turn_skill_key = None
 
     def _after_click(self, pending):
         if self.input_driven:
@@ -1262,6 +1265,40 @@ class UiPilot:
                                      'decision': 'CONFIRM'})
         return None
 
+    def _active_skill_plan(self, frame, click, board):
+        """出牌阶段主动技：有可用技能按钮且本回合未用过 → 点技能按钮。"""
+        buttons = [row for row in (frame.get('skill_buttons') or ())
+                   if isinstance(row, dict) and (row.get('name') or row.get('skill'))
+                   and row.get('enabled') is not False]
+        if not buttons:
+            return None
+        catalog = {row['name']: row['type']
+                   for row in (frame.get('skill_catalog') or ()) if isinstance(row, dict)}
+        for row in buttons:
+            name = str(row.get('name') or row.get('skill'))
+            if name in self._turn_skill_used:
+                continue
+            type_ = catalog.get(name)
+            if type_ not in ('ACTIVE_PLAY', 'UNKNOWN') and name not in FALLBACK_ACTIVE:
+                continue
+            attempts = self._target_click_counts.get(('skill', name), 0)
+            if attempts >= 2:
+                continue
+            self._target_click_counts[('skill', name)] = attempts + 1
+            self._turn_skill_used.add(name)
+            center = row.get('center')
+            control = {'id': 'skill_' + name, 'label_zh': name,
+                       'center': list(center) if isinstance(center, (list, tuple)) else None}
+            point = _clean_point(center)
+            if point is None:
+                continue
+            return click({'id': 'skill_' + name, 'label_zh': name,
+                          'center': [point[0], point[1]]},
+                         f'发动主动技【{name}】', 'SKILL', 'SELECT_SKILL', 2,
+                         skill=name,
+                         structured={'kind': 'USE_SKILL', 'skill': name})
+        return None
+
     # ---- decision ------------------------------------------------------
     def plan(self, frame):
         self.last_candidates = []
@@ -1467,7 +1504,19 @@ class UiPilot:
                 cancel=cancel, prompt=prompt)
             if window_plan is not None:
                 return window_plan
-            text_now = str(prompt or '')
+            text_now = str(prompt or frame.get('ui_text_joined') or '')
+            # 兜底：提示里出现“是否发动/你可以发动/是否使用 + 我方技能名” → 确认发动。
+            catalog_names = [row.get('name') for row in (frame.get('skill_catalog') or ())
+                             if isinstance(row, dict) and row.get('name')]
+            if confirm and text_now:
+                for name in catalog_names:
+                    if name and name in text_now and any(
+                            word in text_now for word in ('是否发动', '你可以发动',
+                                                          '是否使用', '发动【', '使用【')):
+                        return click(confirm, f'发动技能【{name}】', 'SKILL', 'CONFIRM', 2,
+                                     expect='STAGE_CHANGED', skill=name,
+                                     structured={'kind': 'PROMPT_RESPONSE', 'skill': name,
+                                                 'decision': 'CONFIRM'})
             # 明确的“点击确定/确认/展示”提示：按钮已识别就直接确定（不猜坐标）。
             if confirm and any(word in text_now for word in
                                ('点击确定', '点击确', '确定展示', '确认展示', '选择完毕', '展示一张')):
@@ -1585,6 +1634,14 @@ class UiPilot:
             self.turn_active = False
             return _wait('当前不是已识别的主动出牌窗口')
         self.turn_active = True
+        # 每回合重置技能使用记录
+        turn_key = (frame.get('round'), frame.get('own_seat'))
+        if self._turn_skill_key != turn_key:
+            self._turn_skill_key = turn_key
+            self._turn_skill_used = set()
+        skill_plan = self._active_skill_plan(frame, click, board)
+        if skill_plan is not None:
+            return skill_plan
         enemies = [role for role, p in board.items() if p.get('relationship') == 'ENEMY']
 
         def _role_seat(role):

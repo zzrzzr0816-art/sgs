@@ -1435,6 +1435,11 @@ class ScreenWorker:
                 if name:
                     equip_names.append(str(name))
             frame['known_skill_names'] = sorted(set(known) | set(equip_names))
+            try:
+                from sgs_core.decision.skills import skill_catalog
+                frame['skill_catalog'] = skill_catalog(frame)
+            except Exception as error:
+                frame['skill_catalog_error'] = f'{type(error).__name__}: {error}'
         except Exception as error:
             frame['skill_buttons_error'] = f'{type(error).__name__}: {error}'
         # 转化技关系（龙胆：杀当闪…）：以 SELF 武将模板为权威，技能横幅辅助过滤
