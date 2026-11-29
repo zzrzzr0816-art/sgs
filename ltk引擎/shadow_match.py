@@ -2020,14 +2020,10 @@ class LiveShadow:
             merged = dict(self.seat_general)
             for seat, general in frame_gen.items():
                 merged.setdefault(int(seat), general)
-            if len(merged) >= 2:
-                default_general = '华佗'
-                for seat in range(1, 5):
-                    merged.setdefault(seat, default_general)
-                filled = {k: v for k, v in merged.items() if k not in self.seat_general}
+            # 不做占位武将：身份不全时开局会导致座位/技能错配，AI 建议反而不可用。
+            if len(merged) >= 4:
                 self.seat_general = merged
-                self._write_line(f"{self.current_clock_str} [INFO] 四将身份"
-                                 f"{'(含占位)' if filled else ''}：{merged}")
+                self._write_line(f"{self.current_clock_str} [INFO] 四将身份：{merged}")
         if self.own_seat is None:
             # 我方座位：来自识别帧（SELF 的座次），否则按 1 号位兜底
             try:
