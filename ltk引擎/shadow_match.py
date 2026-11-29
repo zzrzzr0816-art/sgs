@@ -1891,6 +1891,21 @@ class LiveShadow:
             return
         self._detect_skill_variant()
         resolved, exts = resolve_generals(self.seat_general, {}, self.by_template, self.by_name)
+        # 身份解析不到/为空时用可加载武将占位，保证引擎能开局（否则实机永远拿不到 AI 建议）
+        fallback = None
+        for name in ('华佗', '曹操', '赵云', '孙权', '吕布'):
+            cands = self.by_name.get(name) or []
+            if cands:
+                fallback = {'fk_id': cands[0].get('fk_id'),
+                            'fk_name': cands[0].get('fk_name') or name,
+                            'note': 'placeholder'}
+                break
+        if fallback and fallback.get('fk_id'):
+            for seat in range(1, 5):
+                cur = resolved.get(seat) or {}
+                if not cur.get('fk_id'):
+                    resolved[seat] = dict(fallback,
+                                          note=f"placeholder_for_{self.seat_general.get(seat)}")
         client, packages = build_client(exts)
         verify_generals(client, resolved)
         vi = self.variant_info or {}
