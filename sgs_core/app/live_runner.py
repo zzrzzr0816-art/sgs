@@ -234,6 +234,8 @@ class LiveRunner:
         self.auto = False
         self.clicks = 0
         self.fast_clicks = True  # 1 秒预算的流水线点击（实机快路径）
+        self._structured_running = False
+        self._structured_thread = None
         self.last_action_feedback = None  # 最近一次动作的执行反馈（GUI 显示）
         self.sequence = 0
         self.last_error = None
@@ -610,6 +612,8 @@ class LiveRunner:
         self._log(row)
 
     def _maybe_click(self, packet):
+        if getattr(self, '_structured_running', False):
+            return
         if self.hand_only:
             return
         analysis = packet['analysis'] or {}
@@ -705,7 +709,9 @@ class LiveRunner:
                 self.single_requested = False
                 return
             self._save_evidence(packet)
-            self._execute_structured(packet, plan, structured)
+            # 结构化动作放到后台线程执行：主循环继续采图/识别，
+            # 执行器就能用即时快照判断“点击有没有生效”（否则快照会被冻结）。
+            self._start_structured_thread(packet, plan, structured)
             return
         point = plan.get('point')
         if not isinstance(point, (list, tuple)) or len(point) != 2:
@@ -1043,6 +1049,23 @@ class LiveRunner:
                     'fast': bool((result or {}).get('fast'))}
         self.last_action_feedback = feedback
         self._log({**feedback, 'kind': 'ACTION_FEEDBACK'})
+
+    def _start_structured_thread(self, packet, plan, structured):
+        def run():
+            try:
+                self._execute_structured(packet, plan, structured)
+            except Exception as error:  # noqa: BLE001 - 线程内异常必须记录
+                try:
+                    self._log({'kind': 'STRUCTURED_THREAD_ERROR',
+                               'error': f'{type(error).__name__}: {error}'})
+                except Exception:
+                    pass
+            finally:
+                self._structured_running = False
+        self._structured_running = True
+        thread = threading.Thread(target=run, name='structured-action', daemon=True)
+        self._structured_thread = thread
+        thread.start()
 
     def _quick_frame(self):
         """即时快照帧（不等新帧）：供 1 秒流水线点击使用。"""
