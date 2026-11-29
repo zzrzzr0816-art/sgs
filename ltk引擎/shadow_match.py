@@ -2656,17 +2656,26 @@ class LiveShadow:
         self.last_hand_sync = now
         self._load_hand_timeline()
         if not self.hand_timeline:
-            return
-        hint = self._current_hand_frame()
-        entry = None
-        for item in self.hand_timeline:
-            if hint is None or item[0] <= hint + 200:
-                entry = item
-            else:
-                break
-        if entry is None:
-            entry = self.hand_timeline[0]
-        _, own_seat, rec_faces, complete = entry
+            # 回放/实机日志可能还没有手牌时间线：直接读最新识别帧的手牌，
+            # 否则 AI 建议会基于模拟手牌（和实机不一致 → 建议牌不在手）。
+            frame = self._read_raw_frame() or {}
+            hand = [c for c in (frame.get('hand') or ()) if isinstance(c, dict)]
+            rec_faces = [c for c in hand if c.get('status') == 'RECOGNIZED']
+            if not rec_faces:
+                return
+            own_seat = frame.get('own_seat')
+            complete = len(rec_faces) == len(hand)
+        else:
+            hint = self._current_hand_frame()
+            entry = None
+            for item in self.hand_timeline:
+                if hint is None or item[0] <= hint + 200:
+                    entry = item
+                else:
+                    break
+            if entry is None:
+                entry = self.hand_timeline[0]
+            _, own_seat, rec_faces, complete = entry
         if own_seat is not None and self.own_seat is None:
             self.own_seat = int(own_seat)
         rec_key = sorted((c.get("name"), self._suit_num(c.get("suit")), c.get("number")) for c in rec_faces)
