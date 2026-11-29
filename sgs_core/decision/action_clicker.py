@@ -851,7 +851,7 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
                 continue
             point = find_target_point(probe, role)
             click_point(point, 'SELECT_TARGET', role=role)
-            time.sleep(0.06)
+            time.sleep(0.12)
     # 3) 等确定按钮出现（最多 0.2s），点它
     confirm_point = wait_confirm(0.20)
     if confirm_point is None:

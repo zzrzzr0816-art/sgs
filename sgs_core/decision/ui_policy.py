@@ -1302,13 +1302,20 @@ class UiPilot:
                 named.sort(key=lambda c: float(c.get('score') or 0.0), reverse=True)
                 candidate = named[0] if named else None
             if candidate is None:
+                # 名字没读全也不要卡住选将：按分数挑一个有坐标的候选并确认。
+                clickable = [c for c in draft.get('candidates') or ()
+                             if _clean_point(c.get('center')) and c.get('slot') is not None]
+                clickable.sort(key=lambda c: float(c.get('score') or 0.0), reverse=True)
+                candidate = clickable[0] if clickable else None
+            if candidate is None:
                 return _wait('座次或可比较的武将信息不足，等待读屏')
             self.proposed_draft_slot = (candidate['slot'], candidate['template_id'])
             if not self.input_driven:
                 self.draft_slot = self.proposed_draft_slot
             if self.input_driven:
                 self.draft_clicked_at = time.monotonic()
-            return click(candidate, f"{draft['seat']}号位推荐：{candidate['name']}",
+            display_name = candidate.get('name') or candidate.get('template_id') or f"候选{candidate.get('slot')}"
+            return click(candidate, f"{draft['seat']}号位推荐：{display_name}",
                          'SELECT_GENERAL', 'SELECT_GENERAL_CARD', 2,
                          slot=candidate['slot'], template_id=candidate['template_id'])
         if stage == 'CARD_PICK':

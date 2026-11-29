@@ -1293,7 +1293,7 @@ class LiveRunner:
                     dry_run=self.dry_run,
                     step_timeout=getattr(self, 'structured_step_timeout',
                                          TARGET_STEP_TIMEOUT),
-                    fast_budget=(1.0 if getattr(self, 'fast_clicks', False)
+                    fast_budget=(1.2 if getattr(self, 'fast_clicks', False)
                                  and not self.dry_run else None))
         except ActionClickRefused as error:
             code, reason = error.code, error.reason_zh
