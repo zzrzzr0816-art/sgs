@@ -258,10 +258,32 @@ def find_control(frame: Mapping, labels) -> tuple[dict, tuple[int, int]]:
                                            if isinstance(c, Mapping)]})
 
 
+def _find_ui_text(frame: Mapping, labels) -> tuple[dict, tuple[int, int]] | None:
+    """在通用 UI 文字扫描结果里找按钮文字（任意武将技能页/弹窗通用）。"""
+    wanted = [str(label) for label in labels or () if label]
+    if not wanted:
+        return None
+    for row in frame.get('ui_texts') or ():
+        if not isinstance(row, Mapping):
+            continue
+        text = str(row.get('text') or '')
+        if not text:
+            continue
+        if any(label in text for label in wanted):
+            center = row.get('center')
+            if isinstance(center, (list, tuple)) and len(center) == 2:
+                return ({'id': 'ui_text', 'label_zh': text,
+                         'center': list(center)}, (int(center[0]), int(center[1])))
+    return None
+
+
 def find_confirm(frame: Mapping) -> tuple[dict, tuple[int, int]]:
     try:
         return find_control(frame, CONFIRM_LABELS)
     except ActionClickRefused as refused:
+        fallback = _find_ui_text(frame, CONFIRM_LABELS)
+        if fallback is not None:
+            return fallback
         raise ActionClickRefused('CONFIRM_MISSING', refused.reason_zh, refused.detail)
 
 
@@ -347,7 +369,13 @@ def plan_action_click(frame: Mapping, action: Mapping,
                                          {'skill': name, 'prompt': text[:80]})
         decision = str((action or {}).get('decision') or 'CONFIRM').upper()
         labels = CONFIRM_LABELS if decision == 'CONFIRM' else CANCEL_LABELS
-        control, point = find_control(frame, labels)
+        try:
+            control, point = find_control(frame, labels)
+        except ActionClickRefused:
+            fallback = _find_ui_text(frame, labels)
+            if fallback is None:
+                raise
+            control, point = fallback
         return [ClickStep('CONFIRM', point,
                           {'kind': 'CONTROL', 'control_id': control.get('id'),
                            'label_zh': control.get('label_zh'),
@@ -398,7 +426,15 @@ def plan_action_click(frame: Mapping, action: Mapping,
                                'mode': 'PROMPT'},
                               control_id=control.get('id'), expect='EFFECT')]
         if not skill_already_clicked:
-            button, button_point = find_skill_button(frame, (action or {}).get('skill'))
+            try:
+                button, button_point = find_skill_button(frame, (action or {}).get('skill'))
+            except ActionClickRefused:
+                name = (action.get('skill') or {})
+                name = name if isinstance(name, str) else name.get('name')
+                fallback = _find_ui_text(frame, [name]) if name else None
+                if fallback is None:
+                    raise
+                button, button_point = fallback
             steps.append(ClickStep('SELECT_SKILL', button_point,
                                    {'kind': 'SKILL_BUTTON', 'skill': button.get('skill'),
                                     'center': list(button_point)},

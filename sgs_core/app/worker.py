@@ -883,6 +883,39 @@ class ScreenWorker:
                 frame['controls'].append({'id': 'panel_cancel', 'label_zh': '取消',
                                           'center': [274, 522],
                                           'source': 'PANEL_BUTTON_FALLBACK'})
+        # 通用 UI 元件扫描：全窗口 OCR（节流 0.5s），把“任意武将技能页/任意弹窗”
+        # 里的文字按钮/选项变成可点击控件，不再依赖逐武将硬编码布局。
+        if (frame['stage'] not in ('HUMAN_ROOM', 'MATCH_RESULT', 'SELECT_GENERAL')
+                and (now_slow := time.monotonic()) - getattr(self, '_ui_scan_at', 0.0) > 0.5):
+            self._ui_scan_at = now_slow
+            try:
+                full = recognize_regions(image, {'ui_full': {'rect': [0, 0, 431, 788]}})
+                row = full.get('ui_full') or {}
+                items = []
+                for line in row.get('lines') or ():
+                    for word in line.get('words') or ():
+                        text = str(word.get('text') or '').strip()
+                        if not text:
+                            continue
+                        x = float(word.get('x', 0)); y = float(word.get('y', 0))
+                        w = float(word.get('width', 0)); h = float(word.get('height', 0))
+                        items.append({'text': text,
+                                      'center': [int(round(x + w / 2)), int(round(y + h / 2))],
+                                      'bbox': [int(x), int(y), int(x + w), int(y + h)]})
+                frame['ui_texts'] = items
+                label_words = ('确定', '确认', '取消', '不发动', '发动', '使用', '出牌',
+                               '结束出牌', '结束', '弃牌', '放弃', '跳过', '继续',
+                               '返回', '退出', '开始游戏', '一键填满')
+                for item in items:
+                    for label in label_words:
+                        if label in item['text'] and not any(
+                                c.get('label_zh') == label for c in frame['controls']):
+                            frame['controls'].append({'id': 'ui_' + label, 'label_zh': label,
+                                                      'center': list(item['center']),
+                                                      'bbox': list(item['bbox']),
+                                                      'source': 'UI_TEXT_SCAN'})
+            except Exception as error:
+                frame['ui_scan_error'] = f'{type(error).__name__}: {error}'
         hsv_all=cv2.cvtColor(image,cv2.COLOR_BGR2HSV)
         now=time.monotonic()
         patch=hsv_all[734:761,156:275]
