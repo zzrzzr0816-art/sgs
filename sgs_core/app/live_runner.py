@@ -672,6 +672,16 @@ class LiveRunner:
     def _maybe_click(self, packet):
         if getattr(self, '_structured_running', False):
             return
+        try:
+            _frame = packet.get('frame') or {}
+            _hand = [c for c in (_frame.get('hand') or ()) if isinstance(c, Mapping)]
+            if _hand and all(c.get('status') == 'RECOGNIZED' for c in _hand):
+                self._last_complete_hand = {
+                    'at': time.monotonic(),
+                    'cards': [(c.get('name'), c.get('suit'), c.get('rank'),
+                               list(c.get('center') or ())) for c in _hand]}
+        except Exception:
+            pass
         if self.hand_only:
             return
         analysis = packet['analysis'] or {}
@@ -1073,7 +1083,7 @@ class LiveRunner:
         return frame
 
     def _record_action_feedback(self, action, result, *, elapsed_ms=None,
-                                success=True, error=None):
+                                success=True, error=None, source=''):
         """把“点了什么 → 产生什么效果”整理成一句人能看懂的反馈。"""
         action = action if isinstance(action, Mapping) else {}
         kind = str(action.get('kind') or '')
@@ -1128,11 +1138,14 @@ class LiveRunner:
             text += f"（手牌 {effect.get('hand_before')}→{effect.get('hand_after')}）"
         if step_text:
             text += '｜' + '，'.join(step_text)
+        source_label = '新月杀AI' if str(source) == 'AI_SUGGESTION' else '本地规则'
+        text += f'（来源：{source_label}）'
         if error:
             text += f"（{error}）"
         if elapsed_ms is not None:
             text += f" · {int(elapsed_ms)}ms"
         feedback = {'text': text, 'outcome': outcome, 'action_kind': kind,
+                    'source': source,
                     'card': card_name, 'targets': list(targets),
                     'elapsed_ms': elapsed_ms, 'steps': steps, 'error': error,
                     'fast': bool((result or {}).get('fast'))}
@@ -1317,7 +1330,14 @@ class LiveRunner:
 
         只有“出牌/响应/技能”这类真正需要判断的动作用到；导航/选将等不等。
         """
-        if not getattr(self, 'ai_suggestions_path', None):
+        suggestion_path = getattr(self, 'ai_suggestions_path', None)
+        if not suggestion_path:
+            return False
+        try:
+            from pathlib import Path as _Path
+            if not _Path(suggestion_path).exists():
+                return False
+        except OSError:
             return False
         if self.dry_run or getattr(self, 'hand_only', False):
             return False
@@ -1499,6 +1519,18 @@ class LiveRunner:
                 baseline['frame'] = frame
             return frame
 
+        if (isinstance(action, Mapping)
+                and str((plan or {}).get('source') or '') == 'AI_SUGGESTION'):
+            _card = action.get('card')
+            if isinstance(_card, Mapping) and not action.get('card_center'):
+                snap = getattr(self, '_last_complete_hand', None)
+                if snap and time.monotonic() - snap['at'] < 4.0:
+                    for name, suit, rank, center in snap['cards']:
+                        if (str(name) == str(_card.get('name'))
+                                and len(center) == 2):
+                            action = dict(action)
+                            action['card_center'] = list(center)
+                            break
         if type(getattr(self, 'worker', None)).__name__ == 'ScreenWorker':
             _card = action.get('card') if isinstance(action, Mapping) else None
             _card = _card if isinstance(_card, Mapping) else {}
@@ -1571,7 +1603,8 @@ class LiveRunner:
                 self._structured_cooldown[action_id] = time.monotonic() + 2.0
             elapsed = round((time.monotonic() - action_started) * 1000, 1)
             self._record_action_feedback(action, result, elapsed_ms=elapsed,
-                                         success=True)
+                                         success=True,
+                                         source=str((plan or {}).get('source') or ''))
             self._log({'kind': 'STRUCTURED_ACTION', 'action_id': action_id,
                        'action': action, 'steps': result.get('steps'),
                        'fast': bool(result.get('fast')),
