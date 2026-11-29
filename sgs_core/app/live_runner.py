@@ -713,9 +713,18 @@ class LiveRunner:
             if nav_action and attempts.get(action_id, 0) < NAV_ACTION_ATTEMPTS:
                 pass  # 导航动作允许有限次重试
             elif nav_action:
-                self._block_action(action_id, '导航动作多次无效，等待界面变化')
-                self._refuse_blocked_action(action_id, plan)
-                return
+                # 导航动作永不永久封锁：改成限频重试（每 4 秒最多一次）
+                attempts[action_id] = 0
+                last = getattr(self, '_nav_last_click', None)
+                if last is None:
+                    last = {}
+                    self._nav_last_click = last
+                now_nav = time.monotonic()
+                if now_nav - last.get(action_id, 0.0) < 4.0:
+                    self.single_requested = False
+                    return
+                last[action_id] = now_nav
+                self._log({'kind': 'NAV_THROTTLED_RETRY', 'action_id': action_id})
             else:
                 self._block_action(action_id, '同一动作已点击 2 次但效果未验证，停止重试')
                 self._refuse_blocked_action(action_id, plan)
