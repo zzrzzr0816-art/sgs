@@ -2028,10 +2028,19 @@ class LiveShadow:
                 self.seat_general = merged
                 self._write_line(f"{self.current_clock_str} [INFO] 四将身份"
                                  f"{'(含占位)' if filled else ''}：{merged}")
+        if self.own_seat is None:
+            # 我方座位：来自识别帧（SELF 的座次），否则按 1 号位兜底
+            try:
+                frame = self._read_raw_frame()
+                own = (frame or {}).get('own_seat')
+                if own is not None:
+                    self.own_seat = int(own)
+            except Exception:
+                pass
         if self.first_rec_seat is None:
             if not self._generals_ready():
                 return False
-            self.first_rec_seat = 1
+            self.first_rec_seat = self.own_seat or 1
         if not self._generals_ready():
             return False
         try:
