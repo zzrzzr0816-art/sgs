@@ -28,6 +28,33 @@ from typing import Callable, Iterable, Mapping
 FRAME_SIZE = (431, 788)
 CONFIRM_LABELS = ('确定', '出牌', '确定发动', '发动', '使用', '确认')
 CANCEL_LABELS = ('取消', '不发动', '放弃', '取消发动')
+_CARD_CLICKED_AT = {}
+CARD_CLICK_DEDUPE_SECONDS = 1.6
+
+
+def _card_key(spec):
+    if not isinstance(spec, Mapping):
+        return None
+    name = str(spec.get('name') or '')
+    if not name:
+        return None
+    return (name, spec.get('suit'), spec.get('rank'))
+
+
+def _card_recently_clicked(spec):
+    key = _card_key(spec)
+    if not key:
+        return False
+    at = _CARD_CLICKED_AT.get(key)
+    return bool(at) and (time.monotonic() - at) < CARD_CLICK_DEDUPE_SECONDS
+
+
+def _mark_card_clicked(spec):
+    key = _card_key(spec)
+    if key:
+        _CARD_CLICKED_AT[key] = time.monotonic()
+
+
 SUIT_ALIASES = {
     'spade': '黑桃', 'club': '梅花', 'heart': '红桃', 'diamond': '方块',
     '♠': '黑桃', '♣': '梅花', '♥': '红桃', '♦': '方块',
@@ -798,7 +825,7 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
         return any(isinstance(card, Mapping) and card.get('selected')
                    for card in (f.get('hand') or ()))
 
-    def click_with_effect(point, step, check, timeout=0.28, **extra):
+    def click_with_effect(point, step, check, timeout=0.28, allow_retry=True, **extra):
         """点击 → 短轮询效果；没效果视为断触，自动补点一次。"""
         click_point(point, step, **extra)
         hit = poll(check, timeout)
@@ -807,6 +834,8 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
             results[-1]['effect'] = {'after_ms': results[-1].get('t_ms')}
             return hit
         results[-1]['status'] = 'NO_EFFECT'
+        if not allow_retry:
+            return None
         time.sleep(0.12)
         click_point(point, step, retry=True, **extra)
         hit = poll(check, timeout)
@@ -971,6 +1000,7 @@ def execute_action_click(window, action: Mapping, *, frame_provider: Callable[[]
         if not isinstance(frame, Mapping):
             raise ActionClickRefused('NO_FRAME', '没有可用画面')
         return frame
+
 
     kind_upper = str((action or {}).get('kind') or action.get('type') or '').upper()
     fast_error = None

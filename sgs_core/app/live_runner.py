@@ -1426,6 +1426,13 @@ class LiveRunner:
             return frame
 
         action_started = time.monotonic()
+        if type(getattr(self, 'worker', None)).__name__ != 'ScreenWorker':
+            # 测试/无窗口替身：清空手牌去重记忆，避免跨用例污染。
+            try:
+                from sgs_core.decision.action_clicker import _CARD_CLICKED_AT
+                _CARD_CLICKED_AT.clear()
+            except Exception:
+                pass
         try:
             if kind == 'RESPOND' and action.get('as_card'):
                 result = self._execute_conversion_respond(action, next_frame)
