@@ -636,6 +636,8 @@ class UiPilot:
         self.proposed_draft_slot = None
         self._target_click_counts = {}
         self._target_prompt_key = None
+        self.draft_clicked_at = 0.0
+        self.draft_confirm_fallback = False
         # Diagnostics only: why the last world action produced no CLICK plan.
         self.last_world_mapping_reason = None
 
@@ -901,6 +903,13 @@ class UiPilot:
         # SKILL_USE events alone must not hijack a normal PLAY frame.
         has_window = bool(prompt_row.get('name') or window_row.get('skill'))
         class_hint = str((observation or {}).get('prompt_class') or '')
+        # 实机里“是否发动技能/是否使用/是否跳过”的询问可能没有被识别成技能窗口，
+        # 但它不是出牌阶段：必须走提示窗口处理，不能按出牌打分点牌。
+        question = str(prompt or '')
+        if confirm and any(word in question for word in (
+                '是否发动', '是否使用', '是否弃置', '是否跳过', '是否摸牌',
+                '发动【', '发动技能', '是否视为', '是否令')):
+            return True
         if has_window and confirm:
             return True
         # 普通出牌栏 = 确定 + 结束出牌：绝不当成弹窗（否则整段卡在 WAIT）
@@ -1250,6 +1259,16 @@ class UiPilot:
                 return _wait('等待选将界面稳定')
             if self.draft_slot is not None:
                 slot, template_id = self.draft_slot
+                confirm_control = labels.get('确定') or labels.get('确认') or confirm
+                if (not frame.get('selected_general')
+                        and time.monotonic() - float(getattr(self, 'draft_clicked_at', 0.0)) > 1.5):
+                    # 已点候选但没检测到金色选中：客户端可能仍需要一次“确定”，
+                    # 补点一次；不改变“无证据不猜”原则（位置来自已标定的确认区）。
+                    self.draft_confirm_fallback = True
+                    return click({'id': 'general_confirm', 'center': [215, 747]},
+                                 f"补点确定选将（候选 {template_id.rsplit('/', 1)[-1]}）",
+                                 'SELECT_GENERAL', 'CONFIRM_GENERAL', 2,
+                                 slot=slot, template_id=template_id, calibrated=True)
                 selected = next((c for c in draft.get('candidates', [])
                                  if c.get('slot') == slot and c.get('template_id') == template_id), None)
                 highlight = draft.get('selected_slot')
@@ -1275,6 +1294,8 @@ class UiPilot:
             self.proposed_draft_slot = (candidate['slot'], candidate['template_id'])
             if not self.input_driven:
                 self.draft_slot = self.proposed_draft_slot
+            if self.input_driven:
+                self.draft_clicked_at = time.monotonic()
             return click(candidate, f"{draft['seat']}号位推荐：{candidate['name']}",
                          'SELECT_GENERAL', 'SELECT_GENERAL_CARD', 2,
                          slot=candidate['slot'], template_id=candidate['template_id'])
