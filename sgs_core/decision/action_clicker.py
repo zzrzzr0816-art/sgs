@@ -746,13 +746,13 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
 
 
 def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
-    """1 秒预算的流水线执行：点牌 → 点目标 → 点确定，最后统一验证。
+    """1 秒预算的流水线执行：点牌 → （等目标窗口出现）→ 点目标 → 点确定 → 统一验证。
 
-    不再逐步等“选中证据”（每步等待 0.1–2s 是慢的根源）；游戏客户端对
-    目标窗口之前的点击是幂等/忽略的，因此按 100ms 节奏连续点击即可。
-    失败时抛 ActionClickRefused，由调用方回退到逐步验证的慢路径。
+    不等“选中证据”逐步确认（那是慢的根源），只在关键节点做短轮询：
+    点牌后最多 0.3s 等目标窗口出现；点目标后短确认；最后在剩余预算内验证效果。
     """
     started = time.monotonic()
+    deadline = started + float(budget)
     kind = str((action or {}).get('kind') or '').upper()
     card_spec = (action or {}).get('card')
     if isinstance(card_spec, str):
@@ -773,51 +773,67 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
                                   **extra}, 'receipt': receipt})
         results.append({'step': step, 'point': [int(point[0]), int(point[1])], **extra})
 
-    # 1) 选牌（不给目标时直接确认）
-    if kind != 'PASSIVE':
-        try:
-            _card, card_point, _source = find_hand_card(frame, card_spec)
-        except ActionClickRefused:
-            hint = card_spec.get('center')
-            if not isinstance(hint, (list, tuple)) or len(hint) != 2:
-                raise
-            card_point = (int(hint[0]), int(hint[1]))
-        click_point(card_point, 'SELECT_CARD')
-        if kind == 'RESPOND' and not (action or {}).get('targets'):
-            time.sleep(0.10)
+    def controls_labels(f):
+        return {c.get('label_zh') for c in f.get('controls') or ()
+                if isinstance(c, Mapping)}
+
+    # 1) 选牌
+    try:
+        _card, card_point, _source = find_hand_card(frame, card_spec)
+    except ActionClickRefused:
+        hint = card_spec.get('center')
+        if not isinstance(hint, (list, tuple)) or len(hint) != 2:
+            raise
+        card_point = (int(hint[0]), int(hint[1]))
+    click_point(card_point, 'SELECT_CARD')
+
     targets = list((action or {}).get('targets') or action.get('target_seats') or [])
-    # 2) 目标（角色锚点直接点，不等目标选中证据）
-    target_points = []
-    for seat in targets:
-        frame_t = fresh()
-        role, _src = role_for_seat(frame_t, seat)
-        point = find_target_point(frame_t, role)
-        target_points.append((role, point))
+    # 2) 目标：最多等 0.3s 让目标窗口出现；出现后立即点目标
     if targets:
-        time.sleep(0.12)
-        for role, point in target_points:
+        target_window_at = min(deadline - 0.35, time.monotonic() + 0.30)
+        while time.monotonic() < target_window_at:
+            time.sleep(0.02)
+            try:
+                probe = fresh()
+            except ActionClickRefused:
+                break
+            if (probe.get('stage') == 'SELECT_TARGET'
+                    or probe.get('target_lines')
+                    or '取消' in controls_labels(probe)):
+                break
+        for seat in targets:
+            probe = fresh()
+            role, _src = role_for_seat(probe, seat)
+            if role in list(probe.get('selected_targets') or ()):
+                results.append({'step': 'SELECT_TARGET', 'role': role,
+                                'skipped': 'ALREADY_SELECTED'})
+                continue
+            point = find_target_point(probe, role)
             click_point(point, 'SELECT_TARGET', role=role)
-            time.sleep(0.09)
-    # 3) 确定（计划帧找不到时用已验证的面板按钮位置）
+            time.sleep(0.06)
+
+    # 3) 确定：计划帧/最新帧能找到就点它，找不到用已验证的面板位置
     confirm_point = None
     try:
         _control, confirm_point = find_confirm(fresh())
     except ActionClickRefused:
         confirm_point = (154, 522)
-    time.sleep(0.08)
     click_point(confirm_point, 'CONFIRM')
 
-    # 4) 在剩余预算内验证：手牌减少 / 阶段离开目标窗口
-    deadline = started + max(0.35, float(budget))
+    # 4) 剩余预算内验证：手牌减少 / 阶段变化
     while time.monotonic() < deadline:
-        time.sleep(0.03)
-        frame = fresh()
+        time.sleep(0.02)
+        try:
+            frame = fresh()
+        except ActionClickRefused:
+            break
         if len(frame.get('hand') or ()) < hand_before:
             return
         if frame.get('stage') not in ('SELECT_TARGET', 'PLAY'):
             return
     raise ActionClickRefused('FAST_CLICK_NOT_VERIFIED',
                              '1 秒内未观察到出牌效果', {'receipts': receipts})
+
 
 
 def execute_action_click(window, action: Mapping, *, frame_provider: Callable[[], Mapping] | None = None,
