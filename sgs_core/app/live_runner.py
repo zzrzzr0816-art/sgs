@@ -1295,7 +1295,8 @@ class LiveRunner:
                     poll_interval=(0.05 if fast_mode else 0.1),
                     step_timeout=(0.8 if fast_mode else
                                   getattr(self, 'structured_step_timeout',
-                                          TARGET_STEP_TIMEOUT)))
+                                          TARGET_STEP_TIMEOUT)),
+                    fast_budget=(1.0 if fast_mode else None))
         except ActionClickRefused as error:
             code, reason = error.code, error.reason_zh
             try:

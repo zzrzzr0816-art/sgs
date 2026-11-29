@@ -747,13 +747,12 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
 
 
 def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
-    """1 秒预算的流水线执行：点牌 → 等目标窗口 → 点目标 → 等确定 → 点确定 → 验证。
+    """固定节奏流水线：点牌 → 220ms → 点目标 → 220ms → 点确定 → 验证。
 
-    与慢路径的区别：不再为每一步等待“选中证据”，只做短轮询（目标窗口 ≤0.25s、
-    确定按钮 ≤0.2s），最后统一验证效果；失败才回退慢路径。
+    客户端动画需要约 150–250ms；按固定节奏连点比“每步等识别证据”快得多。
+    点击完成后用剩余预算（独立上限）验证效果；失败回退慢路径。
     """
     started = time.monotonic()
-    deadline = started + float(budget)
     kind = str((action or {}).get('kind') or '').upper()
     card_spec = (action or {}).get('card')
     if isinstance(card_spec, str):
@@ -767,36 +766,19 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
 
     frame = fresh()
     hand_before = len(frame.get('hand') or ())
+    gap = 0.22
 
     def click_point(point, step, **extra):
         receipt = clicker(int(point[0]), int(point[1]), dry_run=False)
         receipts.append({'step': {'step': step, 'point': [int(point[0]), int(point[1])],
                                   **extra}, 'receipt': receipt})
-        results.append({'step': step, 'point': [int(point[0]), int(point[1])], **extra})
+        results.append({'step': step, 'point': [int(point[0]), int(point[1])],
+                        't_ms': round((time.monotonic() - started) * 1000, 1), **extra})
 
-    def labels_of(f):
-        return {c.get('label_zh') for c in f.get('controls') or () if isinstance(c, Mapping)}
-
-    def wait_confirm(timeout):
-        limit = time.monotonic() + timeout
-        while time.monotonic() < limit:
-            try:
-                f = fresh()
-            except ActionClickRefused:
-                return None
-            try:
-                _control, point = find_confirm(f)
-                return (int(point[0]), int(point[1]))
-            except ActionClickRefused:
-                pass
-            time.sleep(0.02)
-        return None
-
-    # 1) 选牌（技能按钮在 USE_SKILL 时先点）
+    # 技能：先点技能按钮
     if kind in ('USE_SKILL', 'SKILL', 'ACTIVE_SKILL'):
         skill = (action or {}).get('skill')
         name = skill if isinstance(skill, str) else (skill or {}).get('name')
-        point = None
         try:
             _b, point = find_skill_button(frame, name)
         except ActionClickRefused:
@@ -805,7 +787,7 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
                 raise
             point = fallback[1]
         click_point(point, 'SELECT_SKILL', skill=name)
-        time.sleep(0.08)
+        time.sleep(gap)
         for cost in (action or {}).get('cost_cards') or ():
             spec = {'name': cost} if isinstance(cost, str) else dict(cost)
             probe = fresh()
@@ -817,7 +799,7 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
                     raise
                 cpoint = (int(hint[0]), int(hint[1]))
             click_point(cpoint, 'SELECT_COST_CARD')
-            time.sleep(0.06)
+            time.sleep(gap)
     else:
         try:
             _card, card_point, _source = find_hand_card(frame, card_spec)
@@ -827,41 +809,29 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
                 raise
             card_point = (int(hint[0]), int(hint[1]))
         click_point(card_point, 'SELECT_CARD')
+        time.sleep(gap)
 
-    targets = list((action or {}).get('targets') or action.get('target_seats') or [])
-    if targets:
-        # 2) 最多等 0.45s 让目标窗口真正出现（只认 SELECT_TARGET/目标线；
-        #    出牌阶段也可能有“取消”字样，不能用它提前判断）。
-        limit = min(deadline - 0.55, time.monotonic() + 0.45)
-        while time.monotonic() < limit:
-            time.sleep(0.02)
-            try:
-                probe = fresh()
-            except ActionClickRefused:
-                break
-            if (probe.get('stage') == 'SELECT_TARGET'
-                    or probe.get('target_lines')):
-                break
-        for seat in targets:
+    for seat in list((action or {}).get('targets') or action.get('target_seats') or []):
+        try:
             probe = fresh()
             role, _src = role_for_seat(probe, seat)
-            if role in list(probe.get('selected_targets') or ()):
-                results.append({'step': 'SELECT_TARGET', 'role': role,
-                                'skipped': 'ALREADY_SELECTED'})
-                continue
             point = find_target_point(probe, role)
-            click_point(point, 'SELECT_TARGET', role=role)
-            time.sleep(0.12)
-    # 3) 等确定按钮真正出现（最多 0.45s；客户端动画需要时间，点太早会被忽略）
-    confirm_point = wait_confirm(0.45)
-    if confirm_point is None:
-        time.sleep(0.15)
+        except ActionClickRefused:
+            raise
+        click_point(point, 'SELECT_TARGET', role=role)
+        time.sleep(gap)
+
+    # 确定：优先用当前帧能读到的按钮，否则用已验证面板位置
+    try:
+        _control, confirm_point = find_confirm(fresh())
+    except ActionClickRefused:
         confirm_point = (156, 518)
     click_point(confirm_point, 'CONFIRM')
 
-    # 4) 剩余预算内验证：手牌减少 / 阶段变化
-    while time.monotonic() < deadline:
-        time.sleep(0.02)
+    # 点击后验证：独立预算（默认 budget 秒）
+    verify_deadline = time.monotonic() + float(budget)
+    while time.monotonic() < verify_deadline:
+        time.sleep(0.03)
         try:
             frame = fresh()
         except ActionClickRefused:
@@ -881,6 +851,7 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
         detail = {'receipts': receipts}
     raise ActionClickRefused('FAST_CLICK_NOT_VERIFIED',
                              '预算内未观察到出牌效果', detail)
+
 
 
 
