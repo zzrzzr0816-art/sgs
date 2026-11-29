@@ -1423,6 +1423,20 @@ class LiveRunner:
         if missing is not None:
             # 花色/点数识别偏差时，用识别到的同名真实牌替换（不放弃 AI 建议）。
             substituted = suggestion_substitute_card(frame, action)
+            if substituted is None:
+                # 当前帧手牌识别不全时，用最近一次完整手牌快照补牌位（AI 指示不丢）。
+                snap = getattr(self, '_last_complete_hand', None)
+                if snap and time.monotonic() - snap['at'] < 3.5:
+                    want = str((missing or {}).get('name') or '')
+                    for name, suit, rank, center in snap['cards']:
+                        if str(name) != want:
+                            continue
+                        cand = dict(action)
+                        cand['card'] = {'name': name, 'suit': suit, 'rank': rank}
+                        if len(center) == 2:
+                            cand['card_center'] = list(center)
+                        substituted = cand
+                        break
             if substituted is not None:
                 action = substituted
                 self._log({'kind': 'AI_SUGGESTION_SUBSTITUTED',
