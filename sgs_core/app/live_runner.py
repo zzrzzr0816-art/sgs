@@ -71,6 +71,42 @@ _NAV_ACTION_KINDS = ('BACK_ROOM', 'START_GAME', 'FILL_ROOM', 'OPEN_ROOM',
                      'EXIT_DEAD', 'SELECT_GENERAL_CARD', 'CONFIRM_GENERAL')
 
 
+SESSION_ROOT_NAME = '对局记录'
+KEEP_SESSION_COUNT = 5
+
+
+def prune_old_sessions(root=None, keep=KEEP_SESSION_COUNT, log=None):
+    """只保留最新 keep 个对局记录目录，其余自动删除（按修改时间倒序）。"""
+    try:
+        base = Path(root) if root is not None else (ROOT / SESSION_ROOT_NAME)
+        if not base.is_dir():
+            return {'deleted': 0, 'kept': 0}
+        dirs = sorted((d for d in base.iterdir() if d.is_dir()),
+                      key=lambda d: d.stat().st_mtime, reverse=True)
+        keep_dirs = dirs[:max(0, int(keep))]
+        removed = 0
+        for old in dirs[len(keep_dirs):]:
+            try:
+                # 安全约束：只删除 对局记录 下的直接子目录
+                if old.parent.resolve() != base.resolve():
+                    continue
+                import shutil as _shutil
+                _shutil.rmtree(old, ignore_errors=True)
+                removed += 1
+            except OSError:
+                pass
+        if log is not None and removed:
+            try:
+                log({'kind': 'SESSION_PRUNE', 'deleted': removed,
+                     'kept': len(keep_dirs), 'keep_limit': int(keep),
+                     'reason': f'只保留最新 {int(keep)} 局对局记录'})
+            except Exception:
+                pass
+        return {'deleted': removed, 'kept': len(keep_dirs)}
+    except OSError:
+        return {'deleted': 0, 'kept': 0}
+
+
 def _is_navigation_plan(plan):
     plan = plan or {}
     action_id = str(plan.get('action_id') or '')
@@ -339,6 +375,13 @@ class LiveRunner:
 
     # ---- loop ----------------------------------------------------------
     def _loop(self):
+        # 启动即执行一次“只保留最新 5 局”的清理
+        try:
+            if getattr(self, '_sessions_pruned', False) is not True:
+                self._sessions_pruned = True
+                prune_old_sessions(self.output.parent, KEEP_SESSION_COUNT, self._log)
+        except Exception:
+            pass
         while not self._stop.is_set():
             image = None
             try:
