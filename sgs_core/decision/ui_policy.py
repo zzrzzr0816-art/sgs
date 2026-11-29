@@ -1753,6 +1753,30 @@ class UiPilot:
                              card=card['name'])
             return self.select(card, target, hand, click,
                                f'{why}；分值 {score:.2f}{target_text}', slot, score=score)
+        # 主动转化：没有直接可出的【杀】时，尝试用转化技（武圣/龙胆/丈八等）出杀。
+        try:
+            from sgs_core.decision.conversions import rule_candidates
+            enemies = [role for role, p in board.items()
+                       if p.get('relationship') == 'ENEMY' and (p.get('hp') or 0) > 0]
+            own_seat = frame.get('own_seat')
+            offset = {'SELF': 0, 'RIGHT': 1, 'TOP': 2, 'LEFT': 3}
+            if enemies and own_seat:
+                role = min(enemies, key=lambda r: board[r].get('hp') or 10)
+                seat = (int(own_seat) + offset.get(role, 0) - 1) % 4 + 1
+                for cand in rule_candidates(frame, hand, '杀'):
+                    materials = cand.get('cards') or []
+                    if not materials:
+                        continue
+                    faces = [{'name': c.get('name'), 'suit': c.get('suit'),
+                              'rank': c.get('rank')} for c in materials]
+                    action = {'kind': 'CONVERT', 'skill': cand['skill'],
+                              'cards': faces, 'as_card': '杀', 'targets': [seat]}
+                    return click(materials[0],
+                                 f'转化主动技 {cand["skill"]}：{materials[0].get("name")}'
+                                 f'→杀（目标 {role}）', 'RESPOND', 'SELECT_CARD', 3,
+                                 card=materials[0].get('name'), structured=action)
+        except Exception:
+            pass
         return click(end, '当前已处理的动作没有正收益，结束出牌；不是全局最优证明',
                      'END_PHASE', 'END_PHASE', 1)
 
