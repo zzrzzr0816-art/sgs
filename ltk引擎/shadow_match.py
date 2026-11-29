@@ -2597,11 +2597,123 @@ class LiveShadow:
                 names.append(f"{name}{sym}{num}" if num not in (None, "") else name)
         return "、".join(names) or "?"
 
+    def _refresh_own_seat(self):
+        """从识别帧与 observations 历史里刷新我方座位（实机 own_seat 只在部分帧出现）。"""
+        if self.own_seat is not None:
+            return
+        try:
+            frame = self._read_raw_frame() or {}
+            board = frame.get('board') or {}
+            own = board.get('SELF') or {}
+            labels = frame.get('seat_labels') or {}
+            candidates = []
+            seat = (labels.get('SELF') or {}).get('seat')
+            if seat:
+                candidates.append(int(seat))
+            if frame.get('own_seat'):
+                candidates.append(int(frame['own_seat']))
+            name = own.get('general_name') or own.get('general_id')
+            if name:
+                base = str(name).rsplit('/', 1)[-1]
+                for s_seat, gen in (self.seat_general or {}).items():
+                    if gen and str(gen).rsplit('/', 1)[-1] == base:
+                        candidates.append(int(s_seat))
+                        break
+            if candidates:
+                self.own_seat = candidates[0]
+                return
+            general_names = {str(gen).rsplit('/', 1)[-1]
+                             for gen in (self.seat_general or {}).values() if gen}
+            obs = self.dir / 'observations.jsonl'
+            if obs.exists() and general_names:
+                with obs.open(encoding='utf-8') as f:
+                    for line in f:
+                        if not line.strip() or not line.startswith('{'):
+                            continue
+                        try:
+                            row = json.loads(line)
+                        except json.JSONDecodeError:
+                            continue
+                        if row.get('own_seat'):
+                            self.own_seat = int(row['own_seat'])
+                            return
+                        row_own = ((row.get('board') or {}).get('SELF') or {})
+                        name = (row_own.get('general_name')
+                                or row_own.get('general_id'))
+                        if not name:
+                            continue
+                        base = str(name).rsplit('/', 1)[-1]
+                        if base not in general_names:
+                            continue
+                        for s_seat, gen in (self.seat_general or {}).items():
+                            if gen and str(gen).rsplit('/', 1)[-1] == base:
+                                self.own_seat = int(s_seat)
+                                return
+            # observations 历史（取最后 ~2MB）
+            obs = self.dir / 'observations.jsonl'
+            if obs.exists():
+                size = obs.stat().st_size
+                with obs.open('rb') as f:
+                    f.seek(max(0, size - 2 * 1024 * 1024))
+                    tail = f.read().decode('utf-8', errors='ignore')
+                general_names = {str(gen).rsplit('/', 1)[-1]
+                                 for gen in (self.seat_general or {}).values() if gen}
+                for line in reversed(tail.splitlines()):
+                    if not line.strip() or not line.startswith('{'):
+                        continue
+                    try:
+                        row = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    if row.get('own_seat'):
+                        self.own_seat = int(row['own_seat'])
+                        return
+                    # 用 SELF 的武将名匹配“座位→武将”（日志里的名字）
+                    own = ((row.get('board') or {}).get('SELF') or {})
+                    name = (own.get('general_name') or own.get('general_id')
+                            or (row.get('self_general') or {}).get('general_name'))
+                    if not name:
+                        continue
+                    base = str(name).rsplit('/', 1)[-1]
+                    if base not in general_names:
+                        continue
+                    for s_seat, gen in (self.seat_general or {}).items():
+                        if gen and str(gen).rsplit('/', 1)[-1] == base:
+                            self.own_seat = int(s_seat)
+                            return
+        except Exception:
+            return
+
     def _eng_self_seat(self):
         rec = self.own_seat
         vi = self.variant_info or {}
         if rec is None and vi.get("seat"):
             rec = vi["seat"]
+        if rec is None:
+            # 从识别帧反推我方座位：SELF 的武将名/模板 vs 各座位的武将名。
+            try:
+                frame = self._read_raw_frame() or {}
+                board = frame.get('board') or {}
+                own = board.get('SELF') or {}
+                name = own.get('general_name') or own.get('general_id')
+                if name:
+                    base = str(name).rsplit('/', 1)[-1]
+                    for seat, gen in (self.seat_general or {}).items():
+                        if not gen:
+                            continue
+                        gen_base = str(gen).rsplit('/', 1)[-1]
+                        if gen_base == base:
+                            self.own_seat = int(seat)
+                            rec = int(seat)
+                            break
+                if rec is None:
+                    labels = frame.get('seat_labels') or {}
+                    seat = (labels.get('SELF') or {}).get('seat')
+                    if seat:
+                        self.own_seat = int(seat)
+                        rec = int(seat)
+            except Exception:
+                rec = None
         if rec is None:
             return None
         return self.rec2eng.get(int(rec), int(rec)) if self.rec2eng else int(rec)
@@ -2664,6 +2776,7 @@ class LiveShadow:
             return
         if not self.have_match or self.client is None:
             return
+        self._refresh_own_seat()
         eng = self._eng_self_seat()
         if eng is None:
             return
@@ -2744,13 +2857,24 @@ class LiveShadow:
             return
         eng = self._eng_self_seat()
         if eng is None:
+            self.stats["ai_suggest_skip_no_own_seat"] =                 self.stats.get("ai_suggest_skip_no_own_seat", 0) + 1
+            if self.stats["ai_suggest_skip_no_own_seat"] <= 3:
+                self._err(f"ai_suggest skip: own_seat 未知（own={self.own_seat}, "
+                          f"rec2eng={self.rec2eng}）")
             return
         try:
             pr = self.client.call("pending_request")["result"]
         except LtkError:
             return
-        req = next((r for r in (pr.get("requests") or []) if r.get("seat") == eng), None)
+        req = next((r for r in (pr.get("requests") or ()) if r.get("seat") == eng), None)
         if not req:
+            self.stats["ai_suggest_skip_no_req"] =                 self.stats.get("ai_suggest_skip_no_req", 0) + 1
+            count = self.stats["ai_suggest_skip_no_req"]
+            if count <= 5 or count % 200 == 0:
+                seats = [(r.get("seat"), r.get("command"))
+                         for r in (pr.get("requests") or ())]
+                self._err(f"ai_suggest skip: 我方(eng={eng})无待决策请求; "
+                          f"当前请求={seats}")
             return
         key = (self.current_frame, req.get("command"))
         if key in self.ai_suggest_seen:
