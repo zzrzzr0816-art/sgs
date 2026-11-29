@@ -347,6 +347,18 @@ class LiveRunner:
                 # Continuous-frame policy: periodic keeps the legacy sparse
                 # behaviour, all writes every frame under a disk budget, off
                 # writes nothing. The pre-click frame is saved by _save_evidence.
+                if (self.sequence % 60 == 0
+                        and getattr(self, 'frame_policy', 'off') != 'off'):
+                    try:
+                        import shutil
+                        free = shutil.disk_usage(str(self.output)).free
+                        if free < 2 * 1024 ** 3:
+                            self.frame_policy = 'off'
+                            self._log({'kind': 'DISK_LOW_STOP_RECORDING',
+                                       'free_mb': int(free / 1024 ** 2),
+                                       'reason': '磁盘剩余空间不足 2GB，已停止保存帧'})
+                    except OSError:
+                        pass
                 capture_mode = _resolve_frame_capture(self.frame_policy, self.sequence,
                                                       self._match_recording)
                 captured = self.capture.capture(
