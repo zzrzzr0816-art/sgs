@@ -686,6 +686,14 @@ class LiveRunner:
             return
         analysis = packet['analysis'] or {}
         self._last_analysis_frame = packet.get('frame') or analysis.get('frame') or {}
+        try:
+            self._log_hand_stats(self._last_analysis_frame)
+        except Exception:
+            pass
+        try:
+            self._log_hand_stats(self._last_analysis_frame)
+        except Exception:
+            pass
         plan = analysis.get('plan') or {}
         if not analysis.get('ok'):
             self.single_requested = False
@@ -915,6 +923,24 @@ class LiveRunner:
                    'frames_saved': self._frames_saved,
                    'max_saved_frames': self.max_saved_frames,
                    'frames_dropped': self._frames_dropped})
+
+    def _log_hand_stats(self, frame):
+        """手牌识别异常时写日志（不完整/数量不匹配/突变）。"""
+        stats = (frame or {}).get('hand_stats')
+        if not isinstance(stats, Mapping):
+            return
+        now = time.monotonic()
+        if now - getattr(self, '_hand_stats_at', 0.0) < 1.5:
+            return
+        self._hand_stats_at = now
+        if stats.get('complete') and not stats.get('badge_mismatch'):
+            return
+        self._log({'kind': 'HAND_RECOGNITION',
+                   'badge': stats.get('badge'), 'cards': stats.get('cards'),
+                   'recognized': stats.get('recognized'),
+                   'unknown': stats.get('unknown'),
+                   'badge_mismatch': stats.get('badge_mismatch'),
+                   'suspect_badge': bool((frame or {}).get('hand_badge_suspect'))})
 
     def _record_frame_stats(self, frame, result=None):
         """Acceptance counters only; never affects recognition or decisions."""

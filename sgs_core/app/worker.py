@@ -600,6 +600,21 @@ class ScreenWorker:
                             badge_source='BADGE_TEMPLATE_HINT'
                     except Exception:
                         pass
+            # 手牌数抖动保护：单帧突变（>2）先不采信，等下一帧复核。
+            if isinstance(badge, int):
+                recent_badges = getattr(self, '_recent_badges', None)
+                if recent_badges is None:
+                    recent_badges = self._recent_badges = []
+                now_badge = time.monotonic()
+                recent_badges[:] = [item for item in recent_badges
+                                    if now_badge - item[0] <= 2.0]
+                if recent_badges:
+                    last_value = recent_badges[-1][1]
+                    if abs(badge - last_value) > 2 and badge_source == 'BOARD_BADGE':
+                        frame['hand_badge_suspect'] = True
+                        badge = last_value
+                        badge_source = 'BADGE_SMOOTHED'
+                recent_badges.append((now_badge, badge))
             frame['own_hand_count_badge']=badge
             frame['own_hand_count_badge_source']=badge_source
             if badge_source=='BOARD_BADGE' and isinstance(badge,int):
@@ -645,6 +660,14 @@ class ScreenWorker:
                                  'temporal_vote': count})
             if cards:
                 combat=True;frame['hand']=cards
+                recognized = sum(1 for card in cards if card.get('status') == 'RECOGNIZED')
+                frame['hand_stats'] = {
+                    'badge': badge,
+                    'cards': len(cards),
+                    'recognized': recognized,
+                    'unknown': len(cards) - recognized,
+                    'complete': bool(frame.get('hand_complete')),
+                }
                 try:
                     from sgs_core.vision.board import hand_complete_fields
                     frame.update(hand_complete_fields(cards, badge,
@@ -653,6 +676,10 @@ class ScreenWorker:
                     frame['hand_complete']=(badge in (None,len(cards)) and
                                             all(card['status']=='RECOGNIZED' for card in cards))
                     frame['hand_complete_error']=f'{type(error).__name__}: {error}'
+                if frame.get('hand_stats') is not None:
+                    frame['hand_stats']['complete'] = bool(frame.get('hand_complete'))
+                    frame['hand_stats']['badge_mismatch'] = (
+                        isinstance(badge, int) and badge != len(cards))
                 hsv=cv2.cvtColor(image,cv2.COLOR_BGR2HSV)
                 for card in cards:
                     x,y=card['left'],card['top']
