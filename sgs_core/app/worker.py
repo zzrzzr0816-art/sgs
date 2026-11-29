@@ -714,9 +714,6 @@ class ScreenWorker:
             death_screen=('您已阵亡' in death_text or '阵亡后退出游戏' in death_text)
             if death_screen:
                 frame['stage']='DEAD_SPECTATING';frame['stage_zh']='阵亡观战'
-                if not any(c.get('id')=='death_exit' for c in frame['controls']):
-                    frame['controls'].append({'id':'death_exit','label_zh':'退出',
-                                              'center':[215,741],'source':'DEATH_SCREEN'})
             elif '开始游戏' in start_text or ('开始' in start_text and '游戏' in start_text
                                                and '阵亡' not in start_text):
                 frame['stage']='HUMAN_ROOM';frame['stage_zh']='好友房'

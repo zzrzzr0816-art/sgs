@@ -1241,11 +1241,9 @@ class UiPilot:
                              'BACK_ROOM', 'BACK_ROOM', 1)
             return _wait('等待识别返回房间按钮', ['control:return_room'])
         if stage == 'DEAD_SPECTATING':
-            exit_control = controls.get('death_exit')
-            if exit_control:
-                return click(exit_control, '阵亡界面：退出并开始下一局',
-                             'EXIT_DEAD', 'EXIT_DEAD', 1)
-            return _wait('自身阵亡，等待本局结束')
+            # 阵亡界面提示“按左上角退出按钮”，但该按钮位置不稳定；
+            # 以等待本局结束→结算→返回房间 的路径自动继续（已验证可用）。
+            return _wait('自身阵亡，等待本局结束后自动返回房间')
         confirm = labels.get('出牌') or _pick_button(frame, CONFIRM_LABELS)
         if confirm and confirm.get('enabled') is False:
             confirm = None
