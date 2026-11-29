@@ -348,6 +348,14 @@ class LiveRunner:
                         self.draw_watch.reset()
                         self.worker.take_draw_events()
                         self._reset_action_guard()
+                    if stage in ('MATCH_RESULT', 'HUMAN_ROOM', 'LOBBY', 'LOBBY_MODE',
+                                 'SELECT_GENERAL', 'MULLIGAN'):
+                        # 界面切换后旧动作封锁/冷却作废，否则返回房间/开始游戏会被永久拒绝。
+                        self._reset_action_guard()
+                        if hasattr(self, '_structured_blocked'):
+                            self._structured_blocked = set()
+                        if hasattr(self, '_structured_cooldown'):
+                            self._structured_cooldown = {}
                     self._last_stage = stage
                 self._recent.append(captured.monotonic_ns)
                 fps = 0.0
@@ -510,9 +518,11 @@ class LiveRunner:
             # 验证失败。连续 3 次仍无变化才暂停，期间只清掉待执行步骤、重新读屏。
             self._not_observed_streak = getattr(self, '_not_observed_streak', 0) + 1
             if self._not_observed_streak >= 3:
-                self.auto = False
+                # 连续未观察到变化：清理待验证状态继续跑，不关闭自动对局。
+                self._not_observed_streak = 0
                 self.single_requested = False
-                self.last_error = '连续 3 次点击未观察到预期变化，已暂停自动操作'
+                self.last_error = '连续 3 次点击未观察到预期变化，已清理待验证步骤'
+                self._recover_ui()
             else:
                 self.last_error = '点击后未观察到预期变化，继续重试（重新读屏，不猜）'
             self.worker.pilot.pending = None
@@ -581,8 +591,6 @@ class LiveRunner:
                        'reason': f'画面已过期({age:.1f}s)', 'plan': plan,
                        'frame_age_s': round(age, 3)})
             self.single_requested = False
-            if self.auto:
-                self.auto = False
             return
         ai_plan = self._ai_suggestion_plan(packet)
         if ai_plan is not None:
@@ -645,7 +653,6 @@ class LiveRunner:
                        'reason': str(error), 'plan': plan,
                        'point_source': plan.get('point_source')})
             self.last_error = str(error)
-            self.auto = False
             self.single_requested = False
             return
         self.clicks += 1
