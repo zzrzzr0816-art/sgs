@@ -888,10 +888,11 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
                             'status': 'ALREADY_SELECTED',
                             't_ms': round((time.monotonic() - started) * 1000, 1)})
         else:
+            # 手牌绝不补点第二次（第二下会取消选中）：单次点击，等 0.8s。
             click_with_effect(card_point, 'SELECT_CARD',
                               lambda f: (_any_selected(f)
                                          or f.get('stage') == 'SELECT_TARGET'),
-                              timeout=0.45)
+                              timeout=0.8, allow_retry=False)
 
     targets = list((action or {}).get('targets') or action.get('target_seats') or [])
     if targets:
