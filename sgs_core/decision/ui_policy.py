@@ -178,6 +178,13 @@ def _hand_readable(frame):
     return True
 
 
+def _prefer_playable(cards):
+    """从候选牌里优先挑“当前可用”的（不可用的被游戏压暗，点了也不会生效）。"""
+    cards = [card for card in cards if isinstance(card, dict)]
+    playable = [card for card in cards if card.get('playable') is True]
+    return playable or cards
+
+
 def _response_request(frame):
     """(names, required_count, trusted) for a response window.
 
@@ -1023,7 +1030,7 @@ class UiPilot:
                          expect='STAGE_CHANGED', response_evidence=evidence,
                          response_card=(names[0] if len(names) == 1 else None))
         if matches and (required is None or len(matches) >= required):
-            chosen = min(matches, key=lambda card:
+            chosen = min(_prefer_playable(matches), key=lambda card:
                          _RESPONSE_PRIORITY.get(card.get('name'), 1))
             return click(chosen,
                          f'{prefix}：选择已确认的响应牌 {chosen.get("name")}'
@@ -1551,11 +1558,18 @@ class UiPilot:
         # 只有“读到过距离”且确实超出射程才排除；距离未知时保守按可选处理。
         _in_range = [role for role in enemies
                      if (not _distance_known(role)) or _distance(role) <= _attack_range]
+        selectable = [role for role in (frame.get('selectable_targets') or ())
+                      if role in _in_range]
+        if selectable:
+            _in_range = selectable
         preferred = (min(_in_range, key=lambda role: board[role].get('hp') or 10)
                      if _in_range else None)
         rows = []
         for card in hand:
             if not card.get('name') or card.get('status') != 'RECOGNIZED':
+                continue
+            if card.get('playable') is False:
+                # 游戏把当前不可用的牌压暗了：点了也不会生效，跳过。
                 continue
             rule = rule_for(card['name'])
             ops = {e['op'] for e in rule['effects']}

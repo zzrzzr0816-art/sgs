@@ -602,6 +602,11 @@ def _execute_skill_select(fresh, action, clicker, *, dry_run, poll_interval,
         if frame.get('selected_targets'):
             break
         role, _src = role_for_seat(frame, seat)
+        selectable = list(frame.get('selectable_targets') or ())
+        if selectable and role not in selectable:
+            raise ActionClickRefused('TARGET_NOT_SELECTABLE',
+                                     f'目标 {role} 当前不可选（可选：{selectable}）',
+                                     {'role': role, 'selectable': selectable})
         point = find_target_point(frame, role)
         receipt = clicker(*point, dry_run=dry_run)
         receipts.append({'step': {'step': 'SELECT_TARGET', 'point': list(point),

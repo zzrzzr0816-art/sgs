@@ -694,6 +694,24 @@ class ScreenWorker:
                     card['selected']=bool(card.get('raised') or glow>=18 or
                                           (y<660 and np.any(gold_border>=15)))
                     card['selected_glow_pixels']=glow
+                    body = hsv[max(0, y + 10):y + 70, x + 5:x + 40]
+                    if body.size:
+                        card['_brightness'] = float(np.median(body[:, :, 2]))
+                # 可用牌 = 亮度接近最亮的那批；明显被压暗的是当前不可用的牌。
+                brightness = [card.get('_brightness') for card in cards
+                              if card.get('_brightness') is not None]
+                if brightness:
+                    top = max(brightness)
+                    for card in cards:
+                        value = card.pop('_brightness', None)
+                        if value is None:
+                            card['playable'] = None
+                        else:
+                            card['playable'] = bool(value >= max(60.0, top * 0.72))
+                    frame['hand_playable_count'] = sum(
+                        1 for card in cards if card.get('playable') is True)
+                    frame['hand_disabled_count'] = sum(
+                        1 for card in cards if card.get('playable') is False)
         if combat and frame['stage']!='MULLIGAN':
             regions={key:value for key,value in INTERFACE_REGIONS.items() if key!='own_seat'}
             if (frame['stage'] in ('UNKNOWN','DEAD_SPECTATING','SELECT_TARGET',
@@ -995,18 +1013,33 @@ class ScreenWorker:
         else:
             self.draft_cache=None
         for control in frame['controls']:
-            if control['label_zh'] in ('确定','出牌'):
-                x,y=control['center']
-                patch=hsv_all[y-9:y+9,x-32:x+32]
-                control['enabled']=bool(patch.size and np.median(patch[:,:,2])>=145)
+            center = control.get('center')
+            if not isinstance(center, (list, tuple)) or len(center) != 2:
+                continue
+            x, y = int(center[0]), int(center[1])
+            patch = hsv_all[max(0, y - 10):y + 10, max(0, x - 34):x + 34]
+            if not patch.size:
+                continue
+            threshold = 145 if control['label_zh'] in ('确定', '出牌') else 138
+            control['enabled'] = bool(np.median(patch[:, :, 2]) >= threshold)
         # 目标选中环（青色描边）在目标选择窗口也会出现：所有战斗阶段都检测，
         # 否则“点目标后选不中”的验证永远失败（用牌指不了目标）。
         if frame['stage'] in ('PLAY','SELECT_TARGET','SELECT_CARD','PROMPT_PANEL','SKILL_PROMPT'):
-            for role,(x,y) in {'TOP':(165,110),'LEFT':(21,308),'RIGHT':(309,308)}.items():
-                edge=hsv_all[y-4:y+5,x+8:x+85]
-                cyan=(edge[:,:,0]>=86)&(edge[:,:,0]<=112)&(edge[:,:,1]>100)&(edge[:,:,2]>190)
-                if np.any(np.sum(cyan,axis=1)>=48):
-                    frame.setdefault('selected_targets',[]).append(role)
+            selectable = []
+            for role, (x, y) in {'TOP': (165, 110), 'LEFT': (21, 308),
+                                 'RIGHT': (309, 308)}.items():
+                edge = hsv_all[y-4:y+5, x+8:x+85]
+                cyan = (edge[:,:,0]>=86)&(edge[:,:,0]<=112)&(edge[:,:,1]>100)&(edge[:,:,2]>190)
+                if np.any(np.sum(cyan, axis=1) >= 48):
+                    frame.setdefault('selected_targets', []).append(role)
+                # 可选目标：头像外圈出现明亮描边（白/金）
+                ring = hsv_all[max(0, y-55):y+55, max(0, x-10):x+100]
+                if ring.size:
+                    bright = np.sum((ring[:, :, 2] >= 225) & (ring[:, :, 1] <= 70))
+                    if bright >= 40:
+                        selectable.append(role)
+            if selectable:
+                frame['selectable_targets'] = selectable
         # 濒死救援窗口：这是必须抢救的画面，不能当成普通“是否/提示”面板取消。
         rescue_text=(frame.get('ocr_extra',{}).get('play_prompt','')+' '
                      +frame.get('prompt','')+' '
