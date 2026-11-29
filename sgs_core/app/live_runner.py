@@ -794,6 +794,16 @@ class LiveRunner:
         if plan.get('kind') != 'CLICK':
             self.single_requested = False
             return
+        # 算法层已给出 PASS：本地规则不得覆盖（要不要出杀/出闪由算法层决定）。
+        pass_key = getattr(self, '_ai_pass_key', None)
+        if pass_key is not None and pass_key == self._decision_key(packet.get('frame') or {}):
+            if pass_key != getattr(self, '_ai_pass_logged', None):
+                self._ai_pass_logged = pass_key
+                self._log({'kind': 'AI_DECISION_PASS_HOLD',
+                           'decision_key': list(pass_key),
+                           'reason': '算法层决定不出，本地规则保持等待'})
+            self.single_requested = False
+            return
         structured = plan.get('structured_action')
         if isinstance(structured, dict) and structured.get('kind'):
             if action_id and action_id in getattr(self, '_structured_blocked', ()):
@@ -1375,6 +1385,13 @@ class LiveRunner:
         record.update(detail)
         self._log(record)
 
+    def _decision_key(self, frame):
+        """当前决策窗口的稳定标识（窗口/阶段/请求牌/提示文本）。"""
+        frame = frame if isinstance(frame, Mapping) else {}
+        return (str(frame.get('stage') or ''),
+                tuple(str(name) for name in (frame.get('requested_response') or ())),
+                str(frame.get('prompt') or '')[:40])
+
     def _ai_first_gate(self, plan):
         """关键出牌决策优先等 AI 建议：同一决策最多等 1.2s，超时才允许本地规则。
 
@@ -1392,7 +1409,12 @@ class LiveRunner:
         if self.dry_run or getattr(self, 'hand_only', False):
             return False
         kind = str(plan.get('action_kind') or '').upper()
-        if kind not in ('USE_CARD', 'RESPOND', 'USE_SKILL'):
+        frame_now = getattr(self, '_last_analysis_frame', {}) or {}
+        response_window = bool(frame_now.get('requested_response')) or bool(
+            {'取消', '使用', '不出'} & {c.get('label_zh') for c in
+                                       (frame_now.get('controls') or ())
+                                       if isinstance(c, Mapping)})
+        if kind not in ('USE_CARD', 'RESPOND', 'USE_SKILL', 'CONVERT') and not response_window:
             return False
         action_id = plan.get('action_id')
         if not action_id:
@@ -1415,6 +1437,23 @@ class LiveRunner:
         if not isinstance(row, dict):
             return None
         frame = packet.get('frame') or {}
+        row_kind = str(row.get('kind') or '').lower()
+        if row_kind in ('cancel', 'pass', 'skip', 'none', 'no_click'):
+            identity = self._ai_identity(row, row)
+            if identity in getattr(self, '_ai_consumed', ()):  # 已决策过
+                return None
+            self._ai_consume_identity(identity)
+            self._ai_consumed.add(identity)
+            pass_key = self._decision_key(frame)
+            self._ai_pass_key = pass_key
+            self._log({'kind': 'AI_DECISION_PASS', 'suggestion_id': identity,
+                       'command': row.get('command'), 'kind': row.get('kind'),
+                       'decision_key': list(pass_key),
+                       'reason': '算法层决策：本次不出/不响应（本地规则不得覆盖）'})
+            return {'kind': 'WAIT', 'source': 'AI_SUGGESTION',
+                    'reason_zh': '算法决策：不出/不响应，等待窗口结束',
+                    'structured_action': {'kind': 'NO_CLICK'},
+                    'action_id': f'AI_PASS:{identity}'}
         action = suggestion_action_from_row(frame, row)
         if not isinstance(action, dict) or not action.get('kind'):
             identity = self._ai_identity(row, row)
