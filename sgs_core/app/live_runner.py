@@ -1294,7 +1294,7 @@ class LiveRunner:
                 result = self._execute_structured_discard(action, next_frame)
             else:
                 fast_mode = bool(getattr(self, 'fast_clicks', False)) and not self.dry_run
-                provider = self._quick_frame if fast_mode else next_frame
+                provider = next_frame
                 result = execute_action_click(
                     self.window, action,
                     frame_provider=provider,

@@ -620,6 +620,11 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
         card_spec['center'] = action['card_center']
 
     frame = fresh()
+    _t0 = time.monotonic()
+
+    def _tick(step_row):
+        step_row['t_ms'] = round((time.monotonic() - _t0) * 1000, 1)
+        return step_row
 
     def _spec_selected(f):
         spec = card_spec
@@ -665,8 +670,8 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
                             lambda f: _any_card_selected(f) or f.get('stage') == 'SELECT_TARGET',
                             timeout=step_timeout, poll_interval=poll_interval)
                         if frame is not None:
-                            results.append({'step': 'SELECT_CARD', 'point': [cx, cy],
-                                            'retry': 'BBOX_CENTER'})
+                            results.append(_tick({'step': 'SELECT_CARD', 'point': [cx, cy],
+                                                  'retry': 'BBOX_CENTER'}))
                 if frame is None:
                     raise ActionClickRefused('SELECT_CARD_NOT_VERIFIED',
                                              '点击手牌后 %.1fs 内没有选中效果' % step_timeout,
@@ -684,7 +689,7 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
         receipt = clicker(*point, dry_run=dry_run)
         receipts.append({'step': {'step': 'SELECT_TARGET', 'point': list(point),
                                   'role': role}, 'receipt': receipt})
-        results.append({'step': 'SELECT_TARGET', 'point': list(point), 'role': role})
+        results.append(_tick({'step': 'SELECT_TARGET', 'point': list(point), 'role': role}))
         if dry_run:
             continue
 
@@ -714,7 +719,7 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
             return
         receipt = clicker(*cpoint, dry_run=True)
         receipts.append({'step': {'step': 'CONFIRM', 'point': list(cpoint)}, 'receipt': receipt})
-        results.append({'step': 'CONFIRM', 'point': list(cpoint)})
+        results.append(_tick({'step': 'CONFIRM', 'point': list(cpoint)}))
         return
     base_frame = frame if isinstance(frame, Mapping) else fresh()
     hand_before = len(base_frame.get('hand') or ())
