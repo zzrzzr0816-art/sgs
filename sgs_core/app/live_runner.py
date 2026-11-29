@@ -693,6 +693,10 @@ class LiveRunner:
             # PASSIVE/WAIT 类建议：本帧不点击，也不回退贪心（避免乱点）。
             self.single_requested = False
             return
+        if self._ai_first_gate(plan):
+            # 正在等新月杀 AI 建议：本帧不按本地规则先打（避免“不聪明”）。
+            self.single_requested = False
+            return
         if plan.get('kind') != 'CLICK':
             self.single_requested = False
             return
@@ -1234,6 +1238,31 @@ class LiveRunner:
         record.update(detail)
         self._log(record)
 
+    def _ai_first_gate(self, plan):
+        """关键出牌决策优先等 AI 建议：同一决策最多等 1.2s，超时才允许本地规则。
+
+        只有“出牌/响应/技能”这类真正需要判断的动作用到；导航/选将等不等。
+        """
+        if not getattr(self, 'ai_suggestions_path', None):
+            return False
+        if self.dry_run or getattr(self, 'hand_only', False):
+            return False
+        kind = str(plan.get('action_kind') or '').upper()
+        if kind not in ('USE_CARD', 'RESPOND', 'USE_SKILL'):
+            return False
+        action_id = plan.get('action_id')
+        if not action_id:
+            return False
+        now = time.monotonic()
+        state = getattr(self, '_ai_gate_state', None)
+        if state and state[0] == action_id:
+            return now < state[1]
+        self._ai_gate_state = (action_id, now + 1.2)
+        self._log({'kind': 'AI_GATE_WAIT', 'action_id': action_id,
+                   'action_kind': kind,
+                   'reason': '等待新月杀 AI 建议（最多 1.2s，优先于本地规则）'})
+        return True
+
     def _ai_suggestion_plan(self, packet):
         """最新 AI 建议 -> 点击计划；时间过期/stage 不符/牌不在手牌返回 None。"""
         if not self._ai_state():
@@ -1320,6 +1349,7 @@ class LiveRunner:
             return None
         self._ai_consumed.add(identity)
         self._ai_adopted_count += 1
+        self._ai_gate_state = None
         self._log({'kind': 'AI_SUGGESTION_ADOPTED', 'suggestion_id': identity,
                    'suggestion': action, 'written_at': row.get('written_at'),
                    'age_s': round(age, 3),
