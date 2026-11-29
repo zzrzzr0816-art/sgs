@@ -1427,6 +1427,14 @@ class ScreenWorker:
             if known:
                 self._known_skill_names = known
             frame['skill_buttons'] = read_skill_buttons(image, known)
+            # 转化技识别：把“已知技能名 + 装备技能名（丈八蛇矛等）”暴露给决策层。
+            equip_names = []
+            equip = (frame.get('board') or {}).get('SELF', {}).get('equipment') or ()
+            for item in equip if isinstance(equip, (list, tuple)) else ():
+                name = item.get('name') if isinstance(item, dict) else str(item)
+                if name:
+                    equip_names.append(str(name))
+            frame['known_skill_names'] = sorted(set(known) | set(equip_names))
         except Exception as error:
             frame['skill_buttons_error'] = f'{type(error).__name__}: {error}'
         # 转化技关系（龙胆：杀当闪…）：以 SELF 武将模板为权威，技能横幅辅助过滤

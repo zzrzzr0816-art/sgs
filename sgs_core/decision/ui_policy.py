@@ -1038,6 +1038,33 @@ class UiPilot:
                          'RESPOND', 'SELECT_CARD', (required or 1) + 1,
                          card=chosen.get('name'), response_evidence=evidence,
                          response_card=(names[0] if len(names) == 1 else None))
+        if not matches:
+            # 没有直接可用的响应牌：尝试转化技（龙胆 杀当闪 / 武圣 红牌当杀 /
+            # 倾国 黑牌当闪 / 丈八 两张手牌当杀 / 国色 方块当乐不思蜀 …）
+            try:
+                from sgs_core.decision.conversions import rule_candidates
+                for wanted in (names or ()):
+                    for cand in rule_candidates(frame, hand, wanted):
+                        materials = cand['cards']
+                        if not materials:
+                            continue
+                        first = materials[0]
+                        structured = {
+                            'kind': 'CONVERT', 'skill': cand['skill'],
+                            'cards': [{'name': card.get('name'), 'suit': card.get('suit'),
+                                       'rank': card.get('rank')} for card in materials],
+                            'as_card': cand['to'],
+                        }
+                        if len(names) == 1:
+                            structured['as_card'] = names[0]
+                        return click(first,
+                                     f'{prefix}：转化响应 {cand["skill"]} '
+                                     f'{first.get("name")}→{cand["to"]}',
+                                     'RESPOND', 'SELECT_CARD', 3,
+                                     card=first.get('name'),
+                                     structured=structured)
+            except Exception:
+                pass
         if not _hand_readable(frame):
             plan = _wait(f'{prefix}：手牌未读全（hand_complete='
                          f'{frame.get("hand_complete")}），暂停选择/取消',

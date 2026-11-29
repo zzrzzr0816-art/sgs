@@ -356,7 +356,7 @@ def plan_action_click(frame: Mapping, action: Mapping,
     kind = str((action or {}).get('kind') or '').upper()
     allowed = ('USE_CARD', 'PLAY_CARD', 'RESPOND', 'USE_SKILL', 'SKILL',
                'ACTIVE_SKILL', 'PROMPT_RESPONSE', 'PASSIVE', 'NO_CLICK',
-               'SKILL_SELECT')
+               'SKILL_SELECT', 'CONVERT')
     if kind not in allowed:
         raise ActionClickRefused(
             'UNSUPPORTED_KIND',
@@ -409,6 +409,47 @@ def plan_action_click(frame: Mapping, action: Mapping,
                            'label_zh': control.get('label_zh'),
                            'center': list(point), 'decision': decision},
                           control_id=control.get('id'), expect='EFFECT')]
+    if kind == 'CONVERT':
+        steps = []
+        skill_name = action.get('skill')
+        if isinstance(skill_name, dict):
+            skill_name = skill_name.get('name')
+        skill_name = str(skill_name or '')
+        if skill_name and skill_name != '丈八蛇矛':
+            try:
+                button, button_point = find_skill_button(frame, skill_name)
+            except ActionClickRefused:
+                fallback = _find_ui_text(frame, [skill_name])
+                if fallback is None:
+                    raise
+                button, button_point = fallback
+            steps.append(ClickStep('SELECT_SKILL', button_point,
+                                   {'kind': 'CONTROL', 'skill': skill_name,
+                                    'center': list(button_point)},
+                                   expect='PROMPT_OPENED'))
+        for raw in (action or {}).get('cards') or ():
+            spec = {'name': raw} if isinstance(raw, str) else dict(raw)
+            card, card_point, card_source = find_hand_card(frame, spec)
+            steps.append(ClickStep('SELECT_CARD', card_point, card_source,
+                                   expect='CARD_SELECTED'))
+        for seat in list((action or {}).get('targets') or ()):
+            role, role_source = role_for_seat(frame, seat)
+            target_point = find_target_point(frame, role)
+            steps.append(ClickStep('SELECT_TARGET', target_point,
+                                   {**role_source, 'role': role,
+                                    'center': list(target_point)},
+                                   expect='TARGET_SELECTED'))
+        try:
+            control, control_point = find_confirm(frame)
+        except ActionClickRefused:
+            control, control_point = None, None
+        if control is not None:
+            steps.append(ClickStep('CONFIRM', control_point,
+                                   {'kind': 'CONTROL', 'control_id': control.get('id'),
+                                    'label_zh': control.get('label_zh'),
+                                    'center': list(control_point)},
+                                   control_id=control.get('id'), expect='EFFECT'))
+        return steps
     if kind == 'SKILL_SELECT':
         steps = []
         for cost in (action or {}).get('cost_cards') or ():
