@@ -560,7 +560,22 @@ class LiveConsole:
         if self.runner:
             self.stop()
         try:
-            session = WindowCaptureSession.lock(info.hwnd)
+            try:
+                session = WindowCaptureSession.lock(info.hwnd)
+            except WindowCaptureError as lock_error:
+                if '最小化' in str(lock_error) or '过小' in str(lock_error):
+                    try:
+                        from .live_capture import user32
+                        user32.ShowWindow(int(info.hwnd), 9)  # SW_RESTORE
+                        user32.SetForegroundWindow(int(info.hwnd))
+                        user32.BringWindowToTop(int(info.hwnd))
+                        import time as _time
+                        _time.sleep(0.8)
+                    except Exception:
+                        pass
+                    session = WindowCaptureSession.lock(info.hwnd)
+                else:
+                    raise
             output = ROOT / '对局记录' / ('实机识屏_' + datetime.now().strftime('%Y%m%d_%H%M%S'))
             self.runner = LiveRunner(session.window, output, max_clicks=int(self.max_clicks.get()),
                                      hand_only=self.hand_only, world_replay=self.world_replay,

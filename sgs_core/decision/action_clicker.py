@@ -478,7 +478,18 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
 
     frame = fresh()
     if not _any_card_selected(frame) and frame.get('stage') != 'SELECT_TARGET':
-        card, point, source = find_hand_card(frame, card_spec)
+        try:
+            card, point, source = find_hand_card(frame, card_spec)
+        except ActionClickRefused:
+            # 牌名/花色识别偏差时，用计划帧给出的牌位坐标兜底点击
+            # （仍以“有牌被选中”作为验证，不猜牌面）。
+            hint = card_spec.get('center') or (action or {}).get('card_center')
+            if not isinstance(hint, (list, tuple)) or len(hint) != 2:
+                raise
+            card = card_spec
+            point = (int(hint[0]), int(hint[1]))
+            source = {'kind': 'CARD_CENTER_FALLBACK', 'center': list(point),
+                      'name': card_spec.get('name')}
         receipt = clicker(*point, dry_run=dry_run)
         receipts.append({'step': {'step': 'SELECT_CARD', 'point': list(point)}, 'receipt': receipt})
         results.append({'step': 'SELECT_CARD', 'point': list(point)})
@@ -548,15 +559,25 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
     base_frame = frame if isinstance(frame, Mapping) else fresh()
     hand_before = len(base_frame.get('hand') or ())
     control, cpoint = _poll_confirm(fresh, timeout=step_timeout, poll_interval=poll_interval)
-    receipt = clicker(*cpoint, dry_run=dry_run)
-    receipts.append({'step': {'step': 'CONFIRM', 'point': list(cpoint)}, 'receipt': receipt})
-    frame = _wait_until(
-        fresh,
-        lambda f: (len(f.get('hand') or ()) < hand_before
-                   or f.get('stage') in ('PROMPT_PANEL', 'SKILL_PROMPT', 'SELECT_TARGET',
-                                         'DISCARD_SELECTION', 'UNKNOWN', 'MATCH_RESULT')),
-        timeout=step_timeout, poll_interval=poll_interval)
-    verified = frame is not None
+    verified = False
+    for attempt in range(2):
+        receipt = clicker(*cpoint, dry_run=dry_run)
+        receipts.append({'step': {'step': 'CONFIRM', 'point': list(cpoint),
+                                  'attempt': attempt + 1}, 'receipt': receipt})
+        frame = _wait_until(
+            fresh,
+            lambda f: (len(f.get('hand') or ()) < hand_before
+                       or f.get('stage') in ('PROMPT_PANEL', 'SKILL_PROMPT', 'SELECT_TARGET',
+                                             'DISCARD_SELECTION', 'UNKNOWN', 'MATCH_RESULT')),
+            timeout=step_timeout, poll_interval=poll_interval)
+        if frame is not None:
+            verified = True
+            break
+        # 确定可能点了没生效（动画/焦点）：按钮仍在就再点一次。
+        try:
+            control, cpoint = find_confirm(fresh())
+        except ActionClickRefused:
+            break
     if not verified:
         raise ActionClickRefused('CONFIRM_NOT_VERIFIED',
                                  '点击确定后 %.1fs 内没有观察到出牌效果' % step_timeout,
