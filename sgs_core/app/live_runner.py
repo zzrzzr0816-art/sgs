@@ -1008,9 +1008,11 @@ class LiveRunner:
             name = step.get('step')
             status = step.get('status')
             if name in ('SELECT_CARD', 'SELECT_TARGET', 'CONFIRM') and status:
-                label = {'SELECT_CARD': '选牌', 'SELECT_TARGET': '选目标',
-                         'CONFIRM': '确定'}.get(name, name)
-                step_text.append(f"{label}{status_names.get(status, status)}")
+                if name == 'CONFIRM':
+                    step_text.append(f"确定：{status_names.get(status, status)}")
+                else:
+                    label = {'SELECT_CARD': '选牌', 'SELECT_TARGET': '选目标'}.get(name, name)
+                    step_text.append(f"{label}{status_names.get(status, status)}")
             if name == 'CONFIRM' and isinstance(step.get('effect'), Mapping):
                 effect = step['effect']
         outcome = 'SUCCESS'
