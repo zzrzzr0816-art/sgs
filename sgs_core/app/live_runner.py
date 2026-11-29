@@ -541,8 +541,19 @@ class LiveRunner:
             return
         now = time.monotonic()
         elapsed = now - pending['at']
+        frame_now = packet.get('frame') or {}
         changed = bool(packet['analysis'].get('ok')) and _effect_observed(
-            pending, packet.get('frame') or {})
+            pending, frame_now)
+        expect = str(pending.get('expect') or '')
+        soft = expect in ('CARD_SELECTED', 'TARGET_SELECTED', 'PROMPT_OPENED')
+        if (not changed and soft and bool(packet['analysis'].get('ok'))
+                and frame_now.get('stage') in ('SKILL_PROMPT', 'PROMPT_PANEL',
+                                               'SELECT_CARD', 'SELECT_TARGET',
+                                               'DISCARD_SELECTION')):
+            # 窗口内的“选牌/选目标”不一定改变阶段：只要仍在该窗口内，
+            # 视为步骤已执行（软确认），交给下一帧继续，不再累计失败/封锁。
+            changed = True
+            pending['soft_verified'] = True
         if not changed and elapsed < pending['timeout']:
             return
         self.pending_effect = None
@@ -578,7 +589,11 @@ class LiveRunner:
                 attempts.pop(action_id, None)
         if self.last_click is not None:
             self.last_click['effect_verified'] = changed
-            self.last_click['verification'] = 'CONFIRMED_BY_NEXT_FRAME' if changed else 'NOT_OBSERVED'
+            if pending.get('soft_verified'):
+                self.last_click['verification'] = 'SOFT_STEP_WINDOW_OPEN'
+            else:
+                self.last_click['verification'] = ('CONFIRMED_BY_NEXT_FRAME' if changed
+                                                   else 'NOT_OBSERVED')
         self._save_evidence(packet)
         row = {'kind': 'EFFECT_VERIFICATION', 'verified': changed,
                'expect': pending['expect'], 'action_id': pending['action_id'],
