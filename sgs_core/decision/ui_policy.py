@@ -1914,6 +1914,29 @@ def build_suggestion_plan(frame, action, *, action_id=None):
         if not cards and count is None:
             return None
         normalized = {'kind': 'DISCARD', 'cards': cards, 'count': count}
+    elif kind in ('SKILL', 'ACTIVE_SKILL') or (
+            kind in ('PROMPT_RESPONSE', 'USE_SKILL') and str(
+                action.get('skill') or '').strip()):
+        # 引擎的主动技建议：如果当前是“是否发动/使用某技能”的窗口，
+        # 直接按“确定/使用”按钮推进（技能 id 与界面文字不一定一致）。
+        skill_raw = action.get('skill')
+        skill_name = (skill_raw.get('name') if isinstance(skill_raw, dict)
+                      else (skill_raw if isinstance(skill_raw, str) else None))
+        if _pick_button(frame, CONFIRM_LABELS) is not None:
+            normalized = {'kind': 'PROMPT_RESPONSE', 'decision': 'CONFIRM'}
+            if skill_name:
+                normalized['skill'] = str(skill_name)
+        else:
+            # 没有“是否发动”窗口时：若界面只显示一个技能按钮，就是 AI 建议的技能。
+            buttons = [row for row in (frame.get('skill_buttons') or ())
+                       if isinstance(row, dict)
+                       and (row.get('name') or row.get('skill'))
+                       and row.get('enabled') is not False]
+            if len(buttons) != 1:
+                return None
+            only = buttons[0]
+            normalized = {'kind': 'USE_SKILL',
+                          'skill': str(only.get('name') or only.get('skill'))}
     elif kind in ('PROMPT_RESPONSE', 'USE_SKILL'):
         decision = str(action.get('decision') or 'CONFIRM').upper()
         if kind == 'PROMPT_RESPONSE' and decision not in ('CONFIRM', 'CANCEL'):

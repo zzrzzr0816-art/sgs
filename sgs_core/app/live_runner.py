@@ -935,6 +935,8 @@ class LiveRunner:
         self._hand_stats_at = now
         if stats.get('complete') and not stats.get('badge_mismatch'):
             return
+        if stats.get('badge') is None and not stats.get('unknown'):
+            return
         self._log({'kind': 'HAND_RECOGNITION',
                    'badge': stats.get('badge'), 'cards': stats.get('cards'),
                    'recognized': stats.get('recognized'),
