@@ -734,6 +734,24 @@ class LiveRunner:
                        'reason': '计划缺少有效点击坐标', 'plan': plan})
             self.single_requested = False
             return
+        # 单点击计划去重：同一坐标 1.2s 内不再点第二次。
+        # （手牌是“点一下选中/再点一下取消”，重复点击会把刚选中的牌取消掉。）
+        step_name = str(plan.get('step') or '')
+        if step_name in ('SELECT_CARD', 'SELECT_COST_CARD', 'SELECT_TARGET'):
+            now = time.monotonic()
+            key = (step_name, int(point[0]), int(point[1]))
+            recent = getattr(self, '_recent_click_points', None)
+            if recent is None:
+                recent = {}
+                self._recent_click_points = recent
+            last = recent.get(key)
+            if last is not None and now - last < 1.2:
+                self._log({'kind': 'CLICK_POINT_DEDUPE', 'step': step_name,
+                           'point': [int(point[0]), int(point[1])],
+                           'reason': '同一位置 1.2s 内已点过，跳过（避免取消选中）'})
+                self.single_requested = False
+                return
+            recent[key] = now
         try:
             x, y = validate_point((packet['image'].shape[1], packet['image'].shape[0]),
                                   int(point[0]), int(point[1]))
