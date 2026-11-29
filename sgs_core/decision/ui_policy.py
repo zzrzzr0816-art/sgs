@@ -1082,8 +1082,8 @@ class UiPilot:
                              skill=skill['name'])
             return _wait('已选够费用牌但未识别到确定按钮', ['control:confirm'])
         if card_cost:
-            if not frame.get('hand_complete'):
-                return _wait('选牌窗口手牌未全部识别，暂停选牌')
+            # 选牌窗口只需要“够足够数量的已确认牌”，不要求整手牌全部识别
+            # （未知槽位不影响选择已知牌）。
             options = [card for card in hand if card.get('status') == 'RECOGNIZED'
                        and _clean_point(card.get('center'))]
             if len(options) < count:
@@ -1324,6 +1324,12 @@ class UiPilot:
                 cancel=cancel, prompt=prompt)
             if window_plan is not None:
                 return window_plan
+            text_now = str(prompt or '')
+            # 明确的“点击确定/确认/展示”提示：按钮已识别就直接确定（不猜坐标）。
+            if confirm and any(word in text_now for word in
+                               ('点击确定', '点击确', '确定展示', '确认展示', '选择完毕', '展示一张')):
+                return click(confirm, '提示窗口：按提示点击确定',
+                             'SKILL', 'CONFIRM', 2, expect='STAGE_CHANGED')
             return _wait('操作提示窗口存在但无法按证据推进（不默认取消），暂停点击',
                          ['prompt_window'])
         if stage == 'DISCARD_SELECTION':

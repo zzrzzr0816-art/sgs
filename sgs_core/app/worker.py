@@ -812,19 +812,36 @@ class ScreenWorker:
                 frame['controls_wide_error'] = f'{type(error).__name__}: {error}'
         # 技能询问/提示窗口的“确定/取消”如果 OCR 仍读不到，用面板固定位置兜底
         # （与裸衣等已验证的面板按钮位置一致：确定 [154,522]、取消 [274,522]）。
-        if frame['stage'] in ('SKILL_PROMPT', 'PROMPT_PANEL'):
+        question_now = str(frame.get('prompt') or '')
+        skill_question = any(word in question_now for word in
+                             ('是否发动', '是否使用', '是否弃置', '是否跳过'))
+        skill_flow = bool(frame.get('skill_prompt') or frame.get('skill_window')
+                          or skill_question
+                          or frame['stage'] in ('SKILL_PROMPT', 'PROMPT_PANEL'))
+        if skill_flow:
+            if skill_question and frame['stage'] in ('PLAY', 'UNKNOWN'):
+                frame['stage'] = 'SKILL_PROMPT'
+                frame['stage_zh'] = '技能询问'
+                frame['stage_source'] = 'SKILL_PROMPT_TEXT'
+            if not frame.get('skill_prompt') and skill_question:
+                match = (re.search(r'是否发动【?([\u4e00-\u9fa5]{2,4})', question_now)
+                         or re.search(r'是否使用【?([\u4e00-\u9fa5]{2,4})', question_now)
+                         or re.search(r'是否弃置【?([\u4e00-\u9fa5]{2,4})', question_now))
+                if match:
+                    frame['skill_prompt'] = {'name': match.group(1), 'actor': 'SELF',
+                                             'status': 'CONFIRMED', 'phase': 'PROMPT',
+                                             'text': question_now,
+                                             'source': 'PROMPT_TEXT'}
             labels_now = {c.get('label_zh') for c in frame['controls']
                           if isinstance(c, dict)}
-            skill_flow = bool(frame.get('skill_prompt') or frame.get('skill_window'))
-            if skill_flow:
-                if '确定' not in labels_now:
-                    frame['controls'].append({'id': 'panel_confirm', 'label_zh': '确定',
-                                              'center': [154, 522],
-                                              'source': 'PANEL_BUTTON_FALLBACK'})
-                if '取消' not in labels_now:
-                    frame['controls'].append({'id': 'panel_cancel', 'label_zh': '取消',
-                                              'center': [274, 522],
-                                              'source': 'PANEL_BUTTON_FALLBACK'})
+            if '确定' not in labels_now:
+                frame['controls'].append({'id': 'panel_confirm', 'label_zh': '确定',
+                                          'center': [154, 522],
+                                          'source': 'PANEL_BUTTON_FALLBACK'})
+            if '取消' not in labels_now:
+                frame['controls'].append({'id': 'panel_cancel', 'label_zh': '取消',
+                                          'center': [274, 522],
+                                          'source': 'PANEL_BUTTON_FALLBACK'})
         hsv_all=cv2.cvtColor(image,cv2.COLOR_BGR2HSV)
         now=time.monotonic()
         patch=hsv_all[734:761,156:275]

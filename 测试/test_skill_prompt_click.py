@@ -148,14 +148,15 @@ def test_cost_window_selects_confirmed_card_then_confirms():
     assert plan['expect'] == 'STAGE_CHANGED'
 
 
-def test_cost_window_with_incomplete_hand_waits():
+def test_cost_window_with_incomplete_hand_still_selects_known_card():
+    # 未知槽位不影响选已知费用牌：只要已确认牌够数量就继续。
     frame = panel_frame(prompt='请弃牌1张', hand_complete=False,
                         prompt_observation={'prompt_text': '请弃牌1张',
                                             'prompt_class': 'SELECT_CARD',
                                             'cost_type': 'CARD'})
     frame['hand'].append(card(None, None, None, (200, 729), status='UNKNOWN'))
     plan = UiPilot().plan(frame)
-    assert plan['kind'] == 'WAIT'
+    assert plan['kind'] == 'CLICK' and plan['step'] == 'SELECT_CARD'
 
 
 def test_hp_cost_window_confirms_without_picking_cards():
@@ -501,8 +502,10 @@ def test_recorded_skill_confirm_and_cost_frames_have_traceable_points():
     assert cost['kind'] == 'CLICK' and cost['action_kind'] == 'SKILL'
     assert cost['step'] == 'SELECT_CARD'
     assert cost['point_source']['kind'] == 'CARD_BBOX'
-    # 7053: 手牌未读全 -> WAIT（不猜测费用牌）
-    assert UiPilot().plan(frames[7053])['kind'] == 'WAIT'
+    # 7053: 手牌未读全，但已确认牌够选 -> 选择已知费用牌（不猜未知槽位）
+    plan_7053 = UiPilot().plan(frames[7053])
+    assert plan_7053['kind'] == 'CLICK' and plan_7053['step'] == 'SELECT_CARD'
+    assert plan_7053['point_source']['kind'] == 'CARD_BBOX'
 
 
 def test_recorded_skill_sequence_activate_cost_confirm_and_effect_evidence():
