@@ -1401,7 +1401,12 @@ class UiPilot:
         if visible_timing and phase not in (None, 'PLAY'):
             return _wait('世界状态确认当前不是出牌阶段，暂停点击')
         self_turn = bool(frame.get('self_turn'))
-        active = stage == 'PLAY' and bool(end) and (own_play or self_turn or not visible_timing)
+        prompt_text = str(frame.get('prompt') or '')
+        # 实机出牌栏并不总有“结束出牌”按钮（有时只有“确定”）：
+        # 画面证据（提示“当前应当你出牌了”/“请选择”/结束按钮）都算主动出牌窗口。
+        screen_own_turn = bool(end) or '应当你出牌' in prompt_text or '请选择' in prompt_text
+        active = (stage == 'PLAY'
+                  and (own_play or self_turn or not visible_timing or screen_own_turn))
         if not active:
             if self.turn_active:
                 self.phase_uses.clear()

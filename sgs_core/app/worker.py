@@ -684,7 +684,12 @@ class ScreenWorker:
             def ensure(cid,label,center):
                 if not any(c['id']==cid for c in frame['controls']):
                     frame['controls'].append({'id':cid,'label_zh':label,'center':center,'source':'LOCAL_OCR_FALLBACK'})
-            if '您已阵亡' in joined or '阵亡后退出游戏' in joined or ('阵亡' in joined and '退出' in joined):
+            death_text=str(texts.get('death_prompt') or '')
+            rescue_text_now=str(joined)
+            genuinely_dead=(('您已阵亡' in death_text or '阵亡后退出游戏' in death_text)
+                            and not any(word in rescue_text_now
+                                        for word in ('生命危急','需要桃','需要【桃】','求桃')))
+            if genuinely_dead:
                 frame['stage']='DEAD_SPECTATING';frame['stage_zh']='阵亡观战'
             elif '空空如也' in joined or '返回房间' in joined:
                 frame['stage']='MATCH_RESULT';frame['stage_zh']='对局结算'
@@ -705,8 +710,8 @@ class ScreenWorker:
                     frame['controls'].append({'id':'open_friend_room','label_zh':'好友房',
                                               'center':[42,609],'source':'LOCAL_OCR_FALLBACK'})
             start_text=str(texts.get('room_start_btn') or '')
-            death_screen=('阵亡' in joined or '退出游戏' in joined or '阵亡' in str(
-                texts.get('death_prompt') or ''))
+            death_text=str(texts.get('death_prompt') or '')
+            death_screen=('您已阵亡' in death_text or '阵亡后退出游戏' in death_text)
             if death_screen:
                 frame['stage']='DEAD_SPECTATING';frame['stage_zh']='阵亡观战'
                 if not any(c.get('id')=='death_exit' for c in frame['controls']):
