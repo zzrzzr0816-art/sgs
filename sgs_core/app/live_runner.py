@@ -1286,15 +1286,16 @@ class LiveRunner:
             elif kind == 'DISCARD':
                 result = self._execute_structured_discard(action, next_frame)
             else:
+                fast_mode = bool(getattr(self, 'fast_clicks', False)) and not self.dry_run
                 result = execute_action_click(
                     self.window, action,
                     frame_provider=next_frame,
                     clicker=self._structured_clicker(),
                     dry_run=self.dry_run,
-                    step_timeout=getattr(self, 'structured_step_timeout',
-                                         TARGET_STEP_TIMEOUT),
-                    fast_budget=(1.2 if getattr(self, 'fast_clicks', False)
-                                 and not self.dry_run else None))
+                    poll_interval=(0.05 if fast_mode else 0.1),
+                    step_timeout=(0.8 if fast_mode else
+                                  getattr(self, 'structured_step_timeout',
+                                          TARGET_STEP_TIMEOUT)))
         except ActionClickRefused as error:
             code, reason = error.code, error.reason_zh
             try:
