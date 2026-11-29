@@ -672,9 +672,13 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
                                              {'card': dict(card_spec), 'receipts': receipts})
     for seat in list((action or {}).get('targets') or action.get('target_seats') or []):
         frame = fresh()
-        if frame.get('selected_targets'):
-            break
         role, role_source = role_for_seat(frame, seat)
+        selected_now = list(frame.get('selected_targets') or ())
+        if role in selected_now:
+            # 该目标已处于选中状态：不重复点击（避免点两下取消选中）。
+            results.append({'step': 'SELECT_TARGET', 'role': role,
+                            'skipped': 'ALREADY_SELECTED'})
+            continue
         point = find_target_point(frame, role)
         receipt = clicker(*point, dry_run=dry_run)
         receipts.append({'step': {'step': 'SELECT_TARGET', 'point': list(point),
@@ -682,8 +686,10 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
         results.append({'step': 'SELECT_TARGET', 'point': list(point), 'role': role})
         if dry_run:
             continue
-        def _target_evidenced(f):
-            if f.get('selected_targets'):
+
+        def _target_ready(f, expected=role):
+            # 优先认“期望的目标”被选中；目标线/取消按钮出现也说明进入了目标确认态。
+            if expected in list(f.get('selected_targets') or ()):
                 return True
             if f.get('target_lines'):
                 return True
@@ -691,14 +697,14 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
                       if isinstance(c, Mapping)}
             if '取消' in labels:
                 return True
-            return bool(((f.get('target_evidence') or {}).get('target_selection') or {})
-                        .get('verified'))
+            evidence = (f.get('target_evidence') or {}).get('target_selection') or {}
+            return bool(evidence.get('verified'))
 
-        frame = _wait_until(fresh, _target_evidenced,
+        frame = _wait_until(fresh, _target_ready,
                             timeout=step_timeout, poll_interval=poll_interval)
         if frame is None:
             raise ActionClickRefused('SELECT_TARGET_NOT_VERIFIED',
-                                     '点击目标后 %.1fs 内没有选中效果' % step_timeout,
+                                     '点击目标 %s 后 %.1fs 内没有选中效果' % (role, step_timeout),
                                      {'role': role, 'seat': seat, 'receipts': receipts})
     if dry_run:
         try:
