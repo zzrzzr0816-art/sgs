@@ -794,6 +794,29 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
             time.sleep(0.02)
         return None
 
+    def _any_selected(f):
+        return any(isinstance(card, Mapping) and card.get('selected')
+                   for card in (f.get('hand') or ()))
+
+    def click_with_effect(point, step, check, timeout=0.28, **extra):
+        """点击 → 短轮询效果；没效果视为断触，自动补点一次。"""
+        click_point(point, step, **extra)
+        hit = poll(check, timeout)
+        if hit is not None:
+            results[-1]['status'] = 'EFFECT_OK'
+            results[-1]['effect'] = {'after_ms': results[-1].get('t_ms')}
+            return hit
+        results[-1]['status'] = 'NO_EFFECT'
+        time.sleep(0.12)
+        click_point(point, step, retry=True, **extra)
+        hit = poll(check, timeout)
+        if hit is not None:
+            results[-1]['status'] = 'EFFECT_OK_AFTER_RETRY'
+            results[-1]['effect'] = {'after_ms': results[-1].get('t_ms')}
+            return hit
+        results[-1]['status'] = 'NO_EFFECT_AFTER_RETRY'
+        return None
+
     # 技能：先点技能按钮
     if kind in ('USE_SKILL', 'SKILL', 'ACTIVE_SKILL'):
         skill = (action or {}).get('skill')
@@ -826,14 +849,15 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
             if not isinstance(hint, (list, tuple)) or len(hint) != 2:
                 raise
             card_point = (int(hint[0]), int(hint[1]))
-        click_point(card_point, 'SELECT_CARD')
+        click_with_effect(card_point, 'SELECT_CARD',
+                          lambda f: (_any_selected(f)
+                                     or f.get('stage') == 'SELECT_TARGET'))
 
     targets = list((action or {}).get('targets') or action.get('target_seats') or [])
     if targets:
         # 等目标窗口出现（快照轮询，几乎零成本）
         poll(lambda f: (f.get('stage') == 'SELECT_TARGET'
                         or bool(f.get('target_lines'))
-                        or '不确定' in labels_of(f)
                         or ('取消' in labels_of(f) and '确定' in labels_of(f))), 0.6)
         for seat in targets:
             probe = fresh()
@@ -843,10 +867,10 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
                                 'skipped': 'ALREADY_SELECTED'})
                 continue
             point = find_target_point(probe, role)
-            click_point(point, 'SELECT_TARGET', role=role)
-            # 等该目标被选中（最多 0.6s）
-            poll(lambda f, r=role: (r in list(f.get('selected_targets') or ())
-                                    or bool(f.get('target_lines'))), 0.6)
+            click_with_effect(point, 'SELECT_TARGET',
+                              lambda f, r=role: (r in list(f.get('selected_targets') or ())
+                                                 or bool(f.get('target_lines'))),
+                              timeout=0.32, role=role)
     # 等确定按钮出现（最多 0.5s），点它
     confirm_ready = poll(lambda f: any(c.get('label_zh') in ('确定', '确认', '使用')
                                        for c in f.get('controls') or ()
@@ -861,6 +885,11 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
         confirm_point = (156, 518)
     click_point(confirm_point, 'CONFIRM')
 
+    def _confirm_effect(f):
+        if len(f.get('hand') or ()) < hand_before:
+            return True
+        return f.get('stage') not in ('SELECT_TARGET', 'PLAY')
+
     # 验证：独立预算（默认 1s）
     verify_deadline = time.monotonic() + float(budget)
     while time.monotonic() < verify_deadline:
@@ -869,9 +898,30 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
             frame = fresh()
         except ActionClickRefused:
             break
-        if len(frame.get('hand') or ()) < hand_before:
+        if _confirm_effect(frame):
+            results[-1]['status'] = 'EFFECT_OK'
+            results[-1]['effect'] = {
+                'hand_before': hand_before,
+                'hand_after': len(frame.get('hand') or ()),
+                'stage': frame.get('stage')}
             return
-        if frame.get('stage') not in ('SELECT_TARGET', 'PLAY'):
+    results[-1]['status'] = 'NO_EFFECT_AFTER_CONFIRM'
+    # 断触补点：再点一次确定
+    time.sleep(0.12)
+    click_point(confirm_point, 'CONFIRM', retry=True)
+    retry_deadline = time.monotonic() + min(0.5, float(budget))
+    while time.monotonic() < retry_deadline:
+        time.sleep(0.03)
+        try:
+            frame = fresh()
+        except ActionClickRefused:
+            break
+        if _confirm_effect(frame):
+            results[-1]['status'] = 'EFFECT_OK_AFTER_RETRY'
+            results[-1]['effect'] = {
+                'hand_before': hand_before,
+                'hand_after': len(frame.get('hand') or ()),
+                'stage': frame.get('stage')}
             return
     # 预算内没观察到效果：不再回退慢路径（会把一次操作拖到 5–8 秒）。
     # 按“已按算法指示完成点击”软成功返回，让下一帧重新读屏校正。

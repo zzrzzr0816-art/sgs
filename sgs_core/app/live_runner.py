@@ -11,6 +11,7 @@ from sgs_core.paths import PROJECT_ROOT  # noqa: E402
 from dataclasses import dataclass
 from datetime import datetime, time as dt_time, timedelta, timezone
 from collections import deque
+from collections.abc import Mapping
 import json
 from pathlib import Path
 import queue
@@ -233,6 +234,7 @@ class LiveRunner:
         self.auto = False
         self.clicks = 0
         self.fast_clicks = True  # 1 秒预算的流水线点击（实机快路径）
+        self.last_action_feedback = None  # 最近一次动作的执行反馈（GUI 显示）
         self.sequence = 0
         self.last_error = None
         self.last_click = None
@@ -977,6 +979,71 @@ class LiveRunner:
                 frame['selected_targets'] = ['TARGET_EVIDENCE']
         return frame
 
+    def _record_action_feedback(self, action, result, *, elapsed_ms=None,
+                                success=True, error=None):
+        """把“点了什么 → 产生什么效果”整理成一句人能看懂的反馈。"""
+        action = action if isinstance(action, Mapping) else {}
+        kind = str(action.get('kind') or '')
+        card = action.get('card')
+        card_name = (card.get('name') if isinstance(card, Mapping)
+                     else (card if isinstance(card, str) else None))
+        targets = action.get('targets') or action.get('target_seats') or []
+        steps = (result or {}).get('steps') or []
+        status_names = {
+            'EFFECT_OK': '成功', 'EFFECT_OK_AFTER_RETRY': '补点成功',
+            'NO_EFFECT': '未生效', 'NO_EFFECT_AFTER_RETRY': '断触',
+            'NO_EFFECT_AFTER_CONFIRM': '确定未生效',
+        }
+        step_text = []
+        effect = None
+        for step in steps:
+            if not isinstance(step, Mapping):
+                continue
+            name = step.get('step')
+            status = step.get('status')
+            if name in ('SELECT_CARD', 'SELECT_TARGET', 'CONFIRM') and status:
+                label = {'SELECT_CARD': '选牌', 'SELECT_TARGET': '选目标',
+                         'CONFIRM': '确定'}.get(name, name)
+                step_text.append(f"{label}{status_names.get(status, status)}")
+            if name == 'CONFIRM' and isinstance(step.get('effect'), Mapping):
+                effect = step['effect']
+        outcome = 'SUCCESS'
+        if not success:
+            outcome = 'FAILED'
+        elif (result or {}).get('soft_unverified') or any(
+                isinstance(step, Mapping)
+                and step.get('status') in ('NO_EFFECT_AFTER_RETRY',
+                                           'NO_EFFECT_AFTER_CONFIRM')
+                for step in steps):
+            outcome = 'PARTIAL'
+        elif any(isinstance(step, Mapping) and step.get('retry') for step in steps):
+            outcome = 'SUCCESS_AFTER_RETRY'
+        prefix = {'USE_CARD': '出牌', 'PLAY_CARD': '出牌', 'RESPOND': '响应',
+                  'USE_SKILL': '技能', 'SKILL': '技能',
+                  'ACTIVE_SKILL': '技能'}.get(kind, '动作')
+        if card_name:
+            text = f"{prefix}【{card_name}】"
+        else:
+            text = prefix
+        if targets:
+            text += ' → ' + '、'.join(f'{seat}号位' for seat in targets)
+        text += '：' + {'SUCCESS': '成功', 'SUCCESS_AFTER_RETRY': '补点后成功',
+                        'PARTIAL': '未确认', 'FAILED': '失败'}.get(outcome, outcome)
+        if isinstance(effect, Mapping) and effect.get('hand_before') is not None:
+            text += f"（手牌 {effect.get('hand_before')}→{effect.get('hand_after')}）"
+        if step_text:
+            text += '｜' + '，'.join(step_text)
+        if error:
+            text += f"（{error}）"
+        if elapsed_ms is not None:
+            text += f" · {int(elapsed_ms)}ms"
+        feedback = {'text': text, 'outcome': outcome, 'kind': kind,
+                    'card': card_name, 'targets': list(targets),
+                    'elapsed_ms': elapsed_ms, 'steps': steps, 'error': error,
+                    'fast': bool((result or {}).get('fast'))}
+        self.last_action_feedback = feedback
+        self._log({'kind': 'ACTION_FEEDBACK', **feedback})
+
     def _quick_frame(self):
         """即时快照帧（不等新帧）：供 1 秒流水线点击使用。"""
         packet = self.snapshot()
@@ -1309,6 +1376,12 @@ class LiveRunner:
         except ActionClickRefused as error:
             code, reason = error.code, error.reason_zh
             try:
+                elapsed = round((time.monotonic() - action_started) * 1000, 1)
+            except Exception:
+                elapsed = None
+            self._record_action_feedback(action, None, elapsed_ms=elapsed,
+                                         success=False, error=code)
+            try:
                 from sgs_core.decision.action_clicker import LAST_FAST_ERROR
                 if LAST_FAST_ERROR:
                     self._log({'kind': 'FAST_PATH_FAILED',
@@ -1325,12 +1398,15 @@ class LiveRunner:
             self.single_requested = False
             if action_id and hasattr(self, '_structured_cooldown'):
                 self._structured_cooldown[action_id] = time.monotonic() + 2.0
+            elapsed = round((time.monotonic() - action_started) * 1000, 1)
+            self._record_action_feedback(action, result, elapsed_ms=elapsed,
+                                         success=True)
             self._log({'kind': 'STRUCTURED_ACTION', 'action_id': action_id,
                        'action': action, 'steps': result.get('steps'),
                        'fast': bool(result.get('fast')),
                        'soft_unverified': bool(result.get('soft_unverified')),
                        'fast_error': result.get('fast_error'),
-                       'elapsed_ms': round((time.monotonic() - action_started) * 1000, 1),
+                       'elapsed_ms': elapsed,
                        'clicks': self.clicks, 'dry_run': self.dry_run})
             if self.clicks >= self.max_clicks:
                 self.auto = False

@@ -1024,7 +1024,10 @@ class LiveConsole:
         self.status_right.configure(
             text=f"{stage} · {fps:.1f} fps · {snapshot.get('analysis', {}).get('analysis_ms', '?')} ms"
                  f" · {'前台' if snapshot.get('foreground') else '非前台'}")
-        if last:
+        feedback = getattr(self.runner, 'last_action_feedback', None) if self.runner else None
+        if feedback and feedback.get('text'):
+            self.status_note.configure(text=f"动作反馈：{feedback['text']}")
+        elif last:
             verified = last.get('effect_verified')
             state = ('待确认' if verified is None else '已确认' if verified else '未观察到')
             self.status_note.configure(
