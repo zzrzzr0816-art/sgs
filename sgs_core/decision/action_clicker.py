@@ -527,7 +527,7 @@ def _execute_skill_select(fresh, action, clicker, *, dry_run, poll_interval,
         results.append({'step': 'SELECT_CARD', 'point': list(point)})
         if dry_run:
             continue
-        got = _wait_until(fresh, lambda f: _selected_count(f) > before,
+        got = _wait_until(fresh, lambda f: _any_card_selected(f),
                           timeout=step_timeout, poll_interval=poll_interval)
         if got is None:
             raise ActionClickRefused('SELECT_CARD_NOT_VERIFIED',
@@ -594,8 +594,7 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
                 return True
         return False
 
-    if (not _any_card_selected(frame) and frame.get('stage') != 'SELECT_TARGET'
-            and not _spec_selected(frame)):
+    if not _any_card_selected(frame) and frame.get('stage') != 'SELECT_TARGET':
         try:
             card, point, source = find_hand_card(frame, card_spec)
         except ActionClickRefused:

@@ -717,6 +717,14 @@ class ShadowRun:
             "engine_draw_calls": 0, "engine_draw_matched": 0, "engine_draw_mismatch": 0,
             "engine_draw_results": [],
         }
+        # 回放模式同样需要这些状态（此前只在 LiveShadow 初始化，
+        # 导致 replay 一遇到“出牌缺目标”就 AttributeError）。
+        self.deferred_use = []
+        self.correction_index = []
+        self.mismatch_streak = 0
+        self.last_rec_turn = None
+        self.last_rec_phase = None
+        self.subrequests = {}
 
     # -- 状态读取/比较 ------------------------------------------------------
     def observe(self):
