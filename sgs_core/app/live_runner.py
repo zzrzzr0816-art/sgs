@@ -732,6 +732,17 @@ class LiveRunner:
         if self.draft_only and plan.get('step') not in (
                 'START_GAME', 'SELECT_GENERAL_CARD', 'CONFIRM_GENERAL'):
             return
+        if nav_action:
+            nav_kind = str(plan.get('action_kind') or 'NAV').upper()
+            nav_last = getattr(self, '_nav_step_last', None)
+            if nav_last is None:
+                nav_last = {}
+                self._nav_step_last = nav_last
+            now_nav = time.monotonic()
+            if now_nav - nav_last.get(nav_kind, 0.0) < 2.5:
+                self.single_requested = False
+                return
+            nav_last[nav_kind] = now_nav
         if self._stop.is_set() or not (self.auto or self.single_requested):
             return
         if self.clicks >= self.max_clicks:
