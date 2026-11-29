@@ -977,6 +977,13 @@ class LiveRunner:
                 frame['selected_targets'] = ['TARGET_EVIDENCE']
         return frame
 
+    def _quick_frame(self):
+        """即时快照帧（不等新帧）：供 1 秒流水线点击使用。"""
+        packet = self.snapshot()
+        if not packet:
+            raise ActionClickRefused('NO_FRAME', '没有可用画面')
+        return packet.get('frame') or {}
+
     def _structured_clicker(self):
         """click_client wrapper: budget/stop checks before every fixed step."""
         def click(x, y, **kwargs):
@@ -1296,7 +1303,8 @@ class LiveRunner:
                     step_timeout=(0.8 if fast_mode else
                                   getattr(self, 'structured_step_timeout',
                                           TARGET_STEP_TIMEOUT)),
-                    fast_budget=(1.0 if fast_mode else None))
+                    fast_budget=(1.0 if fast_mode else None),
+                    fast_frame_provider=(self._quick_frame if fast_mode else None))
         except ActionClickRefused as error:
             code, reason = error.code, error.reason_zh
             try:

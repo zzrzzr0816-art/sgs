@@ -861,7 +861,8 @@ def execute_action_click(window, action: Mapping, *, frame_provider: Callable[[]
                          dry_run: bool = False,
                          poll_interval: float = 0.1,
                          step_timeout: float = 2.5,
-                         fast_budget: float | None = None) -> dict:
+                         fast_budget: float | None = None,
+                         fast_frame_provider: Callable[[], Mapping] | None = None) -> dict:
     """执行固定点击：手牌 → 目标 → 确定；每步验证后才进入下一步。"""
     if frame_provider is None:
         raise ActionClickRefused('NO_FRAME_PROVIDER', '执行点击需要提供最新帧')
@@ -882,8 +883,15 @@ def execute_action_click(window, action: Mapping, *, frame_provider: Callable[[]
             and kind_upper in ('USE_CARD', 'PLAY_CARD', 'RESPOND',
                                'USE_SKILL', 'SKILL', 'ACTIVE_SKILL')):
         fast_results = []
+        fast_fresh = fresh
+        if fast_frame_provider is not None:
+            def fast_fresh():  # noqa: F811 - 快速路径用即时快照，避免每帧等待
+                frame = fast_frame_provider()
+                if not isinstance(frame, Mapping):
+                    raise ActionClickRefused('NO_FRAME', '没有可用画面')
+                return frame
         try:
-            _execute_fast_card(fresh, action, clicker, budget=fast_budget,
+            _execute_fast_card(fast_fresh, action, clicker, budget=fast_budget,
                                receipts=receipts, results=fast_results)
             LAST_FAST_ERROR.clear()
             return {'ok': True, 'dry_run': False, 'action': dict(action),
