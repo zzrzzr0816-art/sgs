@@ -64,6 +64,19 @@ MATCH_RECORD_STAGES = ('SELECT_GENERAL', 'PLAY', 'CARD_PICK', 'MULLIGAN',
                        'DISCARD_SELECTION', 'SKILL_PROMPT', 'DEAD_SPECTATING')
 
 
+_NAV_ACTION_PREFIXES = ('MATCH_RESULT:', 'HUMAN_ROOM:', 'LOBBY', 'LOBBY_MODE:')
+_NAV_ACTION_KINDS = ('BACK_ROOM', 'START_GAME', 'FILL_ROOM', 'OPEN_ROOM',
+                     'EXIT_DEAD', 'SELECT_GENERAL_CARD', 'CONFIRM_GENERAL')
+
+
+def _is_navigation_plan(plan):
+    plan = plan or {}
+    action_id = str(plan.get('action_id') or '')
+    kind = str(plan.get('action_kind') or
+               (plan.get('structured_action') or {}).get('kind') or '').upper()
+    return (action_id.startswith(_NAV_ACTION_PREFIXES) or kind in _NAV_ACTION_KINDS)
+
+
 def _resolve_frame_capture(policy, sequence, recording=False):
     """'window' = let capture() write it, 'manual' = runner writes it, None = skip.
 
@@ -563,14 +576,29 @@ class LiveRunner:
         if self.pending_effect:
             return
         action_id = plan.get('action_id')
+        nav_action = _is_navigation_plan(plan)
         attempts, _unverified, blocked, _logged = self._guard_state()
         if action_id and action_id in blocked:
-            self._refuse_blocked_action(action_id, plan)
-            return
+            if nav_action:
+                # 导航动作允许重试：解除封锁并进入冷却，等界面/焦点恢复。
+                blocked.discard(action_id)
+                attempts[action_id] = 0
+                try:
+                    self._structured_cooldown[action_id] = time.monotonic() + 2.5
+                except AttributeError:
+                    pass
+                self._log({'kind': 'NAV_RETRY', 'action_id': action_id,
+                           'reason': '导航动作解除封锁，冷却后重试'})
+            else:
+                self._refuse_blocked_action(action_id, plan)
+                return
         if action_id and attempts.get(action_id, 0) >= MAX_ACTION_ATTEMPTS:
-            self._block_action(action_id, '同一动作已点击 2 次但效果未验证，停止重试')
-            self._refuse_blocked_action(action_id, plan)
-            return
+            if nav_action:
+                attempts[action_id] = 0
+            else:
+                self._block_action(action_id, '同一动作已点击 2 次但效果未验证，停止重试')
+                self._refuse_blocked_action(action_id, plan)
+                return
         if self.draft_only and plan.get('step') not in (
                 'START_GAME', 'SELECT_GENERAL_CARD', 'CONFIRM_GENERAL'):
             return
@@ -1502,6 +1530,10 @@ class LiveRunner:
         return True
 
     def _block_action(self, action_id, reason):
+        if action_id and action_id.startswith(_NAV_ACTION_PREFIXES):
+            self._log({'kind': 'NAV_BLOCK_SKIPPED', 'action_id': action_id,
+                       'reason': reason})
+            return
         _attempts, _unverified, blocked, _logged = self._guard_state()
         if not action_id or action_id in blocked:
             return
