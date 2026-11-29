@@ -1323,7 +1323,7 @@ class UiPilot:
                     # 补点一次；不改变“无证据不猜”原则（位置来自已标定的确认区）。
                     self.draft_confirm_fallback = True
                     return click({'id': 'general_confirm', 'center': [215, 747]},
-                                 f"补点确定选将（候选 {template_id.rsplit('/', 1)[-1]}）",
+                                 f"补点确定选将（候选 {str(template_id or slot).rsplit('/', 1)[-1]}）",
                                  'SELECT_GENERAL', 'CONFIRM_GENERAL', 2,
                                  slot=slot, template_id=template_id, calibrated=True)
                 selected = next((c for c in draft.get('candidates', [])
@@ -1336,7 +1336,7 @@ class UiPilot:
                 if (frame.get('selected_general') and not conflicting
                         and (observed or (verified and highlight in (None, slot)))):
                     return click({'id': 'general_confirm', 'center': [215, 747]},
-                                 f"确认已选武将：{template_id.rsplit('/', 1)[-1]}", 'SELECT_GENERAL',
+                                 f"确认已选武将：{str(template_id or slot).rsplit('/', 1)[-1]}", 'SELECT_GENERAL',
                                  'CONFIRM_GENERAL', 2, slot=slot, template_id=template_id,
                                  calibrated=True)
                 return _wait('等待看见指定武将被选中且确认按钮可用')
