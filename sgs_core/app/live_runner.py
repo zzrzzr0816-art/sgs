@@ -43,6 +43,7 @@ MAX_CONSECUTIVE_ERRORS = 5
 # a verified effect mean the UI order/semantics are wrong, so retrying again is
 # pointless (e.g. 85 identical no-effect PROMPT_PANEL clicks).
 MAX_ACTION_ATTEMPTS = 2
+NAV_ACTION_ATTEMPTS = 6
 REASON_EFFECT_UNVERIFIED = 'EFFECT_UNVERIFIED'
 DEFAULT_VERIFY_TIMEOUT = 3.0
 GENERAL_ENTERED_TIMEOUT = 12.0
@@ -236,6 +237,7 @@ class LiveRunner:
         self.fast_clicks = True  # 1 秒预算的流水线点击（实机快路径）
         self._structured_running = False
         self._structured_thread = None
+        self.threaded_actions = True  # 后台线程执行结构化动作（测试替身默认关闭）
         self.last_action_feedback = None  # 最近一次动作的执行反馈（GUI 显示）
         self.sequence = 0
         self.last_error = None
@@ -642,8 +644,12 @@ class LiveRunner:
                 self._refuse_blocked_action(action_id, plan)
                 return
         if action_id and attempts.get(action_id, 0) >= MAX_ACTION_ATTEMPTS:
-            if nav_action:
-                attempts[action_id] = 0
+            if nav_action and attempts.get(action_id, 0) < NAV_ACTION_ATTEMPTS:
+                pass  # 导航动作允许有限次重试
+            elif nav_action:
+                self._block_action(action_id, '导航动作多次无效，等待界面变化')
+                self._refuse_blocked_action(action_id, plan)
+                return
             else:
                 self._block_action(action_id, '同一动作已点击 2 次但效果未验证，停止重试')
                 self._refuse_blocked_action(action_id, plan)
@@ -711,7 +717,10 @@ class LiveRunner:
             self._save_evidence(packet)
             # 结构化动作放到后台线程执行：主循环继续采图/识别，
             # 执行器就能用即时快照判断“点击有没有生效”（否则快照会被冻结）。
-            self._start_structured_thread(packet, plan, structured)
+            if getattr(self, 'threaded_actions', False):
+                self._start_structured_thread(packet, plan, structured)
+            else:
+                self._execute_structured(packet, plan, structured)
             return
         point = plan.get('point')
         if not isinstance(point, (list, tuple)) or len(point) != 2:

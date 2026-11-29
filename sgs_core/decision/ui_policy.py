@@ -1233,9 +1233,21 @@ class UiPilot:
             return _wait('好友房模式列表未识别到可用模式', ['control:mode_card'])
         if stage == 'LOBBY':
             room = controls.get('open_friend_room')
-            if room:
-                return click(room, '大厅：进入好友房', 'OPEN_ROOM', 'OPEN_ROOM', 1)
-            return _wait('大厅未识别到好友房按钮', ['control:open_friend_room'])
+            if not room:
+                # 通用 UI 文字扫描兜底：大厅里“好友房”文字的位置随版本变化。
+                for row in frame.get('ui_texts') or ():
+                    if isinstance(row, dict) and '好友房' in str(row.get('text') or ''):
+                        center = row.get('center')
+                        if isinstance(center, (list, tuple)) and len(center) == 2:
+                            room = {'id': 'open_friend_room_text',
+                                    'label_zh': '好友房', 'center': list(center),
+                                    'source': 'UI_TEXT_SCAN'}
+                            break
+            if not room:
+                # 最后一档：大厅固定布局（实测位置，随版本可能变，仅在 OCR 缺失时用）
+                room = {'id': 'open_friend_room_fixed', 'label_zh': '好友房',
+                        'center': [37, 630], 'source': 'LOBBY_FIXED'}
+            return click(room, '大厅：进入好友房', 'OPEN_ROOM', 'OPEN_ROOM', 1)
         if stage == 'HUMAN_ROOM':
             filled = frame.get('room_slots_filled')
             required = frame.get('room_slots_required') or 5
