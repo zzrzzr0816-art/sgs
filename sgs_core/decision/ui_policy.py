@@ -1063,6 +1063,38 @@ class UiPilot:
 
     def _prompt_window_plan(self, frame, click, *, hand, board, confirm, cancel,
                             prompt):
+        recognized = [card for card in hand or ()
+                      if isinstance(card, dict) and card.get('status') == 'RECOGNIZED'
+                      and _clean_point(card.get('center'))]
+        # 1) 花色选择（周瑜反间等）：选自己手牌里该花色最多的。
+        suit_choices = frame.get('suit_choices') or ()
+        if suit_choices:
+            suit_map = {'黑桃': 'spade', '红桃': 'heart', '梅花': 'club', '方块': 'diamond'}
+            counts = {}
+            for card in recognized:
+                suit = str(card.get('suit') or '')
+                counts[suit] = counts.get(suit, 0) + 1
+            best = max(suit_choices,
+                       key=lambda row: counts.get(suit_map.get(row['suit'], ''), 0))
+            return click({'id': 'suit_choice', 'label_zh': best['suit'],
+                          'center': list(best['center'])},
+                         f'选择花色：{best["suit"]}（手牌中该花色最多）',
+                         'SKILL', 'SELECT_TARGET', 2, suit=best['suit'])
+        # 2) 火攻/展示：选一张最不心疼的手牌展示/弃置。
+        if frame.get('reveal_request') or frame.get('fire_attack_discard'):
+            playable = [card for card in recognized if card.get('playable') is not False]
+            pool = playable or recognized
+            if pool:
+                reveal = min(pool, key=_keep_value)
+                face = {'name': reveal.get('name'), 'suit': reveal.get('suit'),
+                        'rank': reveal.get('rank')}
+                self.card_pick_at = time.monotonic()
+                return click(reveal,
+                             f'展示/弃置代价最小的手牌：{reveal.get("name")}'
+                             f'（{reveal.get("suit")}{reveal.get("rank")}）',
+                             'RESPOND', 'SELECT_CARD', 2, card=reveal.get('name'),
+                             structured={'kind': 'USE_CARD', 'card': face})
+            return _wait('展示/火攻窗口但手牌未读全，暂停', ['hand_incomplete'])
         """Ordered skill/prompt operations: response -> cost -> target -> confirm.
 
         Every click point comes from frame evidence (recognized button centre,
@@ -1379,6 +1411,19 @@ class UiPilot:
             if not cards:
                 return _wait('明牌区未识别出可点击的已确认牌面，暂停点击', ['public_cards'])
             self.card_pick_at = time.monotonic()
+            prompt_text = str(prompt or frame.get('prompt') or '')
+            if any(word in prompt_text for word in ('弃置', '获得')) and any(
+                    word in prompt_text for word in ('拆', '顺', '一张牌')):
+                threat = ('乐不思蜀', '兵粮寸断', '闪电', '诸葛连弩', '寒冰剑',
+                          '青釭剑', '雌雄双股剑', '丈八蛇矛', '贯石斧', '方天画戟',
+                          '麒麟弓', '古锭刀', '朱雀羽扇', '八卦阵', '仁王盾',
+                          '藤甲', '白银狮子')
+                risky = [card for card in cards if card.get('name') in threat]
+                if risky:
+                    chosen_risky = max(risky, key=_keep_value)
+                    return click(chosen_risky,
+                                 f'拆/顺：优先处理高威胁牌 {chosen_risky.get("name")}',
+                                 'PICK_CARD', 'PICK_CARD', 1)
             chosen = max(cards, key=_keep_value)
             return click(chosen, f'五谷/明牌区：选保留价值最高的 {chosen.get("name")}'
                                  f'（{chosen.get("suit")}{chosen.get("rank")}）',

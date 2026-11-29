@@ -777,6 +777,38 @@ class ScreenWorker:
                 # 敌方锦囊/技能生效前的无懈可击窗口
                 frame['requested_response']=['无懈可击']
                 frame['response_kind']='NULLIFICATION'
+
+            # 花色选择窗口（周瑜反间等技能让我们选花色）：识别四个花色按钮位置。
+            suit_choices = []
+            for item in frame.get('ui_texts') or ():
+                if not isinstance(item, dict):
+                    continue
+                text = str(item.get('text') or '').strip()
+                for suit in ('黑桃', '红桃', '梅花', '方块'):
+                    if text == suit or (text.startswith(suit) and len(text) <= 4):
+                        center = item.get('center')
+                        if isinstance(center, (list, tuple)) and len(center) == 2:
+                            suit_choices.append({'suit': suit,
+                                                 'center': [int(center[0]), int(center[1])]})
+                        break
+            if suit_choices:
+                # 去重（同一花色可能多行）
+                seen_suits = set()
+                unique = []
+                for row in suit_choices:
+                    if row['suit'] in seen_suits:
+                        continue
+                    seen_suits.add(row['suit'])
+                    unique.append(row)
+                frame['suit_choices'] = unique
+            # 火攻：对方展示牌后，我们选一张手牌展示；或我们被要求弃同花色的牌。
+            if '火攻' in compact:
+                if '展示' in compact or '亮出' in compact:
+                    frame['reveal_request'] = True
+                if '弃置' in compact or '同花色' in compact:
+                    frame['fire_attack_discard'] = True
+            elif '展示' in compact and ('手牌' in compact or '一张牌' in compact):
+                frame['reveal_request'] = True
             if any(word in compact for word in ('请出','打出','打H','打州','响应')) or '无懈' in compact:
                 requested=[name for name in ('闪','杀','桃','酒','无懈可击') if name in compact]
                 if '杀' in requested:requested=['杀','火杀','雷杀']
