@@ -953,7 +953,9 @@ class ScreenWorker:
                 x,y=control['center']
                 patch=hsv_all[y-9:y+9,x-32:x+32]
                 control['enabled']=bool(patch.size and np.median(patch[:,:,2])>=145)
-        if frame['stage']=='PLAY':
+        # 目标选中环（青色描边）在目标选择窗口也会出现：所有战斗阶段都检测，
+        # 否则“点目标后选不中”的验证永远失败（用牌指不了目标）。
+        if frame['stage'] in ('PLAY','SELECT_TARGET','SELECT_CARD','PROMPT_PANEL','SKILL_PROMPT'):
             for role,(x,y) in {'TOP':(165,110),'LEFT':(21,308),'RIGHT':(309,308)}.items():
                 edge=hsv_all[y-4:y+5,x+8:x+85]
                 cyan=(edge[:,:,0]>=86)&(edge[:,:,0]<=112)&(edge[:,:,1]>100)&(edge[:,:,2]>190)
