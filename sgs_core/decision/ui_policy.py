@@ -474,7 +474,7 @@ def suggestion_substitute_card(frame, action):
 
 def _frame_prompt_text(frame):
     """Best visible prompt sentence, from OCR/parsed prompt or the skill window."""
-    for key in ('prompt', 'prompt_text'):
+    for key in ('prompt', 'prompt_text', 'ui_text_joined'):
         value = frame.get(key)
         if isinstance(value, str) and value.strip():
             return value.strip()

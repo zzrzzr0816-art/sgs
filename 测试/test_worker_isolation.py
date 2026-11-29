@@ -74,6 +74,8 @@ def test_world_action_mapping_returns_none_without_an_interface(tmp_path, monkey
 def test_live_worker_keeps_analyzing_real_frame(tmp_path):
     fixture = (Path(__file__).resolve().parents[1]
                / '对局记录/实机识屏_20261126_142129/frames/frame-006660.png')
+    if not fixture.exists():
+        pytest.skip('fixture frame pruned with old session records (keep-latest-5 policy)')
     worker = _worker(tmp_path)
     result = worker.analyze(fixture)
     assert result['ok'] is True

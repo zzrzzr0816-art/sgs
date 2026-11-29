@@ -689,7 +689,7 @@ class ScreenWorker:
                 text=texts.get(key,'')
                 if text in ('出牌','结束','结束出牌','弃牌','确定','取消','不发动') and not any(c['label_zh']==text for c in frame['controls']):
                     frame['controls'].append({'id':key,'label_zh':text,'center':point,'source':'LOCAL_WINDOWS_OCR'})
-            compact=frame['prompt']
+            compact=frame['prompt'] or frame.get('ui_text_joined') or ''
             if '点击确定弃牌' in compact:
                 frame['stage']='DISCARD_SELECTION';frame['discard_mode']='CONFIRM_EXISTING'
             discard=re.search(r'弃牌([0-9]+)张',compact)
@@ -708,6 +708,23 @@ class ScreenWorker:
                 requested=[name for name in ('闪','杀','桃','酒','无懈可击') if name in compact]
                 if '杀' in requested:requested=['杀','火杀','雷杀']
                 if requested:frame['requested_response']=requested
+            # 牌/技能结算窗口（别人对所有人/我们结算时）：按牌名映射需要的响应牌。
+            window_controls={c.get('label_zh') for c in frame['controls']
+                             if isinstance(c,dict)}
+            response_window=bool({'取消','使用','不出','确定'} & window_controls)
+            if response_window:
+                if '南蛮入侵' in compact:
+                    frame['requested_response']=['杀','火杀','雷杀']
+                elif '万箭齐发' in compact:
+                    frame['requested_response']=['闪']
+                elif '决斗' in compact:
+                    frame['requested_response']=['杀','火杀','雷杀']
+                if '无懈' in compact:
+                    frame['requested_response']=['无懈可击']
+                    frame['response_kind']='NULLIFICATION'
+                if any(word in compact for word in ('濒死','求桃','生命危急','救援','需要桃','需要【桃】')):
+                    frame['requested_response']=['桃']
+                    frame['rescue']=True
         if (frame['stage'] in ('UNKNOWN','DEAD_SPECTATING','SELECT_TARGET',
                                'SELECT_CARD','PROMPT_PANEL','SKILL_PROMPT')
                 or not frame['controls']):
@@ -913,6 +930,8 @@ class ScreenWorker:
                                              (bbox[1] + bbox[3]) // 2],
                                   'bbox': bbox})
                 frame['ui_texts'] = items
+                frame['ui_text_joined'] = ' '.join(
+                    str(item.get('text') or '') for item in items)
                 label_words = ('确定', '确认', '取消', '不发动', '发动', '使用', '出牌',
                                '结束出牌', '结束', '弃牌', '放弃', '跳过', '继续',
                                '返回', '退出', '开始游戏', '一键填满')
