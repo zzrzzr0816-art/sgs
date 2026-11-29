@@ -407,7 +407,16 @@ class LiveRunner:
                 self._maybe_click(packet)
                 self._consecutive_errors = 0
             except WindowCaptureError as error:
-                self._record_error('CAPTURE', str(error), fatal=True,
+                message = str(error)
+                if ('最小化' in message or '过小' in message or '失效' in message):
+                    restored = self._try_restore_window()
+                    self._record_error('CAPTURE', message, fatal=False,
+                                       sequence=self.sequence, image=image,
+                                       reason_code='CAPTURE_RESTORED' if restored else 'CAPTURE')
+                    if restored:
+                        time.sleep(0.8)
+                        continue
+                self._record_error('CAPTURE', message, fatal=True,
                                    sequence=self.sequence, image=image,
                                    reason_code='CAPTURE')
                 break
@@ -426,6 +435,24 @@ class LiveRunner:
                 continue
             time.sleep(self.interval)
         self._write_session_summary()
+
+    def _try_restore_window(self):
+        """游戏窗口被最小化/切走时自动还原并前置，避免主循环直接退出。"""
+        try:
+            from .live_capture import user32
+            hwnd = int(self.window.hwnd)
+            if not user32.IsWindow(hwnd):
+                return False
+            user32.ShowWindow(hwnd, 9)  # SW_RESTORE
+            user32.SetForegroundWindow(hwnd)
+            user32.BringWindowToTop(hwnd)
+            self._log({'kind': 'WINDOW_RESTORED', 'hwnd': hwnd,
+                       'reason': '捕获失败（最小化/尺寸），已尝试还原窗口'})
+            return True
+        except Exception as error:  # noqa: BLE001 - 恢复失败不阻断主循环
+            self._log({'kind': 'WINDOW_RESTORE_FAILED',
+                       'reason': f'{type(error).__name__}: {error}'})
+            return False
 
     def _watch_loop(self):
         """约 10Hz 的轻量采样：只找“牌背盖在行动者头像上”的摸牌动画。"""
