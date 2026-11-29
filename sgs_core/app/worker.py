@@ -193,9 +193,19 @@ class ScreenWorker:
 
     def _ocr_texts(self, image, gray, regions):
         keys = {}
+        # 文本解析类区域保持精确哈希（提示文字/张数变化必须立即反映）；
+        # 按钮/身份类区域用粗量化+下采样哈希，动画背景不再每帧让缓存失效。
+        exact_regions = {'prompt', 'play_prompt', 'center_prompt', 'center_title',
+                         'death_prompt', 'mode_list', 'room_list', 'room_title',
+                         'lobby_bar', 'return_room_btn', 'room_start_btn'}
         for name, spec in regions.items():
             x1, y1, x2, y2 = spec['rect']
-            keys[name] = (name, hashlib.sha256((gray[y1:y2,x1:x2]//8).tobytes()).digest())
+            patch = gray[y1:y2, x1:x2]
+            if name in exact_regions:
+                coarse = (patch // 8).tobytes()
+            else:
+                coarse = (patch[::2, ::2] // 24).tobytes()
+            keys[name] = (name, hashlib.sha256(coarse).digest())
         missing = {name: regions[name] for name, key in keys.items() if key not in self.ocr_cache}
         if missing:
             recognized = recognize_regions(image, missing)
@@ -633,7 +643,12 @@ class ScreenWorker:
             if (frame['stage'] in ('UNKNOWN','DEAD_SPECTATING','SELECT_TARGET',
                                    'SELECT_CARD','PROMPT_PANEL','SKILL_PROMPT')
                     or not frame['controls']):
-                regions.update(EXTRA_REGIONS)
+                # 战斗中不再反复读选将/大厅提示区，减少 OCR 区域数
+                skip_keys = set()
+                if frame['stage'] not in ('UNKNOWN', 'DEAD_SPECTATING'):
+                    skip_keys = {'general_hint', 'general_hint2'}
+                regions.update({key: value for key, value in EXTRA_REGIONS.items()
+                                if key not in skip_keys})
             else:
                 regions['play_prompt']=EXTRA_REGIONS['play_prompt']
                 # 出牌/结束按钮是灰字，white_text 过滤会读不到；用灰度区域补读
@@ -912,8 +927,24 @@ class ScreenWorker:
             combat or frame['hand'] or visible_portraits)
         self._maybe_reset_new_match(frame)
         stable_snapshot=None
+        # 帧率优化：武将名/座次/判定面板这类“变化很慢”的 OCR 读屏做节流，
+        # 避免每帧都跑重 OCR（此前单帧 200-600ms，帧率只有 ~4fps）。
+        now_slow = time.monotonic()
+        if getattr(self, '_slow_cache', None) is None:
+            self._slow_cache = {}
+
+        def _slow(key, interval, fn):
+            cached = self._slow_cache.get(key)
+            if cached is not None and now_slow - cached[0] < interval:
+                return cached[1]
+            value = fn()
+            self._slow_cache[key] = (now_slow, value)
+            return value
+
         if in_match:
-            for role, identity in self.portrait_reader.read(image,frame['board']).items():
+            identities = _slow('portrait_identity', 2.0,
+                               lambda: self.portrait_reader.read(image, frame['board']))
+            for role, identity in (identities or {}).items():
                 frame['board'][role].update(identity)
             if (self.own_general is None
                     and frame['stage']!='DEAD_SPECTATING'
@@ -937,7 +968,9 @@ class ScreenWorker:
                     fact=slot.fields['general']
                     if fact.status=='CONFIRMED' and isinstance(fact.value,str):
                         known[pid]=fact.value.rsplit('/',1)[-1]
-            panel=read_judgment_panel(image,gray,frame['board'],self._ocr_texts,known)
+            panel=_slow('judgment_panel', 0.4,
+                        lambda: read_judgment_panel(image, gray, frame['board'],
+                                                    self._ocr_texts, known))
             frame['judgment_panel']=panel
             visible_roles=[role for role in frame['board']
                            if not panel or role not in ('LEFT','RIGHT')]
@@ -946,9 +979,10 @@ class ScreenWorker:
             # 座位号直读：“N号位”写在每个头像姓名条下方；own_seat 以 SELF 的“一号位”为准。
             try:
                 from sgs_core.vision.seat_labels import read_seat_labels, read_self_general
-                seat_rows = read_seat_labels(image)
+                seat_rows = _slow('seat_labels', 1.0, lambda: read_seat_labels(image))
                 frame['seat_labels'] = seat_rows
-                self_general = read_self_general(image)
+                self_general = _slow('self_general', 1.5,
+                                     lambda: read_self_general(image))
                 if self_general:
                     frame['self_general'] = self_general
                     if not self.own_general and self_general.get('general_name'):
