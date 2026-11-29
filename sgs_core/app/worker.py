@@ -761,10 +761,27 @@ class ScreenWorker:
                 frame['stage']='SKILL_PROMPT';frame['stage_zh']='火攻确认'
             elif '是否更换手牌' in joined or '保留手牌' in joined:
                 frame['stage']='MULLIGAN';frame['stage_zh']='换牌'
-                if '保留手牌' in texts.get('right_button','') and not any(c['id']=='keep_hand' for c in frame['controls']):
-                    frame['controls'].append({'id':'keep_hand','label_zh':'保留手牌','center':[272,517],'source':'LOCAL_OCR_FALLBACK'})
-                if '更换手牌' in texts.get('left_button','') and not any(c['id']=='change_hand' for c in frame['controls']):
-                    frame['controls'].append({'id':'change_hand','label_zh':'更换手牌','center':[157,517],'source':'LOCAL_OCR_FALLBACK'})
+                if not any(c['id']=='keep_hand' for c in frame['controls']):
+                    frame['controls'].append({'id':'keep_hand','label_zh':'保留手牌','center':[272,517],'source':'PANEL_BUTTON_FALLBACK'})
+                if not any(c['id']=='change_hand' for c in frame['controls']):
+                    frame['controls'].append({'id':'change_hand','label_zh':'更换手牌','center':[157,517],'source':'PANEL_BUTTON_FALLBACK'})
+            # 技能询问（是否发动/使用）：即使模板判成 PLAY，也按提示窗口处理。
+            # 识别层偶尔没建 skill_prompt：从提示文字里提取技能名兜底。
+            sp = frame.get('skill_prompt') if isinstance(frame.get('skill_prompt'), dict) else {}
+            question = str(frame.get('prompt') or '')
+            if any(word in question for word in ('是否发动', '是否使用', '是否弃置', '是否跳过')):
+                name = ''
+                match = (re.search(r'是否发动【?([\u4e00-\u9fa5]{2,4})', question)
+                         or re.search(r'是否使用【?([\u4e00-\u9fa5]{2,4})', question))
+                if match:
+                    name = match.group(1)
+                if name and not sp.get('name'):
+                    frame['skill_prompt'] = {'name': name, 'actor': 'SELF',
+                                             'status': 'CONFIRMED', 'phase': 'PROMPT',
+                                             'text': question,
+                                             'source': 'PROMPT_TEXT'}
+                frame['stage']='SKILL_PROMPT';frame['stage_zh']='技能询问'
+                frame['stage_source']='SKILL_PROMPT_TEXT'
             if frame['stage']=='PLAY':
                 for key, point in [('play_left_button',[156,522]),('play_right_button',[273,522])]:
                     label=texts.get(key+'_dark') or texts.get(key)
@@ -793,6 +810,21 @@ class ScreenWorker:
                                                   'source': 'LOCAL_OCR_WIDE'})
             except Exception as error:
                 frame['controls_wide_error'] = f'{type(error).__name__}: {error}'
+        # 技能询问/提示窗口的“确定/取消”如果 OCR 仍读不到，用面板固定位置兜底
+        # （与裸衣等已验证的面板按钮位置一致：确定 [154,522]、取消 [274,522]）。
+        if frame['stage'] in ('SKILL_PROMPT', 'PROMPT_PANEL'):
+            labels_now = {c.get('label_zh') for c in frame['controls']
+                          if isinstance(c, dict)}
+            skill_flow = bool(frame.get('skill_prompt') or frame.get('skill_window'))
+            if skill_flow:
+                if '确定' not in labels_now:
+                    frame['controls'].append({'id': 'panel_confirm', 'label_zh': '确定',
+                                              'center': [154, 522],
+                                              'source': 'PANEL_BUTTON_FALLBACK'})
+                if '取消' not in labels_now:
+                    frame['controls'].append({'id': 'panel_cancel', 'label_zh': '取消',
+                                              'center': [274, 522],
+                                              'source': 'PANEL_BUTTON_FALLBACK'})
         hsv_all=cv2.cvtColor(image,cv2.COLOR_BGR2HSV)
         now=time.monotonic()
         patch=hsv_all[734:761,156:275]
