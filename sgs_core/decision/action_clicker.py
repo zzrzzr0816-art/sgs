@@ -747,10 +747,10 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
 
 
 def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
-    """固定节奏流水线：点牌 → 220ms → 点目标 → 220ms → 点确定 → 验证。
+    """1 秒级流水线：点牌 → 等目标窗口(快照轮询) → 点目标 → 等选中 → 点确定 → 验证。
 
-    客户端动画需要约 150–250ms；按固定节奏连点比“每步等识别证据”快得多。
-    点击完成后用剩余预算（独立上限）验证效果；失败回退慢路径。
+    fresh 由调用方提供“即时快照帧”（不等新帧），因此轮询几乎零成本；
+    只对界面状态做短等待，不再为每步付 1 秒级代价。
     """
     started = time.monotonic()
     kind = str((action or {}).get('kind') or '').upper()
@@ -766,7 +766,6 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
 
     frame = fresh()
     hand_before = len(frame.get('hand') or ())
-    gap = 0.22
 
     def click_point(point, step, **extra):
         receipt = clicker(int(point[0]), int(point[1]), dry_run=False)
@@ -774,6 +773,21 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
                                   **extra}, 'receipt': receipt})
         results.append({'step': step, 'point': [int(point[0]), int(point[1])],
                         't_ms': round((time.monotonic() - started) * 1000, 1), **extra})
+
+    def labels_of(f):
+        return {c.get('label_zh') for c in f.get('controls') or () if isinstance(c, Mapping)}
+
+    def poll(predicate, timeout):
+        limit = time.monotonic() + timeout
+        while time.monotonic() < limit:
+            try:
+                f = fresh()
+            except ActionClickRefused:
+                return None
+            if predicate(f):
+                return f
+            time.sleep(0.02)
+        return None
 
     # 技能：先点技能按钮
     if kind in ('USE_SKILL', 'SKILL', 'ACTIVE_SKILL'):
@@ -787,19 +801,18 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
                 raise
             point = fallback[1]
         click_point(point, 'SELECT_SKILL', skill=name)
-        time.sleep(gap)
+        poll(lambda f: bool(labels_of(f) & {'确定', '取消', '使用', '发动'}), 0.4)
         for cost in (action or {}).get('cost_cards') or ():
             spec = {'name': cost} if isinstance(cost, str) else dict(cost)
-            probe = fresh()
             try:
-                _c, cpoint, _s = find_hand_card(probe, spec)
+                _c, cpoint, _s = find_hand_card(fresh(), spec)
             except ActionClickRefused:
                 hint = spec.get('center')
                 if not isinstance(hint, (list, tuple)) or len(hint) != 2:
                     raise
                 cpoint = (int(hint[0]), int(hint[1]))
             click_point(cpoint, 'SELECT_COST_CARD')
-            time.sleep(gap)
+            time.sleep(0.15)
     else:
         try:
             _card, card_point, _source = find_hand_card(frame, card_spec)
@@ -809,26 +822,41 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
                 raise
             card_point = (int(hint[0]), int(hint[1]))
         click_point(card_point, 'SELECT_CARD')
-        time.sleep(gap)
 
-    for seat in list((action or {}).get('targets') or action.get('target_seats') or []):
-        try:
+    targets = list((action or {}).get('targets') or action.get('target_seats') or [])
+    if targets:
+        # 等目标窗口出现（快照轮询，几乎零成本）
+        poll(lambda f: (f.get('stage') == 'SELECT_TARGET'
+                        or bool(f.get('target_lines'))
+                        or '不确定' in labels_of(f)
+                        or ('取消' in labels_of(f) and '确定' in labels_of(f))), 0.6)
+        for seat in targets:
             probe = fresh()
             role, _src = role_for_seat(probe, seat)
+            if role in list(probe.get('selected_targets') or ()):
+                results.append({'step': 'SELECT_TARGET', 'role': role,
+                                'skipped': 'ALREADY_SELECTED'})
+                continue
             point = find_target_point(probe, role)
+            click_point(point, 'SELECT_TARGET', role=role)
+            # 等该目标被选中（最多 0.6s）
+            poll(lambda f, r=role: (r in list(f.get('selected_targets') or ())
+                                    or bool(f.get('target_lines'))), 0.6)
+    # 等确定按钮出现（最多 0.5s），点它
+    confirm_ready = poll(lambda f: any(c.get('label_zh') in ('确定', '确认', '使用')
+                                       for c in f.get('controls') or ()
+                                       if isinstance(c, Mapping)), 0.5)
+    confirm_point = None
+    if confirm_ready is not None:
+        try:
+            _control, confirm_point = find_confirm(confirm_ready)
         except ActionClickRefused:
-            raise
-        click_point(point, 'SELECT_TARGET', role=role)
-        time.sleep(gap)
-
-    # 确定：优先用当前帧能读到的按钮，否则用已验证面板位置
-    try:
-        _control, confirm_point = find_confirm(fresh())
-    except ActionClickRefused:
+            confirm_point = None
+    if confirm_point is None:
         confirm_point = (156, 518)
     click_point(confirm_point, 'CONFIRM')
 
-    # 点击后验证：独立预算（默认 budget 秒）
+    # 验证：独立预算（默认 1s）
     verify_deadline = time.monotonic() + float(budget)
     while time.monotonic() < verify_deadline:
         time.sleep(0.03)
@@ -851,6 +879,7 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
         detail = {'receipts': receipts}
     raise ActionClickRefused('FAST_CLICK_NOT_VERIFIED',
                              '预算内未观察到出牌效果', detail)
+
 
 
 
