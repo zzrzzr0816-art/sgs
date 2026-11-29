@@ -1037,12 +1037,12 @@ class LiveRunner:
             text += f"（{error}）"
         if elapsed_ms is not None:
             text += f" · {int(elapsed_ms)}ms"
-        feedback = {'text': text, 'outcome': outcome, 'kind': kind,
+        feedback = {'text': text, 'outcome': outcome, 'action_kind': kind,
                     'card': card_name, 'targets': list(targets),
                     'elapsed_ms': elapsed_ms, 'steps': steps, 'error': error,
                     'fast': bool((result or {}).get('fast'))}
         self.last_action_feedback = feedback
-        self._log({'kind': 'ACTION_FEEDBACK', **feedback})
+        self._log({**feedback, 'kind': 'ACTION_FEEDBACK'})
 
     def _quick_frame(self):
         """即时快照帧（不等新帧）：供 1 秒流水线点击使用。"""
