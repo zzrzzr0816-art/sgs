@@ -1215,9 +1215,11 @@ class UiPilot:
             return _wait('大厅未识别到好友房按钮', ['control:open_friend_room'])
         if stage == 'HUMAN_ROOM':
             filled = frame.get('room_slots_filled')
+            required = frame.get('room_slots_required') or 5
             fill = controls.get('fill_room')
-            if fill and isinstance(filled, int) and filled < 5:
-                return click(fill, f'房间空位未满（已就位 {filled}/5），先一键填满',
+            # OCR 可能少数一个“已准备”：缺 2 人以上才继续填，否则直接开始。
+            if fill and isinstance(filled, int) and filled < required - 1:
+                return click(fill, f'房间空位未满（已就位 {filled}/{required}），先一键填满',
                              'FILL_ROOM', 'FILL_ROOM', 1)
             start = controls.get('human_start') or next(
                 (c for c in frame['controls'] if '开始' in c.get('label_zh', '')), None)

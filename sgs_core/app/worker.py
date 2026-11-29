@@ -673,7 +673,7 @@ class ScreenWorker:
                 if not frame.get('hand') and not frame.get('controls'):
                     # 大厅/结算等非战斗帧：只读必要区域，避免动画背景让 OCR 缓存
                     # 全部失效（每帧 3–6 秒延迟会导致点击被判过期）。
-                    minimal=('lobby_bar','room_start_btn','return_room_btn','play_prompt','mode_list')
+                    minimal=('lobby_bar','room_start_btn','return_room_btn','play_prompt','mode_list','room_title')
                     regions={key:EXTRA_REGIONS[key] for key in minimal if key in EXTRA_REGIONS}
                     regions['prompt']=INTERFACE_REGIONS['prompt']
                 else:
@@ -719,14 +719,17 @@ class ScreenWorker:
                     frame['controls'].append({'id':'human_start','label_zh':'开始游戏',
                                               'center':[214,711],'source':'LOCAL_OCR_FALLBACK'})
                 room_list=str(texts.get('room_list') or '')
+                title=str(texts.get('room_title') or '')
+                required=4 if '2V2' in title else 5
                 # 就位人数 = “准备”字样数量 + 房主/自己（OCR 可能把 已/准 读成 己/淮）
                 filled=len(re.findall(r'[备俻]', room_list))
                 if re.search(r'房主|自己', room_list):
                     filled+=1
-                filled=min(filled,5)
+                filled=min(filled,required)
                 frame['room_slots_filled']=filled
-                if filled<5 and not any(c.get('id')=='fill_room' for c in frame['controls']):
-                    # “一键填满”用机器人补齐空位（底部左侧，图标+文字）
+                frame['room_slots_required']=required
+                # OCR 偶尔少数一人：缺 2 人以上才继续填，否则直接开。
+                if filled<required-1 and not any(c.get('id')=='fill_room' for c in frame['controls']):
                     frame['controls'].append({'id':'fill_room','label_zh':'一键填满',
                                               'center':[50,648],'source':'ROOM_FILL_BUTTON'})
 

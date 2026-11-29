@@ -168,4 +168,5 @@ EXTRA_REGIONS={
     'lobby_bar':{'rect':[0,535,431,645]},
     'room_list':{'rect':[0,270,431,620]},
     'mode_list':{'rect':[0,80,431,660]},
+    'room_title':{'rect':[0,155,431,225]},
 }
