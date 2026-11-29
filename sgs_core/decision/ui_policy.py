@@ -1506,7 +1506,52 @@ class UiPilot:
             return _wait('当前不是已识别的主动出牌窗口')
         self.turn_active = True
         enemies = [role for role, p in board.items() if p.get('relationship') == 'ENEMY']
-        preferred = min(enemies, key=lambda role: board[role].get('hp') or 10) if enemies else None
+
+        def _role_seat(role):
+            labels = frame.get('seat_labels') or {}
+            seat = (labels.get(role) or {}).get('seat')
+            if seat:
+                try:
+                    return int(seat)
+                except (TypeError, ValueError):
+                    pass
+            own = frame.get('own_seat')
+            cycle = {'SELF': 0, 'RIGHT': 1, 'TOP': 2, 'LEFT': 3}
+            if own and role in cycle:
+                return (int(own) + cycle[role] - 1) % 4 + 1
+            return None
+
+        import re as _re
+        _dist_table = {}
+        for _item in frame.get('ui_texts') or ():
+            _m = _re.search(r'([一二三四])号位距离[:：]?\s*(\d+)',
+                            str((_item or {}).get('text') or ''))
+            if _m:
+                _dist_table['一二三四'.index(_m.group(1)) + 1] = int(_m.group(2))
+
+        _weapon = self.equipment.get('weapon') if isinstance(self.equipment, dict) else None
+        _weapon_name = _weapon.get('name') if isinstance(_weapon, dict) else (
+            _weapon if isinstance(_weapon, str) else None)
+        _RANGE = {'诸葛连弩': 1, '寒冰剑': 2, '青釭剑': 2, '雌雄双股剑': 2,
+                  '丈八蛇矛': 3, '贯石斧': 3, '方天画戟': 4, '麒麟弓': 5,
+                  '古锭刀': 2, '朱雀羽扇': 4, '银月枪': 3, '连弩': 1}
+        _attack_range = _RANGE.get(str(_weapon_name or ''), 1)
+
+        def _distance(role):
+            seat = _role_seat(role)
+            if seat is not None and seat in _dist_table:
+                return _dist_table[seat]
+            return {'SELF': 0, 'LEFT': 1, 'RIGHT': 1, 'TOP': 2}.get(role, 1)
+
+        def _distance_known(role):
+            seat = _role_seat(role)
+            return seat is not None and seat in _dist_table
+
+        # 只有“读到过距离”且确实超出射程才排除；距离未知时保守按可选处理。
+        _in_range = [role for role in enemies
+                     if (not _distance_known(role)) or _distance(role) <= _attack_range]
+        preferred = (min(_in_range, key=lambda role: board[role].get('hp') or 10)
+                     if _in_range else None)
         rows = []
         for card in hand:
             if not card.get('name') or card.get('status') != 'RECOGNIZED':
@@ -1535,6 +1580,9 @@ class UiPilot:
                     target = preferred
                     score = WEIGHTS['hp'] - WEIGHTS['card'] + 2 / max(1, board[target].get('hp') or 4)
                     why = f'单体伤害，优先体力较低的敌人 {target}'
+                else:
+                    # 没有攻击范围内的敌人：不要出【杀】类牌（否则会反复选不中目标而超时）。
+                    continue
             elif ops == {'RECOVER'}:
                 hp = board.get('SELF', {}).get('hp')
                 maximum = frame.get('own_max_hp')
@@ -1875,7 +1923,9 @@ def build_suggestion_plan(frame, action, *, action_id=None):
                 _card, point, source = find_hand_card(frame, spec)
                 point = list(point)
         else:
-            steps = plan_action_click(frame, normalized)
+            # 生成计划时“确定”按钮可能还没出现（选牌后才出现），
+            # 不能因此丢弃 AI 建议；执行器会在选牌后轮询确定按钮。
+            steps = plan_action_click(frame, normalized, allow_missing_confirm=True)
             if not steps:
                 return None
             first = steps[0]
