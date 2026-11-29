@@ -849,9 +849,20 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
             if not isinstance(hint, (list, tuple)) or len(hint) != 2:
                 raise
             card_point = (int(hint[0]), int(hint[1]))
-        click_with_effect(card_point, 'SELECT_CARD',
-                          lambda f: (_any_selected(f)
-                                     or f.get('stage') == 'SELECT_TARGET'))
+        _want_name = str(card_spec.get('name') or '')
+        _already = any(isinstance(c, Mapping) and c.get('selected')
+                       and str(c.get('name') or '') == _want_name
+                       for c in (frame.get('hand') or ()))
+        if _already:
+            results.append({'step': 'SELECT_CARD',
+                            'point': [int(card_point[0]), int(card_point[1])],
+                            'status': 'ALREADY_SELECTED',
+                            't_ms': round((time.monotonic() - started) * 1000, 1)})
+        else:
+            click_with_effect(card_point, 'SELECT_CARD',
+                              lambda f: (_any_selected(f)
+                                         or f.get('stage') == 'SELECT_TARGET'),
+                              timeout=0.45)
 
     targets = list((action or {}).get('targets') or action.get('target_seats') or [])
     if targets:
