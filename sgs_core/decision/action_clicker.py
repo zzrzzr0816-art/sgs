@@ -583,7 +583,19 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
         card_spec['center'] = action['card_center']
 
     frame = fresh()
-    if not _any_card_selected(frame) and frame.get('stage') != 'SELECT_TARGET':
+
+    def _spec_selected(f):
+        spec = card_spec
+        for card in (f.get('hand') or ()):
+            if not isinstance(card, Mapping) or not card.get('selected'):
+                continue
+            if (spec.get('name') and str(card.get('name')) == str(spec.get('name'))
+                    and (spec.get('rank') is None or card.get('rank') == spec.get('rank'))):
+                return True
+        return False
+
+    if (not _any_card_selected(frame) and frame.get('stage') != 'SELECT_TARGET'
+            and not _spec_selected(frame)):
         try:
             card, point, source = find_hand_card(frame, card_spec)
         except ActionClickRefused:

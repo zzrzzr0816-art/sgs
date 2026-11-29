@@ -1273,7 +1273,7 @@ class UiPilot:
                 slot, template_id = self.draft_slot
                 confirm_control = labels.get('确定') or labels.get('确认') or confirm
                 if (not frame.get('selected_general')
-                        and time.monotonic() - float(getattr(self, 'draft_clicked_at', 0.0)) > 1.5):
+                        and time.monotonic() - float(getattr(self, 'draft_clicked_at', 0.0)) > 0.4):
                     # 已点候选但没检测到金色选中：客户端可能仍需要一次“确定”，
                     # 补点一次；不改变“无证据不猜”原则（位置来自已标定的确认区）。
                     self.draft_confirm_fallback = True

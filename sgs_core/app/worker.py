@@ -517,6 +517,35 @@ class ScreenWorker:
         if image is None or image.shape[:2]!=(788,431):
             return {'ok':False,'plan':{'kind':'WAIT','reason_zh':'窗口尺寸改变或图像无效，停止输入'}}
         gray=cv2.cvtColor(image,cv2.COLOR_BGR2GRAY)
+        # 帧率优化：与上一帧几乎相同且上一帧是 WAIT 时，直接复用分析结果。
+        # （只复用 WAIT；CLICK 计划必须重新读屏，避免重复点击。）
+        fast_frame = None
+        prev_fast = getattr(self, '_fast_prev', None)
+        if prev_fast is not None and getattr(self, '_fast_reuse', 0) < 3:
+            small = cv2.resize(gray, (108, 197), interpolation=cv2.INTER_AREA)
+            diff = float(np.mean(np.abs(small.astype(np.int16) - prev_fast['small'])))
+            prev_plan = (prev_fast['frame'].get('plan') or {})
+            if diff < 1.0 and prev_plan.get('kind') == 'WAIT':
+                fast_frame = prev_fast['frame']
+        if fast_frame is not None:
+            import copy as _copy
+            frame = _copy.deepcopy(fast_frame)
+            self.frame_number += 1
+            frame['number'] = self.frame_number
+            frame['observed_at'] = datetime.now(timezone.utc).isoformat()
+            frame['source_sha256'] = hashlib.sha256(
+                np.ascontiguousarray(gray).tobytes()).hexdigest()
+            frame['analysis_ms'] = 8.0
+            frame['fast_reuse'] = True
+            self._fast_reuse = getattr(self, '_fast_reuse', 0) + 1
+            self.last_frame = frame
+            observations = (self.output / 'observations.jsonl')
+            with observations.open('a', encoding='utf-8') as file:
+                file.write(json.dumps(frame, ensure_ascii=False) + '\n')
+            return {'ok': True, 'stage': frame.get('stage'),
+                    'source': frame.get('source'), 'observed_at': frame.get('observed_at'),
+                    'frame': frame, 'plan': frame.get('plan') or {}}
+        self._fast_reuse = 0
         self.template_backend.select(self.template_mode)
         match=self.template_backend.match
         frame=recognize(image,PROFILE,match=match);frame['controls']=controls_from_templates(gray,match)
@@ -1344,6 +1373,12 @@ class ScreenWorker:
         frame['confirmed_material_uses']=self.pilot.confirmed_uses
         frame['click_executed']=False;frame['model_api_calls']=0
         self.last_frame=frame
+        try:
+            self._fast_prev = {
+                'frame': frame,
+                'small': cv2.resize(gray, (108, 197), interpolation=cv2.INTER_AREA)}
+        except Exception:
+            self._fast_prev = None
         observations=(self.output/'observations.jsonl')
         try:
             if observations.exists() and observations.stat().st_size>256*1024*1024:

@@ -361,10 +361,11 @@ def _fake_click(monkeypatch):
     return calls
 
 
-def test_target_step_timeout_default_is_4s(tmp_path):
-    assert TARGET_STEP_TIMEOUT == 4.0
+def test_target_step_timeout_default_is_2s(tmp_path):
+    # 帧率/响应优化后，目标/确认步骤超时从 4s 收紧到 2s
+    assert TARGET_STEP_TIMEOUT == 2.0
     runner = make_runner(tmp_path, [_action_frame()])
-    assert runner.structured_step_timeout == 4.0
+    assert runner.structured_step_timeout == 2.0
 
 
 def test_select_target_accepts_target_line_evidence(tmp_path, monkeypatch):
