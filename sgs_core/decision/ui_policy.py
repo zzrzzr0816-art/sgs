@@ -1089,10 +1089,24 @@ class UiPilot:
             if len(options) < count:
                 return _wait('可用于选择的已确认手牌不足，暂停选牌')
             chosen = min(options, key=_keep_value)
+            # 把“选够 N 张 + 确定”作为一个结构化动作交给固定点击程序执行，
+            # 避免逐帧单击时“选中状态不变”被误判为无效。
+            ordered = list(selected)
+            for card in sorted(options, key=_keep_value):
+                if len(ordered) >= count:
+                    break
+                if card not in ordered:
+                    ordered.append(card)
+            cost_faces = [{'name': card.get('name'), 'suit': card.get('suit'),
+                           'rank': card.get('rank'),
+                           'center': list(_clean_point(card.get('center')))}
+                          for card in ordered]
+            structured = {'kind': 'SKILL_SELECT', 'skill': skill['name'],
+                          'cost_cards': cost_faces, 'targets': []}
             return click(chosen, f'选牌窗口：选择已确认手牌 {chosen.get("name")}'
                                  f'（{len(selected) + 1}/{count}）',
                          'SKILL', 'SELECT_CARD', count + 1, card=chosen.get('name'),
-                         skill=skill['name'])
+                         skill=skill['name'], structured=structured)
         # 3) HP cost: the prompt itself says the fee is HP, confirm directly.
         if '失去' in text and '体力' in text and confirm:
             return click(confirm, f'技能费用：失去体力（{skill["name"] or "技能"}），点击确定',

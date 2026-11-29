@@ -305,7 +305,8 @@ def plan_action_click(frame: Mapping, action: Mapping,
     """
     kind = str((action or {}).get('kind') or '').upper()
     allowed = ('USE_CARD', 'PLAY_CARD', 'RESPOND', 'USE_SKILL', 'SKILL',
-               'ACTIVE_SKILL', 'PROMPT_RESPONSE', 'PASSIVE', 'NO_CLICK')
+               'ACTIVE_SKILL', 'PROMPT_RESPONSE', 'PASSIVE', 'NO_CLICK',
+               'SKILL_SELECT')
     if kind not in allowed:
         raise ActionClickRefused(
             'UNSUPPORTED_KIND',
@@ -344,6 +345,33 @@ def plan_action_click(frame: Mapping, action: Mapping,
                            'label_zh': control.get('label_zh'),
                            'center': list(point), 'decision': decision},
                           control_id=control.get('id'), expect='EFFECT')]
+    if kind == 'SKILL_SELECT':
+        steps = []
+        for cost in (action or {}).get('cost_cards') or ():
+            spec = {'name': cost} if isinstance(cost, str) else dict(cost)
+            card, card_point, card_source = find_hand_card(frame, spec)
+            steps.append(ClickStep('SELECT_CARD', card_point, card_source,
+                                   expect='CARD_SELECTED'))
+        for seat in list((action or {}).get('targets') or ()):
+            role, role_source = role_for_seat(frame, seat)
+            target_point = find_target_point(frame, role)
+            steps.append(ClickStep('SELECT_TARGET', target_point,
+                                   {**role_source, 'role': role,
+                                    'center': list(target_point)},
+                                   expect='TARGET_SELECTED'))
+        try:
+            control, control_point = find_confirm(frame)
+        except ActionClickRefused:
+            if not allow_missing_confirm:
+                raise
+            control = None
+        if control is not None:
+            steps.append(ClickStep('CONFIRM', control_point,
+                                   {'kind': 'CONTROL', 'control_id': control.get('id'),
+                                    'label_zh': control.get('label_zh'),
+                                    'center': list(control_point)},
+                                   control_id=control.get('id'), expect='EFFECT'))
+        return steps
     if kind in ('USE_SKILL', 'SKILL', 'ACTIVE_SKILL'):
         skill = (action or {}).get('skill')
         name = skill if isinstance(skill, str) else (skill or {}).get('name') if isinstance(skill, Mapping) else ''
@@ -462,6 +490,76 @@ def _poll_confirm(fresh, *, timeout, poll_interval):
             if time.monotonic() >= deadline:
                 raise
             time.sleep(poll_interval)
+
+
+def _selected_count(frame) -> int:
+    return sum(1 for card in (frame.get('hand') or ())
+               if isinstance(card, Mapping) and card.get('selected'))
+
+
+def _execute_skill_select(fresh, action, clicker, *, dry_run, poll_interval,
+                          step_timeout, receipts, results):
+    """技能窗口已打开时的选牌/目标→确定流程（不再点技能按钮）。"""
+    for spec in (action or {}).get('cost_cards') or ():
+        spec = {'name': spec} if isinstance(spec, str) else dict(spec)
+        frame = fresh()
+        before = _selected_count(frame)
+        try:
+            card, point, source = find_hand_card(frame, spec)
+        except ActionClickRefused:
+            hint = spec.get('center')
+            if not isinstance(hint, (list, tuple)) or len(hint) != 2:
+                raise
+            point = (int(hint[0]), int(hint[1]))
+            source = {'kind': 'CARD_CENTER_FALLBACK', 'center': list(point),
+                      'name': spec.get('name')}
+        receipt = clicker(*point, dry_run=dry_run)
+        receipts.append({'step': {'step': 'SELECT_CARD', 'point': list(point)},
+                         'receipt': receipt})
+        results.append({'step': 'SELECT_CARD', 'point': list(point)})
+        if dry_run:
+            continue
+        got = _wait_until(fresh, lambda f: _selected_count(f) > before,
+                          timeout=step_timeout, poll_interval=poll_interval)
+        if got is None:
+            raise ActionClickRefused('SELECT_CARD_NOT_VERIFIED',
+                                     '点击费用牌后 %.1fs 内没有选中效果' % step_timeout,
+                                     {'receipts': receipts})
+    for seat in list((action or {}).get('targets') or ()):
+        frame = fresh()
+        if frame.get('selected_targets'):
+            break
+        role, _src = role_for_seat(frame, seat)
+        point = find_target_point(frame, role)
+        receipt = clicker(*point, dry_run=dry_run)
+        receipts.append({'step': {'step': 'SELECT_TARGET', 'point': list(point),
+                                  'role': role}, 'receipt': receipt})
+        results.append({'step': 'SELECT_TARGET', 'point': list(point), 'role': role})
+        if dry_run:
+            continue
+        got = _wait_until(fresh, lambda f: bool(f.get('selected_targets')),
+                          timeout=step_timeout, poll_interval=poll_interval)
+        if got is None:
+            raise ActionClickRefused('SELECT_TARGET_NOT_VERIFIED',
+                                     '点击目标后 %.1fs 内没有选中效果' % step_timeout,
+                                     {'receipts': receipts})
+    if dry_run:
+        return
+    control, cpoint = _poll_confirm(fresh, timeout=step_timeout,
+                                    poll_interval=poll_interval)
+    receipt = clicker(*cpoint, dry_run=dry_run)
+    receipts.append({'step': {'step': 'CONFIRM', 'point': list(cpoint)},
+                     'receipt': receipt})
+    results.append({'step': 'CONFIRM', 'point': list(cpoint)})
+    closed = _wait_until(
+        fresh,
+        lambda f: f.get('stage') not in ('SKILL_PROMPT', 'PROMPT_PANEL',
+                                         'SELECT_CARD', 'SELECT_TARGET'),
+        timeout=step_timeout, poll_interval=poll_interval)
+    if closed is None:
+        raise ActionClickRefused('CONFIRM_NOT_VERIFIED',
+                                 '技能窗口点确定后 %.1fs 内没有关闭' % step_timeout,
+                                 {'receipts': receipts})
 
 
 def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
@@ -605,6 +703,13 @@ def execute_action_click(window, action: Mapping, *,                         fra
         return frame
 
     kind_upper = str((action or {}).get('kind') or action.get('type') or '').upper()
+    if kind_upper == 'SKILL_SELECT':
+        results = []
+        _execute_skill_select(fresh, action, clicker, dry_run=dry_run,
+                              poll_interval=poll_interval, step_timeout=step_timeout,
+                              receipts=receipts, results=results)
+        return {'ok': True, 'dry_run': dry_run, 'action': dict(action),
+                'steps': results, 'receipts': receipts}
     if kind_upper in ('USE_CARD', 'PLAY_CARD', 'RESPOND'):
         results = []
         _execute_card_action(fresh, action, clicker, dry_run=dry_run,
