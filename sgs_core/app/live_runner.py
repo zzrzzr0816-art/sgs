@@ -1310,6 +1310,7 @@ class LiveRunner:
             self._log({'kind': 'STRUCTURED_ACTION', 'action_id': action_id,
                        'action': action, 'steps': result.get('steps'),
                        'fast': bool(result.get('fast')),
+                       'fast_error': result.get('fast_error'),
                        'elapsed_ms': round((time.monotonic() - action_started) * 1000, 1),
                        'clicks': self.clicks, 'dry_run': self.dry_run})
             if self.clicks >= self.max_clicks:

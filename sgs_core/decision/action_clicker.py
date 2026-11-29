@@ -895,6 +895,7 @@ def execute_action_click(window, action: Mapping, *, frame_provider: Callable[[]
         return frame
 
     kind_upper = str((action or {}).get('kind') or action.get('type') or '').upper()
+    fast_error = None
     if (fast_budget is not None and not dry_run
             and kind_upper in ('USE_CARD', 'PLAY_CARD', 'RESPOND',
                                'USE_SKILL', 'SKILL', 'ACTIVE_SKILL')):
@@ -904,8 +905,10 @@ def execute_action_click(window, action: Mapping, *, frame_provider: Callable[[]
                                receipts=receipts, results=fast_results)
             return {'ok': True, 'dry_run': False, 'action': dict(action),
                     'steps': fast_results, 'receipts': receipts, 'fast': True}
-        except ActionClickRefused:
-            # 快速路径失败：清空并回退逐步验证路径（慢但稳）
+        except ActionClickRefused as fast_exc:
+            # 快速路径失败：记录原因并回退逐步验证路径（慢但稳）
+            fast_error = {'code': fast_exc.code, 'reason': fast_exc.reason_zh,
+                          'steps': fast_results}
             receipts.clear()
     if kind_upper == 'SKILL_SELECT':
         results = []
@@ -913,14 +916,15 @@ def execute_action_click(window, action: Mapping, *, frame_provider: Callable[[]
                               poll_interval=poll_interval, step_timeout=step_timeout,
                               receipts=receipts, results=results)
         return {'ok': True, 'dry_run': dry_run, 'action': dict(action),
-                'steps': results, 'receipts': receipts}
+                'steps': results, 'receipts': receipts, 'fast_error': fast_error}
     if kind_upper in ('USE_CARD', 'PLAY_CARD', 'RESPOND'):
         results = []
         _execute_card_action(fresh, action, clicker, dry_run=dry_run,
                              poll_interval=poll_interval, step_timeout=step_timeout,
                              receipts=receipts, results=results)
         return {'ok': True, 'dry_run': dry_run, 'action': dict(action),
-                'steps': results, 'receipts': receipts}
+                'steps': results, 'receipts': receipts, 'fast_error': fast_error}
+    # 快路径失败原因通过 receipts 旁的内部键传回（runner 记录到日志）
     steps = plan_action_click(fresh(), action, allow_missing_confirm=True)
     skill_clicked = False
     results = []
