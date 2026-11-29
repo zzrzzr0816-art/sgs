@@ -1297,6 +1297,13 @@ class LiveRunner:
                                  and not self.dry_run else None))
         except ActionClickRefused as error:
             code, reason = error.code, error.reason_zh
+            try:
+                from sgs_core.decision.action_clicker import LAST_FAST_ERROR
+                if LAST_FAST_ERROR:
+                    self._log({'kind': 'FAST_PATH_FAILED',
+                               'detail': dict(LAST_FAST_ERROR)})
+            except Exception:
+                pass
         except Exception as error:  # noqa: BLE001 - 统一转原因码，不回退乱点
             code, reason = 'STRUCTURED_EXECUTION_ERROR', f'{type(error).__name__}: {error}'
         else:

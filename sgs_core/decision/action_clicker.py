@@ -37,6 +37,7 @@ RANK_WORDS = {'A': 1, 'J': 11, 'Q': 12, 'K': 13}
 
 
 _SKILL_TYPES = None
+LAST_FAST_ERROR = {}
 
 
 def _skill_types() -> dict:
@@ -903,12 +904,15 @@ def execute_action_click(window, action: Mapping, *, frame_provider: Callable[[]
         try:
             _execute_fast_card(fresh, action, clicker, budget=fast_budget,
                                receipts=receipts, results=fast_results)
+            LAST_FAST_ERROR.clear()
             return {'ok': True, 'dry_run': False, 'action': dict(action),
                     'steps': fast_results, 'receipts': receipts, 'fast': True}
         except ActionClickRefused as fast_exc:
             # 快速路径失败：记录原因并回退逐步验证路径（慢但稳）
             fast_error = {'code': fast_exc.code, 'reason': fast_exc.reason_zh,
                           'steps': fast_results}
+            LAST_FAST_ERROR.clear()
+            LAST_FAST_ERROR.update({'action': dict(action), **fast_error})
             receipts.clear()
     if kind_upper == 'SKILL_SELECT':
         results = []
