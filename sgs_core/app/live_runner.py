@@ -940,6 +940,8 @@ class LiveRunner:
                    'recognized': stats.get('recognized'),
                    'unknown': stats.get('unknown'),
                    'badge_mismatch': stats.get('badge_mismatch'),
+                   'badge_source': stats.get('badge_source'),
+                   'reconciled': bool(stats.get('reconciled')),
                    'suspect_badge': bool((frame or {}).get('hand_badge_suspect'))})
 
     def _record_frame_stats(self, frame, result=None):

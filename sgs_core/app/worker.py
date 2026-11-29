@@ -680,6 +680,34 @@ class ScreenWorker:
                     frame['hand_stats']['complete'] = bool(frame.get('hand_complete'))
                     frame['hand_stats']['badge_mismatch'] = (
                         isinstance(badge, int) and badge != len(cards))
+                    frame['hand_stats']['badge_source'] = badge_source
+                # 手牌数量对账：卡牌张数在 0.6s/8 帧内稳定且全部识别，
+                # 但 badge 与之不符 → 说明 badge 读错了，采用卡牌张数。
+                if cards and isinstance(badge, int):
+                    model = getattr(self, '_hand_count_reconcile', None)
+                    now_r = time.monotonic()
+                    if model is not None and model.get('count') == len(cards):
+                        model['frames'] = model.get('frames', 0) + 1
+                    else:
+                        model = {'count': len(cards), 'since': now_r, 'frames': 1}
+                    self._hand_count_reconcile = model
+                    if (badge != len(cards) and model['frames'] >= 8
+                            and now_r - model['since'] >= 0.6
+                            and all(c.get('status') == 'RECOGNIZED' for c in cards)):
+                        frame['hand_count_reconciled'] = {'badge': badge,
+                                                          'cards': len(cards)}
+                        badge = len(cards)
+                        badge_source = 'CARDS_RECONCILED'
+                        frame['own_hand_count_badge'] = badge
+                        frame['own_hand_count_badge_source'] = badge_source
+                        frame['hand_complete'] = True
+                        frame['hand_complete_source'] = 'CARDS_RECONCILED'
+                        if frame.get('hand_stats') is not None:
+                            frame['hand_stats']['badge'] = badge
+                            frame['hand_stats']['badge_mismatch'] = False
+                            frame['hand_stats']['complete'] = True
+                            frame['hand_stats']['badge_source'] = badge_source
+                            frame['hand_stats']['reconciled'] = True
                 hsv=cv2.cvtColor(image,cv2.COLOR_BGR2HSV)
                 for card in cards:
                     x,y=card['left'],card['top']
