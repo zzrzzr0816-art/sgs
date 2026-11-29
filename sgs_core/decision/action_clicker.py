@@ -744,11 +744,88 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
     results.append({'step': 'CONFIRM', 'point': list(cpoint)})
 
 
-def execute_action_click(window, action: Mapping, *,                         frame_provider: Callable[[], Mapping] | None = None,
+
+def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
+    """1 秒预算的流水线执行：点牌 → 点目标 → 点确定，最后统一验证。
+
+    不再逐步等“选中证据”（每步等待 0.1–2s 是慢的根源）；游戏客户端对
+    目标窗口之前的点击是幂等/忽略的，因此按 100ms 节奏连续点击即可。
+    失败时抛 ActionClickRefused，由调用方回退到逐步验证的慢路径。
+    """
+    started = time.monotonic()
+    kind = str((action or {}).get('kind') or '').upper()
+    card_spec = (action or {}).get('card')
+    if isinstance(card_spec, str):
+        card_spec = {'name': card_spec}
+    if not isinstance(card_spec, Mapping) or not card_spec.get('name'):
+        raise ActionClickRefused('CARD_SPEC_MISSING', '动作里没有给出要打的牌面',
+                                 {'action': action})
+    card_spec = dict(card_spec)
+    if (action or {}).get('card_center'):
+        card_spec['center'] = action['card_center']
+
+    frame = fresh()
+    hand_before = len(frame.get('hand') or ())
+
+    def click_point(point, step, **extra):
+        receipt = clicker(int(point[0]), int(point[1]), dry_run=False)
+        receipts.append({'step': {'step': step, 'point': [int(point[0]), int(point[1])],
+                                  **extra}, 'receipt': receipt})
+        results.append({'step': step, 'point': [int(point[0]), int(point[1])], **extra})
+
+    # 1) 选牌（不给目标时直接确认）
+    if kind != 'PASSIVE':
+        try:
+            _card, card_point, _source = find_hand_card(frame, card_spec)
+        except ActionClickRefused:
+            hint = card_spec.get('center')
+            if not isinstance(hint, (list, tuple)) or len(hint) != 2:
+                raise
+            card_point = (int(hint[0]), int(hint[1]))
+        click_point(card_point, 'SELECT_CARD')
+        if kind == 'RESPOND' and not (action or {}).get('targets'):
+            time.sleep(0.10)
+    targets = list((action or {}).get('targets') or action.get('target_seats') or [])
+    # 2) 目标（角色锚点直接点，不等目标选中证据）
+    target_points = []
+    for seat in targets:
+        frame_t = fresh()
+        role, _src = role_for_seat(frame_t, seat)
+        point = find_target_point(frame_t, role)
+        target_points.append((role, point))
+    if targets:
+        time.sleep(0.12)
+        for role, point in target_points:
+            click_point(point, 'SELECT_TARGET', role=role)
+            time.sleep(0.09)
+    # 3) 确定（计划帧找不到时用已验证的面板按钮位置）
+    confirm_point = None
+    try:
+        _control, confirm_point = find_confirm(fresh())
+    except ActionClickRefused:
+        confirm_point = (154, 522)
+    time.sleep(0.08)
+    click_point(confirm_point, 'CONFIRM')
+
+    # 4) 在剩余预算内验证：手牌减少 / 阶段离开目标窗口
+    deadline = started + max(0.35, float(budget))
+    while time.monotonic() < deadline:
+        time.sleep(0.03)
+        frame = fresh()
+        if len(frame.get('hand') or ()) < hand_before:
+            return
+        if frame.get('stage') not in ('SELECT_TARGET', 'PLAY'):
+            return
+    raise ActionClickRefused('FAST_CLICK_NOT_VERIFIED',
+                             '1 秒内未观察到出牌效果', {'receipts': receipts})
+
+
+def execute_action_click(window, action: Mapping, *, frame_provider: Callable[[], Mapping] | None = None,
                          clicker: Callable[..., dict] | None = None,
                          dry_run: bool = False,
                          poll_interval: float = 0.1,
-                         step_timeout: float = 2.5) -> dict:
+                         step_timeout: float = 2.5,
+                         fast_budget: float | None = None) -> dict:
     """执行固定点击：手牌 → 目标 → 确定；每步验证后才进入下一步。"""
     if frame_provider is None:
         raise ActionClickRefused('NO_FRAME_PROVIDER', '执行点击需要提供最新帧')
@@ -764,6 +841,17 @@ def execute_action_click(window, action: Mapping, *,                         fra
         return frame
 
     kind_upper = str((action or {}).get('kind') or action.get('type') or '').upper()
+    if (fast_budget is not None and not dry_run
+            and kind_upper in ('USE_CARD', 'PLAY_CARD', 'RESPOND')):
+        fast_results = []
+        try:
+            _execute_fast_card(fresh, action, clicker, budget=fast_budget,
+                               receipts=receipts, results=fast_results)
+            return {'ok': True, 'dry_run': False, 'action': dict(action),
+                    'steps': fast_results, 'receipts': receipts, 'fast': True}
+        except ActionClickRefused:
+            # 快速路径失败：清空并回退逐步验证路径（慢但稳）
+            receipts.clear()
     if kind_upper == 'SKILL_SELECT':
         results = []
         _execute_skill_select(fresh, action, clicker, dry_run=dry_run,

@@ -232,6 +232,7 @@ class LiveRunner:
         self.hand_only = hand_only or timing_only
         self.auto = False
         self.clicks = 0
+        self.fast_clicks = True  # 1 秒预算的流水线点击（实机快路径）
         self.sequence = 0
         self.last_error = None
         self.last_click = None
@@ -1278,6 +1279,7 @@ class LiveRunner:
                 baseline['frame'] = frame
             return frame
 
+        action_started = time.monotonic()
         try:
             if kind == 'RESPOND' and action.get('as_card'):
                 result = self._execute_conversion_respond(action, next_frame)
@@ -1290,7 +1292,9 @@ class LiveRunner:
                     clicker=self._structured_clicker(),
                     dry_run=self.dry_run,
                     step_timeout=getattr(self, 'structured_step_timeout',
-                                         TARGET_STEP_TIMEOUT))
+                                         TARGET_STEP_TIMEOUT),
+                    fast_budget=(1.0 if getattr(self, 'fast_clicks', False)
+                                 and not self.dry_run else None))
         except ActionClickRefused as error:
             code, reason = error.code, error.reason_zh
         except Exception as error:  # noqa: BLE001 - 统一转原因码，不回退乱点
@@ -1305,6 +1309,8 @@ class LiveRunner:
                 self._structured_cooldown[action_id] = time.monotonic() + 2.0
             self._log({'kind': 'STRUCTURED_ACTION', 'action_id': action_id,
                        'action': action, 'steps': result.get('steps'),
+                       'fast': bool(result.get('fast')),
+                       'elapsed_ms': round((time.monotonic() - action_started) * 1000, 1),
                        'clicks': self.clicks, 'dry_run': self.dry_run})
             if self.clicks >= self.max_clicks:
                 self.auto = False
