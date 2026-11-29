@@ -235,6 +235,7 @@ class LiveRunner:
         self.auto = False
         self.clicks = 0
         self.fast_clicks = True  # 1 秒预算的流水线点击（实机快路径）
+        self._recent_card_clicks = {}  # 同一张手牌 1.6s 内不重复点（防双击取消）
         self._structured_running = False
         self._structured_thread = None
         self.threaded_actions = True  # 后台线程执行结构化动作（测试替身默认关闭）
@@ -1425,6 +1426,24 @@ class LiveRunner:
                 baseline['frame'] = frame
             return frame
 
+        if type(getattr(self, 'worker', None)).__name__ == 'ScreenWorker':
+            _card = action.get('card') if isinstance(action, Mapping) else None
+            _card = _card if isinstance(_card, Mapping) else {}
+            if _card.get('name'):
+                _key = (_card.get('name'), _card.get('suit'), _card.get('rank'))
+                _now = time.monotonic()
+                _recent = getattr(self, '_recent_card_clicks', None)
+                if _recent is None:
+                    _recent = {}
+                    self._recent_card_clicks = _recent
+                _last = _recent.get(_key)
+                if _last is not None and _now - _last < 1.6:
+                    self._log({'kind': 'CARD_DOUBLE_CLICK_GUARD',
+                               'card': dict(_card),
+                               'reason': '1.6s 内已点过同一张手牌，跳过（避免第二下取消选中）'})
+                    self.single_requested = False
+                    return
+                _recent[_key] = _now
         action_started = time.monotonic()
         if type(getattr(self, 'worker', None)).__name__ != 'ScreenWorker':
             # 测试/无窗口替身：清空手牌去重记忆，避免跨用例污染。
