@@ -1259,8 +1259,12 @@ class LiveConsole:
                 if previews:
                     special.append('已装备预览 '+names(previews))
                 conversion=frame.get('conversion_observation')
-                if conversion:
-                    special.append(f"转化提示 {conversion['material_name']} → {conversion['result_name']}")
+                if isinstance(conversion, dict) and conversion:
+                    material=(conversion.get('material_name') or conversion.get('material')
+                              or conversion.get('card') or conversion.get('from') or '?')
+                    result=(conversion.get('result_name') or conversion.get('result')
+                            or conversion.get('as_card') or conversion.get('to') or '?')
+                    special.append(f"转化提示 {material} → {result}")
             special_text=' · '.join(special)
             gear += '\n虚拟/技能 ' + (special_text or '无')
             hand_text = ' '.join(
