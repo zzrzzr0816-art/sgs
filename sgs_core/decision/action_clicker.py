@@ -873,17 +873,17 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
             return
         if frame.get('stage') not in ('SELECT_TARGET', 'PLAY'):
             return
+    # 预算内没观察到效果：不再回退慢路径（会把一次操作拖到 5–8 秒）。
+    # 按“已按算法指示完成点击”软成功返回，让下一帧重新读屏校正。
     try:
         last = fresh()
-        detail = {'receipts': receipts,
-                  'last_stage': last.get('stage'),
+        detail = {'last_stage': last.get('stage'),
                   'hand_before': hand_before,
                   'hand_after': len(last.get('hand') or ()),
                   'elapsed_ms': round((time.monotonic() - started) * 1000, 1)}
     except ActionClickRefused:
-        detail = {'receipts': receipts}
-    raise ActionClickRefused('FAST_CLICK_NOT_VERIFIED',
-                             '预算内未观察到出牌效果', detail)
+        detail = {}
+    results.append({'step': 'SOFT_UNVERIFIED', **detail})
 
 
 
@@ -928,8 +928,11 @@ def execute_action_click(window, action: Mapping, *, frame_provider: Callable[[]
             _execute_fast_card(fast_fresh, action, clicker, budget=fast_budget,
                                receipts=receipts, results=fast_results)
             LAST_FAST_ERROR.clear()
+            soft = any(isinstance(step, Mapping) and step.get('step') == 'SOFT_UNVERIFIED'
+                       for step in fast_results)
             return {'ok': True, 'dry_run': False, 'action': dict(action),
-                    'steps': fast_results, 'receipts': receipts, 'fast': True}
+                    'steps': fast_results, 'receipts': receipts, 'fast': True,
+                    'soft_unverified': soft}
         except ActionClickRefused as fast_exc:
             # 快速路径失败：记录原因并回退逐步验证路径（慢但稳）
             fast_error = {'code': fast_exc.code, 'reason': fast_exc.reason_zh,

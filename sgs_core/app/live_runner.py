@@ -1303,7 +1303,9 @@ class LiveRunner:
                     poll_interval=(0.03 if fast_mode else 0.1),
                     step_timeout=(0.8 if fast_mode else
                                   getattr(self, 'structured_step_timeout',
-                                          TARGET_STEP_TIMEOUT)))
+                                          TARGET_STEP_TIMEOUT)),
+                    fast_budget=(0.9 if fast_mode else None),
+                    fast_frame_provider=(self._quick_frame if fast_mode else None))
         except ActionClickRefused as error:
             code, reason = error.code, error.reason_zh
             try:
@@ -1326,6 +1328,7 @@ class LiveRunner:
             self._log({'kind': 'STRUCTURED_ACTION', 'action_id': action_id,
                        'action': action, 'steps': result.get('steps'),
                        'fast': bool(result.get('fast')),
+                       'soft_unverified': bool(result.get('soft_unverified')),
                        'fast_error': result.get('fast_error'),
                        'elapsed_ms': round((time.monotonic() - action_started) * 1000, 1),
                        'clicks': self.clicks, 'dry_run': self.dry_run})
