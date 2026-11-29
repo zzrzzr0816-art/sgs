@@ -267,7 +267,7 @@ def _find_ui_text(frame: Mapping, labels) -> tuple[dict, tuple[int, int]] | None
         if not isinstance(row, Mapping):
             continue
         text = str(row.get('text') or '')
-        if not text:
+        if not text or len(text) > 6:
             continue
         if any(label in text for label in wanted):
             center = row.get('center')

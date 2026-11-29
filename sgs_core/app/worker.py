@@ -892,21 +892,34 @@ class ScreenWorker:
                 full = recognize_regions(image, {'ui_full': {'rect': [0, 0, 431, 788]}})
                 row = full.get('ui_full') or {}
                 items = []
+                # 全窗口 OCR 返回的是逐字词块；按“行”合并成文字按钮/选项，
+                # 这样“确定/取消/发动/技能名”等标签能整体命中。
                 for line in row.get('lines') or ():
-                    for word in line.get('words') or ():
-                        text = str(word.get('text') or '').strip()
-                        if not text:
-                            continue
-                        x = float(word.get('x', 0)); y = float(word.get('y', 0))
-                        w = float(word.get('width', 0)); h = float(word.get('height', 0))
-                        items.append({'text': text,
-                                      'center': [int(round(x + w / 2)), int(round(y + h / 2))],
-                                      'bbox': [int(x), int(y), int(x + w), int(y + h)]})
+                    words = [dict(word) for word in (line.get('words') or ())
+                             if str(word.get('text') or '').strip()]
+                    if not words:
+                        continue
+                    text = ''.join(str(word.get('text') or '').strip()
+                                   for word in words).replace(' ', '')
+                    if not text:
+                        continue
+                    xs = [float(w.get('x', 0)) for w in words]
+                    ys = [float(w.get('y', 0)) for w in words]
+                    xe = [float(w.get('x', 0)) + float(w.get('width', 0)) for w in words]
+                    ye = [float(w.get('y', 0)) + float(w.get('height', 0)) for w in words]
+                    bbox = [int(min(xs)), int(min(ys)), int(max(xe)), int(max(ye))]
+                    items.append({'text': text,
+                                  'center': [(bbox[0] + bbox[2]) // 2,
+                                             (bbox[1] + bbox[3]) // 2],
+                                  'bbox': bbox})
                 frame['ui_texts'] = items
                 label_words = ('确定', '确认', '取消', '不发动', '发动', '使用', '出牌',
                                '结束出牌', '结束', '弃牌', '放弃', '跳过', '继续',
                                '返回', '退出', '开始游戏', '一键填满')
                 for item in items:
+                    # 只接受“短文字”（按钮/选项）；长句是聊天/叙事，不能当按钮点。
+                    if len(item['text']) > 5:
+                        continue
                     for label in label_words:
                         if label in item['text'] and not any(
                                 c.get('label_zh') == label for c in frame['controls']):
