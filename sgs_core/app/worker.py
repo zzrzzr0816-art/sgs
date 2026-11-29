@@ -705,7 +705,15 @@ class ScreenWorker:
                     frame['controls'].append({'id':'open_friend_room','label_zh':'好友房',
                                               'center':[42,609],'source':'LOCAL_OCR_FALLBACK'})
             start_text=str(texts.get('room_start_btn') or '')
-            if '开始游戏' in start_text or ('开始' in start_text and '游戏' in start_text):
+            death_screen=('阵亡' in joined or '退出游戏' in joined or '阵亡' in str(
+                texts.get('death_prompt') or ''))
+            if death_screen:
+                frame['stage']='DEAD_SPECTATING';frame['stage_zh']='阵亡观战'
+                if not any(c.get('id')=='death_exit' for c in frame['controls']):
+                    frame['controls'].append({'id':'death_exit','label_zh':'退出',
+                                              'center':[215,741],'source':'DEATH_SCREEN'})
+            elif '开始游戏' in start_text or ('开始' in start_text and '游戏' in start_text
+                                               and '阵亡' not in start_text):
                 frame['stage']='HUMAN_ROOM';frame['stage_zh']='好友房'
                 if not any(c.get('id')=='human_start' for c in frame['controls']):
                     frame['controls'].append({'id':'human_start','label_zh':'开始游戏',
@@ -1244,7 +1252,17 @@ class ScreenWorker:
         frame['confirmed_material_uses']=self.pilot.confirmed_uses
         frame['click_executed']=False;frame['model_api_calls']=0
         self.last_frame=frame
-        with (self.output/'observations.jsonl').open('a',encoding='utf-8') as file:
+        observations=(self.output/'observations.jsonl')
+        try:
+            if observations.exists() and observations.stat().st_size>256*1024*1024:
+                # 单文件超过 256MB 就轮转，避免一次长会话写出 2GB+ 的大文件。
+                index=1
+                while (self.output/f'observations.{index}.jsonl').exists():
+                    index+=1
+                observations.replace(self.output/f'observations.{index}.jsonl')
+        except OSError:
+            pass
+        with observations.open('a',encoding='utf-8') as file:
             file.write(json.dumps(frame,ensure_ascii=False)+'\n')
         (self.output/'latest.json').write_text(json.dumps(frame,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
         return {'ok':True,'stage':frame['stage'],'source':frame.get('source'),'observed_at':frame['observed_at'],
@@ -1302,6 +1320,10 @@ class ScreenWorker:
         status=str(world_result.get('status') or '')
         # WORLD_ACTION 表示“世界给了合法动作但界面映射失败”：这时应回退到
         # UI 贪心计划（有画面证据的牌/目标/按钮），而不是一直 WAIT。
+        if status == 'DESYNC' and '画面与世界不一致' in str(world_result.get('reason') or ''):
+            # 世界模型与画面不一致时以画面为准（识别是本地事实），允许贪心回退；
+            # 真正的失步/模板不支持仍禁止。
+            return True
         if status in ('DESYNC','DECISION_ERROR','UNSUPPORTED_TEMPLATE'):
             return False
         if str(session_status or '') in ('DESYNC','UNSUPPORTED_TEMPLATE'):

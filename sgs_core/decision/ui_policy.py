@@ -1168,9 +1168,11 @@ class UiPilot:
         board = frame.get('board') or {}
         self.proposed_draft_slot = None
         if stage != 'SELECT_GENERAL':
-            self.general_seen_at = 0.0
-            self.draft_slot = None
-            self.verified_draft_slot = None
+            # 选将界面会与 UNKNOWN 抖动几帧；1.5s 内回来视为同一窗口，不重置计时。
+            if time.monotonic() - self.general_seen_at > 1.5:
+                self.general_seen_at = 0.0
+                self.draft_slot = None
+                self.verified_draft_slot = None
         labels = {c.get('label_zh'): c for c in frame.get('controls') or ()
                   if isinstance(c, dict) and c.get('label_zh')}
         visible_timing = 'turn_context' in frame
@@ -1228,6 +1230,10 @@ class UiPilot:
                              'BACK_ROOM', 'BACK_ROOM', 1)
             return _wait('等待识别返回房间按钮', ['control:return_room'])
         if stage == 'DEAD_SPECTATING':
+            exit_control = controls.get('death_exit')
+            if exit_control:
+                return click(exit_control, '阵亡界面：退出并开始下一局',
+                             'EXIT_DEAD', 'EXIT_DEAD', 1)
             return _wait('自身阵亡，等待本局结束')
         confirm = labels.get('出牌') or _pick_button(frame, CONFIRM_LABELS)
         if confirm and confirm.get('enabled') is False:
@@ -1258,6 +1264,11 @@ class UiPilot:
                 return _wait('等待看见指定武将被选中且确认按钮可用')
             candidate = draft.get('recommendation')
             if candidate is None:
+                named = [c for c in draft.get('candidates') or ()
+                         if c.get('name') and c.get('template_id') and c.get('center')]
+                named.sort(key=lambda c: float(c.get('score') or 0.0), reverse=True)
+                candidate = named[0] if named else None
+            if candidate is None:
                 return _wait('座次或可比较的武将信息不足，等待读屏')
             self.proposed_draft_slot = (candidate['slot'], candidate['template_id'])
             if not self.input_driven:
@@ -1274,8 +1285,10 @@ class UiPilot:
             if not cards:
                 return _wait('明牌区未识别出可点击的已确认牌面，暂停点击', ['public_cards'])
             self.card_pick_at = time.monotonic()
-            chosen = max(cards, key=lambda c: (c.get('bbox') or [c['center'][0]])[0])
-            return click(chosen, '从明牌区选择已确认牌面（最右一张）', 'PICK_CARD', 'PICK_CARD', 1)
+            chosen = max(cards, key=_keep_value)
+            return click(chosen, f'五谷/明牌区：选保留价值最高的 {chosen.get("name")}'
+                                 f'（{chosen.get("suit")}{chosen.get("rank")}）',
+                         'PICK_CARD', 'PICK_CARD', 1)
         if self.pending:
             pending_plan = self._pending_plan(
                 frame, click, hand=hand, board=board, confirm=confirm,
