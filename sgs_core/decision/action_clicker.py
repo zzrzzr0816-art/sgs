@@ -419,6 +419,11 @@ def plan_action_click(frame: Mapping, action: Mapping,
                            'label_zh': control.get('label_zh'),
                            'center': list(point), 'decision': decision},
                           control_id=control.get('id'), expect='EFFECT')]
+    if kind in ('CONVERT', 'SKILL_SELECT', 'USE_SKILL', 'SKILL', 'ACTIVE_SKILL'):
+        if str(frame.get('stage') or '') in ('DISCARD_SELECTION', 'CARD_PICK', 'MULLIGAN'):
+            raise ActionClickRefused('WRONG_PHASE',
+                                     f'{frame.get("stage")} 阶段不能发动技能/转化技',
+                                     {'stage': frame.get('stage'), 'kind': kind})
     if kind == 'CONVERT':
         steps = []
         skill_name = action.get('skill')

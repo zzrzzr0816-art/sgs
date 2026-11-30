@@ -1041,7 +1041,8 @@ class UiPilot:
                          'RESPOND', 'SELECT_CARD', (required or 1) + 1,
                          card=chosen.get('name'), response_evidence=evidence,
                          response_card=(names[0] if len(names) == 1 else None))
-        if not matches:
+        if not matches and str(frame.get('stage') or '') in (
+                'PLAY', 'PROMPT_PANEL', 'SKILL_PROMPT', 'SELECT_CARD', 'SELECT_TARGET'):
             # 没有直接可用的响应牌：尝试转化技（龙胆 杀当闪 / 武圣 红牌当杀 /
             # 倾国 黑牌当闪 / 丈八 两张手牌当杀 / 国色 方块当乐不思蜀 …）
             try:
@@ -1279,6 +1280,8 @@ class UiPilot:
             if name in self._turn_skill_used:
                 continue
             type_ = catalog.get(name)
+            if type_ == 'CONVERT':
+                continue  # 转化技只能在出牌/响应时通过材料牌使用，不点“发动”
             if type_ not in ('ACTIVE_PLAY', 'UNKNOWN') and name not in FALLBACK_ACTIVE:
                 continue
             attempts = self._target_click_counts.get(('skill', name), 0)
@@ -1519,6 +1522,11 @@ class UiPilot:
                                         or row.get('prompt_skill'))
                         if trigger_name:
                             break
+                skill_types = {row.get('name'): row.get('type')
+                               for row in (frame.get('skill_catalog') or ())
+                               if isinstance(row, dict)}
+                if skill_types.get(str(trigger_name)) == 'CONVERT':
+                    trigger_name = None  # 转化技不是“发动/确认”类技能
                 own_names = set(catalog_names)
                 own_names.update(str(n) for n in (frame.get('known_skill_names') or ()))
                 banner_row = frame.get('skill_banner') or {}

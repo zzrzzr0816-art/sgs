@@ -837,9 +837,18 @@ class ScreenWorker:
                 frame['requested_response']=['无懈可击']
                 frame['response_kind']='NULLIFICATION'
 
+            # 弃牌/选牌/换牌阶段不是响应窗口：清掉响应类判定（防止误发动龙胆等转化技）。
+            if frame['stage'] in ('DISCARD_SELECTION', 'CARD_PICK', 'MULLIGAN'):
+                frame.pop('requested_response', None)
+                frame.pop('suit_choices', None)
+                frame.pop('reveal_request', None)
+                frame.pop('fire_attack_discard', None)
+                frame.pop('rescue', None)
+                frame.pop('response_kind', None)
             # 花色选择窗口（周瑜反间等技能让我们选花色）：识别四个花色按钮位置。
             suit_choices = []
-            for item in frame.get('ui_texts') or ():
+            can_respond = frame['stage'] not in ('DISCARD_SELECTION', 'CARD_PICK', 'MULLIGAN')
+            for item in (frame.get('ui_texts') or ()) if can_respond else ():
                 if not isinstance(item, dict):
                     continue
                 text = str(item.get('text') or '').strip()
@@ -861,12 +870,12 @@ class ScreenWorker:
                     unique.append(row)
                 frame['suit_choices'] = unique
             # 火攻：对方展示牌后，我们选一张手牌展示；或我们被要求弃同花色的牌。
-            if '火攻' in compact:
+            if can_respond and '火攻' in compact:
                 if '展示' in compact or '亮出' in compact:
                     frame['reveal_request'] = True
                 if '弃置' in compact or '同花色' in compact:
                     frame['fire_attack_discard'] = True
-            elif '展示' in compact and ('手牌' in compact or '一张牌' in compact):
+            elif can_respond and '展示' in compact and ('手牌' in compact or '一张牌' in compact):
                 frame['reveal_request'] = True
             if any(word in compact for word in ('请出','打出','打H','打州','响应')) or '无懈' in compact:
                 requested=[name for name in ('闪','杀','桃','酒','无懈可击') if name in compact]
