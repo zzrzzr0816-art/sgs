@@ -1356,13 +1356,18 @@ class UiPilot:
             return _wait('弃牌窗口手牌不足，等待读屏')
 
         if stage == 'CARD_PICK':
+            # 已选中牌后会出现“确定/使用”：必须先确认，否则牌不会进手。
+            confirm = labels.get('确定') or labels.get('使用') or labels.get('取')
+            if confirm:
+                return click(confirm, '明牌：确认选择', 'PICK_CARD', 'CONFIRM', 2,
+                             expect='STAGE_CHANGED')
             cards = [card for card in (frame.get('public_cards') or ())
                      if isinstance(card, dict) and card.get('name')
                      and _clean_point(_public_card_source(card)[0])]
             if cards:
                 chosen = max(cards, key=_keep_value)
                 return click(chosen, f'明牌选择：{chosen.get("name")}',
-                             'PICK_CARD', 'PICK_CARD', 1)
+                             'PICK_CARD', 'PICK_CARD', 2)
             return _wait('明牌区未识别到可点牌，等待')
 
         if stage in ('PROMPT_PANEL', 'SKILL_PROMPT', 'SELECT_TARGET', 'SELECT_CARD'):
@@ -1397,6 +1402,11 @@ class UiPilot:
                        and (row.get('hp') or 0) > 0]
             own_seat = frame.get('own_seat')
             offsets = {'SELF': 0, 'RIGHT': 1, 'TOP': 2, 'LEFT': 3}
+            own_hp_value = (board.get('SELF') or {}).get('hp')
+            peaches = [card for card in recognized if card.get('name') == '桃']
+            # 残血（<=2）优先吃桃自救，而不是继续进攻。
+            if peaches and isinstance(own_hp_value, int) and own_hp_value <= 2:
+                return use_card(peaches[0], [], f'残血（{own_hp_value}血）优先用【桃】')
             attacks = [card for card in recognized
                        if str(card.get('name')) in ('杀', '火杀', '雷杀')]
             if attacks and enemies and own_seat:
@@ -1413,7 +1423,6 @@ class UiPilot:
                 return use_card(equip[0], [], f'装备：{equip[0].get("name")}')
             own_hp = (board.get('SELF') or {}).get('hp')
             own_max = frame.get('own_max_hp') or (board.get('SELF') or {}).get('max_hp')
-            peaches = [card for card in recognized if card.get('name') == '桃']
             if peaches and isinstance(own_hp, int) and isinstance(own_max, int) \
                     and own_hp < own_max:
                 return use_card(peaches[0], [], '自己未满血，用【桃】回复')

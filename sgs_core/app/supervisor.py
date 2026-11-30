@@ -150,7 +150,12 @@ def disk_free_gb():
 def main(max_hours=8.0):
     import os
     os.environ.setdefault('SGS_SIMPLE', '1')  # 默认稳定小核心；完整策略用 SGS_SIMPLE=0
-    log(f"===== 监督器启动（简单模式={os.environ.get('SGS_SIMPLE')}）=====")
+    # 影子引擎（node/WASM 服务）默认关闭：简单模式不需要它，避免 node 反复重启。
+    # 需要 AI/模拟世界时显式 SGS_ENGINE=1。
+    engine_enabled = os.environ.get('SGS_ENGINE') == '1'
+    engine_off_logged = False
+    log(f"===== 监督器启动（简单模式={os.environ.get('SGS_SIMPLE')}，"
+        f"引擎={'开' if engine_enabled else '关'}）=====")
     _kill_python_matching(["live_app", "shadow_match", "watch_start", "run_with_ai"])
     deadline = time.time() + max_hours * 3600
     live_proc = None
@@ -202,14 +207,19 @@ def main(max_hours=8.0):
                 time.sleep(2)
                 continue
             log(f"实机会话就绪: {session.name}")
-            shadow_proc = start_shadow(session)
+            if engine_enabled:
+                shadow_proc = start_shadow(session)
+            else:
+                shadow_proc = None
         else:
             latest = newest_session(time.time() - 30)
             if latest is not None and session is not None and latest != session:
-                log(f"检测到新会话 {latest.name}：重启 shadow 对齐")
+                log(f"检测到新会话 {latest.name}：对齐")
                 _kill(shadow_proc)
+                shadow_proc = None
                 session = latest
-                shadow_proc = start_shadow(session)
+                if engine_enabled:
+                    shadow_proc = start_shadow(session)
             elif session is not None and shadow_proc is not None \
                     and shadow_proc.poll() is None:
                 # 只有“对局进行中 + 长时间无输出”才重启影子；大厅/选将/结算等待时
@@ -231,15 +241,20 @@ def main(max_hours=8.0):
                         pass
                 last_restart = getattr(sys.modules[__name__], '_last_shadow_restart', 0.0)
                 now = time.time()
-                if (combat and now - last_restart > 120.0
+                if (engine_enabled and combat and now - last_restart > 120.0
                         and now - newest > 60.0):
                     log(f"对局中影子输出停滞 >60s（{stage}）：重启影子对齐")
                     _kill(shadow_proc)
                     shadow_proc = start_shadow(session)
                     sys.modules[__name__]._last_shadow_restart = now
-            elif shadow_proc is None or shadow_proc.poll() is not None:
-                log("shadow 未运行：按当前会话启动")
-                shadow_proc = start_shadow(session) if session else None
+            elif engine_enabled and (shadow_proc is None
+                                     or shadow_proc.poll() is not None):
+                # 重启退避：影子刚启动就退出时，120s 内不再反复拉起（避免 node 刷屏）。
+                last_try = getattr(sys.modules[__name__], '_shadow_attempt_at', 0.0)
+                if time.time() - last_try > 120.0:
+                    log("shadow 未运行：按当前会话启动")
+                    shadow_proc = start_shadow(session) if session else None
+                    sys.modules[__name__]._shadow_attempt_at = time.time()
         if time.time() - disk_warned > 600:
             free = disk_free_gb()
             if free < 2.0:

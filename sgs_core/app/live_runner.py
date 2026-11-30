@@ -1265,6 +1265,30 @@ class LiveRunner:
         except Exception:
             pass
 
+    def _release_window(self):
+        """失败后清理：仍停在选牌/目标/提示窗口就点取消/不出，避免卡死。"""
+        now = time.monotonic()
+        if now - getattr(self, '_last_release_at', 0.0) < 2.0:
+            return False
+        try:
+            frame = self.last_frame or {}
+            if str(frame.get('stage') or '') not in (
+                    'SELECT_TARGET', 'SELECT_CARD', 'PROMPT_PANEL'):
+                return False
+            controls = {c.get('label_zh'): c for c in (frame.get('controls') or ())
+                        if isinstance(c, dict)}
+            for label in ('取消', '不出', '放弃'):
+                control = controls.get(label)
+                center = (control or {}).get('center')
+                if center and len(center) == 2:
+                    self._structured_clicker()(int(center[0]), int(center[1]),
+                                               dry_run=self.dry_run)
+                    self._last_release_at = now
+                    return True
+        except Exception:
+            return False
+        return False
+
     def _record_action_feedback(self, action, result, *, elapsed_ms=None,
                                 success=True, error=None, source='', visual=None):
         """把“点了什么 → 产生什么效果”整理成一句人能看懂的反馈。"""
@@ -1324,7 +1348,13 @@ class LiveRunner:
         source_label = '新月杀AI' if str(source) == 'AI_SUGGESTION' else '本地规则'
         text += f'（来源：{source_label}）'
         if isinstance(visual, Mapping):
-            text += '（画面已变化）' if visual.get('changed') else '（画面无变化）'
+            if visual.get('changed'):
+                if outcome == 'FAILED':
+                    text += '（有画面变化，但语义未确认）'
+                else:
+                    text += '（画面已变化）'
+            else:
+                text += '（画面无变化）'
         if error:
             text += f"（{error}）"
         if elapsed_ms is not None:
@@ -1705,8 +1735,11 @@ class LiveRunner:
             self._structured_refused_count += 1
             self._note_refusal(code)
             self._log_canonical_verification(action, plan, ok=False, reason=code)
-            if action_id:
+            soft_kind = str((action or {}).get('kind') or '').upper() in ('PICK_CARD',)
+            if action_id and not soft_kind:
                 self._structured_blocked.add(action_id)
+            if not soft_kind and self._release_window():
+                self._log({'kind': 'WINDOW_RELEASED', 'reason_code': code})
             self.single_requested = False
             self.last_error = reason
             self._log({'kind': 'structured_action_refused', 'reason_code': code,
