@@ -1605,6 +1605,23 @@ class LiveRunner:
                        'command': row.get('command'), 'kind': row.get('kind'),
                        'decision_key': list(pass_key),
                        'reason': '算法层决策：本次不出/不响应（本地规则不得覆盖）'})
+            # 响应窗口必须真正点掉（取消/不出），否则实机窗口一直挂着。
+            labels = {c.get('label_zh'): c for c in (frame.get('controls') or ())
+                      if isinstance(c, dict)}
+            for label in ('取消', '不出', '放弃', '跳过'):
+                control = labels.get(label)
+                center = (control or {}).get('center')
+                if center and len(center) == 2:
+                    return {'kind': 'CLICK', 'source': 'AI_SUGGESTION',
+                            'reason_zh': f'算法决策：不响应（点{label}）',
+                            'point': [int(center[0]), int(center[1])],
+                            'control_id': control.get('id'),
+                            'point_source': {'kind': 'CONTROL',
+                                             'label_zh': label,
+                                             'center': [int(center[0]), int(center[1])]},
+                            'structured_action': {'kind': 'PROMPT_RESPONSE',
+                                                  'decision': 'CANCEL'},
+                            'action_id': f'AI_PASS:{identity}'}
             return {'kind': 'WAIT', 'source': 'AI_SUGGESTION',
                     'reason_zh': '算法决策：不出/不响应，等待窗口结束',
                     'structured_action': {'kind': 'NO_CLICK'},

@@ -740,6 +740,7 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
         return False
 
     if not _any_card_selected(frame) and frame.get('stage') != 'SELECT_TARGET':
+        baseline_selected = _selected_count(frame)
         try:
             card, point, source = find_hand_card(frame, card_spec)
         except ActionClickRefused:
@@ -757,7 +758,10 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
         results.append({'step': 'SELECT_CARD', 'point': list(point)})
         if not dry_run:
             frame = _wait_until(
-                fresh, lambda f: _any_card_selected(f) or f.get('stage') == 'SELECT_TARGET',
+                fresh,
+                lambda f: (_any_card_selected(f)
+                           or _selected_count(f) > baseline_selected
+                           or f.get('stage') == 'SELECT_TARGET'),
                 timeout=step_timeout, poll_interval=poll_interval)
             if frame is None:
                 bbox = (source or {}).get('bbox')
@@ -770,7 +774,9 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
                                                   'retry': 'BBOX_CENTER'}, 'receipt': receipt})
                         frame = _wait_until(
                             fresh,
-                            lambda f: _any_card_selected(f) or f.get('stage') == 'SELECT_TARGET',
+                            lambda f: (_any_card_selected(f)
+                                       or _selected_count(f) > baseline_selected
+                                       or f.get('stage') == 'SELECT_TARGET'),
                             timeout=step_timeout, poll_interval=poll_interval)
                         if frame is not None:
                             results.append(_tick({'step': 'SELECT_CARD', 'point': [cx, cy],

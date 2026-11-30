@@ -2854,7 +2854,7 @@ class LiveShadow:
     def _ack_events(self):
         """把“引擎已消费到的事件序号”写回 引擎确认.jsonl（供 runner/监督器对齐）。"""
         try:
-            path = Path(self.session_dir) / "事件流.jsonl"
+            path = Path(self.dir) / "事件流.jsonl"
             if not path.exists():
                 return
             size = path.stat().st_size
@@ -2873,7 +2873,7 @@ class LiveShadow:
             if not last_seq or last_seq == getattr(self, "_acked_seq", 0):
                 return
             self._acked_seq = last_seq
-            ack = Path(self.session_dir) / "引擎确认.jsonl"
+            ack = Path(self.dir) / "引擎确认.jsonl"
             with ack.open("a", encoding="utf-8") as f:
                 f.write(json.dumps({"engine": "ltk", "ack_seq": last_seq,
                                     "at": time.time()}, ensure_ascii=False) + "\n")
