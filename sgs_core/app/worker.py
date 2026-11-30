@@ -1,4 +1,5 @@
 from sgs_core.paths import PROJECT_ROOT  # noqa: E402
+import os
 """Persistent offline screen-analysis worker. All input is PNG/JSON, no UI input."""
 from datetime import datetime,timezone
 import hashlib
@@ -795,7 +796,8 @@ class ScreenWorker:
             texts=self._ocr_texts(image,gray,regions);frame['ocr']=texts;frame['prompt']=texts.get('prompt','')
             # 提示文字读不到时，用 RapidOCR 只读“提示/对话框区域”（同步、小图，耗时可接受），
             # 这样“是否发动X/请打出X/展示一张”等关键提示不会因为本机 OCR 失败而 WAIT。
-            if (not frame.get('prompt') and frame['stage'] in (
+            if (os.environ.get('SGS_RAPID_PROMPT') == '1'
+                    and not frame.get('prompt') and frame['stage'] in (
                     'UNKNOWN', 'PLAY', 'PROMPT_PANEL', 'SKILL_PROMPT', 'SELECT_CARD',
                     'SELECT_TARGET', 'CARD_PICK', 'DISCARD_SELECTION')
                     and time.monotonic() - getattr(self, '_rapid_prompt_at', 0.0) > 0.8):
@@ -1085,9 +1087,12 @@ class ScreenWorker:
             try:
                 items = []
                 source = None
-                # RapidOCR 在后台线程跑；这里只取最近一次结果（不阻塞分析）。
-                self._maybe_start_rapid_scan(image)
-                rapid_rows = self._rapid_rows()
+                # 稳定性优先：全窗口 RapidOCR 异步扫描默认关闭（可在环境变量
+                # SGS_RAPID_FULL=1 时开启）。提示区域识别仍按需同步执行。
+                rapid_rows = []
+                if os.environ.get('SGS_RAPID_FULL') == '1':
+                    self._maybe_start_rapid_scan(image)
+                    rapid_rows = self._rapid_rows()
                 if rapid_rows:
                     for row in rapid_rows:
                         text = str(row.get('text') or '').replace(' ', '')
