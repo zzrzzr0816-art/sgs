@@ -6,6 +6,7 @@ one that produced it. Auto input is off by default, has a click budget, expires
 stale frames, and stops on the first refusal instead of retrying blindly.
 """
 from __future__ import annotations
+import os
 from sgs_core.paths import PROJECT_ROOT  # noqa: E402
 
 from dataclasses import dataclass
@@ -1494,6 +1495,8 @@ class LiveRunner:
 
     def _ai_suggestion_plan(self, packet):
         """最新 AI 建议 -> 点击计划；时间过期/stage 不符/牌不在手牌返回 None。"""
+        if os.environ.get('SGS_SIMPLE') == '1':
+            return None  # 简单稳定模式不消费 AI 建议
         if not self._ai_state():
             return None
         row = self._read_latest_suggestion()

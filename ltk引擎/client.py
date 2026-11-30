@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import queue
 import subprocess
 import sys
 import threading
@@ -57,6 +58,13 @@ class LtkOracleClient:
         self._stderr_lines: list[str] = []
         self._stderr_thread = threading.Thread(target=self._drain_stderr, daemon=True)
         self._stderr_thread.start()
+        # 关键：stdout 由独立读线程消费 + 调用方带超时等待。
+        # 服务端如果卡住不回包（lua/wasm 死循环等），call 不会永久阻塞。
+        self._responses: queue.Queue = queue.Queue()
+        self._reader_thread = threading.Thread(target=self._read_loop, daemon=True)
+        self._reader_thread.start()
+        self.call_timeout = float(os.environ.get("LTK_CALL_TIMEOUT", "20"))
+        self._dead = False
         self.ready = None
         self.startup_ms = None
         self._wait_ready(startup_timeout)
@@ -67,13 +75,30 @@ class LtkOracleClient:
             if len(self._stderr_lines) > 400:
                 del self._stderr_lines[:100]
 
+    def _read_loop(self):
+        try:
+            for line in self.proc.stdout:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    msg = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                self._responses.put(msg)
+        finally:
+            self._responses.put(None)
+
     def _wait_ready(self, timeout: float):
         deadline = time.time() + timeout
         while time.time() < deadline:
-            line = self.proc.stdout.readline()
-            if not line:
+            remain = max(0.1, deadline - time.time())
+            try:
+                msg = self._responses.get(timeout=remain)
+            except queue.Empty:
+                break
+            if msg is None:
                 raise LtkError("service exited before ready: " + self.stderr_tail())
-            msg = json.loads(line)
             if msg.get("event") == "ready":
                 self.ready = msg
                 self.startup_ms = msg.get("startup_ms")
@@ -84,6 +109,8 @@ class LtkOracleClient:
         return "\n".join(self._stderr_lines[-n:])
 
     def call(self, method: str, **params) -> dict:
+        if self._dead:
+            raise LtkError("service marked dead after previous timeout")
         self._seq += 1
         req = {"id": self._seq, "method": method, "params": params}
         try:
@@ -91,10 +118,15 @@ class LtkOracleClient:
             self.proc.stdin.flush()
         except (BrokenPipeError, ValueError) as exc:
             raise LtkError("service pipe closed: " + self.stderr_tail()) from exc
-        line = self.proc.stdout.readline()
-        if not line:
+        try:
+            resp = self._responses.get(timeout=self.call_timeout)
+        except queue.Empty:
+            self._dead = True
+            raise LtkError(f"{method} timeout after {self.call_timeout:.1f}s "
+                           f"(service stuck): " + self.stderr_tail())
+        if resp is None:
+            self._dead = True
             raise LtkError("service exited: " + self.stderr_tail())
-        resp = json.loads(line)
         if not resp.get("ok", False):
             raise LtkError(f"{method} failed: {resp.get('error') or resp.get('result')}")
         return {"result": resp.get("result"), "meta": resp.get("meta", {})}

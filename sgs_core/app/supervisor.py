@@ -148,7 +148,9 @@ def disk_free_gb():
 
 
 def main(max_hours=8.0):
-    log("===== 监督器启动 =====")
+    import os
+    os.environ.setdefault('SGS_SIMPLE', '1')  # 默认稳定小核心；完整策略用 SGS_SIMPLE=0
+    log(f"===== 监督器启动（简单模式={os.environ.get('SGS_SIMPLE')}）=====")
     _kill_python_matching(["live_app", "shadow_match", "watch_start", "run_with_ai"])
     deadline = time.time() + max_hours * 3600
     live_proc = None

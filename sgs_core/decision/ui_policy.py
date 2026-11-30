@@ -13,6 +13,7 @@ from collections import Counter
 from functools import lru_cache
 import re
 import time
+import os
 
 import numpy as np
 from .action_clicker import (ActionClickRefused, classify_skill_trigger,
@@ -1303,6 +1304,125 @@ class UiPilot:
         return None
 
     # ---- decision ------------------------------------------------------
+    EQUIP_NAMES = {
+        '诸葛连弩', '寒冰剑', '青釭剑', '雌雄双股剑', '丈八蛇矛', '贯石斧',
+        '方天画戟', '麒麟弓', '古锭刀', '朱雀羽扇', '八卦阵', '仁王盾', '藤甲',
+        '白银狮子', '赤兔', '的卢', '爪黄飞电', '绝影', '大宛', '紫骍', '骅骝',
+    }
+
+    def _simple_plan(self, frame, click, *, controls, hand, board, stage, labels):
+        """稳定小核心：不做技能/转化/AI，只做最基础可验证的动作。"""
+        recognized = [card for card in hand
+                      if card.get('status') == 'RECOGNIZED'
+                      and _clean_point(card.get('center'))
+                      and card.get('playable') is not False]
+
+        def use_card(card, targets=None, reason=''):
+            face = {'name': card.get('name'), 'suit': card.get('suit'),
+                    'rank': card.get('rank'),
+                    'center': list(card.get('center') or ())}
+            return click(card, reason or f'出牌：{card.get("name")}',
+                         'USE_CARD', 'SELECT_CARD', 2, card=card.get('name'),
+                         structured={'kind': 'USE_CARD', 'card': face,
+                                     'targets': list(targets or ())})
+
+        def respond(card, reason=''):
+            face = {'name': card.get('name'), 'suit': card.get('suit'),
+                    'rank': card.get('rank')}
+            return click(card, reason or f'响应：{card.get("name")}',
+                         'RESPOND', 'SELECT_CARD', 2, card=card.get('name'),
+                         structured={'kind': 'RESPOND', 'card': face})
+
+        if stage == 'DISCARD_SELECTION':
+            selected = [card for card in hand if card.get('selected')]
+            need = frame.get('discard_count')
+            if not isinstance(need, int):
+                own_hp = (board.get('SELF') or {}).get('hp')
+                need = max(0, len(hand) - (own_hp if isinstance(own_hp, int) else 0))
+            need = max(0, int(need))
+            if len(selected) >= need and need > 0:
+                confirm = labels.get('确定') or labels.get('弃牌')
+                if confirm:
+                    return click(confirm, f'弃牌完成（{len(selected)}/{need}），确定',
+                                 'DISCARD', 'CONFIRM', need + 1, expect='STAGE_CHANGED')
+                return _wait('已选够弃牌但未找到确定按钮')
+            pool = [card for card in recognized if not card.get('selected')]
+            if pool:
+                chosen = min(pool, key=_keep_value)
+                return click(chosen, f'弃牌：{chosen.get("name")}'
+                                     f'（{len(selected) + 1}/{need}）',
+                             'DISCARD', 'SELECT_CARD', need + 1,
+                             card=chosen.get('name'))
+            return _wait('弃牌窗口手牌不足，等待读屏')
+
+        if stage == 'CARD_PICK':
+            cards = [card for card in (frame.get('public_cards') or ())
+                     if isinstance(card, dict) and card.get('name')
+                     and _clean_point(_public_card_source(card)[0])]
+            if cards:
+                chosen = max(cards, key=_keep_value)
+                return click(chosen, f'明牌选择：{chosen.get("name")}',
+                             'PICK_CARD', 'PICK_CARD', 1)
+            return _wait('明牌区未识别到可点牌，等待')
+
+        if stage in ('PROMPT_PANEL', 'SKILL_PROMPT', 'SELECT_TARGET', 'SELECT_CARD'):
+            requested = [str(name) for name in (frame.get('requested_response') or ())
+                         if name]
+            if frame.get('rescue') and '桃' not in requested:
+                requested.append('桃')
+            if requested:
+                matches = [card for card in recognized
+                           if str(card.get('name')) in requested]
+                if matches:
+                    chosen = matches[0]
+                    if chosen.get('selected'):
+                        confirm = labels.get('确定') or labels.get('使用')
+                        if confirm:
+                            return click(confirm, '响应：已选牌，确定',
+                                         'RESPOND', 'CONFIRM', 2, expect='STAGE_CHANGED')
+                    return respond(chosen)
+            for label in ('取消', '不出', '放弃'):
+                if label in labels:
+                    return click(labels[label], f'响应窗口：{label}',
+                                 'SKILL', 'CONFIRM', 2)
+            confirm = labels.get('确定') or labels.get('使用')
+            if confirm:
+                return click(confirm, '提示窗口：确定', 'SKILL', 'CONFIRM', 2,
+                             expect='STAGE_CHANGED')
+            return _wait('提示窗口没有可用证据，等待读屏')
+
+        if stage == 'PLAY':
+            enemies = [(role, row) for role, row in board.items()
+                       if isinstance(row, dict) and row.get('relationship') == 'ENEMY'
+                       and (row.get('hp') or 0) > 0]
+            own_seat = frame.get('own_seat')
+            offsets = {'SELF': 0, 'RIGHT': 1, 'TOP': 2, 'LEFT': 3}
+            attacks = [card for card in recognized
+                       if str(card.get('name')) in ('杀', '火杀', '雷杀')]
+            if attacks and enemies and own_seat:
+                role = min(enemies, key=lambda item: item[1].get('hp') or 10)[0]
+                seat = (int(own_seat) - 1 + offsets.get(role, 0)) % 4 + 1
+                return use_card(attacks[0], [seat],
+                                f'出【{attacks[0].get("name")}】→{seat}号位')
+            for name in ('无中生有', '五谷丰登'):
+                cards = [card for card in recognized if card.get('name') == name]
+                if cards:
+                    return use_card(cards[0], [], f'收益牌：{name}')
+            equip = [card for card in recognized if card.get('name') in self.EQUIP_NAMES]
+            if equip:
+                return use_card(equip[0], [], f'装备：{equip[0].get("name")}')
+            own_hp = (board.get('SELF') or {}).get('hp')
+            own_max = frame.get('own_max_hp') or (board.get('SELF') or {}).get('max_hp')
+            peaches = [card for card in recognized if card.get('name') == '桃']
+            if peaches and isinstance(own_hp, int) and isinstance(own_max, int) \
+                    and own_hp < own_max:
+                return use_card(peaches[0], [], '自己未满血，用【桃】回复')
+            end = labels.get('结束出牌') or labels.get('结束')
+            if end:
+                return click(end, '没有正收益动作，结束出牌', 'END_PHASE', 'END_PHASE', 1)
+            return _wait('出牌阶段没有可执行动作，等待读屏')
+        return None
+
     def plan(self, frame):
         self.last_candidates = []
         self.proposed_pending = None
@@ -1358,6 +1478,16 @@ class UiPilot:
                     plan['structured_action'] = structured
             return plan
 
+        # 简单模式（稳定优先，SGS_SIMPLE=1 开启，启动器默认打开）：
+        # 只做基础出牌/响应/弃牌；完整策略/技能/转化/AI 仍保留在 SGS_SIMPLE 未开时。
+        if os.environ.get('SGS_SIMPLE') == '1' and stage in (
+                'PLAY', 'DISCARD_SELECTION', 'PROMPT_PANEL', 'SKILL_PROMPT',
+                'SELECT_TARGET', 'SELECT_CARD', 'CARD_PICK'):
+            simple_plan = self._simple_plan(frame, click, controls=controls,
+                                            hand=hand, board=board, stage=stage,
+                                            labels=labels)
+            if simple_plan is not None:
+                return simple_plan
         if stage == 'MULLIGAN':
             keep = controls.get('keep_hand')
             if keep is None:
