@@ -1240,7 +1240,9 @@ def execute_action_click(window, action: Mapping, *, frame_provider: Callable[[]
         if dry_run:
             index += 1
             continue
-        deadline = time.monotonic() + step_timeout
+        step_wait = (min(float(step_timeout or 2.0), 1.0)
+                     if step.step == 'SELECT_SKILL' else float(step_timeout or 2.0))
+        deadline = time.monotonic() + step_wait
         verified = False
         while time.monotonic() < deadline:
             time.sleep(poll_interval)
@@ -1281,7 +1283,7 @@ def execute_action_click(window, action: Mapping, *, frame_provider: Callable[[]
         if not verified and step.step == 'SELECT_SKILL':
             # 技能按钮文字命中点可能偏上（点在文字标签而非按钮本体）：
             # 未观察到窗口变化时，下移 10px 再点一次（未生效说明第一次没点中，不会取消已开窗口）。
-            for dy in (10, -8):
+            for dy in (10,):
                 retry_point = (int(point[0]), int(point[1]) + dy)
                 try:
                     receipt = clicker(*retry_point, dry_run=dry_run)
@@ -1293,7 +1295,7 @@ def execute_action_click(window, action: Mapping, *, frame_provider: Callable[[]
                                           'point': list(retry_point),
                                           'retry': f'SKILL_OFFSET_{dy}'},
                                  'receipt': receipt})
-                deadline = time.monotonic() + max(0.6, step_timeout * 0.6)
+                deadline = time.monotonic() + 0.5
                 while time.monotonic() < deadline:
                     time.sleep(poll_interval)
                     frame = fresh()
