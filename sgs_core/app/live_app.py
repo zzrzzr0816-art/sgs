@@ -769,11 +769,29 @@ class LiveConsole:
 
     # ---- refresh --------------------------------------------------------
     def _poll(self):
+        # 稳定性：界面刷新/事件处理的任何异常都记录后继续，绝不让 Tk 回调链断掉。
         try:
             self._refresh()
+        except Exception as error:  # noqa: BLE001
+            self._gui_error(f'refresh: {type(error).__name__}: {error}')
+        try:
             self._poll_events()
+        except Exception as error:  # noqa: BLE001
+            self._gui_error(f'events: {type(error).__name__}: {error}')
         finally:
             self.root.after(32, self._poll)
+
+    def _gui_error(self, message):
+        self._last_gui_error = message
+        try:
+            import traceback
+            from pathlib import Path as _Path
+            log = self.output if getattr(self, 'output', None) else \
+                _Path(r'D:\sgs\临时文件')
+            with (_Path(log) / 'gui_errors.log').open('a', encoding='utf-8') as f:
+                f.write(message + '\n' + traceback.format_exc(limit=6) + '\n')
+        except OSError:
+            pass
 
     def _refresh(self):
         if self.runner:

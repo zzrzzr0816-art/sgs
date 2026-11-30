@@ -469,22 +469,23 @@ class LiveRunner:
                 self._verify_effect(packet)
                 if packet['sequence'] % 5 == 0:
                     self._write_latest(packet)
+                self._write_heartbeat(packet)
                 self._maybe_click(packet)
                 self._consecutive_errors = 0
             except WindowCaptureError as error:
                 message = str(error)
+                restored = False
                 if ('最小化' in message or '过小' in message or '失效' in message):
                     restored = self._try_restore_window()
-                    self._record_error('CAPTURE', message, fatal=False,
-                                       sequence=self.sequence, image=image,
-                                       reason_code='CAPTURE_RESTORED' if restored else 'CAPTURE')
-                    if restored:
-                        time.sleep(0.8)
-                        continue
-                self._record_error('CAPTURE', message, fatal=True,
+                recovered = self._reacquire_window()
+                self._record_error('CAPTURE', message, fatal=False,
                                    sequence=self.sequence, image=image,
-                                   reason_code='CAPTURE')
-                break
+                                   reason_code=('CAPTURE_REACQUIRED' if recovered
+                                                else 'CAPTURE_RESTORED' if restored
+                                                else 'CAPTURE'))
+                # 稳定性要求：窗口掉了/被最小化/尺寸变化都不退出，等待恢复。
+                time.sleep(1.0 if recovered else 3.0)
+                continue
             except Exception as error:  # keep the operator informed, never guess
                 self._record_error('LOOP', f'{type(error).__name__}: {error}', fatal=False,
                                    sequence=self.sequence,
@@ -500,6 +501,31 @@ class LiveRunner:
                 continue
             time.sleep(self.interval)
         self._write_session_summary()
+
+    def _reacquire_window(self):
+        """窗口丢失/尺寸变化后重新锁定（不退出主循环）。"""
+        try:
+            from .live_capture import list_windows, resize_client
+            target = next((w for w in list_windows()
+                           if w.title == '三国杀' and not w.minimized), None)
+            if target is None:
+                return False
+            if target.client_size and tuple(target.client_size) != PROFILE_SIZE:
+                try:
+                    resize_client(target.hwnd, PROFILE_SIZE[0], PROFILE_SIZE[1])
+                    time.sleep(1.0)
+                except Exception:
+                    return False
+            session = WindowCaptureSession.lock(target.hwnd)
+            self.window = session.window
+            self.capture = WindowCaptureSession(self.window)
+            self._log({'kind': 'WINDOW_REACQUIRED', 'size': list(PROFILE_SIZE),
+                       'title': getattr(self.window, 'label', '')})
+            return True
+        except Exception as error:  # noqa: BLE001 - 恢复失败继续等待
+            self._log({'kind': 'WINDOW_REACQUIRE_FAILED',
+                       'reason': f'{type(error).__name__}: {error}'})
+            return False
 
     def _try_restore_window(self):
         """游戏窗口被最小化/切走时自动还原并前置，避免主循环直接退出。"""
@@ -2088,6 +2114,26 @@ class LiveRunner:
         with self._latest_lock:
             if self._latest is not None:
                 self._latest = dict(self._latest, error=message, auto=self.auto)
+
+    def _write_heartbeat(self, packet=None):
+        """每帧写心跳：监督进程据此判断“存活/卡死”，GUI 也可显示健康状态。"""
+        try:
+            frame = (packet or {}).get('frame') or self._last_analysis_frame or {}
+            row = {
+                'at': time.time(),
+                'at_text': _now_text(),
+                'sequence': self.sequence,
+                'stage': frame.get('stage'),
+                'auto': self.auto,
+                'clicks': self.clicks,
+                'last_error': self.last_error,
+                'thread_running': bool(self._thread and self._thread.is_alive()),
+                'pending_effect': bool(self.pending_effect),
+            }
+            (self.output / 'heartbeat.json').write_text(
+                json.dumps(row, ensure_ascii=False), encoding='utf-8')
+        except Exception:
+            pass
 
     def _write_latest(self, packet):
         row = {key: value for key, value in packet.items()
