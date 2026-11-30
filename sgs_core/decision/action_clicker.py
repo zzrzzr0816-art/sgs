@@ -795,7 +795,29 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
                             results.append(_tick({'step': 'SELECT_CARD', 'point': [cx, cy],
                                                   'retry': 'BBOX_CENTER'}))
                 if frame is None:
-                    # 最后补点：手牌卡面有效点击区偏下（上半部常被角标遮挡）。
+                    # 最后补点：重叠手牌的有效可点区在左侧可见条带（点中心会点到右边的牌）。
+                    bbox0 = (source or {}).get('bbox') if isinstance(source, dict) else None
+                    if isinstance(bbox0, (list, tuple)) and len(bbox0) == 4:
+                        left_x = int(bbox0[0] + max(8, (bbox0[2] - bbox0[0]) * 0.25))
+                        left_point = (left_x, int(point[1]))
+                        receipt = clicker(*left_point, dry_run=dry_run)
+                        receipts.append({'step': {'step': 'SELECT_CARD',
+                                                  'point': list(left_point),
+                                                  'retry': 'CARD_LEFT_STRIP'},
+                                         'receipt': receipt})
+                        frame = _wait_until(
+                            fresh,
+                            lambda f: (_any_card_selected(f)
+                                       or _selected_count(f) > baseline_selected
+                                       or f.get('stage') == 'SELECT_TARGET'),
+                            timeout=max(0.6, step_timeout * 0.6),
+                            poll_interval=poll_interval)
+                        if frame is not None:
+                            results.append(_tick({'step': 'SELECT_CARD',
+                                                  'point': list(left_point),
+                                                  'retry': 'CARD_LEFT_STRIP'}))
+                if frame is None:
+                    # 再补点：卡面有效点击区偏下（上半部常被角标遮挡）。
                     low_point = (int(point[0]), int(point[1]) + 12)
                     receipt = clicker(*low_point, dry_run=dry_run)
                     receipts.append({'step': {'step': 'SELECT_CARD',
