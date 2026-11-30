@@ -757,8 +757,14 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
         try:
             card, point, source = find_hand_card(frame, card_spec)
         except ActionClickRefused:
-            # 牌名/花色识别偏差时，用计划帧给出的牌位坐标兜底点击
-            # （仍以“有牌被选中”作为验证，不猜牌面）。
+            # 牌名/花色识别偏差时，先用“牌名是否仍在手牌”兜底校验：
+            # 牌已经不在手里（AI 建议过期/已被使用）就不盲点坐标，避免点错卡死。
+            names = {str(card.get('name')) for card in (frame.get('hand') or ())
+                     if isinstance(card, Mapping)}
+            if str(card_spec.get('name')) not in names:
+                raise ActionClickRefused('CARD_NOT_IN_HAND',
+                                         f"手牌里没有【{card_spec.get('name')}】，拒绝盲点",
+                                         {'card': dict(card_spec)})
             hint = card_spec.get('center') or (action or {}).get('card_center')
             if not isinstance(hint, (list, tuple)) or len(hint) != 2:
                 raise

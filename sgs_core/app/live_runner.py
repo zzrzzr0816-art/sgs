@@ -360,7 +360,18 @@ class LiveRunner:
     def set_auto(self, enabled):
         if enabled and self.clicks >= self.max_clicks:
             raise ValueError('本次已达到点击上限，请重新开始')
+        was = bool(self.auto)
         self.auto = bool(enabled)
+        if was != self.auto:
+            try:
+                import traceback
+                stack = traceback.extract_stack()[-8:-1]
+                self._log({'kind': 'AUTO_STATE_CHANGED', 'auto': self.auto,
+                           'was': was, 'clicks': self.clicks,
+                           'stage': (self.last_frame or {}).get('stage'),
+                           'caller': [f'{row.name}:{row.lineno}' for row in stack]})
+            except Exception:
+                pass
 
     def request_single(self):
         self.single_requested = True
@@ -1652,6 +1663,16 @@ class LiveRunner:
             return None
         if identity in self._ai_consumed:
             return None
+        # 牌类建议执行前校验：建议的牌必须仍在当前手牌里（引擎状态可能滞后）。
+        action_card = action.get('card')
+        if (str(action.get('kind') or '').upper() in ('USE_CARD', 'RESPOND')
+                and isinstance(action_card, dict) and action_card.get('name')):
+            hand_names = {str(card.get('name')) for card in (frame.get('hand') or ())
+                          if isinstance(card, dict)}
+            if str(action_card.get('name')) not in hand_names:
+                self._ai_ignore(identity, 'card_not_in_hand', row,
+                                card=action_card.get('name'))
+                return None
         # 新鲜度：用时间（written_at / clock）而不是影子引擎帧号；
         # 旧 `evidence_frame` 与 worker 帧号不同域，已删除该判断。
         frame_dt = self._frame_datetime(packet)
