@@ -1349,7 +1349,7 @@ class UiPilot:
             pool = [card for card in recognized if not card.get('selected')]
             if pool:
                 chosen = min(pool, key=_keep_value)
-                return click(chosen, f'弃牌：{chosen.get("name")}'
+                return click(chosen, f'弃牌：本地推进窗口（{chosen.get("name")}）'
                                      f'（{len(selected) + 1}/{need}）',
                              'DISCARD', 'SELECT_CARD', need + 1,
                              card=chosen.get('name'))
@@ -1366,7 +1366,7 @@ class UiPilot:
                      and _clean_point(_public_card_source(card)[0])]
             if cards:
                 chosen = max(cards, key=_keep_value)
-                return click(chosen, f'明牌选择：{chosen.get("name")}',
+                return click(chosen, f'明牌：本地推进窗口（选 {chosen.get("name")}）',
                              'PICK_CARD', 'PICK_CARD', 2)
             return _wait('明牌区未识别到可点牌，等待')
 
@@ -1397,39 +1397,14 @@ class UiPilot:
             return _wait('提示窗口没有可用证据，等待读屏')
 
         if stage == 'PLAY':
-            enemies = [(role, row) for role, row in board.items()
-                       if isinstance(row, dict) and row.get('relationship') == 'ENEMY'
-                       and (row.get('hp') or 0) > 0]
-            own_seat = frame.get('own_seat')
-            offsets = {'SELF': 0, 'RIGHT': 1, 'TOP': 2, 'LEFT': 3}
-            own_hp_value = (board.get('SELF') or {}).get('hp')
-            peaches = [card for card in recognized if card.get('name') == '桃']
-            # 残血（<=2）优先吃桃自救，而不是继续进攻。
-            if peaches and isinstance(own_hp_value, int) and own_hp_value <= 2:
-                return use_card(peaches[0], [], f'残血（{own_hp_value}血）优先用【桃】')
-            attacks = [card for card in recognized
-                       if str(card.get('name')) in ('杀', '火杀', '雷杀')]
-            if attacks and enemies and own_seat:
-                role = min(enemies, key=lambda item: item[1].get('hp') or 10)[0]
-                seat = (int(own_seat) - 1 + offsets.get(role, 0)) % 4 + 1
-                return use_card(attacks[0], [seat],
-                                f'出【{attacks[0].get("name")}】→{seat}号位')
-            for name in ('无中生有', '五谷丰登'):
-                cards = [card for card in recognized if card.get('name') == name]
-                if cards:
-                    return use_card(cards[0], [], f'收益牌：{name}')
-            equip = [card for card in recognized if card.get('name') in self.EQUIP_NAMES]
-            if equip:
-                return use_card(equip[0], [], f'装备：{equip[0].get("name")}')
-            own_hp = (board.get('SELF') or {}).get('hp')
-            own_max = frame.get('own_max_hp') or (board.get('SELF') or {}).get('max_hp')
-            if peaches and isinstance(own_hp, int) and isinstance(own_max, int) \
-                    and own_hp < own_max:
-                return use_card(peaches[0], [], '自己未满血，用【桃】回复')
+            # 决策权归属引擎/算法层：本地层不自行决定出杀/吃桃/装备顺序。
+            # 没有可执行的 AI 建议时，只做结构性兜底（结束出牌，避免卡在回合里）。
             end = labels.get('结束出牌') or labels.get('结束')
             if end:
-                return click(end, '没有正收益动作，结束出牌', 'END_PHASE', 'END_PHASE', 1)
-            return _wait('出牌阶段没有可执行动作，等待读屏')
+                return click(end, '本地兜底：无 AI 建议，结束出牌',
+                             'END_PHASE', 'END_PHASE', 1)
+            return _wait('等待引擎/算法层给出出牌建议')
+
         return None
 
     def plan(self, frame):

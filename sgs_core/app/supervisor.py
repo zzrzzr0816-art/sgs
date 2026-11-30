@@ -150,9 +150,9 @@ def disk_free_gb():
 def main(max_hours=8.0):
     import os
     os.environ.setdefault('SGS_SIMPLE', '1')  # 默认稳定小核心；完整策略用 SGS_SIMPLE=0
-    # 影子引擎（node/WASM 服务）默认关闭：简单模式不需要它，避免 node 反复重启。
-    # 需要 AI/模拟世界时显式 SGS_ENGINE=1。
-    engine_enabled = os.environ.get('SGS_ENGINE') == '1'
+    # 决策权在引擎/算法层：默认开启影子引擎（node/WASM 服务）。
+    # 只想做识别+执行、不要 node 时设置 SGS_ENGINE=0。
+    engine_enabled = os.environ.get('SGS_ENGINE', '1') != '0'
     engine_off_logged = False
     log(f"===== 监督器启动（简单模式={os.environ.get('SGS_SIMPLE')}，"
         f"引擎={'开' if engine_enabled else '关'}）=====")
