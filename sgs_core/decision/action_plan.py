@@ -12,7 +12,8 @@ from datetime import datetime, timezone
 from typing import Mapping
 
 SCHEMA_VERSION = 'sgs-action-plan/1.0'
-KINDS = ('USE_CARD', 'RESPOND', 'USE_SKILL', 'PROMPT_RESPONSE', 'DISCARD', 'PASSIVE')
+KINDS = ('USE_CARD', 'RESPOND', 'USE_SKILL', 'PROMPT_RESPONSE', 'DISCARD',
+         'PASSIVE', 'SKILL_SELECT', 'CONVERT')
 SOURCES = ('GREEDY_UI', 'AI_SUGGESTION', 'MANUAL')
 
 

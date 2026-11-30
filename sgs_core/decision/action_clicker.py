@@ -391,6 +391,16 @@ def plan_action_click(frame: Mapping, action: Mapping,
                     if str(row_name or '') == name:
                         confirmed = True
                         break
+            if not confirmed and not str(text or '').strip():
+                # 提示文字整段没读出来时，才用技能按钮/已知技能名兜底信任。
+                for row in frame.get('skill_buttons') or ():
+                    if isinstance(row, Mapping) and str(
+                            row.get('name') or row.get('skill') or '') == name:
+                        confirmed = True
+                        break
+                if not confirmed and name in (frame.get('known_skill_names') or ()):
+                    if frame.get('stage') in PROMPT_STAGES:
+                        confirmed = True
             if not confirmed and name not in text and frame.get('stage') in PROMPT_STAGES:
                 raise ActionClickRefused('PROMPT_MISMATCH',
                                          f'当前提示不是【{name}】的发动窗口',
@@ -1132,6 +1142,17 @@ def execute_action_click(window, action: Mapping, *, frame_provider: Callable[[]
                     break
             elif step.step == 'SELECT_SKILL':
                 if _skill_prompt_seen(frame, action):
+                    verified = True
+                    break
+                # 技能按钮点下后不一定立刻出现“技能提示文本”：
+                # 出现确定/使用/取消按钮、进入选牌/选目标/技能窗口都算已生效。
+                labels_now = {c.get('label_zh') for c in (frame.get('controls') or ())
+                              if isinstance(c, Mapping)}
+                if (labels_now & {'确定', '使用', '取消', '不出', '不发动'}
+                        or frame.get('stage') in ('SKILL_PROMPT', 'PROMPT_PANEL',
+                                                  'SELECT_CARD', 'SELECT_TARGET')
+                        or any(isinstance(card, Mapping) and card.get('selected')
+                               for card in (frame.get('hand') or ()))):
                     verified = True
                     break
             elif step.step == 'SELECT_TARGET':
