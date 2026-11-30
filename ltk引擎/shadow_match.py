@@ -2851,6 +2851,35 @@ class LiveShadow:
                                ensure_ascii=False) + "\n")
         self.stats["hand_sync_runs"] += 1
 
+    def _ack_events(self):
+        """把“引擎已消费到的事件序号”写回 引擎确认.jsonl（供 runner/监督器对齐）。"""
+        try:
+            path = Path(self.session_dir) / "事件流.jsonl"
+            if not path.exists():
+                return
+            size = path.stat().st_size
+            with path.open("rb") as f:
+                f.seek(max(0, size - 8192))
+                tail = f.read().decode("utf-8", errors="ignore")
+            last_seq = 0
+            for line in tail.splitlines():
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    last_seq = max(last_seq, int(json.loads(line).get("seq") or 0))
+                except (json.JSONDecodeError, TypeError, ValueError):
+                    continue
+            if not last_seq or last_seq == getattr(self, "_acked_seq", 0):
+                return
+            self._acked_seq = last_seq
+            ack = Path(self.session_dir) / "引擎确认.jsonl"
+            with ack.open("a", encoding="utf-8") as f:
+                f.write(json.dumps({"engine": "ltk", "ack_seq": last_seq,
+                                    "at": time.time()}, ensure_ascii=False) + "\n")
+        except OSError:
+            return
+
     def _resolve_stall(self):
         """引擎 pending 请求长时间不推进（缺目标的牌被丢弃等）→ abort 掉，
         避免整局引擎卡在某个请求上、之后所有事件都喂不进去。"""
@@ -3779,6 +3808,12 @@ class LiveShadow:
                     self._expire_deferred()
                     self._maybe_suggest()
                     self._resolve_stall()
+                    self._ack_events()
+                    # 空闲心跳：大厅/等待开局时没有日志可读，也要让监督器看到“活着”。
+                    if time.time() - getattr(self, '_last_beat', 0.0) > 10.0:
+                        self._last_beat = time.time()
+                        self._write_line(f"{self.current_clock_str} [IDLE] "
+                                         f"等待识别日志（引擎在线，已处理 {self.stats.get('lines', 0)} 行）")
                 else:
                     if time.time() - last_anchor > 0.5:
                         self.apply_anchor()

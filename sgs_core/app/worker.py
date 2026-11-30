@@ -96,6 +96,7 @@ class ScreenWorker:
         self.ui_fallback=bool(ui_fallback)
         self.rule_world=LiveRuleWorld(world_replay) if input_driven and not timing_only else None
         self.pilot=UiPilot(input_driven=input_driven);self.own_max_hp=None;self.ocr_cache={};self.frame_number=0
+        self.event_log=None;self._world_state=None;self._event_row_cursor=0
         self.sync=ScreenStateSync('wechat-human-pilot-'+datetime.now().strftime('%Y%m%d_%H%M%S'),'P3')
         self.ruleset=ruleset_version()
         self.stable=StableState(session_id=self.sync.match_id,ruleset_version=self.ruleset,own_seat='P3')
@@ -191,6 +192,97 @@ class ScreenWorker:
             if context.get('evidence') in (None,'HELD_ACTIVE_BORDER'):
                 context['evidence']='HELD_PHASE'
         return context
+
+    def _update_canonical(self, frame):
+        """识别帧 -> WorldState + 事件流（唯一真相源的落地入口）。"""
+        from sgs_core.state.reconciler import reconciled
+        from sgs_core.state.event_log import EventLog
+        from sgs_core.state.contracts_v2 import EVENT_KINDS
+
+        if self.event_log is None:
+            try:
+                self.event_log = EventLog(self.output)
+            except OSError:
+                self.event_log = None
+        state, changes = reconciled(frame, self._world_state)
+        self._world_state = state
+        frame['world_state_v2'] = state.to_dict()
+        frame['world_state_changes'] = changes
+        if self.event_log is None:
+            return
+        rows = ((frame.get('situation') or {}).get('rows') or ())
+        if not hasattr(self, '_event_seen_keys'):
+            self._event_seen_keys = set()
+        own_seat = frame.get('own_seat')
+        offsets = {'SELF': 0, 'RIGHT': 1, 'TOP': 2, 'LEFT': 3}
+
+        def role_to_seat(role):
+            if isinstance(role, int):
+                return role if 1 <= role <= 8 else None
+            offset = offsets.get(str(role or '').upper())
+            if offset is not None and isinstance(own_seat, int):
+                return (own_seat - 1 + offset) % 4 + 1
+            return None
+
+        kind_map = {'TURN': 'turn_start', 'PHASE': 'phase', 'PLAY': 'use_card',
+                    'CARD': 'use_card', 'SKILL': 'skill', 'JUDGE': 'judge',
+                    'DAMAGE': 'damage', 'HEAL': 'heal', 'DISCARD': 'discard',
+                    'DEATH': 'death', 'EQUIP': 'equip'}
+        hint_map = (('回合结束', 'turn_end'), ('回合开始', 'turn_start'),
+                    ('准备阶段', 'phase'), ('判定阶段', 'phase'), ('摸牌阶段', 'draw'),
+                    ('出牌阶段', 'phase'), ('弃牌阶段', 'phase'), ('结束阶段', 'phase'),
+                    ('使用【', 'use_card'), ('打出【', 'respond'), ('弃置', 'discard'),
+                    ('发动技能', 'skill'), ('发动【', 'skill'), ('判定', 'judge'),
+                    ('受到', 'damage'), ('回复', 'heal'), ('阵亡', 'death'),
+                    ('装备', 'equip'), ('获得', 'gain_hand'))
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            key = (row.get('match'), row.get('revision'), row.get('sequence'))
+            if key in self._event_seen_keys:
+                continue
+            self._event_seen_keys.add(key)
+            text = str(row.get('text') or '')
+            kind = kind_map.get(str(row.get('kind') or '').upper())
+            if kind is None:
+                kind = 'other'
+                for hint, mapped in hint_map:
+                    if hint in text:
+                        kind = mapped
+                        break
+            if kind == 'turn_start' and '回合结束' in text:
+                kind = 'turn_end'
+            seat = role_to_seat(row.get('seat'))
+            target_seat = role_to_seat(row.get('target'))
+            targets = (target_seat,) if target_seat else ()
+            card = row.get('card')
+            if isinstance(card, str):
+                card = {'name': card}
+            elif not isinstance(card, dict):
+                card = None
+            try:
+                seq = self.event_log.propose(
+                    kind, seat=seat, target_seats=targets, card=card,
+                    skill=(row.get('face') if isinstance(row.get('face'), str) else None),
+                    evidence={'frame': frame.get('number'),
+                              'situation_seq': row.get('sequence'),
+                              'evidence_frame': row.get('evidence_frame'),
+                              'text': text[:120]},
+                    confidence=0.9 if kind in ('turn_start', 'turn_end', 'phase') else 0.8)
+                self.event_log.confirm(seq, {'evidence_frame': row.get('evidence_frame')})
+            except Exception:
+                continue
+        if len(self._event_seen_keys) > 4000:
+            self._event_seen_keys = set(list(self._event_seen_keys)[-2000:])
+        if int(frame.get('number') or 0) % 50 == 0:
+            try:
+                self.event_log.checkpoint(state)
+            except OSError:
+                pass
+        try:
+            frame['engine_ack_seq'] = self.event_log.last_ack()
+        except Exception:
+            pass
 
     def _maybe_start_rapid_scan(self, image, interval=1.5):
         """后台线程跑 RapidOCR（全窗口），避免阻塞分析主路径。"""
@@ -1670,6 +1762,10 @@ class ScreenWorker:
         frame['algorithm']=('GameWorld.legal_actions → RealtimeSearch' if 'world_model' in frame
                             else 'UiPilot: 决策引擎.play_policy 权重 + 世界模型.card_models 牌规则')
         frame['analysis_ms']=round((time.perf_counter()-started)*1000,3)
+        try:
+            self._update_canonical(frame)
+        except Exception as error:
+            frame['canonical_error'] = f'{type(error).__name__}: {error}'
         frame['confirmed_material_uses']=self.pilot.confirmed_uses
         frame['click_executed']=False;frame['model_api_calls']=0
         self.last_frame=frame

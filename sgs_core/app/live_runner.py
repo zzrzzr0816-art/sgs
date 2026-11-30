@@ -1204,6 +1204,67 @@ class LiveRunner:
                        'error': f'{type(error).__name__}: {error}'})
             return None
 
+    def _canonical_command(self, action, plan):
+        """动作 -> Command（意图），并记住 command_id 供 Verification 关联。"""
+        try:
+            import uuid
+            from sgs_core.state.contracts_v2 import Command
+            raw = str(action.get('kind') or '').upper()
+            mapping = {'USE_CARD': 'USE_CARD', 'RESPOND': 'RESPOND',
+                       'USE_SKILL': 'USE_SKILL', 'SKILL_SELECT': 'SKILL_SELECT',
+                       'SELECT_SKILL': 'USE_SKILL', 'CONVERT': 'CONVERT',
+                       'DISCARD': 'DISCARD', 'PICK_CARD': 'PICK_CARD',
+                       'END_PHASE': 'END_PHASE'}
+            if raw == 'PROMPT_RESPONSE':
+                decision = str(action.get('decision') or '').upper()
+                kind = 'CONFIRM' if decision in ('CONFIRM', 'USE', 'YES', 'TRUE') else 'CANCEL'
+            else:
+                kind = mapping.get(raw, 'PASS')
+            card = action.get('card') if isinstance(action.get('card'), dict) else None
+            cards = [c for c in (action.get('cards') or action.get('cost_cards') or ())
+                     if isinstance(c, dict)]
+            targets = [int(t) for t in (action.get('targets') or ())
+                       if isinstance(t, (int, float))]
+            plan_source = str((plan or {}).get('source') or '')
+            source = 'AI' if plan_source.upper().startswith('AI') else 'SIMPLE'
+            command = Command(command_id=str((plan or {}).get('action_id') or uuid.uuid4()),
+                              kind=kind, source=source, card=card, cards=cards,
+                              targets=targets, skill=action.get('skill'))
+            errors = command.validate()
+            if errors:
+                return None
+            return command
+        except Exception:
+            return None
+
+    def _log_canonical_verification(self, action, plan, *, ok, reason=None,
+                                    visual=None, result=None):
+        command = getattr(self, '_current_command', None)
+        if command is None:
+            command = self._canonical_command(action, plan)
+        if command is None:
+            return
+        try:
+            from sgs_core.state.contracts_v2 import Verification
+            stage_after = None
+            try:
+                stage_after = (self.last_frame or {}).get('stage')
+            except Exception:
+                pass
+            verification = Verification(
+                command_id=command.command_id, ok=bool(ok), reason=reason,
+                visual_changed=(visual or {}).get('changed') if isinstance(visual, dict) else None,
+                stage_after=stage_after,
+                details={'result_steps': (result or {}).get('steps') if isinstance(result, dict) else None,
+                         'fast': (result or {}).get('fast') if isinstance(result, dict) else None,
+                         'dry_run': bool(self.dry_run)})
+            row = {'at': time.time(), 'command': command.to_dict(),
+                   'verification': verification.to_dict()}
+            with (self.output / '命令验证.jsonl').open('a', encoding='utf-8') as f:
+                f.write(json.dumps(row, ensure_ascii=False) + '\n')
+        except Exception:
+            pass
+
     def _record_action_feedback(self, action, result, *, elapsed_ms=None,
                                 success=True, error=None, source='', visual=None):
         """把“点了什么 → 产生什么效果”整理成一句人能看懂的反馈。"""
@@ -1643,6 +1704,7 @@ class LiveRunner:
             reason = getattr(error, 'reason_zh', f'{type(error).__name__}: {error}')
             self._structured_refused_count += 1
             self._note_refusal(code)
+            self._log_canonical_verification(action, plan, ok=False, reason=code)
             if action_id:
                 self._structured_blocked.add(action_id)
             self.single_requested = False
@@ -1652,6 +1714,7 @@ class LiveRunner:
                        'action': action, 'plan': plan})
             return
         self._structured_action_count += 1
+        self._current_command = self._canonical_command(action, plan)
         self._log({'kind': 'STRUCTURED_ACTION_START', 'action_id': action_id,
                    'action': action, 'dry_run': self.dry_run,
                    'source_sha256': (packet.get('frame') or {}).get('source_sha256')})
@@ -1761,6 +1824,8 @@ class LiveRunner:
             except Exception:
                 elapsed = None
             visual = self._visual_click_feedback(action)
+            self._log_canonical_verification(action, plan, ok=False, reason=code,
+                                             visual=visual)
             self._record_action_feedback(action, None, elapsed_ms=elapsed,
                                          success=False, error=code, visual=visual)
             try:
@@ -1782,6 +1847,8 @@ class LiveRunner:
                 self._structured_cooldown[action_id] = time.monotonic() + 2.0
             elapsed = round((time.monotonic() - action_started) * 1000, 1)
             visual = self._visual_click_feedback(action)
+            self._log_canonical_verification(action, plan, ok=True, visual=visual,
+                                             result=result)
             self._record_action_feedback(action, result, elapsed_ms=elapsed,
                                          success=True,
                                          visual=visual,

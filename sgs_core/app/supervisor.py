@@ -212,20 +212,31 @@ def main(max_hours=8.0):
                 shadow_proc = start_shadow(session)
             elif session is not None and shadow_proc is not None \
                     and shadow_proc.poll() is None:
-                # 影子“活着但不出东西”：引擎卡死时自动重启影子（同会话追平）
-                ai_path = session / "AI建议.jsonl"
-                eng_path = session / "模拟引擎日志.txt"
+                # 只有“对局进行中 + 长时间无输出”才重启影子；大厅/选将/结算等待时
+                # 影子本来就没有输出，不能反复重启（会连累 node 服务不停重启）。
+                stage = None
+                try:
+                    hb = (session / "heartbeat.json").read_text(encoding="utf-8")
+                    stage = json.loads(hb).get("stage")
+                except Exception:
+                    pass
+                combat = stage in ('PLAY', 'DISCARD_SELECTION', 'SELECT_TARGET',
+                                   'SELECT_CARD', 'PROMPT_PANEL', 'SKILL_PROMPT',
+                                   'CARD_PICK', 'DEAD_SPECTATING')
                 newest = 0.0
-                for path in (ai_path, eng_path):
+                for name in ("AI建议.jsonl", "模拟引擎日志.txt"):
                     try:
-                        newest = max(newest, path.stat().st_mtime)
+                        newest = max(newest, (session / name).stat().st_mtime)
                     except OSError:
                         pass
-                if (time.time() - newest > 25.0
-                        and time.time() - session.stat().st_mtime < 3600):
-                    log("shadow 输出停滞 >25s：重启影子对齐")
+                last_restart = getattr(sys.modules[__name__], '_last_shadow_restart', 0.0)
+                now = time.time()
+                if (combat and now - last_restart > 120.0
+                        and now - newest > 60.0):
+                    log(f"对局中影子输出停滞 >60s（{stage}）：重启影子对齐")
                     _kill(shadow_proc)
                     shadow_proc = start_shadow(session)
+                    sys.modules[__name__]._last_shadow_restart = now
             elif shadow_proc is None or shadow_proc.poll() is not None:
                 log("shadow 未运行：按当前会话启动")
                 shadow_proc = start_shadow(session) if session else None

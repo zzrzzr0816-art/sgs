@@ -54,7 +54,7 @@ def check_tests():
               '测试/test_live_click_verification.py',
               '测试/test_decision_response_discard.py',
               '测试/test_skill_prompt_click.py', '测试/test_worker_isolation.py',
-              '测试/test_situation.py']
+              '测试/test_situation.py', '测试/test_contracts_v2.py']
     try:
         proc = subprocess.run([sys.executable, '-m', 'pytest', *suites, '-q'],
                               cwd=str(ROOT), capture_output=True, timeout=600,
