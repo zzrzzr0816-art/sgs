@@ -1526,7 +1526,7 @@ class UiPilot:
                     for row in banner_row.get('skills') or ():
                         if isinstance(row, dict) and row.get('name'):
                             own_names.add(str(row['name']))
-                skills_own = (not own_names) or (str(trigger_name) in own_names)
+                skills_own = bool(own_names) and str(trigger_name) in own_names
                 if trigger_name and skills_own:
                     return click(confirm, f'发动触发技【{trigger_name}】', 'SKILL', 'CONFIRM', 2,
                                  expect='STAGE_CHANGED', skill=trigger_name,
