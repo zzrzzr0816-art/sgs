@@ -191,6 +191,42 @@ class ScreenWorker:
                 context['evidence']='HELD_PHASE'
         return context
 
+    def _maybe_start_rapid_scan(self, image, interval=1.5):
+        """后台线程跑 RapidOCR（全窗口），避免阻塞分析主路径。"""
+        try:
+            from sgs_core.vision import rapid_text
+            if not rapid_text.available():
+                return
+        except Exception:
+            return
+        import threading
+        now = time.monotonic()
+        if now - getattr(self, '_rapid_started_at', 0.0) < interval:
+            return
+        thread = getattr(self, '_rapid_thread', None)
+        if thread is not None and thread.is_alive():
+            return
+        self._rapid_started_at = now
+        img = image.copy()
+
+        def run():
+            try:
+                rows = rapid_text.read_texts(img)
+                self._rapid_result = {'at': time.monotonic(), 'rows': rows}
+            except Exception:
+                pass
+
+        self._rapid_thread = threading.Thread(target=run, daemon=True)
+        self._rapid_thread.start()
+
+    def _rapid_rows(self, max_age=4.0):
+        res = getattr(self, '_rapid_result', None)
+        if not res:
+            return []
+        if time.monotonic() - res.get('at', 0.0) > max_age:
+            return []
+        return list(res.get('rows') or ())
+
     def _ocr_texts(self, image, gray, regions):
         keys = {}
         # 文本解析类区域保持精确哈希（提示文字/张数变化必须立即反映）；
@@ -757,6 +793,29 @@ class ScreenWorker:
                 regions['play_left_button']=EXTRA_REGIONS['play_left_button']
                 regions['play_right_button']=EXTRA_REGIONS['play_right_button']
             texts=self._ocr_texts(image,gray,regions);frame['ocr']=texts;frame['prompt']=texts.get('prompt','')
+            # 提示文字读不到时，用 RapidOCR 只读“提示/对话框区域”（同步、小图，耗时可接受），
+            # 这样“是否发动X/请打出X/展示一张”等关键提示不会因为本机 OCR 失败而 WAIT。
+            if (not frame.get('prompt') and frame['stage'] in (
+                    'UNKNOWN', 'PLAY', 'PROMPT_PANEL', 'SKILL_PROMPT', 'SELECT_CARD',
+                    'SELECT_TARGET', 'CARD_PICK', 'DISCARD_SELECTION')
+                    and time.monotonic() - getattr(self, '_rapid_prompt_at', 0.0) > 0.8):
+                self._rapid_prompt_at = time.monotonic()
+                try:
+                    from sgs_core.vision import rapid_text
+                    if rapid_text.available():
+                        crop = image[96:566, 36:400]
+                        rows = rapid_text.read_texts(crop)
+                        joined = ' '.join(str(row.get('text') or '') for row in rows)
+                        keys = ('是否', '发动', '使用', '打出', '展示', '选择', '弃置',
+                                '获得', '确定', '响应', '无懈', '濒死', '求桃', '火攻')
+                        parts = [str(row.get('text') or '') for row in rows
+                                 if any(key in str(row.get('text') or '') for key in keys)]
+                        if parts:
+                            frame['prompt'] = ' '.join(parts)
+                            frame['prompt_source'] = 'RAPID_REGION'
+                        frame['ui_texts_rapid_region'] = len(rows)
+                except Exception as error:
+                    frame['rapid_region_error'] = f'{type(error).__name__}: {error}'
             frame['ocr_extra']=texts;frame['ocr_combined']=True
             for key,point in [('left_button',[157,517]),('right_button',[272,517])]:
                 text=texts.get(key,'')
@@ -1005,36 +1064,63 @@ class ScreenWorker:
                 frame['controls'].append({'id': 'panel_cancel', 'label_zh': '取消',
                                           'center': [274, 522],
                                           'source': 'PANEL_BUTTON_FALLBACK'})
-        # 通用 UI 元件扫描：全窗口 OCR（节流 0.5s），把“任意武将技能页/任意弹窗”
-        # 里的文字按钮/选项变成可点击控件，不再依赖逐武将硬编码布局。
+        # 通用 UI 元件扫描：优先用 RapidOCR（GitHub 开源、中文 UI 文本更全），
+        # 读不到时退回本机 Windows OCR。输出文字+位置，供“哪里能点/点了什么”使用。
+        promptish = frame['stage'] in ('PLAY', 'UNKNOWN', 'SELECT_TARGET', 'SELECT_CARD',
+                                       'PROMPT_PANEL', 'SKILL_PROMPT', 'CARD_PICK',
+                                       'DISCARD_SELECTION')
+        scan_interval = 0.6 if promptish else 1.2
         if (frame['stage'] not in ('HUMAN_ROOM', 'MATCH_RESULT', 'SELECT_GENERAL')
-                and (now_slow := time.monotonic()) - getattr(self, '_ui_scan_at', 0.0) > 0.5):
+                and (now_slow := time.monotonic()) - getattr(self, '_ui_scan_at', 0.0) > scan_interval):
             self._ui_scan_at = now_slow
             try:
-                full = recognize_regions(image, {'ui_full': {'rect': [0, 0, 431, 788]}})
-                row = full.get('ui_full') or {}
                 items = []
-                # 全窗口 OCR 返回的是逐字词块；按“行”合并成文字按钮/选项，
-                # 这样“确定/取消/发动/技能名”等标签能整体命中。
-                for line in row.get('lines') or ():
-                    words = [dict(word) for word in (line.get('words') or ())
-                             if str(word.get('text') or '').strip()]
-                    if not words:
-                        continue
-                    text = ''.join(str(word.get('text') or '').strip()
-                                   for word in words).replace(' ', '')
-                    if not text:
-                        continue
-                    xs = [float(w.get('x', 0)) for w in words]
-                    ys = [float(w.get('y', 0)) for w in words]
-                    xe = [float(w.get('x', 0)) + float(w.get('width', 0)) for w in words]
-                    ye = [float(w.get('y', 0)) + float(w.get('height', 0)) for w in words]
-                    bbox = [int(min(xs)), int(min(ys)), int(max(xe)), int(max(ye))]
-                    items.append({'text': text,
-                                  'center': [(bbox[0] + bbox[2]) // 2,
-                                             (bbox[1] + bbox[3]) // 2],
-                                  'bbox': bbox})
+                source = None
+                # RapidOCR 在后台线程跑；这里只取最近一次结果（不阻塞分析）。
+                self._maybe_start_rapid_scan(image)
+                rapid_rows = self._rapid_rows()
+                if rapid_rows:
+                    for row in rapid_rows:
+                        text = str(row.get('text') or '').replace(' ', '')
+                        if not text:
+                            continue
+                        items.append({'text': text,
+                                      'center': list(row.get('center') or ()),
+                                      'bbox': list(row.get('bbox') or ()),
+                                      'score': row.get('score'),
+                                      'source': 'RAPID_OCR'})
+                    source = 'RAPID_OCR'
+                if not items:
+                    full = recognize_regions(image, {'ui_full': {'rect': [0, 0, 431, 788]}})
+                    row = full.get('ui_full') or {}
+                    for line in row.get('lines') or ():
+                        words = [dict(word) for word in (line.get('words') or ())
+                                 if str(word.get('text') or '').strip()]
+                        if not words:
+                            continue
+                        text = ''.join(str(word.get('text') or '').strip()
+                                       for word in words).replace(' ', '')
+                        if not text:
+                            continue
+                        xs = [float(w.get('x', 0)) for w in words]
+                        ys = [float(w.get('y', 0)) for w in words]
+                        xe = [float(w.get('x', 0)) + float(w.get('width', 0)) for w in words]
+                        ye = [float(w.get('y', 0)) + float(w.get('height', 0)) for w in words]
+                        bbox = [int(min(xs)), int(min(ys)), int(max(xe)), int(max(ye))]
+                        items.append({'text': text,
+                                      'center': [(bbox[0] + bbox[2]) // 2,
+                                                 (bbox[1] + bbox[3]) // 2],
+                                      'bbox': bbox,
+                                      'source': 'LOCAL_OCR'})
+                    source = 'LOCAL_OCR'
                 frame['ui_texts'] = items
+                frame['ui_text_source'] = source
+                # 短文字（≤4 字）= 通用“可点候选”：按钮/选项/花色/技能名等。
+                frame['ui_clickables'] = [
+                    {'text': item['text'], 'center': list(item['center']),
+                     'bbox': list(item['bbox'])}
+                    for item in items
+                    if 0 < len(item['text']) <= 4 and len(item.get('center') or ()) == 2]
                 frame['ui_text_joined'] = ' '.join(
                     str(item.get('text') or '') for item in items)
                 label_words = ('确定', '确认', '取消', '不发动', '发动', '使用', '出牌',
