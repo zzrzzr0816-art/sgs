@@ -305,7 +305,8 @@ def _find_ui_text(frame: Mapping, labels) -> tuple[dict, tuple[int, int]] | None
     wanted = [str(label) for label in labels or () if label]
     if not wanted:
         return None
-    for row in frame.get('ui_texts') or ():
+    sources = list(frame.get('ui_texts') or ()) + list(frame.get('ui_clickables') or ())
+    for row in sources:
         if not isinstance(row, Mapping):
             continue
         text = str(row.get('text') or '')
@@ -317,6 +318,19 @@ def _find_ui_text(frame: Mapping, labels) -> tuple[dict, tuple[int, int]] | None
                 return ({'id': 'ui_text', 'label_zh': text,
                          'center': list(center)}, (int(center[0]), int(center[1])))
     return None
+
+
+def _card_visual_changed(frame: Mapping, spec: Mapping, threshold: float = 10.0) -> bool:
+    """卡牌区域与上一帧有明显像素变化（选中高亮/抬牌）时，视为已选中。"""
+    name = str((spec or {}).get('name') or '')
+    for card in frame.get('hand') or ():
+        if not isinstance(card, Mapping):
+            continue
+        if name and str(card.get('name')) != name:
+            continue
+        if float(card.get('visual_delta') or 0.0) >= threshold:
+            return True
+    return False
 
 
 def find_confirm(frame: Mapping) -> tuple[dict, tuple[int, int]]:
@@ -782,7 +796,8 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
                 fresh,
                 lambda f: (_any_card_selected(f)
                            or _selected_count(f) > baseline_selected
-                           or f.get('stage') == 'SELECT_TARGET'),
+                           or f.get('stage') == 'SELECT_TARGET'
+                           or _card_visual_changed(f, card_spec)),
                 timeout=select_timeout, poll_interval=poll_interval)
             if frame is None:
                 bbox = (source or {}).get('bbox')
@@ -797,7 +812,8 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
                             fresh,
                             lambda f: (_any_card_selected(f)
                                        or _selected_count(f) > baseline_selected
-                                       or f.get('stage') == 'SELECT_TARGET'),
+                                       or f.get('stage') == 'SELECT_TARGET'
+                                       or _card_visual_changed(f, card_spec)),
                             timeout=step_timeout, poll_interval=poll_interval)
                         if frame is not None:
                             results.append(_tick({'step': 'SELECT_CARD', 'point': [cx, cy],
@@ -817,7 +833,8 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
                             fresh,
                             lambda f: (_any_card_selected(f)
                                        or _selected_count(f) > baseline_selected
-                                       or f.get('stage') == 'SELECT_TARGET'),
+                                       or f.get('stage') == 'SELECT_TARGET'
+                                       or _card_visual_changed(f, card_spec)),
                             timeout=max(0.6, step_timeout * 0.6),
                             poll_interval=poll_interval)
                         if frame is not None:
@@ -1228,7 +1245,8 @@ def execute_action_click(window, action: Mapping, *, frame_provider: Callable[[]
             time.sleep(poll_interval)
             frame = fresh()
             if step.step == 'SELECT_CARD':
-                if _card_selected(frame, step.source):
+                if _card_selected(frame, step.source) or _card_visual_changed(
+                        frame, step.source or {}):
                     verified = True
                     break
                 # 选牌成功后客户端会立即进入目标窗口（即使选中高亮未读出）

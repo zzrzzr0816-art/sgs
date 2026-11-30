@@ -1779,6 +1779,28 @@ class ScreenWorker:
         frame['algorithm']=('GameWorld.legal_actions → RealtimeSearch' if 'world_model' in frame
                             else 'UiPilot: 决策引擎.play_policy 权重 + 世界模型.card_models 牌规则')
         frame['analysis_ms']=round((time.perf_counter()-started)*1000,3)
+        # 手牌“选中态”像素证据：卡牌区域与上一帧的差异（选中高亮不一定被识别成 selected）。
+        try:
+            prev_visual = getattr(self, '_hand_visual_prev', {})
+            current_visual = {}
+            for index, card in enumerate(frame.get('hand') or ()):
+                bbox = card.get('bbox') if isinstance(card, dict) else None
+                if not isinstance(bbox, (list, tuple)) or len(bbox) != 4:
+                    continue
+                x0, y0, x1, y1 = (int(v) for v in bbox)
+                patch = gray[max(0, y0):max(0, y1), max(0, x0):max(0, x1)]
+                if getattr(patch, 'size', 0) == 0:
+                    continue
+                patch_small = cv2.resize(patch, (16, 22)).astype(np.int16)
+                key = (index, str(card.get('name')))
+                old_patch = prev_visual.get(key)
+                if old_patch is not None and old_patch.shape == patch_small.shape:
+                    card['visual_delta'] = round(
+                        float(np.abs(patch_small - old_patch).mean()), 2)
+                current_visual[key] = patch_small
+            self._hand_visual_prev = current_visual
+        except Exception:
+            pass
         try:
             self._update_canonical(frame)
         except Exception as error:
