@@ -143,7 +143,8 @@ def test_selection_not_verified_raises():
         execute_action_click(None, ACTION, frame_provider=lambda: _frame(),
                              clicker=clicker, poll_interval=0.01, step_timeout=0.05)
     assert info.value.code == 'SELECT_CARD_NOT_VERIFIED'
-    assert clicks == [(21, 729)]
+    # 未选中时会补点一次“下移 12px”的位置（手牌有效点击区偏下）。
+    assert clicks == [(21, 729), (21, 741)]
 
 
 def test_execute_verifies_each_step_in_order():

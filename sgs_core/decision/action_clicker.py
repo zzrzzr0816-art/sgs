@@ -782,6 +782,25 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
                             results.append(_tick({'step': 'SELECT_CARD', 'point': [cx, cy],
                                                   'retry': 'BBOX_CENTER'}))
                 if frame is None:
+                    # 最后补点：手牌卡面有效点击区偏下（上半部常被角标遮挡）。
+                    low_point = (int(point[0]), int(point[1]) + 12)
+                    receipt = clicker(*low_point, dry_run=dry_run)
+                    receipts.append({'step': {'step': 'SELECT_CARD',
+                                              'point': list(low_point),
+                                              'retry': 'CARD_LOWER_POINT'},
+                                     'receipt': receipt})
+                    frame = _wait_until(
+                        fresh,
+                        lambda f: (_any_card_selected(f)
+                                   or _selected_count(f) > baseline_selected
+                                   or f.get('stage') == 'SELECT_TARGET'),
+                        timeout=max(0.6, step_timeout * 0.6),
+                        poll_interval=poll_interval)
+                    if frame is not None:
+                        results.append(_tick({'step': 'SELECT_CARD',
+                                              'point': list(low_point),
+                                              'retry': 'CARD_LOWER_POINT'}))
+                if frame is None:
                     raise ActionClickRefused('SELECT_CARD_NOT_VERIFIED',
                                              '点击手牌后 %.1fs 内没有选中效果' % step_timeout,
                                              {'card': dict(card_spec), 'receipts': receipts})

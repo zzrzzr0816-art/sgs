@@ -2197,7 +2197,7 @@ class LiveRunner:
             self._log({'kind': 'CLICK_REFUSED', 'reason_code': REASON_EFFECT_UNVERIFIED,
                        'reason': '同一动作连续点击后效果未验证，停止重试',
                        'action_id': action_id, 'plan': plan})
-        self.auto = False
+        # 只跳过这个动作，不关闭自动对局（否则一局里一次未验证就停摆）。
         self.single_requested = False
 
     def _record_error(self, stage, message, *, fatal, sequence=None,
