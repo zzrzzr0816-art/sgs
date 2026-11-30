@@ -1747,7 +1747,10 @@ class LiveRunner:
                                   getattr(self, 'structured_step_timeout',
                                           TARGET_STEP_TIMEOUT)),
                     fast_budget=(0.9 if fast_mode else None),
-                    fast_frame_provider=(self._quick_frame if fast_mode else None))
+                    fast_frame_provider=(self._quick_frame if fast_mode else None),
+                    require_target_window=(not self.dry_run and
+                                           type(getattr(self, 'worker', None)).__name__
+                                           == 'ScreenWorker'))
         except ActionClickRefused as error:
             code, reason = error.code, error.reason_zh
             try:

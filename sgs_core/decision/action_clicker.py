@@ -239,6 +239,20 @@ def find_hand_card(frame: Mapping, spec: Mapping) -> tuple[dict, tuple[int, int]
                          'center': list(point)}
 
 
+def _target_window_open(frame: Mapping) -> bool:
+    """目标选择窗口是否真的打开（阶段/目标线/取消确定按钮任一证据）。"""
+    if str(frame.get('stage') or '') == 'SELECT_TARGET':
+        return True
+    if frame.get('target_lines'):
+        return True
+    if frame.get('selected_targets'):
+        return True
+    labels = {c.get('label_zh') for c in (frame.get('controls') or ())
+              if isinstance(c, Mapping)}
+    # 目标窗口里通常有“取消”；出牌阶段只有“结束出牌/出牌”，不会出现取消。
+    return '取消' in labels
+
+
 def role_for_seat(frame: Mapping, seat: int) -> tuple[str, dict]:
     """算法座位号 → 屏幕角色。优先座位号直读，其次自己座位+回合顺序。"""
     seat = int(seat)
@@ -696,7 +710,8 @@ def _execute_skill_select(fresh, action, clicker, *, dry_run, poll_interval,
 
 
 def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
-                         step_timeout, receipts, results):
+                         step_timeout, receipts, results,
+                         require_target_window=False):
     """显式状态机：选牌 → 目标 → 等确认出现 → 点确认 → 验证手牌减少/阶段变化。"""
     card_spec = (action or {}).get('card')
     if isinstance(card_spec, str):
@@ -766,6 +781,11 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
                                              {'card': dict(card_spec), 'receipts': receipts})
     for seat in list((action or {}).get('targets') or action.get('target_seats') or []):
         frame = fresh()
+        # 没有目标窗口证据时禁止点敌方头像（决斗被无懈/窗口已关闭时会误点）。
+        if require_target_window and not _target_window_open(frame):
+            raise ActionClickRefused('TARGET_WINDOW_MISSING',
+                                     '当前没有目标选择窗口，拒绝点击敌方角色',
+                                     {'stage': frame.get('stage')})
         role, role_source = role_for_seat(frame, seat)
         selected_now = list(frame.get('selected_targets') or ())
         if role in selected_now:
@@ -1048,7 +1068,8 @@ def execute_action_click(window, action: Mapping, *, frame_provider: Callable[[]
                          poll_interval: float = 0.1,
                          step_timeout: float = 2.5,
                          fast_budget: float | None = None,
-                         fast_frame_provider: Callable[[], Mapping] | None = None) -> dict:
+                         fast_frame_provider: Callable[[], Mapping] | None = None,
+                         require_target_window: bool = False) -> dict:
     """执行固定点击：手牌 → 目标 → 确定；每步验证后才进入下一步。"""
     if frame_provider is None:
         raise ActionClickRefused('NO_FRAME_PROVIDER', '执行点击需要提供最新帧')
@@ -1104,7 +1125,8 @@ def execute_action_click(window, action: Mapping, *, frame_provider: Callable[[]
         results = []
         _execute_card_action(fresh, action, clicker, dry_run=dry_run,
                              poll_interval=poll_interval, step_timeout=step_timeout,
-                             receipts=receipts, results=results)
+                             receipts=receipts, results=results,
+                             require_target_window=require_target_window)
         return {'ok': True, 'dry_run': dry_run, 'action': dict(action),
                 'steps': results, 'receipts': receipts, 'fast_error': fast_error}
     # 快路径失败原因通过 receipts 旁的内部键传回（runner 记录到日志）

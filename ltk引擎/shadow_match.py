@@ -2851,6 +2851,41 @@ class LiveShadow:
                                ensure_ascii=False) + "\n")
         self.stats["hand_sync_runs"] += 1
 
+    def _resolve_stall(self):
+        """引擎 pending 请求长时间不推进（缺目标的牌被丢弃等）→ abort 掉，
+        避免整局引擎卡在某个请求上、之后所有事件都喂不进去。"""
+        if not self.have_match or self.client is None:
+            return
+        try:
+            pr = self.client.call("pending_request")["result"]
+        except LtkError:
+            return
+        requests = pr.get("requests") or []
+        if not requests:
+            self._stall_since = None
+            return
+        now = time.monotonic()
+        if getattr(self, "_stall_since", None) is None:
+            self._stall_since = now
+            return
+        if now - self._stall_since < 6.0:
+            return
+        # 6 秒没有新事件推进：尝试 abort 掉积压请求，让引擎继续
+        aborted = 0
+        for row in requests:
+            seat = row.get("seat")
+            try:
+                res = self.client.call("abort_pending", seat=seat,
+                                       max_rounds=16)["result"]
+                aborted += int(res.get("aborted") or 0)
+            except LtkError as exc:
+                self._err(f"stall abort failed: {exc}")
+        self._stall_since = None
+        self.stats["stall_aborts"] = self.stats.get("stall_aborts", 0) + 1
+        if aborted:
+            self._write_line(f"{self.current_clock_str} [SIM] 引擎卡死自愈："
+                             f"abort {aborted} 个积压请求（保持状态对齐）")
+
     def _maybe_suggest(self):
         """SELF 有待决策请求时取只读 AI 建议写 AI建议.jsonl（不推进、不计 ai_steps）。"""
         if not self.have_match or self.client is None:
@@ -3743,6 +3778,7 @@ class LiveShadow:
                     self.flush_engine_events()
                     self._expire_deferred()
                     self._maybe_suggest()
+                    self._resolve_stall()
                 else:
                     if time.time() - last_anchor > 0.5:
                         self.apply_anchor()
