@@ -509,6 +509,19 @@ def plan_action_click(frame: Mapping, action: Mapping,
     if kind in ('USE_SKILL', 'SKILL', 'ACTIVE_SKILL'):
         skill = (action or {}).get('skill')
         name = skill if isinstance(skill, str) else (skill or {}).get('name') if isinstance(skill, Mapping) else ''
+        # 已经是“是否发动【X】”提示窗口时，正确执行是点确定，而不是去技能栏找按钮。
+        if str(frame.get('stage') or '') in PROMPT_STAGES:
+            try:
+                control, point = find_confirm(frame)
+            except ActionClickRefused:
+                control = None
+            if control is not None:
+                return [ClickStep('CONFIRM', point,
+                                  {'kind': 'CONTROL', 'control_id': control.get('id'),
+                                   'label_zh': control.get('label_zh'),
+                                   'center': list(point), 'skill': name,
+                                   'mode': 'OPEN_PROMPT'},
+                                  control_id=control.get('id'), expect='EFFECT')]
         mode = classify_skill_trigger(name, frame) if name else {'skill': '', 'mode': 'BUTTON',
                                                                  'source': 'EXPLICIT_BUTTON'}
         if mode['mode'] == 'NONE':
@@ -1215,6 +1228,35 @@ def execute_action_click(window, action: Mapping, *, frame_provider: Callable[[]
                 if _confirm_effect(frame, action, steps) or frame.get('stage') in (
                         'SELECT_TARGET', 'SKILL_PROMPT', 'PROMPT_PANEL'):
                     verified = True
+                    break
+        if not verified and step.step == 'SELECT_SKILL':
+            # 技能按钮文字命中点可能偏上（点在文字标签而非按钮本体）：
+            # 未观察到窗口变化时，下移 10px 再点一次（未生效说明第一次没点中，不会取消已开窗口）。
+            for dy in (10, -8):
+                retry_point = (int(point[0]), int(point[1]) + dy)
+                try:
+                    receipt = clicker(*retry_point, dry_run=dry_run)
+                except Exception:
+                    receipt = None
+                if receipt is None:
+                    continue
+                receipts.append({'step': {'step': 'SELECT_SKILL',
+                                          'point': list(retry_point),
+                                          'retry': f'SKILL_OFFSET_{dy}'},
+                                 'receipt': receipt})
+                deadline = time.monotonic() + max(0.6, step_timeout * 0.6)
+                while time.monotonic() < deadline:
+                    time.sleep(poll_interval)
+                    frame = fresh()
+                    if _skill_prompt_seen(frame, action) or frame.get('stage') in (
+                            'SKILL_PROMPT', 'PROMPT_PANEL', 'SELECT_CARD',
+                            'SELECT_TARGET'):
+                        verified = True
+                        results.append({'step': 'SELECT_SKILL',
+                                        'point': list(retry_point),
+                                        'retry': f'SKILL_OFFSET_{dy}'})
+                        break
+                if verified:
                     break
         if not verified and step.step == 'SELECT_CARD':
             # 重叠手牌的可见条带可能被点偏：用牌框中心再试一次（仍以画面证据为准）。
