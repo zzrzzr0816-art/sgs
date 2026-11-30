@@ -1472,6 +1472,7 @@ class UiPilot:
                                             labels=labels)
             if simple_plan is not None:
                 return simple_plan
+            return _wait('简单模式：当前窗口无 AI 决策，等待读屏/引擎建议')
         if stage == 'MULLIGAN':
             keep = controls.get('keep_hand')
             if keep is None:
