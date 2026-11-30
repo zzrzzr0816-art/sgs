@@ -1900,12 +1900,7 @@ class LiveShadow:
                             'fk_name': cands[0].get('fk_name') or name,
                             'note': 'placeholder'}
                 break
-        if fallback and fallback.get('fk_id'):
-            for seat in range(1, 5):
-                cur = resolved.get(seat) or {}
-                if not cur.get('fk_id'):
-                    resolved[seat] = dict(fallback,
-                                          note=f"placeholder_for_{self.seat_general.get(seat)}")
+        # 不再用占位武将填充缺失座位：身份不全时引擎不应开局。
         client, packages = build_client(exts)
         verify_generals(client, resolved)
         vi = self.variant_info or {}
@@ -2035,13 +2030,16 @@ class LiveShadow:
             merged = dict(self.seat_general)
             for seat, general in frame_gen.items():
                 merged.setdefault(int(seat), general)
-            # 身份不全（常见：自己武将名未读到）时用占位武将先开局，
-            # 保证实机能拿到 AI 建议；手牌/牌面建议不受占位武将影响。
-            if len(merged) >= 2:
-                for seat in range(1, 5):
-                    merged.setdefault(seat, '华佗')
+            # 占位武将会让引擎技能/座位错配（例如弃牌阶段建议发动龙胆），
+            # 因此必须四将身份齐全才启动引擎；不全时宁可等，也不给错误建议。
+            if len(merged) >= 4:
                 self.seat_general = merged
-                self._write_line(f"{self.current_clock_str} [INFO] 四将身份（含占位）：{merged}")
+                self._write_line(f"{self.current_clock_str} [INFO] 四将身份：{merged}")
+            else:
+                self.stats["identity_pending"] = self.stats.get("identity_pending", 0) + 1
+                if self.stats["identity_pending"] <= 10:
+                    self._write_line(f"{self.current_clock_str} [PENDING] 四将身份不齐"
+                                     f"（{len(merged)}/4）：{merged}")
         if self.own_seat is None:
             # 我方座位：来自识别帧（SELF 的座次），否则按 1 号位兜底
             try:
@@ -2890,6 +2888,30 @@ class LiveShadow:
             return
         if not res.get("ok"):
             self.stats["ai_suggest_none"] += 1
+            return
+        # 阶段一致性闸门：引擎建议的命令必须符合实机当前阶段，
+        # 否则说明引擎/世界状态错位（例如弃牌阶段却建议发动主动技）→ 丢弃并记录。
+        frame = self._read_raw_frame() or {}
+        stage = str(frame.get("stage") or "")
+        command = str(res.get("command") or "")
+        allowed = {
+            'PLAY': ('PlayCard', 'AskForUseCard', 'AskForUseActiveSkill',
+                     'AskForSkillInvoke', 'ResponseCard', 'AskForCard'),
+            'SELECT_TARGET': ('PlayCard', 'AskForUseCard', 'AskForUseActiveSkill'),
+            'PROMPT_PANEL': ('AskForUseCard', 'AskForCard', 'AskForUseActiveSkill',
+                             'AskForSkillInvoke', 'ResponseCard'),
+            'SKILL_PROMPT': ('AskForSkillInvoke', 'AskForUseActiveSkill',
+                             'AskForUseCard'),
+            'DISCARD_SELECTION': ('DiscardCard',),
+            'CARD_PICK': (),
+            'MULLIGAN': (),
+        }
+        if stage in allowed and command not in allowed[stage]:
+            self.stats["ai_suggest_stage_mismatch"] = \
+                self.stats.get("ai_suggest_stage_mismatch", 0) + 1
+            if self.stats["ai_suggest_stage_mismatch"] <= 10:
+                self._write_line(f"{self.current_clock_str} [AI-SKIP] 阶段不一致："
+                                 f"实机 {stage} / 引擎建议 {command}（丢弃，不喂给点击层）")
             return
         self._sync_hand()
         sync = self.hand_sync or {}
