@@ -775,13 +775,15 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
         receipt = clicker(*point, dry_run=dry_run)
         receipts.append({'step': {'step': 'SELECT_CARD', 'point': list(point)}, 'receipt': receipt})
         results.append({'step': 'SELECT_CARD', 'point': list(point)})
+        # 选牌等待封顶 0.9s：选中效果通常 0.3s 内出现，等太久只会拖慢整局。
+        select_timeout = min(float(step_timeout or 2.0), 0.9)
         if not dry_run:
             frame = _wait_until(
                 fresh,
                 lambda f: (_any_card_selected(f)
                            or _selected_count(f) > baseline_selected
                            or f.get('stage') == 'SELECT_TARGET'),
-                timeout=step_timeout, poll_interval=poll_interval)
+                timeout=select_timeout, poll_interval=poll_interval)
             if frame is None:
                 bbox = (source or {}).get('bbox')
                 if isinstance(bbox, (list, tuple)) and len(bbox) == 4:
@@ -835,7 +837,7 @@ def _execute_card_action(fresh, action, clicker, *, dry_run, poll_interval,
                         lambda f: (_any_card_selected(f)
                                    or _selected_count(f) > baseline_selected
                                    or f.get('stage') == 'SELECT_TARGET'),
-                        timeout=max(0.6, step_timeout * 0.6),
+                        timeout=max(0.5, min(float(step_timeout or 2.0), 1.2) * 0.6),
                         poll_interval=poll_interval)
                     if frame is not None:
                         results.append(_tick({'step': 'SELECT_CARD',

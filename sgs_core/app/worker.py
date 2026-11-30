@@ -681,6 +681,23 @@ class ScreenWorker:
         frame['template_backend']=self.template_backend.report()
         if any(control['id']=='return_room' for control in frame['controls']):
             frame['stage']='MATCH_RESULT';frame['stage_zh']='对局结算'
+        # 阶段惯性：对局中偶发 UNKNOWN（动画/过渡帧）沿用上一帧战斗阶段，
+        # 避免决策层整段空转（UNKNOWN 会只等待、不执行任何动作）。
+        if frame.get('stage') == 'UNKNOWN':
+            prev_stage = getattr(self, '_last_combat_stage', None)
+            prev_at = getattr(self, '_last_combat_stage_at', 0.0)
+            has_evidence = bool(frame.get('hand') or frame.get('controls')
+                                or frame.get('prompt') or frame.get('board'))
+            if (prev_stage and has_evidence
+                    and time.monotonic() - prev_at < 1.5):
+                frame['stage'] = prev_stage
+                frame['stage_zh'] = (frame.get('stage_zh') or '界面未识别') + '（沿用上一帧）'
+                frame['stage_inertia'] = True
+        if frame.get('stage') in ('PLAY', 'DISCARD_SELECTION', 'PROMPT_PANEL',
+                                  'SELECT_TARGET', 'SELECT_CARD', 'SKILL_PROMPT',
+                                  'CARD_PICK'):
+            self._last_combat_stage = frame['stage']
+            self._last_combat_stage_at = time.monotonic()
         frame['hand']=[];frame['board']={};frame['hand_complete']=False
         frame['own_hand_count_badge']=None
         frame['equipped_previews']=[]
