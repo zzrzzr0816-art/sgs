@@ -272,6 +272,7 @@ class LiveRunner:
         self.clicks = 0
         self.fast_clicks = True  # 1 秒预算的流水线点击（实机快路径）
         self._recent_card_clicks = {}  # 同一张手牌 1.6s 内不重复点（防双击取消）
+        self._pre_click_image = None  # 点击前截图，用于通用视觉反馈比对
         self._structured_running = False
         self._structured_thread = None
         self.threaded_actions = True  # 后台线程执行结构化动作（测试替身默认关闭）
@@ -1142,8 +1143,41 @@ class LiveRunner:
                 frame['selected_targets'] = ['TARGET_EVIDENCE']
         return frame
 
+    def _visual_click_feedback(self, action):
+        """点击后通用视觉反馈：截图对比全屏/点击区域是否真的发生变化。"""
+        before = getattr(self, '_pre_click_image', None)
+        if before is None or getattr(self, 'capture', None) is None:
+            return None
+        try:
+            import numpy as np
+            shot = self.capture.capture()
+            after = shot.image
+            if after is None or after.shape != before.shape:
+                return None
+            diff = cv2.absdiff(before, after)
+            full = float(diff.mean())
+            region = full
+            point = (action or {}).get('card', {}).get('center') if isinstance(
+                (action or {}).get('card'), Mapping) else None
+            if not point:
+                point = (action or {}).get('card_center')
+            if isinstance(point, (list, tuple)) and len(point) == 2:
+                x, y = int(point[0]), int(point[1])
+                x0, x1 = max(0, x - 60), min(after.shape[1], x + 60)
+                y0, y1 = max(0, y - 80), min(after.shape[0], y + 80)
+                if x1 > x0 and y1 > y0:
+                    region = float(diff[y0:y1, x0:x1].mean())
+            feedback = {'full_diff': round(full, 2), 'region_diff': round(region, 2),
+                        'changed': bool(full >= 1.2 or region >= 2.5)}
+            self._log({'kind': 'CLICK_VISUAL_FEEDBACK', **feedback})
+            return feedback
+        except Exception as error:
+            self._log({'kind': 'CLICK_VISUAL_FEEDBACK_ERROR',
+                       'error': f'{type(error).__name__}: {error}'})
+            return None
+
     def _record_action_feedback(self, action, result, *, elapsed_ms=None,
-                                success=True, error=None, source=''):
+                                success=True, error=None, source='', visual=None):
         """把“点了什么 → 产生什么效果”整理成一句人能看懂的反馈。"""
         action = action if isinstance(action, Mapping) else {}
         kind = str(action.get('kind') or '')
@@ -1200,12 +1234,14 @@ class LiveRunner:
             text += '｜' + '，'.join(step_text)
         source_label = '新月杀AI' if str(source) == 'AI_SUGGESTION' else '本地规则'
         text += f'（来源：{source_label}）'
+        if isinstance(visual, Mapping):
+            text += '（画面已变化）' if visual.get('changed') else '（画面无变化）'
         if error:
             text += f"（{error}）"
         if elapsed_ms is not None:
             text += f" · {int(elapsed_ms)}ms"
         feedback = {'text': text, 'outcome': outcome, 'action_kind': kind,
-                    'source': source,
+                    'source': source, 'visual': visual,
                     'card': card_name, 'targets': list(targets),
                     'elapsed_ms': elapsed_ms, 'steps': steps, 'error': error,
                     'fast': bool((result or {}).get('fast'))}
@@ -1652,6 +1688,12 @@ class LiveRunner:
                     self.single_requested = False
                     return
                 _recent[_key] = _now
+        try:
+            _img = packet.get('image')
+            if _img is not None:
+                self._pre_click_image = _img.copy()
+        except Exception:
+            self._pre_click_image = None
         action_started = time.monotonic()
         if type(getattr(self, 'worker', None)).__name__ != 'ScreenWorker':
             # 测试/无窗口替身：清空手牌去重记忆，避免跨用例污染。
@@ -1685,8 +1727,9 @@ class LiveRunner:
                 elapsed = round((time.monotonic() - action_started) * 1000, 1)
             except Exception:
                 elapsed = None
+            visual = self._visual_click_feedback(action)
             self._record_action_feedback(action, None, elapsed_ms=elapsed,
-                                         success=False, error=code)
+                                         success=False, error=code, visual=visual)
             try:
                 from sgs_core.decision.action_clicker import LAST_FAST_ERROR
                 if LAST_FAST_ERROR:
@@ -1705,8 +1748,10 @@ class LiveRunner:
             if action_id and hasattr(self, '_structured_cooldown'):
                 self._structured_cooldown[action_id] = time.monotonic() + 2.0
             elapsed = round((time.monotonic() - action_started) * 1000, 1)
+            visual = self._visual_click_feedback(action)
             self._record_action_feedback(action, result, elapsed_ms=elapsed,
                                          success=True,
+                                         visual=visual,
                                          source=str((plan or {}).get('source') or ''))
             self._log({'kind': 'STRUCTURED_ACTION', 'action_id': action_id,
                        'action': action, 'steps': result.get('steps'),

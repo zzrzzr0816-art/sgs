@@ -1508,6 +1508,30 @@ class UiPilot:
             # 兜底：提示里出现“是否发动/你可以发动/是否使用 + 我方技能名” → 确认发动。
             catalog_names = [row.get('name') for row in (frame.get('skill_catalog') or ())
                              if isinstance(row, dict) and row.get('name')]
+            if confirm:
+                # 条件触发技（反馈/遗计/刚烈…）：技能窗口已识别出技能名，
+                # 即使目录为空/提示文字缺失，也按“发动”确认（不选取消）。
+                trigger_name = None
+                for key in ('skill_prompt', 'skill_window'):
+                    row = frame.get(key)
+                    if isinstance(row, dict):
+                        trigger_name = (row.get('skill') or row.get('name')
+                                        or row.get('prompt_skill'))
+                        if trigger_name:
+                            break
+                own_names = set(catalog_names)
+                own_names.update(str(n) for n in (frame.get('known_skill_names') or ()))
+                banner_row = frame.get('skill_banner') or {}
+                if isinstance(banner_row, dict):
+                    for row in banner_row.get('skills') or ():
+                        if isinstance(row, dict) and row.get('name'):
+                            own_names.add(str(row['name']))
+                skills_own = (not own_names) or (str(trigger_name) in own_names)
+                if trigger_name and skills_own:
+                    return click(confirm, f'发动触发技【{trigger_name}】', 'SKILL', 'CONFIRM', 2,
+                                 expect='STAGE_CHANGED', skill=trigger_name,
+                                 structured={'kind': 'PROMPT_RESPONSE', 'skill': str(trigger_name),
+                                             'decision': 'CONFIRM'})
             if confirm and text_now:
                 for name in catalog_names:
                     if name and name in text_now and any(
