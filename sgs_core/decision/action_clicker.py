@@ -27,7 +27,8 @@ from typing import Callable, Iterable, Mapping
 
 FRAME_SIZE = (431, 788)
 CONFIRM_LABELS = ('确定', '出牌', '确定发动', '发动', '使用', '确认')
-CANCEL_LABELS = ('取消', '不发动', '放弃', '取消发动')
+CANCEL_LABELS = ('取消', '不发动', '放弃', '取消发动', '不出', '不要',
+                 '取消使用', '关闭')
 _CARD_CLICKED_AT = {}
 CARD_CLICK_DEDUPE_SECONDS = 1.6
 
