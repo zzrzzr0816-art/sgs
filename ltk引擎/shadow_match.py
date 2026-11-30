@@ -2816,8 +2816,10 @@ class LiveShadow:
         missing = [k for k in rec_key if k not in eng_key]
         extra = [k for k in eng_key if k not in rec_key]
         in_sync = not missing and not extra
-        if missing and complete:
+        # 手牌不一致时（缺牌或多牌）都强制对齐到识别手牌，避免引擎越走越偏。
+        if (missing or extra) and complete:
             specs = [{"name": k[0], "suit": k[1], "number": k[2]} for k in rec_key]
+            self.stats["hand_sync_forced"] = self.stats.get("hand_sync_forced", 0) + 1
             try:
                 self.client.call("set_state", patch={"evidence_frame": self.current_frame or 0,
                                                      "hand_faces": {str(eng): specs}})
