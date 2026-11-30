@@ -1751,8 +1751,18 @@ class LiveRunner:
             self._note_refusal(code)
             self._log_canonical_verification(action, plan, ok=False, reason=code)
             soft_kind = str((action or {}).get('kind') or '').upper() in ('PICK_CARD',)
-            if action_id and not soft_kind:
+            foreground_blocked = str(code or '').upper() == 'FOREGROUND'
+            if action_id and not soft_kind and not foreground_blocked:
                 self._structured_blocked.add(action_id)
+            if foreground_blocked:
+                # 窗口被别的窗口抢到前台：尝试恢复，等下一帧再执行（不封禁动作）。
+                self._try_restore_window()
+                time.sleep(0.4)
+                self.single_requested = False
+                self.last_error = reason
+                self._log({'kind': 'ACTION_FOREGROUND_WAIT', 'action_id': action_id,
+                           'reason': reason})
+                return
             if not soft_kind and self._release_window():
                 self._log({'kind': 'WINDOW_RELEASED', 'reason_code': code})
             self.single_requested = False

@@ -199,6 +199,22 @@ def _activate(hwnd, timeout=0.35):
         if int(user32.GetForegroundWindow() or 0) == hwnd:
             return True
         time.sleep(0.02)
+    if int(user32.GetForegroundWindow() or 0) == hwnd:
+        return True
+    # 兜底：Windows 前台锁定期，先模拟 ALT 键再 SetForegroundWindow。
+    try:
+        user32.keybd_event(0x12, 0, 0, 0)      # ALT down
+        user32.keybd_event(0x12, 0, 2, 0)      # ALT up
+        user32.SetWindowPos(hwnd, 0, 0, 0, 0, 0,
+                            0x0001 | 0x0002 | 0x0040 | 0x0004)  # TOP|SHOW|NOREDRAW|NOZORDER
+        user32.SetForegroundWindow(hwnd)
+    except Exception:
+        return False
+    deadline = time.monotonic() + 0.5
+    while time.monotonic() < deadline:
+        if int(user32.GetForegroundWindow() or 0) == hwnd:
+            return True
+        time.sleep(0.02)
     return int(user32.GetForegroundWindow() or 0) == hwnd
 
 
