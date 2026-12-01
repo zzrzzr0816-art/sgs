@@ -338,3 +338,67 @@ def test_fanjian_gives_card_and_damages():
     assert not player.hand
     # 引擎确定性猜测与实际花色不同 → 目标受 1 点伤害
     assert target.hp == hp_before - 1
+
+
+def _victim_skill_game(skill_id: str, seed=81):
+    game = _fixed_game(seed=seed)
+    game.grant_skill(2, skill_id)
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    target.hand = []
+    return game, attacker, target
+
+
+def test_yajiao_counters_slash_attacker():
+    game, attacker, target = _victim_skill_game('yajiao')
+    hp_before = attacker.hp
+    game.play_card(1, 'slash', 2)
+    assert attacker.hp == hp_before - 1
+
+
+def test_juechou_makes_attacker_lose_hp():
+    game, attacker, target = _victim_skill_game('juechou', seed=82)
+    hp_before = attacker.hp
+    game.play_card(1, 'slash', 2)
+    assert attacker.hp == hp_before - 1
+
+
+def test_chenglie_discards_source_and_draws():
+    game, attacker, target = _victim_skill_game('chenglie', seed=83)
+    attacker.hand = [CardInstance('slash', 'spade', 7),
+                     CardInstance('peach', 'heart', 3)]
+    game.play_card(1, 'slash', 2)
+    assert len(target.hand) == 1   # 称烈摸 1
+
+
+def test_jiwu_draws_after_slash_hit():
+    game = _fixed_game(seed=84)
+    game.grant_skill(1, 'jiwu')
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    target.hand = []
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    game.play_card(1, 'slash', 2)
+    assert len(attacker.hand) == 1   # 集武摸 1
+
+
+def test_kenshang_prevents_damage_once():
+    game, attacker, target = _victim_skill_game('kenshang', seed=85)
+    hp_before = target.hp
+    game.play_card(1, 'slash', 2)
+    assert target.hp == hp_before       # 伤害被防止
+    assert len(target.hand) == 1        # 摸 1
+
+
+def test_mashu_reduces_distance_and_danji_extends_range():
+    game = _fixed_game(seed=86)
+    game.grant_skill(1, 'mashu')
+    assert game.distance(1, 3) == 1     # 2 - 1（马术）
+    game2 = _fixed_game(seed=87)
+    game2.grant_skill(1, 'danji')
+    assert game2.attack_range(1) == 2   # 1 + 1

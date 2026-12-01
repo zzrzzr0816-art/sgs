@@ -150,16 +150,25 @@ class Game:
     # ------------------------------------------------------------ helpers
     # ------------------------------------------------------------ geometry
     def distance(self, seat_a: int, seat_b: int) -> int:
-        """4 座环形距离（座位相邻为 1）。"""
+        """4 座环形距离（座位相邻为 1）；马术等锁定技减距离。"""
         diff = (seat_a - seat_b) % 4
-        return min(diff, 4 - diff)
+        base = min(diff, 4 - diff)
+        skills = self.skills_by_seat.get(seat_a) or {}
+        if 'mashu' in skills:
+            base = max(1, base - 1)
+        return base
 
     def attack_range(self, seat: int) -> int:
         player = self.player(seat)
+        base = DEFAULT_ATTACK_RANGE
         for card in player.equipment:
             if card.card_id in WEAPON_RANGE:
-                return WEAPON_RANGE[card.card_id]
-        return DEFAULT_ATTACK_RANGE
+                base = WEAPON_RANGE[card.card_id]
+                break
+        effect = (self.skills_by_seat.get(seat) or {}).get('danji')
+        if effect is not None:
+            base += int((effect.rule or {}).get('delta') or 1)
+        return base
 
     # ------------------------------------------------------------ active skills
     def _check_skill_once(self, seat: int, skill_id: str):
@@ -223,10 +232,7 @@ class Game:
                        'give': card.to_dict(), 'target': target.seat,
                        'guess': guess, 'actual': actual})
             if guess != actual:
-                target.hp -= 1
-                self._log({'event': 'damage', 'from': seat, 'to': target.seat,
-                           'amount': 1, 'hp': target.hp, 'skill': skill_id})
-                self._trigger('Damaged', target, {'source': player, 'cards': []})
+                self._apply_damage(player, target, 1, [], skill_id)
         elif kind == 'lose_hp_then_draw':
             self._check_skill_once(seat, skill_id)
             player.hp -= 1
@@ -317,6 +323,9 @@ class Game:
             return
         player = self.player(self.current)
         limit = player.hp
+        if 'shenqu' in (self.skills_by_seat.get(player.seat) or {}):
+            kingdoms = {p.general.kingdom for p in self.players if p.alive}
+            limit += len(kingdoms)
         while len(player.hand) > max(0, limit):
             card = player.hand.pop()
             self.discard.append(card)
@@ -481,9 +490,7 @@ class Game:
                 responded = (self._ask_slash(other) if required == 'slash'
                              else self._ask_jink(other))
                 if not responded:
-                    other.hp -= 1
-                    self._log({'event': 'damage', 'from': seat,
-                               'to': other.seat, 'amount': 1, 'hp': other.hp})
+                    self._apply_damage(player, other, 1, [card])
         elif card_id in WEAPON_RANGE or card_id in ARMOR_IDS or card_id in HORSE_IDS:
             player.equipment.append(card)
             self._log({'event': 'equip', 'seat': seat, 'card': card_id})
@@ -512,6 +519,37 @@ class Game:
     def _after_hand_lost(self, player: Player):
         """手牌变动后的触发点：连营（失去最后手牌摸1）。"""
         self._trigger('CardLost', player, {'hand_size': len(player.hand)})
+
+    def _apply_damage(self, attacker: Player | None, target: Player, amount: int,
+                      cards: list | None = None, source_skill: str | None = None) -> int:
+        """统一伤害入口：处理 肯伤（防伤害+摸牌）并触发 Damaged/DamageInflicted。"""
+        if not target.alive or amount <= 0:
+            return 0
+        skills = self.skills_by_seat.get(target.seat) or {}
+        kenshang = skills.get('kenshang')
+        if kenshang is not None:
+            key = (target.seat, 'kenshang', self.turn)
+            if key not in self.skills_used_turn:
+                self.skills_used_turn.add(key)
+                drawn = self._draw_one()
+                if drawn is not None:
+                    target.hand.append(drawn)
+                self._log({'event': 'trigger', 'skill': 'kenshang',
+                           'seat': target.seat, 'prevented': amount})
+                return 0
+        target.hp -= amount
+        self._log({'event': 'damage',
+                   'from': attacker.seat if attacker else None,
+                   'to': target.seat, 'amount': amount, 'hp': target.hp,
+                   'skill': source_skill})
+        self._trigger('Damaged', target,
+                      {'source': attacker, 'cards': list(cards or []),
+                       'amount': amount})
+        if attacker is not None:
+            self._trigger('DamageInflicted', attacker,
+                          {'target': target, 'cards': list(cards or [])})
+        self._check_death()
+        return amount
 
     def _trigger(self, timing: str, owner: Player, data: dict | None = None):
         """简易触发技分发：按 IR effect.kind 执行已支持的触发效果。"""
@@ -550,6 +588,37 @@ class Game:
                         owner.hand.append(drawn)
                 self._log({'event': 'trigger', 'skill': skill_id,
                            'seat': owner.seat, 'draw': draws})
+            elif kind == 'counter_damage_if_attacker_slash':
+                source = (data or {}).get('source')
+                cards = (data or {}).get('cards') or []
+                is_slash = any(getattr(card, 'card_id', None) == 'slash' for card in cards)
+                if source is not None and source.alive and is_slash:
+                    self._apply_damage(owner, source, 1, [], 'yajiao')
+            elif kind == 'discard_source_then_draw':
+                source = (data or {}).get('source')
+                if source is not None and source.alive and source.hand:
+                    card = source.hand.pop(0)
+                    self.discard.append(card)
+                    self._after_hand_lost(source)
+                    self._log({'event': 'trigger', 'skill': skill_id,
+                               'seat': owner.seat, 'discard_from': source.seat,
+                               'card': card.card_id})
+                drawn = self._draw_one()
+                if drawn is not None:
+                    owner.hand.append(drawn)
+            elif kind == 'damage_source_lose_hp':
+                source = (data or {}).get('source')
+                if source is not None and source.alive:
+                    self._apply_damage(owner, source, 1, [], 'juechou')
+            elif kind == 'gain_card_after_slash_hit':
+                cards = (data or {}).get('cards') or []
+                is_slash = any(getattr(card, 'card_id', None) == 'slash' for card in cards)
+                if is_slash:
+                    drawn = self._draw_one()
+                    if drawn is not None:
+                        owner.hand.append(drawn)
+                        self._log({'event': 'trigger', 'skill': skill_id,
+                                   'seat': owner.seat, 'draw': 1})
             elif kind == 'draw_when_hand_empty':
                 if (data or {}).get('hand_size', 1) != 0:
                     continue
@@ -563,32 +632,22 @@ class Game:
             elif kind == 'judge_then_punish_damage_source':
                 source = (data or {}).get('source')
                 if source is not None and source.alive:
-                    source.hp -= 1
-                    self._log({'event': 'damage', 'from': owner.seat,
-                               'to': source.seat, 'amount': 1,
-                               'hp': source.hp, 'skill': skill_id})
-                    self._check_death()
+                    self._apply_damage(owner, source, 1, [], skill_id)
 
     def _resolve_slash(self, attacker: Player, target: Player):
         if not target.alive:
             return
         if self._ask_jink(target):
             return
-        target.hp -= 1
-        self._log({'event': 'damage', 'from': attacker.seat, 'to': target.seat,
-                   'amount': 1, 'hp': target.hp})
         damage_card = self.discard[-1] if self.discard else None
-        self._trigger('Damaged', target, {'source': attacker,
-                                          'cards': [damage_card] if damage_card else []})
+        self._apply_damage(attacker, target, 1,
+                           [damage_card] if damage_card else [])
 
     def _resolve_duel(self, attacker: Player, target: Player):
         a, b = attacker, target
         while True:
             if not self._ask_slash(b):
-                b.hp -= 1
-                self._log({'event': 'damage', 'from': a.seat, 'to': b.seat,
-                           'amount': 1, 'hp': b.hp})
-                self._trigger('Damaged', b, {'source': a, 'cards': []})
+                self._apply_damage(a, b, 1, [])
                 return
             a, b = b, a
 
