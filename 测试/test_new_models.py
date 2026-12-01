@@ -320,3 +320,66 @@ def test_quanji_draws_and_stores_quan():
     state = world.players["P1"].character.skill_state.get("quan") or {}
     assert state.get("cards")
     assert world.standard_runtime.query(world, "hand_limit", "P1", 3) >= 4
+
+
+XUNYOU = "一将/将2/荀攸"
+GUYONG = "一将/将4/顾雍"
+HANDANG = "一将/将2/韩当"
+
+
+def test_round5_models_installed():
+    for tid, names in ((XUNYOU, ["奇策", "智愚"]),
+                       (GUYONG, ["慎行", "秉壹"]),
+                       (HANDANG, ["弓骑", "解烦"])):
+        model = json.loads((ROOT / "武将建模" / (tid + ".source.json"))
+                           .read_text(encoding="utf-8"))
+        assert model["execution_status"] == "EXECUTABLE"
+        assert [s["name"] for s in model["skills"]] == names
+        for skill in model["skills"]:
+            assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_shenxing_discards_increasing_cards():
+    world = setup(GUYONG, phase="PLAY")
+    hand = world.cards_in("P1", "手牌")
+    before = len(hand)
+    world.command("activate_skill", player="P1", skill="慎行", cards=[hand[0]])
+    assert len(world.cards_in("P1", "手牌")) == before      # 弃1摸1
+    hand = world.cards_in("P1", "手牌")
+    if len(hand) >= 2:
+        world.command("activate_skill", player="P1", skill="慎行",
+                      cards=hand[:2])
+        assert len(world.cards_in("P1", "手牌")) == before - 1  # 弃2摸1
+
+
+def test_zhiyu_draws_after_damage():
+    world = setup(XUNYOU)
+    sid = _sid(world, "P1", "智愚")
+    before = len(world.cards_in("P1", "手牌"))
+    world.command("damage", source="P2", target="P1", amount=1,
+                  skill_choices={"P1:" + sid: [True]})
+    assert len(world.cards_in("P1", "手牌")) == before + 1
+
+
+def test_gongqi_sets_unlimited_attack_range():
+    world = setup(HANDANG)
+    card = next(uid for uid in world.cards_in("P1", "手牌")
+                if world.effective(uid, "category", "P1")
+                not in ("武器", "防具", "坐骑（-1）", "坐骑（+1）"))
+    base = world.attack_range("P1")
+    world.command("activate_skill", player="P1", skill="弓骑", cards=[card])
+    assert world.attack_range("P1") >= 99
+    world.command("end_phase")
+    assert world.attack_range("P1") == base
+
+
+def test_jiefan_all_choose_draw_for_target():
+    world = setup(HANDANG)
+    sid = _sid(world, "P1", "解烦")
+    before = len(world.cards_in("P2", "手牌"))
+    choices = {}
+    for pid in ("P1", "P2", "P3", "P4"):
+        choices[pid + ":" + sid] = [{"mode": "draw"}]
+    world.command("activate_skill", player="P1", skill="解烦", target="P2",
+                  skill_choices=choices)
+    assert len(world.cards_in("P2", "手牌")) == before + 4

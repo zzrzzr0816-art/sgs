@@ -42,6 +42,50 @@ PROGRAMS = {
         'target': {'other': True},
         'effects': [{'op': 'MIEJI_BASE'}],
     },
+    # 荀攸 奇策：出牌阶段限一次，你可以将所有手牌当任意一张普通锦囊牌使用。
+    'annual.xunyou.qice': {
+        'active': True, 'limit': 1, 'limit_scope': 'PHASE',
+        'requires_hand': True,
+        'effects': [{'op': 'QICE'}],
+    },
+    # 荀攸 智愚：当你受到伤害后，可以摸一张牌并展示所有手牌；
+    # 若颜色均相同，伤害来源弃置一张手牌。
+    'annual.xunyou.zhiyu': {
+        'listeners': [
+            {'stage': 'AFTER_DAMAGE', 'optional': True,
+             'when': expr('EQ', TARGET, OWNER),
+             'effects': [{'op': 'ZHIYU'}]},
+        ],
+    },
+    # 顾雍 慎行：出牌阶段，你可以弃置X张牌然后摸一张牌（X为本阶段发动次数）。
+    'annual.guyong.shenxing': {
+        'active': True,
+        'cards': {'zones': ['HAND', 'EQUIPMENT'], 'min': 1, 'max': 'AVAILABLE'},
+        'effects': [{'op': 'SHENXING'}],
+    },
+    # 顾雍 秉壹：结束阶段，可以展示所有手牌；若颜色均相同，
+    # 令至多X名角色各摸一张牌（X为你的手牌数）。
+    'annual.guyong.bingyi': {
+        'listeners': [
+            {'stage': 'PHASE_START_FINISH', 'optional': True,
+             'when': expr('EQ', SOURCE, OWNER),
+             'effects': [{'op': 'BINGYI'}]},
+        ],
+    },
+    # 韩当 弓骑（一将基础版）：出牌阶段限一次，弃置一张牌，本阶段攻击范围无限；
+    # 若弃置装备牌，可以弃置一名其他角色的一张牌。
+    'annual.handang.gongqi': {
+        'active': True, 'limit': 1, 'limit_scope': 'PHASE',
+        'cards': {'zones': ['HAND', 'EQUIPMENT'], 'min': 1, 'max': 1},
+        'effects': [{'op': 'GONGQI_BASE'}],
+    },
+    # 韩当 解烦（一将基础版）：限定技，选择一名角色；所有角色各选择
+    # 弃置一张武器牌，或令该角色摸一张牌。
+    'annual.handang.jiefan': {
+        'active': True, 'limited': True, 'limit': 1, 'limit_scope': 'MATCH',
+        'target': {'living': True},
+        'effects': [{'op': 'JIEFAN_BASE'}],
+    },
     # 蔡夫人 窃听（一将基础版）：其他角色回合结束时，若其本回合未对另一名角色
     # 造成过伤害，可以三选一：获得其一张手牌/获得其装备区一张牌/摸一张牌。
     'annual.caifuren.qieting': {

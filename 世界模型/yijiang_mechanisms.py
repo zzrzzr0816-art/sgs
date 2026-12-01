@@ -308,11 +308,194 @@ def xianzhou_base(rt, w, ctx, sid, node):
         w.damage(target, victim, 1, skill=sid)
 
 
+NORMAL_TRICKS = ['过河拆桥', '顺手牵羊', '决斗', '无中生有', '南蛮入侵',
+                 '万箭齐发', '桃园结义', '五谷丰登', '借刀杀人', '火攻',
+                 '铁索连环', '无懈可击']
+TARGETED_TRICKS = {'过河拆桥', '顺手牵羊', '决斗', '借刀杀人', '火攻',
+                   '铁索连环'}
+
+
+def qice(rt, w, ctx, sid, node):
+    """奇策：将所有手牌当任意一张普通锦囊牌使用。"""
+    owner = ctx['owner']
+    material = list(w.cards_in(owner, '手牌'))
+    if not material:
+        return
+    answer = choose(w, ctx, sid, 'choose_mode',
+                    options=[{'name': name} for name in NORMAL_TRICKS])
+    name = answer.get('name') if isinstance(answer, dict) else None
+    if name not in NORMAL_TRICKS:
+        raise RuleError('奇策 requires a normal trick name')
+    targets = []
+    if name in TARGETED_TRICKS:
+        candidates = [pid for pid in w.seat_order
+                      if pid != owner and w.players[pid].alive]
+        if candidates:
+            pick = choose(w, ctx, sid, 'select_player', candidates=candidates,
+                          allow_none=True)
+            if pick is not None:
+                targets = [pick]
+    virtual = w.virtual_card(name, list(material))
+    virtual.update(source_skill=sid, category='锦囊牌',
+                   rank_verification='pending')
+    previous = getattr(w, '_active_skill_use_permission', None)
+    w._active_skill_use_permission = {'owner': owner, 'skill_id': sid,
+                                      'name': name, 'authorized_stage': 'SKILL_REQUEST'}
+    try:
+        w.use_card(owner, virtual, targets)
+    finally:
+        w._active_skill_use_permission = previous
+
+
+def zhiyu(rt, w, ctx, sid, node):
+    """智愚：受到伤害后摸一张牌并展示手牌；若颜色均相同，伤害来源弃一张手牌。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    w.draw(owner, 1, reason='zhiyu')
+    hand = list(w.cards_in(owner, '手牌'))
+    if hand:
+        reveal = w._new('CARD_REVEAL', source=owner,
+                        payload={'cards': list(hand), 'visible_to': list(w.players),
+                                 'hand_owner': owner, 'full_hand': True}, skill=sid)
+        w._stage(reveal, 'CARD_REVEALED')
+        w._end(reveal)
+    colors = {w.effective(uid, 'color', owner) for uid in hand}
+    if len(colors) != 1:
+        return
+    source = getattr(event, 'source', None)
+    if source in (None, owner) or not w.players[source].alive:
+        return
+    pool = list(w.cards_in(source, '手牌'))
+    if not pool:
+        return
+    uid = choose(w, ctx, sid, 'select_skill_card', choice_owner=source,
+                 target=source, candidates=pool)
+    if uid not in pool:
+        raise RuleError('智愚 requires one hand card of the damage source')
+    w.move_cards([uid], Zone.DISCARD_PILE, None, reason='discard',
+                 actor=source, source_skill=sid)
+
+
+def shenxing(rt, w, ctx, sid, node):
+    """慎行：弃置X张牌摸一张（X为本阶段发动此技能的次数，从1开始）。"""
+    owner = ctx['owner']
+    cards = list(ctx['args'].get('cards') or [])
+    state = w.players[owner].character.skill_state.setdefault('shenxing', {})
+    if state.get('phase') != w.phase_state['number']:
+        state['phase'] = w.phase_state['number']
+        state['count'] = 0
+    need = int(state.get('count') or 0) + 1
+    if len(cards) != need:
+        raise RuleError('慎行 requires X cards (X = this phase activation count)')
+    w.move_cards(cards, Zone.DISCARD_PILE, None, reason='discard',
+                 actor=owner, source_skill=sid)
+    w.draw(owner, 1, reason='shenxing')
+    state['count'] = need
+
+
+def bingyi(rt, w, ctx, sid, node):
+    """秉壹：结束阶段展示所有手牌；颜色均相同则令至多X名角色各摸一张牌。"""
+    owner = ctx['owner']
+    hand = list(w.cards_in(owner, '手牌'))
+    if hand:
+        reveal = w._new('CARD_REVEAL', source=owner,
+                        payload={'cards': list(hand), 'visible_to': list(w.players),
+                                 'hand_owner': owner, 'full_hand': True}, skill=sid)
+        w._stage(reveal, 'CARD_REVEALED')
+        w._end(reveal)
+    colors = {w.effective(uid, 'color', owner) for uid in hand}
+    if not hand or len(colors) != 1:
+        return
+    limit = len(hand)
+    candidates = [pid for pid in w.seat_order if w.players[pid].alive]
+    picked = []
+    while picked.__len__() < limit:
+        pool = [pid for pid in candidates if pid not in picked]
+        if not pool:
+            break
+        options = [{'target': pid} for pid in pool] + [{'target': None}]
+        answer = choose(w, ctx, sid, 'choose_mode', options=options)
+        target = answer.get('target') if isinstance(answer, dict) else None
+        if target is None:
+            break
+        if target not in pool:
+            raise RuleError('秉壹 requires an enumerated target')
+        picked.append(target)
+    for pid in picked:
+        w.draw(pid, 1, reason='bingyi')
+
+
+def gongqi_base(rt, w, ctx, sid, node):
+    """弓骑（一将基础版）：弃置一张牌，本阶段攻击范围无限；
+    若弃置的是装备牌，可以弃置一名其他角色的一张牌。"""
+    owner = ctx['owner']
+    cards = list(ctx['args'].get('cards') or [])
+    if len(cards) != 1:
+        raise RuleError('弓骑 requires exactly one card')
+    uid = cards[0]
+    w.modifiers.append(__import__('世界模型.core', fromlist=['Modifier']).Modifier(
+        property='attack_range', value=99, operation='SET', player=owner,
+        expires='PHASE_END', source_skill=sid))
+    category = w.effective(uid, 'category', owner)
+    if category not in ('武器', '防具', '坐骑（-1）', '坐骑（+1）'):
+        return
+    others = [pid for pid in w.seat_order
+              if pid != owner and w.players[pid].alive]
+    if not others:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=others)
+    if target not in others:
+        raise RuleError('弓骑 requires an enumerated target')
+    pool = w.cards_in_zones(target, ['HAND', 'EQUIPMENT'])
+    if not pool:
+        return
+    card = choose(w, ctx, sid, 'select_skill_card', candidates=pool, target=target)
+    if card not in pool:
+        raise RuleError('弓骑 requires one card of the target')
+    w.move_cards([card], Zone.DISCARD_PILE, None, reason='discard',
+                 actor=owner, source_skill=sid)
+
+
+def jiefan_base(rt, w, ctx, sid, node):
+    """解烦（一将基础版）：选择一名角色；所有角色各选择弃置一张武器牌，
+    或令该角色摸一张牌。"""
+    owner = ctx['owner']
+    target = ctx['args'].get('target')
+    if target not in w.players or not w.players[target].alive:
+        raise RuleError('解烦 requires a living character')
+    order = list(w.seat_order)
+    start = order.index(owner)
+    sequence = [order[(start + i) % len(order)] for i in range(len(order))]
+    for pid in sequence:
+        if not w.players[pid].alive:
+            continue
+        weapons = [uid for uid in w.cards_in_zones(pid, ['HAND', 'EQUIPMENT'])
+                   if w.effective(uid, 'category', pid) == '武器']
+        options = [{'mode': 'draw'}]
+        if weapons:
+            options.insert(0, {'mode': 'weapon'})
+        answer = choose(w, ctx, sid, 'choose_mode', choice_owner=pid,
+                        target=pid, options=options)
+        mode = answer.get('mode') if isinstance(answer, dict) else None
+        if mode == 'weapon':
+            uid = choose(w, ctx, sid, 'select_skill_card', choice_owner=pid,
+                         target=pid, candidates=weapons)
+            if uid not in weapons:
+                raise RuleError('解烦 requires one weapon card')
+            w.move_cards([uid], Zone.DISCARD_PILE, None, reason='discard',
+                         actor=pid, source_skill=sid)
+        else:
+            w.draw(target, 1, reason='jiefan')
+
+
 EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base,
            'JUECE_BASE': juece_base, 'MIEJI_BASE': miejie_base,
            'PINGKOU_BASE': pingkou_base, 'YANYU_REFORGE': yanyu_reforge,
            'YANYU_REWARD': yanyu_reward,
            'QIETING_BASE_MARK': qieting_base_mark,
-           'QIETING_BASE': qieting_base, 'XIANZHOU_BASE': xianzhou_base}
+           'QIETING_BASE': qieting_base, 'XIANZHOU_BASE': xianzhou_base,
+           'QICE': qice, 'ZHIYU': zhiyu, 'SHENXING': shenxing,
+           'BINGYI': bingyi, 'GONGQI_BASE': gongqi_base,
+           'JIEFAN_BASE': jiefan_base}
 EXPRESSIONS = {'ANY_OTHER_NO_HAND': any_other_no_hand,
                'NOT_MAX_HAND': not_max_hand}
