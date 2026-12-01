@@ -1,0 +1,105 @@
+"""武将覆盖率报表：哪些武将的技能已 IR 化 / 可被自研引擎模拟。
+
+输出：规则资产/武将覆盖报表.json
+用法: python -X utf8 脚本\\资产\\生成覆盖报表.py
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+ASSETS = ROOT / '规则资产'
+REPORT_VERSION = 'general-coverage/1'
+
+# 引擎运行时已实现的技能效果（effect.kind）
+RUNTIME_EFFECTS = {
+    'VIEW_AS': {'*'},  # 所有 VIEW_AS 规则已可执行
+    'LOCKED': {'remove_slash_use_limit', 'immune_snatch_and_dismantle',
+               'no_distance_limit_for_tricks', 'require_extra_response',
+               'immune_slash_when_no_hand'},
+    'TRIGGER': {'gain_damage_source_cards', 'gain_one_card_from_damage_source',
+                'draw_then_distribute', 'judge_then_punish_damage_source'},
+}
+
+
+def load(name: str) -> dict:
+    return json.loads((ASSETS / name).read_text(encoding='utf-8')).get('items') or {}
+
+
+def main() -> int:
+    generals = load('generals.json')
+    skills_asset = load('skills.json')
+    ir_payload = json.loads((ASSETS / '技能IR.json').read_text(encoding='utf-8'))
+    ir_skills = {row['id']: row for row in ir_payload.get('skills') or []}
+
+    def runtime_status(skill_id: str) -> str:
+        row = ir_skills.get(skill_id)
+        if row is None:
+            return 'NO_IR'
+        skill_type = row.get('type')
+        if skill_type == 'VIEW_AS':
+            return 'EXECUTABLE'
+        kind = (row.get('effect') or {}).get('kind')
+        supported = RUNTIME_EFFECTS.get(skill_type or '', set())
+        if kind in supported or kind in ('*',):
+            return 'EXECUTABLE'
+        return 'IR_ONLY'
+
+    generals_report = []
+    stats = {'generals': len(generals), 'full_ir': 0, 'partial_ir': 0,
+             'no_ir': 0, 'fully_executable': 0}
+    for gid, row in sorted(generals.items()):
+        skill_ids = [str(s).rstrip('&') for s in (row.get('skills') or []) if s]
+        try:
+            skill_ids = [s for s in skill_ids if s in skills_asset]
+        except Exception:
+            pass
+        entries = []
+        for sid in skill_ids:
+            entries.append({'skill': sid, 'ir': sid in ir_skills,
+                            'runtime': runtime_status(sid)})
+        covered = [e for e in entries if e['ir']]
+        executable = [e for e in entries if e['runtime'] == 'EXECUTABLE']
+        if not entries:
+            state = 'NO_IR'
+            stats['no_ir'] += 1
+        elif len(covered) == len(entries):
+            state = 'FULL_IR'
+            stats['full_ir'] += 1
+        elif covered:
+            state = 'PARTIAL_IR'
+            stats['partial_ir'] += 1
+        else:
+            state = 'NO_IR'
+            stats['no_ir'] += 1
+        if entries and len(executable) == len(entries):
+            stats['fully_executable'] += 1
+        generals_report.append({
+            'id': gid,
+            'name_zh': row.get('name_zh'),
+            'kingdom': row.get('kingdom'),
+            'state': state,
+            'skills': entries,
+            'ir_coverage': round(len(covered) / max(1, len(entries)), 2),
+            'executable_coverage': round(len(executable) / max(1, len(entries)), 2),
+        })
+
+    report = {
+        'schema': REPORT_VERSION,
+        'stats': stats,
+        'ir_skills': len(ir_skills),
+        'generals': generals_report,
+    }
+    (ASSETS / '武将覆盖报表.json').write_text(
+        json.dumps(report, ensure_ascii=False, indent=1), encoding='utf-8')
+    print(json.dumps(stats, ensure_ascii=False))
+    print('report -> 规则资产/武将覆盖报表.json')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

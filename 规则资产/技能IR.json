@@ -416,6 +416,143 @@
    },
    "description_zh": "锁定技，若你没有手牌，你不能成为【杀】或【决斗】的目标。",
    "schema": "skill-ir/1"
+  },
+  {
+   "id": "hujia",
+   "name_zh": "护驾",
+   "type": "LOCKED",
+   "timings": [
+    "CardRespond"
+   ],
+   "frequency": "COMPULSORY",
+   "effect": {
+    "kind": "lord_guard_ask_others_jink"
+   },
+   "description_zh": "主公技，当你需要使用或打出【闪】时，可令其他魏势力角色选择是否打出一张【闪】。",
+   "schema": "skill-ir/1"
+  },
+  {
+   "id": "tiandu",
+   "name_zh": "天妒",
+   "type": "TRIGGER",
+   "timings": [
+    "JudgeFinish"
+   ],
+   "frequency": "NONE",
+   "effect": {
+    "kind": "gain_judge_card"
+   },
+   "description_zh": "你的判定牌生效后，你可以获得此牌。",
+   "schema": "skill-ir/1"
+  },
+  {
+   "id": "fanjian",
+   "name_zh": "反间",
+   "type": "ACTIVE",
+   "timings": [
+    "CardUse"
+   ],
+   "frequency": "ONCE_PER_TURN",
+   "effect": {
+    "kind": "give_card_guess_suit_then_damage",
+    "damage": 1
+   },
+   "description_zh": "出牌阶段限一次，你可以令一名角色选择一种花色并抽取你一张手牌；若花色不符则受到1点伤害。",
+   "schema": "skill-ir/1"
+  },
+  {
+   "id": "lianying",
+   "name_zh": "连营",
+   "type": "TRIGGER",
+   "timings": [
+    "CardLost"
+   ],
+   "frequency": "NONE",
+   "effect": {
+    "kind": "draw_when_hand_empty",
+    "draw": 1
+   },
+   "description_zh": "当你失去最后的手牌时，你可以摸一张牌。",
+   "schema": "skill-ir/1"
+  },
+  {
+   "id": "zhiheng",
+   "name_zh": "制衡",
+   "type": "ACTIVE",
+   "timings": [
+    "CardUse"
+   ],
+   "frequency": "ONCE_PER_TURN",
+   "effect": {
+    "kind": "discard_then_draw_same",
+    "max_cards": 99
+   },
+   "description_zh": "出牌阶段限一次，你可以弃置任意张牌，然后摸等量的牌。",
+   "schema": "skill-ir/1"
+  },
+  {
+   "id": "jiuyuan",
+   "name_zh": "救援",
+   "type": "LOCKED",
+   "timings": [
+    "Damaged"
+   ],
+   "frequency": "COMPULSORY",
+   "effect": {
+    "kind": "lord_rescue_extra_heal",
+    "heal_delta": 1
+   },
+   "description_zh": "主公技，其他吴势力角色对你使用【桃】时，你额外回复1点体力。",
+   "schema": "skill-ir/1"
+  },
+  {
+   "id": "qingnang",
+   "name_zh": "青囊",
+   "type": "ACTIVE",
+   "timings": [
+    "CardUse"
+   ],
+   "frequency": "LIMITED",
+   "effect": {
+    "kind": "discard_then_heal_target",
+    "heal": 1
+   },
+   "description_zh": "出牌阶段限一次，你可以弃置一张手牌，令一名角色回复1点体力。",
+   "schema": "skill-ir/1"
+  },
+  {
+   "id": "qixi",
+   "name_zh": "奇袭",
+   "type": "VIEW_AS",
+   "timings": [
+    "CardUse"
+   ],
+   "frequency": "NONE",
+   "view_as": {
+    "as_card": "dismantlement",
+    "from_cards": {
+     "zone": "hand",
+     "suit": "black",
+     "count": 1
+    }
+   },
+   "description_zh": "你可以将一张黑色牌当【过河拆桥】使用。",
+   "schema": "skill-ir/1"
+  },
+  {
+   "id": "mashu",
+   "name_zh": "马术",
+   "type": "LOCKED",
+   "timings": [
+    "CardUse"
+   ],
+   "frequency": "COMPULSORY",
+   "effect": {
+    "kind": "reduce_distance",
+    "delta": -1
+   },
+   "description_zh": "锁定技，你计算与其他角色的距离-1。",
+   "schema": "skill-ir/1"
   }
  ]
 }

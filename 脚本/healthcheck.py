@@ -57,7 +57,7 @@ def check_tests():
               '测试/test_situation.py', '测试/test_contracts_v2.py',
               '测试/test_rules_engine.py', '测试/test_asset_extract.py',
               '测试/test_log_rules.py', '测试/test_diff_scenes.py',
-              '测试/test_skill_ir.py']
+              '测试/test_skill_ir.py', '测试/test_general_coverage.py']
     try:
         proc = subprocess.run([sys.executable, '-m', 'pytest', *suites, '-q'],
                               cwd=str(ROOT), capture_output=True, timeout=600,
@@ -192,6 +192,34 @@ def check_assets():
     record('assets', ok, counts or (text[-1] if text else ''))
 
 
+def check_coverage():
+    """武将 IR 覆盖率门禁：标准武将必须全部 IR 化。"""
+    standard = ['guanyu', 'zhangfei', 'caocao', 'simayi', 'guojia', 'zhaoyun',
+                'zhouyu', 'luxun', 'sunquan', 'huatuo', 'lvbu', 'xiahoudun',
+                'xuchu', 'zhangliao', 'huanggai', 'ganning', 'lvmeng', 'machao']
+    try:
+        proc = subprocess.run([sys.executable, '-X', 'utf8',
+                               r'脚本/资产/生成覆盖报表.py'],
+                              cwd=str(ROOT), capture_output=True, timeout=180,
+                              text=True, encoding='utf-8', errors='ignore')
+    except subprocess.TimeoutExpired:
+        record('coverage', False, 'timeout')
+        return
+    if proc.returncode != 0:
+        record('coverage', False, (proc.stdout or '')[-120:])
+        return
+    report_path = ROOT / '规则资产' / '武将覆盖报表.json'
+    import json as _json
+    report = _json.loads(report_path.read_text(encoding='utf-8'))
+    by_id = {row['id']: row for row in report.get('generals') or []}
+    missing = [gid for gid in standard if by_id.get(gid, {}).get('state') != 'FULL_IR']
+    stats = report.get('stats') or {}
+    ok = not missing and stats.get('full_ir', 0) >= 18
+    record('coverage', ok,
+           f"标准武将缺失: {missing}" if missing
+           else f"full_ir={stats.get('full_ir')} partial={stats.get('partial_ir')}")
+
+
 def check_hygiene():
     base = ROOT / '对局记录'
     sessions = [p for p in base.iterdir() if p.is_dir()] if base.exists() else []
@@ -214,6 +242,7 @@ def main():
     check_tests()
     check_engine()
     check_assets()
+    check_coverage()
     check_soak(args.frames)
     check_replay(max(60, args.frames * 2))
     check_hygiene()
