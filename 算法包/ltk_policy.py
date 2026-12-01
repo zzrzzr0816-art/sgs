@@ -286,7 +286,8 @@ class Policy:
         actions = la.get('actions') or []
         if command in ('PlayCard',):
             if (os.environ.get('SGS_ALGO_AI') == '1' or view.team == 1
-                    or (os.environ.get('SGS_SEAT1_AI') == '1' and view.seat == 1)):
+                    or (os.environ.get('SGS_SEAT1_AI') == '1' and view.seat == 1)
+                    or (os.environ.get('SGS_SEAT4_AI') == '1' and view.seat == 4)):
                 # 2/3 号位 AI 本身更强，避免负收益覆盖
                 ai_only = self._ai(client, seat, command)
                 if ai_only:
@@ -540,7 +541,7 @@ class Policy:
         if view.focus_target() == target:
             priority += 0.8
         # 1/4 队的 1 号位先手：优先压 2 号，别让他带着 2、3 连动滚起来
-        if view.team == 0 and view.seat == 1 and target == 2 and (1 - p_resp) > 0.2:
+        if view.team == 0 and view.seat == 1 and target == 3 and (1 - p_resp) > 0.2:
             priority += 1.2
         risk = view.damage_risk(target) + view.target_risk(target)
         value = HP_VALUE * profile.damage * (1 - p_resp) - risk + priority

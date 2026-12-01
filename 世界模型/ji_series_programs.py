@@ -6,6 +6,49 @@ CATEGORY = ref('event.payload.card_view.category')
 SLASH = ['杀', '火杀', '雷杀']
 
 PROGRAMS = {
+    # 张春华 绝决：锁定技，任意角色回合结束时，若你本回合失去过所有手牌，
+    # 令一名角色失去1点体力。
+    'ji.zhangchunhua.juejue': {
+        'listeners': [
+            {'stage': 'AFTER_CARD_MOVE', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'JUEJUE_WATCH'}]},
+            {'stage': 'TURN_END', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'JUEJUE_RESOLVE'}]},
+        ],
+    },
+    # 张春华 情逝：每回合限两次，你对其他角色或其对您使用牌且目标唯一时，
+    # 弃置你与其各X张牌（不足全弃）；若该牌造成伤害，你摸X张。
+    'ji.zhangchunhua.qingshi': {
+        'listeners': [
+            {'stage': 'TARGET_CONFIRMED', 'optional': True,
+             'limit': 2, 'limit_scope': 'TURN',
+             'when': expr('QINGSHI_READY'),
+             'effects': [{'op': 'QINGSHI'}]},
+            {'stage': 'AFTER_DAMAGE', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'QINGSHI_DRAW'}]},
+        ],
+    },
+    # 张春华 清绝：限定技，进入濒死时回复体力至1点并跳过下个摸牌阶段。
+    'ji.zhangchunhua.qingjue': {
+        'limited': True, 'limit': 1, 'limit_scope': 'MATCH',
+        'listeners': [
+            {'stage': 'DYING_ENTER', 'optional': True,
+             'persistent_rule': True,
+             'when': expr('EQ', TARGET, OWNER),
+             'effects': [{'op': 'JCH_QINGJUE'}]},
+            {'stage': 'PHASE_START_DRAW', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', SOURCE, OWNER),
+             'effects': [{'op': 'JCH_QINGJUE_SKIP'}]},
+        ],
+    },
+
     # 荀攸 帷谟：游戏开始时摸游戏人数张牌（至多3），并将等量手牌置于武将牌上
     # 称为“帷谟”；当帷谟牌或手牌数变化后若二者数量相同，摸一张（回合2/轮4限）
     # 或（回合内）获得一张帷谟牌。

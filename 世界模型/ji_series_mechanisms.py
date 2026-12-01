@@ -161,7 +161,137 @@ def lance(rt, w, ctx, sid, node):
         w._active_skill_use_permission = previous
 
 
-EFFECTS = {'WEIMO_ARM': weimo_arm, 'WEIMO_INIT': weimo_init,
+def _zhangchunhua_state(w, owner):
+    return w.players[owner].character.skill_state.setdefault('zhangchunhua', {})
+
+
+def juejue_watch(rt, w, ctx, sid, node):
+    """绝决：记录本回合是否曾失去所有手牌。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    payload = event.payload or {}
+    origin = payload.get('from') or {}
+    touched = any(len(info) > 1 and info[1] == owner
+                  for info in origin.values()
+                  if isinstance(info, (list, tuple)))
+    if not touched:
+        return
+    if w.cards_in(owner, '手牌'):
+        return
+    state = _zhangchunhua_state(w, owner)
+    state['emptied_turn'] = w.turn_state['number']
+
+
+def juejue_resolve(rt, w, ctx, sid, node):
+    """绝决：任意角色回合结束时，若你本回合失去过所有手牌，令一名角色失去1点体力。"""
+    owner = ctx['owner']
+    if not w.players[owner].alive:
+        return
+    state = _zhangchunhua_state(w, owner)
+    if state.get('emptied_turn') != w.turn_state['number']:
+        return
+    state['emptied_turn'] = None
+    candidates = [pid for pid in w.seat_order if w.players[pid].alive]
+    if not candidates:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=candidates)
+    if target not in candidates:
+        raise RuleError('绝决 requires a living character')
+    w.lose_hp(target, 1, source=owner)
+
+
+def qingshi_ready(w, ctx, args):
+    owner = ctx['owner']
+    event = ctx['event']
+    use_id = (event.payload or {}).get('use_id')
+    use_event = next((e for e in w.events if e.event_id == use_id), None)
+    if use_event is None:
+        return False
+    targets = use_event.payload.get('targets') or []
+    if len(targets) != 1:
+        return False
+    source = use_event.source
+    target = targets[0]
+    if source == owner and target != owner:
+        return True
+    if target == owner and source != owner:
+        return True
+    return False
+
+
+def qingshi(rt, w, ctx, sid, node):
+    """情逝：弃置你与其各X张牌（不足全弃）；若此牌造成伤害，你摸X张。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    use_id = (event.payload or {}).get('use_id')
+    use_event = next((e for e in w.events if e.event_id == use_id), None)
+    if use_event is None:
+        return
+    targets = use_event.payload.get('targets') or []
+    if len(targets) != 1:
+        return
+    other = targets[0] if use_event.source == owner else use_event.source
+    if other == owner or other not in w.players:
+        return
+    x = max(1, w.players[owner].max_hp - w.players[owner].hp)
+    for pid in (owner, other):
+        pool = w.cards_in_zones(pid, ['HAND', 'EQUIPMENT'])
+        count = min(x, len(pool))
+        if count <= 0:
+            continue
+        answer = choose(w, ctx, sid, 'select_cards', choice_owner=pid,
+                        target=pid, candidates=pool, min=count, max=count)
+        cards = answer.get('cards') if isinstance(answer, dict) else None
+        if not isinstance(cards, list) or len(cards) != count                 or not set(cards) <= set(pool):
+            raise RuleError('情逝 requires discarding the allotted cards')
+        w.move_cards(cards, Zone.DISCARD_PILE, None, reason='discard',
+                     actor=owner, source_skill=sid)
+    state = _zhangchunhua_state(w, owner)
+    state['pending_use'] = use_id
+    state['pending_x'] = x
+
+
+def qingshi_draw(rt, w, ctx, sid, node):
+    """情逝：该牌造成伤害后，你摸X张牌。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    state = _zhangchunhua_state(w, owner)
+    use_id = state.get('pending_use')
+    if not use_id:
+        return
+    if (event.payload or {}).get('card_use') != use_id:
+        return
+    x = int(state.get('pending_x') or 0)
+    state['pending_use'] = None
+    state['pending_x'] = 0
+    if x > 0 and w.players[owner].alive:
+        w.draw(owner, x, reason='qingshi')
+
+
+def qingjue(rt, w, ctx, sid, node):
+    """清绝：濒死时回复体力至1点，并跳过下个摸牌阶段。"""
+    owner = ctx['owner']
+    player = w.players[owner]
+    if player.hp < 1:
+        w.recover(owner, 1 - player.hp, source=owner)
+    state = _zhangchunhua_state(w, owner)
+    state['skip_draw'] = True
+
+
+def qingjue_skip(rt, w, ctx, sid, node):
+    """清绝：跳过下个摸牌阶段。"""
+    owner = ctx['owner']
+    state = _zhangchunhua_state(w, owner)
+    if not state.get('skip_draw'):
+        return
+    state['skip_draw'] = False
+    w.skip_current_phase(owner, skill=sid)
+
+
+EFFECTS = {'JUEJUE_WATCH': juejue_watch, 'JUEJUE_RESOLVE': juejue_resolve,
+           'QINGSHI': qingshi, 'QINGSHI_DRAW': qingshi_draw,
+           'JCH_QINGJUE': qingjue, 'JCH_QINGJUE_SKIP': qingjue_skip,
+           'WEIMO_ARM': weimo_arm, 'WEIMO_INIT': weimo_init,
            'WEIMO_WATCH': weimo_watch,
            'LANCE': lance}
-EXPRESSIONS = {}
+EXPRESSIONS = {'QINGSHI_READY': qingshi_ready}

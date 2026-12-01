@@ -1760,3 +1760,57 @@ def test_qiaoshuo_jie_lose_ends_phase_and_exempts_tricks():
                  if world.effective(uid, "category", "P1") == "锦囊牌")
     assert tricks >= 0
     assert world.hand_limit_count("P1") == len(hand) - tricks
+
+
+ZHANGCHUNHUA_JI = "极/才/极张春华"
+
+
+def test_round28_model_installed():
+    model = json.loads((ROOT / "武将建模" / (ZHANGCHUNHUA_JI + ".source.json"))
+                       .read_text(encoding="utf-8"))
+    assert model["execution_status"] == "EXECUTABLE"
+    assert [s["name"] for s in model["skills"]] == ["绝决", "情逝", "清绝"]
+    for skill in model["skills"]:
+        assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_juejue_loses_hp_after_hand_emptied():
+    world = setup(ZHANGCHUNHUA_JI, phase=None)
+    sid = _sid(world, "P1", "绝决")
+    hand = list(world.cards_in("P1", "手牌"))
+    world.command("move_cards", uids=hand, zone="DISCARD_PILE",
+                  reason="discard")
+    p2_hp = world.players["P2"].hp
+    world.command("end_turn", skill_choices={"P1:" + sid: ["P2"]})
+    assert world.players["P2"].hp == p2_hp - 1
+
+
+def test_qingshi_discards_and_draws_on_damage():
+    world = setup(ZHANGCHUNHUA_JI)
+    world.players["P1"].hp = 2
+    sid = _sid(world, "P1", "情逝")
+    slash = next(uid for uid, c in world.cards.items()
+                 if c.printed_name == "杀")
+    world.command("move_cards", uids=[slash], zone="HAND", owner="P1")
+    p1_cards = world.cards_in("P1", "手牌")
+    p2_cards = world.cards_in("P2", "手牌")
+    p2_hp = world.players["P2"].hp
+    world.command("use_card", player="P1", uid=slash, targets=["P2"],
+                  skill_choices={"P1:" + sid: [True, {"cards": p1_cards[:1]}],
+                                 "P2:" + sid: [{"cards": p2_cards[:1]}]})
+    while True:
+        pending = [x for x in world.response_windows if x.result is None]
+        if not pending:
+            break
+        world.command("respond", window_id=pending[0].window_id)
+    assert world.players["P2"].hp == p2_hp - 1
+
+
+def test_qingjue_dying_recover_and_skip_draw():
+    world = setup(ZHANGCHUNHUA_JI, phase=None)
+    sid = _sid(world, "P1", "清绝")
+    world.command("damage", source="P2", target="P1", amount=10,
+                  skill_choices={"P1:" + sid: [True]})
+    assert world.players["P1"].hp == 1
+    state = world.players["P1"].character.skill_state.get("zhangchunhua") or {}
+    assert state.get("skip_draw") is True
