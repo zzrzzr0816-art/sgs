@@ -1,0 +1,82 @@
+# 规则资产（Phase 1）
+
+本目录是从 **FreeKill / 新月杀（GPLv3）** 中提取并“重新表达”的**规则事实**，用于我方自研引擎与 Skill IR 的迁移基线。
+
+> 合规说明：这里只保存规则事实的结构化数据（卡牌类型、武将属性、技能触发时机等），**不包含 FreeKill 的 Lua 实现代码、美术/音频/文本资产**。运行 FreeKill 仍作为独立进程的“对照/裁判”使用。
+
+## 文件
+
+| 文件 | 内容 |
+|---|---|
+| `cards.json` | 卡牌：id、类型（basic/trick/equip）、关联技能、是否伤害牌/被动、衍生牌标记、中文名 |
+| `generals.json` | 武将：id、势力、体力上限、技能列表、中文名 |
+| `skills.json` | 技能：id、触发事件列表（`fk.Event*` 名称）、频率、中文名 |
+| `translations.json` | 中文翻译表（键 → 文本），来自 `Fk:loadTranslationTable` |
+| `report.json` | 提取统计与告警（缺失引用的技能等） |
+
+所有文件带版本标记：`"freekill-assets/1": true`，items 为 id → 记录。
+
+## 字段约定
+
+### cards.json
+```json
+{
+  "id": "slash",
+  "name": "slash",
+  "derived": false,
+  "type": "basic",            // basic | trick | equip
+  "skill": "slash_skill",     // 关联技能 id（可空）
+  "sub_type": null,
+  "is_damage_card": true,
+  "is_passive": null,
+  "damage_type": "fk.NormalDamage",
+  "name_zh": "杀",
+  "source_file": "研究资料/.../standard_cards/pkg/init.lua"
+}
+```
+
+### generals.json
+```json
+{
+  "id": "guanyu",
+  "kingdom": "shu",
+  "max_hp": 4,
+  "skills": ["wusheng"],
+  "name_zh": "关羽",
+  "source_file": "研究资料/.../generals.lua"
+}
+```
+
+### skills.json
+```json
+{
+  "id": "wusheng",
+  "events": ["EventPhaseStart", "EventCardUseEffect"],
+  "frequency": null,           // Compulsory / Limited / Wake 等（可空）
+  "name_zh": "武圣",
+  "source_file": "研究资料/.../skills/wusheng.lua"
+}
+```
+
+## 重新生成与校验
+
+```powershell
+python -X utf8 脚本\资产\extract_freekill_assets.py
+python -X utf8 脚本\资产\validate_assets.py
+```
+
+校验内容：版本标记、数量阈值（cards≥150 / generals≥500 / skills≥3500 / translations≥20000）、id 一致、类型合法、武将体力合法、技能字段结构。
+
+## 当前提取结果
+
+```
+cards: 224 | generals: 640 | skills: 4343 | translations: 34830
+武将中文名覆盖: 640/640 | 技能中文名覆盖: 4295/4343
+技能引用缺失: 24（0.5%，上游存在动态生成技能，Phase 2 再补）
+```
+
+## 后续（Phase 2/3）
+
+1. 把 `skills.json` 升级为完整 **Skill IR**（时机 Event/Window/Query、条件、费用、目标、效果、持续、计次）；
+2. 实现自研 Python 核心引擎，与 FreeKill 做差分测试（同 seed/同动作 → 状态对比）；
+3. Skill IR Runtime Compiler：新武将/新机制由我们自己的 IR 驱动。

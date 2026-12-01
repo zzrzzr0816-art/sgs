@@ -173,6 +173,22 @@ def check_replay(frames=180):
     record('replay', ok, ok_line.strip()[:110] or text.strip()[-110:])
 
 
+def check_assets():
+    """规则资产（Phase 1）必须存在且通过校验。"""
+    try:
+        proc = subprocess.run([sys.executable, '-X', 'utf8',
+                               r'脚本/资产/validate_assets.py'],
+                              cwd=str(ROOT), capture_output=True, timeout=180,
+                              text=True, encoding='utf-8', errors='ignore')
+    except subprocess.TimeoutExpired:
+        record('assets', False, 'timeout')
+        return
+    text = (proc.stdout or '').strip().splitlines()
+    counts = next((line.strip() for line in text if '"counts"' in line), '')
+    ok = proc.returncode == 0 and 'PASS' in (proc.stdout or '')
+    record('assets', ok, counts or (text[-1] if text else ''))
+
+
 def check_hygiene():
     base = ROOT / '对局记录'
     sessions = [p for p in base.iterdir() if p.is_dir()] if base.exists() else []
@@ -194,6 +210,7 @@ def main():
     check_compile()
     check_tests()
     check_engine()
+    check_assets()
     check_soak(args.frames)
     check_replay(max(60, args.frames * 2))
     check_hygiene()
