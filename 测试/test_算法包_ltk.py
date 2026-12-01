@@ -122,6 +122,22 @@ def test_hybrid_keeps_engine_when_ours_weak():
     assert out['card']['name'] == '无中生有', out
 
 
+def test_seat_value_orders_four_over_one():
+    from 算法包.positions import seat_score
+    assert seat_score(4) > seat_score(1)
+    assert seat_score(2) == seat_score(3)
+
+
+def test_kill_prefers_higher_seat_value():
+    hand = [card(24, '杀', number=6)]
+    state = make_state(hand=hand, enemy_hp={2: 3, 3: 3})
+    view = View(state, 1)
+    view.archetype = lambda seat: {'tags': {}, 'quality': {}, 'primary': 'generalist'}
+    view.seat_value = lambda seat: 0.9 if seat == 3 else 0.2
+    out = Policy()._play(view, [legal(hand[0], targets=[2]), legal(hand[0], targets=[3])])
+    assert out['targets'] == [3], out
+
+
 def test_damage_quality_ranks_stronger_skill_higher():
     from 算法包.archetypes import classify
     strong = {'name': '强', 'executable_ir': {

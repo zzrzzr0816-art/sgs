@@ -148,6 +148,12 @@ class View:
             cache[seat] = classify(runtime_skills(name))
         return cache[seat]
 
+    def seat_value(self, seat):
+        """座次价值：1 先手、2/3 连招、4 起手 5 张且后手。"""
+        from .positions import seat_score
+        arch = self.archetype(seat)
+        return seat_score(seat, arch.get('tags'), arch.get('quality'))
+
     def play_phase_value(self, seat):
         from .triggers import listeners, norm_stage, runtime_skills
         player = self.players.get(seat) or {}
@@ -386,7 +392,7 @@ class Policy:
             dmg = 1 + (1 if (view.players.get(view.seat) or {}).get('drunk') else 0)
             risk = view.damage_risk(target) + view.target_risk(target)
             arch = view.archetype(target)
-            priority = threat_of(arch)
+            priority = threat_of(arch) + 0.4 * view.seat_value(target)
             value = HP_VALUE * dmg * (1 - p_dodge) - risk + priority
             # 斩杀价值：这一刀能把目标打到 0
             if hp <= dmg:
@@ -496,7 +502,7 @@ class Policy:
             if name == '乐不思蜀':
                 phase_value = view.play_phase_value(target)
                 arch = view.archetype(target)
-                phase_value += 0.5 * max(0.0, threat_of(arch))
+                phase_value += 0.5 * max(0.0, threat_of(arch)) + 0.3 * view.seat_value(target)
                 value = 0.75 * (phase_value + 1.0)
                 reason = f'乐{target}: 断出牌阶段价值{phase_value:.1f}（判定逃脱约25%）'
             else:

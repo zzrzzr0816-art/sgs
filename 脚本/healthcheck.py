@@ -60,6 +60,7 @@ def check_tests():
               '测试/test_skill_ir.py', '测试/test_general_coverage.py',
               '测试/test_card_needs.py', '测试/test_ir_conversion.py',
               '测试/test_mini_pool.py', '测试/test_mini_models.py',
+              '测试/test_official_adjustments.py',
               '测试/test_standard_models.py']
     try:
         proc = subprocess.run([sys.executable, '-m', 'pytest', *suites, '-q'],
@@ -261,6 +262,41 @@ def check_mini_pool():
            f"exec_est={mini.get('executable_estimate')}")
 
 
+def check_official_adjustments():
+    """官方公告技能调整门禁：公告可追溯、文本已应用、过期建模被标记。"""
+    for script in (r'脚本/资产/应用官方技能调整.py',
+                   r'脚本/资产/建模一致性检查.py'):
+        try:
+            proc = subprocess.run([sys.executable, '-X', 'utf8', script],
+                                  cwd=str(ROOT), capture_output=True,
+                                  timeout=300, text=True, encoding='utf-8',
+                                  errors='ignore')
+        except subprocess.TimeoutExpired:
+            record('official_adjustments', False, f'{script} timeout')
+            return
+        if proc.returncode != 0:
+            record('official_adjustments', False,
+                   f'{script}: {(proc.stdout or "")[-100:]}')
+            return
+    import json as _json
+    adjustments = _json.loads((ROOT / '规则资产' / '官方技能调整.json')
+                              .read_text(encoding='utf-8'))
+    report = _json.loads((ROOT / '规则资产' / '建模一致性报告.json')
+                         .read_text(encoding='utf-8'))
+    items = adjustments.get('adjustments') or []
+    stale = report.get('stale') or []
+    stale_ids = {row.get('template_id') for row in stale}
+    changed_generals = {row.get('general') for row in items
+                        if row.get('status') == 'pending'}
+    ok = (bool(items)
+          and all(row.get('source_urls') for row in items)
+          and len(stale) <= 10
+          and changed_generals <= stale_ids)
+    record('official_adjustments', ok,
+           f"公告={len(items)} 已应用文本={len(changed_generals)} "
+           f"待重建建模={len(stale)}")
+
+
 def check_mini_models():
     """小程序武将建模执行层门禁（自有世界模型资产）。"""
     try:
@@ -347,6 +383,7 @@ def main():
     check_card_needs()
     check_mini_pool()
     check_mini_models()
+    check_official_adjustments()
     check_soak(args.frames)
     check_replay(max(60, args.frames * 2))
     check_hygiene()

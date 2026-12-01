@@ -15,6 +15,30 @@ ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / '规则资产'
 
 
+def _official_adjustments_section() -> dict:
+    adj_path = ASSETS / '官方技能调整.json'
+    app_path = ASSETS / '官方调整应用报告.json'
+    con_path = ASSETS / '建模一致性报告.json'
+    if not adj_path.exists():
+        return {}
+    payload = json.loads(adj_path.read_text(encoding='utf-8'))
+    items = payload.get('adjustments') or []
+    applied = []
+    if app_path.exists():
+        applied = json.loads(app_path.read_text(encoding='utf-8')).get('applied') or []
+    stale = []
+    if con_path.exists():
+        stale = json.loads(con_path.read_text(encoding='utf-8')).get('stale') or []
+    return {
+        'total': len(items),
+        'pending': sum(1 for row in items if row.get('status') == 'pending'),
+        'already_applied': sum(1 for row in items
+                               if row.get('status') == 'already_applied'),
+        'applied_now': len(applied),
+        'stale_models': [row.get('template_id') for row in stale],
+    }
+
+
 def _execution_section() -> dict:
     path = ASSETS / '小程序建模覆盖.json'
     if not path.exists():
@@ -125,6 +149,7 @@ def main() -> int:
             .get('inferred_only'),
         },
         'model_execution': _execution_section(),
+        'official_adjustments': _official_adjustments_section(),
         'freekill_match': {
             'matched_generals': len(matched_generals),
             'unmatched_generals': len(unmatched_generals),

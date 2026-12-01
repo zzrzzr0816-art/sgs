@@ -4,10 +4,10 @@
  "stats": {
   "generals": 351,
   "skill_segments": 706,
-  "entries": 681,
+  "entries": 682,
   "inherited_from_freekill": 246,
-  "inferred_only": 435,
-  "variant_entries": 195
+  "inferred_only": 436,
+  "variant_entries": 197
  },
  "skills": [
   {
@@ -6600,7 +6600,7 @@
    }
   },
   {
-   "id": "献州",
+   "id": "献州#一将/将4",
    "name_zh": "献州",
    "type": "ACTIVE",
    "timings": [
@@ -6611,6 +6611,22 @@
    "source": "mini-program-source",
    "mini_pack": "一将/将4",
    "mini_general": "蔡夫人",
+   "effect": {
+    "kind": "mini___"
+   }
+  },
+  {
+   "id": "献州#界限/将4界",
+   "name_zh": "献州",
+   "type": "ACTIVE",
+   "timings": [
+    "CardUse"
+   ],
+   "frequency": "NONE",
+   "description_zh": "限定技，出牌阶段，你可以将装备区里的所有牌交给一名其他角色，然后你回复X点体力，并令该角色对其攻击范围内的至多X名角色各造成1点伤害（X为你以此法交给该角色的牌的数量）。",
+   "source": "mini-program-source",
+   "mini_pack": "界限/将4界",
+   "mini_general": "界蔡夫人",
    "effect": {
     "kind": "mini___"
    }
@@ -7297,7 +7313,7 @@
     "CardUse"
    ],
    "frequency": "ONCE_PER_TURN",
-   "description_zh": "出牌阶段限一次，你可以选择至少两名其他角色并弃置X张牌（X为你选择的角色数-2），然后他们依次对逆时针最近座次的另一名“离间”目标角色视为使用一张【决斗】。",
+   "description_zh": "出牌阶段限一次，你可以选择至少两名其他角色，令他们依次对逆时针最近座次的另一名“离间”目标角色视为使用一张【决斗】，且你可以令其中一名男性角色于结算中视为拥有技能【无双】。",
    "source": "mini-program-source",
    "mini_pack": "限定/谋",
    "mini_general": "谋貂蝉",
@@ -8965,7 +8981,7 @@
     "GameStart"
    ],
    "frequency": "NONE",
-   "description_zh": "游戏开始时，你可令一名其他角色获得“覆胤”标记。拥有“覆胤”标记的角色跳过其每回合的首个摸牌阶段。你的摸牌阶段，多摸两张牌，若场上有“覆胤”标记，你从这些牌中交给拥有此标记的角色两张牌。",
+   "description_zh": "游戏开始时，你可令一名其他角色获得“覆胤”标记。拥有“覆胤”标记的角色跳过其每回合的首个摸牌阶段。你的摸牌阶段，多摸三张牌，若场上有“覆胤”标记，你从这些牌中交给拥有此标记的角色X张牌（X为其本轮摸牌阶段基础摸牌数）。",
    "source": "mini-program-source",
    "mini_pack": "极/权",
    "mini_general": "极何太后",
@@ -10464,13 +10480,13 @@
   {
    "id": "闭月#限定/谋",
    "name_zh": "闭月",
-   "type": "LOCKED",
+   "type": "ACTIVE",
    "timings": [
     "PhaseEnd",
     "Damaged"
    ],
-   "frequency": "COMPULSORY",
-   "description_zh": "锁定技，结束阶段，你摸X张牌。（X为本回合受到伤害的角色数+1，至多为4）",
+   "frequency": "NONE",
+   "description_zh": "结束阶段，你可以摸X+1张牌并令一名其他角色弃置X张牌（X为本回合受到伤害的角色数，至少为1且至多为4）。",
    "source": "mini-program-source",
    "mini_pack": "限定/谋",
    "mini_general": "谋貂蝉",
