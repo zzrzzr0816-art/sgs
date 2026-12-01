@@ -33,11 +33,29 @@ def load(name: str) -> dict:
     return json.loads((ASSETS / name).read_text(encoding='utf-8')).get('items') or {}
 
 
+def resolve_alias(skill_id: str, skills_asset: dict, ir_skills: dict) -> str | None:
+    """包前缀变体技能 -> 已 IR 化的基础技能（要求触发事件集合一致）。"""
+    if skill_id in ir_skills:
+        return None
+    row = skills_asset.get(skill_id) or {}
+    events = tuple(sorted(row.get('events') or ()))
+    parts = skill_id.split('__')
+    for index in range(1, len(parts)):
+        candidate = '__'.join(parts[index:])
+        if candidate not in ir_skills:
+            continue
+        base = skills_asset.get(candidate) or {}
+        if tuple(sorted(base.get('events') or ())) == events:
+            return candidate
+    return None
+
+
 def main() -> int:
     generals = load('generals.json')
     skills_asset = load('skills.json')
     ir_payload = json.loads((ASSETS / '技能IR.json').read_text(encoding='utf-8'))
     ir_skills = {row['id']: row for row in ir_payload.get('skills') or []}
+    alias_count = {'resolved': 0, 'gave_up': 0}
 
     def runtime_status(skill_id: str) -> str:
         row = ir_skills.get(skill_id)
@@ -63,8 +81,16 @@ def main() -> int:
             pass
         entries = []
         for sid in skill_ids:
-            entries.append({'skill': sid, 'ir': sid in ir_skills,
-                            'runtime': runtime_status(sid)})
+            alias_of = None
+            if sid not in ir_skills:
+                alias_of = resolve_alias(sid, skills_asset, ir_skills)
+                if alias_of:
+                    alias_count['resolved'] += 1
+                else:
+                    alias_count['gave_up'] += 1
+            entries.append({'skill': sid, 'ir': sid in ir_skills or bool(alias_of),
+                            'alias_of': alias_of,
+                            'runtime': runtime_status(alias_of or sid)})
         covered = [e for e in entries if e['ir']]
         executable = [e for e in entries if e['runtime'] == 'EXECUTABLE']
         if not entries:
@@ -91,6 +117,8 @@ def main() -> int:
             'executable_coverage': round(len(executable) / max(1, len(entries)), 2),
         })
 
+    stats['alias_resolved'] = alias_count['resolved']
+    stats['alias_gave_up'] = alias_count['gave_up']
     report = {
         'schema': REPORT_VERSION,
         'stats': stats,

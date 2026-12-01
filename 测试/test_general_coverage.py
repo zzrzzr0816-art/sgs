@@ -32,7 +32,7 @@ def test_report_schema_and_stats():
     stats = report['stats']
     assert stats['generals'] >= 1500
     assert stats['full_ir'] + stats['partial_ir'] + stats['no_ir'] == stats['generals']
-    assert stats['full_ir'] >= 18
+    assert stats['full_ir'] >= 30
 
 
 def test_standard_generals_fully_ir_covered():
@@ -46,3 +46,31 @@ def test_standard_generals_fully_ir_covered():
 def test_ir_skill_count():
     report = _report()
     assert report.get('ir_skills', 0) >= 30
+
+
+def test_alias_resolution():
+    report = _report()
+    by_id = {row['id']: row for row in report['generals']}
+    # 包前缀变体且事件集一致 -> 解析到基础技能
+    ex = None
+    for row in report['generals']:
+        for entry in row['skills']:
+            if entry['skill'] == 'ex__jianxiong':
+                ex = entry
+                break
+        if ex:
+            break
+    assert ex is not None, '资产里没有 ex__jianxiong'
+    assert ex.get('alias_of') == 'jianxiong'
+    # 事件集不一致（mini__jianxiong 的 Damage vs 基础 Damaged）不能误判
+    mini = None
+    for row in report['generals']:
+        for entry in row['skills']:
+            if entry['skill'] == 'mini__jianxiong':
+                mini = entry
+                break
+        if mini:
+            break
+    if mini is not None:
+        assert mini.get('alias_of') is None
+    assert report['stats'].get('alias_resolved', 0) >= 30
