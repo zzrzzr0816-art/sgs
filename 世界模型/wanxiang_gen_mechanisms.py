@@ -124,7 +124,171 @@ def qinguo_heal(rt, w, ctx, sid, node):
         w.recover(owner, 1, source=owner)
 
 
+def daigong(rt, w, ctx, sid, node):
+    """怠攻：受到伤害时展示所有手牌，令伤害来源选择交牌或防止此伤害。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    hand = list(w.cards_in(owner, '手牌'))
+    reveal = w._new('CARD_REVEAL', source=owner,
+                    payload={'cards': list(hand), 'visible_to': list(w.players),
+                             'hand_owner': owner, 'full_hand': True}, skill=sid)
+    w._stage(reveal, 'CARD_REVEALED')
+    w._end(reveal)
+    source = getattr(event, 'source', None)
+    options = [{'mode': 2}]
+    qualifying = []
+    if source in w.players and w.players[source].alive:
+        suits = {w.effective(uid, 'suit', owner) for uid in hand}
+        qualifying = [uid for uid in w.cards_in_zones(source, ['HAND', 'EQUIPMENT'])
+                      if w.effective(uid, 'suit', source) not in suits]
+        if qualifying:
+            options.insert(0, {'mode': 1, 'count': len(qualifying)})
+    answer = choose(w, ctx, sid, 'choose_mode', choice_owner=source or owner,
+                    options=options)
+    mode = answer.get('mode') if isinstance(answer, dict) else None
+    if mode == 1 and qualifying:
+        uid = choose(w, ctx, sid, 'select_skill_card', choice_owner=source,
+                     candidates=qualifying)
+        if uid not in qualifying:
+            raise RuleError('怠攻 requires a card of a missing suit')
+        w.move_cards([uid], Zone.HAND, owner, reason='skill_gain',
+                     actor=owner, source_skill=sid)
+    elif mode == 2:
+        event.cancelled = True
+        event.payload['final_amount'] = 0
+    else:
+        raise RuleError('怠攻 requires mode 1 or mode 2')
+
+
+def zhaoxin_place(rt, w, ctx, sid, node):
+    """昭心：将任意张牌置于武将牌上称为“望”（总数不超过3），然后摸等量牌。"""
+    owner = ctx['owner']
+    cards = list(ctx['args'].get('cards') or [])
+    state = w.players[owner].character.skill_state.setdefault('zhaoxin', {})
+    zoned = w.cards_in_zones(owner, ['SPECIAL_ZONE'])
+    state['cards'] = [uid for uid in state.get('cards', []) if uid in zoned]
+    if not cards:
+        return
+    if len(state['cards']) + len(cards) > 3:
+        raise RuleError('昭心 requires at most 3 望 in total')
+    w.move_cards(cards, Zone.SPECIAL_ZONE, owner, reason='zhaoxin',
+                 actor=owner, source_skill=sid)
+    state['cards'].extend(cards)
+    w.draw(owner, len(cards), reason='zhaoxin')
+
+
+def zhaoxin_trigger(w, ctx, args):
+    owner = ctx['owner']
+    if w.phase_state.get('phase') != 'DRAW':
+        return False
+    actor = w.turn_state.get('actor')
+    if actor is None or actor not in w.players or not w.players[actor].alive:
+        return False
+    zoned = w.cards_in_zones(owner, ['SPECIAL_ZONE'])
+    state = w.players[owner].character.skill_state.get('zhaoxin') or {}
+    if state.get('draw_phase') == w.phase_state.get('number'):
+        return False
+    if not any(uid in zoned for uid in state.get('cards', [])):
+        return False
+    if actor == owner:
+        return True
+    return w.distance(owner, actor) <= w.attack_range(owner)
+
+
+def zhaoxin_gain(rt, w, ctx, sid, node):
+    """昭心：其可以获得一张“望”，然后你可以对其造成1点伤害。"""
+    owner = ctx['owner']
+    actor = w.turn_state.get('actor')
+    if actor is None or actor not in w.players or not w.players[actor].alive:
+        return
+    zoned = w.cards_in_zones(owner, ['SPECIAL_ZONE'])
+    state = w.players[owner].character.skill_state.setdefault('zhaoxin', {})
+    state['cards'] = [uid for uid in state.get('cards', []) if uid in zoned]
+    if not state['cards']:
+        return
+    state['draw_phase'] = w.phase_state.get('number')
+    answer = choose(w, ctx, sid, 'choose_mode', choice_owner=actor,
+                    target=actor, options=[{'mode': 'gain'}, {'mode': 'skip'}])
+    if (answer.get('mode') if isinstance(answer, dict) else None) != 'gain':
+        return
+    uid = state['cards'].pop(0)
+    w.move_cards([uid], Zone.HAND, actor, reason='zhaoxin_gain',
+                 actor=actor, source_skill=sid)
+    reply = choose(w, ctx, sid, 'choose_mode',
+                   options=[{'mode': 'damage'}, {'mode': 'skip'}])
+    if (reply.get('mode') if isinstance(reply, dict) else None) == 'damage':
+        w.damage(owner, actor, 1, skill=sid)
+
+
+def lueding(rt, w, ctx, sid, node):
+    """掠命：令目标选一个点数，判定：相同造成2点伤害；不同随机获得其一张牌。"""
+    owner = ctx['owner']
+    target = ctx['args'].get('target')
+    if target not in w.players or not w.players[target].alive or target == owner:
+        raise RuleError('掠命 requires another living character')
+    if len(w.cards_in(target, '装备区的牌')) >= len(w.cards_in(owner, '装备区的牌')):
+        raise RuleError('掠命 requires a target with fewer equipments')
+    answer = choose(w, ctx, sid, 'choose_mode', choice_owner=target,
+                    target=target,
+                    options=[{'rank': rank} for rank in range(1, 14)])
+    rank = answer.get('rank') if isinstance(answer, dict) else None
+    if not isinstance(rank, int) or not 1 <= rank <= 13:
+        raise RuleError('掠命 requires a rank 1-13')
+    result = w.judge(owner, purpose={'kind': 'skill', 'source_skill': sid})
+    if int((result or {}).get('rank') or 0) == rank:
+        w.damage(owner, target, 2, skill=sid)
+        return
+    pool = w.cards_in_zones(target, ['HAND', 'EQUIPMENT', 'JUDGE'])
+    if pool:
+        uid = w.rng.choice(sorted(pool))
+        w.move_cards([uid], Zone.HAND, owner, reason='skill_gain',
+                     actor=owner, source_skill=sid)
+
+
+SLOT_BY_CATEGORY = {'武器': 'weapon', '防具': 'armor',
+                    '坐骑（-1）': 'offensive_mount',
+                    '坐骑（+1）': 'defensive_mount'}
+
+
+def tujun(rt, w, ctx, sid, node):
+    """屯军：令一名角色随机使用牌堆中X张不同类型装备牌（不替换原装备）。"""
+    owner = ctx['owner']
+    target = ctx['args'].get('target')
+    if target not in w.players or not w.players[target].alive:
+        raise RuleError('屯军 requires a living character')
+    state = w.players[owner].character.skill_state.setdefault('tujun', {})
+    x = int(state.get('lueding_count') or 0)
+    if x <= 0:
+        return
+    deck = list(w.zones[('DRAW_PILE', None, None)])
+    placed = 0
+    for category, slot in SLOT_BY_CATEGORY.items():
+        if placed >= x:
+            break
+        if w.players[target].equipment_slots.get(slot):
+            continue
+        pool = [uid for uid in deck
+                if w.effective(uid, 'category', target) == category]
+        if not pool:
+            continue
+        uid = w.rng.choice(sorted(pool))
+        w.move_cards([uid], Zone.EQUIPMENT, target, reason='equip',
+                     actor=target, source_skill=sid)
+        w.players[target].equipment_slots[slot] = uid
+        placed += 1
+
+
+def lueding_count_update(rt, w, ctx, sid, node):
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.setdefault('tujun', {})
+    state['lueding_count'] = int(state.get('lueding_count') or 0) + 1
+
+
 EFFECTS = {'DUANFA': duanfa, 'YOUDI': youdi,
            'ZHIYAN_XU': zhiyan_xu, 'JIEWEI': jiewei,
-           'QINGUO_SLASH': qinguo_slash, 'QINGUO_HEAL': qinguo_heal}
-EXPRESSIONS = {'ZHIYAN_TARGETS': zhiyan_targets}
+           'QINGUO_SLASH': qinguo_slash, 'QINGUO_HEAL': qinguo_heal,
+           'DAIGONG': daigong, 'ZHAOXIN_PLACE': zhaoxin_place,
+           'ZHAOXIN_GAIN': zhaoxin_gain, 'LUEDING': lueding,
+           'LUEDING_COUNT': lueding_count_update, 'TUJUN': tujun}
+EXPRESSIONS = {'ZHIYAN_TARGETS': zhiyan_targets,
+               'ZHAOXIN_TRIGGER': zhaoxin_trigger}

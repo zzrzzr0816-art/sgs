@@ -248,9 +248,12 @@ class View:
         """团队集火目标：敌人中血量最低、座次价值最高者。"""
         if not self.enemies:
             return None
-        return min(self.enemies,
-                   key=lambda s: (int((self.players.get(s) or {}).get('hp') or 0),
-                                  -self.seat_value(s)))
+        def key(seat):
+            hp = int((self.players.get(seat) or {}).get('hp') or 0)
+            # 1/4 队先打 2 号：他是 2、3 连动里先手的那一个
+            first = 0 if (self.team == 0 and seat == 2) else 1
+            return (first, hp, -self.seat_value(seat))
+        return min(self.enemies, key=key)
 
     def rescue_prob(self, seat):
         team = (self.players.get(seat) or {}).get('team')

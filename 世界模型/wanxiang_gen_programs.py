@@ -2,6 +2,44 @@
 from .standard_runtime import ref, expr, OWNER, SOURCE, TARGET
 
 PROGRAMS = {
+    # 司马昭 怠攻：每回合限一次，受到伤害时展示手牌，令来源交一张你没有花色的牌，
+    # 或防止此伤害。
+    'myriad.simazhao.daigong': {
+        'listeners': [
+            {'stage': 'DAMAGE_RECEIVING', 'optional': True,
+             'limit': 1, 'limit_scope': 'TURN',
+             'when': expr('EQ', TARGET, OWNER),
+             'effects': [{'op': 'DAIGONG'}]},
+        ],
+    },
+    # 司马昭 昭心：出牌阶段限一次，将任意张牌置于武将牌上称为“望”（<=3）并摸等量；
+    # 你和你攻击范围内角色摸牌阶段结束后，其可获得一张“望”，然后你可以对其造成1点伤害。
+    'myriad.simazhao.zhaoxin': {
+        'active': True, 'limit': 1, 'limit_scope': 'PHASE',
+        'cards': {'zones': ['HAND', 'EQUIPMENT'], 'min': 1,
+                  'max': 'AVAILABLE'},
+        'effects': [{'op': 'ZHAOXIN_PLACE'}],
+        'listeners': [
+            {'stage': 'DRAW_END', 'optional': False, 'persistent_rule': True,
+             'when': expr('ZHAOXIN_TRIGGER'),
+             'effects': [{'op': 'ZHAOXIN_GAIN'}]},
+        ],
+    },
+    # 张济 掠命：出牌阶段限一次，令装备少于你的角色选点数，判定相同造成2点伤害，
+    # 否则随机获得其一张牌。
+    'myriad.zhangji.lueding': {
+        'active': True, 'limit': 1, 'limit_scope': 'PHASE',
+        'target': {'other': True},
+        'effects': [{'op': 'LUEDING'}, {'op': 'LUEDING_COUNT'}],
+    },
+    # 张济 屯军：限定技，令一名角色随机使用牌堆中X张不同类型的装备牌
+    # （X为发动掠命的次数）。
+    'myriad.zhangji.tujun': {
+        'active': True, 'limited': True, 'limit': 1, 'limit_scope': 'MATCH',
+        'target': {'living': True},
+        'effects': [{'op': 'TUJUN'}],
+    },
+
     # 星徐晃 治严：出牌阶段限一次，将手牌摸至体力上限；本阶段不能对其他角色使用牌。
     'myriad.xingxuhuang.zhiyan': {
         'active': True, 'limit': 1, 'limit_scope': 'PHASE',

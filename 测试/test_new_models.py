@@ -828,3 +828,83 @@ def test_zhiyi_tracks_basic_and_draws_option():
     world.command("start_phase", phase="FINISH",
                   skill_choices={"P1:" + sid: [{"mode": 2}]})
     assert len(world.cards_in("P1", "手牌")) == before + 1
+
+
+SIMAZHAO = "万象/艮/司马昭"
+ZHANGJI = "万象/艮/张济"
+
+
+def test_round13_models_installed():
+    for tid, names in ((SIMAZHAO, ["怠攻", "昭心"]),
+                       (ZHANGJI, ["掠命", "屯军"])):
+        model = json.loads((ROOT / "武将建模" / (tid + ".source.json"))
+                           .read_text(encoding="utf-8"))
+        assert model["execution_status"] == "EXECUTABLE"
+        assert [s["name"] for s in model["skills"]] == names
+        for skill in model["skills"]:
+            assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_daigong_source_gives_missing_suit_card():
+    world = setup(SIMAZHAO)
+    sid = _sid(world, "P1", "怠攻")
+    for pid in ("P1", "P2"):
+        if world.cards_in(pid, "手牌"):
+            world.command("move_cards", uids=world.cards_in(pid, "手牌"),
+                          zone="DISCARD_PILE", reason="discard")
+    heart = next(uid for uid, c in world.cards.items()
+                 if c.printed_suit == "heart")
+    spade = next(uid for uid, c in world.cards.items()
+                 if c.printed_suit == "spade")
+    world.command("move_cards", uids=[heart], zone="HAND", owner="P1")
+    world.command("move_cards", uids=[spade], zone="HAND", owner="P2")
+    hp_before = world.players["P1"].hp
+    world.command("damage", source="P2", target="P1", amount=1,
+                  skill_choices={"P1:" + sid: [True],
+                                 "P2:" + sid: [{"mode": 1}, spade]})
+    assert world.players["P1"].hp == hp_before - 1
+    assert spade in world.cards_in("P1", "手牌")
+
+
+def test_zhaoxin_place_and_gain():
+    world = setup(SIMAZHAO, phase="PLAY")
+    cards = world.cards_in("P1", "手牌")[:2]
+    before = len(world.cards_in("P1", "手牌"))
+    world.command("activate_skill", player="P1", skill="昭心", cards=cards)
+    assert len(world.cards_in("P1", "手牌")) == before   # 置2摸2
+    sid = _sid(world, "P1", "昭心")
+    world.command("end_phase")
+    world.command("end_turn")
+    world.command("start_turn", player="P2")
+    p2_before = len(world.cards_in("P2", "手牌"))
+    world.command("start_phase", phase="DRAW",
+                  skill_choices={"P2:" + sid: [{"mode": "gain"}],
+                                 "P1:" + sid: [{"mode": "skip"}]})
+    assert len(world.cards_in("P2", "手牌")) == p2_before + 3   # 摸2 + 望1
+
+
+def test_lueding_judgment_branch():
+    world = setup(ZHANGJI, phase="PLAY")
+    sword = pick(world, "青釭剑")
+    world.command("move_cards", uids=[sword], zone="EQUIPMENT", owner="P1")
+    sid = _sid(world, "P1", "掠命")
+    rank7 = next(uid for uid, c in world.cards.items() if c.printed_rank == 7)
+    world.command("move_cards", uids=[rank7], zone="DRAW_PILE", top=True)
+    hp_before = world.players["P2"].hp
+    world.command("activate_skill", player="P1", skill="掠命", target="P2",
+                  skill_choices={"P2:" + sid: [{"rank": 7}]})
+    assert world.players["P2"].hp == hp_before - 2
+
+
+def test_tujun_uses_equipment_cards():
+    world = setup(ZHANGJI, phase="PLAY")
+    sword = pick(world, "青釭剑")
+    world.command("move_cards", uids=[sword], zone="EQUIPMENT", owner="P1")
+    sid = _sid(world, "P1", "掠命")
+    rank = 3
+    card = next(uid for uid, c in world.cards.items() if c.printed_rank == rank)
+    world.command("move_cards", uids=[card], zone="DRAW_PILE", top=True)
+    world.command("activate_skill", player="P1", skill="掠命", target="P2",
+                  skill_choices={"P2:" + sid: [{"rank": rank}]})
+    world.command("activate_skill", player="P1", skill="屯军", target="P3")
+    assert world.cards_in("P3", "装备区的牌")
