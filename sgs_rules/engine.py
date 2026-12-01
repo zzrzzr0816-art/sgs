@@ -292,6 +292,18 @@ class Game:
                     player.hp = min(player.max_hp, player.hp + 1)
                     self._log({'event': 'skill', 'seat': seat,
                                'skill': skill_id, 'heal': 1})
+        elif kind == 'discard_then_virtual_duel':
+            self._check_skill_once(seat, skill_id)
+            if target_seat is None:
+                raise RuleError('双雄需要目标')
+            if not player.hand:
+                raise RuleError('双雄需要弃置一张手牌')
+            cost = player.hand.pop()
+            self.discard.append(cost)
+            self._after_hand_lost(player)
+            self._log({'event': 'skill', 'seat': seat, 'skill': skill_id,
+                       'target': target_seat})
+            self._resolve_duel(player, self.player(target_seat))
         elif kind == 'discard_then_duel_two':
             self._check_skill_once(seat, skill_id)
             if not player.hand:
@@ -445,6 +457,17 @@ class Game:
         self._drunk = {}
         self._skip_play = False
         skip_draw = False
+        # 神速：准备阶段跳过摸牌阶段，视为对一名敌人使用【杀】
+        shensu_skills = self.skills_by_seat.get(player.seat) or {}
+        if 'shensu' in shensu_skills:
+            skip_draw = True
+            enemies = [p for p in self.players
+                       if p.alive and p.team != player.team]
+            if enemies:
+                victim = min(enemies, key=lambda p: (p.hp, p.seat))
+                self._log({'event': 'trigger', 'skill': 'shensu',
+                           'seat': player.seat, 'target': victim.seat})
+                self._resolve_slash(player, victim)
         # 观星：准备阶段查看牌堆顶 5 张并确定性重排（桃/闪/杀优先）
         if 'guanxing' in (self.skills_by_seat.get(player.seat) or {}):
             count = 5
@@ -1365,6 +1388,21 @@ class Game:
             a, b = b, a
 
     def _ask_slash(self, player: Player) -> bool:
+        # 激将：主公技，向同队蜀势力角色借一张【杀】
+        if 'jijiang' in (self.skills_by_seat.get(player.seat) or {}):
+            for other in self.players:
+                if (other.alive and other.seat != player.seat
+                        and other.team == player.team
+                        and other.general.kingdom == 'shu'):
+                    for index, card in enumerate(other.hand):
+                        if card.card_id == 'slash':
+                            used = other.hand.pop(index)
+                            self.discard.append(used)
+                            self._after_hand_lost(other)
+                            self._log({'event': 'trigger', 'skill': 'jijiang',
+                                       'seat': player.seat,
+                                       'from': other.seat})
+                            return True
         for index, card in enumerate(player.hand):
             if card.card_id == 'slash':
                 used = player.hand.pop(index)

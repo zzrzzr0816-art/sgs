@@ -3151,16 +3151,16 @@
   {
    "id": "jijiang",
    "name_zh": "激将",
-   "type": "ACTIVE",
+   "type": "LOCKED",
    "timings": [
-    "CardUse"
+    "CardRespond"
    ],
-   "frequency": "ONCE_PER_TURN",
+   "frequency": "COMPULSORY",
    "effect": {
-    "kind": "auto_active_jijiang"
+    "kind": "lord_guard_ask_others_slash"
    },
-   "description_zh": "激将（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "主公技，当你需要使用或打出【杀】时，可令其他蜀势力角色打出一张【杀】。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {
@@ -3821,14 +3821,14 @@
    "name_zh": "神速",
    "type": "TRIGGER",
    "timings": [
-    "PhaseEnd"
+    "PhaseStart"
    ],
    "frequency": "NONE",
    "effect": {
-    "kind": "auto_shensu"
+    "kind": "skip_draw_virtual_slash"
    },
-   "description_zh": "神速（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "你可以跳过判定和摸牌阶段，视为对一名角色使用一张【杀】（简化为准备阶段直接结算）。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {
@@ -3849,17 +3849,16 @@
   {
    "id": "shuangxiong",
    "name_zh": "双雄",
-   "type": "TRIGGER",
+   "type": "ACTIVE",
    "timings": [
-    "PhaseStart",
-    "JudgeFinish"
+    "CardUse"
    ],
-   "frequency": "NONE",
+   "frequency": "ONCE_PER_TURN",
    "effect": {
-    "kind": "auto_shuangxiong"
+    "kind": "discard_then_virtual_duel"
    },
-   "description_zh": "双雄（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "出牌阶段限一次，你可以弃置一张手牌，对一名角色发起决斗。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {

@@ -1341,3 +1341,51 @@ def test_duanliang_black_card_as_supply_shortage():
     player.hand = [CardInstance('slash', 'spade', 7)]
     game.play_skill_card(1, 'slash', 2)
     assert any(c.card_id == 'supply_shortage' for c in target.judge)
+
+
+def test_shensu_skips_draw_and_virtual_slash():
+    game = _fixed_game(seed=261)
+    game.grant_skill(1, 'shensu')
+    player = game.player(1)
+    player.hand = []
+    enemy = game.player(2)
+    enemy.hand = []
+    hp_before = enemy.hp
+    game.deck = [CardInstance('peach', 'heart', i + 2) for i in range(3)]
+    game.start_turn()
+    assert enemy.hp == hp_before - 1   # 神速视为使用杀
+    assert len(player.hand) == 0       # 跳过摸牌
+
+
+def test_jijiang_borrows_slash_from_shu_ally():
+    game = _game_with(['liubei', 'caocao', 'zhaoyun', 'guanyu'], seed=262)
+    game.grant_skill(1, 'jijiang')
+    game.phase = 'PLAY'
+    game.current = 2
+    attacker = game.player(2)      # 曹操使用南蛮入侵
+    lord = game.player(1)          # 刘备（激将）
+    shu_ally = game.player(4)      # 关羽（蜀，同队）
+    other = game.player(3)
+    lord.hand = []
+    shu_ally.hand = [CardInstance('slash', 'spade', 7)]
+    other.hand = []
+    attacker.hand = [CardInstance('savage_assault', 'spade', 1)]
+    hp_lord = lord.hp
+    game.play_card(2, 'savage_assault')
+    assert lord.hp == hp_lord      # 激将借到杀，无伤
+    assert not shu_ally.hand
+
+
+def test_shuangxiong_discard_then_duel():
+    game = _game_with(['yanliangwenchou', 'guanyu', 'zhaoyun', 'luxun'], seed=263)
+    game.grant_skill(1, 'shuangxiong')
+    game.phase = 'PLAY'
+    game.current = 1
+    player = game.player(1)
+    target = game.player(2)
+    player.hand = [CardInstance('peach', 'heart', 2)]
+    target.hand = []
+    hp_before = target.hp
+    game.use_active_skill(1, 'shuangxiong', target_seat=2)
+    assert target.hp == hp_before - 1
+    assert not player.hand
