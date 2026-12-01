@@ -102,6 +102,9 @@ class View:
     def card_loss_risk(self, seat, zone='hand'):
         return self.triggers.card_loss_risk(seat, zone)
 
+    def target_risk(self, seat):
+        return self.triggers.target_risk(seat)
+
     def equip_exposure(self):
         return self.triggers.equip_exposure()
 
@@ -287,7 +290,7 @@ class Policy:
             p_dodge = view.has_prob({'闪'}, hc, scale=1.25)
             hp = int(p.get('hp') or 0)
             dmg = 1 + (1 if (view.players.get(view.seat) or {}).get('drunk') else 0)
-            risk = view.damage_risk(target)
+            risk = view.damage_risk(target) + view.target_risk(target)
             value = HP_VALUE * dmg * (1 - p_dodge) - risk
             # 斩杀价值：这一刀能把目标打到 0
             if hp <= dmg:
@@ -315,7 +318,7 @@ class Policy:
             hc = int(p.get('hand_count') or 0)
             p_dodge = view.has_prob({'闪'}, hc, scale=1.25)
             p_peach = view.has_prob({'桃'}, hc)
-            risk = view.card_loss_risk(target)
+            risk = view.card_loss_risk(target) + view.target_risk(target)
             gain = 1.2 + 1.2 * p_dodge + 1.5 * p_peach - risk
             reason = f'{name}{target}: 拆中闪概率{p_dodge:.0%}/桃{p_peach:.0%}'
             if risk:
@@ -329,7 +332,7 @@ class Policy:
                 p = view.players[s]
                 hc = int(p.get('hand_count') or 0)
                 p_resp = view.has_prob({need}, hc)
-                total += (HP_VALUE - view.damage_risk(s)) * (1 - p_resp)
+                total += (HP_VALUE - view.damage_risk(s) - view.target_risk(s)) * (1 - p_resp)
                 detail.append(f'{s}:{1-p_resp:.0%}')
             for s in view.allies:
                 if s == view.seat:
@@ -346,7 +349,7 @@ class Policy:
             p = view.players[target]
             hc = int(p.get('hand_count') or 0)
             p_slash = view.has_prob({'杀', '火杀', '雷杀'}, hc)
-            return HP_VALUE * (1 - p_slash) - view.damage_risk(target) - cost, \
+            return HP_VALUE * (1 - p_slash) - view.damage_risk(target) - view.target_risk(target) - cost, \
                 f'决斗{target}: 其有杀概率{p_slash:.0%}'
         if name in ('乐不思蜀', '兵粮寸断'):
             if not targets:
@@ -354,6 +357,7 @@ class Policy:
             target = targets[0]
             p = view.players[target]
             value = 1.2 if (p.get('judge') is None or True) else 0.6
+            value -= view.target_risk(target)
             return value - cost, f'{name}{target}: 压制下回合'
         if name == '闪电':
             return -1e9, '闪电不自放'

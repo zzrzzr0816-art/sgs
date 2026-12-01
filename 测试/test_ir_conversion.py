@@ -44,3 +44,15 @@ def test_hardcoded_fallback_still_works():
     found = rule_candidates(frame, _hand(('heart', '杀'), ('club', '闪')), '杀')
     assert any(item['skill'] == '丈八蛇矛' and len(item['cards']) == 2
                for item in found)
+
+
+def test_decision_skill_types_from_ir():
+    from sgs_core.decision.skills import ir_skill_types, skill_catalog
+    types = ir_skill_types()
+    assert types.get('武圣') == 'CONVERT'
+    assert types.get('苦肉') == 'ACTIVE_PLAY'
+    assert types.get('咆哮') == 'LOCKED'
+    catalog = {row['name']: row['type']
+               for row in skill_catalog({'skill_banner': {
+                   'skills': [{'name': '武圣'}, {'name': '苦肉'}, {'name': '咆哮'}]}})}
+    assert catalog == {'武圣': 'CONVERT', '苦肉': 'ACTIVE_PLAY', '咆哮': 'LOCKED'}

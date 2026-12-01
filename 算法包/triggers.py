@@ -62,36 +62,39 @@ def _amount(node) -> float:
     return 1.0
 
 
+def _semantic_utility(op: str, effect: dict) -> tuple[float, bool]:
+    """按 op 名称的语义族估收益；不认武将，只认效果类型。"""
+    name = str(op or '').upper()
+    if 'DRAW' in name:
+        return 1.5 * _amount(effect), False
+    if 'DAMAGE' in name:
+        return 2.0 * _amount(effect), False
+    if 'DISCARD' in name or 'LOSE' in name:
+        return 1.0 * _amount(effect), False
+    if 'RECOVER' in name or 'HEAL' in name:
+        return 1.5 * _amount(effect), False
+    if 'GAIN' in name or 'RESOURCE' in name:
+        return 0.8 * _amount(effect), False
+    if 'SKIP' in name or 'FLIP' in name or 'RESET' in name:
+        return 0.8, False
+    if any(token in name for token in ('EVENT_ADD', 'MODIFIER', 'FLAG', 'MEMORY',
+                                       'RECORD', 'MARK', 'COUNTER', 'TALENT')):
+        return 0.0, False
+    if 'IF' == name:
+        branch = effect.get('effects') or effect.get('then') or ()
+        return effect_utility(branch)
+    return 0.8, True
+
+
 def effect_utility(effects) -> tuple[float, bool]:
     total, unknown = 0.0, False
     for effect in effects or ():
         if not isinstance(effect, dict):
             unknown = True
             continue
-        op = str(effect.get('op') or '')
-        n = _amount(effect)
-        if op == 'DRAW':
-            total += 1.5 * n
-        elif op == 'DRAW_TO':
-            total += 1.5
-        elif op == 'DAMAGE':
-            total += 2.0 * n
-        elif op in ('DISCARD', 'LOSE_CARD', 'DISCARD_CARD', 'DISCARD_SELECTED'):
-            total += 1.0 * n
-        elif op in ('RECOVER', 'RECOVER_HP'):
-            total += 1.5 * n
-        elif op in ('GAIN_CARD', 'GAIN'):
-            total += 1.2 * n
-        elif op == 'RESOURCE_ADD':
-            total += 0.6 * n
-        elif op == 'IF':
-            branch = effect.get('effects') or effect.get('then') or ()
-            sub, sub_unknown = effect_utility(branch)
-            total += sub
-            unknown = unknown or sub_unknown
-        else:
-            unknown = True
-            total += 1.0
+        value, unknown_here = _semantic_utility(str(effect.get('op') or ''), effect)
+        total += value
+        unknown = unknown or unknown_here
     return total, unknown
 
 
@@ -123,6 +126,12 @@ def _eval_when(node, ctx):
                 'LE': left <= right, 'EQ': left == right, 'NE': left != right}[op]
     if op in ('LIVING', 'ALIVE'):
         return True
+    # 自定义条件：按 op 名称里的语义块推断，不认武将
+    upper = op.upper()
+    if 'EQUIP' in upper:
+        return float(ctx.get('lost_equipment', 0)) > 0
+    if 'HAND' in upper or 'DISCARD' in upper:
+        return float(ctx.get('lost_hand', 0)) > 0
     return None
 
 
@@ -232,8 +241,16 @@ class TriggerIndex:
 
     def card_loss_risk(self, seat, zone='hand', count=1):
         event = {'stage': 'AFTER_CARD_MOVE', 'seat': seat,
-                 'lost_equipment': count if zone == 'equipment' else 0}
+                 'lost_equipment': count if zone == 'equipment' else 0,
+                 'lost_hand': count if zone in ('hand', 'cards') else 0}
         return self._risk([event], seat)
+
+    def target_risk(self, seat):
+        """成为目标类触发（流离、奸雄类响应等）的期望收益。"""
+        events = [{'stage': 'TARGET_CONFIRMED', 'seat': seat, 'lost_equipment': 0},
+                  {'stage': 'AFTER_BECOME_TARGET', 'seat': seat, 'lost_equipment': 0},
+                  {'stage': 'BECOME_TARGET_CONFIRMING', 'seat': seat, 'lost_equipment': 0}]
+        return self._risk(events, seat)
 
     def equip_exposure(self):
         """主动技能以“装备区有牌”为目标时的暴露风险（来自 IR target 条件）。"""

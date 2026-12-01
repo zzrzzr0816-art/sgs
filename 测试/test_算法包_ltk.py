@@ -134,12 +134,23 @@ def test_hybrid_overrides_with_lethal_attack():
     assert out['card']['name'] == '杀', out
 
 
-def test_equipment_allowed_without_rule_evidence():
-    # 规则资产只有事件名，推不出“定叛以装备区为目标”；不硬猜，装备仍可出
+def test_equipment_blocked_by_ir_dingpan():
+    # 步骘 定叛 的 IR target: card_zones [EQUIPMENT] -> 识别为“装备暴露”，装备被拦下
     hand = [card(11, '青釭剑', sub_type=2)]
     view = View(make_state(hand=hand, generals={2: '步骘'}), 1)
     out = Policy()._play(view, [legal(hand[0])])
-    assert out['kind'] == 'card', out
+    assert out['kind'] == 'cancel', out
+    # 无此类目标条件时正常装备
+    view2 = View(make_state(hand=hand, generals={2: '黄忠'}), 1)
+    out2 = Policy()._play(view2, [legal(hand[0])])
+    assert out2['kind'] == 'card', out2
+
+
+def test_lingtong_ir_distinguishes_zone():
+    from 算法包.triggers import TriggerIndex
+    index = TriggerIndex.for_general_names({2: '凌统'})
+    assert index.card_loss_risk(2, 'equipment') > 0, '失去装备应触发旋风'
+    assert index.card_loss_risk(2, 'hand') == 0.0, '失去手牌不应触发旋风'
 
 
 def test_ir_trigger_utility_xiaoji():
@@ -163,14 +174,6 @@ def test_asset_trigger_is_generic_unknown():
     # 同名不同将不会命中；只按事件匹配
     index2 = TriggerIndex.for_assets({2: '黄忠'})
     assert index2.card_loss_risk(2, 'hand') == 0.0
-
-
-def test_strip_avoids_xuanfeng_target():
-    hand = [card(12, '过河拆桥', number=3), card(13, '过河拆桥', number=4)]
-    state = make_state(hand=hand, generals={2: '凌统', 3: '黄忠'}, enemy_hp={2: 3, 3: 3})
-    actions = [legal(hand[0], targets=[2]), legal(hand[1], targets=[3])]
-    out = Policy()._play(View(state, 1), actions)
-    assert out['kind'] == 'card' and out['targets'] == [3], out
 
 
 def test_damage_risk_named_in_reason():

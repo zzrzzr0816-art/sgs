@@ -3,6 +3,10 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+import json
+from functools import lru_cache
+from pathlib import Path
+
 from sgs_core.decision.conversions import CONVERSION_RULES
 from sgs_core.vision.skill_prompts import (catalog_skill, character_skill_data,
                                            parse_conversion_relations)
@@ -17,6 +21,29 @@ LOCK_HINTS = ('锁定技', '锁定')
 TRIGGER_HINTS = ('当你', '当一名', '当你受到', '受到伤害', '成为', '使用【',
                  '打出【', '判定', '摸牌阶段', '弃牌阶段', '结束阶段', '回合开始',
                  '回合结束', '一名角色', '每当')
+
+
+IR_TYPE_MAP = {'VIEW_AS': 'CONVERT', 'LOCKED': 'LOCKED',
+              'ACTIVE': 'ACTIVE_PLAY', 'TRIGGER': 'TRIGGER'}
+
+
+@lru_cache(maxsize=1)
+def ir_skill_types() -> dict:
+    """从 规则资产/技能IR.json 读取技能中文名 -> 分类（资产优先）。"""
+    path = Path(__file__).resolve().parents[2] / '规则资产' / '技能IR.json'
+    if not path.exists():
+        return {}
+    try:
+        payload = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for row in payload.get('skills') or []:
+        name = row.get('name_zh')
+        kind = IR_TYPE_MAP.get(str(row.get('type') or ''))
+        if name and kind:
+            out[name] = kind
+    return out
 
 
 def classify_entry(entry):
@@ -45,6 +72,9 @@ def skill_catalog(frame):
         name = item.get('name')
         if name and name not in entries:
             entries[name] = classify_entry(item)
+        if name:
+            # 资产优先：技能 IR 给出的类型覆盖文本启发式
+            entries[name] = ir_skill_types().get(name, entries[name])
     banner = frame.get('skill_banner') or {}
     names = []
     if isinstance(banner, Mapping):
@@ -52,6 +82,7 @@ def skill_catalog(frame):
             if isinstance(row, Mapping) and row.get('name'):
                 names.append(str(row['name']))
     names.extend(str(name) for name in (frame.get('known_skill_names') or ()))
+    ir_types = ir_skill_types()
     for name in names:
         if name in entries:
             continue
@@ -60,6 +91,8 @@ def skill_catalog(frame):
             entries[name] = classify_entry({'source_text': item.get('description') or '',
                                             'skill_class': item.get('skill_class') or '',
                                             'activation_type': item.get('activation_type') or ''})
+        if name in ir_skill_types():
+            entries[name] = ir_skill_types()[name]
         elif name in CONVERSION_RULES:
             entries[name] = 'CONVERT'
         elif name in FALLBACK_ACTIVE:

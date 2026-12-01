@@ -51,9 +51,14 @@ def main():
     args = ap.parse_args()
 
     rows = json.loads(INDEX.read_text(encoding='utf-8')).get('characters') or []
+    try:
+        from 世界模型.rule_ir_vocabulary import EFFECTS as VOCAB_EFFECTS
+    except Exception:
+        VOCAB_EFFECTS = set()
     stages = Counter()
     ops = Counter()
     unknown_ops = Counter()
+    non_vocabulary_ops = Counter()
     unknown_stages = Counter()
     triggers_total = 0
     unknown_effects = 0
@@ -86,6 +91,8 @@ def main():
                         ops[op] += 1
                         if op not in KNOWN_OPS:
                             unknown_ops[op] += 1
+                        if VOCAB_EFFECTS and op not in VOCAB_EFFECTS:
+                            non_vocabulary_ops[op] += 1
             index = TriggerIndex.for_skills([skill], seat=1)
             cov = index.coverage()
             triggers_total += cov['triggers']
@@ -105,6 +112,9 @@ def main():
         'unknown_stages': dict(unknown_stages.most_common()),
         'ops': dict(ops.most_common(30)),
         'unknown_ops': dict(unknown_ops.most_common(30)),
+        'non_vocabulary_ops': dict(non_vocabulary_ops.most_common(30)),
+        'non_vocabulary_total': sum(non_vocabulary_ops.values()),
+        'effect_nodes': sum(ops.values()),
     }
     text = json.dumps(report, ensure_ascii=False, indent=2)
     if args.json:

@@ -358,9 +358,25 @@ class Game:
                 self._apply_damage(None, player, 3, [], 'lightning')
         self.phase = 'DRAW'
         draw_count = 2
-        if 'yingzi' in (self.skills_by_seat.get(player.seat) or {}):
-            effect = self.skills_by_seat[player.seat]['yingzi'].rule or {}
+        skills = self.skills_by_seat.get(player.seat) or {}
+        if 'yingzi' in skills:
+            effect = skills['yingzi'].rule or {}
             draw_count += int(effect.get('draw_delta') or 1)
+        if 'tuxi' in skills:
+            # 突袭：少摸一张，改为获取至多两名其他角色各一张手牌
+            draw_count = max(0, draw_count - 1)
+            targets = sorted(
+                [p for p in self.players
+                 if p.alive and p.seat != player.seat and p.hand],
+                key=lambda p: (-len(p.hand), p.seat))[:2]
+            for victim in targets:
+                stolen = self.rng.choice(victim.hand)
+                victim.hand.remove(stolen)
+                player.hand.append(stolen)
+                self._after_hand_lost(victim)
+                self._log({'event': 'trigger', 'skill': 'tuxi',
+                           'seat': player.seat, 'from': victim.seat,
+                           'card': stolen.to_dict()})
         if not skip_draw:
             for _ in range(draw_count):
                 card = self._draw_one()

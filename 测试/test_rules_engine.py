@@ -839,3 +839,20 @@ def test_tieqi_red_judge_disables_jink():
     game.play_card(1, 'slash', 2)
     assert target.hp == hp_before - 1
     assert len(target.hand) == 1   # 闪没有被使用
+
+
+def test_tuxi_steals_instead_of_full_draw():
+    game = _fixed_game(seed=171)
+    game.grant_skill(1, 'tuxi')
+    for seat in (1, 2, 3, 4):
+        game.player(seat).hand = []
+    player = game.player(1)
+    targets = [game.player(2), game.player(3)]
+    for target in targets:
+        target.hand = [CardInstance('peach', 'heart', 2),
+                       CardInstance('peach', 'heart', 3)]
+    game.deck = [CardInstance('peach', 'heart', 4),
+                 CardInstance('peach', 'heart', 5)]
+    game.start_turn()
+    assert len(player.hand) == 3          # 摸 1 + 突袭 2 张
+    assert all(len(t.hand) == 1 for t in targets)
