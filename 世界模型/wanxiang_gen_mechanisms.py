@@ -320,12 +320,179 @@ def jiaohua(rt, w, ctx, sid, node):
     state['types'] = [] if set(recorded) >= set(TYPES) else recorded
 
 
+SLASH_NAMES = ('杀', '火杀', '雷杀')
+TARGETED_TRICKS = {'过河拆桥', '顺手牵羊', '决斗', '借刀杀人', '火攻',
+                   '铁索连环'}
+
+
+def _tunan_use(w, owner, uid, sid, ctx):
+    """图南：按牌的种类让目标使用牌堆顶这张牌（模式1，无距离限制）。"""
+    name = w.effective(uid, 'name', owner)
+    category = w.effective(uid, 'category', owner)
+    if category in ('武器', '防具', '坐骑（-1）', '坐骑（+1）'):
+        w.move_cards([uid], Zone.EQUIPMENT, owner, reason='equip',
+                     actor=owner, source_skill=sid)
+        slot = {'武器': 'weapon', '防具': 'armor',
+                '坐骑（-1）': 'offensive_mount',
+                '坐骑（+1）': 'defensive_mount'}[category]
+        old = w.players[owner].equipment_slots.get(slot)
+        if old:
+            w.move_cards([old], Zone.DISCARD_PILE, reason='equipment_replace')
+        w.players[owner].equipment_slots[slot] = uid
+        return
+    if name == '闪':
+        w.move_cards([uid], Zone.HAND, owner, reason='tunan_hand',
+                     actor=owner, source_skill=sid)
+        return
+    targets = []
+    if name in SLASH_NAMES or name in TARGETED_TRICKS:
+        candidates = [pid for pid in w.seat_order
+                      if w.players[pid].alive and pid != owner]
+        if not candidates:
+            w.move_cards([uid], Zone.HAND, owner, reason='tunan_hand',
+                         actor=owner, source_skill=sid)
+            return
+        pick = choose(w, ctx, sid, 'select_player',
+                      candidates=candidates)
+        if pick in candidates:
+            targets = [pick]
+    previous = getattr(w, '_active_skill_use_permission', None)
+    w._active_skill_use_permission = {'owner': owner, 'uid': uid,
+                                      'authorized_stage': 'SKILL_REQUEST'}
+    try:
+        w.use_card(owner, uid, targets)
+    finally:
+        w._active_skill_use_permission = previous
+
+
+def tunan(rt, w, ctx, sid, node):
+    """图南：令一名其他角色观看牌堆顶一张，其选择使用此牌或当作普通【杀】使用。"""
+    owner = ctx['owner']
+    target = ctx['args'].get('target')
+    if target not in w.players or not w.players[target].alive or target == owner:
+        raise RuleError('图南 requires another living character')
+    deck = list(w.zones[('DRAW_PILE', None, None)])
+    if not deck:
+        return
+    uid = deck[0]
+    view = w._new('PRIVATE_VIEW', source=target,
+                  payload={'cards': [uid], 'visible_to': [target]}, skill=sid)
+    w._stage(view, 'PRIVATE_VIEW')
+    w._end(view)
+    answer = choose(w, ctx, sid, 'choose_mode', choice_owner=target,
+                    target=target,
+                    options=[{'mode': 1}, {'mode': 2}])
+    mode = answer.get('mode') if isinstance(answer, dict) else None
+    if mode == 1:
+        _tunan_use(w, target, uid, sid, ctx)
+        return
+    if mode != 2:
+        raise RuleError('图南 requires mode 1 or mode 2')
+    virtual = w.virtual_card('杀', [])
+    virtual.update(source_skill=sid, category='基本牌',
+                   rank_verification='pending', distance_unlimited=True)
+    candidates = [pid for pid in w.seat_order
+                  if pid != target and w.players[pid].alive
+                  and w.target_allowed(target, pid, virtual)]
+    if not candidates:
+        return
+    pick = choose(w, ctx, sid, 'select_player', choice_owner=target,
+                  target=target, candidates=candidates)
+    if pick not in candidates:
+        raise RuleError('图南 requires a legal slash target')
+    previous = getattr(w, '_active_skill_use_permission', None)
+    w._active_skill_use_permission = {'owner': target, 'skill_id': sid,
+                                      'name': '杀',
+                                      'authorized_stage': 'SKILL_REQUEST'}
+    try:
+        w.use_card(target, virtual, [pick])
+    finally:
+        w._active_skill_use_permission = previous
+
+
+def bijing_mark(rt, w, ctx, sid, node):
+    """闭境：结束阶段，将至多两张手牌标记为“闭境”。"""
+    owner = ctx['owner']
+    hand = list(w.cards_in(owner, '手牌'))
+    if not hand:
+        return
+    answer = choose(w, ctx, sid, 'select_cards', candidates=hand,
+                    min=0, max=min(2, len(hand)))
+    picked = answer.get('cards') if isinstance(answer, dict) else None
+    if not isinstance(picked, list) or any(uid not in hand for uid in picked):
+        raise RuleError('闭境 requires a subset of own hand cards')
+    state = w.players[owner].character.skill_state.setdefault('bijing', {})
+    state['marks'] = list(picked)
+
+
+def bijing_loss(rt, w, ctx, sid, node):
+    """闭境：回合外失去“闭境”牌，当前回合角色弃牌阶段须弃两张牌。"""
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.get('bijing') or {}
+    marks = list(state.get('marks') or [])
+    if not marks:
+        return
+    payload = ctx['event'].payload or {}
+    moved = list(payload.get('cards') or [])
+    lost = [uid for uid in moved if uid in marks]
+    if not lost:
+        return
+    state['marks'] = [uid for uid in marks if uid not in lost]
+    actor = w.turn_state.get('actor')
+    if actor is None or actor == owner or not w.players[actor].alive:
+        return
+    state['pending_actor'] = actor
+    state['pending'] = 2
+
+
+def bijing_discard(rt, w, ctx, sid, node):
+    """闭境：当前回合角色的弃牌阶段开始时弃置两张牌。"""
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.setdefault('bijing', {})
+    actor = state.get('pending_actor')
+    pending = int(state.get('pending') or 0)
+    if not actor or pending <= 0:
+        return
+    if actor != w.turn_state.get('actor') or not w.players[actor].alive:
+        return
+    state.pop('pending_actor', None)
+    state['pending'] = 0
+    pool = w.cards_in_zones(actor, ['HAND', 'EQUIPMENT'])
+    count = min(pending, len(pool))
+    if count <= 0:
+        return
+    answer = choose(w, ctx, sid, 'select_cards', choice_owner=actor,
+                    target=actor, candidates=pool, min=count, max=count)
+    cards = answer.get('cards') if isinstance(answer, dict) else None
+    if not isinstance(cards, list) or len(cards) != count or not set(cards) <= set(pool):
+        raise RuleError('闭境 requires the current turn player to discard two cards')
+    w.move_cards(cards, Zone.DISCARD_PILE, None, reason='discard',
+                 actor=actor, source_skill=sid)
+
+
+def bijing_reforge(rt, w, ctx, sid, node):
+    """闭境：准备阶段，重铸手牌中的“闭境”牌。"""
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.setdefault('bijing', {})
+    marks = list(state.get('marks') or [])
+    hand = list(w.cards_in(owner, '手牌'))
+    targets = [uid for uid in marks if uid in hand]
+    state['marks'] = []
+    for uid in targets:
+        w.move_cards([uid], Zone.DISCARD_PILE, None, reason='reforge',
+                     actor=owner, source_skill=sid)
+        w.draw(owner, 1, reason='bijing_reforge')
+
+
 EFFECTS = {'DUANFA': duanfa, 'YOUDI': youdi,
            'ZHIYAN_XU': zhiyan_xu, 'JIEWEI': jiewei,
            'QINGUO_SLASH': qinguo_slash, 'QINGUO_HEAL': qinguo_heal,
            'DAIGONG': daigong, 'ZHAOXIN_PLACE': zhaoxin_place,
            'ZHAOXIN_GAIN': zhaoxin_gain, 'LUEDING': lueding,
            'LUEDING_COUNT': lueding_count_update, 'TUJUN': tujun,
-           'JIAOHUA': jiaohua}
+           'JIAOHUA': jiaohua, 'TUNAN': tunan,
+           'BIJING_MARK': bijing_mark, 'BIJING_LOSS': bijing_loss,
+           'BIJING_DISCARD': bijing_discard,
+           'BIJING_REFORGE': bijing_reforge}
 EXPRESSIONS = {'ZHIYAN_TARGETS': zhiyan_targets,
                'ZHAOXIN_TRIGGER': zhaoxin_trigger}

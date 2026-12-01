@@ -1162,3 +1162,48 @@ def test_liezhi_discards_from_two_targets():
                       {"target": "P3"}, card3]})
     assert card2 not in world.cards_in("P2", "手牌")
     assert card3 not in world.cards_in("P3", "手牌")
+
+
+LVKAI = "万象/艮/吕凯"
+
+
+def test_round18_models_installed():
+    model = json.loads((ROOT / "武将建模" / (LVKAI + ".source.json"))
+                       .read_text(encoding="utf-8"))
+    assert model["execution_status"] == "EXECUTABLE"
+    assert [s["name"] for s in model["skills"]] == ["图南", "闭境"]
+    for skill in model["skills"]:
+        assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_tunan_mode2_virtual_slash():
+    world = setup(LVKAI)
+    sid = _sid(world, "P1", "图南")
+    hp_before = world.players["P3"].hp
+    world.command("activate_skill", player="P1", skill="图南", target="P2",
+                  skill_choices={"P2:" + sid: [{"mode": 2}, "P3"]})
+    if world.response_windows:
+        world.command("respond",
+                      window_id=world.response_windows[-1].window_id)
+    assert world.players["P3"].hp == hp_before - 1
+
+
+def test_bijing_marks_and_pending_discard():
+    world = setup(LVKAI, phase="PLAY")
+    sid = _sid(world, "P1", "闭境")
+    hand = world.cards_in("P1", "手牌")
+    world.command("end_phase")
+    world.command("start_phase", phase="FINISH",
+                  skill_choices={"P1:" + sid: [True, {"cards": hand[:2]}]})
+    marks = (world.players["P1"].character.skill_state.get("bijing") or {}).get("marks")
+    assert len(marks) == 2
+    world.command("end_phase")
+    world.command("end_turn")
+    world.command("start_turn", player="P2")
+    p2_hand = list(world.cards_in("P2", "手牌"))
+    world.command("move_cards", uids=[marks[0]], zone="DISCARD_PILE",
+                  reason="discard", actor="P2")
+    before = len(world.cards_in("P2", "手牌"))
+    world.command("start_phase", phase="DISCARD",
+                  skill_choices={"P2:" + sid: [{"cards": p2_hand[:2]}]})
+    assert len(world.cards_in("P2", "手牌")) <= before - 1

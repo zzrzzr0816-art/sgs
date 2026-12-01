@@ -2,6 +2,37 @@
 from .standard_runtime import ref, expr, OWNER, SOURCE, TARGET
 
 PROGRAMS = {
+    # 吕凯 图南：出牌阶段限一次，令一名其他角色观看牌堆顶一张，然后其选择
+    # 使用此牌（无距离限制）或将其当作普通【杀】使用。
+    'myriad.lvkay.tunan': {
+        'active': True, 'limit': 1, 'limit_scope': 'PHASE',
+        'target': {'other': True},
+        'effects': [{'op': 'TUNAN'}],
+    },
+    # 吕凯 闭境：结束阶段，可将至多两张手牌标记为“闭境”；回合外失去闭境牌
+    # 时当前回合角色弃牌阶段须弃两张牌；你的准备阶段重铸手牌中的闭境牌。
+    'myriad.lvkay.bijing': {
+        'stage': 'PHASE_START_FINISH', 'optional': True,
+        'when': expr('EQ', SOURCE, OWNER),
+        'effects': [{'op': 'BIJING_MARK'}],
+        'listeners': [
+            {'stage': 'AFTER_CARD_MOVE', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'BIJING_LOSS'}]},
+            {'stage': 'PHASE_START_DISCARD', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'BIJING_DISCARD'}]},
+            {'stage': 'PHASE_START_PREPARE', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('AND', expr('EQ', SOURCE, OWNER),
+                          expr('GT', {'op': 'HAND_COUNT',
+                                      'args': [{'ref': 'owner'}]}, -1)),
+             'effects': [{'op': 'BIJING_REFORGE'}]},
+        ],
+    },
+
     # 李遗 教化：出牌阶段限两次，令一名角色随机获得一张你指定类型且未被
     # “教化”记录的牌；三种类型都记录过则清除记录。
     'myriad.liyi.jiaohua': {

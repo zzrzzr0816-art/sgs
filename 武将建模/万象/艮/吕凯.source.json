@@ -1,0 +1,334 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "万象/艮/吕凯",
+  "general_id": "myriad.吕凯",
+  "display_name": "吕凯",
+  "package": "万象",
+  "category": "艮",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 3,
+    "max_hp": 3,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "闭境",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "万象",
+      "sub": "艮",
+      "name": "吕凯",
+      "hp": 3,
+      "max": 3,
+      "armor": 0,
+      "marks": "闭境",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/万象/艮/吕凯.txt",
+    "sha256": "7dab71d6b85f78d8bf4bdd3aa51fb7be2cae96dcdd4412c4d258648561da8642",
+    "raw_text": "吕凯\n\n【图南】 出牌阶段限一次，你可令一名其他角色观看牌堆顶的一张牌，然后该角色选择一项：1.使用此牌（无距离限制）；2.将此牌当普通【杀】使用。\n【闭境】 结束阶段，你可以选择至多两张手牌标记为“闭境”。若你于回合外失去“闭境”牌，则当前回合角色的弃牌阶段开始时其需弃置两张牌。你的准备阶段，重铸手牌中的“闭境”牌。\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "myriad.吕凯.skill_1",
+      "name": "图南",
+      "source_text": "出牌阶段限一次，你可令一名其他角色观看牌堆顶的一张牌，然后该角色选择一项：1.使用此牌（无距离限制）；2.将此牌当普通【杀】使用。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/艮/吕凯.txt",
+          "source_sha256": "7dab71d6b85f78d8bf4bdd3aa51fb7be2cae96dcdd4412c4d258648561da8642",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "limit": 1,
+        "limit_scope": "PHASE",
+        "target": {
+          "other": true
+        },
+        "effects": [
+          {
+            "op": "TUNAN"
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "SELECTED_TARGETS_LIVING"
+          ],
+          "bindings": {
+            "target": [
+              "target"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "PHASE"
+          }
+        }
+      ],
+      "resolution_links": [],
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0
+    },
+    {
+      "skill_id": "myriad.吕凯.skill_2",
+      "name": "闭境",
+      "source_text": "结束阶段，你可以选择至多两张手牌标记为“闭境”。若你于回合外失去“闭境”牌，则当前回合角色的弃牌阶段开始时其需弃置两张牌。你的准备阶段，重铸手牌中的“闭境”牌。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/万象/艮/吕凯.txt",
+          "source_sha256": "7dab71d6b85f78d8bf4bdd3aa51fb7be2cae96dcdd4412c4d258648561da8642",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "stage": "PHASE_START_FINISH",
+        "optional": true,
+        "when": {
+          "op": "EQ",
+          "args": [
+            {
+              "ref": "event.source"
+            },
+            {
+              "ref": "owner"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "op": "BIJING_MARK"
+          }
+        ],
+        "listeners": [
+          {
+            "stage": "AFTER_CARD_MOVE",
+            "optional": false,
+            "persistent_rule": true,
+            "when": {
+              "op": "EQ",
+              "args": [
+                1,
+                1
+              ]
+            },
+            "effects": [
+              {
+                "op": "BIJING_LOSS"
+              }
+            ]
+          },
+          {
+            "stage": "PHASE_START_DISCARD",
+            "optional": false,
+            "persistent_rule": true,
+            "when": {
+              "op": "EQ",
+              "args": [
+                1,
+                1
+              ]
+            },
+            "effects": [
+              {
+                "op": "BIJING_DISCARD"
+              }
+            ]
+          },
+          {
+            "stage": "PHASE_START_PREPARE",
+            "optional": false,
+            "persistent_rule": true,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "GT",
+                  "args": [
+                    {
+                      "op": "HAND_COUNT",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        }
+                      ]
+                    },
+                    -1
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "BIJING_REFORGE"
+              }
+            ]
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_FINISH"
+          },
+          "ir_path": [],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "when"
+            ],
+            "effects": [
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "AFTER_CARD_MOVE"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B02",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "PHASE_START_DISCARD"
+          },
+          "ir_path": [
+            "listeners",
+            1
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              1,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              1,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B03",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "PHASE_START_PREPARE"
+          },
+          "ir_path": [
+            "listeners",
+            2
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              2,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              2,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [],
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "PHASE_START_FINISH"
+        },
+        {
+          "event": "AFTER_CARD_MOVE"
+        },
+        {
+          "event": "PHASE_START_DISCARD"
+        },
+        {
+          "event": "PHASE_START_PREPARE"
+        }
+      ],
+      "optional": true,
+      "priority": 0
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}
