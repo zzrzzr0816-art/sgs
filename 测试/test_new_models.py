@@ -1814,3 +1814,42 @@ def test_qingjue_dying_recover_and_skip_draw():
     assert world.players["P1"].hp == 1
     state = world.players["P1"].character.skill_state.get("zhangchunhua") or {}
     assert state.get("skip_draw") is True
+
+
+XINXIANYING = "极/才/极辛宪英"
+
+
+def test_round29_model_installed():
+    model = json.loads((ROOT / "武将建模" / (XINXIANYING + ".source.json"))
+                       .read_text(encoding="utf-8"))
+    assert model["execution_status"] == "EXECUTABLE"
+    assert [s["name"] for s in model["skills"]] == ["言正", "高节"]
+    for skill in model["skills"]:
+        assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_yanzheng_draw_three_each_and_discard_after_damage():
+    world = setup(XINXIANYING, phase=None)
+    sid = _sid(world, "P1", "言正")
+    p1_before = len(world.cards_in("P1", "手牌"))
+    p2_before = len(world.cards_in("P2", "手牌"))
+    world.command("start_phase", phase="DRAW",
+                  skill_choices={"P1:" + sid: [True, "P2"]})
+    assert len(world.cards_in("P1", "手牌")) == p1_before + 3
+    assert len(world.cards_in("P2", "手牌")) == p2_before + 3
+    p2_hand = len(world.cards_in("P2", "手牌"))
+    world.command("damage", source="P2", target="P3", amount=1)
+    assert len(world.cards_in("P2", "手牌")) == p2_hand - 1
+
+
+def test_gaojie_reforge_and_gift_and_restriction():
+    world = setup(XINXIANYING, phase=None)
+    world.players["P3"].hp = 1
+    sid = _sid(world, "P1", "高节")
+    p1_before = len(world.cards_in("P1", "手牌"))
+    p2_before = len(world.cards_in("P2", "手牌"))
+    world.command("start_phase", phase="PLAY",
+                  skill_choices={"P1:" + sid: [True, "P2", {"mode": "draw"}]})
+    assert len(world.cards_in("P1", "手牌")) == p1_before   # 重铸等量
+    assert len(world.cards_in("P2", "手牌")) == p2_before + 2
+    assert world.use_against_prohibited("P1", "P3") is True

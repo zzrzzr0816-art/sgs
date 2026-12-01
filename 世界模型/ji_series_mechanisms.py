@@ -288,10 +288,116 @@ def qingjue_skip(rt, w, ctx, sid, node):
     w.skip_current_phase(owner, skill=sid)
 
 
-EFFECTS = {'JUEJUE_WATCH': juejue_watch, 'JUEJUE_RESOLVE': juejue_resolve,
+def _xinxianying_state(w, owner):
+    return w.players[owner].character.skill_state.setdefault('xinxianying', {})
+
+
+def yanzheng(rt, w, ctx, sid, node):
+    """言正：摸牌阶段改为与一名其他角色各摸三张；此后你或其下次造成伤害后，
+    你弃置伤害来源区域内一张牌（直到你的下回合开始）。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    event.payload['count'] = 0
+    others = [pid for pid in w.seat_order
+              if pid != owner and w.players[pid].alive]
+    if not others:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=others)
+    if target not in others:
+        raise RuleError('言正 requires another living character')
+    w.draw(owner, 3, reason='yanzheng')
+    w.draw(target, 3, reason='yanzheng')
+    state = _xinxianying_state(w, owner)
+    state['ward'] = target
+    state['pending'] = True
+
+
+def yanzheng_damage(rt, w, ctx, sid, node):
+    """言正：你或助战角色造成伤害后，弃置伤害来源区域一张牌。"""
+    owner = ctx['owner']
+    state = _xinxianying_state(w, owner)
+    if not state.get('pending'):
+        return
+    ward = state.get('ward')
+    event = ctx['event']
+    source = getattr(event, 'source', None)
+    if source not in (owner, ward):
+        return
+    state['pending'] = False
+    if source is None or source not in w.players:
+        return
+    pool = w.cards_in_zones(source, ['HAND', 'EQUIPMENT', 'JUDGE'])
+    if not pool:
+        return
+    uid = w.rng.choice(sorted(pool))
+    w.move_cards([uid], Zone.DISCARD_PILE, None, reason='discard',
+                 actor=owner, source_skill=sid)
+
+
+def yanzheng_reset(rt, w, ctx, sid, node):
+    owner = ctx['owner']
+    state = _xinxianying_state(w, owner)
+    state.pop('ward', None)
+    state['pending'] = False
+
+
+def gaojie(rt, w, ctx, sid, node):
+    """高节：重铸区域内点数最大与最小的各一张牌；可令一名角色摸两张或回复1点；
+    本回合不能对体力值小于你的角色使用这两点点数区间内的牌。"""
+    owner = ctx['owner']
+    pool = w.cards_in_zones(owner, ['HAND', 'EQUIPMENT', 'JUDGE'])
+    if not pool:
+        return
+    def _rank(uid):
+        return int(w.effective(uid, 'rank', owner) or 0)
+    max_card = max(pool, key=_rank)
+    min_card = min(pool, key=_rank)
+    chosen = []
+    for uid in (max_card, min_card):
+        if uid not in chosen:
+            chosen.append(uid)
+    low_rank = min(_rank(uid) for uid in chosen)
+    high_rank = max(_rank(uid) for uid in chosen)
+    for uid in chosen:
+        w.move_cards([uid], Zone.DISCARD_PILE, None, reason='reforge',
+                     actor=owner, source_skill=sid)
+        w.draw(owner, 1, reason='gaojie')
+    options = [{'mode': 'draw'}, {'mode': 'heal'}]
+    candidates = [pid for pid in w.seat_order if w.players[pid].alive]
+    target = choose(w, ctx, sid, 'select_player', candidates=candidates)
+    if target not in candidates:
+        raise RuleError('高节 requires a living character')
+    answer = choose(w, ctx, sid, 'choose_mode', options=options)
+    mode = answer.get('mode') if isinstance(answer, dict) else None
+    if mode == 'draw':
+        w.draw(target, 2, reason='gaojie')
+    elif mode == 'heal':
+        w.recover(target, 1, source=owner)
+    else:
+        raise RuleError('高节 requires draw or heal')
+    state = _xinxianying_state(w, owner)
+    state['restrict_turn'] = w.turn_state['number']
+    state['low_rank'] = low_rank
+    state['high_rank'] = high_rank
+
+
+def gaojie_prohibited(w, ctx, args):
+    owner = ctx['owner']
+    state = _xinxianying_state(w, owner)
+    if state.get('restrict_turn') != w.turn_state['number']:
+        return []
+    return [pid for pid in w.players
+            if pid != owner and w.players[pid].alive
+            and w.players[pid].hp < w.players[owner].hp]
+
+
+EFFECTS = {'YANZHENG': yanzheng, 'YANZHENG_DAMAGE': yanzheng_damage,
+           'YANZHENG_RESET': yanzheng_reset, 'GAOJIE': gaojie,
+           'JUEJUE_WATCH': juejue_watch, 'JUEJUE_RESOLVE': juejue_resolve,
            'QINGSHI': qingshi, 'QINGSHI_DRAW': qingshi_draw,
            'JCH_QINGJUE': qingjue, 'JCH_QINGJUE_SKIP': qingjue_skip,
            'WEIMO_ARM': weimo_arm, 'WEIMO_INIT': weimo_init,
            'WEIMO_WATCH': weimo_watch,
            'LANCE': lance}
-EXPRESSIONS = {'QINGSHI_READY': qingshi_ready}
+EXPRESSIONS = {'QINGSHI_READY': qingshi_ready,
+               'GAOJIE_PROHIBITED': gaojie_prohibited}

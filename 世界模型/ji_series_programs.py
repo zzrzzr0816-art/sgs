@@ -6,6 +6,35 @@ CATEGORY = ref('event.payload.card_view.category')
 SLASH = ['杀', '火杀', '雷杀']
 
 PROGRAMS = {
+    # 辛宪英 言正：摸牌阶段可改为与一名其他角色各摸三张；直到你的下回合开始，
+    # 你或其下次造成伤害后，弃置伤害来源区域内一张牌。
+    'ji.xinxianying.yanzheng': {
+        'listeners': [
+            {'stage': 'DRAW_MODIFY', 'optional': True,
+             'when': expr('AND', expr('EQ', TARGET, OWNER),
+                          expr('EQ', {'ref': 'event.payload.reason'},
+                               'phase_draw')),
+             'effects': [{'op': 'YANZHENG'}]},
+            {'stage': 'AFTER_DAMAGE', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'YANZHENG_DAMAGE'}]},
+            {'stage': 'TURN_START', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', {'ref': 'world.turn_state.actor'}, OWNER),
+             'effects': [{'op': 'YANZHENG_RESET'}]},
+        ],
+    },
+    # 辛宪英 高节：出牌阶段开始时，可重铸区域内点数最大/最小各一张牌，
+    # 令一名角色摸两张或回复1点；本回合不能对体力低于你的角色使用该区间牌。
+    'ji.xinxianying.gaojie': {
+        'stage': 'PHASE_START_PLAY', 'optional': True,
+        'when': expr('EQ', SOURCE, OWNER),
+        'effects': [{'op': 'GAOJIE'}],
+        'queries': [{'property': 'use_against_prohibited',
+                     'value': {'op': 'GAOJIE_PROHIBITED'}}],
+    },
+
     # 张春华 绝决：锁定技，任意角色回合结束时，若你本回合失去过所有手牌，
     # 令一名角色失去1点体力。
     'ji.zhangchunhua.juejue': {
