@@ -116,11 +116,18 @@ def settle(client, scene: dict, max_rounds: int = 10) -> list[dict]:
         requests = pending.get('requests') or []
         if not requests:
             break
+        trigger = scene.get('trigger') or {}
         request = None
         for row in requests:
-            if str(row.get('command') or '') != 'PlayCard':
-                request = row
-                break
+            command = str(row.get('command') or '')
+            if command == 'PlayCard':
+                continue
+            # 场景需要接受的触发窗口：留给主流程（不在这里取消）
+            if (command == 'AskForSkillInvoke' and trigger.get('seat') is not None
+                    and int(row.get('seat')) == int(trigger['seat'])):
+                return handled
+            request = row
+            break
         if request is None:
             break
         seat = int(request.get('seat'))
@@ -195,6 +202,20 @@ def main() -> int:
                                    targets=action.get('targets') or [],
                                    evidence_frame=1)['result']
             handled = settle(client, scene)
+            trigger = scene.get('trigger') or {}
+            if trigger:
+                pending_after = client.call('pending_request')['result'].get('requests') or []
+                for row in pending_after:
+                    if (str(row.get('command') or '') == 'AskForSkillInvoke'
+                            and int(row.get('seat')) == int(trigger['seat'])):
+                        accept = client.call('submit_input', seat=trigger['seat'],
+                                             input={'reply': 'choice', 'value': True})['result']
+                        handled.append({'action': 'trigger_accept',
+                                        'seat': trigger['seat'],
+                                        'skill': trigger.get('skill'),
+                                        'ok': bool(accept.get('ok')),
+                                        'error': accept.get('error')})
+                handled.extend(settle(client, scene))
             after = state_view(client.observe(full=True)['state'])
             row = {'name': scene['name'], 'generals': scene.get('generals') or GENERALS,
                    'hand_synced': bool(hand_ok),
