@@ -655,6 +655,144 @@ def mingjian(rt, w, ctx, sid, node):
                    source_skill=sid)
 
 
+def huaiyi(rt, w, ctx, sid, node):
+    """怀异：展示所有手牌，弃置其中一种颜色的牌，然后获得至多X名其他角色
+    各一张牌（X为弃置的手牌数）。"""
+    owner = ctx['owner']
+    hand = list(w.cards_in(owner, '手牌'))
+    if not hand:
+        return
+    reveal = w._new('CARD_REVEAL', source=owner,
+                    payload={'cards': list(hand), 'visible_to': list(w.players),
+                             'hand_owner': owner, 'full_hand': True}, skill=sid)
+    w._stage(reveal, 'CARD_REVEALED')
+    w._end(reveal)
+    reds = [uid for uid in hand if w.effective(uid, 'color', owner) == 'red']
+    blacks = [uid for uid in hand if w.effective(uid, 'color', owner) == 'black']
+    options = []
+    if reds:
+        options.append({'color': 'red', 'count': len(reds)})
+    if blacks:
+        options.append({'color': 'black', 'count': len(blacks)})
+    if not options:
+        return
+    answer = choose(w, ctx, sid, 'choose_mode', options=options)
+    color = answer.get('color') if isinstance(answer, dict) else None
+    if color not in ('red', 'black'):
+        raise RuleError('怀异 requires discarding one color')
+    discarded = reds if color == 'red' else blacks
+    w.move_cards(discarded, Zone.DISCARD_PILE, None, reason='discard',
+                 actor=owner, source_skill=sid)
+    x = len(discarded)
+    others = [pid for pid in w.seat_order
+              if pid != owner and w.players[pid].alive]
+    gained = 0
+    while gained < x and others:
+        pool = [pid for pid in others if pid not in ()]
+        options = [{'target': pid} for pid in others] + [{'target': None}]
+        answer = choose(w, ctx, sid, 'choose_mode', options=options)
+        target = answer.get('target') if isinstance(answer, dict) else None
+        if target is None:
+            break
+        if target not in others:
+            raise RuleError('怀异 requires an enumerated target')
+        cards = w.cards_in_zones(target, ['HAND', 'EQUIPMENT'])
+        if not cards:
+            others.remove(target)
+            continue
+        uid = choose(w, ctx, sid, 'select_skill_card', candidates=cards,
+                     target=target)
+        if uid not in cards:
+            raise RuleError('怀异 requires one card of the target')
+        w.move_cards([uid], Zone.HAND, owner, reason='skill_gain',
+                     actor=owner, source_skill=sid)
+        gained += 1
+        others.remove(target)
+
+
+def qiangshi_reveal(rt, w, ctx, sid, node):
+    """强识：出牌阶段开始时，展示一名其他角色的一张手牌并记录类别。"""
+    owner = ctx['owner']
+    others = [pid for pid in w.seat_order
+              if pid != owner and w.players[pid].alive and w.cards_in(pid, '手牌')]
+    if not others:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=others)
+    if target not in others:
+        raise RuleError('强识 requires an enumerated character')
+    cards = list(w.cards_in(target, '手牌'))
+    uid = choose(w, ctx, sid, 'select_skill_card', candidates=cards,
+                 target=target)
+    if uid not in cards:
+        raise RuleError('强识 requires one hand card of the target')
+    revealed = w._new('CARD_REVEAL', source=target,
+                      payload={'cards': [uid], 'visible_to': list(w.players),
+                               'hand_owner': target}, skill=sid)
+    w._stage(revealed, 'CARD_REVEALED')
+    w._end(revealed)
+    category = w.effective(uid, 'category', target)
+    state = w.players[owner].character.skill_state.setdefault('qiangshi', {})
+    state['turn'] = w.turn_state['number']
+    state['category'] = category
+
+
+def qiangshi_draw(rt, w, ctx, sid, node):
+    """强识：本回合使用与展示牌类别相同的牌时，可以摸一张牌。"""
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.get('qiangshi') or {}
+    if state.get('turn') != w.turn_state['number']:
+        return
+    category = state.get('category')
+    event = ctx['event']
+    card = event.payload.get('card_view') or {}
+    if card.get('category') != category:
+        return
+    w.draw(owner, 1, reason='qiangshi')
+
+
+def xiantu(rt, w, ctx, sid, node):
+    """献图：其他角色出牌阶段开始时，摸两张并交给其两张；阶段结束时若其未
+    杀死过角色，你失去1点体力。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    actor = event.source
+    if actor in (None, owner) or actor not in w.players:
+        return
+    w.draw(owner, 2, reason='xiantu')
+    hand = list(w.cards_in(owner, '手牌'))
+    if len(hand) >= 2:
+        answer = choose(w, ctx, sid, 'select_cards', candidates=hand, min=2, max=2)
+        cards = answer.get('cards') if isinstance(answer, dict) else None
+        if not isinstance(cards, list) or len(cards) != 2 \
+                or not set(cards) <= set(hand):
+            raise RuleError('献图 requires giving two hand cards')
+        w.move_cards(cards, Zone.HAND, actor, reason='give', actor=owner,
+                     source_skill=sid)
+    state = w.players[owner].character.skill_state.setdefault('xiantu', {})
+    state['phase'] = w.phase_state['number']
+    state['target'] = actor
+    state['killed'] = False
+
+
+def xiantu_mark_kill(rt, w, ctx, sid, node):
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.get('xiantu') or {}
+    event = ctx['event']
+    if state.get('phase') != w.phase_state['number']:
+        return
+    if event.source == state.get('target'):
+        state['killed'] = True
+
+
+def xiantu_end(rt, w, ctx, sid, node):
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.pop('xiantu', None)
+    if not state or state.get('phase') != w.phase_state['number']:
+        return
+    if not state.get('killed'):
+        w.lose_hp(owner, 1, source=owner)
+
+
 EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base,
            'JUECE_BASE': juece_base, 'MIEJI_BASE': miejie_base,
            'PINGKOU_BASE': pingkou_base, 'YANYU_REFORGE': yanyu_reforge,
@@ -666,6 +804,9 @@ EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base,
            'JIEFAN_BASE': jiefan_base, 'CHENGXIANG': chengxiang,
            'RENXIN_TRANSFER': renxin_transfer, 'ZONGXUAN': zongxuan,
            'ZHIYAN': zhiyan, 'QINGXI': qingxi, 'HUITUO': huituo,
-           'MINGJIAN': mingjian}
+           'MINGJIAN': mingjian, 'HUAIYI': huaiyi,
+           'QIANGSHI_REVEAL': qiangshi_reveal,
+           'QIANGSHI_DRAW': qiangshi_draw, 'XIANTU': xiantu,
+           'XIANTU_MARK_KILL': xiantu_mark_kill, 'XIANTU_END': xiantu_end}
 EXPRESSIONS = {'ANY_OTHER_NO_HAND': any_other_no_hand,
                'NOT_MAX_HAND': not_max_hand}

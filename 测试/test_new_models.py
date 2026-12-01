@@ -506,3 +506,66 @@ def test_mingjian_gives_hand_and_buffs_target():
     assert len(world.cards_in("P2", "手牌")) >= len(hand)
     assert world.hand_limit("P2") == world.players["P2"].hp + 1
     assert world._numeric_rule("slash_limit", 1, "P2") == 2
+
+
+GONGSUYUAN = "一将/将5/公孙渊"
+ZHANGSONG = "一将/将4/张松"
+
+
+def test_round8_models_installed():
+    for tid, names in ((GONGSUYUAN, ["怀异"]),
+                       (ZHANGSONG, ["强识", "献图"])):
+        model = json.loads((ROOT / "武将建模" / (tid + ".source.json"))
+                           .read_text(encoding="utf-8"))
+        assert model["execution_status"] == "EXECUTABLE"
+        assert [s["name"] for s in model["skills"]] == names
+        for skill in model["skills"]:
+            assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_huaiyi_discards_color_and_gains_card():
+    world = setup(GONGSUYUAN)
+    for pid in ("P1", "P2"):
+        if world.cards_in(pid, "手牌"):
+            world.command("move_cards", uids=world.cards_in(pid, "手牌"),
+                          zone="DISCARD_PILE", reason="discard")
+    red = next(uid for uid, c in world.cards.items() if c.printed_suit in ("heart", "diamond"))
+    black = next(uid for uid, c in world.cards.items() if uid != red and c.printed_suit in ("spade", "club"))
+    target_card = next(uid for uid, c in world.cards.items() if uid not in (red, black))
+    world.command("move_cards", uids=[red, black], zone="HAND", owner="P1")
+    world.command("move_cards", uids=[target_card], zone="HAND", owner="P2")
+    before = len(world.cards_in("P1", "手牌"))
+    world.command("activate_skill", player="P1", skill="怀异",
+                  skill_choices={"P1:" + _sid(world, "P1", "怀异"): [
+                      {"color": "black", "count": 1},
+                      {"target": "P2"}, target_card]})
+    assert red in world.cards_in("P1", "手牌")   # 红牌保留
+    assert black not in world.cards_in("P1", "手牌")
+    assert target_card in world.cards_in("P1", "手牌")
+
+
+def test_qiangshi_records_category_and_draws():
+    world = setup(ZHANGSONG, phase=None)
+    sid = _sid(world, "P1", "强识")
+    target_hand = world.cards_in("P2", "手牌")
+    assert target_hand
+    card = target_hand[0]
+    world.command("start_phase", phase="PLAY",
+                  skill_choices={"P1:" + sid: [True, "P2", card]})
+    state = world.players["P1"].character.skill_state.get("qiangshi") or {}
+    assert state.get("category") == world.effective(card, "category", "P2")
+
+
+def test_xiantu_gives_two_and_loses_hp_if_no_kill():
+    world = setup(ZHANGSONG, phase=None)
+    world.command("end_turn")
+    world.command("start_turn", player="P2")
+    sid = _sid(world, "P1", "献图")
+    p2_before = len(world.cards_in("P2", "手牌"))
+    own = world.cards_in("P1", "手牌")
+    world.command("start_phase", phase="PLAY",
+                  skill_choices={"P1:" + sid: [True, {"cards": own[:2]}]})
+    assert len(world.cards_in("P2", "手牌")) == p2_before + 2
+    hp_before = world.players["P1"].hp
+    world.command("end_phase")
+    assert world.players["P1"].hp == hp_before - 1

@@ -42,6 +42,39 @@ PROGRAMS = {
         'target': {'other': True},
         'effects': [{'op': 'MIEJI_BASE'}],
     },
+    # 公孙渊 怀异：出牌阶段限一次，展示所有手牌并弃置一种颜色的牌，
+    # 然后获得至多X名其他角色各一张牌（X为弃置的手牌数）。
+    'annual.gongsunyuan.huaiyi': {
+        'active': True, 'limit': 1, 'limit_scope': 'PHASE',
+        'effects': [{'op': 'HUAIYI'}],
+    },
+    # 张松 强识：出牌阶段开始时，可以展示一名其他角色的一张手牌；
+    # 本回合使用与其类别相同的牌时可以摸一张牌。
+    'annual.zhangsong.qiangshi': {
+        'listeners': [
+            {'stage': 'PHASE_START_PLAY', 'optional': True,
+             'when': expr('EQ', SOURCE, OWNER),
+             'effects': [{'op': 'QIANGSHI_REVEAL'}]},
+            {'stage': 'CARD_USING', 'optional': True,
+             'when': expr('EQ', SOURCE, OWNER),
+             'effects': [{'op': 'QIANGSHI_DRAW'}]},
+        ],
+    },
+    # 张松 献图：其他角色出牌阶段开始时，可以摸两张并交给其两张；
+    # 此阶段结束时若其未杀死过角色，你失去1点体力。
+    'annual.zhangsong.xiantu': {
+        'listeners': [
+            {'stage': 'PHASE_START_PLAY', 'optional': True,
+             'when': expr('NE', SOURCE, OWNER),
+             'effects': [{'op': 'XIANTU'}]},
+            {'stage': 'DEATH_EFFECT', 'optional': False, 'persistent_rule': True,
+             'when': expr('LIVING', OWNER),
+             'effects': [{'op': 'XIANTU_MARK_KILL'}]},
+            {'stage': 'PHASE_END_PLAY', 'optional': False, 'persistent_rule': True,
+             'when': expr('NE', SOURCE, OWNER),
+             'effects': [{'op': 'XIANTU_END'}]},
+        ],
+    },
     # 曹休 千驹：锁定技，若你已受伤，你计算与其他角色距离-X（X为已损失体力）。
     'annual.caoxiu.qianju': {
         'queries': [{'property': 'distance', 'operation': 'ADD',
