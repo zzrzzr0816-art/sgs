@@ -189,12 +189,23 @@ def main(max_hours=8.0):
                 log(f"live_app 心跳超时（{hb_age:.1f}s）：重启")
                 _kill(live_proc)
             elif live_proc is not None:
+                # 快速退出（窗口关闭/抢焦点失败）→ 退避，避免刷出大量空会话。
+                quick_exit = (time.time() - getattr(sys.modules[__name__],
+                                                   '_live_started_at', 0.0)) < 25.0
+                if quick_exit:
+                    log("live_app 启动后快速退出：退避 10s 再试")
+                    _kill(shadow_proc)
+                    shadow_proc = None
+                    session = None
+                    time.sleep(10)
+                    continue
                 log("live_app 已退出：重启")
             _kill(shadow_proc)
             shadow_proc = None
             session = None
             started = time.time()
             live_proc = start_live()
+            sys.modules[__name__]._live_started_at = time.time()
             for _ in range(40):
                 time.sleep(1.5)
                 session = newest_session(started)
