@@ -33,7 +33,7 @@ def test_report_schema_and_stats():
     assert stats['generals'] >= 1500
     assert (stats['full_ir'] + stats.get('full_ir_variant', 0)
             + stats['partial_ir'] + stats['no_ir']) == stats['generals']
-    assert stats['full_ir'] >= 50
+    assert stats['full_ir'] >= 65
     assert stats['full_ir'] + stats.get('full_ir_variant', 0) >= 65
 
 
@@ -47,7 +47,7 @@ def test_standard_generals_fully_ir_covered():
 
 def test_ir_skill_count():
     report = _report()
-    assert report.get('ir_skills', 0) >= 50
+    assert report.get('ir_skills', 0) >= 70
 
 
 def test_alias_resolution():
@@ -78,9 +78,9 @@ def test_alias_resolution():
     assert report['stats'].get('alias_resolved', 0) >= 30
 
 
-def test_variant_alias_classification():
+def test_variant_skill_upgraded_to_exact_ir():
     report = _report()
-    # OL 界护驾事件为超集（多了卡牌使用/响应时机）→ 变体别名
+    # 变体技能已生成独立 IR：覆盖率报表里应直接命中 ir，而不是别名
     found = None
     for row in report['generals']:
         for entry in row['skills']:
@@ -90,5 +90,13 @@ def test_variant_alias_classification():
         if found:
             break
     assert found is not None, '资产里没有 ol_ex__hujia'
-    assert found.get('alias_of') == 'hujia'
-    assert found.get('alias_kind') == 'VARIANT'
+    assert found.get('ir') is True
+    assert found.get('alias_of') is None
+    assert report['stats'].get('full_ir_variant', 0) == 0
+
+
+def test_variant_ir_marks_origin():
+    from sgs_rules.skill_ir import load_skills
+    skills = load_skills()
+    assert 'ol_ex__hujia' in skills
+    assert skills['ol_ex__hujia'].variant_of == 'hujia'

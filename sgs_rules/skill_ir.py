@@ -46,6 +46,7 @@ class SkillIR:
     effect: dict | None = None
     description_zh: str = ''
     source: str = 'freekill'
+    variant_of: str | None = None
 
     def validate(self) -> list[str]:
         errors: list[str] = []
@@ -83,6 +84,8 @@ class SkillIR:
         row = {'id': self.id, 'name_zh': self.name_zh, 'type': self.type,
                'timings': list(self.timings), 'frequency': self.frequency,
                'source': self.source, 'description_zh': self.description_zh}
+        if self.variant_of:
+            row['variant_of'] = self.variant_of
         if self.view_as is not None:
             row['view_as'] = self.view_as
         if self.effect is not None:
@@ -100,7 +103,8 @@ class SkillIR:
                    view_as=row.get('view_as'),
                    effect=row.get('effect'),
                    description_zh=str(row.get('description_zh') or ''),
-                   source=str(row.get('source') or 'freekill'))
+                   source=str(row.get('source') or 'freekill'),
+                   variant_of=row.get('variant_of'))
 
 
 @dataclass

@@ -896,6 +896,314 @@
    },
    "description_zh": "你的判定牌生效后，若为黑色，你可以摸两张牌。",
    "schema": "skill-ir/1"
+  },
+  {
+   "id": "ex__paoxiao",
+   "name_zh": "咆哮",
+   "type": "LOCKED",
+   "timings": [
+    "CardRespond",
+    "CardUse",
+    "DamageInflicted"
+   ],
+   "frequency": "COMPULSORY",
+   "description_zh": "咆哮（咆哮的扩展版本）",
+   "variant_of": "paoxiao",
+   "source": "freekill-variant",
+   "schema": "skill-ir/1",
+   "effect": {
+    "kind": "remove_slash_use_limit"
+   }
+  },
+  {
+   "id": "mini__luoyi",
+   "name_zh": "裸衣",
+   "type": "TRIGGER",
+   "timings": [
+    "DamageInflicted"
+   ],
+   "frequency": "ONCE_PER_TURN",
+   "description_zh": "裸衣（裸衣的扩展版本）",
+   "variant_of": "luoyi",
+   "source": "freekill-variant",
+   "schema": "skill-ir/1",
+   "effect": {
+    "kind": "draw_less_damage_more",
+    "draw_delta": -1,
+    "damage_bonus": 1
+   }
+  },
+  {
+   "id": "mini_mou__tiandu",
+   "name_zh": "天妒",
+   "type": "TRIGGER",
+   "timings": [
+    "PhaseStart",
+    "JudgeFinish"
+   ],
+   "frequency": "NONE",
+   "description_zh": "天妒（天妒的扩展版本）",
+   "variant_of": "tiandu",
+   "source": "freekill-variant",
+   "schema": "skill-ir/1",
+   "effect": {
+    "kind": "gain_judge_card"
+   }
+  },
+  {
+   "id": "mini_mou__yiji",
+   "name_zh": "遗计",
+   "type": "TRIGGER",
+   "timings": [
+    "Damaged",
+    "Death"
+   ],
+   "frequency": "NONE",
+   "description_zh": "遗计（遗计的扩展版本）",
+   "variant_of": "yiji",
+   "source": "freekill-variant",
+   "schema": "skill-ir/1",
+   "effect": {
+    "kind": "draw_then_distribute",
+    "draw": 2,
+    "per_damage": true
+   }
+  },
+  {
+   "id": "mini_mou__wushuang",
+   "name_zh": "无双",
+   "type": "LOCKED",
+   "timings": [
+    "DamageInflicted",
+    "CardUse"
+   ],
+   "frequency": "COMPULSORY",
+   "description_zh": "无双（无双的扩展版本）",
+   "variant_of": "wushuang",
+   "source": "freekill-variant",
+   "schema": "skill-ir/1",
+   "effect": {
+    "kind": "require_extra_response",
+    "cards": [
+     "slash",
+     "jink"
+    ]
+   }
+  },
+  {
+   "id": "mini_mou__liyu",
+   "name_zh": "利驭",
+   "type": "TRIGGER",
+   "timings": [
+    "Damaged",
+    "TurnEnd"
+   ],
+   "frequency": "NONE",
+   "description_zh": "利驭（利驭的扩展版本）",
+   "variant_of": "liyu",
+   "source": "freekill-variant",
+   "schema": "skill-ir/1",
+   "effect": {
+    "kind": "gain_card_from_damage_source_choice"
+   }
+  },
+  {
+   "id": "mou__jianxiong",
+   "name_zh": "奸雄",
+   "type": "TRIGGER",
+   "timings": [
+    "Damaged",
+    "GameStart"
+   ],
+   "frequency": "ONCE_PER_TURN",
+   "description_zh": "奸雄（奸雄的扩展版本）",
+   "variant_of": "jianxiong",
+   "source": "freekill-variant",
+   "schema": "skill-ir/1",
+   "effect": {
+    "kind": "gain_damage_source_cards"
+   }
+  },
+  {
+   "id": "mou__tiandu",
+   "name_zh": "天妒",
+   "type": "TRIGGER",
+   "timings": [
+    "PhaseStart",
+    "JudgeFinish"
+   ],
+   "frequency": "NONE",
+   "description_zh": "天妒（天妒的扩展版本）",
+   "variant_of": "tiandu",
+   "source": "freekill-variant",
+   "schema": "skill-ir/1",
+   "effect": {
+    "kind": "gain_judge_card"
+   }
+  },
+  {
+   "id": "mou__yiji",
+   "name_zh": "遗计",
+   "type": "TRIGGER",
+   "timings": [
+    "Damaged",
+    "Death"
+   ],
+   "frequency": "NONE",
+   "description_zh": "遗计（遗计的扩展版本）",
+   "variant_of": "yiji",
+   "source": "freekill-variant",
+   "schema": "skill-ir/1",
+   "effect": {
+    "kind": "draw_then_distribute",
+    "draw": 2,
+    "per_damage": true
+   }
+  },
+  {
+   "id": "mou__wushuang",
+   "name_zh": "无双",
+   "type": "LOCKED",
+   "timings": [
+    "DamageInflicted",
+    "CardUse"
+   ],
+   "frequency": "COMPULSORY",
+   "description_zh": "无双（无双的扩展版本）",
+   "variant_of": "wushuang",
+   "source": "freekill-variant",
+   "schema": "skill-ir/1",
+   "effect": {
+    "kind": "require_extra_response",
+    "cards": [
+     "slash",
+     "jink"
+    ]
+   }
+  },
+  {
+   "id": "mou__liyu",
+   "name_zh": "利驭",
+   "type": "TRIGGER",
+   "timings": [
+    "Damaged",
+    "TurnEnd"
+   ],
+   "frequency": "NONE",
+   "description_zh": "利驭（利驭的扩展版本）",
+   "variant_of": "liyu",
+   "source": "freekill-variant",
+   "schema": "skill-ir/1",
+   "effect": {
+    "kind": "gain_card_from_damage_source_choice"
+   }
+  },
+  {
+   "id": "mou__jiuyuan",
+   "name_zh": "救援",
+   "type": "LOCKED",
+   "timings": [
+    "CardUse",
+    "HpChanged"
+   ],
+   "frequency": "COMPULSORY",
+   "description_zh": "救援（救援的扩展版本）",
+   "variant_of": "jiuyuan",
+   "source": "freekill-variant",
+   "schema": "skill-ir/1",
+   "effect": {
+    "kind": "lord_rescue_extra_heal",
+    "heal_delta": 1
+   }
+  },
+  {
+   "id": "ol_ex__hujia",
+   "name_zh": "护驾",
+   "type": "LOCKED",
+   "timings": [
+    "CardRespond",
+    "CardUse"
+   ],
+   "frequency": "COMPULSORY",
+   "description_zh": "护驾（护驾的扩展版本）",
+   "variant_of": "hujia",
+   "source": "freekill-variant",
+   "schema": "skill-ir/1",
+   "effect": {
+    "kind": "lord_guard_ask_others_jink"
+   }
+  },
+  {
+   "id": "ol_ex__qianxi",
+   "name_zh": "潜袭",
+   "type": "TRIGGER",
+   "timings": [
+    "PhaseStart",
+    "CardUse"
+   ],
+   "frequency": "NONE",
+   "description_zh": "潜袭（迁袭的扩展版本）",
+   "variant_of": "qianxi",
+   "source": "freekill-variant",
+   "schema": "skill-ir/1",
+   "effect": {
+    "kind": "move_card_then_draw",
+    "phase": "Prepare"
+   }
+  },
+  {
+   "id": "ol_ex__jieming",
+   "name_zh": "节命",
+   "type": "TRIGGER",
+   "timings": [
+    "Damaged"
+   ],
+   "frequency": "NONE",
+   "description_zh": "节命（节命的扩展版本）",
+   "variant_of": "jieming",
+   "source": "freekill-variant",
+   "schema": "skill-ir/1",
+   "effect": {
+    "kind": "draw_to_hp_limit_for_other",
+    "draw_to": "target_max_hp"
+   }
+  },
+  {
+   "id": "ty_ex__qianxi",
+   "name_zh": "潜袭",
+   "type": "TRIGGER",
+   "timings": [
+    "PhaseStart",
+    "HpChanged"
+   ],
+   "frequency": "NONE",
+   "description_zh": "潜袭（迁袭的扩展版本）",
+   "variant_of": "qianxi",
+   "source": "freekill-variant",
+   "schema": "skill-ir/1",
+   "effect": {
+    "kind": "move_card_then_draw",
+    "phase": "Prepare"
+   }
+  },
+  {
+   "id": "ty__chongzhen",
+   "name_zh": "冲阵",
+   "type": "TRIGGER",
+   "timings": [
+    "CardRespond",
+    "CardUse",
+    "Death"
+   ],
+   "frequency": "NONE",
+   "description_zh": "冲阵（冲阵的扩展版本）",
+   "variant_of": "chongzhen",
+   "source": "freekill-variant",
+   "schema": "skill-ir/1",
+   "effect": {
+    "kind": "gain_card_on_slash_damage",
+    "gain": 1
+   }
   }
  ]
 }
