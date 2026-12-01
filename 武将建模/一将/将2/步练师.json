@@ -1,125 +1,17 @@
 {
-  "schema_version": "character-template/1.0",
+  "schema_version": "runtime-character/1.0",
   "template_id": "一将/将2/步练师",
   "general_id": "annual.步练师",
-  "display_name": "步练师",
-  "package": "一将",
-  "category": "将2",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "UNCOMPILED",
+  "execution_status": "EXECUTABLE",
   "base_state": {
     "initial_hp": 3,
     "max_hp": 3,
     "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
     "gender": null,
-    "gender_evidence": null,
     "faction": null
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "一将",
-      "sub": "将2",
-      "name": "步练师",
-      "hp": 3,
-      "max": 3,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/一将/将2/步练师.txt",
-    "sha256": "de1e89113526ecc1a289927c495cc3da8a34494564e6c280f545a82c31313674",
-    "raw_text": "步练师\r\n\r\n【安恤】 出牌阶段限一次，你可选择两名手牌数不同的其他角色，令其中手牌多的角色交给手牌少的角色一张手牌，然后若两者手牌数相等，你摸一张牌或回复1点体力。\r\n【追忆】 当你死亡时，你可以令一名其他角色（杀死你的角色除外）摸三张牌并回复1点体力。\r\n",
-    "evidence_status": "user_supplied"
-  },
   "skills": [
-    {
-      "skill_id": "annual.步练师.skill_1",
-      "name": "安恤",
-      "source_text": "出牌阶段限一次，你可选择两名手牌数不同的其他角色，令其中手牌多的角色交给手牌少的角色一张手牌，然后若两者手牌数相等，你摸一张牌或回复1点体力。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/一将/将2/步练师.txt",
-          "source_sha256": "de1e89113526ecc1a289927c495cc3da8a34494564e6c280f545a82c31313674",
-          "line_start": 3
-        }
-      ],
-      "status": "UNCOMPILED",
-      "executable_ir": null,
-      "activation_type": null,
-      "timing": [],
-      "optional": null,
-      "priority": null,
-      "mechanism_candidates": [
-        "card_move",
-        "hp"
-      ],
-      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
-      "required_ir_fields": [
-        "activation",
-        "triggers",
-        "conditions",
-        "costs",
-        "targets",
-        "effects",
-        "usage_limits",
-        "duration",
-        "branches",
-        "choice_windows"
-      ],
-      "open_questions": [
-        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
-      ]
-    },
-    {
-      "skill_id": "annual.步练师.skill_2",
-      "name": "追忆",
-      "source_text": "当你死亡时，你可以令一名其他角色（杀死你的角色除外）摸三张牌并回复1点体力。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/一将/将2/步练师.txt",
-          "source_sha256": "de1e89113526ecc1a289927c495cc3da8a34494564e6c280f545a82c31313674",
-          "line_start": 4
-        }
-      ],
-      "status": "UNCOMPILED",
-      "executable_ir": null,
-      "activation_type": null,
-      "timing": [],
-      "optional": null,
-      "priority": null,
-      "mechanism_candidates": [
-        "hp"
-      ],
-      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
-      "required_ir_fields": [
-        "activation",
-        "triggers",
-        "conditions",
-        "costs",
-        "targets",
-        "effects",
-        "usage_limits",
-        "duration",
-        "branches",
-        "choice_windows"
-      ],
-      "open_questions": [
-        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
-      ]
-    }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
-  }
+    {"skill_id":"annual.步练师.skill_1","name":"安恤","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"}],"optional":true,"priority":0,"executable_ir":{"active":true,"limit":1,"limit_scope":"PHASE","target":{"min":2,"max":2,"other":true},"effects":[{"op":"ANXU_BASE"}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW","SELECTED_TARGETS_LIVING"],"bindings":{"target":["target"],"effects":["effects"]},"usage_limit":{"count":1,"scope":"PHASE"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
+    {"skill_id":"annual.步练师.skill_2","name":"追忆","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"DEATH_EFFECT"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"DEATH_EFFECT","optional":true,"persistent_rule":true,"continue_after_owner_death":true,"when":{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},"choice_target":{"other":true},"effects":[{"op":"ZHUIYI"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"DEATH_EFFECT"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"choice_target":["listeners",0,"choice_target"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
+  ]
 }

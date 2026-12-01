@@ -21,6 +21,13 @@ PROGRAMS = {
              'when': expr('LE', expr('HP', OWNER), 2)},
         ],
     },
+    # 步练师 安恤（一将基础版）：出牌阶段限一次，选择两名手牌数不同的其他角色，
+    # 手牌多者交给少者一张手牌；若两者手牌数相等，你摸一张牌或回复1点体力。
+    'annual.bulianshi.anxu': {
+        'active': True, 'limit': 1, 'limit_scope': 'PHASE',
+        'target': {'min': 2, 'max': 2, 'other': True},
+        'effects': [{'op': 'ANXU_BASE'}],
+    },
     # 公孙瓒 趫猛：当你使用黑色【杀】指定一名角色为目标后，你可以弃置其一张牌，
     # 然后若此牌为装备牌，你获得之。
     'annual.gongsunzan.qiaomeng': {

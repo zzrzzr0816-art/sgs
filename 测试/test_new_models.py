@@ -92,3 +92,67 @@ class raises_choice:
         if exc_type is None:
             raise AssertionError('expected SkillChoiceRequired')
         return issubclass(exc_type, SkillChoiceRequired)
+
+
+BULIANSHI = "一将/将2/步练师"
+
+
+def test_bulianshi_model_installed():
+    model = json.loads((ROOT / "武将建模" / "一将" / "将2" /
+                        "步练师.source.json").read_text(encoding="utf-8"))
+    assert model["execution_status"] == "EXECUTABLE"
+    assert [s["name"] for s in model["skills"]] == ["安恤", "追忆"]
+    for skill in model["skills"]:
+        assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_anxu_gives_card_and_draws_when_counts_equal():
+    world = setup(BULIANSHI)
+    for pid in ("P2", "P3"):
+        if world.cards_in(pid, "手牌"):
+            world.command("move_cards", uids=world.cards_in(pid, "手牌"),
+                          zone="DISCARD_PILE", reason="discard")
+    first = pick(world, "桃")
+    second = pick(world, "酒")
+    third = pick(world, "杀")
+    fourth = pick(world, "闪")
+    world.command("move_cards", uids=[first, second, fourth], zone="HAND",
+                  owner="P2")
+    world.command("move_cards", uids=[third], zone="HAND", owner="P3")
+    before = len(world.cards_in("P1", "手牌"))
+    with raises_choice():
+        world.command("activate_skill", player="P1", skill="安恤",
+                      target=["P2", "P3"])
+    world.command("activate_skill", player="P1", skill="安恤",
+                  target=["P2", "P3"],
+                  skill_choices=answers(world, "P1", "安恤",
+                                                    [first, {"mode": "draw"}]))
+    from_cards = set(world.cards)
+    assert len(world.cards_in("P3", "手牌")) == 2      # 少者得到一张
+    assert len(world.cards_in("P2", "手牌")) == 2
+    assert len(world.cards_in("P1", "手牌")) == before + 1  # 手牌数相等后摸1
+
+
+def test_anxu_requires_different_hand_counts():
+    world = setup(BULIANSHI)
+    for pid in ("P2", "P3"):
+        if world.cards_in(pid, "手牌"):
+            world.command("move_cards", uids=world.cards_in(pid, "手牌"),
+                          zone="DISCARD_PILE", reason="discard")
+    one = pick(world, "桃")
+    two = pick(world, "酒")
+    world.command("move_cards", uids=[one], zone="HAND", owner="P2")
+    world.command("move_cards", uids=[two], zone="HAND", owner="P3")
+    with raises_error():
+        world.command("activate_skill", player="P1", skill="安恤",
+                      target=["P2", "P3"])
+
+
+class raises_error:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        if exc_type is None:
+            raise AssertionError("expected RuleError")
+        return issubclass(exc_type, RuleError)
