@@ -647,3 +647,61 @@ def test_youdi_draws_and_gains_when_not_black_slash():
                   skill_choices={"P1:" + sid: [True, "P2", other],
                                  "P2:" + sid: [red]})
     assert other in world.cards_in("P1", "手牌")
+
+
+SUNRU = "万象/震/孙茹"
+QUYI = "万象/震/麹义"
+
+
+def test_round10_models_installed():
+    for tid, names in ((SUNRU, ["影箭", "释衅"]),
+                       (QUYI, ["伏骑", "骄恣"])):
+        model = json.loads((ROOT / "武将建模" / (tid + ".source.json"))
+                           .read_text(encoding="utf-8"))
+        assert model["execution_status"] == "EXECUTABLE"
+        assert [s["name"] for s in model["skills"]] == names
+        for skill in model["skills"]:
+            assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_shixin_prevents_fire_damage_only():
+    world = setup(SUNRU)
+    hp_before = world.players["P1"].hp
+    world.command("damage", source="P2", target="P1", amount=1, nature="FIRE")
+    assert world.players["P1"].hp == hp_before
+    world.command("damage", source="P2", target="P1", amount=1)
+    assert world.players["P1"].hp == hp_before - 1
+
+
+def test_yingjian_virtual_slash():
+    world = setup(SUNRU, phase=None)
+    sid = _sid(world, "P1", "影箭")
+    hp_before = world.players["P2"].hp
+    world.command("start_phase", phase="PREPARE",
+                  skill_choices={"P1:" + sid: [True, "P2"]})
+    if world.response_windows:
+        world.command("respond",
+                      window_id=world.response_windows[-1].window_id)
+    assert world.players["P2"].hp == hp_before - 1
+
+
+def test_fuqi_prevents_response_to_slash():
+    world = setup(QUYI)
+    slash = pick(world, "杀")
+    jink = pick(world, "闪")
+    world.command("move_cards", uids=[slash], zone="HAND", owner="P1")
+    world.command("move_cards", uids=[jink], zone="HAND", owner="P2")
+    hp_before = world.players["P2"].hp
+    world.command("use_card", player="P1", uid=slash, targets=["P2"])
+    assert world.players["P2"].hp == hp_before - 1
+    assert jink in world.cards_in("P2", "手牌")
+
+
+def test_jiaozi_adds_damage_when_unique_max_hand():
+    world = setup(QUYI)
+    extra = [uid for uid, c in world.cards.items()
+             if uid not in set(world.cards_in("P1", "手牌"))][:6]
+    world.command("move_cards", uids=extra, zone="HAND", owner="P1")
+    hp_before = world.players["P2"].hp
+    world.command("damage", source="P1", target="P2", amount=1)
+    assert world.players["P2"].hp == hp_before - 2

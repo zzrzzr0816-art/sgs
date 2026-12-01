@@ -320,7 +320,8 @@ class Policy:
         ai_score, _ = self._score_play(view, ai_legal.get('card_name'), ai_legal.get('card_id'), ai_targets)
         our_score = float(ours.get('score') or -1e9)
         # 只有明显更优才覆盖，避免模型误差导致负收益
-        if our_score >= max(1.5, ai_score + 1.0):
+        # 只在高置信（斩杀线或明显更优）时覆盖引擎 AI
+        if our_score >= max(3.0, ai_score + 2.0) or our_score >= 0.5 * ELIMINATION_BONUS:
             return ours
         ai = dict(ai)
         ai['reason'] = f"引擎AI打底：{ai.get('reason') or ''}"
