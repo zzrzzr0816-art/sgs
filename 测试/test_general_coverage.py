@@ -32,7 +32,7 @@ def test_report_schema_and_stats():
     stats = report['stats']
     assert stats['generals'] >= 1500
     assert stats['full_ir'] + stats['partial_ir'] + stats['no_ir'] == stats['generals']
-    assert stats['full_ir'] >= 40
+    assert stats['full_ir'] >= 50
 
 
 def test_standard_generals_fully_ir_covered():
@@ -45,7 +45,7 @@ def test_standard_generals_fully_ir_covered():
 
 def test_ir_skill_count():
     report = _report()
-    assert report.get('ir_skills', 0) >= 40
+    assert report.get('ir_skills', 0) >= 50
 
 
 def test_alias_resolution():

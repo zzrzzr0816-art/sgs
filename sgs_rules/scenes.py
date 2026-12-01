@@ -148,6 +148,17 @@ SCENES = [
         'response': None,
     },
     {
+        'name': 'qingnang_discard_heal',
+        'generals': ['huatuo', 'guanyu', 'zhaoyun', 'luxun'],
+        'hands': _hands([]),
+        'hp': {3: 2},
+        'action': {'kind': 'active', 'seat': 1, 'skill': 'qingnang',
+                   'cost': {'name': '桃', 'card_id': 'peach',
+                            'suit': SUIT_NUM['heart'], 'number': 2},
+                   'targets': [3]},
+        'response': None,
+    },
+    {
         'name': 'kurou_hp_for_cards',
         'generals': ['huanggai', 'guanyu', 'zhaoyun', 'luxun'],
         'hands': _hands([]),
@@ -215,7 +226,12 @@ def run_our_engine(scene: dict) -> dict:
         skill = action.get('skill') or (scene.get('skill') if len(actions) == 1 else None)
         try:
             if action.get('kind') == 'active' and isinstance(action.get('skill'), str):
-                game.use_active_skill(int(action['seat']), action['skill'])
+                cost = action.get('cost') or {}
+                cost_cards = [cost['card_id']] if cost.get('card_id') else []
+                targets = action.get('targets') or []
+                game.use_active_skill(int(action['seat']), action['skill'],
+                                      cards=cost_cards,
+                                      target_seat=int(targets[0]) if targets else None)
             elif skill:
                 game.play_skill_card(int(skill['seat']),
                                      skill['cost']['card_id'],

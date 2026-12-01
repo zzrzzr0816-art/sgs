@@ -77,7 +77,8 @@ def build_hands(probe: list[dict], scene: dict, trans: dict) -> dict:
     # 1) 动作牌（固定给 seat1；技能场景用技能费用牌）
     actions = scene.get('actions') or [scene['action']]
     for action in actions:
-        action_en = (action.get('card_id')
+        cost = action.get('cost') or {}
+        action_en = (cost.get('card_id') or action.get('card_id')
                      or skill_rule.get('name')
                      or (skill or {}).get('cost', {}).get('card_id') or 'slash')
         card = (take_by_name(action_en, skill_rule.get('suits'))
@@ -85,6 +86,9 @@ def build_hands(probe: list[dict], scene: dict, trans: dict) -> dict:
         hands[1].append(card)
         action.update({'name': card['name'], 'card_id': card['card_id'],
                        'suit': card['suit'], 'number': card['number']})
+        if cost:
+            cost.update({'name': card['name'], 'card_id': card['card_id'],
+                         'suit': card['suit'], 'number': card['number']})
     if skill and actions:
         skill['cost'].update({'name': actions[0]['name'],
                               'card_id': actions[0]['card_id'],
@@ -207,9 +211,12 @@ def main() -> int:
                 if isinstance(action.get('skill'), dict):
                     skill = action['skill']
                 if action.get('kind') == 'active':
+                    cost = action.get('cost') or {}
+                    cost_cards = [face(cost)] if cost.get('card_id') else []
                     play = client.call('force_skill',
                                        seat=action['seat'], skill=action['skill'],
-                                       cost_cards=[], targets=[],
+                                       cost_cards=cost_cards,
+                                       targets=action.get('targets') or [],
                                        evidence_frame=index)['result']
                 elif skill:
                     play = client.call('play_view_as',

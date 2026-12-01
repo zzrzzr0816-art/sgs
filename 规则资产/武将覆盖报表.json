@@ -2,14 +2,14 @@
  "schema": "general-coverage/1",
  "stats": {
   "generals": 1589,
-  "full_ir": 46,
-  "partial_ir": 47,
-  "no_ir": 1496,
+  "full_ir": 57,
+  "partial_ir": 37,
+  "no_ir": 1495,
   "fully_executable": 21,
-  "alias_resolved": 43,
-  "alias_gave_up": 3035
+  "alias_resolved": 44,
+  "alias_gave_up": 3022
  },
- "ir_skills": 48,
+ "ir_skills": 58,
  "generals": [
   {
    "id": "ahuinan",
@@ -1641,7 +1641,7 @@
    "id": "ex__huanggai",
    "name_zh": "界黄盖",
    "kingdom": "wu",
-   "state": "PARTIAL_IR",
+   "state": "FULL_IR",
    "skills": [
     {
      "skill": "ex__kurou",
@@ -1651,12 +1651,12 @@
     },
     {
      "skill": "zhaxiang",
-     "ir": false,
+     "ir": true,
      "alias_of": null,
-     "runtime": "NO_IR"
+     "runtime": "IR_ONLY"
     }
    ],
-   "ir_coverage": 0.5,
+   "ir_coverage": 1.0,
    "executable_coverage": 0.5
   },
   {
@@ -7184,13 +7184,13 @@
    "id": "m_ex__xunyu",
    "name_zh": "界荀彧",
    "kingdom": "wei",
-   "state": "PARTIAL_IR",
+   "state": "FULL_IR",
    "skills": [
     {
      "skill": "quhu",
-     "ir": false,
+     "ir": true,
      "alias_of": null,
-     "runtime": "NO_IR"
+     "runtime": "IR_ONLY"
     },
     {
      "skill": "m_ex__jieming",
@@ -7199,7 +7199,7 @@
      "runtime": "IR_ONLY"
     }
    ],
-   "ir_coverage": 0.5,
+   "ir_coverage": 1.0,
    "executable_coverage": 0.0
   },
   {
@@ -15112,13 +15112,13 @@
    "id": "mou__xunyu",
    "name_zh": "谋荀彧",
    "kingdom": "wei",
-   "state": "PARTIAL_IR",
+   "state": "FULL_IR",
    "skills": [
     {
      "skill": "mou__quhu",
-     "ir": false,
-     "alias_of": null,
-     "runtime": "NO_IR"
+     "ir": true,
+     "alias_of": "quhu",
+     "runtime": "IR_ONLY"
     },
     {
      "skill": "mou__jieming",
@@ -15127,7 +15127,7 @@
      "runtime": "IR_ONLY"
     }
    ],
-   "ir_coverage": 0.5,
+   "ir_coverage": 1.0,
    "executable_coverage": 0.0
   },
   {
@@ -19661,7 +19661,7 @@
    "id": "ol_ex__lvmeng",
    "name_zh": "界吕蒙",
    "kingdom": "wu",
-   "state": "PARTIAL_IR",
+   "state": "FULL_IR",
    "skills": [
     {
      "skill": "keji",
@@ -19677,12 +19677,12 @@
     },
     {
      "skill": "botu",
-     "ir": false,
+     "ir": true,
      "alias_of": null,
-     "runtime": "NO_IR"
+     "runtime": "IR_ONLY"
     }
    ],
-   "ir_coverage": 0.67,
+   "ir_coverage": 1.0,
    "executable_coverage": 0.0
   },
   {
@@ -19971,13 +19971,13 @@
    "id": "ol_ex__xunyu",
    "name_zh": "界荀彧",
    "kingdom": "wei",
-   "state": "NO_IR",
+   "state": "PARTIAL_IR",
    "skills": [
     {
      "skill": "quhu",
-     "ir": false,
+     "ir": true,
      "alias_of": null,
-     "runtime": "NO_IR"
+     "runtime": "IR_ONLY"
     },
     {
      "skill": "ol_ex__jieming",
@@ -19986,7 +19986,7 @@
      "runtime": "NO_IR"
     }
    ],
-   "ir_coverage": 0.0,
+   "ir_coverage": 0.5,
    "executable_coverage": 0.0
   },
   {
@@ -22523,13 +22523,13 @@
    "id": "pangde",
    "name_zh": "庞德",
    "kingdom": "qun",
-   "state": "PARTIAL_IR",
+   "state": "FULL_IR",
    "skills": [
     {
      "skill": "mengjin",
-     "ir": false,
+     "ir": true,
      "alias_of": null,
-     "runtime": "NO_IR"
+     "runtime": "IR_ONLY"
     },
     {
      "skill": "mashu",
@@ -22538,7 +22538,7 @@
      "runtime": "EXECUTABLE"
     }
    ],
-   "ir_coverage": 0.5,
+   "ir_coverage": 1.0,
    "executable_coverage": 0.5
   },
   {
@@ -23859,7 +23859,7 @@
    "id": "starsp__zhaoyun",
    "name_zh": "赵云",
    "kingdom": "qun",
-   "state": "PARTIAL_IR",
+   "state": "FULL_IR",
    "skills": [
     {
      "skill": "longdan",
@@ -23869,12 +23869,12 @@
     },
     {
      "skill": "chongzhen",
-     "ir": false,
+     "ir": true,
      "alias_of": null,
-     "runtime": "NO_IR"
+     "runtime": "IR_ONLY"
     }
    ],
-   "ir_coverage": 0.5,
+   "ir_coverage": 1.0,
    "executable_coverage": 0.5
   },
   {
@@ -31431,7 +31431,7 @@
    "id": "v33__guanyu",
    "name_zh": "关羽",
    "kingdom": "shu",
-   "state": "PARTIAL_IR",
+   "state": "FULL_IR",
    "skills": [
     {
      "skill": "wusheng",
@@ -31441,12 +31441,12 @@
     },
     {
      "skill": "zhongyi",
-     "ir": false,
+     "ir": true,
      "alias_of": null,
-     "runtime": "NO_IR"
+     "runtime": "IR_ONLY"
     }
    ],
-   "ir_coverage": 0.5,
+   "ir_coverage": 1.0,
    "executable_coverage": 0.5
   },
   {
@@ -31523,7 +31523,7 @@
    "id": "v33__zhaoyun",
    "name_zh": "赵云",
    "kingdom": "shu",
-   "state": "PARTIAL_IR",
+   "state": "FULL_IR",
    "skills": [
     {
      "skill": "longdan",
@@ -31533,12 +31533,12 @@
     },
     {
      "skill": "jiuzhu",
-     "ir": false,
+     "ir": true,
      "alias_of": null,
-     "runtime": "NO_IR"
+     "runtime": "IR_ONLY"
     }
    ],
-   "ir_coverage": 0.5,
+   "ir_coverage": 1.0,
    "executable_coverage": 0.5
   },
   {
@@ -31573,7 +31573,7 @@
    "id": "v33_nos__lvbu",
    "name_zh": "吕布",
    "kingdom": "qun",
-   "state": "PARTIAL_IR",
+   "state": "FULL_IR",
    "skills": [
     {
      "skill": "wushuang",
@@ -31583,12 +31583,12 @@
     },
     {
      "skill": "zhanshen",
-     "ir": false,
+     "ir": true,
      "alias_of": null,
-     "runtime": "NO_IR"
+     "runtime": "IR_ONLY"
     }
    ],
-   "ir_coverage": 0.5,
+   "ir_coverage": 1.0,
    "executable_coverage": 0.5
   },
   {
@@ -32729,7 +32729,7 @@
    "id": "xizhicai",
    "name_zh": "戏志才",
    "kingdom": "wei",
-   "state": "PARTIAL_IR",
+   "state": "FULL_IR",
    "skills": [
     {
      "skill": "tiandu",
@@ -32739,18 +32739,18 @@
     },
     {
      "skill": "xianfu",
-     "ir": false,
+     "ir": true,
      "alias_of": null,
-     "runtime": "NO_IR"
+     "runtime": "IR_ONLY"
     },
     {
      "skill": "chouce",
-     "ir": false,
+     "ir": true,
      "alias_of": null,
-     "runtime": "NO_IR"
+     "runtime": "IR_ONLY"
     }
    ],
-   "ir_coverage": 0.33,
+   "ir_coverage": 1.0,
    "executable_coverage": 0.0
   },
   {
@@ -32893,13 +32893,13 @@
    "id": "xunyu",
    "name_zh": "荀彧",
    "kingdom": "wei",
-   "state": "PARTIAL_IR",
+   "state": "FULL_IR",
    "skills": [
     {
      "skill": "quhu",
-     "ir": false,
+     "ir": true,
      "alias_of": null,
-     "runtime": "NO_IR"
+     "runtime": "IR_ONLY"
     },
     {
      "skill": "jieming",
@@ -32908,7 +32908,7 @@
      "runtime": "IR_ONLY"
     }
    ],
-   "ir_coverage": 0.5,
+   "ir_coverage": 1.0,
    "executable_coverage": 0.0
   },
   {
