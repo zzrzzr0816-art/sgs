@@ -1478,3 +1478,66 @@ def test_qinwang_helper_plays_slash():
     assert helper_slash not in world.cards_in("P3", "手牌")
 
 
+
+
+JUSHOU = "一将/将4/沮授"
+
+
+def test_round23_model_installed():
+    model = json.loads((ROOT / "武将建模" / (JUSHOU + ".source.json"))
+                       .read_text(encoding="utf-8"))
+    assert model["execution_status"] == "EXECUTABLE"
+    assert [s["name"] for s in model["skills"]] == ["渐营", "矢北"]
+    for skill in model["skills"]:
+        assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_jianying_same_suit_draws():
+    world = setup(JUSHOU)
+    slash = next(uid for uid, c in world.cards.items()
+                 if c.printed_name == "杀" and c.printed_suit == "spade")
+    wine = next(uid for uid, c in world.cards.items()
+                if c.printed_name == "酒" and c.printed_suit == "spade")
+    world.command("move_cards", uids=[slash, wine], zone="HAND", owner="P1")
+    world.command("use_card", player="P1", uid=slash, targets=["P2"])
+    while True:
+        pending = [x for x in world.response_windows if x.result is None]
+        if not pending:
+            break
+        world.command("respond", window_id=pending[0].window_id)
+    before = len(world.cards_in("P1", "手牌"))
+    sid = _sid(world, "P1", "渐营")
+    world.command("use_card", player="P1", uid=wine, targets=["P1"],
+                  skill_choices={"P1:" + sid: [True]})
+    assert len(world.cards_in("P1", "手牌")) == before   # 出酒-1 渐营摸1
+
+
+def test_jianying_suit_override():
+    world = setup(JUSHOU)
+    sid = _sid(world, "P1", "渐营")
+    world.command("activate_skill", player="P1", skill="渐营",
+                  skill_choices={"P1:" + sid: [{"suit": "heart"}]})
+    slash = next(uid for uid, c in world.cards.items()
+                 if c.printed_name == "杀" and c.printed_suit == "spade")
+    world.command("move_cards", uids=[slash], zone="HAND", owner="P1")
+    world.command("use_card", player="P1", uid=slash, targets=["P2"])
+    while True:
+        pending = [x for x in world.response_windows if x.result is None]
+        if not pending:
+            break
+        world.command("respond", window_id=pending[0].window_id)
+    views = [e.payload.get("card_view", {}) for e in world.events
+             if e.event_type == "CARD_USE"]
+    assert views and views[-1].get("suit") == "heart"
+
+
+def test_shibei_first_two_branches():
+    world = setup(JUSHOU, phase=None)
+    world.players["P1"].hp = 2
+    world.command("damage", source="P2", target="P1", amount=1)
+    assert world.players["P1"].hp == 2          # 受伤后1，回复1
+    p1_hand = len(world.cards_in("P1", "手牌"))
+    p2_hand = len(world.cards_in("P2", "手牌"))
+    world.command("damage", source="P2", target="P1", amount=1)
+    assert len(world.cards_in("P1", "手牌")) == p1_hand - 1
+    assert len(world.cards_in("P2", "手牌")) == p2_hand - 1

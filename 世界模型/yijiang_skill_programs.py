@@ -42,6 +42,35 @@ PROGRAMS = {
         'target': {'other': True},
         'effects': [{'op': 'MIEJI_BASE'}],
     },
+    # 沮授 渐营：出牌阶段使用牌时，若与此阶段上一张牌花色或点数相同，
+    # 可以摸一张牌；出牌阶段限一次，可指定一种花色，令本阶段下一张基本牌或
+    # 普通锦囊牌视为此花色。
+    'annual.jushou.jianying': {
+        'active': True, 'limit': 1, 'limit_scope': 'PHASE',
+        'effects': [{'op': 'JIANYING_SUIT'}],
+        'listeners': [
+            {'stage': 'CARD_USING', 'optional': True,
+             'when': expr('JIANYING_MATCH'),
+             'effects': [{'op': 'DRAW', 'player': OWNER, 'count': 1}]},
+            {'stage': 'CARD_USING', 'optional': False,
+             'when': expr('JIANYING_PENDING'),
+             'effects': [{'op': 'JIANYING_APPLY'}]},
+            {'stage': 'CARD_USE_END', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', SOURCE, OWNER),
+             'effects': [{'op': 'JIANYING_TRACK'}]},
+        ],
+    },
+    # 沮授 矢北：锁定技，受伤后按本回合受伤次数执行：回复1/随机弃双方各一张/
+    # 失去所有体力。
+    'annual.jushou.shibei': {
+        'listeners': [
+            {'stage': 'AFTER_DAMAGE', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', TARGET, OWNER),
+             'effects': [{'op': 'SHIBEI'}]},
+        ],
+    },
     # 刘谌 战绝：可将所有手牌当【决斗】使用；结算后你与受伤角色各摸一张，
     # 若同一阶段以此法摸过两张以上则失效至阶段结束。
     'annual.liuchen.zhanjue': {

@@ -1049,6 +1049,104 @@ def qinwang(rt, w, ctx, sid, node):
     state['card'] = uid
 
 
+def _jianying_state(w, owner):
+    state = w.players[owner].character.skill_state.setdefault('jianying', {})
+    if state.get('phase') != w.phase_state['number']:
+        state['phase'] = w.phase_state['number']
+        state['last'] = None
+        state['suit'] = None
+    return state
+
+
+def jianying_track(rt, w, ctx, sid, node):
+    """渐营：记录本阶段上一张使用牌的花色与点数。"""
+    owner = ctx['owner']
+    view = (ctx['event'].payload or {}).get('card_view') or {}
+    if not view.get('suit'):
+        return
+    state = _jianying_state(w, owner)
+    state['last'] = {'suit': view.get('suit'), 'rank': view.get('rank')}
+
+
+def jianying_match(w, ctx, args):
+    owner = ctx['owner']
+    if w.phase_state.get('phase') != 'PLAY':
+        return False
+    state = _jianying_state(w, owner)
+    last = state.get('last')
+    if not last:
+        return False
+    view = (ctx['event'].payload or {}).get('card_view') or {}
+    return view.get('suit') == last.get('suit') or view.get('rank') == last.get('rank')
+
+
+def jianying_pending(w, ctx, args):
+    owner = ctx['owner']
+    if w.phase_state.get('phase') != 'PLAY':
+        return False
+    state = _jianying_state(w, owner)
+    if not state.get('suit'):
+        return False
+    view = (ctx['event'].payload or {}).get('card_view') or {}
+    return view.get('category') in ('基本牌', '锦囊牌')
+
+
+def jianying_suit(rt, w, ctx, sid, node):
+    """渐营：指定一种花色，本阶段下一张基本牌/普通锦囊视为该花色。"""
+    owner = ctx['owner']
+    state = _jianying_state(w, owner)
+    answer = choose(w, ctx, sid, 'choose_mode',
+                    options=[{'suit': suit} for suit in
+                             ('spade', 'heart', 'club', 'diamond')])
+    suit = answer.get('suit') if isinstance(answer, dict) else None
+    if suit not in ('spade', 'heart', 'club', 'diamond'):
+        raise RuleError('渐营 requires a suit')
+    state['suit'] = suit
+
+
+def jianying_apply(rt, w, ctx, sid, node):
+    """渐营：把本阶段下一张基本牌/锦囊牌的花色改为指定花色。"""
+    owner = ctx['owner']
+    state = _jianying_state(w, owner)
+    suit = state.get('suit')
+    if not suit:
+        return
+    event = ctx['event']
+    view = event.payload.setdefault('card_view', {})
+    view['suit'] = suit
+    view['color'] = 'red' if suit in ('heart', 'diamond') else 'black'
+    state['suit'] = None
+
+
+def shibei(rt, w, ctx, sid, node):
+    """矢北：本回合第1次受伤回复1；第2次随机弃置你与来源各一张；第3次失去所有体力。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    state = w.players[owner].character.skill_state.setdefault('shibei', {})
+    if state.get('turn') != w.turn_state['number']:
+        state['turn'] = w.turn_state['number']
+        state['count'] = 0
+    state['count'] = int(state.get('count') or 0) + 1
+    count = state['count']
+    if count == 1:
+        w.recover(owner, 1, source=owner)
+        return
+    if count == 2:
+        source = getattr(event, 'source', None)
+        pools = [(owner, '自己')]
+        if source in w.players and source != owner:
+            pools.append((source, '来源'))
+        for pid, _ in pools:
+            cards = w.cards_in_zones(pid, ['HAND', 'EQUIPMENT'])
+            if not cards:
+                continue
+            uid = w.rng.choice(sorted(cards))
+            w.move_cards([uid], Zone.DISCARD_PILE, None, reason='discard',
+                         actor=owner, source_skill=sid)
+        return
+    w.lose_hp(owner, w.players[owner].hp, source=owner)
+
+
 EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base,
            'JUECE_BASE': juece_base, 'MIEJI_BASE': miejie_base,
            'PINGKOU_BASE': pingkou_base, 'YANYU_REFORGE': yanyu_reforge,
@@ -1067,7 +1165,9 @@ EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base,
            'ZISHOU_ACTIVATE': zishou_activate, 'ZONGSHI_MARK': zongshi_mark,
            'JIGONG': jigong, 'SHIFEI': shifei, 'ZENGHUI': zenghui,
            'ZHANJUE': zhanjue, 'ZHANJUE_MARK_DAMAGED': zhanjue_mark_damaged,
-           'ZHANJUE_AFTER': zhanjue_after, 'QINWANG': qinwang}
+           'ZHANJUE_AFTER': zhanjue_after, 'QINWANG': qinwang,
+           'JIANYING_TRACK': jianying_track, 'JIANYING_SUIT': jianying_suit,
+           'JIANYING_APPLY': jianying_apply, 'SHIBEI': shibei}
 EXPRESSIONS = {'ANY_OTHER_NO_HAND': any_other_no_hand,
                'NOT_MAX_HAND': not_max_hand,
                'ZISHOU_TARGETS': zishou_targets,
@@ -1075,4 +1175,6 @@ EXPRESSIONS = {'ANY_OTHER_NO_HAND': any_other_no_hand,
                'ZONGSHI_SLASH_BONUS': zongshi_slash_bonus,
                'JIGONG_ACTIVE': jigong_active,
                'ZHANJUE_READY': zhanjue_ready,
-               'QINWANG_WINDOW': qinwang_window}
+               'QINWANG_WINDOW': qinwang_window,
+               'JIANYING_MATCH': jianying_match,
+               'JIANYING_PENDING': jianying_pending}
