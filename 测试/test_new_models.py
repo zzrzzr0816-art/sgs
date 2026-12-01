@@ -2002,3 +2002,49 @@ def test_duoquan_records_and_reclaims_card():
             break
         world.command("respond", window_id=pending[0].window_id)
     assert len(world.cards_in("P1", "手牌")) == p1_before + 1
+
+
+JIANGWEI_JI = "极/智/极姜维"
+
+
+def test_round32_model_installed():
+    model = json.loads((ROOT / "武将建模" / (JIANGWEI_JI + ".source.json"))
+                       .read_text(encoding="utf-8"))
+    assert model["execution_status"] == "EXECUTABLE"
+    assert [s["name"] for s in model["skills"]] == ["鼓进", "屈谋"]
+    for skill in model["skills"]:
+        assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_gujin_gains_points_when_untargeted():
+    world = setup(JIANGWEI_JI, phase=None)
+    world.command("end_turn")
+    state = world.players["P1"].character.skill_state.get("jiangwei") or {}
+    assert int(state.get("mou") or 0) >= 2
+
+
+def test_qumou_three_buffed_then_locked():
+    world = GameWorld([JIANGWEI_JI, "标/猛/黄盖", "标/猛/黄盖", "标/猛/黄盖"],
+                      strict=False, card_rules=True)
+    world.command("enable_standard_rules", player="P1")
+    world.command("start_match")
+    world.command("start_turn", player="P1")
+    sid = _sid(world, "P1", "屈谋")
+    world.command("start_phase", phase="PLAY",
+                  skill_choices={"P1:" + sid: [True]})
+    state = world.players["P1"].character.skill_state.get("jiangwei") or {}
+    assert state.get("remaining") == 3
+    tricks = [uid for uid, c in world.cards.items()
+              if c.printed_name == "无中生有"][:4]
+    world.command("move_cards", uids=tricks, zone="HAND", owner="P1")
+    for uid in tricks[:3]:
+        world.command("use_card", player="P1", uid=uid, targets=["P1"])
+        while True:
+            pending = [x for x in world.response_windows if x.result is None]
+            if not pending:
+                break
+            world.command("respond", window_id=pending[0].window_id)
+    assert world._numeric_rule("slash_extra_target_count", 0, "P1") == 3
+    world.command("use_card", player="P1", uid=tricks[3], targets=["P1"])
+    assert tricks[3] in world.cards_in("P1", "手牌")   # 三张用完后禁止使用
+

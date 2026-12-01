@@ -673,7 +673,99 @@ def duoquan_gain(rt, w, ctx, sid, node):
                      actor=owner, source_skill=sid)
 
 
-EFFECTS = {'YINREN': yinren, 'YINREN_JIANXIONG': yinren_jianxiong,
+def _jiangwei_state(w, owner):
+    return w.players[owner].character.skill_state.setdefault('jiangwei', {})
+
+
+def gujin_mark_target(rt, w, ctx, sid, node):
+    """鼓进：记录本回合是否成为过其他角色使用牌的目标。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    source = getattr(event, 'source', None)
+    if source in (None, owner):
+        return
+    state = _jiangwei_state(w, owner)
+    state['targeted_turn'] = w.turn_state['number']
+
+
+def gujin_turn_end(rt, w, ctx, sid, node):
+    """鼓进：回合结束时若本回合未被他人指定为目标，获得2点谋略值。"""
+    owner = ctx['owner']
+    state = _jiangwei_state(w, owner)
+    if state.get('targeted_turn') == w.turn_state['number']:
+        return
+    state['mou'] = int(state.get('mou') or 0) + 2
+
+
+def gujin_dodge(rt, w, ctx, sid, node):
+    """鼓进：抵消其他角色对你使用的【杀】后，获得2点谋略值。"""
+    owner = ctx['owner']
+    state = _jiangwei_state(w, owner)
+    state['mou'] = int(state.get('mou') or 0) + 2
+
+
+def qumou(rt, w, ctx, sid, node):
+    """屈谋：本回合前三张基本牌/普通锦囊无距离/次数限制且可多选择一个目标。"""
+    owner = ctx['owner']
+    state = _jiangwei_state(w, owner)
+    state['lock_turn'] = w.turn_state['number']
+    state['remaining'] = 3
+
+
+def qumou_active(w, ctx, args):
+    owner = ctx['owner']
+    state = _jiangwei_state(w, owner)
+    return (state.get('lock_turn') == w.turn_state['number']
+            and int(state.get('remaining') or 0) > 0)
+
+
+def qumou_locked(w, ctx, args):
+    owner = ctx['owner']
+    state = _jiangwei_state(w, owner)
+    if state.get('lock_turn') != w.turn_state['number']:
+        return False
+    if int(state.get('remaining') or 0) > 0:
+        return False
+    event = ctx['event']
+    view = (event.payload or {}).get('card_view') or {}
+    return view.get('category') in ('基本牌', '锦囊牌')
+
+
+def qumou_apply(rt, w, ctx, sid, node):
+    """屈谋：为下一张受惠牌附加无距离与额外出杀目标。"""
+    owner = ctx['owner']
+    state = _jiangwei_state(w, owner)
+    if state.get('lock_turn') != w.turn_state['number']:
+        return
+    remaining = int(state.get('remaining') or 0)
+    if remaining <= 0:
+        return
+    event = ctx['event']
+    view = (event.payload or {}).get('card_view') or {}
+    if view.get('category') not in ('基本牌', '锦囊牌'):
+        return
+    state['remaining'] = remaining - 1
+    w.add_modifier(property='slash_extra_target_count', operation='ADD',
+                   value=1, player=owner, expires='PHASE_END',
+                   source_skill=sid)
+    w.add_modifier(property='slash_distance_unlimited', value=True,
+                   player=owner, expires='PHASE_END', source_skill=sid)
+    w.add_modifier(property='trick_distance_unlimited', value=True,
+                   player=owner, expires='PHASE_END', source_skill=sid)
+    w.add_modifier(property='slash_limit', value=None, player=owner,
+                   expires='PHASE_END', source_skill=sid)
+
+
+def qumou_prohibit(rt, w, ctx, sid, node):
+    """屈谋：三张用完后本回合不能再使用基本牌/普通锦囊。"""
+    ctx['event'].cancelled = True
+
+
+EFFECTS = {'GUJIN_MARK_TARGET': gujin_mark_target,
+           'GUJIN_TURN_END': gujin_turn_end,
+           'GUJIN_DODGE': gujin_dodge, 'QUMOU': qumou,
+           'QUMOU_APPLY': qumou_apply, 'QUMOU_PROHIBIT': qumou_prohibit,
+           'YINREN': yinren, 'YINREN_JIANXIONG': yinren_jianxiong,
            'YINREN_XINGSHANG': yinren_xingshang,
            'YINREN_MINGJIAN': yinren_mingjian,
            'DUOQUAN': duoquan, 'DUOQUAN_NULLIFY': duoquan_nullify,
@@ -692,4 +784,6 @@ EXPRESSIONS = {'QINGSHI_READY': qingshi_ready,
                'GAOJIE_PROHIBITED': gaojie_prohibited,
                'MIAOBI_PREPARE': miaobi_prepare,
                'YINREN_LEVEL': yinren_level,
-               'DUOQUAN_MATCH': duoquan_match}
+               'DUOQUAN_MATCH': duoquan_match,
+               'QUMOU_ACTIVE': qumou_active,
+               'QUMOU_LOCKED': qumou_locked}

@@ -6,6 +6,42 @@ CATEGORY = ref('event.payload.card_view.category')
 SLASH = ['杀', '火杀', '雷杀']
 
 PROGRAMS = {
+    # 姜维 鼓进：锁定技，每名角色回合结束时，若本回合你未被其他角色使用牌
+    # 指定为目标，获得2点谋略值；抵消他人对你使用的【杀】后获得2点。
+    'ji.jiangwei.gujin': {
+        'listeners': [
+            {'stage': 'TARGET_CONFIRMED', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('AND', expr('EQ', TARGET, OWNER),
+                          expr('NE', SOURCE, OWNER)),
+             'effects': [{'op': 'GUJIN_MARK_TARGET'}]},
+            {'stage': 'TURN_END', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'GUJIN_TURN_END'}]},
+            {'stage': 'SLASH_DODGED', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', TARGET, OWNER),
+             'effects': [{'op': 'GUJIN_DODGE'}]},
+        ],
+    },
+    # 姜维 屈谋：出牌阶段开始时，可令本回合前三张基本牌/普通锦囊无距离、
+    # 无次数限制且可多选一个目标；三张用完后本回合不能再使用此类牌。
+    'ji.jiangwei.qumou': {
+        'stage': 'PHASE_START_PLAY', 'optional': True,
+        'when': expr('EQ', SOURCE, OWNER),
+        'effects': [{'op': 'QUMOU'}],
+        'listeners': [
+            {'stage': 'CARD_USE_DECLARE', 'optional': False,
+             'when': expr('QUMOU_ACTIVE'),
+             'effects': [{'op': 'QUMOU_APPLY'}]},
+            {'stage': 'CARD_USE_DECLARE', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('QUMOU_LOCKED'),
+             'effects': [{'op': 'QUMOU_PROHIBIT'}]},
+        ],
+    },
+
     # 司马懿 隐忍：回合开始时，可跳过出牌和弃牌阶段；若如此做，依次获得
     # 奸雄/行殇/明鉴的效果（本模型内联实现，作为简化项记录）。
     'ji.simayi.yinren': {
