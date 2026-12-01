@@ -42,6 +42,32 @@ PROGRAMS = {
         'target': {'other': True},
         'effects': [{'op': 'MIEJI_BASE'}],
     },
+    # 刘谌 战绝：可将所有手牌当【决斗】使用；结算后你与受伤角色各摸一张，
+    # 若同一阶段以此法摸过两张以上则失效至阶段结束。
+    'annual.liuchen.zhanjue': {
+        'active': True, 'requires_hand': True,
+        'condition': expr('ZHANJUE_READY'),
+        'effects': [{'op': 'ZHANJUE'}],
+        'listeners': [
+            {'stage': 'AFTER_DAMAGE', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'ZHANJUE_MARK_DAMAGED'}]},
+            {'stage': 'CARD_USE_END', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'ZHANJUE_AFTER'}]},
+        ],
+    },
+    # 刘谌 勤王：需要打出【杀】时，可以令另一名角色替你打出一张【杀】。
+    'annual.liuchen.qinwang': {
+        'listeners': [
+            {'stage': 'RESPONSE_WINDOW_OPEN', 'optional': True,
+             'persistent_rule': True,
+             'when': expr('QINWANG_WINDOW'),
+             'effects': [{'op': 'QINWANG'}]},
+        ],
+    },
     # 孙鲁班 谮毁：出牌阶段限一次，当你使用【杀】或普通锦囊牌指定唯一目标时，
     # 可令另一名角色选择：交给你一张牌并代替你成为使用者，或令其也成为目标。
     'annual.sunluban.zenghui': {

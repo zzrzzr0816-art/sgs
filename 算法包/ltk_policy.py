@@ -285,7 +285,8 @@ class Policy:
         command = la.get('command') or ''
         actions = la.get('actions') or []
         if command in ('PlayCard',):
-            if os.environ.get('SGS_ALGO_AI') == '1':
+            if os.environ.get('SGS_ALGO_AI') == '1' or view.team == 1:
+                # 2/3 号位 AI 本身更强，避免负收益覆盖
                 ai_only = self._ai(client, seat, command)
                 if ai_only:
                     return ai_only
@@ -339,7 +340,9 @@ class Policy:
         our_score = float(ours.get('score') or -1e9)
         # 只有明显更优才覆盖，避免模型误差导致负收益
         # 只在高置信（斩杀线或明显更优）时覆盖引擎 AI
-        if our_score >= max(3.0, ai_score + 2.0) or our_score >= 0.5 * ELIMINATION_BONUS:
+        margin = float(os.environ.get('SGS_ALGO_MARGIN', '2.0'))
+        floor = float(os.environ.get('SGS_ALGO_MIN', '3.0'))
+        if our_score >= max(floor, ai_score + margin) or our_score >= 0.5 * ELIMINATION_BONUS:
             return ours
         ai = dict(ai)
         ai['reason'] = f"引擎AI打底：{ai.get('reason') or ''}"

@@ -930,6 +930,125 @@ def zenghui(rt, w, ctx, sid, node):
         raise RuleError('谮毁 requires mode 1 or mode 2')
 
 
+ZHANJUE_SID = 'annual.刘谌.skill_1'
+
+
+def _zhanjue_state(w, owner):
+    state = w.players[owner].character.skill_state.setdefault('zhanjue', {})
+    if state.get('phase') != w.phase_state['number']:
+        state['phase'] = w.phase_state['number']
+        state['draws'] = 0
+        state['damaged'] = []
+    return state
+
+
+def zhanjue_ready(w, ctx, args):
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.get('zhanjue') or {}
+    if state.get('disabled_phase') == w.phase_state['number']:
+        return False
+    return bool(w.cards_in(owner, '手牌'))
+
+
+def zhanjue(rt, w, ctx, sid, node):
+    """战绝：将所有手牌当【决斗】使用。"""
+    owner = ctx['owner']
+    hand = list(w.cards_in(owner, '手牌'))
+    if not hand:
+        return
+    others = [pid for pid in w.seat_order
+              if pid != owner and w.players[pid].alive]
+    if not others:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=others)
+    if target not in others:
+        raise RuleError('战绝 requires an enumerated target')
+    _zhanjue_state(w, owner)['damaged'] = []
+    virtual = w.virtual_card('决斗', list(hand))
+    virtual.update(source_skill=ZHANJUE_SID, category='锦囊牌',
+                   rank_verification='pending')
+    previous = getattr(w, '_active_skill_use_permission', None)
+    w._active_skill_use_permission = {'owner': owner, 'skill_id': ZHANJUE_SID,
+                                      'name': '决斗',
+                                      'authorized_stage': 'SKILL_REQUEST'}
+    try:
+        w.use_card(owner, virtual, [target])
+    finally:
+        w._active_skill_use_permission = previous
+
+
+def zhanjue_mark_damaged(rt, w, ctx, sid, node):
+    owner = ctx['owner']
+    event = ctx['event']
+    view = (event.payload or {}).get('card_view') or {}
+    if view.get('source_skill') != ZHANJUE_SID:
+        return
+    state = _zhanjue_state(w, owner)
+    target = event.target
+    if target and target not in state['damaged']:
+        state['damaged'].append(target)
+
+
+def zhanjue_after(rt, w, ctx, sid, node):
+    """战绝：结算后你与受伤角色各摸一张；同阶段摸过两张则失效。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    view = ((event.payload or {}).get('card_view') or {})
+    if view.get('source_skill') != ZHANJUE_SID:
+        return
+    state = _zhanjue_state(w, owner)
+    damaged = [pid for pid in state.get('damaged', [])
+               if pid in w.players and w.players[pid].alive]
+    w.draw(owner, 1, reason='zhanjue')
+    state['draws'] = int(state.get('draws') or 0) + 1
+    for pid in damaged:
+        w.draw(pid, 1, reason='zhanjue')
+    if state['draws'] >= 2:
+        state['disabled_phase'] = w.phase_state['number']
+
+
+def qinwang_window(w, ctx, args):
+    owner = ctx['owner']
+    ev = ctx['event']
+    window_id = (ev.payload or {}).get('window_id')
+    win = next((x for x in w.response_windows if x.window_id == window_id), None)
+    return bool(win and win.responder == owner and win.requested_response == '杀')
+
+
+def qinwang(rt, w, ctx, sid, node):
+    """勤王：需要打出【杀】时，令另一名角色替你打出一张【杀】。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    window_id = (event.payload or {}).get('window_id')
+    if window_id is None:
+        return
+    others = [pid for pid in w.seat_order
+              if pid != owner and w.players[pid].alive]
+    if not others:
+        return
+    helper = choose(w, ctx, sid, 'select_player', candidates=others)
+    if helper not in others:
+        raise RuleError('勤王 requires an enumerated character')
+    slashes = [uid for uid in w.cards_in(helper, '手牌')
+               if w.effective(uid, 'name', helper) in ('杀', '火杀', '雷杀')]
+    if not slashes:
+        return
+    agree = choose(w, ctx, sid, 'choose_mode', choice_owner=helper,
+                   target=helper,
+                   options=[{'mode': 'yes'}, {'mode': 'no'}])
+    if (agree.get('mode') if isinstance(agree, dict) else None) != 'yes':
+        return
+    uid = choose(w, ctx, sid, 'select_skill_card', choice_owner=helper,
+                 target=helper, candidates=slashes)
+    if uid not in slashes:
+        raise RuleError('勤王 requires one slash of the helper')
+    w.move_cards([uid], Zone.HAND, owner, reason='qinwang',
+                 actor=helper, source_skill=sid)
+    state = w.players[owner].character.skill_state.setdefault('qinwang', {})
+    state['window'] = window_id
+    state['card'] = uid
+
+
 EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base,
            'JUECE_BASE': juece_base, 'MIEJI_BASE': miejie_base,
            'PINGKOU_BASE': pingkou_base, 'YANYU_REFORGE': yanyu_reforge,
@@ -946,10 +1065,14 @@ EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base,
            'QIANGSHI_DRAW': qiangshi_draw, 'XIANTU': xiantu,
            'XIANTU_MARK_KILL': xiantu_mark_kill, 'XIANTU_END': xiantu_end,
            'ZISHOU_ACTIVATE': zishou_activate, 'ZONGSHI_MARK': zongshi_mark,
-           'JIGONG': jigong, 'SHIFEI': shifei, 'ZENGHUI': zenghui}
+           'JIGONG': jigong, 'SHIFEI': shifei, 'ZENGHUI': zenghui,
+           'ZHANJUE': zhanjue, 'ZHANJUE_MARK_DAMAGED': zhanjue_mark_damaged,
+           'ZHANJUE_AFTER': zhanjue_after, 'QINWANG': qinwang}
 EXPRESSIONS = {'ANY_OTHER_NO_HAND': any_other_no_hand,
                'NOT_MAX_HAND': not_max_hand,
                'ZISHOU_TARGETS': zishou_targets,
                'ZONGSHI_HAND_BONUS': zongshi_hand_bonus,
                'ZONGSHI_SLASH_BONUS': zongshi_slash_bonus,
-               'JIGONG_ACTIVE': jigong_active}
+               'JIGONG_ACTIVE': jigong_active,
+               'ZHANJUE_READY': zhanjue_ready,
+               'QINWANG_WINDOW': qinwang_window}

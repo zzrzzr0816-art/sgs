@@ -1412,3 +1412,69 @@ def test_zenghui_replaces_user():
         world.command("respond", window_id=pending[0].window_id)
     assert world.players["P2"].hp == p2_hp - 1
     assert p3_card in world.cards_in("P1", "手牌")
+
+
+LIUCHEN = "一将/将5/刘谌"
+
+
+def test_round22_model_installed():
+    model = json.loads((ROOT / "武将建模" / (LIUCHEN + ".source.json"))
+                       .read_text(encoding="utf-8"))
+    assert model["execution_status"] == "EXECUTABLE"
+    assert [s["name"] for s in model["skills"]] == ["战绝", "勤王"]
+    for skill in model["skills"]:
+        assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_zhanjue_duel_and_draws():
+    world = setup(LIUCHEN)
+    world.players["P1"].hp = 4
+    world.players["P1"].max_hp = 4
+    p2_before = len(world.cards_in("P2", "手牌"))
+    world.command("activate_skill", player="P1", skill="战绝",
+                  skill_choices={"P1:" + _sid(world, "P1", "战绝"): ["P2"]})
+    while True:
+        pending = [x for x in world.response_windows if x.result is None]
+        if not pending:
+            break
+        world.command("respond", window_id=pending[0].window_id)
+    state = world.players["P1"].character.skill_state.get("zhanjue") or {}
+    assert state.get("draws") == 1
+    assert len(world.cards_in("P2", "手牌")) == p2_before + 1   # 受伤角色摸1
+
+
+def test_qinwang_helper_plays_slash():
+    world = GameWorld([LIUCHEN, "标/猛/黄盖", "标/猛/黄盖", "标/猛/黄盖"],
+                      strict=False, card_rules=True)
+    world.command("enable_standard_rules", player="P1")
+    world.command("start_match")
+    world.command("start_turn", player="P1")
+    world.command("end_turn")
+    world.command("start_turn", player="P2")
+    world.command("start_phase", phase="PLAY")
+    sid = _sid(world, "P1", "勤王")
+    duel = pick(world, "决斗")
+    world.command("move_cards", uids=[duel], zone="HAND", owner="P2")
+    helper_slash = pick(world, "杀")
+    world.command("move_cards", uids=[helper_slash], zone="HAND", owner="P3")
+    hp_before = world.players["P1"].hp
+    choices = {"P1:" + sid: [True, "P3"],
+               "P3:" + sid: [{"mode": "yes"}, helper_slash]}
+    world.command("use_card", player="P2", uid=duel, targets=["P1"],
+                  skill_choices=choices)
+    while True:
+        pending = [x for x in world.response_windows if x.result is None]
+        if not pending:
+            break
+        window = pending[0]
+        if window.responder == "P1" and window.requested_response == "杀" \
+                and helper_slash in world.cards_in("P1", "手牌"):
+            world.command("respond", window_id=window.window_id,
+                          uid=helper_slash, skill_choices=choices)
+        else:
+            world.command("respond", window_id=window.window_id,
+                          skill_choices=choices)
+    assert world.players["P1"].hp == hp_before
+    assert helper_slash not in world.cards_in("P3", "手牌")
+
+
