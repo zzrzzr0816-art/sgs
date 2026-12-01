@@ -1,0 +1,394 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "志/悖/志曹操",
+  "general_id": "annual.志曹操",
+  "display_name": "志曹操",
+  "package": "志",
+  "category": "悖",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "志",
+      "sub": "悖",
+      "name": "志曹操",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/志/悖/志曹操.txt",
+    "sha256": "0c75ca6d899fa2322acb224f15f6c2d436eb220951266a8e644b15dcec2cf868",
+    "raw_text": "志曹操\n\n【贰材】 [移志技]，每轮每名角色限一次，你使用的牌，昔：令体力值小于你的角色回复体力时，此回复值+1；今：对手牌数小于你的角色造成伤害时，此伤害值+1。你使用牌结算结束后，若你已失去所有游戏开始时或上次移志时拥有的手牌，你可以令“济时”增加一个基本牌牌名，然后摸两张牌并移志（你的移志不受次数限制）。\n【权时】 每回合限一次，当你受到伤害后，你可以获得X张点数为6~9的牌（X为“济时”描述中的基本牌名数）。若如此做，你可以交给伤害来源其中任意张牌，然后获得造成此伤害的牌（交出牌的牌名字数总和须不小于此牌的字数）。\n【济时】 每轮每种牌名限一次，你可以弃置一张牌并视为使用一张【桃】。若如此做，本轮你下次以此法使用牌时，失去1点体力。\n（机制说明·移志技：移志技具有“昔”和“今”两种技能状态及其对应效果，同一时间只有一种效果生效；游戏开始时，移志技处于“昔”状态，当你执行“移志”后，会切换到另一种状态；如无额外说明，每局游戏仅可执行一次“移志”。）\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "annual.志曹操.skill_1",
+      "name": "贰材",
+      "source_text": "[移志技]，每轮每名角色限一次，你使用的牌，昔：令体力值小于你的角色回复体力时，此回复值+1；今：对手牌数小于你的角色造成伤害时，此伤害值+1。你使用牌结算结束后，若你已失去所有游戏开始时或上次移志时拥有的手牌，你可以令“济时”增加一个基本牌牌名，然后摸两张牌并移志（你的移志不受次数限制）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/志/悖/志曹操.txt",
+          "source_sha256": "0c75ca6d899fa2322acb224f15f6c2d436eb220951266a8e644b15dcec2cf868",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "listeners": [
+          {
+            "stage": "MATCH_START",
+            "optional": false,
+            "persistent_rule": true,
+            "when": {
+              "op": "EQ",
+              "args": [
+                1,
+                1
+              ]
+            },
+            "effects": [
+              {
+                "op": "ZHI_INIT"
+              }
+            ]
+          },
+          {
+            "stage": "RECOVER_MODIFY",
+            "optional": false,
+            "persistent_rule": true,
+            "when": {
+              "op": "ERCAI_XI",
+              "args": []
+            },
+            "effects": [
+              {
+                "op": "EVENT_ADD",
+                "field": "amount",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "stage": "DAMAGE_CAUSING",
+            "optional": false,
+            "persistent_rule": true,
+            "when": {
+              "op": "ERCAI_JIN",
+              "args": []
+            },
+            "effects": [
+              {
+                "op": "EVENT_ADD",
+                "field": "amount",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "stage": "CARD_USE_END",
+            "optional": true,
+            "persistent_rule": true,
+            "when": {
+              "op": "YIZHI_READY",
+              "args": []
+            },
+            "effects": [
+              {
+                "op": "YIZHI"
+              }
+            ]
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "MATCH_START"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "RECOVER_MODIFY"
+          },
+          "ir_path": [
+            "listeners",
+            1
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              1,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              1,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B02",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "DAMAGE_CAUSING"
+          },
+          "ir_path": [
+            "listeners",
+            2
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              2,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              2,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B03",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "CARD_USE_END"
+          },
+          "ir_path": [
+            "listeners",
+            3
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              3,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              3,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [],
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "MATCH_START"
+        },
+        {
+          "event": "RECOVER_MODIFY"
+        },
+        {
+          "event": "DAMAGE_CAUSING"
+        },
+        {
+          "event": "CARD_USE_END"
+        }
+      ],
+      "optional": true,
+      "priority": 0
+    },
+    {
+      "skill_id": "annual.志曹操.skill_2",
+      "name": "权时",
+      "source_text": "每回合限一次，当你受到伤害后，你可以获得X张点数为6~9的牌（X为“济时”描述中的基本牌名数）。若如此做，你可以交给伤害来源其中任意张牌，然后获得造成此伤害的牌（交出牌的牌名字数总和须不小于此牌的字数）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/志/悖/志曹操.txt",
+          "source_sha256": "0c75ca6d899fa2322acb224f15f6c2d436eb220951266a8e644b15dcec2cf868",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "listeners": [
+          {
+            "stage": "AFTER_DAMAGE",
+            "optional": true,
+            "limit": 1,
+            "limit_scope": "TURN",
+            "when": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "event.target"
+                },
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "QUANSHI"
+              }
+            ]
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "AFTER_DAMAGE"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "TURN",
+            "increment": "ON_ACCEPTED_ACTIVATION"
+          }
+        }
+      ],
+      "resolution_links": [],
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "AFTER_DAMAGE"
+        }
+      ],
+      "optional": true,
+      "priority": 0
+    },
+    {
+      "skill_id": "annual.志曹操.skill_3",
+      "name": "济时",
+      "source_text": "每轮每种牌名限一次，你可以弃置一张牌并视为使用一张【桃】。若如此做，本轮你下次以此法使用牌时，失去1点体力。\n（机制说明·移志技：移志技具有“昔”和“今”两种技能状态及其对应效果，同一时间只有一种效果生效；游戏开始时，移志技处于“昔”状态，当你执行“移志”后，会切换到另一种状态；如无额外说明，每局游戏仅可执行一次“移志”。）",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/志/悖/志曹操.txt",
+          "source_sha256": "0c75ca6d899fa2322acb224f15f6c2d436eb220951266a8e644b15dcec2cf868",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "cards": {
+          "zones": [
+            "HAND",
+            "EQUIPMENT"
+          ],
+          "min": 1,
+          "max": 1
+        },
+        "effects": [
+          {
+            "op": "JISHI"
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "ACTIVE",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW"
+          ],
+          "bindings": {
+            "cards": [
+              "cards"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": null,
+            "scope": null
+          }
+        }
+      ],
+      "resolution_links": [],
+      "activation_type": "ACTIVE",
+      "timing": [
+        {
+          "event": "PHASE_ACTIVE_WINDOW",
+          "phase": "PLAY"
+        }
+      ],
+      "optional": true,
+      "priority": 0
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

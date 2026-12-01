@@ -1043,7 +1043,245 @@ def wangzuo_reset(rt, w, ctx, sid, node):
     w._last_phase = -1
 
 
-EFFECTS = {'JUXIAN': juxian, 'XUNYU_RESET': xunyu_turn_reset,
+def _zhi_state(w, owner):
+    return w.players[owner].character.skill_state.setdefault('zhi', {})
+
+
+def zhi_init(rt, w, ctx, sid, node):
+    """移志初始化：记录游戏开始时手牌数作为基准。"""
+    owner = ctx['owner']
+    state = _zhi_state(w, owner)
+    state['baseline'] = len(w.cards_in(owner, '手牌'))
+    state.setdefault('stance', '昔')
+
+
+def _zhi_stance(w, owner):
+    state = _zhi_state(w, owner)
+    return state.get('stance') or '昔'
+
+
+def ercai_xi(w, ctx, args):
+    owner = ctx['owner']
+    if _zhi_stance(w, owner) != '昔':
+        return False
+    event = ctx['event']
+    target = getattr(event, 'target', None)
+    if target in (None, owner) or target not in w.players:
+        return False
+    return w.players[target].hp < w.players[owner].hp
+
+
+def ercai_jin(w, ctx, args):
+    owner = ctx['owner']
+    if _zhi_stance(w, owner) != '今':
+        return False
+    event = ctx['event']
+    if getattr(event, 'source', None) != owner:
+        return False
+    target = getattr(event, 'target', None)
+    if target in (None, owner) or target not in w.players:
+        return False
+    return len(w.cards_in(target, '手牌')) < len(w.cards_in(owner, '手牌'))
+
+
+def yizhi_ready(w, ctx, args):
+    owner = ctx['owner']
+    if w.cards_in(owner, '手牌'):
+        return False
+    base = int(_zhi_state(w, owner).get('baseline') or 0)
+    return base > 0
+
+
+def yizhi(rt, w, ctx, sid, node):
+    """贰材·移志：失去所有手牌后，令济时增加一个基本牌名，摸两张并移志。"""
+    owner = ctx['owner']
+    state = _zhi_state(w, owner)
+    names = state.setdefault('jishi_names', [])
+    for name in ('杀', '火杀', '雷杀', '桃', '酒'):
+        if name not in names:
+            names.append(name)
+            break
+    w.draw(owner, 2, reason='yizhi')
+    state['stance'] = '今' if _zhi_stance(w, owner) == '昔' else '昔'
+    state['baseline'] = len(w.cards_in(owner, '手牌'))
+
+
+def jishi(rt, w, ctx, sid, node):
+    """济时：每种牌名每轮限一次，弃一张牌视为使用一张【桃】。"""
+    owner = ctx['owner']
+    cards = list(ctx['args'].get('cards') or [])
+    if len(cards) != 1:
+        raise RuleError('济时 requires one card')
+    state = _zhi_state(w, owner)
+    round_no = w.turn_state.get('round_number')
+    used = state.setdefault('jishi_used', {}).setdefault(round_no, [])
+    name = '桃'
+    if name in used:
+        raise RuleError('济时 requires an unused card name this round')
+    if int(state.get('lose_hp_pending') or 0) > 0:
+        state['lose_hp_pending'] = 0
+        w.lose_hp(owner, 1, source=owner)
+    w.move_cards(cards, Zone.DISCARD_PILE, None, reason='discard',
+                 actor=owner, source_skill=sid)
+    used.append(name)
+    state['lose_hp_pending'] = 1
+    if w.players[owner].hp >= w.players[owner].max_hp:
+        return
+    w.recover(owner, 1, source=owner)
+
+
+def quanshi(rt, w, ctx, sid, node):
+    """权时：受到伤害后，获得X张点数6~9的牌（X为济时记录的基本牌名数），
+    可以交给伤害来源其中任意张，然后获得造成此伤害的牌。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    state = _zhi_state(w, owner)
+    x = len(state.get('jishi_names') or [])
+    if x <= 0:
+        return
+    deck = list(w.zones[('DRAW_PILE', None, None)])
+    pool = [uid for uid in deck
+            if 6 <= int(w.effective(uid, 'rank', owner) or 0) <= 9]
+    gained = []
+    for uid in pool[:x]:
+        if w.locate(uid)[0] == 'DRAW_PILE':
+            w.move_cards([uid], Zone.HAND, owner, reason='skill_gain',
+                         actor=owner, source_skill=sid)
+            gained.append(uid)
+    source = getattr(event, 'source', None)
+    if gained and source in w.players and w.players[source].alive:
+        answer = choose(w, ctx, sid, 'select_cards', candidates=gained,
+                        min=0, max=len(gained))
+        picked = answer.get('cards') if isinstance(answer, dict) else None
+        if isinstance(picked, list) and picked and set(picked) <= set(gained):
+            w.move_cards(picked, Zone.HAND, source, reason='give',
+                         actor=owner, source_skill=sid)
+    cards = list((event.payload or {}).get('subcards') or [])
+    card = (event.payload or {}).get('card')
+    uids = cards or ([card] if card else [])
+    for uid in uids:
+        if w.locate(uid)[0] in ('PROCESSING', 'DISCARD_PILE'):
+            w.move_cards([uid], Zone.HAND, owner, reason='skill_gain',
+                         actor=owner, source_skill=sid)
+
+
+def weiqi_choose(rt, w, ctx, sid, node):
+    """违器：游戏开始时选择一名其他角色作为违器对象。"""
+    owner = ctx['owner']
+    others = [pid for pid in w.seat_order
+              if pid != owner and w.players[pid].alive]
+    if not others:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=others)
+    if target not in others:
+        raise RuleError('违器 requires another character')
+    state = _zhi_state(w, owner)
+    state['weiqi'] = target
+
+
+def weiqi_ready(w, ctx, args):
+    owner = ctx['owner']
+    state = _zhi_state(w, owner)
+    return state.get('weiqi') == w.turn_state.get('actor')
+
+
+def weiqi_mark(rt, w, ctx, sid, node):
+    """违器：违器角色出牌阶段开始时，观看其手牌并选择至多X张（X=当前体力）。"""
+    owner = ctx['owner']
+    state = _zhi_state(w, owner)
+    bound = state.get('weiqi')
+    if bound is None:
+        return
+    hand = list(w.cards_in(bound, '手牌'))
+    if not hand:
+        return
+    view = w._new('PRIVATE_VIEW', source=owner,
+                  payload={'cards': list(hand), 'visible_to': [owner]},
+                  skill=sid)
+    w._stage(view, 'PRIVATE_VIEW')
+    w._end(view)
+    limit = min(w.players[owner].hp, len(hand))
+    answer = choose(w, ctx, sid, 'select_cards', candidates=hand,
+                    min=0, max=max(0, limit))
+    picked = answer.get('cards') if isinstance(answer, dict) else None
+    if not isinstance(picked, list) or not set(picked) <= set(hand):
+        raise RuleError('违器 requires a subset of the bound character hand')
+    state['watch'] = list(picked)
+
+
+def weiqi_watch_used(rt, w, ctx, sid, node):
+    """违器：本回合其使用被选牌结算结束后：昔须交给你一张手牌，今你可使用同名牌。"""
+    owner = ctx['owner']
+    state = _zhi_state(w, owner)
+    watch = list(state.get('watch') or [])
+    if not watch:
+        return
+    view = (ctx['event'].payload or {}).get('card_view') or {}
+    if ctx['event'].payload.get('name') not in [None] and not view:
+        return
+    using = {uid for uid in (ctx['event'].payload.get('subcards') or [])}
+    hit = [uid for uid in watch if uid in using]
+    if not hit:
+        return
+    for uid in hit:
+        watch.remove(uid)
+    state['watch'] = watch
+    bound = state.get('weiqi')
+    if bound in (None, owner):
+        return
+    if _zhi_stance(w, owner) == '昔':
+        pool = w.cards_in(bound, '手牌')
+        if pool:
+            give = choose(w, ctx, sid, 'select_skill_card', candidates=pool,
+                          target=owner)
+            if give in pool:
+                w.move_cards([give], Zone.HAND, owner, reason='skill_gain',
+                             actor=owner, source_skill=sid)
+    else:
+        w.draw(owner, 1, reason='weiqi_jin')
+
+
+def xiangyi_bound_damage(rt, w, ctx, sid, node):
+    """向义：违器角色造成伤害后，你摸两张（每回合限一次）。"""
+    owner = ctx['owner']
+    state = _zhi_state(w, owner)
+    event = ctx['event']
+    if getattr(event, 'source', None) != state.get('weiqi'):
+        return
+    if state.get('xiangyi_bound_turn') == w.turn_state['number']:
+        return
+    state['xiangyi_bound_turn'] = w.turn_state['number']
+    w.draw(owner, 2, reason='xiangyi')
+
+
+def xiangyi_self_damage(rt, w, ctx, sid, node):
+    """向义：你于回合外造成伤害后，令违器角色将手牌摸至你的手牌数（至多5，每回合限一次）。"""
+    owner = ctx['owner']
+    state = _zhi_state(w, owner)
+    event = ctx['event']
+    if getattr(event, 'source', None) != owner:
+        return
+    if w.turn_state.get('actor') == owner:
+        return
+    if state.get('xiangyi_self_turn') == w.turn_state['number']:
+        return
+    bound = state.get('weiqi')
+    if bound in (None, owner) or not w.players[bound].alive:
+        return
+    state['xiangyi_self_turn'] = w.turn_state['number']
+    target = min(5, len(w.cards_in(owner, '手牌')))
+    need = target - len(w.cards_in(bound, '手牌'))
+    if need > 0:
+        w.draw(bound, need, reason='xiangyi')
+
+
+EFFECTS = {'ZHI_INIT': zhi_init, 'YIZHI': yizhi, 'JISHI': jishi,
+           'QUANSHI': quanshi,
+           'WEIQI_CHOOSE': weiqi_choose, 'WEIQI_MARK': weiqi_mark,
+           'WEIQI_WATCH_USED': weiqi_watch_used,
+           'XIANGYI_BOUND': xiangyi_bound_damage,
+           'XIANGYI_SELF': xiangyi_self_damage,
+           'JUXIAN': juxian, 'XUNYU_RESET': xunyu_turn_reset,
            'XIANSHI': xianshi, 'WANGZUO': wangzuo,
            'WANGZUO_GRANT': wangzuo_grant,
            'WANGZUO_RESET': wangzuo_reset,
@@ -1078,4 +1316,7 @@ EXPRESSIONS = {'QINGSHI_READY': qingshi_ready,
                'QUMOU_LOCKED': qumou_locked,
                'JIJIAN_READY': jijian_ready,
                'ZHENGREN_READY': zhengren_ready,
-               'JUXIAN_READY': juxian_ready}
+               'JUXIAN_READY': juxian_ready,
+               'ERCAI_XI': ercai_xi, 'ERCAI_JIN': ercai_jin,
+               'YIZHI_READY': yizhi_ready,
+               'WEIQI_READY': weiqi_ready}

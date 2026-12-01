@@ -49,10 +49,15 @@ class StandardModelsTests(unittest.TestCase):
                 else: self.assertTrue(s['open_questions'])
 
     def test_full_install_rejects_incomplete_character(self):
-        w=GameWorld(['志/悖/志曹操']*4,strict=False,card_rules=False)
+        report=json.loads((ROOT/'规则资产/小程序建模覆盖.json').read_text(encoding='utf8'))
+        missing=report['generals']['missing_sample']
+        if not missing:
+            self.skipTest('全部武将均已建模')
+        tid=missing[0]
+        w=GameWorld([tid]*4,strict=False,card_rules=False)
         with self.assertRaises(UnsupportedRule): w.command('enable_standard_rules',player='P1')
         self.assertFalse(w.standard_runtime.installed)
-        with self.assertRaises(UnsupportedRule): GameWorld(['志/悖/志曹操']*4)
+        with self.assertRaises(UnsupportedRule): GameWorld([tid]*4)
 
     def test_kurou_repeat_and_dying_continuation(self):
         w=setup('标/猛/黄盖')

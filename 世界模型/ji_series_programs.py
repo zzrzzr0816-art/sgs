@@ -6,6 +6,78 @@ CATEGORY = ref('event.payload.card_view.category')
 SLASH = ['杀', '火杀', '雷杀']
 
 PROGRAMS = {
+    # 志曹操 贰材（移志技）：昔——令体力小于你的角色回复值时+1；
+    # 今——对手牌少于你的角色造成伤害时+1。使用牌结算后若已失去所有手牌，
+    # 可令济时增加基本牌名、摸两张并移志。
+    'zhi.caocao.ercai': {
+        'listeners': [
+            {'stage': 'MATCH_START', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'ZHI_INIT'}]},
+            {'stage': 'RECOVER_MODIFY', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('ERCAI_XI'),
+             'effects': [{'op': 'EVENT_ADD', 'field': 'amount', 'value': 1}]},
+            {'stage': 'DAMAGE_CAUSING', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('ERCAI_JIN'),
+             'effects': [{'op': 'EVENT_ADD', 'field': 'amount', 'value': 1}]},
+            {'stage': 'CARD_USE_END', 'optional': True,
+             'persistent_rule': True,
+             'when': expr('YIZHI_READY'),
+             'effects': [{'op': 'YIZHI'}]},
+        ],
+    },
+    # 志曹操 权时：每回合限一次，受到伤害后可获得X张点数6~9的牌，交给
+    # 伤害来源其中任意张，然后获得造成此伤害的牌。
+    'zhi.caocao.quanshi': {
+        'listeners': [
+            {'stage': 'AFTER_DAMAGE', 'optional': True,
+             'limit': 1, 'limit_scope': 'TURN',
+             'when': expr('EQ', TARGET, OWNER),
+             'effects': [{'op': 'QUANSHI'}]},
+        ],
+    },
+    # 志曹操 济时：每轮每种牌名限一次，弃一张牌视为使用【桃】。
+    'zhi.caocao.jishi': {
+        'active': True,
+        'cards': {'zones': ['HAND', 'EQUIPMENT'], 'min': 1, 'max': 1},
+        'effects': [{'op': 'JISHI'}],
+    },
+    # 志曹节 违器（移志技）：游戏开始时选择一名其他角色；其出牌阶段开始时
+    # 观看其手牌并选择至多X张；这些牌结算后昔交你一张手牌、今你摸一张。
+    'zhi.caojie.weiqi': {
+        'listeners': [
+            {'stage': 'MATCH_START', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'WEIQI_CHOOSE'}]},
+            {'stage': 'PHASE_START_PLAY', 'optional': True,
+             'persistent_rule': True,
+             'when': expr('WEIQI_READY'),
+             'effects': [{'op': 'WEIQI_MARK'}]},
+            {'stage': 'CARD_USE_END', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'WEIQI_WATCH_USED'}]},
+        ],
+    },
+    # 志曹节 向义：违器角色造成伤害后你摸两张；你于回合外造成伤害后令其
+    # 手牌摸至你的手牌数（至多5）。
+    'zhi.caojie.xiangyi': {
+        'listeners': [
+            {'stage': 'AFTER_DAMAGE', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'XIANGYI_BOUND'}]},
+            {'stage': 'AFTER_DAMAGE', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'XIANGYI_SELF'}]},
+        ],
+    },
+
     # 荀彧 举贤：你的回合内，其他角色的牌因使用/打出/弃置进入弃牌堆时获得之
     # （每回合至多3张）。
     'ji.xunyu.juxian': {

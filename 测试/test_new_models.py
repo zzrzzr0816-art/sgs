@@ -2235,3 +2235,57 @@ def test_wangzuo_skips_and_grants_phase():
     world.command("start_turn", player="P2",
                   skill_choices={"P1:" + xianshi: [False]})
     assert world.phase_state["phase"] == "DRAW"
+
+
+ZHI_CAOCAO = "志/悖/志曹操"
+ZHI_CAOJIE = "志/悖/志曹节"
+
+
+def test_round36_models_installed():
+    for tid, names in ((ZHI_CAOCAO, ["贰材", "权时", "济时"]),
+                       (ZHI_CAOJIE, ["违器", "向义"])):
+        model = json.loads((ROOT / "武将建模" / (tid + ".source.json"))
+                           .read_text(encoding="utf-8"))
+        assert model["execution_status"] == "EXECUTABLE"
+        assert [s["name"] for s in model["skills"]] == names
+        for skill in model["skills"]:
+            assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_ercai_yizhi_switches_stance_and_draws():
+    world = setup(ZHI_CAOCAO)
+    sid = _sid(world, "P1", "贰材")
+    hand = world.cards_in("P1", "手牌")
+    keep = hand[0]
+    if len(hand) > 1:
+        world.command("move_cards", uids=hand[1:], zone="DISCARD_PILE",
+                      reason="discard")
+    world.command("move_cards", uids=[keep], zone="HAND", owner="P1")
+    wine = pick(world, "酒")
+    world.command("move_cards", uids=[wine], zone="HAND", owner="P1")
+    world.command("move_cards", uids=world.cards_in("P1", "手牌")[:-1],
+                  zone="DISCARD_PILE", reason="discard")
+    world.command("use_card", player="P1", uid=wine, targets=["P1"],
+                  skill_choices={"P1:" + sid: [True]})
+    state = world.players["P1"].character.skill_state.get("zhi") or {}
+    assert state.get("stance") == "今"
+    assert state.get("jishi_names")
+
+
+def test_weiqi_marks_bound_cards():
+    world = GameWorld([ZHI_CAOJIE, "标/猛/黄盖", "标/猛/黄盖", "标/猛/黄盖"],
+                      strict=False, card_rules=False)
+    world.command("enable_standard_rules", player="P1")
+    weiqi = _sid(world, "P1", "违器")
+    world.command("start_match", skill_choices={"P1:" + weiqi: ["P2"]})
+    state = world.players["P1"].character.skill_state.get("zhi") or {}
+    assert state.get("weiqi") == "P2"
+    world.command("start_turn", player="P1")
+    world.command("end_turn")
+    world.command("start_turn", player="P2")
+    p2_hand = world.cards_in("P2", "手牌")
+    world.command("start_phase", phase="PLAY",
+                  skill_choices={"P1:" + weiqi: [True,
+                                                 {"cards": p2_hand[:1]}]})
+    state = world.players["P1"].character.skill_state.get("zhi") or {}
+    assert state.get("watch")
