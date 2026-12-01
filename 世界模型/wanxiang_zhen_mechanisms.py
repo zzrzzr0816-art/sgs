@@ -545,8 +545,19 @@ def tiaoxin(rt, w, ctx, sid, node):
     target = ctx['args'].get('target')
     if target not in w.players or not w.players[target].alive or target == owner:
         raise RuleError('挑衅 requires another living character')
-    slashes = [uid for uid in w.cards_in(target, '手牌')
-               if w.effective(uid, 'name', target) in ('杀', '火杀', '雷杀')]
+    slash_limit = w._numeric_rule('slash_limit', 1, target)
+    slash_used = w.usage_counter.get(
+        (target, 'slash', 'phase', w.phase_state['number']), 0)
+    slash_quota_ok = slash_limit is None or slash_used < slash_limit
+    reach_ok = (w.players[owner].alive
+                and w.distance(target, owner) <= w.attack_range(target))
+    slashes = []
+    if slash_quota_ok and reach_ok:
+        probe = w.virtual_card('杀', [])
+        for uid in w.cards_in(target, '手牌'):
+            if w.effective(uid, 'name', target) in ('杀', '火杀', '雷杀') \
+                    and w.target_allowed(target, owner, probe):
+                slashes.append(uid)
     options = [{'mode': 'skip'}]
     if slashes:
         options.insert(0, {'mode': 'slash'})
@@ -560,6 +571,7 @@ def tiaoxin(rt, w, ctx, sid, node):
             raise RuleError('挑衅 requires one slash of the target')
         previous = getattr(w, '_active_skill_use_permission', None)
         w._active_skill_use_permission = {'owner': target, 'uid': uid,
+                                          'skill_id': sid,
                                           'authorized_stage': 'SKILL_REQUEST'}
         try:
             w.use_card(target, uid, [owner])

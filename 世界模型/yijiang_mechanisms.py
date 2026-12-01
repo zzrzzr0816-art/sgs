@@ -342,7 +342,10 @@ def qice(rt, w, ctx, sid, node):
     w._active_skill_use_permission = {'owner': owner, 'skill_id': sid,
                                       'name': name, 'authorized_stage': 'SKILL_REQUEST'}
     try:
-        w.use_card(owner, virtual, targets)
+        try:
+            w.use_card(owner, virtual, targets)
+        except RuleError:
+            return
     finally:
         w._active_skill_use_permission = previous
 
@@ -1353,20 +1356,39 @@ def huomo(rt, w, ctx, sid, node):
     owner = ctx['owner']
     cards = list(ctx['args'].get('cards') or [])
     if len(cards) != 1:
-        raise RuleError('活墨 requires exactly one card')
+        return
     uid = cards[0]
     if w.locate(uid)[:2] != ('HAND', owner):
-        raise RuleError('活墨 requires an own hand card')
+        # 选择回放可能来自旧世界（材料已被移走）：按“未发动”处理，不阻塞结算。
+        return
     category = w.effective(uid, 'category', owner)
     if category in ('基本牌',) or w.effective(uid, 'color', owner) != 'black':
         raise RuleError('活墨 requires a black non-basic card')
     state = _zhongyao_state(w, owner)
     used = list(state.get('used_basic') or []
                 ) if state.get('turn') == w.turn_state['number'] else []
-    pool = [name for name in ('杀', '火杀', '雷杀', '桃', '酒')
-            if name not in used]
+    player = w.players[owner]
+    pool = []
+    if '桃' not in used and player.hp < player.max_hp:
+        pool.append('桃')
+    wine_key = (owner, 'wine', 'turn', w.turn_state['number'])
+    if '酒' not in used and w.usage_counter.get(wine_key, 0) < 1:
+        pool.append('酒')
+    probe = w.virtual_card('杀', [])
+    slash_limit = w._numeric_rule('slash_limit', 1, owner)
+    slash_used = w.usage_counter.get(
+        (owner, 'slash', 'phase', w.phase_state['number']), 0)
+    slash_targets = [pid for pid in w.seat_order
+                     if pid != owner and w.players[pid].alive
+                     and w.distance(owner, pid) <= w.attack_range(owner)
+                     and w.target_allowed(owner, pid, probe)]
+    slash_ok = (slash_limit is None or slash_used < slash_limit) and slash_targets
+    if slash_ok:
+        for name in ('杀', '火杀', '雷杀'):
+            if name not in used:
+                pool.append(name)
     if not pool:
-        raise RuleError('活墨 has no unused basic card name')
+        raise RuleError('活墨 has no currently usable basic card name')
     answer = choose(w, ctx, sid, 'choose_mode',
                     options=[{'name': name} for name in pool])
     name = answer.get('name') if isinstance(answer, dict) else None
@@ -1380,7 +1402,9 @@ def huomo(rt, w, ctx, sid, node):
     targets = []
     if name in ('杀', '火杀', '雷杀'):
         candidates = [pid for pid in w.seat_order
-                      if pid != owner and w.players[pid].alive]
+                      if pid != owner and w.players[pid].alive
+                      and w.distance(owner, pid) <= w.attack_range(owner)
+                      and w.target_allowed(owner, pid, virtual)]
         if candidates:
             pick = choose(w, ctx, sid, 'select_player', candidates=candidates)
             if pick in candidates:
@@ -1389,8 +1413,14 @@ def huomo(rt, w, ctx, sid, node):
     w._active_skill_use_permission = {'owner': owner, 'skill_id': sid,
                                       'name': name,
                                       'authorized_stage': 'SKILL_REQUEST'}
+    depth = len(w.event_stack)
     try:
-        w.use_card(owner, virtual, targets)
+        try:
+            w.use_card(owner, virtual, targets)
+        except RuleError:
+            while len(w.event_stack) > depth:
+                w.event_stack.pop()
+            return
     finally:
         w._active_skill_use_permission = previous
 

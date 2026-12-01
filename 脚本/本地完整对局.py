@@ -28,21 +28,25 @@ DEFAULT_GENERALS = ["标/主/刘备", "标/虎/张飞", "标/虎/赵云", "标/�
 
 
 def choose_actor(world):
-    """返回当前真正有权操作的玩家：强制选择 > 响应窗口 > 有合法动作的人。"""
+    """廉价选择候选行动者：强制选择 > 响应窗口 > 回合行动者。"""
     pending = getattr(world, "_agent_pending", None)
     if pending:
         return pending.get("owner")
     windows = [w for w in world.response_windows if w.result is None]
     if windows:
         return windows[-1].responder
+    from 世界模型.agent_api import controller
+    return controller(world)
+
+
+def find_actor_with_actions(world):
+    """候选行动者没有合法动作时，回退到真正可操作的玩家。"""
+    from 世界模型.agent_api import controller
     first = controller(world)
-    order = [first] + [p for p in world.seat_order if p != first]
-    for pid in order:
+    for pid in [first] + [p for p in world.seat_order if p != first]:
         if world.legal_actions(pid):
             return pid
     return None
-
-
 def _pick_action(world, policy, actor, policy_kind="search"):
     actions = world.legal_actions(actor)
     if not actions:
@@ -71,12 +75,13 @@ def run_match(generals=None, seed=17, decision_ms=20, max_nodes=200,
     error = None
     while not world.match_state.get("ended") and steps < max_steps:
         actor = choose_actor(world)
-        if actor is None:
-            error = "没有玩家拥有合法动作（世界挂起）"
-            break
-        action = _pick_action(world, policy, actor, policy_kind)
+        action = _pick_action(world, policy, actor, policy_kind) if actor else None
         if action is None:
-            error = f"{actor} 无合法动作"
+            actor = find_actor_with_actions(world)
+            action = (_pick_action(world, policy, actor, policy_kind)
+                      if actor else None)
+        if action is None:
+            error = "没有玩家拥有合法动作（世界挂起）"
             break
         try:
             world.step(action)

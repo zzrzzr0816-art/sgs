@@ -272,15 +272,28 @@ def probe(world,operation,args,choices=None):
     trial=fork(world)
     try: execute(trial,operation,resolve_refs(world,args),choices); return True
     except SkillChoiceRequired: return True  # Executable entry that explicitly suspends for a decision.
-    except RuleError: return False
+    except (RuleError, UnsupportedRule): return False
 
 
 def execute(world,operation,args,choices=None):
     if operation=='_agent_dying_pass':
         world._agent_rescue_passes.append(args['player'])
-        if all(not p.alive or pid in world._agent_rescue_passes for pid,p in world.players.items()):
-            world._skill_choices=copy.deepcopy(choices or {})
-            world.resolve_dying(args['target'],rescue_exhausted=True)
+        # 多个濒死可能嵌套（例如技能自损体力又造成他人濒死）。当所有活着的
+        # 玩家都已放弃救援时，循环结算每一个仍挂起的濒死，避免留下无法操作
+        # 的悬挂濒死状态。
+        for _ in range(len(world.players) + 8):
+            if not world.resolution_stack:
+                break
+            if not all(not p.alive or pid in world._agent_rescue_passes
+                       for pid, p in world.players.items()):
+                break
+            target = world.resolution_stack[-1]['dying']
+            if (target not in world.players
+                    or (world.players[target].alive
+                        and world.players[target].hp > 0)):
+                break
+            world._skill_choices = copy.deepcopy(choices or {})
+            world.resolve_dying(target, rescue_exhausted=True)
     else: return world.command(operation,skill_choices=copy.deepcopy(choices or {}),**args)
 
 
@@ -331,7 +344,14 @@ def conversion_candidates(world,player,targets=None,window=None,rescue=None):
 
 
 def candidates(world,player,active_options=None):
-    if world.match_state['ended'] or not world.players[player].alive: return
+    if world.match_state['ended']: return
+    if not world.players[player].alive:
+        # 阵亡玩家的响应窗口在死亡时可能尚未关闭；只允许其“放弃响应”，
+        # 以便结算继续，不授予任何出牌/用牌能力。
+        for r in world.response_windows:
+            if r.result is None and r.responder == player and r.allow_pass:
+                yield 'PASS','respond',{'window_id':r.window_id,'uid':None}
+        return
     if world.resolution_stack:
         target=world.resolution_stack[-1]['dying']
         if player not in world._agent_rescue_passes:

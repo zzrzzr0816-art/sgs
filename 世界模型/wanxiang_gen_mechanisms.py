@@ -358,6 +358,7 @@ def _tunan_use(w, owner, uid, sid, ctx):
             targets = [pick]
     previous = getattr(w, '_active_skill_use_permission', None)
     w._active_skill_use_permission = {'owner': owner, 'uid': uid,
+                                      'skill_id': sid,
                                       'authorized_stage': 'SKILL_REQUEST'}
     try:
         w.use_card(owner, uid, targets)
@@ -518,18 +519,39 @@ def zhanyi(rt, w, ctx, sid, node):
     uid = cards[0]
     if w.effective(uid, 'category', owner) != '基本牌':
         raise RuleError('战意 conversion requires a basic card')
+    player = w.players[owner]
+    usable_names = []
+    if player.hp < player.max_hp:
+        usable_names.append('桃')
+    wine_key = (owner, 'wine', 'turn', w.turn_state['number'])
+    if w.usage_counter.get(wine_key, 0) < 1:
+        usable_names.append('酒')
+    probe = w.virtual_card('杀', [])
+    slash_limit = w._numeric_rule('slash_limit', 1, owner)
+    slash_used = w.usage_counter.get(
+        (owner, 'slash', 'phase', w.phase_state['number']), 0)
+    slash_targets = [pid for pid in w.seat_order
+                     if pid != owner and w.players[pid].alive
+                     and w.distance(owner, pid) <= w.attack_range(owner)
+                     and w.target_allowed(owner, pid, probe)]
+    if (slash_limit is None or slash_used < slash_limit) and slash_targets:
+        usable_names.extend(['杀', '火杀', '雷杀'])
+    if not usable_names:
+        raise RuleError('战意 has no currently usable basic card')
     answer = choose(w, ctx, sid, 'choose_mode',
-                    options=[{'name': n} for n in BASIC_CARD_NAMES])
+                    options=[{'name': n} for n in usable_names])
     name = answer.get('name') if isinstance(answer, dict) else None
-    if name not in BASIC_CARD_NAMES:
-        raise RuleError('战意 requires a basic card name')
+    if name not in usable_names:
+        raise RuleError('战意 requires a currently usable basic card')
     virtual = w.virtual_card(name, [uid])
     virtual.update(source_skill=sid, category='基本牌',
                    rank_verification='pending')
     targets = []
     if name in ('杀', '火杀', '雷杀'):
         candidates = [pid for pid in w.seat_order
-                      if pid != owner and w.players[pid].alive]
+                      if pid != owner and w.players[pid].alive
+                      and w.distance(owner, pid) <= w.attack_range(owner)
+                      and w.target_allowed(owner, pid, virtual)]
         if candidates:
             pick = choose(w, ctx, sid, 'select_player', candidates=candidates)
             if pick in candidates:
@@ -539,7 +561,11 @@ def zhanyi(rt, w, ctx, sid, node):
                                       'name': name,
                                       'authorized_stage': 'SKILL_REQUEST'}
     try:
-        w.use_card(owner, virtual, targets)
+        try:
+            w.use_card(owner, virtual, targets)
+        except RuleError:
+            # 结算时目标/次数已不合法：本次转化作废，不阻塞对局。
+            return
     finally:
         w._active_skill_use_permission = previous
 

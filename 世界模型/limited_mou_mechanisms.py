@@ -1877,7 +1877,8 @@ def qicai_equip(rt, w, ctx, sid, effect):
                  target=target)
     if uid not in candidates:
         raise RuleError('奇才 requires an equipment card')
-    if uid in pile:
+    if uid in pile or target != owner:
+        # 弃牌堆的牌，或目标不是自己时，先置入目标手牌再装备。
         w.move_cards([uid], 'HAND', target, reason='qicai',
                      actor=owner, source_skill=sid)
     w.equip(target, uid)

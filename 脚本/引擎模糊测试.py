@@ -1,0 +1,204 @@
+"""本地引擎模糊测试：随机 4 将 + 随机合法动作，跑完整对局找跨技能/引擎 bug。
+
+用法：
+  python -X utf8 脚本\引擎模糊测试.py --matches 60 --workers 4 --seed0 1
+输出：输出报告/引擎模糊测试_<时间戳>.json（失败局含 traceback 与最后事件）。
+
+原则：只使用本地世界模型；异常不会被吞掉，全部记录后继续下一局。
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import sys
+import time
+import traceback
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+POOL_FILE = ROOT / "规则资产" / "小程序武将池.json"
+
+
+def load_generals():
+    data = json.loads(POOL_FILE.read_text(encoding="utf-8"))
+    ids = [g["id"] for g in data["generals"]]
+    # 模板存在性校验：只取已建模模板
+    modeled = []
+    for gid in ids:
+        if (ROOT / "武将建模" / (gid + ".source.json")).exists():
+            modeled.append(gid)
+    return modeled
+
+
+def choose_actor(world):
+    """廉价选择候选行动者：强制选择 > 响应窗口 > 回合行动者。"""
+    pending = getattr(world, "_agent_pending", None)
+    if pending:
+        return pending.get("owner")
+    windows = [w for w in world.response_windows if w.result is None]
+    if windows:
+        return windows[-1].responder
+    from 世界模型.agent_api import controller
+    return controller(world)
+
+
+def find_actor_with_actions(world):
+    """候选行动者没有合法动作时，回退到真正可操作的玩家。"""
+    from 世界模型.agent_api import controller
+    first = controller(world)
+    for pid in [first] + [p for p in world.seat_order if p != first]:
+        if world.legal_actions(pid):
+            return pid
+    return None
+def run_one(args):
+    seed, lineup, max_steps, rng_seed = args
+    from 世界模型 import GameWorld
+
+    rng = random.Random(rng_seed)
+    started = time.perf_counter()
+    result = {"seed": seed, "generals": lineup, "status": "OK", "steps": 0,
+              "seconds": 0.0, "error": None, "traceback": None,
+              "step_context": None}
+    world = None
+    try:
+        world = GameWorld(lineup, seed=seed)
+        steps = 0
+        while not world.match_state.get("ended") and steps < max_steps:
+            actor = choose_actor(world)
+            if actor is None:
+                result["status"] = "STUCK_NO_ACTOR"
+                result["step_context"] = {
+                    "phase": world.phase_state,
+                    "turn": world.turn_state.get("actor"),
+                    "pending": {k: (v.get("name"), v.get("stage"))
+                                for k, v in list(world.pending_uses.items())[:5]},
+                }
+                break
+            actions = world.legal_actions(actor) if actor else []
+            if not actions:
+                actor = find_actor_with_actions(world)
+                actions = world.legal_actions(actor) if actor else []
+            if not actions:
+                result["status"] = "STUCK_NO_ACTIONS"
+                result["step_context"] = {"actor": actor,
+                                          "phase": world.phase_state}
+                break
+            if getattr(world, "_agent_pending", None):
+                pool = [a for a in actions if a.get("type") in ("PASS", "CHOOSE")]
+                action = rng.choice(pool or actions)
+            else:
+                action = rng.choice(actions)
+            try:
+                world.step(action)
+            except Exception:
+                raise
+            steps += 1
+        result["steps"] = steps
+        result["ended"] = bool(world.match_state.get("ended"))
+        result["winner"] = world.match_state.get("winner")
+        if not result["ended"] and result["status"] == "OK":
+            result["status"] = "STEP_LIMIT"
+    except Exception as exc:  # noqa: BLE001 - 收集所有引擎异常
+        result["status"] = "CRASH"
+        result["error"] = f"{type(exc).__name__}: {exc}"
+        result["traceback"] = traceback.format_exc()
+        if world is not None:
+            try:
+                result["step_context"] = {
+                    "steps": result["steps"],
+                    "phase": world.phase_state,
+                    "turn": world.turn_state.get("actor"),
+                    "pending": {k: (v.get("name"), v.get("stage"))
+                                for k, v in list(world.pending_uses.items())[:5]},
+                    "events_tail": [(e.event_type, e.stage)
+                                    for e in world.events[-12:]],
+                    "hp": {p: world.players[p].hp for p in world.players},
+                    "alive": {p: world.players[p].alive for p in world.players},
+                    "skill_state": {p: list(world.players[p].character.skill_state)
+                                    for p in world.players},
+                }
+            except Exception:
+                pass
+    result["seconds"] = round(time.perf_counter() - started, 2)
+    return result
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="本地引擎随机对局模糊测试")
+    parser.add_argument("--matches", type=int, default=40)
+    parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--seed0", type=int, default=1)
+    parser.add_argument("--max-steps", type=int, default=1200)
+    parser.add_argument("--fixed-generals", nargs=4, default=None)
+    parser.add_argument("--out", default=None)
+    args = parser.parse_args(argv)
+
+    generals = load_generals()
+    if len(generals) < 4:
+        raise SystemExit(f"可用模板不足: {len(generals)}")
+    rng = random.Random(args.seed0 * 7919 + 13)
+    tasks = []
+    for index in range(args.matches):
+        seed = args.seed0 + index
+        lineup = list(args.fixed_generals) if args.fixed_generals else \
+            rng.sample(generals, 4)
+        tasks.append((seed, lineup, args.max_steps, seed * 31 + 7))
+
+    print(f"开始 {len(tasks)} 局随机对局（workers={args.workers}）", flush=True)
+    results = []
+    started = time.perf_counter()
+    with ProcessPoolExecutor(max_workers=args.workers) as pool:
+        futures = [pool.submit(run_one, task) for task in tasks]
+        for done, future in enumerate(as_completed(futures), 1):
+            result = future.result()
+            results.append(result)
+            if result["status"] == "CRASH":
+                print(f"[{done}/{len(tasks)}] CRASH seed={result['seed']} "
+                      f"{result['generals']} :: {result['error']}", flush=True)
+            elif result["status"] in ("STUCK_NO_ACTOR", "STUCK_NO_ACTIONS"):
+                print(f"[{done}/{len(tasks)}] {result['status']} "
+                      f"seed={result['seed']}", flush=True)
+            else:
+                print(f"[{done}/{len(tasks)}] {result['status']} "
+                      f"seed={result['seed']} steps={result['steps']} "
+                      f"{result['seconds']}s", flush=True)
+
+    elapsed = round(time.perf_counter() - started, 1)
+    crashes = [r for r in results if r["status"] == "CRASH"]
+    stuck = [r for r in results if r["status"].startswith("STUCK")]
+    limits = [r for r in results if r["status"] == "STEP_LIMIT"]
+    ok = [r for r in results if r["status"] == "OK"]
+    summary = {
+        "schema": "local-engine-fuzz/1.0",
+        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "engine": "local-world-model-only",
+        "matches": len(results), "elapsed_seconds": elapsed,
+        "counts": {"OK": len(ok), "CRASH": len(crashes),
+                   "STUCK": len(stuck), "STEP_LIMIT": len(limits)},
+        "crashes": [{"seed": r["seed"], "generals": r["generals"],
+                     "error": r["error"], "traceback": r["traceback"],
+                     "context": r["step_context"]} for r in crashes],
+        "stuck": [{"seed": r["seed"], "generals": r["generals"],
+                   "status": r["status"], "context": r["step_context"]}
+                  for r in stuck],
+        "results": results,
+    }
+    out = Path(args.out) if args.out else (
+        ROOT / "输出报告" / f"引擎模糊测试_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(summary, ensure_ascii=False, indent=1),
+                   encoding="utf-8")
+    print(f"\n完成：OK={len(ok)} CRASH={len(crashes)} STUCK={len(stuck)} "
+          f"STEP_LIMIT={len(limits)}  耗时={elapsed}s")
+    print(f"报告: {out}")
+    return 0 if not crashes else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

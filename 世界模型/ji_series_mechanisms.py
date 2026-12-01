@@ -519,9 +519,18 @@ def miaobi_resolve(rt, w, ctx, sid, node):
     state['by_target'][actor] = [uid for uid in cards if uid != first]
     previous = getattr(w, '_active_skill_use_permission', None)
     w._active_skill_use_permission = {'owner': owner, 'uid': first,
+                                      'skill_id': sid,
                                       'authorized_stage': 'SKILL_REQUEST'}
+    depth = len(w.event_stack)
     try:
         w.use_card(owner, first, [actor])
+    except RuleError:
+        # 该时机下用牌被拒绝/结算无法完成：回滚未关闭的事件栈，牌留在手里。
+        while len(w.event_stack) > depth:
+            w.event_stack.pop()
+        if w.locate(first)[:2] != ('HAND', owner):
+            w.move_cards([first], Zone.HAND, owner, reason='miaobi_keep',
+                         actor=owner, source_skill=sid)
     finally:
         w._active_skill_use_permission = previous
 
@@ -1244,9 +1253,14 @@ def weiqi_watch_used(rt, w, ctx, sid, node):
 def xiangyi_bound_damage(rt, w, ctx, sid, node):
     """向义：违器角色造成伤害后，你摸两张（每回合限一次）。"""
     owner = ctx['owner']
+    if not w.players[owner].alive:
+        return
     state = _zhi_state(w, owner)
     event = ctx['event']
-    if getattr(event, 'source', None) != state.get('weiqi'):
+    bound = state.get('weiqi')
+    if bound not in w.players or not w.players[bound].alive:
+        return
+    if getattr(event, 'source', None) != bound:
         return
     if state.get('xiangyi_bound_turn') == w.turn_state['number']:
         return
