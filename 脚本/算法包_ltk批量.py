@@ -72,7 +72,9 @@ def build_draft(client, rng, ours, enemy_mode="random"):
     else:
         our_frames, enemy_frames = frames1, frames0
         our_seats, enemy_seats = [2, 3], [1, 4]
-    picks = draft_team(our_frames, our_seats, pool, rng, used=used)
+    import os as _os
+    threshold = float(_os.environ.get('SGS_DRAFT_THRESHOLD', '0.55'))
+    picks = draft_team(our_frames, our_seats, pool, rng, threshold=threshold, used=used)
     if enemy_mode == "ours":
         enemy_picks = draft_team(enemy_frames, enemy_seats, pool, rng, used=used)
     else:
