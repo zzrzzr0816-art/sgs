@@ -55,5 +55,76 @@ def youdi(rt, w, ctx, sid, node):
                          actor=owner, source_skill=sid)
 
 
-EFFECTS = {'DUANFA': duanfa, 'YOUDI': youdi}
-EXPRESSIONS = {}
+def zhiyan_xu(rt, w, ctx, sid, node):
+    """治严：将手牌摸至体力上限，然后本阶段不能对其他角色使用牌。"""
+    owner = ctx['owner']
+    need = max(0, w.players[owner].max_hp - len(w.cards_in(owner, '手牌')))
+    if need:
+        w.draw(owner, need, reason='zhiyan')
+    state = w.players[owner].character.skill_state.setdefault('zhiyan', {})
+    state['phase'] = w.phase_state['number']
+
+
+def zhiyan_targets(w, ctx, args):
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.get('zhiyan') or {}
+    if state.get('phase') != w.phase_state['number']:
+        return []
+    return [pid for pid in w.players if pid != owner and w.players[pid].alive]
+
+
+def jiewei(rt, w, ctx, sid, node):
+    """解围：将 X 张手牌交给一名其他角色（X=手牌数-体力值）。"""
+    owner = ctx['owner']
+    target = ctx['args'].get('target')
+    if target not in w.players or not w.players[target].alive or target == owner:
+        raise RuleError('解围 requires another living character')
+    hand = list(w.cards_in(owner, '手牌'))
+    x = len(hand) - w.players[owner].hp
+    if x <= 0:
+        return
+    answer = choose(w, ctx, sid, 'select_cards', candidates=hand, min=x, max=x)
+    cards = answer.get('cards') if isinstance(answer, dict) else None
+    if not isinstance(cards, list) or len(cards) != x or not set(cards) <= set(hand):
+        raise RuleError('解围 requires exactly X hand cards')
+    w.move_cards(cards, Zone.HAND, target, reason='give', actor=owner,
+                 source_skill=sid)
+
+
+def qinguo_slash(rt, w, ctx, sid, node):
+    """勤国：回合内使用装备牌后，视为使用一张普通【杀】（不计次数）。"""
+    owner = ctx['owner']
+    virtual = w.virtual_card('杀', [])
+    virtual.update(source_skill=sid, category='基本牌',
+                   rank_verification='pending')
+    candidates = [pid for pid in w.seat_order
+                  if pid != owner and w.players[pid].alive
+                  and w.target_allowed(owner, pid, virtual)]
+    if not candidates:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=candidates)
+    if target not in candidates:
+        raise RuleError('勤国 requires a legal slash target')
+    previous = getattr(w, '_active_skill_use_permission', None)
+    w._active_skill_use_permission = {'owner': owner, 'skill_id': sid,
+                                      'name': '杀',
+                                      'authorized_stage': 'AFTER_EQUIP',
+                                      'ignore_limit': True}
+    try:
+        w.use_card(owner, virtual, [target])
+    finally:
+        w._active_skill_use_permission = previous
+
+
+def qinguo_heal(rt, w, ctx, sid, node):
+    """勤国：装备区牌数变化后等于体力值，回复1点体力。"""
+    owner = ctx['owner']
+    equipment = len(w.cards_in(owner, '装备区的牌'))
+    if equipment == w.players[owner].hp:
+        w.recover(owner, 1, source=owner)
+
+
+EFFECTS = {'DUANFA': duanfa, 'YOUDI': youdi,
+           'ZHIYAN_XU': zhiyan_xu, 'JIEWEI': jiewei,
+           'QINGUO_SLASH': qinguo_slash, 'QINGUO_HEAL': qinguo_heal}
+EXPRESSIONS = {'ZHIYAN_TARGETS': zhiyan_targets}

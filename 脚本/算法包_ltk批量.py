@@ -91,10 +91,28 @@ def play_one(client, policy, ours, seed, max_steps):
         except LtkError as exc:
             stats['errors'] += 1
             stats.setdefault('error_messages', []).append(str(exc)[:120])
-            consecutive_errors = stats.get('_consecutive', 0) + 1
-            stats['_consecutive'] = consecutive_errors
-            if consecutive_errors >= 5:
-                break
+            # 引擎 AI 在个别请求上会崩（smart_ai prompt nil）：用本地策略替这一手
+            recovered = False
+            try:
+                suggestion = policy.suggest(client, seat)
+                fallback = to_apply(suggestion, command) if suggestion.get('ok') else None
+                if fallback:
+                    client.apply(seat=seat, action=fallback)
+                    recovered = True
+            except LtkError:
+                pass
+            if not recovered:
+                try:
+                    client.apply(seat=seat, action={'kind': 'cancel'})
+                    recovered = True
+                except LtkError:
+                    pass
+            if not recovered:
+                stats['_consecutive'] = stats.get('_consecutive', 0) + 1
+                if stats['_consecutive'] >= 5:
+                    break
+            else:
+                stats['_consecutive'] = 0
             continue
         state = client.observe(None)['state']
         if (state.get('match') or {}).get('ended'):

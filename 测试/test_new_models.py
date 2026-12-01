@@ -705,3 +705,64 @@ def test_jiaozi_adds_damage_when_unique_max_hand():
     hp_before = world.players["P2"].hp
     world.command("damage", source="P1", target="P2", amount=1)
     assert world.players["P2"].hp == hp_before - 2
+
+
+XINGXUHUANG = "万象/艮/星徐晃"
+LVDAI = "万象/艮/吕岱"
+
+
+def test_round11_models_installed():
+    for tid, names in ((XINGXUHUANG, ["治严", "解围"]),
+                       (LVDAI, ["勤国"])):
+        model = json.loads((ROOT / "武将建模" / (tid + ".source.json"))
+                           .read_text(encoding="utf-8"))
+        assert model["execution_status"] == "EXECUTABLE"
+        assert [s["name"] for s in model["skills"]] == names
+        for skill in model["skills"]:
+            assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_zhiyan_draws_to_max_hp_and_restricts():
+    world = setup(XINGXUHUANG, phase=None)
+    if len(world.cards_in("P1", "手牌")) > 1:
+        keep = world.cards_in("P1", "手牌")[:1]
+        rest = [uid for uid in world.cards_in("P1", "手牌") if uid not in keep]
+        world.command("move_cards", uids=rest, zone="DISCARD_PILE", reason="discard")
+    world.command("start_phase", phase="PLAY")
+    world.command("activate_skill", player="P1", skill="治严")
+    hand = len(world.cards_in("P1", "手牌"))
+    assert hand == min(world.players["P1"].max_hp, 1 + (world.players["P1"].max_hp - 1))
+    assert hand == world.players["P1"].max_hp
+    assert world.use_against_prohibited("P1", "P2") is True
+
+
+def test_jiewei_gives_hand_minus_hp_cards():
+    world = setup(XINGXUHUANG, phase=None)
+    world.command("start_phase", phase="PLAY")
+    extra = [uid for uid, c in world.cards.items()
+             if uid not in set(world.cards_in("P1", "手牌"))][:2]
+    world.command("move_cards", uids=extra, zone="HAND", owner="P1")
+    hand = world.cards_in("P1", "手牌")
+    x = len(hand) - world.players["P1"].hp
+    assert x > 0
+    before = len(world.cards_in("P2", "手牌"))
+    world.command("activate_skill", player="P1", skill="解围", target="P2",
+                  skill_choices={"P1:" + _sid(world, "P1", "解围"): [
+                      {"cards": hand[:x]}]})
+    assert len(world.cards_in("P2", "手牌")) == before + x
+
+
+def test_qinguo_virtual_slash_and_equip_heal():
+    world = setup(LVDAI)
+    world.players["P1"].hp = 1
+    weapon = pick(world, "青釭剑")
+    world.command("move_cards", uids=[weapon], zone="HAND", owner="P1")
+    sid = _sid(world, "P1", "勤国")
+    p2_hp = world.players["P2"].hp
+    world.command("use_card", player="P1", uid=weapon, targets=[],
+                  skill_choices={"P1:" + sid: [True, "P2"]})
+    if world.response_windows:
+        world.command("respond",
+                      window_id=world.response_windows[-1].window_id)
+    assert world.players["P2"].hp == p2_hp - 1
+    assert world.players["P1"].hp >= 2       # 装备数==体力后回复
