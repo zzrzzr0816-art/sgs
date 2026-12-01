@@ -30,6 +30,12 @@ RESCUE = {'桃'}
 NULLIFY = {'无懈可击'}
 AOE_NEED = {'南蛮入侵': '杀', '万箭齐发': '闪'}
 
+# 敌方技能触发风险（中文技能名 → 分值）。来源：规则资产 + 351 手册；
+# 只用于“别把收益送给对面”，不改变规则合法性。
+CARD_LOSS_RISK = {'枭姬': 2.2, '旋风': 2.6, '弘德': 1.0, '连营': 1.2, '称象': 1.2}
+DAMAGE_RISK = {'遗计': 1.6, '刚烈': 2.0, '反馈': 1.2, '奸雄': 1.2, '节命': 1.2}
+EQUIP_RISK = {'定叛': 1.0, '枭捷': 1.2}
+
 
 def _load_deck():
     try:
@@ -85,6 +91,28 @@ class View:
         self.phase = self.state.get('phase')
         self.known = self._known_cards()
         self.pool = self._unknown_pool()
+        self._enemy_skills = self._load_enemy_skills()
+
+    def _load_enemy_skills(self):
+        from .assets import skills_of
+        table = {}
+        for s in self.enemies:
+            name = (self.players.get(s) or {}).get('general_name') or ''
+            table[s] = skills_of(name) if name else set()
+        return table
+
+    def enemy_skills(self, seat):
+        return self._enemy_skills.get(seat) or set()
+
+    def damage_risk(self, seat):
+        return sum(DAMAGE_RISK.get(skill, 0.0) for skill in self.enemy_skills(seat))
+
+    def card_loss_risk(self, seat):
+        return sum(CARD_LOSS_RISK.get(skill, 0.0) for skill in self.enemy_skills(seat))
+
+    def equip_exposure(self):
+        return sum(EQUIP_RISK.get(skill, 0.0)
+                   for s in self.enemies for skill in self.enemy_skills(s))
 
     def _known_cards(self):
         seen = Counter(self.discard)
@@ -216,17 +244,19 @@ class Policy:
         for a in actions:
             if a.get('type') != 'PLAY_CARD':
                 continue
-            targets = [t for t in (a.get('legal_targets') or ()) if t in view.enemies] or \
-                      list(a.get('legal_targets') or ())
-            tmax = int(a.get('target_max') or 1)
-            if tmax <= 0:
-                targets = []
+            name = a.get('card_name')
+            cands = [t for t in (a.get('legal_targets') or ()) if isinstance(t, int)]
+            tmax = int(a.get('target_max') or 0)
+            if tmax == 0 or name in AOE_NEED or not cands:
+                options = [[]]
             elif tmax == 1:
-                targets = targets[:1]
-            picked = self._pick_targets(view, a.get('card_name'), targets, tmax)
-            score, reason = self._score_play(view, a.get('card_name'), a.get('card_id'), picked)
-            if score > best_score:
-                best, best_score, best_reason = (a, picked), score, reason
+                options = [[t] for t in cands]
+            else:
+                options = [cands[:tmax]] + [[t] for t in cands]
+            for picked in options:
+                score, reason = self._score_play(view, name, a.get('card_id'), picked)
+                if score > best_score:
+                    best, best_score, best_reason = (a, picked), score, reason
         if best is None or best_score < 0.35:
             return {'ok': True, 'command': 'PlayCard', 'kind': 'cancel',
                     'reason': f'最高期望{best_score:.1f}不足，结束出牌（留防御牌）'}
@@ -260,11 +290,14 @@ class Policy:
             p_dodge = view.has_prob({'闪'}, hc, scale=1.25)
             hp = int(p.get('hp') or 0)
             dmg = 1 + (1 if (view.players.get(view.seat) or {}).get('drunk') else 0)
-            value = HP_VALUE * dmg * (1 - p_dodge)
+            risk = view.damage_risk(target)
+            value = HP_VALUE * dmg * (1 - p_dodge) - risk
             # 斩杀价值：这一刀能把目标打到 0
             if hp <= dmg:
                 value += 4.0 * (1 - p_dodge)
             reason = f'杀{target}: 命中率{1-p_dodge:.0%}（其手牌{hc}，闪剩{(view.pool[0] or {}).get("闪",0)}），期望{value:.1f}'
+            if risk:
+                reason += f'；敌触发-{risk:.1f}'
             return value - cost, reason
         if name in RESCUE:
             hurt = [s for s in view.allies if (view.players.get(s) or {}).get('hp')
@@ -285,8 +318,12 @@ class Policy:
             hc = int(p.get('hand_count') or 0)
             p_dodge = view.has_prob({'闪'}, hc, scale=1.25)
             p_peach = view.has_prob({'桃'}, hc)
-            gain = 1.2 + 1.2 * p_dodge + 1.5 * p_peach
-            return gain - cost, f'{name}{target}: 拆中闪概率{p_dodge:.0%}/桃{p_peach:.0%}'
+            risk = view.card_loss_risk(target)
+            gain = 1.2 + 1.2 * p_dodge + 1.5 * p_peach - risk
+            reason = f'{name}{target}: 拆中闪概率{p_dodge:.0%}/桃{p_peach:.0%}'
+            if risk:
+                reason += f'；敌失牌触发-{risk:.1f}'
+            return gain - cost, reason
         if name in ('南蛮入侵', '万箭齐发'):
             need = AOE_NEED[name]
             total = 0.0
@@ -295,7 +332,7 @@ class Policy:
                 p = view.players[s]
                 hc = int(p.get('hand_count') or 0)
                 p_resp = view.has_prob({need}, hc)
-                total += HP_VALUE * (1 - p_resp)
+                total += (HP_VALUE - view.damage_risk(s)) * (1 - p_resp)
                 detail.append(f'{s}:{1-p_resp:.0%}')
             for s in view.allies:
                 if s == view.seat:
@@ -312,7 +349,8 @@ class Policy:
             p = view.players[target]
             hc = int(p.get('hand_count') or 0)
             p_slash = view.has_prob({'杀', '火杀', '雷杀'}, hc)
-            return HP_VALUE * (1 - p_slash) - cost, f'决斗{target}: 其有杀概率{p_slash:.0%}'
+            return HP_VALUE * (1 - p_slash) - view.damage_risk(target) - cost, \
+                f'决斗{target}: 其有杀概率{p_slash:.0%}'
         if name in ('乐不思蜀', '兵粮寸断'):
             if not targets:
                 return -1e9, '延时无目标'

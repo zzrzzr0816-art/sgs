@@ -217,7 +217,9 @@ def check_coverage():
     ok = not missing and stats.get('full_ir', 0) >= 18
     record('coverage', ok,
            f"标准武将缺失: {missing}" if missing
-           else f"full_ir={stats.get('full_ir')} partial={stats.get('partial_ir')}")
+           else (f"full_ir={stats.get('full_ir')} "
+                 f"variant={stats.get('full_ir_variant', 0)} "
+                 f"partial={stats.get('partial_ir')}"))
 
 
 def check_hygiene():

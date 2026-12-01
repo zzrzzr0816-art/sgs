@@ -31,8 +31,10 @@ def test_report_schema_and_stats():
     assert report.get('schema') == 'general-coverage/1'
     stats = report['stats']
     assert stats['generals'] >= 1500
-    assert stats['full_ir'] + stats['partial_ir'] + stats['no_ir'] == stats['generals']
+    assert (stats['full_ir'] + stats.get('full_ir_variant', 0)
+            + stats['partial_ir'] + stats['no_ir']) == stats['generals']
     assert stats['full_ir'] >= 50
+    assert stats['full_ir'] + stats.get('full_ir_variant', 0) >= 65
 
 
 def test_standard_generals_fully_ir_covered():
@@ -74,3 +76,19 @@ def test_alias_resolution():
     if mini is not None:
         assert mini.get('alias_of') is None
     assert report['stats'].get('alias_resolved', 0) >= 30
+
+
+def test_variant_alias_classification():
+    report = _report()
+    # OL 界护驾事件为超集（多了卡牌使用/响应时机）→ 变体别名
+    found = None
+    for row in report['generals']:
+        for entry in row['skills']:
+            if entry['skill'] == 'ol_ex__hujia':
+                found = entry
+                break
+        if found:
+            break
+    assert found is not None, '资产里没有 ol_ex__hujia'
+    assert found.get('alias_of') == 'hujia'
+    assert found.get('alias_kind') == 'VARIANT'

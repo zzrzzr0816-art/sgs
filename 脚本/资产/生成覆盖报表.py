@@ -39,20 +39,28 @@ def load(name: str) -> dict:
     return json.loads((ASSETS / name).read_text(encoding='utf-8')).get('items') or {}
 
 
-def resolve_alias(skill_id: str, skills_asset: dict, ir_skills: dict) -> str | None:
-    """包前缀变体技能 -> 已 IR 化的基础技能（要求触发事件集合一致）。"""
+def resolve_alias(skill_id: str, skills_asset: dict, ir_skills: dict):
+    """包前缀变体技能 -> (基础技能, 别名类型)。
+
+    类型：
+    - EXACT：触发事件集合完全一致（规则等价）；
+    - VARIANT：事件集合为子集/超集（界/谋/OL 版做了扩展，规则相近但不等价）。
+    """
     if skill_id in ir_skills:
         return None
     row = skills_asset.get(skill_id) or {}
-    events = tuple(sorted(row.get('events') or ()))
+    events = set(row.get('events') or ())
     parts = skill_id.split('__')
     for index in range(1, len(parts)):
         candidate = '__'.join(parts[index:])
         if candidate not in ir_skills:
             continue
         base = skills_asset.get(candidate) or {}
-        if tuple(sorted(base.get('events') or ())) == events:
-            return candidate
+        base_events = set(base.get('events') or ())
+        if events == base_events:
+            return candidate, 'EXACT'
+        if base_events and events and (events <= base_events or base_events <= events):
+            return candidate, 'VARIANT'
     return None
 
 
@@ -77,8 +85,8 @@ def main() -> int:
         return 'IR_ONLY'
 
     generals_report = []
-    stats = {'generals': len(generals), 'full_ir': 0, 'partial_ir': 0,
-             'no_ir': 0, 'fully_executable': 0}
+    stats = {'generals': len(generals), 'full_ir': 0, 'full_ir_variant': 0,
+             'partial_ir': 0, 'no_ir': 0, 'fully_executable': 0}
     for gid, row in sorted(generals.items()):
         skill_ids = [str(s).rstrip('&') for s in (row.get('skills') or []) if s]
         try:
@@ -88,14 +96,18 @@ def main() -> int:
         entries = []
         for sid in skill_ids:
             alias_of = None
+            alias_kind = None
             if sid not in ir_skills:
-                alias_of = resolve_alias(sid, skills_asset, ir_skills)
-                if alias_of:
+                resolved = resolve_alias(sid, skills_asset, ir_skills)
+                if resolved:
+                    alias_of, alias_kind = resolved
                     alias_count['resolved'] += 1
+                    alias_count[alias_kind.lower()] = alias_count.get(
+                        alias_kind.lower(), 0) + 1
                 else:
                     alias_count['gave_up'] += 1
             entries.append({'skill': sid, 'ir': sid in ir_skills or bool(alias_of),
-                            'alias_of': alias_of,
+                            'alias_of': alias_of, 'alias_kind': alias_kind,
                             'runtime': runtime_status(alias_of or sid)})
         covered = [e for e in entries if e['ir']]
         executable = [e for e in entries if e['runtime'] == 'EXECUTABLE']
@@ -103,8 +115,13 @@ def main() -> int:
             state = 'NO_IR'
             stats['no_ir'] += 1
         elif len(covered) == len(entries):
-            state = 'FULL_IR'
-            stats['full_ir'] += 1
+            has_variant = any(e.get('alias_kind') == 'VARIANT' for e in entries)
+            if has_variant:
+                state = 'FULL_IR_VARIANT'
+                stats['full_ir_variant'] = stats.get('full_ir_variant', 0) + 1
+            else:
+                state = 'FULL_IR'
+                stats['full_ir'] += 1
         elif covered:
             state = 'PARTIAL_IR'
             stats['partial_ir'] += 1
