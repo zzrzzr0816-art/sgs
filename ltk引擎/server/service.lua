@@ -1518,6 +1518,8 @@ function SVC.suggest_action(seat)
 end
 
 -- ---- 通用技能执行（识别 CONFIRMED 的 SKILL_USE：费用牌落位/消耗 → ltk 技能入口 → 正常结算）----
+local find_card_anywhere
+
 function SVC.force_skill(seat, skill_id, cost_specs, target_specs, evidence_frame)
   local room = SVC.room
   if not room then return { ok = false, error = "no_match" } end
@@ -1655,7 +1657,7 @@ function SVC.force_play(seat, card_spec, target_specs, evidence_frame, redirect)
 end
 
 -- 任意区域按牌面找牌（装备区/判定区/手牌），用于技能费用（如流离弃置装备）
-local function find_card_anywhere(p, spec)
+find_card_anywhere = function(p, spec)
   local zones = { Player.Hand, Player.Equip, Player.Judge }
   for _, zone in ipairs(zones) do
     for _, cid in ipairs(p:getCardIds(zone)) do
@@ -2181,6 +2183,57 @@ end
 handlers.digest = function(params) return { ok = true, payload = SVC.digest_payload() } end
 -- 影子对局：任意帧动态校正 / 识别出牌 / 模拟事件与校正导出
 handlers.set_state = function(params) return SVC.set_state(params.patch or params) end
+-- 识别确认的“转化技出牌”（如武圣红牌当杀/龙胆闪当杀）：
+-- 把费用牌按牌面落入手牌，然后以 skill+subcards 的形式回复当前出牌请求。
+function SVC.play_view_as(seat, skill_id, cost_specs, target_specs, evidence_frame)
+  local room = SVC.room
+  if not room then return { ok = false, error = "no_match" } end
+  if evidence_frame then SVC.last_frame = evidence_frame end
+  local p = player_by_seat(room, tonumber(seat) or seat)
+  if not p then return { ok = false, error = "unknown_seat" } end
+  local fake = SVC.players_by_id[p.id]
+  if not fake or #fake._reqs == 0 then
+    return { ok = false, error = "no_pending_request", state = SVC.export_state(nil) }
+  end
+  local req = fake._reqs[1]
+  local PLAY_REQUESTS = { PlayCard = true, AskForUseCard = true }
+  if not PLAY_REQUESTS[req.command] then
+    return { ok = false, error = "unsupported_request", command = req.command }
+  end
+  local cost_ids = {}
+  for _, spec in ipairs(cost_specs or {}) do
+    local cid = find_card_anywhere(p, spec)
+    if not cid then return { ok = false, error = "cost_card_not_found", cost = spec } end
+    cost_ids[#cost_ids + 1] = cid
+  end
+  if #cost_ids == 0 then return { ok = false, error = "no_cost_cards" } end
+  local target_ids = {}
+  for _, t in ipairs(target_specs or {}) do
+    local tp = nil
+    if type(t) == "number" then tp = player_by_seat(room, t)
+    elseif type(t) == "table" then tp = player_by_seat(room, t.seat or t) end
+    if tp then target_ids[#target_ids + 1] = tp.id end
+  end
+  table.remove(fake._reqs, 1)
+  queue_reply(fake, req.command, { card = { skill = skill_id, subcards = cost_ids },
+                                   targets = target_ids })
+  SVC.trace_source = "CONFIRMED"
+  SVC.trace_frame = SVC.last_frame
+  record_sim_event({ kind = "view_as", seat = p.seat, player_id = p.id,
+                     skill = skill_id, cost_cards = cost_ids,
+                     targets = target_ids, evidence_frame = SVC.last_frame,
+                     source = "CONFIRMED" })
+  local ok, res = pcall(SVC.drive_to_boundary, room, 800, 900)
+  SVC.trace_source = "SETUP"
+  if not ok then return { ok = false, error = tostring(res) } end
+  return { ok = true, step = res, state = SVC.export_state(nil) }
+end
+
+handlers.play_view_as = function(params)
+  return SVC.play_view_as(params.seat, params.skill, params.cost_cards or {},
+                          params.targets or {}, params.evidence_frame)
+end
+
 handlers.confirmed_play = function(params)
   return SVC.confirmed_play(params.seat, params.card, params.targets or params.target_seats,
                             params.evidence_frame, params.max_steps, params.max_ms)

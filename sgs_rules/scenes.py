@@ -118,6 +118,32 @@ SCENES = [
         'response': None,
     },
     {
+        'name': 'wusheng_red_as_slash',
+        'generals': ['guanyu', 'zhaoyun', 'zhangfei', 'luxun'],
+        'hands': _hands([]),
+        'hp': {},
+        'skill': {'seat': 1, 'id': 'wusheng',
+                  'cost': {'name': '桃', 'card_id': 'peach',
+                           'suit': SUIT_NUM['heart'], 'number': 6},
+                  'targets': [2]},
+        'action': {'seat': 1, 'name': '桃', 'card_id': 'peach',
+                   'suit': SUIT_NUM['heart'], 'number': 6, 'targets': [2]},
+        'response': None,
+    },
+    {
+        'name': 'longdan_jink_as_slash',
+        'generals': ['zhaoyun', 'guanyu', 'zhangfei', 'luxun'],
+        'hands': _hands([]),
+        'hp': {},
+        'skill': {'seat': 1, 'id': 'longdan',
+                  'cost': {'name': '闪', 'card_id': 'jink',
+                           'suit': SUIT_NUM['diamond'], 'number': 5},
+                  'targets': [2]},
+        'action': {'seat': 1, 'name': '闪', 'card_id': 'jink',
+                   'suit': SUIT_NUM['diamond'], 'number': 5, 'targets': [2]},
+        'response': None,
+    },
+    {
         'name': 'peach_heals_one',
         'hands': _hands([_card('peach', 'heart', 6, '桃')]),
         'hp': {1: 2},
@@ -129,7 +155,7 @@ SCENES = [
 
 
 def run_our_engine(scene: dict) -> dict:
-    game = Game(seed=1, general_ids=GENERALS, hand_size=0)
+    game = Game(seed=1, general_ids=scene.get('generals') or GENERALS, hand_size=0)
     hands = scene.get('hands_detail') or scene.get('hands') or {}
     for seat, cards in hands.items():
         player = game.player(int(seat))
@@ -142,8 +168,13 @@ def run_our_engine(scene: dict) -> dict:
     game.phase = 'PLAY'
     game.current = int(action['seat'])
     targets = action.get('targets') or []
-    game.play_card(int(action['seat']), action['card_id'],
-                   int(targets[0]) if targets else None)
+    skill = scene.get('skill')
+    if skill:
+        game.play_skill_card(int(skill['seat']), skill['cost']['card_id'],
+                             int(targets[0]) if targets else None)
+    else:
+        game.play_card(int(action['seat']), action['card_id'],
+                       int(targets[0]) if targets else None)
     return _our_view(game)
 
 
