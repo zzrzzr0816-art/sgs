@@ -1,7 +1,10 @@
 """规则引擎与真实日志的差分校验测试（Phase 2）。"""
 from pathlib import Path
 
-from sgs_rules.log_rules import (check_samples, check_session_dir, parse_rule_samples,
+import json
+
+from sgs_rules.log_rules import (check_samples, check_session_dir_full,
+                                 parse_observation_samples, parse_rule_samples,
                                  split_card)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,7 +63,7 @@ def test_real_session_logs_match_engine_rules():
                       key=lambda p: p.stat().st_mtime, reverse=True)[:3]
     supported = matched = 0
     for session in sessions:
-        report = check_session_dir(session)
+        report = check_session_dir_full(session)
         for stats in report.by_kind.values():
             supported += stats['total'] - stats.get('unsupported', 0)
         matched += report.matched
@@ -69,3 +72,20 @@ def test_real_session_logs_match_engine_rules():
         pytest.skip('没有可解析的规则样本')
     # 引擎已建模板的牌：真实日志里的伤害/回复必须与规则一致（≥90%）
     assert matched / max(1, supported) >= 0.9, f'{matched}/{supported}'
+
+
+def test_observation_hp_drop_yields_damage_sample(tmp_path):
+    obs = tmp_path / "observations.jsonl"
+    frames = [
+        {"stage": "PLAY", "own_seat": 1, "observed_at": "2026-12-01T10:00:00+00:00",
+         "board": {"SELF": {"hp": 4}, "TOP": {"hp": 4}}},
+        {"stage": "PLAY", "own_seat": 1, "observed_at": "2026-12-01T10:00:01+00:00",
+         "board": {"SELF": {"hp": 4}, "TOP": {"hp": 3}}},
+    ]
+    obs.write_text("\n".join(json.dumps(row) for row in frames), encoding="utf-8")
+    log = ("10:00:00 [第1轮] 1号位·许褚 使用【杀♠10】\n")
+    samples = parse_observation_samples(obs, log)
+    assert samples, "应当从血量下降推导出伤害样本"
+    assert samples[0].kind == "damage" and samples[0].amount == 1
+    report = check_samples(samples)
+    assert report.matched == report.samples

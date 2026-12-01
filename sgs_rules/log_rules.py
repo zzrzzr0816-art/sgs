@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -130,3 +131,91 @@ def check_session_dir(path: Path) -> ReplayReport:
         return ReplayReport()
     return check_samples(parse_rule_samples(log.read_text(encoding='utf-8',
                                                          errors='ignore')))
+
+
+ROLE_OFFSET = {'SELF': 0, 'RIGHT': 1, 'TOP': 2, 'LEFT': 3}
+DAMAGE_CAPABLE = set(BASE_DAMAGE) - {'铁索连环'}
+TIME_RE = re.compile(r'(?P<h>\d{2}):(?P<m>\d{2}):(?P<s>\d{2})')
+
+
+def _parse_clock(text: str):
+    match = TIME_RE.search(str(text or ''))
+    if not match:
+        return None
+    return int(match.group('h')) * 3600 + int(match.group('m')) * 60 + int(match.group('s'))
+
+
+def _seats_from_board(board: dict, own_seat) -> dict:
+    """把 role->hp 映射为 seat->hp（依赖 own_seat 与 2v2 环顺序）。"""
+    seats = {}
+    if not isinstance(own_seat, int):
+        return seats
+    for role, row in (board or {}).items():
+        if not isinstance(row, dict):
+            continue
+        offset = ROLE_OFFSET.get(str(role).upper())
+        if offset is None:
+            continue
+        seat = (own_seat - 1 + offset) % 4 + 1
+        hp = row.get('hp')
+        if isinstance(hp, int):
+            seats[seat] = hp
+    return seats
+
+
+def parse_observation_samples(observations_path: Path, log_text: str = '') -> list[RuleSample]:
+    """通过观测帧里的血量下降推导伤害样本（用日志中的最近使用牌归因）。"""
+    samples: list[RuleSample] = []
+    # 最近使用事件（时间秒, 座位, 牌名）
+    uses: list[tuple[int, int, str]] = []
+    for line in (log_text or '').splitlines():
+        use = USE_RE.search(line)
+        if not use:
+            continue
+        clock = _parse_clock(line)
+        if clock is None:
+            continue
+        name, _suit, _rank = split_card(use.group('card'))
+        if name in DAMAGE_CAPABLE:
+            uses.append((clock, int(use.group('seat')), name))
+    uses.sort()
+    if not observations_path.exists():
+        return samples
+    prev: dict[int, int] = {}
+    for line in observations_path.read_text(encoding='utf-8', errors='ignore').splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        stage = row.get('stage')
+        if stage not in ('PLAY', 'DISCARD_SELECTION', 'PROMPT_PANEL', 'SELECT_TARGET'):
+            prev = {}
+            continue
+        seats = _seats_from_board(row.get('board') or {}, row.get('own_seat'))
+        clock = _parse_clock(row.get('observed_at') or '')
+        for seat, hp in seats.items():
+            before = prev.get(seat)
+            if before is not None and hp < before and clock is not None:
+                amount = before - hp
+                card = ''
+                for use_clock, _use_seat, use_name in reversed(uses):
+                    if use_clock <= clock and clock - use_clock <= 10:
+                        card = use_name
+                        break
+                if card:
+                    samples.append(RuleSample(kind='damage', card=card,
+                                              amount=amount, target=seat))
+        prev = seats
+    return samples
+
+
+def check_session_dir_full(path: Path) -> ReplayReport:
+    """文本伤害/回复事件 + 观测血量下降 两类样本一起校验。"""
+    log = Path(path) / '逐条日志.txt'
+    text = log.read_text(encoding='utf-8', errors='ignore') if log.exists() else ''
+    samples = parse_rule_samples(text)
+    samples.extend(parse_observation_samples(Path(path) / 'observations.jsonl', text))
+    return check_samples(samples)
