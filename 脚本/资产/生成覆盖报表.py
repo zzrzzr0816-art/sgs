@@ -23,6 +23,7 @@ RUNTIME_EFFECTS = {
                'immune_slash_when_no_hand'},
     'TRIGGER': {'gain_damage_source_cards', 'gain_one_card_from_damage_source',
                 'draw_then_distribute', 'judge_then_punish_damage_source'},
+    'ACTIVE': {'discard_then_draw_same', 'discard_then_heal_target'},
 }
 
 

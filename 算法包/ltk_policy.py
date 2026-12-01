@@ -1,0 +1,409 @@
+# -*- coding: utf-8 -*-
+"""ltk（新月杀）决策策略：给定 client + 座位，输出与 ltk `suggest_action` 同 schema 的建议。
+
+用途：
+    1) 影子对局里替换 `client.call("suggest_action", seat)`——只读，不推进；
+    2) 自测时作为我方座位策略（配合 apply 推进）。
+
+设计：
+    - 只读 observe(seat) / legal_actions(seat)，不写状态；
+    - 牌堆账本 + 敌方留牌信念（闪/桃/无懈/杀/酒）；
+    - 候选按“期望团队收益”打分，输出可解释 reason；
+    - 处理不了/无候选时返回 ok=False，由调用方回退，不猜。
+"""
+from __future__ import annotations
+
+import json
+import math
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+GOLDEN = ROOT / '卡牌数据' / 'golden_2v2.json'
+
+HP_VALUE = 2.0          # 1 点体力 = 2 分（与旧账目一致，便于解释）
+CARD_VALUE = 1.0
+DRAW_VALUE = 1.8
+SLASH = {'杀', '火杀', '雷杀'}
+DODGE = {'闪'}
+RESCUE = {'桃'}
+NULLIFY = {'无懈可击'}
+AOE_NEED = {'南蛮入侵': '杀', '万箭齐发': '闪'}
+
+
+def _load_deck():
+    try:
+        data = json.loads(GOLDEN.read_text(encoding='utf-8'))
+    except Exception:
+        return None
+    names = []
+    for c in data.get('copies') or ():
+        name = c.get('printed_name')
+        if name:
+            names.append(name)
+    return Counter(names) if names else None
+
+
+DECK = _load_deck()
+
+
+def _hand_of(player):
+    return [c for c in (player.get('hand') or ()) if isinstance(c, dict)]
+
+
+def _face(card):
+    return {
+        'id': card.get('id'),
+        'name': card.get('name'),
+        'suit': card.get('suit'),
+        'number': card.get('number'),
+        'sub_type': card.get('sub_type'),
+        'type': card.get('type'),
+        'skill_names': card.get('skill_names') or [],
+    }
+
+
+class View:
+    """从 ltk state 提取决策所需的最小视图。"""
+
+    def __init__(self, state, seat):
+        self.state = state or {}
+        self.seat = seat
+        players = self.state.get('players') or []
+        self.players = {p.get('seat'): p for p in players if isinstance(p, dict)}
+        me = self.players.get(seat) or {}
+        self.me = me
+        self.team = me.get('team')
+        self.allies = [s for s, p in self.players.items() if p.get('team') == self.team]
+        self.enemies = [s for s, p in self.players.items()
+                        if p.get('team') is not None and p.get('team') != self.team
+                        and p.get('alive', True)]
+        self.discard = [c.get('name') for c in (self.state.get('discard_pile') or ())
+                        if isinstance(c, dict) and c.get('name')]
+        self.draw_count = int(self.state.get('draw_pile_count') or 0)
+        self.current = (self.state.get('current') or {}).get('seat')
+        self.phase = self.state.get('phase')
+        self.known = self._known_cards()
+        self.pool = self._unknown_pool()
+
+    def _known_cards(self):
+        seen = Counter(self.discard)
+        for p in self.players.values():
+            for zone in ('hand', 'equipment', 'judge'):
+                for c in p.get(zone) or ():
+                    if isinstance(c, dict) and c.get('name'):
+                        seen[c['name']] += 1
+        return seen
+
+    def _unknown_pool(self):
+        """未知池 = 全牌堆 - 已见（含我方/队友手牌、装备、判定、弃牌堆）。"""
+        if DECK is None:
+            return None, 0
+        rest = Counter(DECK)
+        for name, count in self.known.items():
+            if name in rest:
+                rest[name] = max(0, rest[name] - count)
+        total = sum(rest.values())
+        return rest, total
+
+    def enemy_hand_total(self):
+        return sum(int((self.players.get(s) or {}).get('hand_count') or 0)
+                   for s in self.enemies)
+
+    def has_prob(self, names, hand_count, scale=1.0):
+        """敌方手里至少有 1 张指定牌名集合的概率（比例抽样近似）。"""
+        pool, total = self.pool
+        if not pool or total <= 0 or hand_count <= 0:
+            return 0.0
+        stock = sum(pool.get(n, 0) for n in names)
+        if stock <= 0:
+            return 0.0
+        p = min(0.95, stock / total * scale)
+        return 1.0 - (1.0 - p) ** hand_count
+
+    def me_hp(self):
+        return int(self.me.get('hp') or 0)
+
+    def enemy_priority(self, seat):
+        p = self.players.get(seat) or {}
+        hp = int(p.get('hp') or 0)
+        hand = int(p.get('hand_count') or 0)
+        # 残血优先、手牌多优先（威胁/资源）
+        return (5.0 / max(1, hp)) + 0.15 * hand
+
+
+class Policy:
+    def __init__(self):
+        self.last_reason = ''
+
+    # ---------- 入口 ----------
+    def suggest(self, client, seat):
+        try:
+            state = client.observe(seat)['state']
+            la = client.legal_actions(seat=seat)
+        except Exception as exc:                       # noqa: BLE001
+            return {'ok': False, 'error': f'observe_failed:{exc}'}
+        view = View(state, seat)
+        command = la.get('command') or ''
+        actions = la.get('actions') or []
+        if not actions and command in ('PlayCard', 'AskForUseCard', 'AskForResponseCard'):
+            return {'ok': False, 'error': 'no_legal_action'}
+        choice = self._choose(view, command, actions, la.get('data'))
+        if choice is None:
+            return {'ok': False, 'error': 'no_assessed_choice'}
+        return choice
+
+    # ---------- 分派 ----------
+    def _choose(self, view, command, actions, data):
+        if command in ('PlayCard',):
+            return self._play(view, actions)
+        if command in ('AskForUseCard', 'AskForResponseCard'):
+            return self._respond(view, actions, data)
+        if command == 'AskForUseActiveSkill':
+            return self._active_skill(view, actions, data)
+        if command == 'AskForSkillInvoke':
+            return self._skill_invoke(view, data)
+        if command == 'AskForChoices':
+            return self._choices(view, data)
+        if command == 'AskForCardChosen':
+            return self._card_chosen(view, data)
+        if command == 'AskForAG':
+            return self._pick_list(view, data)
+        if command == 'DiscardCard':
+            return self._discard(view, actions, data)
+        if command in ('EmptyRequest',):
+            return {'ok': True, 'command': command, 'kind': 'cancel', 'reason': '空请求'}
+        return None
+
+    # ---------- 出牌 ----------
+    def _play(self, view, actions):
+        best, best_score, best_reason = None, -1e9, ''
+        for a in actions:
+            if a.get('type') != 'PLAY_CARD':
+                continue
+            targets = [t for t in (a.get('legal_targets') or ()) if t in view.enemies] or \
+                      list(a.get('legal_targets') or ())
+            tmax = int(a.get('target_max') or 1)
+            if tmax <= 0:
+                targets = []
+            elif tmax == 1:
+                targets = targets[:1]
+            picked = self._pick_targets(view, a.get('card_name'), targets, tmax)
+            score, reason = self._score_play(view, a.get('card_name'), a.get('card_id'), picked)
+            if score > best_score:
+                best, best_score, best_reason = (a, picked), score, reason
+        if best is None:
+            return None
+        a, targets = best
+        card = self._card_brief(view, a.get('card_id'), a.get('card_name'))
+        self.last_reason = best_reason
+        return {'ok': True, 'command': 'PlayCard', 'kind': 'card', 'card': card,
+                'targets': targets, 'reason': best_reason, 'score': round(best_score, 2)}
+
+    def _pick_targets(self, view, name, targets, tmax):
+        if not targets:
+            return []
+        if name in AOE_NEED:
+            return []
+        tmax = 1 if tmax <= 0 else tmax
+        ranked = sorted(targets, key=lambda s: view.enemy_priority(s), reverse=True)
+        return ranked[:tmax]
+
+    def _score_play(self, view, name, card_id, targets):
+        if not name:
+            return -1e9, ''
+        hand = view.me.get('hand') or []
+        card = next((c for c in hand if c.get('id') == card_id), None)
+        cost = CARD_VALUE
+        if name in SLASH:
+            if not targets:
+                return -1e9, '杀无目标'
+            target = targets[0]
+            p = view.players.get(target) or {}
+            hc = int(p.get('hand_count') or 0)
+            p_dodge = view.has_prob({'闪'}, hc, scale=1.25)
+            hp = int(p.get('hp') or 0)
+            dmg = 1 + (1 if (view.players.get(view.seat) or {}).get('drunk') else 0)
+            value = HP_VALUE * dmg * (1 - p_dodge)
+            # 斩杀价值：这一刀能把目标打到 0
+            if hp <= dmg:
+                value += 4.0 * (1 - p_dodge)
+            reason = f'杀{target}: 命中率{1-p_dodge:.0%}（其手牌{hc}，闪剩{(view.pool[0] or {}).get("闪",0)}），期望{value:.1f}'
+            return value - cost, reason
+        if name in RESCUE:
+            hurt = [s for s in view.allies if (view.players.get(s) or {}).get('hp')
+                    and int((view.players.get(s) or {}).get('hp')) < int((view.players.get(s) or {}).get('max_hp') or 4)]
+            if not hurt:
+                return -1e9, '无人受伤，桃保留'
+            s = min(hurt, key=lambda x: int(view.players[x]['hp']))
+            low = int(view.players[s]['hp'])
+            value = HP_VALUE * (1.6 if low <= 1 else 1.0)
+            return value - cost, f'桃救{s}（{low}血）'
+        if name == '无中生有':
+            return DRAW_VALUE * 2 - cost, '无中摸2'
+        if name in ('过河拆桥', '顺手牵羊'):
+            if not targets:
+                return -1e9, '拆顺无目标'
+            target = targets[0]
+            p = view.players.get(target) or {}
+            hc = int(p.get('hand_count') or 0)
+            p_dodge = view.has_prob({'闪'}, hc, scale=1.25)
+            p_peach = view.has_prob({'桃'}, hc)
+            gain = 1.2 + 1.2 * p_dodge + 1.5 * p_peach
+            return gain - cost, f'{name}{target}: 拆中闪概率{p_dodge:.0%}/桃{p_peach:.0%}'
+        if name in ('南蛮入侵', '万箭齐发'):
+            need = AOE_NEED[name]
+            total = 0.0
+            detail = []
+            for s in view.enemies:
+                p = view.players[s]
+                hc = int(p.get('hand_count') or 0)
+                p_resp = view.has_prob({need}, hc)
+                total += HP_VALUE * (1 - p_resp)
+                detail.append(f'{s}:{1-p_resp:.0%}')
+            for s in view.allies:
+                if s == view.seat:
+                    continue
+                p = view.players[s]
+                hc = int(p.get('hand_count') or 0)
+                p_resp = view.has_prob({need}, hc)
+                total -= HP_VALUE * (1 - p_resp) * 0.8
+            return total - cost, f'{name}: 敌方命中{"、".join(detail)}'
+        if name == '决斗':
+            if not targets:
+                return -1e9, '决斗无目标'
+            target = targets[0]
+            p = view.players[target]
+            hc = int(p.get('hand_count') or 0)
+            p_slash = view.has_prob({'杀', '火杀', '雷杀'}, hc)
+            return HP_VALUE * (1 - p_slash) - cost, f'决斗{target}: 其有杀概率{p_slash:.0%}'
+        if name in ('乐不思蜀', '兵粮寸断'):
+            if not targets:
+                return -1e9, '延时无目标'
+            target = targets[0]
+            p = view.players[target]
+            value = 1.2 if (p.get('judge') is None or True) else 0.6
+            return value - cost, f'{name}{target}: 压制下回合'
+        if name == '闪电':
+            return -1e9, '闪电不自放'
+        # 装备/其他
+        if card and card.get('sub_type') in (2, 3, 4):
+            return 0.8 - cost, f'装备{name}'
+        if name == '酒':
+            has_slash = any((c.get('name') in SLASH) for c in (view.me.get('hand') or ()))
+            if not has_slash:
+                return -1e9, '无杀不喝酒'
+            return 0.6, '酒为下一杀'
+        return 0.2 - cost, f'{name} 未细评'
+
+    # ---------- 响应 ----------
+    def _respond(self, view, actions, data):
+        best, best_score, best_reason = None, -1e9, ''
+        for a in actions:
+            name = a.get('card_name')
+            score, reason = self._score_response(view, name, a)
+            if score > best_score:
+                best, best_score, best_reason = a, score, reason
+        # 放弃
+        give_up = 0.0
+        if best is None or best_score <= give_up:
+            return {'ok': True, 'command': 'AskForResponseCard', 'kind': 'cancel',
+                    'reason': '评估为放弃（保留牌）'}
+        card = self._card_brief(view, best.get('card_id'), best.get('card_name'))
+        return {'ok': True, 'command': 'AskForResponseCard', 'kind': 'card', 'card': card,
+                'targets': [], 'reason': best_reason, 'score': round(best_score, 2)}
+
+    def _score_response(self, view, name, action):
+        hp = view.me_hp()
+        if name in DODGE:
+            # 避免伤害的价值：残血必出；健康时可留闪
+            value = HP_VALUE * (1.0 if hp <= 2 else 0.55)
+            return value - CARD_VALUE, f'出闪（{hp}血，伤害价值{value:.1f}）'
+        if name in SLASH:
+            return 1.6 - CARD_VALUE, '出杀响应（南蛮/决斗）'
+        if name in RESCUE:
+            return HP_VALUE * 1.5 - CARD_VALUE, '桃救濒死'
+        if name in NULLIFY:
+            return 1.2 - CARD_VALUE, '无懈关键锦囊'
+        return 0.1, f'{name} 一般响应'
+
+    # ---------- 弃牌 / 技能 ----------
+    def _discard(self, view, actions, data):
+        # ltk 弃牌通过 AskForUseActiveSkill(discard_skill) 或 DiscardCard；此处按手牌价值排序
+        hand = view.me.get('hand') or []
+        if not hand:
+            return None
+        keep = {'闪': 3.0, '桃': 4.0, '无懈可击': 2.5}
+        ranked = sorted(hand, key=lambda c: (keep.get(c.get('name'), 0.8), c.get('number') or 0))
+        need = 1
+        try:
+            if isinstance(data, list) and data and isinstance(data[3], dict):
+                need = int(data[3].get('num') or 1)
+        except Exception:
+            need = 1
+        picked = ranked[:max(1, need)]
+        cards = [_face(c) for c in picked]
+        return {'ok': True, 'command': 'DiscardCard', 'kind': 'discard',
+                'cards': cards, 'count': len(cards), 'reason': f'弃{len(cards)}张最低价值牌'}
+
+    def _active_skill(self, view, actions, data):
+        # discard_skill（弃牌阶段）优先走弃牌逻辑
+        try:
+            skill = data[0] if isinstance(data, list) and data else ''
+        except Exception:
+            skill = ''
+        if 'discard' in str(skill):
+            return self._discard(view, actions, data)
+        if actions:
+            a = actions[0]
+            return {'ok': True, 'command': 'AskForUseActiveSkill', 'kind': 'skill',
+                    'skill': a.get('skill') or skill, 'targets': [], 'reason': '发动可用技能'}
+        return {'ok': True, 'command': 'AskForUseActiveSkill', 'kind': 'cancel',
+                'reason': '无可用主动技'}
+
+    def _skill_invoke(self, view, data):
+        skill = ''
+        if isinstance(data, list) and data:
+            skill = str(data[0])
+        hp = view.me_hp()
+        # 通用保守：卖血/限定技在低血时不发；其余默认发动
+        risky = any(k in skill for k in ('ku_rou', 'kurou', '苦肉'))
+        if risky and hp <= 1:
+            return {'ok': True, 'command': 'AskForSkillInvoke', 'kind': 'button', 'button': '0',
+                    'reason': f'{skill}：1血不卖'}
+        return {'ok': True, 'command': 'AskForSkillInvoke', 'kind': 'button', 'button': '1',
+                'reason': f'{skill}：发动'}
+
+    def _choices(self, view, data):
+        # data[0] 是可选值列表；能选就选第一个，不默认放弃
+        try:
+            options = data[0] if isinstance(data, list) and data else None
+            if isinstance(options, list) and options:
+                return {'ok': True, 'command': 'AskForChoices', 'kind': 'choice',
+                        'value': options[0], 'reason': f'选{options[0]}'}
+        except Exception:
+            pass
+        return {'ok': True, 'command': 'AskForChoices', 'kind': 'cancel',
+                'reason': '无可选值，放弃'}
+
+    def _card_chosen(self, view, data):
+        return {'ok': True, 'command': 'AskForCardChosen', 'kind': 'cancel',
+                'reason': '选牌默认放弃'}
+
+    def _pick_list(self, view, data):
+        # AskForAG：[[card ids], ...]；取第一张（五谷等公开牌）
+        try:
+            ids = data[0] if isinstance(data, list) and data else None
+            if isinstance(ids, list) and ids:
+                return {'ok': True, 'command': 'AskForAG', 'kind': 'choice',
+                        'value': ids[0], 'reason': f'取牌{ids[0]}'}
+        except Exception:
+            pass
+        return {'ok': True, 'command': 'AskForAG', 'kind': 'cancel', 'reason': '默认不选'}
+
+    # ---------- 工具 ----------
+    def _card_brief(self, view, card_id, name):
+        for c in view.me.get('hand') or ():
+            if c.get('id') == card_id:
+                return _face(c)
+        return {'id': card_id, 'name': name}

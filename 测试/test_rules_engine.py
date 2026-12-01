@@ -251,3 +251,50 @@ def test_weapon_extends_attack_range():
     hp_before = target.hp
     game.play_card(1, 'slash', 3)
     assert target.hp == hp_before - 1
+
+
+def _active_game(skill_id: str, seed=51):
+    game = _fixed_game(seed=seed)
+    game.grant_skill(1, skill_id)
+    game.phase = 'PLAY'
+    game.current = 1
+    return game
+
+
+def test_zhiheng_discard_then_draw():
+    game = _active_game('zhiheng')
+    player = game.player(1)
+    player.hand = [CardInstance('peach', 'heart', 2),
+                   CardInstance('peach', 'heart', 3)]
+    deck_before = len(game.deck)
+    result = game.use_active_skill(1, 'zhiheng', cards=['peach', 'peach'])
+    assert result['ok']
+    assert len(player.hand) == 2          # 弃 2 摸 2
+    assert len(game.deck) == deck_before - 2
+    with pytest.raises(RuleError):        # 每回合限一次
+        game.use_active_skill(1, 'zhiheng', cards=['peach'])
+
+
+def test_qingnang_heals_target():
+    game = _active_game('qingnang')
+    player = game.player(1)
+    player.hand = [CardInstance('peach', 'heart', 2)]
+    target = game.player(3)
+    target.hp = 2
+    game.use_active_skill(1, 'qingnang', cards=['peach'], target_seat=3)
+    assert target.hp == 3
+    assert not player.hand
+
+
+def test_qixi_black_card_as_dismantlement():
+    game = _fixed_game(seed=52)
+    game.grant_skill(1, 'qixi')
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    attacker.hand = [CardInstance('slash', 'spade', 5)]
+    target.hand = [CardInstance('peach', 'heart', 3)]
+    assert game.convert_card(1, 'slash') == 'dismantlement'
+    game.play_skill_card(1, 'slash', 2)
+    assert not target.hand  # 目标被拆掉一张

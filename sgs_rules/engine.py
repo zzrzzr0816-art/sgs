@@ -112,6 +112,7 @@ class Game:
             self.skills_by_seat[player.seat] = skills
             player.skills = list(skills)
         self.slash_used_turn = 0
+        self.skills_used_turn: set = set()
         self.turn = 0
         self.current = 1
         self.phase = 'DRAW'
@@ -159,6 +160,55 @@ class Game:
             if card.card_id in WEAPON_RANGE:
                 return WEAPON_RANGE[card.card_id]
         return DEFAULT_ATTACK_RANGE
+
+    # ------------------------------------------------------------ active skills
+    def _check_skill_once(self, seat: int, skill_id: str):
+        key = (seat, skill_id, self.turn)
+        if key in self.skills_used_turn:
+            raise RuleError(f'{skill_id} 本回合已使用过')
+        self.skills_used_turn.add(key)
+
+    def use_active_skill(self, seat: int, skill_id: str, *,
+                         cards: list | None = None,
+                         target_seat: int | None = None) -> dict:
+        """主动技运行时：目前实现 制衡/青囊（费用牌直接按 card_id 从手牌取）。"""
+        if self.phase != 'PLAY' or self.current != seat:
+            raise RuleError('不是该玩家的出牌阶段')
+        player = self.player(seat)
+        skill = (self.skills_by_seat.get(seat) or {}).get(skill_id)
+        if skill is None or skill.kind != 'ACTIVE':
+            raise RuleError(f'{seat} 没有主动技 {skill_id}')
+        kind = (skill.rule or {}).get('kind')
+        cards = list(cards or [])
+        if kind == 'discard_then_draw_same':
+            self._check_skill_once(seat, skill_id)
+            for card_id in cards:
+                index = self.find_card(player, card_id)
+                if index < 0:
+                    raise RuleError(f'手里没有 {card_id}')
+                self.discard.append(player.hand.pop(index))
+            for _ in range(len(cards)):
+                drawn = self._draw_one()
+                if drawn is not None:
+                    player.hand.append(drawn)
+            self._log({'event': 'skill', 'seat': seat, 'skill': skill_id,
+                       'discard': cards, 'draw': len(cards)})
+        elif kind == 'discard_then_heal_target':
+            self._check_skill_once(seat, skill_id)
+            if not cards:
+                raise RuleError('青囊需要弃置一张手牌')
+            index = self.find_card(player, cards[0])
+            if index < 0:
+                raise RuleError(f'手里没有 {cards[0]}')
+            self.discard.append(player.hand.pop(index))
+            target = self.player(target_seat or seat)
+            target.hp = min(target.max_hp, target.hp + 1)
+            self._log({'event': 'skill', 'seat': seat, 'skill': skill_id,
+                       'heal': target.seat, 'hp': target.hp})
+        else:
+            raise RuleError(f'暂未实现的主动技效果: {kind}')
+        self._check_death()
+        return {'ok': True, 'digest': self.digest()}
 
     def _check_slash_target(self, attacker: Player, target: Player):
         if target.seat == attacker.seat:
@@ -220,6 +270,7 @@ class Game:
         player = self.player(self.current)
         self.turn += 1
         self.slash_used_turn = 0
+        self.skills_used_turn = set()
         self.phase = 'DRAW'
         for _ in range(2):
             card = self._draw_one()
@@ -332,6 +383,11 @@ class Game:
         elif as_card == 'peach':
             player.hp = min(player.max_hp, player.hp + 1)
             self._log({'event': 'heal', 'seat': seat, 'hp': player.hp})
+        elif as_card in ('dismantlement', 'snatch'):
+            if target_seat is None:
+                raise RuleError(f'{as_card} 需要目标')
+            self._resolve_steal(player, self.player(target_seat),
+                                steal=as_card == 'snatch')
         elif as_card == 'jink':
             raise RuleError('闪只能用于响应，不能主动使用')
         else:
