@@ -888,3 +888,103 @@ def test_dying_death_without_peach():
     attacker.hand = [CardInstance('slash', 'spade', 7)]
     game.play_card(1, 'slash', 2)
     assert target.alive is False
+
+
+def test_luoyi_draw_less_but_slash_bonus():
+    game = _fixed_game(seed=191)
+    game.grant_skill(1, 'luoyi')
+    player = game.player(1)
+    player.hand = []
+    game.deck = [CardInstance('peach', 'heart', 2)]
+    game.start_turn()
+    assert len(player.hand) == 1        # 少摸一张（2-1）
+    target = game.player(2)
+    target.hand = []
+    hp_before = target.hp
+    player.hand = [CardInstance('slash', 'spade', 7)]
+    game.play_card(1, 'slash', 2)
+    assert target.hp == hp_before - 2   # 裸衣伤害 +1
+
+
+def test_jushou_draws_three_discards_one():
+    game = _fixed_game(seed=192)
+    game.grant_skill(1, 'jushou')
+    player = game.player(1)
+    player.hp = 4
+    player.hand = []
+    game.deck = [CardInstance('peach', 'heart', i + 2) for i in range(4)]
+    game.phase = 'PLAY'
+    game.current = 1
+    game.end_turn()
+    assert len(player.hand) == 2        # 摸 3 弃 1
+
+
+def test_fangzhu_ally_draws_lost_hp():
+    game = _fixed_game(seed=193)
+    game.grant_skill(2, 'fangzhu')
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    ally = game.player(3)
+    target.hp = 2                    # 已损失 2
+    target.hand = []
+    ally.hand = []
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    game.deck = [CardInstance('peach', 'heart', i + 2) for i in range(4)]
+    game.play_card(1, 'slash', 2)
+    # 放逐：盟友摸 X（=已损失体力，受伤后 2 损失）
+    assert len(ally.hand) >= 1
+
+
+def test_beige_heart_heals_damaged_owner():
+    game = _fixed_game(seed=194)
+    game.grant_skill(2, 'beige')
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    target.hp = 3
+    target.hand = [CardInstance('peach', 'club', 9)]
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    game.deck = [CardInstance('peach', 'heart', 5)]
+    game.play_card(1, 'slash', 2)
+    # 悲歌判定红桃：回复 1（受伤 -1 后回到 3）
+    assert target.hp == 3
+    assert not target.hand
+
+
+def test_duanchang_strips_killer_skills():
+    game = _fixed_game(seed=195)
+    game.grant_skill(1, 'wusheng')
+    game.grant_skill(2, 'duanchang')
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    for seat in (2, 3, 4):
+        game.player(seat).hand = []
+    target.hp = 1
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    game.play_card(1, 'slash', 2)
+    assert target.alive is False
+    assert not game.player(1).skills
+    assert 1 not in game.skills_by_seat
+
+
+def test_xingshang_gains_dead_player_cards():
+    game = _fixed_game(seed=196)
+    game.grant_skill(1, 'xingshang')
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    for seat in (3, 4):
+        game.player(seat).hand = []
+    target.hp = 1
+    target.hand = [CardInstance('peach', 'heart', 3),
+                   CardInstance('peach', 'club', 6)]
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    game.play_card(1, 'slash', 2)
+    assert target.alive is False
+    assert len(attacker.hand) == 2      # 行殇获得死者两张牌

@@ -71,6 +71,8 @@ class View:
         self.seat = seat
         players = self.state.get('players') or []
         self.players = {p.get('seat'): p for p in players if isinstance(p, dict)}
+        self.pid2seat = {p.get('player_id'): p.get('seat') for p in players if isinstance(p, dict)}
+        self.seat2pid = {s: pid for pid, s in self.pid2seat.items() if pid is not None}
         me = self.players.get(seat) or {}
         self.me = me
         self.team = me.get('team')
@@ -146,6 +148,10 @@ class View:
     def me_hp(self):
         return int(self.me.get('hp') or 0)
 
+    def is_ally(self, seat):
+        player = self.players.get(seat) or {}
+        return player.get('team') == self.team
+
     def enemy_priority(self, seat):
         p = self.players.get(seat) or {}
         hp = int(p.get('hp') or 0)
@@ -206,7 +212,8 @@ class Policy:
             ai = dict(ai)
             ai['reason'] = f"引擎AI打底：{ai.get('reason') or ''}"
             return ai
-        ai_targets = [t for t in (ai.get('targets') or ()) if t in (ai_legal.get('legal_targets') or ())]
+        ai_targets = [view.pid2seat.get(t, t) for t in (ai.get('targets') or ())
+                      if t in (ai_legal.get('legal_targets') or ())]
         ai_score, _ = self._score_play(view, ai_legal.get('card_name'), ai_legal.get('card_id'), ai_targets)
         our_score = float(ours.get('score') or -1e9)
         # 只有明显更优才覆盖，避免模型误差导致负收益
@@ -245,7 +252,9 @@ class Policy:
             if a.get('type') != 'PLAY_CARD':
                 continue
             name = a.get('card_name')
-            cands = [t for t in (a.get('legal_targets') or ()) if isinstance(t, int)]
+            raw_targets = a.get('legal_targets') or ()
+            # legal_targets 是玩家 id，不是座位；内部统一换算成座位
+            cands = [view.pid2seat.get(t, t) for t in raw_targets if isinstance(t, int)]
             tmax = int(a.get('target_max') or 0)
             if tmax == 0 or name in AOE_NEED or not cands:
                 options = [[]]
@@ -264,7 +273,8 @@ class Policy:
         card = self._card_brief(view, a.get('card_id'), a.get('card_name'))
         self.last_reason = best_reason
         return {'ok': True, 'command': 'PlayCard', 'kind': 'card', 'card': card,
-                'targets': targets, 'reason': best_reason, 'score': round(best_score, 2)}
+                'targets': [view.seat2pid.get(s, s) for s in targets],
+                'reason': best_reason, 'score': round(best_score, 2)}
 
     def _pick_targets(self, view, name, targets, tmax):
         if not targets:
@@ -285,6 +295,8 @@ class Policy:
             if not targets:
                 return -1e9, '杀无目标'
             target = targets[0]
+            if view.is_ally(target):
+                return -1e9, '不杀队友'
             p = view.players.get(target) or {}
             hc = int(p.get('hand_count') or 0)
             p_dodge = view.has_prob({'闪'}, hc, scale=1.25)
@@ -343,6 +355,8 @@ class Policy:
             if not targets:
                 return -1e9, '拆顺无目标'
             target = targets[0]
+            if view.is_ally(target):
+                return -1e9, '不拆队友'
             p = view.players.get(target) or {}
             hc = int(p.get('hand_count') or 0)
             p_dodge = view.has_prob({'闪'}, hc, scale=1.25)
@@ -375,6 +389,8 @@ class Policy:
             if not targets:
                 return -1e9, '决斗无目标'
             target = targets[0]
+            if view.is_ally(target):
+                return -1e9, '不决斗队友'
             p = view.players[target]
             hc = int(p.get('hand_count') or 0)
             p_slash = view.has_prob({'杀', '火杀', '雷杀'}, hc)
@@ -384,6 +400,8 @@ class Policy:
             if not targets:
                 return -1e9, '延时无目标'
             target = targets[0]
+            if view.is_ally(target):
+                return -1e9, '不对队友延时'
             p = view.players[target]
             value = 1.2 if (p.get('judge') is None or True) else 0.6
             value -= view.target_risk(target)

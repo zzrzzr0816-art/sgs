@@ -122,6 +122,15 @@ def test_hybrid_keeps_engine_when_ours_weak():
     assert out['card']['name'] == '无中生有', out
 
 
+def test_no_attack_on_ally():
+    hand = [card(17, '杀', number=6)]
+    state = make_state(hand=hand, enemy_hp={2: 4, 3: 4})
+    view = View(state, 1)
+    # 座位 4 是队友：即使合法也不打
+    out = Policy()._play(view, [legal(hand[0], targets=[4])])
+    assert out['kind'] == 'cancel', out
+
+
 def test_jiu_scores_for_next_slash():
     hand = [card(15, '酒', number=3), card(16, '杀', number=7)]
     state = make_state(hand=hand, enemy_hp={2: 1, 3: 4}, enemy_hand=1)

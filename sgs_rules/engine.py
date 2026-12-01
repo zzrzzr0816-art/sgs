@@ -303,12 +303,20 @@ class Game:
 
     # ------------------------------------------------------------ turn flow
     def _check_death(self):
+        last = getattr(self, '_last_damage', None) or {}
         for player in self.players:
             if player.alive and player.hp <= 0:
                 if self._try_save_dying(player):
                     continue
                 player.alive = False
                 player.hp = 0
+                for owner in self.players:
+                    if owner.alive and owner.seat != player.seat and (
+                            'xingshang' in (self.skills_by_seat.get(owner.seat) or {})):
+                        self._trigger('Death', owner,
+                                      {'dead': player, 'killer': last.get('source')})
+                self._trigger('Death', player,
+                              {'dead': player, 'killer': last.get('source')})
                 self.discard.extend(player.hand)
                 self.discard.extend(player.equipment)
                 player.hand = []
@@ -388,6 +396,9 @@ class Game:
         if 'yingzi' in skills:
             effect = skills['yingzi'].rule or {}
             draw_count += int(effect.get('draw_delta') or 1)
+        if 'luoyi' in skills:
+            draw_count = max(0, draw_count - 1)
+            self._trigger('DrawNCards', player, {'skip_one': True})
         if 'tuxi' in skills:
             # 突袭：少摸一张，改为获取至多两名其他角色各一张手牌
             draw_count = max(0, draw_count - 1)
@@ -423,6 +434,8 @@ class Game:
                 player.hand.append(drawn)
                 self._log({'event': 'trigger', 'skill': 'biyue',
                            'seat': player.seat, 'draw': 1})
+        if 'jushou' in skills:
+            self._trigger('PhaseEnd', player, {})
         skip_discard = ('keji' in skills
                         and self.slash_used_by_seat.get(player.seat, 0) == 0)
         limit = player.hp
@@ -778,6 +791,7 @@ class Game:
                            'seat': target.seat, 'prevented': amount})
                 return 0
         target.hp -= amount
+        self._last_damage = {'source': attacker, 'target': target}
         self._log({'event': 'damage',
                    'from': attacker.seat if attacker else None,
                    'to': target.seat, 'amount': amount, 'hp': target.hp,
@@ -803,13 +817,13 @@ class Game:
 
     def _trigger(self, timing: str, owner: Player, data: dict | None = None):
         """简易触发技分发：按 IR effect.kind 执行已支持的触发效果。"""
-        if not owner.alive:
+        if not owner.alive and timing != 'Death':
             return
         used = getattr(self, '_trigger_used', None)
         if used is None:
             used = self._trigger_used = {}
         for skill_id, skill in (self.skills_by_seat.get(owner.seat) or {}).items():
-            if skill.kind != 'TRIGGER' or timing not in skill.ir.timings:
+            if skill.kind not in ('TRIGGER', 'LOCKED') or timing not in skill.ir.timings:
                 continue
             key = (owner.seat, skill_id, self.turn)
             if skill.ir.frequency == 'ONCE_PER_TURN' and key in used:
@@ -910,6 +924,76 @@ class Game:
                         owner.hand.append(drawn)
                         self._log({'event': 'trigger', 'skill': skill_id,
                                    'seat': owner.seat, 'draw': 1})
+            elif kind == 'judge_grief_song':
+                # 悲歌：弃一张牌 → 判定，按花色结算
+                if not owner.hand:
+                    continue
+                cost = owner.hand.pop(0)
+                self.discard.append(cost)
+                reveal = self._draw_one()
+                if reveal is not None:
+                    self.discard.append(reveal)
+                suit = reveal.suit if reveal is not None else None
+                self._log({'event': 'trigger', 'skill': skill_id,
+                           'seat': owner.seat, 'suit': suit,
+                           'reveal': reveal.to_dict() if reveal else None})
+                if suit == 'heart':
+                    owner.hp = min(owner.max_hp, owner.hp + 1)
+                elif suit == 'diamond':
+                    for _ in range(2):
+                        drawn = self._draw_one()
+                        if drawn is not None:
+                            owner.hand.append(drawn)
+                elif suit == 'club':
+                    source = (data or {}).get('source')
+                    for _ in range(2):
+                        if source is not None and source.alive and source.hand:
+                            card = source.hand.pop(0)
+                            self.discard.append(card)
+                            self._after_hand_lost(source)
+            elif kind == 'strip_killer_skills':
+                killer = (data or {}).get('killer')
+                if killer is not None:
+                    self.skills_by_seat.pop(killer.seat, None)
+                    killer.skills = []
+                    self._log({'event': 'trigger', 'skill': skill_id,
+                               'seat': killer.seat, 'stripped': True})
+            elif kind == 'gain_dead_player_cards':
+                dead = (data or {}).get('dead')
+                if dead is not None:
+                    taken = list(dead.hand) + list(dead.equipment)
+                    owner.hand.extend(taken)
+                    dead.hand = []
+                    dead.equipment = []
+                    if taken:
+                        self._log({'event': 'trigger', 'skill': skill_id,
+                                   'seat': owner.seat, 'taken': len(taken)})
+            elif kind == 'draw_lost_hp_to_ally':
+                allies = [p for p in self.players
+                          if p.alive and p.team == owner.team and p.seat != owner.seat]
+                if allies:
+                    ally = min(allies, key=lambda p: (p.hp, p.seat))
+                    lost = max(1, ally.max_hp - ally.hp)
+                    for _ in range(lost):
+                        drawn = self._draw_one()
+                        if drawn is not None:
+                            ally.hand.append(drawn)
+                    self._log({'event': 'trigger', 'skill': skill_id,
+                               'seat': owner.seat, 'ally': ally.seat,
+                               'draw': lost})
+            elif kind == 'draw_three_discard_one':
+                for _ in range(3):
+                    drawn = self._draw_one()
+                    if drawn is not None:
+                        owner.hand.append(drawn)
+                if owner.hand:
+                    card = owner.hand.pop()
+                    self.discard.append(card)
+                    self._log({'event': 'trigger', 'skill': skill_id,
+                               'seat': owner.seat, 'draw': 3, 'discard': 1})
+            elif kind == 'draw_less_damage_more':
+                self._slash_bonus = getattr(self, '_slash_bonus', {})
+                self._slash_bonus[owner.seat] = self._slash_bonus.get(owner.seat, 0) + 1
             elif kind == 'draw_when_hand_empty':
                 if (data or {}).get('hand_size', 1) != 0:
                     continue

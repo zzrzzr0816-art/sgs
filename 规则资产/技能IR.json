@@ -188,16 +188,14 @@
    "name_zh": "裸衣",
    "type": "TRIGGER",
    "timings": [
-    "DrawNCards",
-    "DamageInflicted"
+    "DrawNCards"
    ],
-   "frequency": "ONCE_PER_TURN",
+   "frequency": "NONE",
    "effect": {
-    "kind": "draw_less_damage_more",
-    "draw_delta": -1,
-    "damage_bonus": 1
+    "kind": "draw_less_damage_more"
    },
-   "description_zh": "摸牌阶段少摸一张；本回合使用杀/决斗造成伤害+1。"
+   "description_zh": "摸牌阶段，你可以少摸一张牌，本回合你的【杀】或【决斗】造成的伤害+1。",
+   "source": "manual"
   },
   {
    "id": "jieming",
@@ -2031,10 +2029,10 @@
    ],
    "frequency": "NONE",
    "effect": {
-    "kind": "auto_fangzhu"
+    "kind": "draw_lost_hp_to_ally"
    },
-   "description_zh": "放逐（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "当你受到伤害后，可以令一名其他角色摸X张牌（X为你已损失体力值）。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {
@@ -3240,10 +3238,10 @@
    ],
    "frequency": "NONE",
    "effect": {
-    "kind": "auto_jushou"
+    "kind": "draw_three_discard_one"
    },
-   "description_zh": "据守（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "结束阶段，你可以摸三张牌，然后弃置一张牌。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {
@@ -4369,16 +4367,16 @@
   {
    "id": "xingshang",
    "name_zh": "行殇",
-   "type": "ACTIVE",
+   "type": "TRIGGER",
    "timings": [
-    "CardUse"
+    "Death"
    ],
-   "frequency": "ONCE_PER_TURN",
+   "frequency": "NONE",
    "effect": {
-    "kind": "auto_active_xingshang"
+    "kind": "gain_dead_player_cards"
    },
-   "description_zh": "行殇（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "一名角色死亡后，你可以获得其所有牌。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {
@@ -5188,10 +5186,11 @@
    ],
    "frequency": "NONE",
    "effect": {
-    "kind": "auto_beige"
+    "kind": "judge_grief_song",
+    "discard_cost": 1
    },
-   "description_zh": "悲歌（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "当一名角色受到【杀】造成的伤害后，你可以弃置一张牌并令其判定，按花色获得回复/摸牌/来源弃牌效果。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {
@@ -5227,16 +5226,16 @@
   {
    "id": "duanchang",
    "name_zh": "断肠",
-   "type": "ACTIVE",
+   "type": "LOCKED",
    "timings": [
-    "CardUse"
+    "Death"
    ],
-   "frequency": "ONCE_PER_TURN",
+   "frequency": "COMPULSORY",
    "effect": {
-    "kind": "auto_active_duanchang"
+    "kind": "strip_killer_skills"
    },
-   "description_zh": "断肠（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "锁定技，你死亡时，杀死你的角色失去所有技能。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {
