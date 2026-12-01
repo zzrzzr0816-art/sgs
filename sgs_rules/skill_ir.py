@@ -72,7 +72,7 @@ class SkillIR:
                     errors.append('view_as 规则不完整')
                 if not view.get('as_card') and not view.get('from_cards'):
                     errors.append('view_as 规则不完整')
-        if self.type in ('LOCKED', 'TRIGGER'):
+        if self.type in ('LOCKED', 'TRIGGER', 'ACTIVE'):
             if not isinstance(self.effect, dict) or not self.effect.get('kind'):
                 errors.append(f'{self.type} 技能必须有 effect.kind')
         if self.type == 'TRIGGER' and not self.timings:
@@ -121,9 +121,9 @@ class SkillCompiler:
             return CompiledSkill(ir=ir, kind='VIEW_AS', rule=dict(ir.view_as or {}))
         if ir.type == 'LOCKED':
             return CompiledSkill(ir=ir, kind='LOCKED', rule=dict(ir.effect or {}))
-        if ir.type == 'TRIGGER':
-            # TRIGGER 先编译为可校验的规则元数据，运行时挂接在后续阶段实现。
-            return CompiledSkill(ir=ir, kind='TRIGGER', rule=dict(ir.effect or {}))
+        if ir.type in ('TRIGGER', 'ACTIVE'):
+            # TRIGGER/ACTIVE 先编译为可校验的规则元数据，运行时挂接在后续阶段实现。
+            return CompiledSkill(ir=ir, kind=ir.type, rule=dict(ir.effect or {}))
         raise SkillIRError(f'暂不支持编译技能类型 {ir.type}')
 
 

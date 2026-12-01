@@ -175,3 +175,45 @@ def test_without_paoxiao_second_slash_rejected():
     game.play_card(1, 'slash', 2)
     with pytest.raises(RuleError):
         game.play_card(1, 'slash', 2)
+
+
+def _damaged_setup(skill_id: str):
+    game = _fixed_game(seed=31)
+    game.grant_skill(2, skill_id)
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    target.hand = []
+    return game, attacker, target
+
+
+def test_jianxiong_gains_damage_card():
+    game, attacker, target = _damaged_setup('jianxiong')
+    game.play_card(1, 'slash', 2)
+    assert len(target.hand) == 1  # 获得造成伤害的【杀】
+    assert target.hand[0].card_id == 'slash'
+
+
+def test_fankui_steals_from_damage_source():
+    game, attacker, target = _damaged_setup('fankui')
+    attacker.hand = [CardInstance('slash', 'spade', 7),
+                     CardInstance('peach', 'heart', 3)]
+    game.play_card(1, 'slash', 2)
+    assert len(target.hand) == 1
+    assert len(attacker.hand) == 0  # 桃子被反馈拿走
+
+
+def test_yiji_draws_after_damage():
+    game, attacker, target = _damaged_setup('yiji')
+    hand_before = len(target.hand)
+    game.play_card(1, 'slash', 2)
+    assert len(target.hand) == hand_before + 2
+
+
+def test_ganglie_punishes_attacker():
+    game, attacker, target = _damaged_setup('ganglie')
+    hp_before = attacker.hp
+    game.play_card(1, 'slash', 2)
+    assert attacker.hp == hp_before - 1

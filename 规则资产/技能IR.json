@@ -6,11 +6,18 @@
    "id": "wusheng",
    "name_zh": "武圣",
    "type": "VIEW_AS",
-   "timings": ["CardUse", "CardRespond"],
+   "timings": [
+    "CardUse",
+    "CardRespond"
+   ],
    "frequency": "NONE",
    "view_as": {
     "as_card": "slash",
-    "from_cards": {"zone": "hand", "suit": "red", "count": 1}
+    "from_cards": {
+     "zone": "hand",
+     "suit": "red",
+     "count": 1
+    }
    },
    "description_zh": "你可以将一张红色牌当【杀】使用或打出。"
   },
@@ -18,11 +25,25 @@
    "id": "longdan",
    "name_zh": "龙胆",
    "type": "VIEW_AS",
-   "timings": ["CardUse", "CardRespond"],
+   "timings": [
+    "CardUse",
+    "CardRespond"
+   ],
    "frequency": "NONE",
    "view_as": {
-    "as_card": ["slash", "jink"],
-    "from_cards": {"zone": "hand", "suit": "any", "names": ["slash", "jink"], "count": 1}
+    "as_card": [
+     "slash",
+     "jink"
+    ],
+    "from_cards": {
+     "zone": "hand",
+     "suit": "any",
+     "names": [
+      "slash",
+      "jink"
+     ],
+     "count": 1
+    }
    },
    "description_zh": "你可以将【杀】当【闪】、【闪】当【杀】使用或打出。"
   },
@@ -30,11 +51,18 @@
    "id": "qingguo",
    "name_zh": "倾国",
    "type": "VIEW_AS",
-   "timings": ["CardUse", "CardRespond"],
+   "timings": [
+    "CardUse",
+    "CardRespond"
+   ],
    "frequency": "NONE",
    "view_as": {
     "as_card": "jink",
-    "from_cards": {"zone": "hand", "suit": "black", "count": 1}
+    "from_cards": {
+     "zone": "hand",
+     "suit": "black",
+     "count": 1
+    }
    },
    "description_zh": "你可以将一张黑色手牌当【闪】使用或打出。"
   },
@@ -42,11 +70,17 @@
    "id": "jijiu",
    "name_zh": "急救",
    "type": "VIEW_AS",
-   "timings": ["CardUse"],
+   "timings": [
+    "CardUse"
+   ],
    "frequency": "NONE",
    "view_as": {
     "as_card": "peach",
-    "from_cards": {"zone": "hand", "suit": "red", "count": 1},
+    "from_cards": {
+     "zone": "hand",
+     "suit": "red",
+     "count": 1
+    },
     "window": "outside_turn"
    },
    "description_zh": "你的回合外，你可以将一张红色牌当【桃】使用。"
@@ -55,92 +89,240 @@
    "id": "paoxiao",
    "name_zh": "咆哮",
    "type": "LOCKED",
-   "timings": ["CardUse"],
+   "timings": [
+    "CardUse"
+   ],
    "frequency": "COMPULSORY",
-   "effect": {"kind": "remove_slash_use_limit"},
+   "effect": {
+    "kind": "remove_slash_use_limit"
+   },
    "description_zh": "锁定技，你使用【杀】无次数限制。"
   },
   {
    "id": "jianxiong",
    "name_zh": "奸雄",
    "type": "TRIGGER",
-   "timings": ["Damaged"],
+   "timings": [
+    "Damaged"
+   ],
    "frequency": "ONCE_PER_TURN",
-   "effect": {"kind": "gain_damage_source_cards"},
+   "effect": {
+    "kind": "gain_damage_source_cards"
+   },
    "description_zh": "当你受到伤害后，你可以获得对你造成伤害的牌。"
   },
   {
    "id": "fankui",
    "name_zh": "反馈",
    "type": "TRIGGER",
-   "timings": ["Damaged"],
+   "timings": [
+    "Damaged"
+   ],
    "frequency": "ONCE_PER_TURN",
-   "effect": {"kind": "gain_one_card_from_damage_source",
-              "target": "damage_source", "zone": "hej"},
+   "effect": {
+    "kind": "gain_one_card_from_damage_source",
+    "target": "damage_source",
+    "zone": "hej"
+   },
    "description_zh": "当你受到伤害后，你可以获得伤害来源的一张牌。"
   },
   {
    "id": "yiji",
    "name_zh": "遗计",
    "type": "TRIGGER",
-   "timings": ["Damaged"],
+   "timings": [
+    "Damaged"
+   ],
    "frequency": "NONE",
-   "effect": {"kind": "draw_then_distribute", "draw": 2, "per_damage": true},
+   "effect": {
+    "kind": "draw_then_distribute",
+    "draw": 2,
+    "per_damage": true
+   },
    "description_zh": "当你受到1点伤害后，你可以摸两张牌并分配。"
   },
   {
    "id": "guicai",
    "name_zh": "鬼才",
    "type": "TRIGGER",
-   "timings": ["Retrial"],
+   "timings": [
+    "Retrial"
+   ],
    "frequency": "NONE",
-   "effect": {"kind": "replace_judge_card", "zone": "hand"},
+   "effect": {
+    "kind": "replace_judge_card",
+    "zone": "hand"
+   },
    "description_zh": "一名角色的判定牌生效前，你可以打出一张牌代替之。"
   },
   {
    "id": "ganglie",
    "name_zh": "刚烈",
    "type": "TRIGGER",
-   "timings": ["Damaged"],
+   "timings": [
+    "Damaged"
+   ],
    "frequency": "NONE",
-   "effect": {"kind": "judge_then_punish_damage_source", "damage": 1},
+   "effect": {
+    "kind": "judge_then_punish_damage_source",
+    "damage": 1
+   },
    "description_zh": "当你受到伤害后，你可以进行判定，若结果不为红桃则伤害来源受到1点伤害或弃两张牌。"
   },
   {
    "id": "luoshen",
    "name_zh": "洛神",
    "type": "TRIGGER",
-   "timings": ["PhaseStart"],
+   "timings": [
+    "PhaseStart"
+   ],
    "frequency": "COMPULSORY",
-   "effect": {"kind": "judge_repeatedly_gain_black", "phase": "Prepare"},
+   "effect": {
+    "kind": "judge_repeatedly_gain_black",
+    "phase": "Prepare"
+   },
    "description_zh": "准备阶段，你可以进行判定，若为黑色则获得之并重复。"
   },
   {
    "id": "luoyi",
    "name_zh": "裸衣",
    "type": "TRIGGER",
-   "timings": ["DrawNCards", "DamageInflicted"],
+   "timings": [
+    "DrawNCards",
+    "DamageInflicted"
+   ],
    "frequency": "ONCE_PER_TURN",
-   "effect": {"kind": "draw_less_damage_more", "draw_delta": -1, "damage_bonus": 1},
+   "effect": {
+    "kind": "draw_less_damage_more",
+    "draw_delta": -1,
+    "damage_bonus": 1
+   },
    "description_zh": "摸牌阶段少摸一张；本回合使用杀/决斗造成伤害+1。"
   },
   {
    "id": "jieming",
    "name_zh": "节命",
    "type": "TRIGGER",
-   "timings": ["Damaged"],
+   "timings": [
+    "Damaged"
+   ],
    "frequency": "NONE",
-   "effect": {"kind": "draw_to_hp_limit_for_other", "draw_to": "target_max_hp"},
+   "effect": {
+    "kind": "draw_to_hp_limit_for_other",
+    "draw_to": "target_max_hp"
+   },
    "description_zh": "当你受到伤害后，你可以令一名角色将手牌补至其体力上限。"
   },
   {
    "id": "qianxun",
    "name_zh": "谦逊",
    "type": "LOCKED",
-   "timings": ["CardEffect"],
+   "timings": [
+    "CardEffect"
+   ],
    "frequency": "COMPULSORY",
-   "effect": {"kind": "immune_snatch_and_dismantle"},
+   "effect": {
+    "kind": "immune_snatch_and_dismantle"
+   },
    "description_zh": "锁定技，你不能成为顺手牵羊和过河拆桥的目标。"
+  },
+  {
+   "id": "tuxi",
+   "name_zh": "突袭",
+   "type": "TRIGGER",
+   "timings": [
+    "PhaseStart"
+   ],
+   "frequency": "ONCE_PER_TURN",
+   "effect": {
+    "kind": "gain_hand_from_others",
+    "phase": "Draw",
+    "targets": 2,
+    "per_target": 1
+   },
+   "description_zh": "摸牌阶段，你可以少摸牌并选择至多两名角色，各获得其一张手牌。",
+   "schema": "skill-ir/1"
+  },
+  {
+   "id": "yingzi",
+   "name_zh": "英姿",
+   "type": "TRIGGER",
+   "timings": [
+    "DrawNCards"
+   ],
+   "frequency": "COMPULSORY",
+   "effect": {
+    "kind": "draw_bonus",
+    "draw_delta": 1
+   },
+   "description_zh": "摸牌阶段，你额外摸一张牌。",
+   "schema": "skill-ir/1"
+  },
+  {
+   "id": "biyue",
+   "name_zh": "闭月",
+   "type": "TRIGGER",
+   "timings": [
+    "PhaseStart"
+   ],
+   "frequency": "NONE",
+   "effect": {
+    "kind": "draw_cards",
+    "phase": "Finish",
+    "draw": 1
+   },
+   "description_zh": "结束阶段，你可以摸一张牌。",
+   "schema": "skill-ir/1"
+  },
+  {
+   "id": "keji",
+   "name_zh": "克己",
+   "type": "TRIGGER",
+   "timings": [
+    "PhaseEnd"
+   ],
+   "frequency": "NONE",
+   "effect": {
+    "kind": "skip_discard_if_no_slash",
+    "phase": "Discard"
+   },
+   "description_zh": "若本回合未使用过【杀】，你可以跳过弃牌阶段。",
+   "schema": "skill-ir/1"
+  },
+  {
+   "id": "guose",
+   "name_zh": "国色",
+   "type": "VIEW_AS",
+   "timings": [
+    "CardUse"
+   ],
+   "frequency": "NONE",
+   "view_as": {
+    "as_card": "indulgence",
+    "from_cards": {
+     "zone": "hand",
+     "suit": "diamond",
+     "count": 1
+    }
+   },
+   "description_zh": "你可以将一张方块牌当【乐不思蜀】使用。",
+   "schema": "skill-ir/1"
+  },
+  {
+   "id": "kurou",
+   "name_zh": "苦肉",
+   "type": "ACTIVE",
+   "timings": [
+    "CardUse"
+   ],
+   "frequency": "NONE",
+   "effect": {
+    "kind": "lose_hp_then_draw",
+    "hp_cost": 1,
+    "draw": 2
+   },
+   "description_zh": "你可以失去1点体力，然后摸两张牌。",
+   "schema": "skill-ir/1"
   }
  ]
 }

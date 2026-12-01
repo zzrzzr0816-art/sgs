@@ -380,6 +380,52 @@ class Game:
                 return True
         return False
 
+    # ------------------------------------------------------------ triggers
+    def _trigger(self, timing: str, owner: Player, data: dict | None = None):
+        """简易触发技分发：按 IR effect.kind 执行已支持的触发效果。"""
+        if not owner.alive:
+            return
+        used = getattr(self, '_trigger_used', None)
+        if used is None:
+            used = self._trigger_used = {}
+        for skill_id, skill in (self.skills_by_seat.get(owner.seat) or {}).items():
+            if skill.kind != 'TRIGGER' or timing not in skill.ir.timings:
+                continue
+            key = (owner.seat, skill_id, self.turn)
+            if skill.ir.frequency == 'ONCE_PER_TURN' and key in used:
+                continue
+            used[key] = True
+            kind = (skill.rule or {}).get('kind')
+            if kind == 'gain_damage_source_cards':
+                cards = (data or {}).get('cards') or []
+                for card in cards:
+                    owner.hand.append(CardInstance(card.card_id, card.suit, card.rank))
+                    self._log({'event': 'trigger', 'skill': skill_id,
+                               'seat': owner.seat, 'gain': card.card_id})
+            elif kind == 'gain_one_card_from_damage_source':
+                source = (data or {}).get('source')
+                if source is not None and source.alive and source.hand:
+                    card = source.hand.pop(0)
+                    owner.hand.append(card)
+                    self._log({'event': 'trigger', 'skill': skill_id,
+                               'seat': owner.seat, 'steal': card.card_id})
+            elif kind == 'draw_then_distribute':
+                draws = int((skill.rule or {}).get('draw') or 2)
+                for _ in range(draws):
+                    drawn = self._draw_one()
+                    if drawn is not None:
+                        owner.hand.append(drawn)
+                self._log({'event': 'trigger', 'skill': skill_id,
+                           'seat': owner.seat, 'draw': draws})
+            elif kind == 'judge_then_punish_damage_source':
+                source = (data or {}).get('source')
+                if source is not None and source.alive:
+                    source.hp -= 1
+                    self._log({'event': 'damage', 'from': owner.seat,
+                               'to': source.seat, 'amount': 1,
+                               'hp': source.hp, 'skill': skill_id})
+                    self._check_death()
+
     def _resolve_slash(self, attacker: Player, target: Player):
         if not target.alive:
             return
@@ -388,6 +434,9 @@ class Game:
         target.hp -= 1
         self._log({'event': 'damage', 'from': attacker.seat, 'to': target.seat,
                    'amount': 1, 'hp': target.hp})
+        damage_card = self.discard[-1] if self.discard else None
+        self._trigger('Damaged', target, {'source': attacker,
+                                          'cards': [damage_card] if damage_card else []})
 
     def _resolve_duel(self, attacker: Player, target: Player):
         a, b = attacker, target
@@ -396,6 +445,7 @@ class Game:
                 b.hp -= 1
                 self._log({'event': 'damage', 'from': a.seat, 'to': b.seat,
                            'amount': 1, 'hp': b.hp})
+                self._trigger('Damaged', b, {'source': a, 'cards': []})
                 return
             a, b = b, a
 
