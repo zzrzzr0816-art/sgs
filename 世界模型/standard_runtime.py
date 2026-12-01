@@ -187,6 +187,8 @@ from .jie_skill_programs import PROGRAMS as JIE_PROGRAMS
 PROGRAMS.update(JIE_PROGRAMS)
 from .yi_skill_programs import PROGRAMS as YI_PROGRAMS
 PROGRAMS.update(YI_PROGRAMS)
+from .yijiang_skill_programs import PROGRAMS as YIJIANG_PROGRAMS
+PROGRAMS.update(YIJIANG_PROGRAMS)
 from .limited_sp_programs import PROGRAMS as LIMITED_SP_PROGRAMS
 PROGRAMS.update(LIMITED_SP_PROGRAMS)
 from .limited_jie_programs import PROGRAMS as LIMITED_JIE_PROGRAMS
@@ -243,6 +245,8 @@ class StandardRuntime:
         if op=='NOT_IN': return args[0] not in args[1]
         if op=='GE': return args[0]>=args[1]
         if op=='GT': return args[0]>args[1]
+        if op=='LE': return args[0]<=args[1]
+        if op=='LT': return args[0]<args[1]
         if op=='MUL': return args[0]*args[1]
         if op=='ADD': return sum(args)
         if op=='CAP': return min(args[0],args[1])
@@ -446,7 +450,11 @@ class StandardRuntime:
         for (pid,sid),data in self.installed.items():
             if pid!=target or not self.enabled(w,pid,sid):continue
             for rule in data['program'].get('distance_rules',[]):
-                if rule.get('incoming'): value+=rule['value']
+                if not rule.get('incoming'): continue
+                if rule.get('when') and not self.eval(rule['when'],
+                        {'world':w,'owner':target,'target':target,'skill_id':sid,'args':{},'event':None}):
+                    continue
+                value+=rule['value']
         return value
 
     def card_property(self,w,owner,uid,property,value,context):
