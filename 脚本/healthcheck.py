@@ -58,7 +58,7 @@ def check_tests():
               '测试/test_rules_engine.py', '测试/test_asset_extract.py',
               '测试/test_log_rules.py', '测试/test_diff_scenes.py',
               '测试/test_skill_ir.py', '测试/test_general_coverage.py',
-              '测试/test_card_needs.py']
+              '测试/test_card_needs.py', '测试/test_ir_conversion.py']
     try:
         proc = subprocess.run([sys.executable, '-m', 'pytest', *suites, '-q'],
                               cwd=str(ROOT), capture_output=True, timeout=600,

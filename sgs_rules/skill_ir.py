@@ -149,6 +149,29 @@ def load_skills(path: Path | None = None) -> dict[str, SkillIR]:
     return skills
 
 
+def conversion_rules_from_ir(skills: dict[str, 'SkillIR'] | None = None) -> list[dict]:
+    """从技能 IR 导出结构化转化规则（供决策层使用，不再硬编码）。"""
+    skills = skills if skills is not None else load_skills()
+    rules = []
+    for skill_id, ir in skills.items():
+        view_as = ir.view_as or {}
+        from_cards = view_as.get('from_cards') or {}
+        as_card = view_as.get('as_card')
+        if not as_card or not from_cards:
+            continue
+        rule = {'skill_id': skill_id, 'skill_name_zh': ir.name_zh,
+                'to_card_id': as_card,
+                'from': {'count': int(from_cards.get('count') or 1)}}
+        if from_cards.get('suit'):
+            rule['from']['suit'] = from_cards['suit']
+        if from_cards.get('color'):
+            rule['from']['color'] = from_cards['color']
+        if from_cards.get('name'):
+            rule['from']['name'] = from_cards['name']
+        rules.append(rule)
+    return rules
+
+
 def compile_all(path: Path | None = None) -> dict[str, CompiledSkill]:
     compiler = SkillCompiler()
     return {sid: compiler.compile(ir) for sid, ir in load_skills(path).items()}

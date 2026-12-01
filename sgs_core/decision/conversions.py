@@ -8,7 +8,10 @@ from 描述支持：
 """
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
+from functools import lru_cache
+from pathlib import Path
 
 CONVERSION_RULES = {
     # 龙胆：杀<->闪
@@ -26,6 +29,70 @@ CONVERSION_RULES = {
 }
 
 SUIT_NAMES = {'spade': '黑桃', 'heart': '红桃', 'club': '梅花', 'diamond': '方块'}
+
+IR_COLOR_TEXT = {'red': '红色牌', 'black': '黑色牌'}
+IR_SUIT_TEXT = {'spade': '黑桃牌', 'heart': '红桃牌',
+                'club': '梅花牌', 'diamond': '方块牌'}
+
+
+def _assets_dir() -> Path:
+    return Path(__file__).resolve().parents[2] / '规则资产'
+
+
+@lru_cache(maxsize=1)
+def ir_conversion_rules() -> dict:
+    """从 规则资产/技能IR.json 读取转化规则（技能名 -> 规则列表）。
+
+    资产缺失时返回空字典，调用方回退到 CONVERSION_RULES 硬编码兜底。
+    """
+    assets = _assets_dir()
+    ir_path = assets / '技能IR.json'
+    trans_path = assets / 'translations.json'
+    if not ir_path.exists():
+        return {}
+    try:
+        payload = json.loads(ir_path.read_text(encoding='utf-8'))
+        trans = {}
+        if trans_path.exists():
+            trans = (json.loads(trans_path.read_text(encoding='utf-8'))
+                     .get('items') or {})
+    except (OSError, ValueError):
+        return {}
+    rules: dict = {}
+    for row in payload.get('skills') or []:
+        view_as = row.get('view_as') or {}
+        from_cards = view_as.get('from_cards') or {}
+        as_cards = view_as.get('as_card')
+        if not as_cards or not from_cards:
+            continue
+        if isinstance(as_cards, str):
+            as_cards = [as_cards]
+        descriptor = '一张手牌'
+        suit = from_cards.get('suit')
+        color = from_cards.get('color')
+        if suit in ('red', 'black'):
+            color = suit
+        if suit in IR_SUIT_TEXT:
+            descriptor = IR_SUIT_TEXT[suit]
+        elif color in IR_COLOR_TEXT:
+            descriptor = IR_COLOR_TEXT[color]
+        elif from_cards.get('name'):
+            descriptor = trans.get(str(from_cards['name']),
+                                   str(from_cards['name']))
+        materials = int(from_cards.get('count') or 1)
+        name_zh = row.get('name_zh') or row['id']
+        for as_card in as_cards:
+            to_zh = trans.get(str(as_card), str(as_card))
+            rules.setdefault(name_zh, []).append(
+                {'from': descriptor, 'to': to_zh, 'materials': materials})
+    return rules
+
+
+def _skill_rules(skill: str) -> list:
+    ir_rules = ir_conversion_rules()
+    if skill in ir_rules:
+        return ir_rules[skill]
+    return CONVERSION_RULES.get(skill, [])
 COLOR_OF_SUIT = {'spade': 'black', 'club': 'black', 'heart': 'red', 'diamond': 'red'}
 
 
@@ -48,10 +115,12 @@ def rule_candidates(frame, hand, wanted_to):
             if isinstance(row, Mapping) and row.get('name'):
                 known_skills.add(str(row['name']))
     known_skills.update(str(name) for name in (frame.get('known_skill_names') or ()))
-    for skill, rows in CONVERSION_RULES.items():
+    candidate_skills = list(dict.fromkeys(
+        [*(ir_conversion_rules().keys()), *CONVERSION_RULES.keys()]))
+    for skill in candidate_skills:
         if skill not in known_skills:
             continue
-        for row in rows:
+        for row in _skill_rules(skill):
             if str(row.get('to')) != wanted_to:
                 continue
             if not any(rel[0] == skill for rel in relations):

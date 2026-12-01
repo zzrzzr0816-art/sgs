@@ -31,8 +31,9 @@ _STAGE_CANON = {
     'AFTER_CARDS_MOVE': 'AFTER_CARD_MOVE',
     'BEFORE_CARDS_MOVE': 'BEFORE_CARD_MOVE',
     'AFTER_CARD_MOVED': 'AFTER_CARD_MOVE',
-    'DAMAGE': 'DAMAGED',
     'AFTER_DAMAGE': 'DAMAGED',
+    'DAMAGE_RECEIVING': 'DAMAGED',
+    'DAMAGE': 'DAMAGED',
     'AFTER_DAMAGED': 'DAMAGED',
     'DAMAGE_INFLICTED': 'DAMAGED',
     'AFTER_HP_CHANGED': 'AFTER_HP_CHANGED',
@@ -71,9 +72,11 @@ def effect_utility(effects) -> tuple[float, bool]:
         n = _amount(effect)
         if op == 'DRAW':
             total += 1.5 * n
+        elif op == 'DRAW_TO':
+            total += 1.5
         elif op == 'DAMAGE':
             total += 2.0 * n
-        elif op in ('DISCARD', 'LOSE_CARD', 'DISCARD_CARD'):
+        elif op in ('DISCARD', 'LOSE_CARD', 'DISCARD_CARD', 'DISCARD_SELECTED'):
             total += 1.0 * n
         elif op in ('RECOVER', 'RECOVER_HP'):
             total += 1.5 * n
@@ -81,6 +84,11 @@ def effect_utility(effects) -> tuple[float, bool]:
             total += 1.2 * n
         elif op == 'RESOURCE_ADD':
             total += 0.6 * n
+        elif op == 'IF':
+            branch = effect.get('effects') or effect.get('then') or ()
+            sub, sub_unknown = effect_utility(branch)
+            total += sub
+            unknown = unknown or sub_unknown
         else:
             unknown = True
             total += 1.0
@@ -198,6 +206,10 @@ class TriggerIndex:
                                    stage=stage, when=node.get('when'), effects=list(effects),
                                    optional=bool(node.get('optional')), utility=utility or UNKNOWN_EFFECT_RISK,
                                    unknown_effect=unknown or not effects))
+            if isinstance(ir, dict) and _targets_equipment(ir):
+                out.append(Trigger(seat=seat, skill=skill.get('name') or skill.get('skill_id'),
+                                   stage='EQUIP_EXPOSURE', when=None, effects=[],
+                                   utility=UNKNOWN_EFFECT_RISK, unknown_effect=True))
         return cls(out)
 
     @classmethod
@@ -224,8 +236,8 @@ class TriggerIndex:
         return self._risk([event], seat)
 
     def equip_exposure(self):
-        # 主动技能以“装备区有牌”为目标时无法仅从事件推断；有 IR 时由 for_skills 的 target 条件扩展。
-        return 0.0
+        """主动技能以“装备区有牌”为目标时的暴露风险（来自 IR target 条件）。"""
+        return sum(t.utility for t in self.triggers if t.stage == 'EQUIP_EXPOSURE')
 
     def _risk(self, events, seat):
         total = 0.0
@@ -239,6 +251,14 @@ class TriggerIndex:
                     break
         return total
 
+    def coverage(self):
+        return {
+            'triggers': len(self.triggers),
+            'unknown_effect': sum(1 for t in self.triggers if t.unknown_effect),
+            'unknown_condition': sum(1 for t in self.triggers if t.unknown_condition),
+            'equipment_exposure': sum(1 for t in self.triggers if t.stage == 'EQUIP_EXPOSURE'),
+        }
+
 
 def _listeners(ir):
     if isinstance(ir, list):
@@ -249,6 +269,15 @@ def _listeners(ir):
         if 'stage' in ir:
             return [ir]
     return []
+
+
+def _targets_equipment(ir):
+    """技能目标条件是否引用装备区（如“选择一名装备区有牌的角色”）。"""
+    target = ir.get('target') or ir.get('targets')
+    if not target:
+        return False
+    text = json.dumps(target, ensure_ascii=False).lower()
+    return ('equip' in text) or ('装备' in text)
 
 
 _PREFIXES = ('极', '界', '神', 'SP', '星', '谋', '志', '限定', '国战', 'OL', '新', '旧')
