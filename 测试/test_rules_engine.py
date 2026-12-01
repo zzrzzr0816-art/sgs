@@ -563,3 +563,54 @@ def test_tiandu_gains_judge_card():
     hand_before = len(player.hand)
     game.start_turn()
     assert len(player.hand) == hand_before + 1 + 2  # 判定牌 + 摸牌
+
+
+def test_wine_buffs_next_slash():
+    game = _fixed_game(seed=121)
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    target.hand = []
+    attacker.hand = [CardInstance('analeptic', 'spade', 3),
+                     CardInstance('slash', 'spade', 7)]
+    hp_before = target.hp
+    game.play_card(1, 'analeptic')
+    game.play_card(1, 'slash', 2)
+    assert target.hp == hp_before - 2   # 酒：伤害 +1
+
+
+def test_vine_blocks_normal_slash_but_not_fire():
+    game = _fixed_game(seed=122)
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    target.hand = []
+    target.equipment = [CardInstance('vine', 'spade', 2)]
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    hp_before = target.hp
+    game.play_card(1, 'slash', 2)
+    assert target.hp == hp_before        # 藤甲：普通杀无效
+    attacker.hand = [CardInstance('fire__slash', 'heart', 8)]
+    game.slash_used_turn = 0   # 测试第二张杀：跳过出杀次数限制
+    game.play_card(1, 'fire__slash', 2)
+    assert target.hp == hp_before - 2    # 藤甲：火杀 +1
+
+
+def test_nioh_shield_blocks_black_slash():
+    game = _fixed_game(seed=123)
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    target.hand = []
+    target.equipment = [CardInstance('nioh_shield', 'club', 2)]
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    hp_before = target.hp
+    game.play_card(1, 'slash', 2)
+    assert target.hp == hp_before        # 仁王盾：黑杀无效
+    attacker.hand = [CardInstance('slash', 'heart', 9)]
+    game.slash_used_turn = 0
+    game.play_card(1, 'slash', 2)
+    assert target.hp == hp_before - 1    # 红杀有效

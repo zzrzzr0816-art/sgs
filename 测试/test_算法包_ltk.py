@@ -8,18 +8,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from 算法包.ltk_policy import Policy, View  # noqa: E402
 
 
-def make_state(hand=None, enemy_hp=None, enemy_hand=4):
+def make_state(hand=None, enemy_hp=None, enemy_hand=4, generals=None):
     enemy_hp = enemy_hp or {2: 2, 3: 4}
+    generals = generals or {}
     players = [
         {'seat': 1, 'player_id': 1, 'team': 0, 'hp': 4, 'max_hp': 4, 'alive': True,
-         'hand': hand or [], 'hand_count': len(hand or []), 'equipment': [], 'judge': []},
+         'hand': hand or [], 'hand_count': len(hand or []), 'equipment': [], 'judge': [],
+         'general_name': generals.get(1, '')},
         {'seat': 2, 'player_id': 2, 'team': 1, 'hp': enemy_hp[2], 'max_hp': 4, 'alive': True,
-         'hand_count': enemy_hand},
+         'hand_count': enemy_hand, 'general_name': generals.get(2, '')},
         {'seat': 3, 'player_id': 3, 'team': 1, 'hp': enemy_hp[3], 'max_hp': 4, 'alive': True,
-         'hand_count': 3},
+         'hand_count': 3, 'general_name': generals.get(3, '')},
         {'seat': 4, 'player_id': 4, 'team': 0, 'hp': 3, 'max_hp': 4, 'alive': True,
          'hand': [{'id': 90, 'name': '桃', 'suit': 3, 'number': 5}], 'hand_count': 1,
-         'equipment': [], 'judge': []},
+         'equipment': [], 'judge': [], 'general_name': generals.get(4, '')},
     ]
     return {'players': players, 'discard_pile': [], 'draw_pile_count': 60,
             'current': {'seat': 1}, 'phase': 'PLAY', 'match': {'started': True}}
@@ -130,3 +132,30 @@ def test_hybrid_overrides_with_lethal_attack():
                                   'legal_targets': [2], 'target_min': 1, 'target_max': 1}], ai=ai)
     out = Policy().suggest(client, 1)
     assert out['card']['name'] == '杀', out
+
+
+def test_equipment_blocked_by_dingpan_exposure():
+    hand = [card(11, '青釭剑', sub_type=2)]
+    # 步骘（定叛）在场：装备会给他目标，风险压过收益
+    view = View(make_state(hand=hand, generals={2: '步骘'}), 1)
+    out = Policy()._play(view, [legal(hand[0])])
+    assert out['kind'] == 'cancel', out
+    # 无此类敌人时正常装备
+    view2 = View(make_state(hand=hand, generals={2: '黄忠'}), 1)
+    out2 = Policy()._play(view2, [legal(hand[0])])
+    assert out2['kind'] == 'card', out2
+
+
+def test_strip_avoids_xuanfeng_target():
+    hand = [card(12, '过河拆桥', number=3), card(13, '过河拆桥', number=4)]
+    state = make_state(hand=hand, generals={2: '凌统', 3: '黄忠'}, enemy_hp={2: 3, 3: 3})
+    actions = [legal(hand[0], targets=[2]), legal(hand[1], targets=[3])]
+    out = Policy()._play(View(state, 1), actions)
+    assert out['kind'] == 'card' and out['targets'] == [3], out
+
+
+def test_damage_risk_named_in_reason():
+    policy = Policy()
+    view = View(make_state(hand=[card(14, '杀')], generals={2: '郭嘉'}), 1)
+    score, reason = policy._score_play(view, '杀', 14, [2])
+    assert '敌触发' in reason, reason

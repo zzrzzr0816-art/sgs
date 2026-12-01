@@ -29,8 +29,14 @@ DECK_RECIPE = {
     'snatch': 2, 'dismantlement': 3, 'savage_assault': 3,
     'archery_attack': 1, 'god_salvation': 2,
     'indulgence': 3, 'supply_shortage': 2, 'lightning': 2,
+    'analeptic': 5, 'fire__slash': 5, 'thunder__slash': 5,
+    'nioh_shield': 2, 'vine': 2, 'eight_diagram': 2,
 }
 JUDGE_CARDS = {'indulgence', 'supply_shortage', 'lightning'}
+SLASH_IDS = {'slash', 'fire__slash', 'thunder__slash', 'ice__slash'}
+ARMOR_NIOH = 'nioh_shield'
+ARMOR_VINE = 'vine'
+WINE_ID = 'analeptic'
 AOE_REQUIRED_RESPONSE = {'savage_assault': 'slash', 'archery_attack': 'jink'}
 
 # 武器攻击范围（装备 id -> range）
@@ -314,6 +320,7 @@ class Game:
         self.slash_used_turn = 0
         self.skills_used_turn = set()
         self._slash_bonus = {}
+        self._drunk = {}
         self._skip_play = False
         skip_draw = False
         # 判定阶段
@@ -455,6 +462,7 @@ class Game:
                 raise RuleError('杀需要目标')
             self._check_slash_target(player, self.player(target_seat))
             self.slash_used_turn += 1
+            self.discard.append(CardInstance('slash', 'spade', 1))
             self._resolve_slash(player, self.player(target_seat))
         elif as_card == 'peach':
             player.hp = min(player.max_hp, player.hp + 1)
@@ -484,7 +492,7 @@ class Game:
         index = self.find_card(player, card_id)
         if index < 0:
             raise RuleError(f'{seat} 号位手里没有 {card_id}')
-        if card_id == 'slash':
+        if card_id in SLASH_IDS:
             self._check_slash_limit(player)
         card = player.hand.pop(index)
         self._after_hand_lost(player)
@@ -499,7 +507,11 @@ class Game:
         self.discard.append(card)
         self._log({'event': 'play', 'seat': seat, 'card': card.to_dict(),
                    'target': target_seat})
-        if card_id == 'slash':
+        if card_id == WINE_ID:
+            self._drunk = getattr(self, '_drunk', {})
+            self._drunk[seat] = True
+            self._log({'event': 'wine', 'seat': seat})
+        elif card_id in SLASH_IDS:
             if target_seat is None:
                 raise RuleError('杀需要目标')
             self._check_slash_target(player, self.player(target_seat))
@@ -731,6 +743,22 @@ class Game:
             return
         damage_card = self.discard[-1] if self.discard else None
         bonus = getattr(self, '_slash_bonus', {}).get(attacker.seat, 0)
+        card_id = damage_card.card_id if damage_card else 'slash'
+        suit = damage_card.suit if damage_card else None
+        drunk = getattr(self, '_drunk', {}).pop(attacker.seat, False)
+        if drunk:
+            bonus += 1
+        armor_ids = {card.card_id for card in target.equipment}
+        if armor_ids & {ARMOR_NIOH} and suit in ('spade', 'club'):
+            self._log({'event': 'armor_block', 'seat': target.seat,
+                       'armor': ARMOR_NIOH, 'card': card_id})
+            return
+        if armor_ids & {ARMOR_VINE} and card_id == 'slash':
+            self._log({'event': 'armor_block', 'seat': target.seat,
+                       'armor': ARMOR_VINE, 'card': card_id})
+            return
+        if armor_ids & {ARMOR_VINE} and card_id == 'fire__slash':
+            bonus += 1
         if self._ask_jink(target):
             # 贯石斧：被闪后弃两张牌，强制造成伤害
             if any(card.card_id == 'axe' for card in attacker.equipment) \

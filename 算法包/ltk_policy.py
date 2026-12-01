@@ -203,10 +203,14 @@ class Policy:
         if not isinstance(ai, dict) or not ai.get('ok'):
             return ours
         if ours is None or ours.get('kind') != 'card':
+            ai = dict(ai)
+            ai['reason'] = f"引擎AI打底：{ai.get('reason') or ''}"
             return ai
         ai_card = ai.get('card') or {}
         ai_legal = next((a for a in actions if a.get('card_id') == ai_card.get('id')), None)
         if ai_legal is None:
+            ai = dict(ai)
+            ai['reason'] = f"引擎AI打底：{ai.get('reason') or ''}"
             return ai
         ai_targets = [t for t in (ai.get('targets') or ()) if t in (ai_legal.get('legal_targets') or ())]
         ai_score, _ = self._score_play(view, ai_legal.get('card_name'), ai_legal.get('card_id'), ai_targets)
@@ -214,6 +218,8 @@ class Policy:
         # 只有明显更优才覆盖，避免模型误差导致负收益
         if our_score >= max(0.8, ai_score + 0.4):
             return ours
+        ai = dict(ai)
+        ai['reason'] = f"引擎AI打底：{ai.get('reason') or ''}"
         return ai
 
     # ---------- 分派 ----------
@@ -364,7 +370,12 @@ class Policy:
         if card and card.get('sub_type') in (2, 3, 4):
             slot_empty = not any((e.get('sub_type') == card.get('sub_type'))
                                  for e in (view.me.get('equipment') or ()))
-            return (0.9 if slot_empty else 0.2), f'装备{name}'
+            base = 0.9 if slot_empty else 0.2
+            risk = view.equip_exposure()
+            reason = f'装备{name}'
+            if risk:
+                reason += f'；敌方装备联动风险-{risk:.1f}'
+            return base - risk, reason
         if name == '酒':
             has_slash = any((c.get('name') in SLASH) for c in (view.me.get('hand') or ()))
             if not has_slash:
