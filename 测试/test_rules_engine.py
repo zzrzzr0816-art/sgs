@@ -324,3 +324,17 @@ def test_lianying_draws_when_last_hand_card_lost():
     game.play_card(1, 'snatch', 2)
     # 连营：失去最后手牌 → 摸 1，再被顺手牵羊拿走 1 张？实际顺序：先被牵走→触发连营摸1
     assert len(target.hand) >= 1
+
+
+def test_fanjian_gives_card_and_damages():
+    game = _active_game('fanjian', seed=71)
+    player = game.player(1)
+    target = game.player(2)
+    player.hand = [CardInstance('peach', 'heart', 5)]
+    target.hand = []
+    hp_before = target.hp
+    game.use_active_skill(1, 'fanjian', cards=['peach'], target_seat=2)
+    assert len(target.hand) == 1          # 给出了一张牌
+    assert not player.hand
+    # 引擎确定性猜测与实际花色不同 → 目标受 1 点伤害
+    assert target.hp == hp_before - 1

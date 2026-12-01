@@ -205,6 +205,28 @@ class Game:
             target.hp = min(target.max_hp, target.hp + 1)
             self._log({'event': 'skill', 'seat': seat, 'skill': skill_id,
                        'heal': target.seat, 'hp': target.hp})
+        elif kind == 'give_card_guess_suit_then_damage':
+            self._check_skill_once(seat, skill_id)
+            if not cards or target_seat is None:
+                raise RuleError('反间需要一张手牌和目标')
+            index = self.find_card(player, cards[0])
+            if index < 0:
+                raise RuleError(f'手里没有 {cards[0]}')
+            card = player.hand.pop(index)
+            target = self.player(target_seat)
+            target.hand.append(card)
+            self._after_hand_lost(player)
+            # 目标“猜花色”：引擎用确定性 RNG 选一个与实物不同的花色（模拟最坏情况）
+            actual = card.suit
+            guess = self.rng.choice([s for s in SUITS if s != actual] or SUITS)
+            self._log({'event': 'skill', 'seat': seat, 'skill': skill_id,
+                       'give': card.to_dict(), 'target': target.seat,
+                       'guess': guess, 'actual': actual})
+            if guess != actual:
+                target.hp -= 1
+                self._log({'event': 'damage', 'from': seat, 'to': target.seat,
+                           'amount': 1, 'hp': target.hp, 'skill': skill_id})
+                self._trigger('Damaged', target, {'source': player, 'cards': []})
         elif kind == 'lose_hp_then_draw':
             self._check_skill_once(seat, skill_id)
             player.hp -= 1
