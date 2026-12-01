@@ -44,13 +44,16 @@ def build_hands(probe: list[dict], scene: dict, trans: dict) -> dict:
 
     def take_by_name(name_en: str | None, suits: tuple | None = None):
         for row in pool:
-            if row.get('id') in used:
+            key = (row.get('name'), row.get('suit'), row.get('number'))
+            if row.get('id') in used or key in getattr(take_by_name, 'faces', set()):
                 continue
             if name_en is not None and str(row.get('name')) != name_en:
                 continue
             if suits is not None and int(row.get('suit')) not in suits:
                 continue
             used.add(row['id'])
+            take_by_name.faces = getattr(take_by_name, 'faces', set())
+            take_by_name.faces.add((row.get('name'), row.get('suit'), row.get('number')))
             zh = trans.get(str(row['name']), str(row['name']))
             return {'name': zh, 'card_id': str(row['name']),
                     'suit': int(row['suit']), 'number': int(row['number'])}
@@ -68,21 +71,26 @@ def build_hands(probe: list[dict], scene: dict, trans: dict) -> dict:
 
     hands: dict[int, list[dict]] = {1: [], 2: [], 3: [], 4: []}
     # 1) 动作牌（固定给 seat1；技能场景用技能费用牌）
-    action_en = (skill_rule.get('name')
-                 or (skill or {}).get('cost', {}).get('card_id')
-                 or scene['action'].get('card_id') or 'slash')
-    action_card = (take_by_name(action_en, skill_rule.get('suits'))
-                   or take_by_name(action_en) or take_by_name(None))
-    hands[1].append(action_card)
-    scene['action'].update({'name': action_card['name'],
-                            'card_id': action_card['card_id'],
-                            'suit': action_card['suit'],
-                            'number': action_card['number']})
-    if skill:
-        skill['cost'].update({'name': action_card['name'],
-                              'card_id': action_card['card_id'],
-                              'suit': action_card['suit'],
-                              'number': action_card['number']})
+    actions = scene.get('actions') or [scene['action']]
+    for action in actions:
+        action_en = (action.get('card_id')
+                     or skill_rule.get('name')
+                     or (skill or {}).get('cost', {}).get('card_id') or 'slash')
+        card = (take_by_name(action_en, skill_rule.get('suits'))
+                or take_by_name(action_en) or take_by_name(None))
+        hands[1].append(card)
+        action.update({'name': card['name'], 'card_id': card['card_id'],
+                       'suit': card['suit'], 'number': card['number']})
+    if skill and actions:
+        skill['cost'].update({'name': actions[0]['name'],
+                              'card_id': actions[0]['card_id'],
+                              'suit': actions[0]['suit'],
+                              'number': actions[0]['number']})
+    if skill and actions:
+        skill['cost'].update({'name': actions[0]['name'],
+                              'card_id': actions[0]['card_id'],
+                              'suit': actions[0]['suit'],
+                              'number': actions[0]['number']})
     # 2) 场景响应牌（如目标手里的闪）
     response = scene.get('response')
     if response:
@@ -103,9 +111,7 @@ def build_hands(probe: list[dict], scene: dict, trans: dict) -> dict:
                 if filler:
                     break
             if filler is None:
-                filler = take_by_name(None)
-            if filler is None:
-                break
+                break  # 不用任意牌兜底，避免把杀/闪混进起手干扰响应
             hands[seat].append(filler)
     return hands
 def settle(client, scene: dict, max_rounds: int = 10) -> list[dict]:
@@ -188,20 +194,31 @@ def main() -> int:
                 if sorted(names) != want:
                     hand_ok = False
             before = state_view(check)
-            action = scene['action']
-            skill = scene.get('skill')
-            if skill:
-                play = client.call('play_view_as',
-                                   seat=skill['seat'], skill=skill['id'],
-                                   cost_cards=[face(skill['cost'])],
-                                   targets=skill.get('targets') or [],
-                                   evidence_frame=1)['result']
-            else:
-                play = client.call('force_play',
-                                   seat=action['seat'], card=face(action),
-                                   targets=action.get('targets') or [],
-                                   evidence_frame=1)['result']
-            handled = settle(client, scene)
+            actions = scene.get('actions') or [scene['action']]
+            handled = []
+            play = {}
+            for index, action in enumerate(actions, start=1):
+                skill = (scene.get('skill') if len(actions) == 1 else None) \
+                    or action.get('skill')
+                if skill:
+                    play = client.call('play_view_as',
+                                       seat=skill['seat'], skill=skill['id'],
+                                       cost_cards=[face(skill['cost'])],
+                                       targets=skill.get('targets') or [],
+                                       evidence_frame=index)['result']
+                elif action.get('kind') == 'submit':
+                    play = client.call('submit_input', seat=action['seat'],
+                                       input={'reply': 'card', 'card': face(action),
+                                              'targets': action.get('targets') or []})['result']
+                else:
+                    play = client.call('force_play',
+                                       seat=action['seat'], card=face(action),
+                                       targets=action.get('targets') or [],
+                                       evidence_frame=index)['result']
+                handled.append({'action': 'play', 'index': index,
+                                'ok': bool(play.get('ok')),
+                                'error': play.get('error')})
+                handled.extend(settle(client, scene))
             trigger = scene.get('trigger') or {}
             if trigger:
                 pending_after = client.call('pending_request')['result'].get('requests') or []
@@ -220,7 +237,8 @@ def main() -> int:
             row = {'name': scene['name'], 'generals': scene.get('generals') or GENERALS,
                    'hand_synced': bool(hand_ok),
                    'hands': hands_fk, 'hands_detail': hands,
-                   'hp': hp_patch, 'action': action,
+                   'hp': hp_patch, 'action': scene['action'],
+                   'actions': actions,
                    'skill': scene.get('skill'),
                    'before': before, 'after': after,
                    'freekill': {'ok': bool(play.get('ok')),

@@ -6,7 +6,7 @@ FreeKill 侧约定：opening_hands 的 name 用中文名、suit 用数字 1–4�
 """
 from __future__ import annotations
 
-from .engine import CardInstance, Game
+from .engine import CardInstance, Game, RuleError
 
 GENERALS = ['guanyu', 'zhaoyun', 'xuchu', 'luxun']
 SUIT_NUM = {'spade': 1, 'heart': 2, 'club': 3, 'diamond': 4}
@@ -144,6 +144,16 @@ SCENES = [
         'response': None,
     },
     {
+        'name': 'yiji_draw_after_damage',
+        'generals': ['guanyu', 'guojia', 'zhangfei', 'luxun'],
+        'hands': _hands([_card('slash', 'spade', 12, '杀')]),
+        'hp': {},
+        'action': {'seat': 1, 'name': '杀', 'card_id': 'slash',
+                   'suit': SUIT_NUM['spade'], 'number': 12, 'targets': [2]},
+        'response': None,
+        'trigger': {'seat': 2, 'skill': 'yiji'},
+    },
+    {
         'name': 'jianxiong_gain_damage_card',
         'generals': ['guanyu', 'caocao', 'zhaoyun', 'xuchu'],
         'hands': _hands([_card('slash', 'spade', 10, '杀')]),
@@ -184,17 +194,22 @@ def run_our_engine(scene: dict) -> dict:
     for seat, hp in (scene.get('hp') or {}).items():
         player = game.player(int(seat))
         player.hp = int(hp.get('hp') if isinstance(hp, dict) else hp)
-    action = scene['action']
-    game.phase = 'PLAY'
-    game.current = int(action['seat'])
-    targets = action.get('targets') or []
-    skill = scene.get('skill')
-    if skill:
-        game.play_skill_card(int(skill['seat']), skill['cost']['card_id'],
-                             int(targets[0]) if targets else None)
-    else:
-        game.play_card(int(action['seat']), action['card_id'],
-                       int(targets[0]) if targets else None)
+    actions = scene.get('actions') or [scene['action']]
+    for action in actions:
+        game.phase = 'PLAY'
+        game.current = int(action['seat'])
+        targets = action.get('targets') or []
+        skill = action.get('skill') or (scene.get('skill') if len(actions) == 1 else None)
+        try:
+            if skill:
+                game.play_skill_card(int(skill['seat']),
+                                     skill['cost']['card_id'],
+                                     int(targets[0]) if targets else None)
+            else:
+                game.play_card(int(action['seat']), action['card_id'],
+                               int(targets[0]) if targets else None)
+        except RuleError:
+            break
     return _our_view(game)
 
 
