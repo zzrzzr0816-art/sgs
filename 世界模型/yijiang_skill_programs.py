@@ -42,6 +42,31 @@ PROGRAMS = {
         'target': {'other': True},
         'effects': [{'op': 'MIEJI_BASE'}],
     },
+    # 孙鲁班 谮毁：出牌阶段限一次，当你使用【杀】或普通锦囊牌指定唯一目标时，
+    # 可令另一名角色选择：交给你一张牌并代替你成为使用者，或令其也成为目标。
+    'annual.sunluban.zenghui': {
+        'listeners': [
+            {'stage': 'TARGET_CONFIRMED', 'optional': True,
+             'limit': 1, 'limit_scope': 'PHASE',
+             'when': expr('AND', expr('EQ', SOURCE, OWNER),
+                          expr('OR', expr('IN', NAME, SLASH),
+                               expr('EQ', {'ref': 'event.payload.card_view.category'},
+                                    '锦囊牌'))),
+             'effects': [{'op': 'ZENGHUI'}]},
+        ],
+    },
+    # 孙鲁班 骄矜：受到其他角色造成的伤害时，可以弃置一张装备牌，此伤害-1。
+    'annual.sunluban.jiaojin': {
+        'listeners': [
+            {'stage': 'DAMAGE_RECEIVING', 'optional': True,
+             'when': expr('AND', expr('EQ', TARGET, OWNER),
+                          expr('NE', SOURCE, OWNER),
+                          expr('GT', expr('EQUIPMENT_COUNT', OWNER), 0)),
+             'choice_cards': {'zones': ['EQUIPMENT'], 'min': 1, 'max': 1},
+             'effects': [{'op': 'DISCARD_SELECTED'},
+                         {'op': 'EVENT_ADD', 'field': 'amount', 'value': -1}]},
+        ],
+    },
     # 郭图逢纪 急攻：出牌阶段开始时，可以摸两张牌；若如此做，本回合你的
     # 手牌上限为本回合造成的伤害数。
     'annual.guotufengji.jigong': {

@@ -878,6 +878,58 @@ def shifei(rt, w, ctx, sid, node):
     event.payload['effect_nullified'] = True
 
 
+def zenghui(rt, w, ctx, sid, node):
+    """谮毁：使用杀/普通锦囊指定唯一目标时，令另一名角色选择交牌代替成为
+    使用者，或令其也成为此牌的目标。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    use_id = event.payload.get('use_id')
+    use_event = next((e for e in w.events if e.event_id == use_id), None)
+    if use_event is None:
+        return
+    targets = list(use_event.payload.get('targets') or [])
+    if len(targets) != 1:
+        return
+    current = targets[0]
+    candidates = [pid for pid in w.seat_order
+                  if pid not in (owner, current) and w.players[pid].alive]
+    if not candidates:
+        return
+    other = choose(w, ctx, sid, 'select_player', candidates=candidates)
+    if other not in candidates:
+        raise RuleError('谮毁 requires an enumerated character')
+    pool = w.cards_in_zones(other, ['HAND', 'EQUIPMENT'])
+    options = [{'mode': 2}]
+    if pool:
+        options.insert(0, {'mode': 1})
+    answer = choose(w, ctx, sid, 'choose_mode', choice_owner=other,
+                    target=other, options=options)
+    mode = answer.get('mode') if isinstance(answer, dict) else None
+    if mode == 1 and pool:
+        uid = choose(w, ctx, sid, 'select_skill_card', choice_owner=other,
+                     target=other, candidates=pool)
+        if uid not in pool:
+            raise RuleError('谮毁 requires one card of the chosen character')
+        w.move_cards([uid], Zone.HAND, owner, reason='skill_gain',
+                     actor=owner, source_skill=sid)
+        use_event.source = other
+        pending = w.pending_uses.get(use_id)
+        if pending is not None:
+            pending['source'] = other
+            pending['origin_source'] = owner
+    elif mode == 2:
+        target_list = use_event.payload.get('targets')
+        if isinstance(target_list, list) and other not in target_list:
+            target_list.append(other)
+        pending = w.pending_uses.get(use_id)
+        if pending is not None:
+            remaining = pending.get('remaining_targets')
+            if isinstance(remaining, list) and other not in remaining:
+                remaining.append(other)
+    else:
+        raise RuleError('谮毁 requires mode 1 or mode 2')
+
+
 EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base,
            'JUECE_BASE': juece_base, 'MIEJI_BASE': miejie_base,
            'PINGKOU_BASE': pingkou_base, 'YANYU_REFORGE': yanyu_reforge,
@@ -894,7 +946,7 @@ EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base,
            'QIANGSHI_DRAW': qiangshi_draw, 'XIANTU': xiantu,
            'XIANTU_MARK_KILL': xiantu_mark_kill, 'XIANTU_END': xiantu_end,
            'ZISHOU_ACTIVATE': zishou_activate, 'ZONGSHI_MARK': zongshi_mark,
-           'JIGONG': jigong, 'SHIFEI': shifei}
+           'JIGONG': jigong, 'SHIFEI': shifei, 'ZENGHUI': zenghui}
 EXPRESSIONS = {'ANY_OTHER_NO_HAND': any_other_no_hand,
                'NOT_MAX_HAND': not_max_hand,
                'ZISHOU_TARGETS': zishou_targets,

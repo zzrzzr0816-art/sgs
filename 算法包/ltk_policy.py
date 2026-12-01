@@ -285,6 +285,10 @@ class Policy:
         command = la.get('command') or ''
         actions = la.get('actions') or []
         if command in ('PlayCard',):
+            if os.environ.get('SGS_ALGO_AI') == '1':
+                ai_only = self._ai(client, seat, command)
+                if ai_only:
+                    return ai_only
             if os.environ.get('SGS_ALGO_PURE') == '1':
                 pure = self._play(view, actions)
                 if pure:
