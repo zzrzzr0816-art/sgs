@@ -761,3 +761,81 @@ def test_fire_attack_no_match_no_damage():
     hp_before = target.hp
     game.play_fire_attack(1, 2)
     assert target.hp == hp_before
+
+
+def test_yingzi_draws_three():
+    game = _fixed_game(seed=161)
+    game.grant_skill(1, 'yingzi')
+    player = game.player(1)
+    hand_before = len(player.hand)
+    game.deck = [CardInstance('peach', 'heart', i + 2) for i in range(3)]
+    game.start_turn()
+    assert len(player.hand) == hand_before + 3
+
+
+def test_biyue_draws_at_turn_end():
+    game = _fixed_game(seed=162)
+    game.grant_skill(1, 'biyue')
+    game.phase = 'PLAY'
+    game.current = 1
+    player = game.player(1)
+    player.hand = []
+    game.deck = [CardInstance('peach', 'heart', 2)]
+    game.end_turn()
+    assert len(player.hand) >= 1    # 闭月摸 1（随后弃牌阶段保留）
+
+
+def test_keji_skips_discard_without_slash():
+    game = _fixed_game(seed=163)
+    game.grant_skill(1, 'keji')
+    game.phase = 'PLAY'
+    game.current = 1
+    player = game.player(1)
+    player.hp = 1
+    player.hand = [CardInstance('peach', 'heart', 2) for _ in range(4)]
+    game.end_turn()
+    assert len(player.hand) == 4    # 克己：未出杀，跳过弃牌
+
+
+def test_kongcheng_blocks_slash_when_no_hand():
+    game = _fixed_game(seed=164)
+    game.grant_skill(2, 'kongcheng')
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    target.hand = []
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    hp_before = target.hp
+    game.play_card(1, 'slash', 2)
+    assert target.hp == hp_before
+
+
+def test_wushuang_requires_two_jinks():
+    game = _fixed_game(seed=165)
+    game.grant_skill(1, 'wushuang')
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    target.hand = [CardInstance('jink', 'diamond', 3)]
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    hp_before = target.hp
+    game.play_card(1, 'slash', 2)
+    assert target.hp == hp_before - 1   # 只有一张闪，不足以抵消
+
+
+def test_tieqi_red_judge_disables_jink():
+    game = _fixed_game(seed=166)
+    game.grant_skill(1, 'tieqi')
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    target.hand = [CardInstance('jink', 'diamond', 3)]
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    game.deck = [CardInstance('peach', 'heart', 9)]   # 判定为红
+    hp_before = target.hp
+    game.play_card(1, 'slash', 2)
+    assert target.hp == hp_before - 1
+    assert len(target.hand) == 1   # 闪没有被使用

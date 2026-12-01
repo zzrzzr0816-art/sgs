@@ -128,6 +128,7 @@ class Game:
             self.skills_by_seat[player.seat] = skills
             player.skills = list(skills)
         self.slash_used_turn = 0
+        self.slash_used_by_seat = {}
         self.skills_used_turn: set = set()
         self.turn = 0
         self.current = 1
@@ -324,6 +325,7 @@ class Game:
         player = self.player(self.current)
         self.turn += 1
         self.slash_used_turn = 0
+        self.slash_used_by_seat = {}
         self.skills_used_turn = set()
         self._slash_bonus = {}
         self._drunk = {}
@@ -355,8 +357,12 @@ class Game:
             elif judge_card.card_id == 'lightning' and suit == 'spade' and 2 <= rank <= 9:
                 self._apply_damage(None, player, 3, [], 'lightning')
         self.phase = 'DRAW'
+        draw_count = 2
+        if 'yingzi' in (self.skills_by_seat.get(player.seat) or {}):
+            effect = self.skills_by_seat[player.seat]['yingzi'].rule or {}
+            draw_count += int(effect.get('draw_delta') or 1)
         if not skip_draw:
-            for _ in range(2):
+            for _ in range(draw_count):
                 card = self._draw_one()
                 if card is not None:
                     player.hand.append(card)
@@ -368,10 +374,21 @@ class Game:
         if self.phase == 'FINISHED':
             return
         player = self.player(self.current)
+        skills = self.skills_by_seat.get(player.seat) or {}
+        if 'biyue' in skills:
+            drawn = self._draw_one()
+            if drawn is not None:
+                player.hand.append(drawn)
+                self._log({'event': 'trigger', 'skill': 'biyue',
+                           'seat': player.seat, 'draw': 1})
+        skip_discard = ('keji' in skills
+                        and self.slash_used_by_seat.get(player.seat, 0) == 0)
         limit = player.hp
-        if 'shenqu' in (self.skills_by_seat.get(player.seat) or {}):
+        if 'shenqu' in skills:
             kingdoms = {p.general.kingdom for p in self.players if p.alive}
             limit += len(kingdoms)
+        if skip_discard:
+            limit = 10 ** 6
         while len(player.hand) > max(0, limit):
             card = player.hand.pop()
             self.discard.append(card)
@@ -632,6 +649,7 @@ class Game:
                 raise RuleError('杀需要目标')
             self._check_slash_target(player, self.player(target_seat))
             self.slash_used_turn += 1
+            self.slash_used_by_seat[seat] = self.slash_used_by_seat.get(seat, 0) + 1
             self._resolve_slash(player, self.player(target_seat))
         elif card_id == 'peach':
             player.hp = min(player.max_hp, player.hp + 1)
@@ -869,6 +887,24 @@ class Game:
         if not target.alive:
             return
         damage_card = self.discard[-1] if self.discard else None
+        attacker_skills = self.skills_by_seat.get(attacker.seat) or {}
+        wushuang = 'wushuang' in attacker_skills
+        if ('kongcheng' in (self.skills_by_seat.get(target.seat) or {})
+                and not target.hand):
+            self._log({'event': 'kongcheng_block', 'seat': target.seat})
+            return
+        if 'tieqi' in attacker_skills:
+            reveal = self._draw_one()
+            if reveal is not None:
+                self.discard.append(reveal)
+            red = reveal is not None and reveal.suit in ('heart', 'diamond')
+            self._log({'event': 'tieqi_judge', 'seat': attacker.seat,
+                       'reveal': reveal.to_dict() if reveal else None,
+                       'red': red})
+            if red:
+                self._apply_damage(attacker, target, 1,
+                                   [damage_card] if damage_card else [])
+                return
         bonus = getattr(self, '_slash_bonus', {}).get(attacker.seat, 0)
         card_id = damage_card.card_id if damage_card else 'slash'
         suit = damage_card.suit if damage_card else None
@@ -888,7 +924,14 @@ class Game:
             bonus += 1
         element = 'fire' if card_id == 'fire__slash' else (
             'thunder' if card_id == 'thunder__slash' else None)
-        if self._ask_jink(target):
+        jinks_needed = 2 if wushuang else 1
+        jink_count = 0
+        for _ in range(jinks_needed):
+            if self._ask_jink(target):
+                jink_count += 1
+            else:
+                break
+        if jink_count >= jinks_needed:
             # 贯石斧：被闪后弃两张牌，强制造成伤害
             if any(card.card_id == 'axe' for card in attacker.equipment) \
                     and len(attacker.hand) >= 2:
@@ -909,7 +952,14 @@ class Game:
     def _resolve_duel(self, attacker: Player, target: Player):
         a, b = attacker, target
         while True:
-            if not self._ask_slash(b):
+            needed = 2 if 'wushuang' in (self.skills_by_seat.get(a.seat) or {}) else 1
+            got = 0
+            for _ in range(needed):
+                if self._ask_slash(b):
+                    got += 1
+                else:
+                    break
+            if got < needed:
                 self._apply_damage(a, b, 1, [])
                 return
             a, b = b, a
