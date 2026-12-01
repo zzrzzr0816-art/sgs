@@ -209,6 +209,8 @@ from .wanxiang_xun_programs import PROGRAMS as WANXIANG_XUN_PROGRAMS
 PROGRAMS.update(WANXIANG_XUN_PROGRAMS)
 from .wanxiang_li_programs import PROGRAMS as WANXIANG_LI_PROGRAMS
 PROGRAMS.update(WANXIANG_LI_PROGRAMS)
+from .ji_series_programs import PROGRAMS as JI_SERIES_PROGRAMS
+PROGRAMS.update(JI_SERIES_PROGRAMS)
 from .wanxiang_gen_programs import PROGRAMS as WANXIANG_GEN_PROGRAMS
 PROGRAMS.update(WANXIANG_GEN_PROGRAMS)
 from .wanxiang_zhen_programs import PROGRAMS as WANXIANG_ZHEN_PROGRAMS

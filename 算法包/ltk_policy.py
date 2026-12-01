@@ -338,6 +338,9 @@ class Policy:
                       if t in (ai_legal.get('legal_targets') or ())]
         ai_score, _ = self._score_play(view, ai_legal.get('card_name'), ai_legal.get('card_id'), ai_targets)
         our_score = float(ours.get('score') or -1e9)
+        # 否决明显亏的 AI 出牌：结束出牌保牌
+        if ours.get('kind') == 'cancel' and ai_score < -0.5:
+            return ours
         # 只有明显更优才覆盖，避免模型误差导致负收益
         # 只在高置信（斩杀线或明显更优）时覆盖引擎 AI
         margin = float(os.environ.get('SGS_ALGO_MARGIN', '2.0'))

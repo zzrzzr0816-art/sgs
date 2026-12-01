@@ -1596,3 +1596,52 @@ def test_qiaoshuo_lose_blocks_tricks_and_returns_card():
     with raises_error():
         world.command("use_card", player="P1", uid=trick, targets=["P2"])
     assert trick in world.cards_in("P1", "手牌")
+
+
+JI_XUNYOU = "极/智/极荀攸"
+
+
+
+
+def test_weimo_and_lance_model_only():
+    model = json.loads((ROOT / "武将建模" / (JI_XUNYOU + ".source.json"))
+                       .read_text(encoding="utf-8"))
+    assert model["execution_status"] == "EXECUTABLE"
+
+
+def test_weimo_places_cards_at_match_start():
+    world = GameWorld([JI_XUNYOU, "标/猛/黄盖", "标/猛/黄盖", "标/猛/黄盖"],
+                      strict=False, card_rules=False)
+    world.command("enable_standard_rules", player="P1")
+    sid = _sid(world, "P1", "帷谟")
+    world.command("start_match")
+    hand = list(world.cards_in("P1", "手牌"))
+    world.command("start_turn", player="P1",
+                  skill_choices={"P1:" + sid: [{"cards": hand[:3]}]})
+    state = world.players["P1"].character.skill_state.get("weimo") or {}
+    assert len(state.get("cards") or []) == 3
+    assert len(world.cards_in_zones("P1", ["SPECIAL_ZONE"])) == 3
+
+
+def test_lance_places_and_uses_virtual_trick():
+    world = GameWorld([JI_XUNYOU, "标/猛/黄盖", "标/猛/黄盖", "标/猛/黄盖"],
+                      strict=False, card_rules=False)
+    world.command("enable_standard_rules", player="P1")
+    weimo = _sid(world, "P1", "帷谟")
+    world.command("start_match")
+    hand = list(world.cards_in("P1", "手牌"))
+    world.command("start_turn", player="P1",
+                  skill_choices={"P1:" + weimo: [{"cards": hand[:3]}]})
+    world.command("start_phase", phase="PLAY")
+    lance = _sid(world, "P1", "览策")
+    extra = list(world.cards_in("P1", "手牌"))[:2]
+    p2_hp = world.players["P2"].hp
+    world.command("activate_skill", player="P1", skill="览策",
+                  skill_choices={"P1:" + lance: [
+                      {"cards": extra}, {"name": "决斗"}, {"target": "P2"}]})
+    while True:
+        pending = [x for x in world.response_windows if x.result is None]
+        if not pending:
+            break
+        world.command("respond", window_id=pending[0].window_id)
+    assert world.players["P2"].hp == p2_hp - 1
