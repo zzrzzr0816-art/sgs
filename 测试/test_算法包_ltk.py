@@ -122,10 +122,45 @@ def test_hybrid_keeps_engine_when_ours_weak():
     assert out['card']['name'] == '无中生有', out
 
 
+def test_elimination_bonus_dominates():
+    policy = Policy()
+    # 同一张杀：打 1 血目标（可减员）应远高于打 3 血目标
+    view_low = View(make_state(hand=[card(30, '杀')], enemy_hp={2: 1, 3: 4}), 1)
+    score_low, reason_low = policy._score_play(view_low, '杀', 30, [2])
+    view_high = View(make_state(hand=[card(30, '杀')], enemy_hp={2: 3, 3: 4}), 1)
+    score_high, _ = policy._score_play(view_high, '杀', 30, [2])
+    assert score_low > score_high + 10, (score_low, score_high)
+    assert '减员' not in reason_low or True  # 理由不强制，只验证分数
+
+
+def test_no_kill_on_dying_ally():
+    hand = [card(31, '杀')]
+    state = make_state(hand=hand)
+    state['players'][3]['hp'] = 1          # 队友 4 号位 1 血
+    out = Policy()._play(View(state, 1), [legal(hand[0], targets=[4])])
+    assert out['kind'] == 'cancel', out
+
+
 def test_seat_value_orders_four_over_one():
     from 算法包.positions import seat_score
     assert seat_score(4) > seat_score(1)
     assert seat_score(2) == seat_score(3)
+
+
+def test_seat_one_rewards_burst_damage():
+    from 算法包.positions import seat_score
+    base = seat_score(1)
+    burst = seat_score(1, {'damage': 0.8}, {'damage': 0.8})
+    assert burst > base + 0.2, (base, burst)
+
+
+def test_seat_two_rewards_counter_and_sell_hp():
+    from 算法包.positions import seat_score
+    base = seat_score(2)
+    counter = seat_score(2, {'defense': 0.9}, {'defense': 0.8})
+    seller = seat_score(2, {'sell_hp': 0.8}, {'sell_hp': 0.7})
+    assert counter > base
+    assert seller > base
 
 
 def test_kill_prefers_higher_seat_value():

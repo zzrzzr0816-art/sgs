@@ -13,12 +13,18 @@ from __future__ import annotations
 
 SEAT_BASE = {1: 0.35, 2: 0.45, 3: 0.45, 4: 0.55}
 
-# 座次 × 标签适配：先手适合压制，后手/多牌适合发育，2/3 适合连招分工
+# 座次 × 标签适配（对局经验，可校准）：
+#   1 号：压制位，爆发/一刀流最值钱；发育吃不到先手红利
+#   2 号：反制/卖血限制位，盾、卖血、控制更稳
+#   3 号：补刀位，接 2 号的铺垫
+#   4 号：后手多一张起手，过牌/发育/控制
 ROLE_FIT = {
-    1: {'damage': 0.15, 'control': 0.10, 'growth': -0.10},
-    2: {'support': 0.15, 'draw': 0.10, 'growth': 0.10},
-    3: {'damage': 0.15, 'multi_slash': 0.15, 'control': 0.10},
-    4: {'draw': 0.15, 'growth': 0.15, 'control': 0.10},
+    1: {'damage': 0.25, 'multi_slash': 0.15, 'control': 0.10,
+        'growth': -0.15, 'draw': -0.05},
+    2: {'defense': 0.20, 'sell_hp': 0.20, 'control': 0.15, 'support': 0.10,
+        'damage': -0.05},
+    3: {'damage': 0.15, 'multi_slash': 0.15, 'control': 0.10, 'growth': 0.10},
+    4: {'draw': 0.15, 'growth': 0.20, 'control': 0.10, 'support': 0.10},
 }
 
 TEAM = {1: 0, 2: 1, 3: 1, 4: 0}
@@ -30,6 +36,18 @@ def seat_score(seat: int, tags=None, quality=None) -> float:
     score = SEAT_BASE.get(seat, 0.4)
     for tag, weight in ROLE_FIT.get(seat, {}).items():
         score += weight * tags.get(tag, 0.0) * quality.get(tag, 0.5)
+    damage_q = quality.get('damage', 0.0)
+    if seat == 1 and tags.get('damage') and damage_q >= 0.7:
+        score += 0.15                     # 一号位一刀流：先手直接减员
+    elif seat == 3 and tags.get('multi_slash') and damage_q >= 0.7:
+        score += 0.05                     # 三号位补刀
+    if seat == 2:
+        if tags.get('defense') and quality.get('defense', 0) >= 0.65:
+            score += 0.10                 # 二号位反制盾
+        if tags.get('sell_hp') and quality.get('sell_hp', 0) >= 0.6:
+            score += 0.05                 # 二号位卖血限制
+    if seat == 4 and tags.get('growth') and quality.get('growth', 0) >= 0.65:
+        score += 0.05
     return round(score, 2)
 
 

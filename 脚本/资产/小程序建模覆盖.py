@@ -42,6 +42,12 @@ def main() -> int:
             skill_status[st] = skill_status.get(st, 0) + 1
 
     missing = sorted(pool_ids - modeled_ids)
+    rebuild_path = ASSETS / '建模待重建.json'
+    rebuild = []
+    if rebuild_path.exists():
+        rebuild = [row.get('template_id') for row in
+                   json.loads(rebuild_path.read_text(encoding='utf-8'))
+                   .get('models') or []]
     extra = sorted(modeled_ids - pool_ids)
     payload = {
         'schema': 'mini-model-coverage/1',
@@ -55,6 +61,7 @@ def main() -> int:
                    'status_breakdown': skill_status},
         'coverage_pct': round(100.0 * len(modeled_ids & pool_ids)
                               / max(1, len(pool_ids)), 1),
+        'pending_rebuild': rebuild,
         'missing_models': missing,
     }
     out = ASSETS / '小程序建模覆盖.json'

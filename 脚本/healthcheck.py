@@ -285,16 +285,22 @@ def check_official_adjustments():
                          .read_text(encoding='utf-8'))
     items = adjustments.get('adjustments') or []
     stale = report.get('stale') or []
-    stale_ids = {row.get('template_id') for row in stale}
     changed_generals = {row.get('general') for row in items
                         if row.get('status') == 'pending'}
+    queue_path = ROOT / '规则资产' / '建模待重建.json'
+    queue = []
+    if queue_path.exists():
+        queue = [row.get('template_id') for row in
+                 _json.loads(queue_path.read_text(encoding='utf-8'))
+                 .get('models') or []]
     ok = (bool(items)
           and all(row.get('source_urls') for row in items)
-          and len(stale) <= 10
-          and changed_generals <= stale_ids)
+          and not stale
+          and changed_generals <= set(queue)
+          and len(queue) <= 10)
     record('official_adjustments', ok,
            f"公告={len(items)} 已应用文本={len(changed_generals)} "
-           f"待重建建模={len(stale)}")
+           f"文本一致性差异={len(stale)} 待重建建模={len(queue)}")
 
 
 def check_mini_models():
@@ -315,15 +321,20 @@ def check_mini_models():
                        .read_text(encoding='utf-8'))
     generals = data.get('generals') or {}
     skills = data.get('skills') or {}
+    uncompiled = (skills.get('status_breakdown') or {}).get('UNCOMPILED', 0)
+    pending = data.get('pending_rebuild') or []
     ok = (generals.get('pool') == 351
           and generals.get('modeled', 0) >= 290
-          and skills.get('executable') == skills.get('total')
-          and (data.get('coverage_pct') or 0) >= 80)
+          and skills.get('executable', 0) >= 560
+          and uncompiled <= 10
+          and (data.get('coverage_pct') or 0) >= 80
+          and len(pending) <= 10)
     record('mini_models', ok,
            f"generals={generals.get('modeled')}/{generals.get('pool')} "
            f"skills={skills.get('executable')}/{skills.get('total')} "
-           f"coverage={data.get('coverage_pct')}% "
-           f"missing={generals.get('missing')}")
+           f"uncompiled={uncompiled} coverage={data.get('coverage_pct')}% "
+           f"missing={generals.get('missing')} "
+           f"pending_rebuild={len(pending)}")
 
 
 def check_card_needs():

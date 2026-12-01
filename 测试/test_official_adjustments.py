@@ -74,10 +74,32 @@ def test_mouzhangfei_already_applied():
     assert '【杀】造成过的伤害总值，最大为3' in text
 
 
-def test_model_consistency_flags_stale_models():
+def test_official_adjusted_models_in_rebuild_queue():
     report = _ensure('建模一致性报告.json', '建模一致性检查.py')
-    stale = {row['template_id'] for row in report.get('stale') or []}
-    # 本轮官方调整过的 3 个武将必须被标记为待重建
+    # 文本层与建模来源摘要必须保持一致（不残留旧文本）
+    assert report.get('stale_count') == 0
+    queue = _ensure('建模待重建.json', '标记建模待重建.py')
+    queued = {row['template_id'] for row in queue.get('models') or []}
     assert {'极/权/极何太后', '界限/将4界/界蔡夫人',
-            '限定/谋/谋貂蝉'} <= stale
-    assert report.get('stale_count', 0) <= 10
+            '限定/谋/谋貂蝉'} <= queued
+    # 谋张飞的调整早已应用，不应进入待重建队列
+    assert '限定/谋/谋张飞' not in queued
+
+
+def test_pending_rebuild_models_not_executable():
+    queue = _ensure('建模待重建.json', '标记建模待重建.py')
+    for row in queue.get('models') or []:
+        tid = row['template_id']
+        for path in (Path(ROOT) / '武将建模').rglob('*.json'):
+            if path.name.endswith('.source.json'):
+                continue
+            if path.name != tid.split('/')[-1] + '.json':
+                continue
+            data = json.loads(path.read_text(encoding='utf-8'))
+            if data.get('template_id') != tid:
+                continue
+            assert data.get('execution_status') != 'EXECUTABLE'
+            for skill in data.get('skills') or []:
+                if skill.get('rebuild_required'):
+                    assert skill.get('status') == 'UNCOMPILED'
+                    assert skill.get('executable_ir') is None

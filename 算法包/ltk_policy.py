@@ -24,6 +24,8 @@ GOLDEN = ROOT / '卡牌数据' / 'golden_2v2.json'
 HP_VALUE = 2.0          # 1 点体力 = 2 分（与旧账目一致，便于解释）
 CARD_VALUE = 1.0
 DRAW_VALUE = 1.8
+ELIMINATION_BONUS = 30.0   # 让对手减员是最高非终局收益（约 15 点体力）
+RESCUE_DISCOUNT = 0.6      # 对方有桃时减员收益打折扣
 SLASH = {'杀', '火杀', '雷杀'}
 DODGE = {'闪'}
 RESCUE = {'桃'}
@@ -217,7 +219,6 @@ class View:
                    for s in self.enemies)
 
     def has_prob(self, names, hand_count, scale=1.0):
-        """敌方手里至少有 1 张指定牌名集合的概率（比例抽样近似）。"""
         pool, total = self.pool
         if not pool or total <= 0 or hand_count <= 0:
             return 0.0
@@ -226,6 +227,14 @@ class View:
             return 0.0
         p = min(0.95, stock / total * scale)
         return 1.0 - (1.0 - p) ** hand_count
+
+    def rescue_prob(self, seat):
+        """目标被队友救回的概率（按队友手牌数与桃的剩余量估）。"""
+        team = (self.players.get(seat) or {}).get('team')
+        mates = [s for s, p in self.players.items()
+                 if p.get('team') == team and s != seat and p.get('alive', True)]
+        hand = sum(int((self.players.get(s) or {}).get('hand_count') or 0) for s in mates)
+        return min(0.9, self.has_prob({'桃'}, hand))
 
     def me_hp(self):
         return int(self.me.get('hp') or 0)
@@ -378,6 +387,9 @@ class Policy:
                 return -1e9, '杀无目标'
             target = targets[0]
             if view.is_ally(target):
+                ally_hp = int((view.players.get(target) or {}).get('hp') or 0)
+                if ally_hp <= 1:
+                    return -1e9, '不杀濒死队友'
                 dmg = 1
                 cost_hp = HP_VALUE * dmg
                 benefit = view.ally_damage_benefit(target)
@@ -394,9 +406,10 @@ class Policy:
             arch = view.archetype(target)
             priority = threat_of(arch) + 0.4 * view.seat_value(target)
             value = HP_VALUE * dmg * (1 - p_dodge) - risk + priority
-            # 斩杀价值：这一刀能把目标打到 0
+            # 减员是最高非终局收益：能打到 0 时按概率一次性计入
             if hp <= dmg:
-                value += 4.0 * (1 - p_dodge)
+                kill_prob = (1 - p_dodge) * (1 - RESCUE_DISCOUNT * view.rescue_prob(target))
+                value += ELIMINATION_BONUS * max(0.0, kill_prob)
             reason = f'杀{target}: 命中率{1-p_dodge:.0%}（其手牌{hc}，闪剩{(view.pool[0] or {}).get("闪",0)}），期望{value:.1f}'
             if risk:
                 reason += f'；敌触发-{risk:.1f}'
@@ -421,8 +434,11 @@ class Policy:
             p = view.players[target]
             # 只需同花色即可支付；按牌堆花色比例近似
             p_suit = 0.25
-            return HP_VALUE * (1 - p_suit) - view.target_risk(target) - cost, \
-                f'火攻{target}: 同花色概率约{p_suit:.0%}'
+            value = HP_VALUE * (1 - p_suit) - view.target_risk(target)
+            if int(p.get('hp') or 0) <= 1:
+                value += ELIMINATION_BONUS * (1 - p_suit) \
+                    * (1 - RESCUE_DISCOUNT * view.rescue_prob(target))
+            return value - cost, f'火攻{target}: 同花色概率约{p_suit:.0%}'
         if name == '五谷丰登':
             value = 0.0
             for s in view.allies:
@@ -470,6 +486,8 @@ class Policy:
                 hc = int(p.get('hand_count') or 0)
                 p_resp = view.has_prob({need}, hc)
                 total += (HP_VALUE - view.damage_risk(s) - view.target_risk(s)) * (1 - p_resp)
+                if int(p.get('hp') or 0) <= 1:
+                    total += ELIMINATION_BONUS * (1 - p_resp) * 0.5
                 detail.append(f'{s}:{1-p_resp:.0%}')
             for s in view.allies:
                 if s == view.seat:
@@ -488,8 +506,11 @@ class Policy:
             p = view.players[target]
             hc = int(p.get('hand_count') or 0)
             p_slash = view.has_prob({'杀', '火杀', '雷杀'}, hc)
-            return HP_VALUE * (1 - p_slash) - view.damage_risk(target) - view.target_risk(target) - cost, \
-                f'决斗{target}: 其有杀概率{p_slash:.0%}'
+            value = HP_VALUE * (1 - p_slash) - view.damage_risk(target) - view.target_risk(target)
+            if int(p.get('hp') or 0) <= 1:
+                value += ELIMINATION_BONUS * (1 - p_slash) \
+                    * (1 - RESCUE_DISCOUNT * view.rescue_prob(target))
+            return value - cost, f'决斗{target}: 其有杀概率{p_slash:.0%}'
         if name in ('乐不思蜀', '兵粮寸断'):
             if not targets:
                 return -1e9, '延时无目标'
