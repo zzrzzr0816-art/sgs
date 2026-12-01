@@ -42,6 +42,27 @@ PROGRAMS = {
         'target': {'other': True},
         'effects': [{'op': 'MIEJI_BASE'}],
     },
+    # 郭图逢纪 急攻：出牌阶段开始时，可以摸两张牌；若如此做，本回合你的
+    # 手牌上限为本回合造成的伤害数。
+    'annual.guotufengji.jigong': {
+        'stage': 'PHASE_START_PLAY', 'optional': True,
+        'when': expr('EQ', SOURCE, OWNER),
+        'effects': [{'op': 'JIGONG'}],
+        'queries': [{'property': 'hand_limit', 'operation': 'SET',
+                     'value': {'op': 'TURN_DAMAGE_DEALT',
+                               'args': [{'ref': 'owner'}]},
+                     'when': expr('JIGONG_ACTIVE')}],
+    },
+    # 郭图逢纪 饰非：需要闪时，令当前回合角色摸一张；若其手牌不为全场唯一
+    # 最多，弃置手牌最多角色的一张牌，视为使用或打出一张【闪】。
+    'annual.guotufengji.shifei': {
+        'listeners': [
+            {'stage': 'TARGET_CONFIRMED', 'optional': True,
+             'when': expr('AND', expr('EQ', TARGET, OWNER),
+                          expr('IN', NAME, SLASH)),
+             'effects': [{'op': 'SHIFEI'}]},
+        ],
+    },
     # 刘表 自守：摸牌阶段，可以多摸三张牌；若如此做，本回合使用牌不能选择
     # 其他角色为目标。
     'annual.liubiao.zishou': {

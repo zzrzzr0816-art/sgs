@@ -1006,3 +1006,59 @@ def test_mizhao_pindian_then_slash():
                       window_id=world.response_windows[-1].window_id)
     hp_after = (world.players["P2"].hp, world.players["P3"].hp)
     assert sum(hp_before) - sum(hp_after) == 1
+
+
+GUOTU = "一将/将5/郭图逢纪"
+
+
+def test_round15_models_installed():
+    model = json.loads((ROOT / "武将建模" / (GUOTU + ".source.json"))
+                       .read_text(encoding="utf-8"))
+    assert model["execution_status"] == "EXECUTABLE"
+    assert [s["name"] for s in model["skills"]] == ["急攻", "饰非"]
+    for skill in model["skills"]:
+        assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_jigong_draws_and_limits_hand_to_damage():
+    world = setup(GUOTU, phase=None)
+    sid = _sid(world, "P1", "急攻")
+    before = len(world.cards_in("P1", "手牌"))
+    world.command("start_phase", phase="PLAY",
+                  skill_choices={"P1:" + sid: [True]})
+    assert len(world.cards_in("P1", "手牌")) == before + 2
+    assert world.hand_limit("P1") == 0
+    world.command("damage", source="P1", target="P2", amount=3)
+    assert world.hand_limit("P1") == 3
+
+
+def test_shifei_virtual_jink_from_richest_player():
+    world = GameWorld([GUOTU, "标/猛/黄盖", "标/猛/黄盖", "标/猛/黄盖"],
+                      strict=False, card_rules=True)
+    world.command("enable_standard_rules", player="P1")
+    world.command("start_match")
+    world.command("start_turn", player="P1")
+    sid = _sid(world, "P1", "饰非")
+    for pid in ("P1", "P2", "P3"):
+        if world.cards_in(pid, "手牌"):
+            world.command("move_cards", uids=world.cards_in(pid, "手牌"),
+                          zone="DISCARD_PILE", reason="discard")
+    p1_card = pick(world, "桃")
+    p2_cards = [pick(world, "酒"), pick(world, "桃")]
+    p3_cards = [uid for uid, c in world.cards.items()
+                if uid not in p1_card and uid not in p2_cards][:6]
+    world.command("move_cards", uids=[p1_card], zone="HAND", owner="P1")
+    world.command("move_cards", uids=p2_cards, zone="HAND", owner="P2")
+    world.command("move_cards", uids=list(p3_cards), zone="HAND", owner="P3")
+    slash = next(uid for uid, c in world.cards.items()
+                 if c.printed_name == "杀")
+    world.command("move_cards", uids=[slash], zone="HAND", owner="P2")
+    world.command("end_turn")
+    world.command("start_turn", player="P2")
+    world.command("start_phase", phase="PLAY")
+    hp_before = world.players["P1"].hp
+    victim_card = world.cards_in("P3", "手牌")[0]
+    world.command("use_card", player="P2", uid=slash, targets=["P1"],
+                  skill_choices={"P1:" + sid: [True, victim_card]})
+    assert world.players["P1"].hp == hp_before
+    assert victim_card not in world.cards_in("P3", "手牌")

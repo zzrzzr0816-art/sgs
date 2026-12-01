@@ -830,6 +830,54 @@ def zongshi_slash_bonus(w, ctx, args):
                if pid != owner and w.players[pid].alive)
 
 
+def jigong(rt, w, ctx, sid, node):
+    """急攻：出牌阶段开始时摸两张；本回合手牌上限为本回合造成的伤害数。"""
+    owner = ctx['owner']
+    w.draw(owner, 2, reason='jigong')
+    state = w.players[owner].character.skill_state.setdefault('jigong', {})
+    state['turn'] = w.turn_state['number']
+
+
+def jigong_active(w, ctx, args):
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.get('jigong') or {}
+    return state.get('turn') == w.turn_state['number']
+
+
+def shifei(rt, w, ctx, sid, node):
+    """饰非：需要闪时，令当前回合角色摸一张；若其手牌不为全场唯一最多，
+    弃置手牌最多角色的一张牌，视为使用或打出一张【闪】（此牌对你无效）。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    actor = w.turn_state.get('actor')
+    if actor in (None, owner) or actor not in w.players or not w.players[actor].alive:
+        return
+    w.draw(actor, 1, reason='shifei')
+    counts = {pid: len(w.cards_in(pid, '手牌'))
+              for pid in w.players if w.players[pid].alive}
+    top = max(counts.values())
+    if counts.get(actor) == top and list(counts.values()).count(top) == 1:
+        return
+    if len([pid for pid in counts if counts[pid] == top]) > 1:
+        options = [{'target': pid} for pid in counts if counts[pid] == top]
+        answer = choose(w, ctx, sid, 'choose_mode', options=options)
+        richest = answer.get('target') if isinstance(answer, dict) else None
+        if richest not in counts or counts[richest] != top:
+            raise RuleError('饰非 requires an enumerated richest character')
+    else:
+        richest = next(pid for pid, count in counts.items() if count == top)
+    pool = w.cards_in_zones(richest, ['HAND', 'EQUIPMENT'])
+    if not pool:
+        return
+    uid = choose(w, ctx, sid, 'select_skill_card', candidates=pool,
+                 target=richest)
+    if uid not in pool:
+        raise RuleError('饰非 requires one card of the richest character')
+    w.move_cards([uid], Zone.DISCARD_PILE, None, reason='discard',
+                 actor=owner, source_skill=sid)
+    event.payload['effect_nullified'] = True
+
+
 EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base,
            'JUECE_BASE': juece_base, 'MIEJI_BASE': miejie_base,
            'PINGKOU_BASE': pingkou_base, 'YANYU_REFORGE': yanyu_reforge,
@@ -845,9 +893,11 @@ EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base,
            'QIANGSHI_REVEAL': qiangshi_reveal,
            'QIANGSHI_DRAW': qiangshi_draw, 'XIANTU': xiantu,
            'XIANTU_MARK_KILL': xiantu_mark_kill, 'XIANTU_END': xiantu_end,
-           'ZISHOU_ACTIVATE': zishou_activate, 'ZONGSHI_MARK': zongshi_mark}
+           'ZISHOU_ACTIVATE': zishou_activate, 'ZONGSHI_MARK': zongshi_mark,
+           'JIGONG': jigong, 'SHIFEI': shifei}
 EXPRESSIONS = {'ANY_OTHER_NO_HAND': any_other_no_hand,
                'NOT_MAX_HAND': not_max_hand,
                'ZISHOU_TARGETS': zishou_targets,
                'ZONGSHI_HAND_BONUS': zongshi_hand_bonus,
-               'ZONGSHI_SLASH_BONUS': zongshi_slash_bonus}
+               'ZONGSHI_SLASH_BONUS': zongshi_slash_bonus,
+               'JIGONG_ACTIVE': jigong_active}
