@@ -491,22 +491,39 @@ class Game:
                 return index
         return -1
 
-    def _try_nullify(self, actor: Player, card_id: str) -> bool:
-        """锦囊被无懈可击抵消：按座位顺序，第一个持无懈的敌对角色使用之。"""
+    def _spend_nullification(self, team: int, exclude_team: int | None = None):
+        """找一个属于 team 的角色打出无懈可击；返回该角色或 None。"""
         for player in self.players:
-            if not player.alive or player.seat == actor.seat:
+            if not player.alive or player.team != team:
                 continue
-            if player.team == actor.team:
+            if exclude_team is not None and player.team == exclude_team:
                 continue
             for index, card in enumerate(player.hand):
                 if card.card_id == 'nullification':
                     player.hand.pop(index)
                     self.discard.append(card)
                     self._after_hand_lost(player)
-                    self._log({'event': 'nullify', 'seat': player.seat,
-                               'card': card_id, 'from': actor.seat})
-                    return True
-        return False
+                    return player
+        return None
+
+    def _nullify_chain(self, actor: Player, card_id: str) -> bool:
+        """无懈可击链：敌对抵消 → 己方反无懈 → 敌对再反…最终奇数张=被抵消。"""
+        actor_team = actor.team
+        other_team = 2 if actor_team == 1 else 1
+        teams = [other_team, actor_team]
+        canceled = False
+        count = 0
+        for round_index in range(4):
+            team = teams[round_index % 2]
+            player = self._spend_nullification(team)
+            if player is None:
+                break
+            count += 1
+            canceled = not canceled
+            self._log({'event': 'nullify', 'seat': player.seat,
+                       'card': card_id, 'round': count,
+                       'canceled': canceled})
+        return canceled
 
     def _resolve_chain(self, card_id: str, target: Player):
         target.chained = not target.chained
@@ -536,7 +553,7 @@ class Game:
                 raise RuleError('铁索连环需要目标')
             self._resolve_chain(card_id, self.player(target_seat))
             return {'ok': True, 'digest': self.digest()}
-        if card_id in TRICK_IDS and self._try_nullify(player, card_id):
+        if card_id in TRICK_IDS and self._nullify_chain(player, card_id):
             return {'ok': True, 'nullified': True, 'digest': self.digest()}
         self.discard.append(card)
         self._log({'event': 'play', 'seat': seat, 'card': card.to_dict(),

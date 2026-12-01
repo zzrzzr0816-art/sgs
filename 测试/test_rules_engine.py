@@ -680,3 +680,25 @@ def test_chain_propagates_elemental_damage():
     assert target.hp == hp2 - 1
     assert other.hp == hp3 - 1      # 铁索传导
     assert target.chained is False and other.chained is False
+
+
+def test_nullification_counter_chain():
+    game = _fixed_game(seed=141)
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    enemy = game.player(3)     # 敌对：先无懈
+    ally = game.player(4)      # 友方：反无懈
+    attacker.hand = [CardInstance('duel', 'spade', 1)]
+    target.hand = []
+    enemy.hand = [CardInstance('nullification', 'heart', 4)]
+    ally.hand = [CardInstance('nullification', 'club', 5)]
+    hp_before = target.hp
+    result = game.play_card(1, 'duel', 2)
+    # 无懈被反无懈 → 锦囊最终生效
+    assert not result.get('nullified')
+    assert target.hp == hp_before - 1
+    assert not enemy.hand
+    # 盟友消耗了反无懈（可能因连营摸牌，故只校验无懈牌已不在手）
+    assert all(c.card_id != 'nullification' for c in ally.hand)

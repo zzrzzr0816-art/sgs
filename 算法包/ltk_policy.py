@@ -30,12 +30,6 @@ RESCUE = {'桃'}
 NULLIFY = {'无懈可击'}
 AOE_NEED = {'南蛮入侵': '杀', '万箭齐发': '闪'}
 
-# 敌方技能触发风险（中文技能名 → 分值）。来源：规则资产 + 351 手册；
-# 只用于“别把收益送给对面”，不改变规则合法性。
-CARD_LOSS_RISK = {'枭姬': 2.2, '旋风': 2.6, '弘德': 1.0, '连营': 1.2, '称象': 1.2}
-DAMAGE_RISK = {'遗计': 1.6, '刚烈': 2.0, '反馈': 1.2, '奸雄': 1.2, '节命': 1.2}
-EQUIP_RISK = {'定叛': 1.0, '枭捷': 1.2}
-
 
 def _load_deck():
     try:
@@ -91,28 +85,25 @@ class View:
         self.phase = self.state.get('phase')
         self.known = self._known_cards()
         self.pool = self._unknown_pool()
-        self._enemy_skills = self._load_enemy_skills()
+        self.triggers = self._load_triggers()
 
-    def _load_enemy_skills(self):
-        from .assets import skills_of
-        table = {}
+    def _load_triggers(self):
+        from .triggers import TriggerIndex
+        names = {}
         for s in self.enemies:
             name = (self.players.get(s) or {}).get('general_name') or ''
-            table[s] = skills_of(name) if name else set()
-        return table
-
-    def enemy_skills(self, seat):
-        return self._enemy_skills.get(seat) or set()
+            if name:
+                names[s] = name
+        return TriggerIndex.for_assets(names)
 
     def damage_risk(self, seat):
-        return sum(DAMAGE_RISK.get(skill, 0.0) for skill in self.enemy_skills(seat))
+        return self.triggers.damage_risk(seat)
 
-    def card_loss_risk(self, seat):
-        return sum(CARD_LOSS_RISK.get(skill, 0.0) for skill in self.enemy_skills(seat))
+    def card_loss_risk(self, seat, zone='hand'):
+        return self.triggers.card_loss_risk(seat, zone)
 
     def equip_exposure(self):
-        return sum(EQUIP_RISK.get(skill, 0.0)
-                   for s in self.enemies for skill in self.enemy_skills(s))
+        return self.triggers.equip_exposure()
 
     def _known_cards(self):
         seen = Counter(self.discard)

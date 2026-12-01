@@ -134,16 +134,35 @@ def test_hybrid_overrides_with_lethal_attack():
     assert out['card']['name'] == '杀', out
 
 
-def test_equipment_blocked_by_dingpan_exposure():
+def test_equipment_allowed_without_rule_evidence():
+    # 规则资产只有事件名，推不出“定叛以装备区为目标”；不硬猜，装备仍可出
     hand = [card(11, '青釭剑', sub_type=2)]
-    # 步骘（定叛）在场：装备会给他目标，风险压过收益
     view = View(make_state(hand=hand, generals={2: '步骘'}), 1)
     out = Policy()._play(view, [legal(hand[0])])
-    assert out['kind'] == 'cancel', out
-    # 无此类敌人时正常装备
-    view2 = View(make_state(hand=hand, generals={2: '黄忠'}), 1)
-    out2 = Policy()._play(view2, [legal(hand[0])])
-    assert out2['kind'] == 'card', out2
+    assert out['kind'] == 'card', out
+
+
+def test_ir_trigger_utility_xiaoji():
+    from 算法包.triggers import TriggerIndex
+    skills = [{'name': '枭姬', 'executable_ir': {
+        'stage': 'AFTER_CARD_MOVE', 'optional': True,
+        'when': {'op': 'GT', 'args': [{'op': 'LOST_EQUIPMENT_COUNT',
+                                       'args': [{'ref': 'owner'}]}, 0]},
+        'effects': [{'op': 'DRAW', 'count': 2}]}}]
+    index = TriggerIndex.for_skills(skills, seat=2)
+    equipment_risk = index.card_loss_risk(2, 'equipment')
+    hand_risk = index.card_loss_risk(2, 'hand')
+    assert equipment_risk > 1.0, equipment_risk
+    assert hand_risk == 0.0, hand_risk
+
+
+def test_asset_trigger_is_generic_unknown():
+    from 算法包.triggers import TriggerIndex
+    index = TriggerIndex.for_assets({2: '凌统'})
+    assert index.card_loss_risk(2, 'hand') > 0
+    # 同名不同将不会命中；只按事件匹配
+    index2 = TriggerIndex.for_assets({2: '黄忠'})
+    assert index2.card_loss_risk(2, 'hand') == 0.0
 
 
 def test_strip_avoids_xuanfeng_target():

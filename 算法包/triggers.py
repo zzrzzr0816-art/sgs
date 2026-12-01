@@ -1,0 +1,279 @@
+# -*- coding: utf-8 -*-
+"""敌方触发引擎：从结构化技能 IR / 规则资产事件推导“这个动作会给对面什么收益”。
+
+不按武将名写规则：
+    - 有 executable_ir 时，解析 stage / when / effects，按效果 op 折算收益；
+    - 只有规则资产（事件名）时，按事件匹配给“未知效果”保守风险，并标 UNKNOWN_EFFECT。
+
+对外：
+    TriggerIndex.for_assets(general_names)      # ltk / 仅有事件
+    TriggerIndex.for_skills(skills, seat)       # 有 IR 的运行时技能
+    index.damage_risk(seat)                     # 对该座位造成伤害的风险
+    index.card_loss_risk(seat, zone)            # 使其失去牌（hand/equipment）的风险
+"""
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from functools import lru_cache
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+GENERALS = ROOT / '规则资产' / 'generals.json'
+SKILLS = ROOT / '规则资产' / 'skills.json'
+
+UNKNOWN_EFFECT_RISK = 1.2
+UNKNOWN_CONDITION_FACTOR = 0.5
+
+
+_STAGE_CANON = {
+    'AFTER_CARDS_MOVE': 'AFTER_CARD_MOVE',
+    'BEFORE_CARDS_MOVE': 'BEFORE_CARD_MOVE',
+    'AFTER_CARD_MOVED': 'AFTER_CARD_MOVE',
+    'DAMAGE': 'DAMAGED',
+    'AFTER_DAMAGE': 'DAMAGED',
+    'AFTER_DAMAGED': 'DAMAGED',
+    'DAMAGE_INFLICTED': 'DAMAGED',
+    'AFTER_HP_CHANGED': 'AFTER_HP_CHANGED',
+}
+
+
+def norm_stage(text: str) -> str:
+    if not text:
+        return ''
+    value = str(text).strip()
+    if '_' in value and value.upper() == value:
+        stage = value
+    else:
+        value = re.sub(r'(?<=[a-z0-9])(?=[A-Z])', '_', value)
+        stage = value.upper()
+    return _STAGE_CANON.get(stage, stage)
+
+
+def _amount(node) -> float:
+    if isinstance(node, (int, float)):
+        return float(node)
+    if isinstance(node, dict):
+        for key in ('count', 'value', 'amount'):
+            if isinstance(node.get(key), (int, float)):
+                return float(node[key])
+    return 1.0
+
+
+def effect_utility(effects) -> tuple[float, bool]:
+    total, unknown = 0.0, False
+    for effect in effects or ():
+        if not isinstance(effect, dict):
+            unknown = True
+            continue
+        op = str(effect.get('op') or '')
+        n = _amount(effect)
+        if op == 'DRAW':
+            total += 1.5 * n
+        elif op == 'DAMAGE':
+            total += 2.0 * n
+        elif op in ('DISCARD', 'LOSE_CARD', 'DISCARD_CARD'):
+            total += 1.0 * n
+        elif op in ('RECOVER', 'RECOVER_HP'):
+            total += 1.5 * n
+        elif op in ('GAIN_CARD', 'GAIN'):
+            total += 1.2 * n
+        elif op == 'RESOURCE_ADD':
+            total += 0.6 * n
+        else:
+            unknown = True
+            total += 1.0
+    return total, unknown
+
+
+def _eval_when(node, ctx):
+    """返回 True/False/None(未知)。只覆盖常见谓词，未知不硬判。"""
+    if node is None:
+        return True
+    if isinstance(node, bool):
+        return node
+    if not isinstance(node, dict):
+        return None
+    op = str(node.get('op') or '')
+    args = node.get('args') or []
+    if op == 'AND':
+        values = [_eval_when(a, ctx) for a in args]
+        if any(v is False for v in values):
+            return False
+        return None if any(v is None for v in values) else True
+    if op == 'OR':
+        values = [_eval_when(a, ctx) for a in args]
+        if any(v is True for v in values):
+            return True
+        return None if any(v is None for v in values) else False
+    if op in ('GT', 'GE', 'LT', 'LE', 'EQ', 'NE'):
+        left, right = (_scalar(args[0], ctx), _scalar(args[1], ctx)) if len(args) >= 2 else (None, None)
+        if left is None or right is None:
+            return None
+        return {'GT': left > right, 'GE': left >= right, 'LT': left < right,
+                'LE': left <= right, 'EQ': left == right, 'NE': left != right}[op]
+    if op in ('LIVING', 'ALIVE'):
+        return True
+    return None
+
+
+def _scalar(node, ctx):
+    if isinstance(node, (int, float)):
+        return float(node)
+    if isinstance(node, str):
+        return node
+    if not isinstance(node, dict):
+        return None
+    if 'ref' in node:
+        ref = str(node.get('ref') or '')
+        if ref in ('owner', 'event.target', 'event.source'):
+            return ctx.get('owner', 0)
+        return None
+    op = str(node.get('op') or '')
+    args = node.get('args') or []
+    if op == 'LOST_EQUIPMENT_COUNT':
+        return float(ctx.get('lost_equipment', 0))
+    if op == 'USED_CATEGORY_COUNT':
+        return 0.0
+    return None
+
+
+@dataclass
+class Trigger:
+    seat: int
+    skill: str
+    stage: str
+    when: object
+    effects: list = field(default_factory=list)
+    optional: bool = False
+    utility: float = 0.0
+    unknown_effect: bool = False
+    unknown_condition: bool = False
+
+    def fires(self, stage: str, ctx: dict) -> tuple[bool, float]:
+        if self.stage != stage:
+            return False, 0.0
+        verdict = _eval_when(self.when, {'owner': self.seat, **ctx})
+        if verdict is False:
+            return False, 0.0
+        factor = 1.0
+        if verdict is None:
+            factor *= UNKNOWN_CONDITION_FACTOR
+            self.unknown_condition = True
+        if self.optional:
+            factor *= 0.85
+        return True, self.utility * factor
+
+
+class TriggerIndex:
+    def __init__(self, triggers=None):
+        self.triggers = list(triggers or ())
+
+    @classmethod
+    def for_general_names(cls, names):
+        """优先用运行时 IR（精确效果），没有 IR 时退回规则资产事件（未知效果）。"""
+        runtime = _runtime_by_name()
+        out = []
+        for seat, name in (names or {}).items():
+            skills = runtime.get(name) or runtime.get(_norm(name))
+            if skills:
+                out.extend(cls.for_skills(skills, seat).triggers)
+                continue
+            out.extend(cls.for_assets({seat: name}).triggers)
+        return cls(out)
+
+    @classmethod
+    def for_skills(cls, skills, seat):
+        out = []
+        for skill in skills or ():
+            ir = skill.get('executable_ir') if isinstance(skill, dict) else None
+            for node in _listeners(ir):
+                stage = norm_stage(node.get('stage') or node.get('timing', {}).get('event', ''))
+                if not stage:
+                    continue
+                effects = node.get('effects') or ()
+                utility, unknown = effect_utility(effects)
+                out.append(Trigger(seat=seat, skill=skill.get('name') or skill.get('skill_id'),
+                                   stage=stage, when=node.get('when'), effects=list(effects),
+                                   optional=bool(node.get('optional')), utility=utility or UNKNOWN_EFFECT_RISK,
+                                   unknown_effect=unknown or not effects))
+        return cls(out)
+
+    @classmethod
+    def for_assets(cls, general_names):
+        by_name, skills = _asset_index()
+        out = []
+        for seat, name in (general_names or {}).items():
+            ids = by_name.get(name) or by_name.get(_norm(name)) or ()
+            for sid in ids:
+                item = skills.get(sid) or {}
+                for event in item.get('events') or ():
+                    out.append(Trigger(seat=seat, skill=item.get('name_zh') or sid,
+                                       stage=norm_stage(event), when=None,
+                                       utility=UNKNOWN_EFFECT_RISK, unknown_effect=True))
+        return cls(out)
+
+    # ---- 查询 ----
+    def damage_risk(self, seat):
+        return self._risk([{'stage': 'DAMAGED', 'seat': seat, 'lost_equipment': 0}], seat)
+
+    def card_loss_risk(self, seat, zone='hand', count=1):
+        event = {'stage': 'AFTER_CARD_MOVE', 'seat': seat,
+                 'lost_equipment': count if zone == 'equipment' else 0}
+        return self._risk([event], seat)
+
+    def equip_exposure(self):
+        # 主动技能以“装备区有牌”为目标时无法仅从事件推断；有 IR 时由 for_skills 的 target 条件扩展。
+        return 0.0
+
+    def _risk(self, events, seat):
+        total = 0.0
+        for trig in self.triggers:
+            if trig.seat != seat:
+                continue
+            for event in events:
+                fires, value = trig.fires(event['stage'], event)
+                if fires:
+                    total += value
+                    break
+        return total
+
+
+def _listeners(ir):
+    if isinstance(ir, list):
+        return [n for n in ir if isinstance(n, dict)]
+    if isinstance(ir, dict):
+        if 'listeners' in ir:
+            return [n for n in (ir.get('listeners') or ()) if isinstance(n, dict)]
+        if 'stage' in ir:
+            return [ir]
+    return []
+
+
+_PREFIXES = ('极', '界', '神', 'SP', '星', '谋', '志', '限定', '国战', 'OL', '新', '旧')
+
+
+def _norm(name: str) -> str:
+    text = str(name or '').strip()
+    for prefix in _PREFIXES:
+        if text.startswith(prefix):
+            text = text[len(prefix):]
+    return text
+
+
+@lru_cache(maxsize=1)
+def _asset_index():
+    if not GENERALS.exists() or not SKILLS.exists():
+        return {}, {}
+    generals = json.loads(GENERALS.read_text(encoding='utf-8')).get('items') or {}
+    skills = json.loads(SKILLS.read_text(encoding='utf-8')).get('items') or {}
+    by_name = {}
+    for item in generals.values():
+        name = item.get('name_zh')
+        if not name:
+            continue
+        ids = tuple(item.get('skills') or ())
+        by_name.setdefault(name, ids)
+        by_name.setdefault(_norm(name), ids)
+    return by_name, skills
