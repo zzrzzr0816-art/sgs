@@ -6,6 +6,34 @@ CATEGORY = ref('event.payload.card_view.category')
 SLASH = ['杀', '火杀', '雷杀']
 
 PROGRAMS = {
+    # 孔融 讥谏：出牌阶段结束时秘密标记一张基本牌/锦囊牌；此牌于你的回合外
+    # 进入弃牌堆时，你可以对一名其他角色造成1点伤害。
+    'ji.kongrong.jijian': {
+        'listeners': [
+            {'stage': 'PHASE_END_PLAY', 'optional': True,
+             'when': expr('EQ', SOURCE, OWNER),
+             'effects': [{'op': 'JIJIAN_MARK'}]},
+            {'stage': 'AFTER_CARD_MOVE', 'optional': True,
+             'persistent_rule': True,
+             'when': expr('JIJIAN_READY'),
+             'effects': [{'op': 'JIJIAN_HIT'}]},
+        ],
+    },
+    # 孔融 诤仁：有角色受到过伤害的回合结束时，可以令当前回合角色执行一项
+    # 本轮未被执行过的选项（交牌/弃牌令摸/花色交换）。
+    'ji.kongrong.zhengren': {
+        'listeners': [
+            {'stage': 'AFTER_DAMAGE', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'ZHENGREN_MARK'}]},
+            {'stage': 'TURN_END', 'optional': True,
+             'persistent_rule': True,
+             'when': expr('ZHENGREN_READY'),
+             'effects': [{'op': 'ZHENGREN'}]},
+        ],
+    },
+
     # 姜维 鼓进：锁定技，每名角色回合结束时，若本回合你未被其他角色使用牌
     # 指定为目标，获得2点谋略值；抵消他人对你使用的【杀】后获得2点。
     'ji.jiangwei.gujin': {

@@ -761,7 +761,155 @@ def qumou_prohibit(rt, w, ctx, sid, node):
     ctx['event'].cancelled = True
 
 
-EFFECTS = {'GUJIN_MARK_TARGET': gujin_mark_target,
+def _kongrong_state(w, owner):
+    return w.players[owner].character.skill_state.setdefault('kongrong', {})
+
+
+def jijian_mark(rt, w, ctx, sid, node):
+    """讥谏：出牌阶段结束时秘密标记一张基本牌或锦囊牌。"""
+    owner = ctx['owner']
+    pool = [uid for uid in w.cards_in(owner, '手牌')
+            if w.effective(uid, 'category', owner) in ('基本牌', '锦囊牌')]
+    if not pool:
+        return
+    uid = choose(w, ctx, sid, 'select_skill_card', candidates=pool,
+                 target=owner)
+    if uid not in pool:
+        raise RuleError('讥谏 requires one basic/trick hand card')
+    state = _kongrong_state(w, owner)
+    state['mark'] = uid
+
+
+def jijian_ready(w, ctx, args):
+    owner = ctx['owner']
+    state = _kongrong_state(w, owner)
+    uid = state.get('mark')
+    if not uid:
+        return False
+    if w.turn_state.get('actor') == owner:
+        return False
+    moved = list((ctx['event'].payload or {}).get('cards') or [])
+    return uid in moved and w.locate(uid)[0] == 'DISCARD_PILE'
+
+
+def jijian_hit(rt, w, ctx, sid, node):
+    """讥谏：标记牌于回合外进入弃牌堆时，对一名其他角色造成1点伤害。"""
+    owner = ctx['owner']
+    state = _kongrong_state(w, owner)
+    state['mark'] = None
+    others = [pid for pid in w.seat_order
+              if pid != owner and w.players[pid].alive]
+    if not others:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=others)
+    if target not in others:
+        raise RuleError('讥谏 requires an enumerated target')
+    w.damage(owner, target, 1, skill=sid)
+
+
+def zhengren_mark_damage(rt, w, ctx, sid, node):
+    owner = ctx['owner']
+    state = _kongrong_state(w, owner)
+    state['damaged_turn'] = w.turn_state['number']
+
+
+def zhengren_ready(w, ctx, args):
+    owner = ctx['owner']
+    state = _kongrong_state(w, owner)
+    return state.get('damaged_turn') == w.turn_state['number']
+
+
+def _zhengren_options(w, owner, actor):
+    used = _kongrong_state(w, owner).get('used_round') or {}
+    used_this = used.get(w.turn_state.get('round_number')) or []
+    options = []
+    if len(w.cards_in(actor, '手牌')) >= 2 and 1 not in used_this:
+        options.append({'mode': 1})
+    if len(w.cards_in_zones(actor, ['HAND', 'EQUIPMENT'])) >= 2 and 2 not in used_this:
+        options.append({'mode': 2})
+    if 3 not in used_this and w.cards_in(actor, '手牌') and \
+            any(w.players[pid].alive and w.cards_in(pid, '手牌')
+                for pid in w.players if pid != owner):
+        options.append({'mode': 3})
+    return options
+
+
+def zhengren(rt, w, ctx, sid, node):
+    """诤仁：有角色受到过伤害的回合结束时，令当前回合角色执行一项本轮未执行过的选项。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    actor = event.source or w.turn_state.get('actor')
+    state = _kongrong_state(w, owner)
+    state['damaged_turn'] = None
+    if actor is None or actor not in w.players:
+        return
+    candidates = [pid for pid in w.seat_order
+                  if pid not in (owner, actor) and w.players[pid].alive]
+    if not candidates:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=candidates)
+    if target not in candidates:
+        raise RuleError('诤仁 requires a non-turn character')
+    options = _zhengren_options(w, owner, actor)
+    if not options:
+        return
+    answer = choose(w, ctx, sid, 'choose_mode', options=options)
+    mode = answer.get('mode') if isinstance(answer, dict) else None
+    round_no = w.turn_state.get('round_number')
+    used = state.setdefault('used_round', {}).setdefault(round_no, [])
+    if mode == 1:
+        hand = list(w.cards_in(actor, '手牌'))
+        picked = choose(w, ctx, sid, 'select_cards', choice_owner=actor,
+                        target=target, candidates=hand, min=2, max=2)
+        cards = picked.get('cards') if isinstance(picked, dict) else None
+        if not isinstance(cards, list) or len(cards) != 2 or not set(cards) <= set(hand):
+            raise RuleError('诤仁 requires two cards to give')
+        w.move_cards(cards, Zone.HAND, target, reason='give', actor=actor,
+                     source_skill=sid)
+        used.append(1)
+    elif mode == 2:
+        pool = w.cards_in_zones(actor, ['HAND', 'EQUIPMENT'])
+        picked = choose(w, ctx, sid, 'select_cards', choice_owner=actor,
+                        target=actor, candidates=pool, min=2, max=2)
+        cards = picked.get('cards') if isinstance(picked, dict) else None
+        if not isinstance(cards, list) or len(cards) != 2 or not set(cards) <= set(pool):
+            raise RuleError('诤仁 requires two cards to discard')
+        w.move_cards(cards, Zone.DISCARD_PILE, None, reason='discard',
+                     actor=actor, source_skill=sid)
+        w.draw(target, 2, reason='zhengren')
+        used.append(2)
+    elif mode == 3:
+        actor_hand = list(w.cards_in(actor, '手牌'))
+        target_hand = list(w.cards_in(target, '手牌'))
+        if not actor_hand or not target_hand:
+            return
+        def _suit_count(pid, hand):
+            counts = {}
+            for uid in hand:
+                suit = w.effective(uid, 'suit', pid)
+                counts[suit] = counts.get(suit, 0) + 1
+            return counts
+        a_counts = _suit_count(actor, actor_hand)
+        t_counts = _suit_count(target, target_hand)
+        a_suit = max(a_counts, key=a_counts.get)
+        t_suit = min(t_counts, key=t_counts.get)
+        a_card = next(uid for uid in actor_hand
+                      if w.effective(uid, 'suit', actor) == a_suit)
+        t_card = next(uid for uid in target_hand
+                      if w.effective(uid, 'suit', target) == t_suit)
+        w.move_cards([a_card], Zone.HAND, target, reason='give', actor=actor,
+                     source_skill=sid)
+        w.move_cards([t_card], Zone.HAND, actor, reason='give', actor=target,
+                     source_skill=sid)
+        used.append(3)
+    else:
+        raise RuleError('诤仁 requires an available option')
+
+
+EFFECTS = {'JIJIAN_MARK': jijian_mark, 'JIJIAN_HIT': jijian_hit,
+           'ZHENGREN_MARK': zhengren_mark_damage,
+           'ZHENGREN': zhengren,
+           'GUJIN_MARK_TARGET': gujin_mark_target,
            'GUJIN_TURN_END': gujin_turn_end,
            'GUJIN_DODGE': gujin_dodge, 'QUMOU': qumou,
            'QUMOU_APPLY': qumou_apply, 'QUMOU_PROHIBIT': qumou_prohibit,
@@ -786,4 +934,6 @@ EXPRESSIONS = {'QINGSHI_READY': qingshi_ready,
                'YINREN_LEVEL': yinren_level,
                'DUOQUAN_MATCH': duoquan_match,
                'QUMOU_ACTIVE': qumou_active,
-               'QUMOU_LOCKED': qumou_locked}
+               'QUMOU_LOCKED': qumou_locked,
+               'JIJIAN_READY': jijian_ready,
+               'ZHENGREN_READY': zhengren_ready}

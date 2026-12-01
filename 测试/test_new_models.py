@@ -2048,3 +2048,45 @@ def test_qumou_three_buffed_then_locked():
     world.command("use_card", player="P1", uid=tricks[3], targets=["P1"])
     assert tricks[3] in world.cards_in("P1", "手牌")   # 三张用完后禁止使用
 
+
+
+KONGRONG_JI = "极/才/极孔融"
+
+
+def test_round33_model_installed():
+    model = json.loads((ROOT / "武将建模" / (KONGRONG_JI + ".source.json"))
+                       .read_text(encoding="utf-8"))
+    assert model["execution_status"] == "EXECUTABLE"
+    assert [s["name"] for s in model["skills"]] == ["讥谏", "诤仁"]
+    for skill in model["skills"]:
+        assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_jijian_marks_and_damages_on_discard():
+    world = setup(KONGRONG_JI)
+    sid = _sid(world, "P1", "讥谏")
+    card = next(uid for uid in world.cards_in("P1", "手牌")
+                if world.effective(uid, "category", "P1") in ("基本牌", "锦囊牌"))
+    world.command("end_phase",
+                  skill_choices={"P1:" + sid: [True, card]})
+    state = world.players["P1"].character.skill_state.get("kongrong") or {}
+    assert state.get("mark") == card
+    world.command("end_turn")
+    world.command("start_turn", player="P2")
+    p3_hp = world.players["P3"].hp
+    world.command("move_cards", uids=[card], zone="DISCARD_PILE",
+                  reason="discard", actor="P2",
+                  skill_choices={"P1:" + sid: [True, "P3"]})
+    assert world.players["P3"].hp == p3_hp - 1
+
+
+def test_zhengren_actor_discards_two_and_target_draws():
+    world = setup(KONGRONG_JI, phase=None)
+    sid = _sid(world, "P1", "诤仁")
+    world.command("damage", source="P2", target="P3", amount=1)
+    p1_hand = list(world.cards_in("P1", "手牌"))
+    p2_before = len(world.cards_in("P2", "手牌"))
+    world.command("end_turn",
+                  skill_choices={"P1:" + sid: [True, "P2", {"mode": 2},
+                                               {"cards": p1_hand[:2]}]})
+    assert len(world.cards_in("P2", "手牌")) == p2_before + 2
