@@ -250,6 +250,28 @@ class Game:
                        'guess': guess, 'actual': actual})
             if guess != actual:
                 self._apply_damage(player, target, 1, [], skill_id)
+        elif kind == 'discard_two_heal_two':
+            self._check_skill_once(seat, skill_id)
+            if len(cards) < 2:
+                raise RuleError('结姻需要弃置两张手牌')
+            for card_id in cards[:2]:
+                index = self.find_card(player, card_id)
+                if index < 0:
+                    raise RuleError(f'手里没有 {card_id}')
+                self.discard.append(player.hand.pop(index))
+            self._after_hand_lost(player)
+            candidates = [p for p in self.players if p.alive and p.hp < p.max_hp]
+            target = None
+            if target_seat is not None:
+                target = self.player(target_seat)
+            elif candidates:
+                target = min(candidates, key=lambda p: (p.hp, p.seat))
+            if target is not None:
+                heal = min(2, target.max_hp - target.hp)
+                target.hp += heal
+                self._log({'event': 'skill', 'seat': seat, 'skill': skill_id,
+                           'heal': target.seat, 'amount': heal,
+                           'hp': target.hp})
         elif kind == 'lose_hp_then_draw':
             self._check_skill_once(seat, skill_id)
             player.hp -= 1
@@ -451,6 +473,13 @@ class Game:
                            'seat': player.seat, 'draw': 1})
         if 'jushou' in skills:
             self._trigger('PhaseEnd', player, {})
+        if 'benghuai' in skills:
+            others = [p for p in self.players if p.alive and p.seat != player.seat]
+            if others and all(player.hp > p.hp for p in others):
+                player.hp -= 1
+                self._log({'event': 'trigger', 'skill': 'benghuai',
+                           'seat': player.seat, 'hp': player.hp})
+                self._check_death()
         skip_discard = ('keji' in skills
                         and self.slash_used_by_seat.get(player.seat, 0) == 0)
         limit = player.hp
@@ -743,8 +772,13 @@ class Game:
             self.slash_used_by_seat[seat] = self.slash_used_by_seat.get(seat, 0) + 1
             self._resolve_slash(player, self.player(target_seat))
         elif card_id == 'peach':
-            player.hp = min(player.max_hp, player.hp + 1)
-            self._log({'event': 'heal', 'seat': seat, 'hp': player.hp})
+            heal = 1
+            player_skills = self.skills_by_seat.get(player.seat) or {}
+            if 'jiuyuan' in player_skills and player.general.kingdom == 'wu':
+                heal += 1
+            player.hp = min(player.max_hp, player.hp + heal)
+            self._log({'event': 'heal', 'seat': seat, 'hp': player.hp,
+                       'amount': heal})
         elif card_id == 'ex_nihilo':
             for _ in range(2):
                 drawn = self._draw_one()
@@ -791,6 +825,21 @@ class Game:
                 self._log({'event': 'respond', 'seat': target.seat,
                            'card': used.to_dict()})
                 return True
+        # 护驾：主公技，向同队魏势力角色借一张【闪】
+        if 'hujia' in (self.skills_by_seat.get(target.seat) or {}):
+            for other in self.players:
+                if (other.alive and other.seat != target.seat
+                        and other.general.kingdom == 'wei'
+                        and other.team == target.team):
+                    for index, card in enumerate(other.hand):
+                        if card.card_id == 'jink':
+                            used = other.hand.pop(index)
+                            self.discard.append(used)
+                            self._after_hand_lost(other)
+                            self._log({'event': 'trigger', 'skill': 'hujia',
+                                       'seat': target.seat,
+                                       'from': other.seat})
+                            return True
         # 八卦阵：需要闪时判定，红色视为闪
         if any(card.card_id == 'eight_diagram' for card in target.equipment):
             reveal = self._draw_one()

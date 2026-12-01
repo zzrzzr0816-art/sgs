@@ -1052,3 +1052,65 @@ def test_jizhi_draws_after_trick():
     game.deck = [CardInstance('peach', 'heart', 9)]
     game.play_card(1, 'dismantlement', 2)
     assert len(actor.hand) == 1         # 用掉 1 张 + 集智摸 1 张
+
+
+def _game_with(generals, seed=211):
+    return Game(seed=seed, general_ids=generals)
+
+
+def test_jieyin_discards_two_heals_two():
+    game = _game_with(['sunshangxiang', 'guanyu', 'zhaoyun', 'luxun'])
+    game.grant_skill(1, 'jieyin')
+    game.phase = 'PLAY'
+    game.current = 1
+    player = game.player(1)
+    target = game.player(3)
+    target.hp = 2
+    player.hand = [CardInstance('peach', 'heart', 2),
+                   CardInstance('peach', 'heart', 3)]
+    game.use_active_skill(1, 'jieyin', cards=['peach', 'peach'],
+                          target_seat=3)
+    assert target.hp == 4
+    assert not player.hand
+
+
+def test_hujia_borrows_ally_jink():
+    game = _game_with(['caocao', 'guanyu', 'zhaoyun', 'xuchu'], seed=212)
+    game.grant_skill(1, 'hujia')
+    game.phase = 'PLAY'
+    game.current = 2
+    attacker = game.player(2)
+    target = game.player(1)      # 曹操（魏）被 2 号攻击
+    ally = game.player(4)        # 许褚（魏，同队）
+    target.hand = []
+    ally.hand = [CardInstance('jink', 'diamond', 3)]
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    hp_before = target.hp
+    game.play_card(2, 'slash', 1)
+    assert target.hp == hp_before        # 护驾借到闪
+    assert not ally.hand
+
+
+def test_jiuyuan_peach_heals_extra():
+    game = _game_with(['sunquan', 'guanyu', 'zhaoyun', 'luxun'], seed=213)
+    game.grant_skill(1, 'jiuyuan')
+    game.phase = 'PLAY'
+    game.current = 1
+    player = game.player(1)
+    player.hp = 2
+    player.hand = [CardInstance('peach', 'heart', 2)]
+    game.play_card(1, 'peach')
+    assert player.hp == 4                # 桃 +1，救援再 +1
+
+
+def test_benghuai_loses_hp_at_turn_end():
+    game = _game_with(['dongzhuo', 'guanyu', 'zhaoyun', 'luxun'], seed=214)
+    game.grant_skill(1, 'benghuai')
+    game.phase = 'PLAY'
+    game.current = 1
+    player = game.player(1)
+    player.hp = 4                        # 其他人 hp 更少
+    for seat in (2, 3, 4):
+        game.player(seat).hp = 2
+    game.end_turn()
+    assert player.hp == 3

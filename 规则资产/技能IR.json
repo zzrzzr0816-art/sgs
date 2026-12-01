@@ -426,8 +426,9 @@
    "effect": {
     "kind": "lord_guard_ask_others_jink"
    },
-   "description_zh": "主公技，当你需要使用或打出【闪】时，可令其他魏势力角色选择是否打出一张【闪】。",
-   "schema": "skill-ir/1"
+   "description_zh": "主公技，当你需要使用或打出【闪】时，可令其他魏势力角色打出一张【闪】。",
+   "schema": "skill-ir/1",
+   "source": "manual"
   },
   {
    "id": "tiandu",
@@ -493,15 +494,15 @@
    "name_zh": "救援",
    "type": "LOCKED",
    "timings": [
-    "Damaged"
+    "HpChanged"
    ],
    "frequency": "COMPULSORY",
    "effect": {
-    "kind": "lord_rescue_extra_heal",
-    "heal_delta": 1
+    "kind": "lord_rescue_extra_heal"
    },
    "description_zh": "主公技，其他吴势力角色对你使用【桃】时，你额外回复1点体力。",
-   "schema": "skill-ir/1"
+   "schema": "skill-ir/1",
+   "source": "manual"
   },
   {
    "id": "qingnang",
@@ -1780,16 +1781,16 @@
   {
    "id": "benghuai",
    "name_zh": "崩坏",
-   "type": "TRIGGER",
+   "type": "LOCKED",
    "timings": [
-    "PhaseStart"
+    "PhaseEnd"
    ],
-   "frequency": "NONE",
+   "frequency": "COMPULSORY",
    "effect": {
-    "kind": "auto_benghuai"
+    "kind": "lose_hp_if_not_lowest"
    },
-   "description_zh": "崩坏（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "锁定技，结束阶段，若你不是体力最少的角色，你失去1点体力。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {
@@ -5398,10 +5399,10 @@
    ],
    "frequency": "ONCE_PER_TURN",
    "effect": {
-    "kind": "auto_active_jieyin"
+    "kind": "discard_two_heal_two"
    },
-   "description_zh": "结姻（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "出牌阶段限一次，你可以弃置两张手牌，令一名已受伤角色回复2点体力。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {
