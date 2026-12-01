@@ -1,128 +1,17 @@
 {
-  "schema_version": "character-template/1.0",
+  "schema_version": "runtime-character/1.0",
   "template_id": "一将/将5/钟繇",
   "general_id": "annual.钟繇",
-  "display_name": "钟繇",
-  "package": "一将",
-  "category": "将5",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "UNCOMPILED",
+  "execution_status": "EXECUTABLE",
   "base_state": {
     "initial_hp": 3,
     "max_hp": 3,
     "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
     "gender": null,
-    "gender_evidence": null,
     "faction": null
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "一将",
-      "sub": "将5",
-      "name": "钟繇",
-      "hp": 3,
-      "max": 3,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/一将/将5/钟繇.txt",
-    "sha256": "7718d0d02e8c1550286ff188cdf9654bae21e4efcda8cf7a3606e25f51d25ab7",
-    "raw_text": "钟繇\r\n\r\n【活墨】 当你需要使用基本牌时（你本回合使用过的基本牌除外），你可以将一张黑色的非基本牌置于牌堆顶，视为使用此基本牌。\r\n【佐定】 当其他角色于其出牌阶段内使用黑桃牌指定目标后，若在此之前没有角色于此阶段内受到过伤害，则你可以令其中的一个目标摸一张牌。\r\n",
-    "evidence_status": "user_supplied"
-  },
   "skills": [
-    {
-      "skill_id": "annual.钟繇.skill_1",
-      "name": "活墨",
-      "source_text": "当你需要使用基本牌时（你本回合使用过的基本牌除外），你可以将一张黑色的非基本牌置于牌堆顶，视为使用此基本牌。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/一将/将5/钟繇.txt",
-          "source_sha256": "7718d0d02e8c1550286ff188cdf9654bae21e4efcda8cf7a3606e25f51d25ab7",
-          "line_start": 3
-        }
-      ],
-      "status": "UNCOMPILED",
-      "executable_ir": null,
-      "activation_type": null,
-      "timing": [],
-      "optional": null,
-      "priority": null,
-      "mechanism_candidates": [
-        "card_property",
-        "special_zone",
-        "card_move",
-        "response"
-      ],
-      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
-      "required_ir_fields": [
-        "activation",
-        "triggers",
-        "conditions",
-        "costs",
-        "targets",
-        "effects",
-        "usage_limits",
-        "duration",
-        "branches",
-        "choice_windows"
-      ],
-      "open_questions": [
-        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
-      ]
-    },
-    {
-      "skill_id": "annual.钟繇.skill_2",
-      "name": "佐定",
-      "source_text": "当其他角色于其出牌阶段内使用黑桃牌指定目标后，若在此之前没有角色于此阶段内受到过伤害，则你可以令其中的一个目标摸一张牌。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/一将/将5/钟繇.txt",
-          "source_sha256": "7718d0d02e8c1550286ff188cdf9654bae21e4efcda8cf7a3606e25f51d25ab7",
-          "line_start": 4
-        }
-      ],
-      "status": "UNCOMPILED",
-      "executable_ir": null,
-      "activation_type": null,
-      "timing": [],
-      "optional": null,
-      "priority": null,
-      "mechanism_candidates": [
-        "damage",
-        "response"
-      ],
-      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
-      "required_ir_fields": [
-        "activation",
-        "triggers",
-        "conditions",
-        "costs",
-        "targets",
-        "effects",
-        "usage_limits",
-        "duration",
-        "branches",
-        "choice_windows"
-      ],
-      "open_questions": [
-        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
-      ]
-    }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
-  }
+    {"skill_id":"annual.钟繇.skill_1","name":"活墨","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},{"event":"CARD_USE_END"}],"optional":true,"priority":0,"executable_ir":{"active":true,"cards":{"zones":["HAND"],"min":1,"max":1},"effects":[{"op":"HUOMO"}],"listeners":[{"stage":"CARD_USE_END","optional":false,"persistent_rule":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"HUOMO_TRACK"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW"],"bindings":{"cards":["cards"],"effects":["effects"]},"usage_limit":{"count":null,"scope":null}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"CARD_USE_END"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"ACTIVE_SELECTION","selector":{"zones":["HAND"],"min":1,"max":1},"mandatory":true,"ir_path":["cards"]}]}},
+    {"skill_id":"annual.钟繇.skill_2","name":"佐定","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"TARGET_CONFIRMED"},{"event":"AFTER_DAMAGE"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"TARGET_CONFIRMED","optional":true,"persistent_rule":true,"when":{"op":"ZUODING_READY","args":[]},"effects":[{"op":"ZUODING"}]},{"stage":"AFTER_DAMAGE","optional":false,"persistent_rule":true,"when":{"op":"EQ","args":[1,1]},"effects":[{"op":"ZUODING_MARK"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"TARGET_CONFIRMED"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"AFTER_DAMAGE"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
+  ]
 }

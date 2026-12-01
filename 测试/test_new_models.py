@@ -2090,3 +2090,51 @@ def test_zhengren_actor_discards_two_and_target_draws():
                   skill_choices={"P1:" + sid: [True, "P2", {"mode": 2},
                                                {"cards": p1_hand[:2]}]})
     assert len(world.cards_in("P2", "手牌")) == p2_before + 2
+
+
+ZHONGYAO = "一将/将5/钟繇"
+
+
+def test_round34_model_installed():
+    model = json.loads((ROOT / "武将建模" / (ZHONGYAO + ".source.json"))
+                       .read_text(encoding="utf-8"))
+    assert model["execution_status"] == "EXECUTABLE"
+    assert [s["name"] for s in model["skills"]] == ["活墨", "佐定"]
+    for skill in model["skills"]:
+        assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_zuoding_lets_target_draw():
+    world = setup(ZHONGYAO, phase=None)
+    sid = _sid(world, "P1", "佐定")
+    world.command("end_turn")
+    world.command("start_turn", player="P2")
+    world.command("start_phase", phase="PLAY")
+    slash = next(uid for uid, c in world.cards.items()
+                 if c.printed_name == "杀" and c.printed_suit == "spade")
+    world.command("move_cards", uids=[slash], zone="HAND", owner="P2")
+    p3_before = len(world.cards_in("P3", "手牌"))
+    world.command("use_card", player="P2", uid=slash, targets=["P3"],
+                  skill_choices={"P1:" + sid: [True, "P3"]})
+    while True:
+        pending = [x for x in world.response_windows if x.result is None]
+        if not pending:
+            break
+        world.command("respond", window_id=pending[0].window_id)
+    assert len(world.cards_in("P3", "手牌")) == p3_before + 1
+
+
+def test_huomo_black_card_to_top_as_slash():
+    world = setup(ZHONGYAO)
+    sid = _sid(world, "P1", "活墨")
+    card = next(uid for uid, c in world.cards.items()
+                if c.printed_suit in ("spade", "club")
+                and c.printed_name not in ("杀", "火杀", "雷杀", "桃", "酒", "闪"))
+    world.command("move_cards", uids=[card], zone="HAND", owner="P1")
+    p2_hp = world.players["P2"].hp
+    world.command("activate_skill", player="P1", skill="活墨", cards=[card],
+                  skill_choices={"P1:" + sid: [{"name": "杀"}, "P2"]})
+    if world.response_windows:
+        world.command("respond",
+                      window_id=world.response_windows[-1].window_id)
+    assert world.players["P2"].hp == p2_hp - 1

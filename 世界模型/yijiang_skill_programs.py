@@ -165,6 +165,33 @@ PROGRAMS = {
              'effects': [{'op': 'SHIFEI'}]},
         ],
     },
+    # 钟繇 佐定：其他角色出牌阶段使用黑桃牌指定目标后，若此阶段此前无伤害，
+    # 可以令其中一个目标摸一张牌。
+    'annual.zhongyao.zuoding': {
+        'listeners': [
+            {'stage': 'TARGET_CONFIRMED', 'optional': True,
+             'persistent_rule': True,
+             'when': expr('ZUODING_READY'),
+             'effects': [{'op': 'ZUODING'}]},
+            {'stage': 'AFTER_DAMAGE', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'ZUODING_MARK'}]},
+        ],
+    },
+    # 钟繇 活墨：将一张黑色非基本牌置于牌堆顶，视为使用一张本回合未用过的
+    # 基本牌（仅出牌阶段主动发动，响应窗口转化记为简化项）。
+    'annual.zhongyao.huomo': {
+        'active': True,
+        'cards': {'zones': ['HAND'], 'min': 1, 'max': 1},
+        'effects': [{'op': 'HUOMO'}],
+        'listeners': [
+            {'stage': 'CARD_USE_END', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', SOURCE, OWNER),
+             'effects': [{'op': 'HUOMO_TRACK'}]},
+        ],
+    },
     # 刘表 自守：摸牌阶段，可以多摸三张牌；若如此做，本回合使用牌不能选择
     # 其他角色为目标。
     'annual.liubiao.zishou': {

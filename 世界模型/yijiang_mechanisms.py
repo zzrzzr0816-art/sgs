@@ -1222,6 +1222,111 @@ def zongshi(rt, w, ctx, sid, node):
                          actor=owner, source_skill=sid)
 
 
+def _zhongyao_state(w, owner):
+    return w.players[owner].character.skill_state.setdefault('zhongyao', {})
+
+
+def zuoding_ready(w, ctx, args):
+    owner = ctx['owner']
+    event = ctx['event']
+    source = getattr(event, 'source', None)
+    if source in (None, owner):
+        return False
+    if w.phase_state.get('phase') != 'PLAY':
+        return False
+    view = (event.payload or {}).get('card_view') or {}
+    if view.get('suit') != 'spade':
+        return False
+    state = _zhongyao_state(w, owner)
+    return state.get('damage_phase') != w.phase_state.get('number')
+
+
+def zuoding(rt, w, ctx, sid, node):
+    """佐定：其他角色出牌阶段使用黑桃牌指定目标后（此阶段此前无伤害），
+    可以令其中一个目标摸一张牌。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    use_id = (event.payload or {}).get('use_id')
+    use_event = next((e for e in w.events if e.event_id == use_id), None)
+    targets = list((use_event.payload.get('targets') or [])) if use_event else []
+    if not targets:
+        targets = [getattr(event, 'target', None)]
+    targets = [pid for pid in targets if pid in w.players and w.players[pid].alive]
+    if not targets:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=targets)
+    if target not in targets:
+        raise RuleError('佐定 requires one of the card targets')
+    w.draw(target, 1, reason='zuoding')
+
+
+def zuoding_mark_damage(rt, w, ctx, sid, node):
+    owner = ctx['owner']
+    state = _zhongyao_state(w, owner)
+    state['damage_phase'] = w.phase_state.get('number')
+
+
+def huomo_track(rt, w, ctx, sid, node):
+    owner = ctx['owner']
+    view = (ctx['event'].payload or {}).get('card_view') or {}
+    if view.get('category') != '基本牌':
+        return
+    state = _zhongyao_state(w, owner)
+    if state.get('turn') != w.turn_state['number']:
+        state['turn'] = w.turn_state['number']
+        state['used_basic'] = []
+    name = view.get('name')
+    if name and name not in state['used_basic']:
+        state['used_basic'].append(name)
+
+
+def huomo(rt, w, ctx, sid, node):
+    """活墨：将一张黑色非基本牌置于牌堆顶，视为使用一张本回合未用过的基本牌。"""
+    owner = ctx['owner']
+    cards = list(ctx['args'].get('cards') or [])
+    if len(cards) != 1:
+        raise RuleError('活墨 requires exactly one card')
+    uid = cards[0]
+    if w.locate(uid)[:2] != ('HAND', owner):
+        raise RuleError('活墨 requires an own hand card')
+    category = w.effective(uid, 'category', owner)
+    if category in ('基本牌',) or w.effective(uid, 'color', owner) != 'black':
+        raise RuleError('活墨 requires a black non-basic card')
+    state = _zhongyao_state(w, owner)
+    used = list(state.get('used_basic') or []
+                ) if state.get('turn') == w.turn_state['number'] else []
+    pool = [name for name in ('杀', '火杀', '雷杀', '桃', '酒')
+            if name not in used]
+    if not pool:
+        raise RuleError('活墨 has no unused basic card name')
+    answer = choose(w, ctx, sid, 'choose_mode',
+                    options=[{'name': name} for name in pool])
+    name = answer.get('name') if isinstance(answer, dict) else None
+    if name not in pool:
+        raise RuleError('活墨 requires an unused basic card name')
+    w.move_cards([uid], Zone.DRAW_PILE, None, top=True,
+                 reason='huomo_top', actor=owner, source_skill=sid)
+    virtual = w.virtual_card(name, [])
+    virtual.update(source_skill=sid, category='基本牌',
+                   rank_verification='pending')
+    targets = []
+    if name in ('杀', '火杀', '雷杀'):
+        candidates = [pid for pid in w.seat_order
+                      if pid != owner and w.players[pid].alive]
+        if candidates:
+            pick = choose(w, ctx, sid, 'select_player', candidates=candidates)
+            if pick in candidates:
+                targets = [pick]
+    previous = getattr(w, '_active_skill_use_permission', None)
+    w._active_skill_use_permission = {'owner': owner, 'skill_id': sid,
+                                      'name': name,
+                                      'authorized_stage': 'SKILL_REQUEST'}
+    try:
+        w.use_card(owner, virtual, targets)
+    finally:
+        w._active_skill_use_permission = previous
+
+
 EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base,
            'JUECE_BASE': juece_base, 'MIEJI_BASE': miejie_base,
            'PINGKOU_BASE': pingkou_base, 'YANYU_REFORGE': yanyu_reforge,
@@ -1244,13 +1349,16 @@ EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base,
            'JIANYING_TRACK': jianying_track, 'JIANYING_SUIT': jianying_suit,
            'JIANYING_APPLY': jianying_apply, 'SHIBEI': shibei,
            'QIAOSHUO': qiaoshuo, 'QIAOSHUO_PROHIBIT': qiaoshuo_prohibit,
-           'ZONGSHI': zongshi}
+           'ZONGSHI': zongshi, 'ZUODING': zuoding,
+           'ZUODING_MARK': zuoding_mark_damage,
+           'HUOMO_TRACK': huomo_track, 'HUOMO': huomo}
 EXPRESSIONS = {'ANY_OTHER_NO_HAND': any_other_no_hand,
                'NOT_MAX_HAND': not_max_hand,
                'ZISHOU_TARGETS': zishou_targets,
                'ZONGSHI_HAND_BONUS': zongshi_hand_bonus,
                'ZONGSHI_SLASH_BONUS': zongshi_slash_bonus,
                'JIGONG_ACTIVE': jigong_active,
+               'ZUODING_READY': zuoding_ready,
                'ZHANJUE_READY': zhanjue_ready,
                'QINWANG_WINDOW': qinwang_window,
                'JIANYING_MATCH': jianying_match,
