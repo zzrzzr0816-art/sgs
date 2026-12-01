@@ -261,3 +261,62 @@ def test_yanyu_reforge_and_reward():
     world.command("end_phase",
                   skill_choices={"P1:" + sid: [True, "P2"]})
     assert len(world.cards_in("P2", "手牌")) == p2_before + 1
+
+
+CAIFUREN = "一将/将4/蔡夫人"
+ZHONGHUI = "一将/将2/钟会"
+
+
+def _sid(world, pid, name):
+    return next(skill["skill_id"] for skill in
+                world.templates[world.players[pid].character.template_id]["skills"]
+                if skill["name"] == name)
+
+
+def test_caifuren_zhonghui_models_installed():
+    for tid, names in ((CAIFUREN, ["窃听", "献州"]),
+                       (ZHONGHUI, ["权计", "自立", "排异"])):
+        model = json.loads((ROOT / "武将建模" / (tid + ".source.json"))
+                           .read_text(encoding="utf-8"))
+        assert model["execution_status"] == "EXECUTABLE"
+        assert [s["name"] for s in model["skills"]] == names
+        for skill in model["skills"]:
+            assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_qieting_gains_hand_card_when_no_damage():
+    world = setup(CAIFUREN)
+    sid = _sid(world, "P1", "窃听")
+    world.command("end_phase")
+    world.command("end_turn")                     # P1 自己的回合结束不触发
+    world.command("start_turn", player="P2")
+    before = len(world.cards_in("P1", "手牌"))
+    world.command("end_turn",
+                  skill_choices={"P1:" + sid: [True, {"mode": 1}]})
+    assert len(world.cards_in("P1", "手牌")) == before + 1
+
+
+def test_xianzhou_heals_owner():
+    world = setup(CAIFUREN)
+    equip = [pick(world, "仁王盾"), pick(world, "青釭剑")]
+    world.command("move_cards", uids=equip, zone="EQUIPMENT", owner="P1")
+    world.players["P1"].hp = 2
+    sid = _sid(world, "P1", "献州")
+    world.command("activate_skill", player="P1", skill="献州", target="P2",
+                  skill_choices={"P2:" + sid: [{"mode": 1}]})
+    assert world.players["P1"].hp == 3          # 回复2但上限为3
+    assert not world.cards_in("P1", "装备区的牌")
+
+
+def test_quanji_draws_and_stores_quan():
+    world = setup(ZHONGHUI)
+    sid = _sid(world, "P1", "权计")
+    hand = world.cards_in("P1", "手牌")
+    assert hand
+    before = len(hand)
+    world.command("damage", source="P2", target="P1", amount=1,
+                  skill_choices={"P1:" + sid: [True, hand[0]]})
+    assert len(world.cards_in("P1", "手牌")) == before   # 摸1后置1
+    state = world.players["P1"].character.skill_state.get("quan") or {}
+    assert state.get("cards")
+    assert world.standard_runtime.query(world, "hand_limit", "P1", 3) >= 4

@@ -42,6 +42,45 @@ PROGRAMS = {
         'target': {'other': True},
         'effects': [{'op': 'MIEJI_BASE'}],
     },
+    # 蔡夫人 窃听（一将基础版）：其他角色回合结束时，若其本回合未对另一名角色
+    # 造成过伤害，可以三选一：获得其一张手牌/获得其装备区一张牌/摸一张牌。
+    'annual.caifuren.qieting': {
+        'listeners': [
+            {'stage': 'AFTER_DAMAGE', 'optional': False, 'persistent_rule': True,
+             'when': expr('NE', SOURCE, TARGET),
+             'effects': [{'op': 'QIETING_BASE_MARK'}]},
+            {'stage': 'TURN_END', 'optional': True, 'persistent_rule': True,
+             'when': expr('AND', expr('NE', SOURCE, OWNER),
+                          expr('NE', SOURCE, None)),
+             'effects': [{'op': 'QIETING_BASE'}]},
+        ],
+    },
+    # 蔡夫人 献州（一将基础版）：限定技，交给其他角色装备区所有牌，
+    # 然后其选择令你回复X体力或分配X点伤害。
+    'annual.caifuren.xianzhou': {
+        'active': True, 'limited': True, 'limit': 1, 'limit_scope': 'MATCH',
+        'target': {'other': True},
+        'effects': [{'op': 'XIANZHOU_BASE'}],
+    },
+    # 钟会 权计（一将基础版）：每当你受到1点伤害后，可以摸一张牌并将一张手牌
+    # 置于武将牌上称为“权”；你的手牌上限+X（X为权的数量）。
+    'annual.zhonghui.quanji': {
+        'listeners': [
+            {'stage': 'AFTER_DAMAGE', 'optional': True,
+             'when': expr('AND', expr('EQ', TARGET, OWNER),
+                          expr('GT', {'ref': 'event.payload.final_amount'}, 0)),
+             'effects': [{'op': 'QUANJI'}]},
+        ],
+        'queries': [{'property': 'hand_limit', 'operation': 'ADD',
+                     'value': {'op': 'QUAN_COUNT'}}],
+    },
+    # 钟会 自立：觉醒技，准备阶段若权>=3，减1点体力上限，回复1或摸2，然后获得排异。
+    'annual.zhonghui.zili': {
+        'stage': 'PHASE_START_PREPARE', 'optional': False,
+        'when': expr('AND', expr('EQ', SOURCE, OWNER),
+                     expr('GE', {'op': 'QUAN_COUNT'}, 3)),
+        'effects': [{'op': 'ZILI', 'skill': 'annual.钟会.skill_3'}],
+    },
     # 朱桓 平寇（一将基础版）：回合结束后，对至多X名其他角色各造成1点伤害
     # （X为本回合跳过的阶段数）；与界版相比不获得装备牌。
     'annual.zhuhuan.pingkou': {
