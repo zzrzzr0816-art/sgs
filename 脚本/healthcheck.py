@@ -153,6 +153,26 @@ def check_soak(frames_limit=120):
            f'p95={p95:.0f}ms dry_ok={dry_ok}/{dry_attempts}')
 
 
+def check_replay(frames=180):
+    """离线回放：识别→决策→dry-run 执行，必须 0 异常、执行 100% 成功。"""
+    try:
+        proc = subprocess.run([sys.executable, '-X', 'utf8',
+                               r'脚本/replay_actions.py', '--frames', str(frames)],
+                              cwd=str(ROOT), capture_output=True, timeout=900,
+                              text=True, encoding='utf-8', errors='ignore')
+    except subprocess.TimeoutExpired:
+        record('replay', False, 'timeout')
+        return
+    text = proc.stdout or ''
+    ok_line = next((line for line in text.splitlines()
+                    if 'dry-run 成功' in line), '')
+    error_line = next((line for line in text.splitlines()
+                       if line.startswith('异常:')), '')
+    ok = (proc.returncode == 0 and '成功率 100%' in ok_line
+          and '异常: 0' in error_line)
+    record('replay', ok, ok_line.strip()[:110] or text.strip()[-110:])
+
+
 def check_hygiene():
     base = ROOT / '对局记录'
     sessions = [p for p in base.iterdir() if p.is_dir()] if base.exists() else []
@@ -175,6 +195,7 @@ def main():
     check_tests()
     check_engine()
     check_soak(args.frames)
+    check_replay(max(60, args.frames * 2))
     check_hygiene()
     failed = [name for name, ok, _ in RESULT if not ok]
     print('\n===== 健康检查结果 =====')
