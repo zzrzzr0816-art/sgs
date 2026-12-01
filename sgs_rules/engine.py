@@ -28,7 +28,9 @@ DECK_RECIPE = {
     'slash': 30, 'jink': 15, 'peach': 8, 'duel': 3, 'ex_nihilo': 4,
     'snatch': 2, 'dismantlement': 3, 'savage_assault': 3,
     'archery_attack': 1, 'god_salvation': 2,
+    'indulgence': 3, 'supply_shortage': 2, 'lightning': 2,
 }
+JUDGE_CARDS = {'indulgence', 'supply_shortage', 'lightning'}
 AOE_REQUIRED_RESPONSE = {'savage_assault': 'slash', 'archery_attack': 'jink'}
 
 # 武器攻击范围（装备 id -> range）
@@ -64,6 +66,7 @@ class Player:
     max_hp: int
     hand: list = field(default_factory=list)
     equipment: list = field(default_factory=list)
+    judge: list = field(default_factory=list)
     alive: bool = True
     skills: list = field(default_factory=list)
 
@@ -72,6 +75,7 @@ class Player:
                 'hp': self.hp, 'max_hp': self.max_hp,
                 'hand': [c.to_dict() for c in self.hand],
                 'equipment': [c.to_dict() for c in self.equipment],
+                'judge': [c.to_dict() for c in self.judge],
                 'alive': self.alive}
 
 
@@ -310,11 +314,33 @@ class Game:
         self.slash_used_turn = 0
         self.skills_used_turn = set()
         self._slash_bonus = {}
+        self._skip_play = False
+        skip_draw = False
+        # 判定阶段
+        for judge_card in list(player.judge):
+            reveal = self._draw_one()
+            player.judge.remove(judge_card)
+            if judge_card is not None:
+                self.discard.append(judge_card)
+            if reveal is not None:
+                self.discard.append(reveal)
+            suit = reveal.suit if reveal is not None else None
+            rank = reveal.rank if reveal is not None else 0
+            self._log({'event': 'judge', 'seat': player.seat,
+                       'card': judge_card.card_id if judge_card else None,
+                       'reveal': reveal.to_dict() if reveal else None})
+            if judge_card.card_id == 'indulgence' and suit != 'heart':
+                self._skip_play = True
+            elif judge_card.card_id == 'supply_shortage' and suit != 'club':
+                skip_draw = True
+            elif judge_card.card_id == 'lightning' and suit == 'spade' and 2 <= rank <= 9:
+                self._apply_damage(None, player, 3, [], 'lightning')
         self.phase = 'DRAW'
-        for _ in range(2):
-            card = self._draw_one()
-            if card is not None:
-                player.hand.append(card)
+        if not skip_draw:
+            for _ in range(2):
+                card = self._draw_one()
+                if card is not None:
+                    player.hand.append(card)
         self._log({'event': 'turn_start', 'turn': self.turn, 'seat': player.seat,
                    'hand': len(player.hand)})
         self.phase = 'PLAY'
@@ -455,10 +481,18 @@ class Game:
         if card_id == 'slash':
             self._check_slash_limit(player)
         card = player.hand.pop(index)
+        self._after_hand_lost(player)
+        if card_id in JUDGE_CARDS:
+            if target_seat is None:
+                raise RuleError(f'{card_id} 需要目标')
+            target = self.player(target_seat)
+            target.judge.append(card)
+            self._log({'event': 'play', 'seat': seat, 'card': card.to_dict(),
+                       'target': target_seat, 'judge': True})
+            return {'ok': True, 'digest': self.digest()}
         self.discard.append(card)
         self._log({'event': 'play', 'seat': seat, 'card': card.to_dict(),
                    'target': target_seat})
-        self._after_hand_lost(player)
         if card_id == 'slash':
             if target_seat is None:
                 raise RuleError('杀需要目标')
@@ -733,6 +767,10 @@ class Game:
         guard = 0
         while self.phase != 'FINISHED' and self.turn <= max_turns and guard < max_turns * 20:
             guard += 1
+            if getattr(self, '_skip_play', False):
+                self._skip_play = False
+                self.end_turn()
+                continue
             action = policy(self)
             if action is None or action[0] == 'end':
                 self.end_turn()

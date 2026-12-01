@@ -463,3 +463,57 @@ def test_zhongyi_heals_ally():
     target.hand = []
     game.play_card(1, 'slash', 2)
     assert ally.hp == 3               # 忠义治疗友方
+
+
+def _judge_game(judge_id, reveal_card, seed=101):
+    game = _fixed_game(seed=seed)
+    player = game.player(1)
+    player.judge = [CardInstance(judge_id, 'spade', 1)]
+    game.deck = [reveal_card]
+    game.current = 1
+    return game, player
+
+
+def test_indulgence_skips_play_phase():
+    game, player = _judge_game('indulgence',
+                               CardInstance('slash', 'spade', 5))
+    hand_before = len(player.hand)
+    game.start_turn()
+    assert game._skip_play is True
+    # 乐不思蜀判定为黑桃：跳过出牌阶段，但仍摸牌
+    assert len(player.hand) == hand_before + 2
+
+
+def test_indulgence_heart_does_not_skip():
+    game, player = _judge_game('indulgence',
+                               CardInstance('peach', 'heart', 5))
+    game.start_turn()
+    assert game._skip_play is False
+
+
+def test_supply_shortage_skips_draw():
+    game, player = _judge_game('supply_shortage',
+                               CardInstance('slash', 'spade', 5))
+    hand_before = len(player.hand)
+    game.start_turn()
+    assert len(player.hand) == hand_before   # 兵粮寸断：不摸牌
+
+
+def test_lightning_judges_damage():
+    game, player = _judge_game('lightning',
+                               CardInstance('slash', 'spade', 5))
+    hp_before = player.hp
+    game.start_turn()
+    assert player.hp == hp_before - 3
+
+
+def test_judge_card_goes_to_judge_zone():
+    game = _fixed_game(seed=102)
+    game.phase = 'PLAY'
+    game.current = 1
+    player = game.player(1)
+    player.hand = [CardInstance('indulgence', 'spade', 3)]
+    target = game.player(2)
+    game.play_card(1, 'indulgence', 2)
+    assert any(c.card_id == 'indulgence' for c in target.judge)
+    assert not any(c.card_id == 'indulgence' for c in game.discard)
