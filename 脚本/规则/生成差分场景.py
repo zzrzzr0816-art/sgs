@@ -27,16 +27,26 @@ def face(row: dict) -> dict:
     return {'name': row['name'], 'suit': int(row['suit']), 'number': int(row['number'])}
 
 
+FILLER_NAMES = ('桃', '酒', '过河拆桥', '顺手牵羊', '无中生有', '五谷丰登',
+                '铁索连环', '乐不思蜀', '兵粮寸断', '闪电')
+
+
 def build_hands(probe: list[dict], scene: dict, trans: dict) -> dict:
-    """从本局牌堆中挑出合法起手牌面（牌面 name 用中文，额外记录 card_id 供自研引擎）。"""
+    """从本局牌堆挑合法起手：动作牌 + 响应牌（若场景需要）+ 无干扰填充牌。
+
+    填充牌刻意避开 闪/杀，避免我们的引擎被手牌里的意外响应干扰；
+    场景需要的响应牌（如目标手里的闪）单独精确放入对应座位。
+    """
     pool = [dict(row) for row in probe]
     used: set[int] = set()
+    zh_to_en = {str(value): str(key) for key, value in (trans or {}).items()
+                if isinstance(value, str)}
 
-    def take(name_en: str | None = None) -> dict | None:
+    def take_by_name(name_en: str | None):
         for row in pool:
             if row.get('id') in used:
                 continue
-            if name_en is not None and row.get('name') != name_en:
+            if name_en is not None and str(row.get('name')) != name_en:
                 continue
             used.add(row['id'])
             zh = trans.get(str(row['name']), str(row['name']))
@@ -44,60 +54,73 @@ def build_hands(probe: list[dict], scene: dict, trans: dict) -> dict:
                     'suit': int(row['suit']), 'number': int(row['number'])}
         return None
 
-    hands: dict[int, list[dict]] = {}
+    hands: dict[int, list[dict]] = {1: [], 2: [], 3: [], 4: []}
+    # 1) 动作牌（固定给 seat1）
+    action_en = scene['action'].get('card_id') or 'slash'
+    action_card = take_by_name(action_en) or take_by_name(None)
+    hands[1].append(action_card)
+    scene['action'].update({'name': action_card['name'],
+                            'card_id': action_card['card_id'],
+                            'suit': action_card['suit'],
+                            'number': action_card['number']})
+    # 2) 场景响应牌（如目标手里的闪）
+    response = scene.get('response')
+    if response:
+        resp_en = response.get('card_id') or 'jink'
+        resp_card = take_by_name(resp_en)
+        if resp_card:
+            hands[int(response['seat'])].append(resp_card)
+            response.update({'name': resp_card['name'],
+                             'card_id': resp_card['card_id'],
+                             'suit': resp_card['suit'],
+                             'number': resp_card['number']})
+    # 3) 无干扰填充
     for seat in (1, 2, 3, 4):
-        count = DEAL_COUNTS[seat]
-        cards = []
-        if seat == 1:
-            wanted_en = scene['action'].get('card_id') or 'slash'
-            picked = take(wanted_en) or take()
-            cards.append(picked)
-            scene['action']['name'] = picked['name']
-            scene['action']['card_id'] = picked['card_id']
-            scene['action']['suit'] = picked['suit']
-            scene['action']['number'] = picked['number']
-        while len(cards) < count:
-            picked = take()
-            if picked is None:
+        while len(hands[seat]) < DEAL_COUNTS[seat]:
+            filler = None
+            for name in FILLER_NAMES:
+                filler = take_by_name(zh_to_en.get(name))
+                if filler:
+                    break
+            if filler is None:
+                filler = take_by_name(None)
+            if filler is None:
                 break
-            cards.append(picked)
-        hands[seat] = cards
+            hands[seat].append(filler)
     return hands
-
-
 def settle(client, scene: dict, max_rounds: int = 10) -> list[dict]:
-    """处理动作后的所有响应窗口：目标出闪/不出；出牌请求保留（表示已回到出牌阶段）。"""
+    """处理动作后的所有响应窗口：目标出闪/不出（submit_input 驱动影子请求）。"""
     handled = []
     for _ in range(max_rounds):
         pending = client.call('pending_request')['result']
         requests = pending.get('requests') or []
         if not requests:
             break
-        acted = False
-        for request in requests:
-            seat = int(request.get('seat'))
-            command = str(request.get('command') or '')
-            if command == 'PlayCard':
-                continue  # 出牌阶段的请求：不是响应窗口
-            response = scene.get('response')
-            if (response and int(response['seat']) == seat
-                    and command in ('AskForUseCard', 'AskForCard')):
-                res = client.call('force_respond', seat=seat, card=face(response),
-                                  evidence_frame=1)['result']
-                handled.append({'action': 'respond', 'seat': seat,
-                                'ok': bool(res.get('ok')), 'error': res.get('error')})
-                acted = True
+        request = None
+        for row in requests:
+            if str(row.get('command') or '') != 'PlayCard':
+                request = row
                 break
-            res = client.call('abort_pending', seat=seat, max_rounds=8)['result']
-            aborted = int(res.get('aborted') or 0)
-            handled.append({'action': 'abort', 'seat': seat,
-                            'ok': bool(res.get('ok')), 'aborted': aborted})
-            acted = True
-            if aborted == 0:
-                # abort 无效（响应请求未被消掉）：直接收尾，避免死循环刷请求
-                return handled + [{'action': 'abort_ineffective', 'seat': seat}]
+        if request is None:
             break
-        if not acted:
+        seat = int(request.get('seat'))
+        command = str(request.get('command') or '')
+        response = scene.get('response')
+        if (response and int(response['seat']) == seat
+                and command in ('AskForUseCard', 'AskForCard')):
+            res = client.call('submit_input', seat=seat,
+                              input={'reply': 'card', 'card': face(response),
+                                     'targets': []})['result']
+            handled.append({'action': 'respond', 'seat': seat,
+                            'ok': bool(res.get('ok')), 'error': res.get('error')})
+        else:
+            res = client.call('submit_input', seat=seat,
+                              input={'reply': 'cancel'})['result']
+            handled.append({'action': 'cancel', 'seat': seat,
+                            'ok': bool(res.get('ok')), 'error': res.get('error')})
+        if not handled[-1].get('ok'):
+            handled.append({'action': 'settle_ineffective', 'seat': seat,
+                            'error': handled[-1].get('error')})
             break
     return handled
 
