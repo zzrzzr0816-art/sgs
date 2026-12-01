@@ -766,3 +766,65 @@ def test_qinguo_virtual_slash_and_equip_heal():
                       window_id=world.response_windows[-1].window_id)
     assert world.players["P2"].hp == p2_hp - 1
     assert world.players["P1"].hp >= 2       # 装备数==体力后回复
+
+
+LIUYAN = "万象/震/刘焉"
+ZHANGYI = "万象/震/张翼"
+
+
+def test_round12_models_installed():
+    for tid, names in ((LIUYAN, ["图射", "立牧"]),
+                       (ZHANGYI, ["执义"])):
+        model = json.loads((ROOT / "武将建模" / (tid + ".source_json"))
+                           .read_text(encoding="utf-8")) if False else json.loads(
+            (ROOT / "武将建模" / (tid + ".source.json")).read_text(encoding="utf-8"))
+        assert model["execution_status"] == "EXECUTABLE"
+        assert [s["name"] for s in model["skills"]] == names
+        for skill in model["skills"]:
+            assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_tuse_draws_when_no_basic_hand():
+    world = setup(LIUYAN)
+    sid = _sid(world, "P1", "图射")
+    if world.cards_in("P1", "手牌"):
+        world.command("move_cards", uids=world.cards_in("P1", "手牌"),
+                      zone="DISCARD_PILE", reason="discard")
+    trick = next(uid for uid, c in world.cards.items()
+                 if c.printed_name in ("过河拆桥", "顺手牵羊", "决斗"))
+    world.command("move_cards", uids=[trick], zone="HAND", owner="P1")
+    before = len(world.cards_in("P1", "手牌"))
+    world.command("use_card", player="P1", uid=trick, targets=["P2"],
+                  skill_choices={"P1:" + sid: [True]})
+    assert len(world.cards_in("P1", "手牌")) >= before   # 摸牌补回
+
+
+def test_limu_self_judge_and_recover():
+    world = setup(LIUYAN)
+    world.players["P1"].hp = 2
+    diamond = next(uid for uid, c in world.cards.items()
+                   if c.printed_suit == "diamond" and c.printed_name != "闪")
+    world.command("move_cards", uids=[diamond], zone="HAND", owner="P1")
+    hp_before = world.players["P1"].hp
+    world.command("activate_skill", player="P1", skill="立牧", cards=[diamond])
+    assert world.players["P1"].hp == hp_before + 1
+    assert world.cards_in("P1", "判定区的牌")
+    assert world.standard_runtime.query(world, "trick_distance_unlimited",
+                                        "P1", False) is True
+
+
+def test_zhiyi_tracks_basic_and_draws_option():
+    world = setup(ZHANGYI)
+    sid = _sid(world, "P1", "执义")
+    slash = next(uid for uid, c in world.cards.items()
+                 if c.printed_name == "杀")
+    world.command("move_cards", uids=[slash], zone="HAND", owner="P1")
+    world.command("use_card", player="P1", uid=slash, targets=["P2"])
+    if world.response_windows:
+        world.command("respond",
+                      window_id=world.response_windows[-1].window_id)
+    before = len(world.cards_in("P1", "手牌"))
+    world.command("end_phase")
+    world.command("start_phase", phase="FINISH",
+                  skill_choices={"P1:" + sid: [{"mode": 2}]})
+    assert len(world.cards_in("P1", "手牌")) == before + 1

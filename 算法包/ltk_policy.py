@@ -244,8 +244,15 @@ class View:
         p = min(0.95, stock / total * scale)
         return 1.0 - (1.0 - p) ** hand_count
 
+    def focus_target(self):
+        """团队集火目标：敌人中血量最低、座次价值最高者。"""
+        if not self.enemies:
+            return None
+        return min(self.enemies,
+                   key=lambda s: (int((self.players.get(s) or {}).get('hp') or 0),
+                                  -self.seat_value(s)))
+
     def rescue_prob(self, seat):
-        """目标被队友救回的概率（按队友手牌数与桃的剩余量估）。"""
         team = (self.players.get(seat) or {}).get('team')
         mates = [s for s, p in self.players.items()
                  if p.get('team') == team and s != seat and p.get('alive', True)]
@@ -510,6 +517,8 @@ class Policy:
             p_resp = 0.0
         arch = view.archetype(target)
         priority = threat_of(arch) + 0.4 * view.seat_value(target)
+        if view.focus_target() == target:
+            priority += 0.8
         risk = view.damage_risk(target) + view.target_risk(target)
         value = HP_VALUE * profile.damage * (1 - p_resp) - risk + priority
         hp = int(player.get('hp') or 0)
