@@ -365,6 +365,21 @@ class Game:
         self._drunk = {}
         self._skip_play = False
         skip_draw = False
+        # 洛神：准备阶段连续判定，黑色牌收入手牌，红色停止
+        if 'luoshen' in (self.skills_by_seat.get(player.seat) or {}):
+            for _ in range(10):
+                reveal = self._draw_one()
+                if reveal is None:
+                    break
+                if reveal.suit in ('spade', 'club'):
+                    player.hand.append(reveal)
+                    self._log({'event': 'trigger', 'skill': 'luoshen',
+                               'seat': player.seat, 'gain': reveal.to_dict()})
+                else:
+                    self.discard.append(reveal)
+                    self._log({'event': 'trigger', 'skill': 'luoshen',
+                               'seat': player.seat, 'stop': reveal.to_dict()})
+                    break
         # 判定阶段
         for judge_card in list(player.judge):
             reveal = self._draw_one()
@@ -667,6 +682,20 @@ class Game:
         self._log({'event': 'chain', 'seat': target.seat, 'chained': target.chained})
 
     def play_card(self, seat: int, card_id: str, target_seat: int | None = None) -> dict:
+        result = self._play_card_impl(seat, card_id, target_seat)
+        if (card_id in TRICK_IDS and not result.get('nullified')
+                and not result.get('blocked')):
+            player = self.player(seat)
+            if 'jizhi' in (self.skills_by_seat.get(seat) or {}):
+                drawn = self._draw_one()
+                if drawn is not None:
+                    player.hand.append(drawn)
+                self._log({'event': 'trigger', 'skill': 'jizhi',
+                           'seat': seat, 'draw': 1})
+        return result
+
+    def _play_card_impl(self, seat: int, card_id: str,
+                        target_seat: int | None = None) -> dict:
         if self.phase != 'PLAY' or self.current != seat:
             raise RuleError('不是该玩家的出牌阶段')
         player = self.player(seat)
@@ -690,6 +719,13 @@ class Game:
                 raise RuleError('铁索连环需要目标')
             self._resolve_chain(card_id, self.player(target_seat))
             return {'ok': True, 'digest': self.digest()}
+        if card_id in TRICK_IDS and target_seat is not None:
+            target = self.player(target_seat)
+            if ('weimu' in (self.skills_by_seat.get(target.seat) or {})
+                    and card.suit in ('spade', 'club')):
+                self._log({'event': 'weimu_block', 'seat': target.seat,
+                           'card': card_id})
+                return {'ok': True, 'blocked': True, 'digest': self.digest()}
         if card_id in TRICK_IDS and self._nullify_chain(player, card_id):
             return {'ok': True, 'nullified': True, 'digest': self.digest()}
         self.discard.append(card)
@@ -1101,6 +1137,9 @@ class Game:
         return False
 
     def _resolve_steal(self, actor: Player, target: Player, *, steal: bool):
+        if 'qianxun' in (self.skills_by_seat.get(target.seat) or {}):
+            self._log({'event': 'qianxun_block', 'seat': target.seat})
+            return
         pool = target.hand + target.equipment
         if not pool:
             self._log({'event': 'steal_empty', 'seat': actor.seat, 'target': target.seat})

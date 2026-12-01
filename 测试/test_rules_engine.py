@@ -988,3 +988,67 @@ def test_xingshang_gains_dead_player_cards():
     game.play_card(1, 'slash', 2)
     assert target.alive is False
     assert len(attacker.hand) == 2      # 行殇获得死者两张牌
+
+
+def test_luoshen_gains_black_until_red():
+    game = _fixed_game(seed=201)
+    game.grant_skill(1, 'luoshen')
+    player = game.player(1)
+    player.hand = []
+    # 牌堆 pop 取末尾：先两张黑，再红停止，然后摸牌阶段两张
+    game.deck = [CardInstance('peach', 'heart', 2),
+                 CardInstance('peach', 'heart', 3),
+                 CardInstance('slash', 'heart', 4),
+                 CardInstance('slash', 'club', 5),
+                 CardInstance('slash', 'spade', 6)]
+    game.start_turn()
+    assert len(player.hand) == 4        # 洛神 2 张 + 摸牌 2 张
+    assert any(c.suit in ('spade', 'club') for c in player.hand)
+
+
+def test_qianxun_blocks_snatch():
+    game = _fixed_game(seed=202)
+    game.grant_skill(2, 'qianxun')
+    game.phase = 'PLAY'
+    game.current = 1
+    actor = game.player(1)
+    target = game.player(2)
+    actor.hand = [CardInstance('snatch', 'spade', 3)]
+    target.hand = [CardInstance('peach', 'heart', 4)]
+    target_count = len(target.hand)
+    game.play_card(1, 'snatch', 2)
+    assert len(target.hand) == target_count
+    assert not actor.hand
+
+
+def test_weimu_blocks_black_tricks_only():
+    game = _fixed_game(seed=203)
+    game.grant_skill(2, 'weimu')
+    game.phase = 'PLAY'
+    game.current = 1
+    actor = game.player(1)
+    target = game.player(2)
+    target.hand = [CardInstance('peach', 'heart', 4)]
+    actor.hand = [CardInstance('dismantlement', 'spade', 3)]
+    result = game.play_card(1, 'dismantlement', 2)
+    assert result.get('blocked') is True
+    assert len(target.hand) == 1
+    # 红色锦囊不受影响
+    actor.hand = [CardInstance('dismantlement', 'diamond', 3)]
+    result = game.play_card(1, 'dismantlement', 2)
+    assert not result.get('blocked')
+    assert len(target.hand) == 0
+
+
+def test_jizhi_draws_after_trick():
+    game = _fixed_game(seed=204)
+    game.grant_skill(1, 'jizhi')
+    game.phase = 'PLAY'
+    game.current = 1
+    actor = game.player(1)
+    target = game.player(2)
+    actor.hand = [CardInstance('dismantlement', 'spade', 3)]
+    target.hand = [CardInstance('peach', 'heart', 4)]
+    game.deck = [CardInstance('peach', 'heart', 9)]
+    game.play_card(1, 'dismantlement', 2)
+    assert len(actor.hand) == 1         # 用掉 1 张 + 集智摸 1 张

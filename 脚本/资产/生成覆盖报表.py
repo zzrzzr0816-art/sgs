@@ -22,7 +22,7 @@ RUNTIME_EFFECTS = {
                'no_distance_limit_for_tricks', 'require_extra_response',
                'immune_slash_when_no_hand', 'reduce_distance',
                'attack_range_plus', 'hp_limit_bonus', 'slash_damage_bonus',
-               'strip_killer_skills'},
+               'strip_killer_skills', 'immune_black_tricks'},
     'TRIGGER': {'gain_damage_source_cards', 'gain_one_card_from_damage_source',
                 'draw_then_distribute', 'judge_then_punish_damage_source',
                 'draw_when_hand_empty', 'counter_damage_if_attacker_slash',
@@ -35,7 +35,8 @@ RUNTIME_EFFECTS = {
                 'judge_to_disable_jink', 'gain_hand_from_others',
                 'judge_grief_song', 'gain_dead_player_cards',
                 'draw_lost_hp_to_ally', 'draw_three_discard_one',
-                'draw_less_damage_more'},
+                'draw_less_damage_more', 'judge_repeatedly_gain_black',
+                'draw_on_trick_use'},
     'ACTIVE': {'discard_then_draw_same', 'discard_then_heal_target',
                'lose_hp_then_draw', 'give_card_guess_suit_then_damage'},
 }
