@@ -236,6 +236,17 @@ def main() -> int:
                 handled.append({'action': 'play', 'index': index,
                                 'ok': bool(play.get('ok')),
                                 'error': play.get('error')})
+                # 场景显式响应脚本（如无双：目标先出一张闪，再不出）
+                for item in scene.get('response_script') or []:
+                    payload = {'reply': item.get('reply') or 'cancel'}
+                    if item.get('reply') == 'card' and item.get('use_response'):
+                        payload['card'] = face(scene['response'])
+                    answer = client.call('submit_input', seat=item['seat'],
+                                         input=payload)['result']
+                    handled.append({'action': 'script_response',
+                                    'seat': item['seat'],
+                                    'ok': bool(answer.get('ok')),
+                                    'error': answer.get('error')})
                 handled.extend(settle(client, scene))
             trigger = scene.get('trigger') or {}
             if trigger:
