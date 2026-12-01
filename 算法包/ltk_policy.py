@@ -310,6 +310,35 @@ class Policy:
             return value - cost, f'桃救{s}（{low}血）'
         if name == '无中生有':
             return DRAW_VALUE * 2 - cost, '无中摸2'
+        if name == '火攻':
+            if not targets:
+                return -1e9, '火攻无目标'
+            target = targets[0]
+            p = view.players[target]
+            # 只需同花色即可支付；按牌堆花色比例近似
+            p_suit = 0.25
+            return HP_VALUE * (1 - p_suit) - view.target_risk(target) - cost, \
+                f'火攻{target}: 同花色概率约{p_suit:.0%}'
+        if name == '五谷丰登':
+            value = 0.0
+            for s in view.allies:
+                value += 1.2
+            for s in view.enemies:
+                value -= 1.0
+            return value - cost, f'五谷: 我方{len(view.allies)}人受益'
+        if name == '桃园结义':
+            value = 0.0
+            for s in view.allies:
+                p = view.players[s]
+                if int(p.get('hp') or 0) < int(p.get('max_hp') or 4):
+                    value += HP_VALUE * 0.8
+            for s in view.enemies:
+                p = view.players[s]
+                if int(p.get('hp') or 0) < int(p.get('max_hp') or 4):
+                    value -= HP_VALUE * 0.8
+            return value - cost, '桃园按双方受伤人数计'
+        if name == '铁索连环':
+            return 0.2 - cost, '铁索: 传导准备'
         if name in ('过河拆桥', '顺手牵羊'):
             if not targets:
                 return -1e9, '拆顺无目标'
@@ -372,10 +401,14 @@ class Policy:
                 reason += f'；敌方装备联动风险-{risk:.1f}'
             return base - risk, reason
         if name == '酒':
-            has_slash = any((c.get('name') in SLASH) for c in (view.me.get('hand') or ()))
+            hand = view.me.get('hand') or ()
+            has_slash = any((c.get('name') in SLASH) for c in hand)
             if not has_slash:
                 return -1e9, '无杀不喝酒'
-            return 0.6, '酒为下一杀'
+            p_dodge = min((view.has_prob({'闪'}, int((view.players[s] or {}).get('hand_count') or 0))
+                           for s in view.enemies), default=1.0)
+            value = 0.3 + HP_VALUE * (1 - p_dodge)
+            return value, f'酒: 最佳目标命中率{1-p_dodge:.0%}，为下一杀增伤'
         return 0.2 - cost, f'{name} 未细评'
 
     # ---------- 响应 ----------

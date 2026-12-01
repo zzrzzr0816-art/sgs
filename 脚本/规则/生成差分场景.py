@@ -237,7 +237,10 @@ def main() -> int:
                                 'ok': bool(play.get('ok')),
                                 'error': play.get('error')})
                 # 场景显式响应脚本（如无双：目标先出一张闪，再不出）
-                for item in scene.get('response_script') or []:
+                script = (action.get('response_script')
+                          or (scene.get('response_script')
+                              if index == len(actions) else []) or [])
+                for item in script:
                     payload = {'reply': item.get('reply') or 'cancel'}
                     if item.get('reply') == 'card' and item.get('use_response'):
                         payload['card'] = face(scene['response'])

@@ -305,6 +305,8 @@ class Game:
     def _check_death(self):
         for player in self.players:
             if player.alive and player.hp <= 0:
+                if self._try_save_dying(player):
+                    continue
                 player.alive = False
                 player.hp = 0
                 self.discard.extend(player.hand)
@@ -312,6 +314,30 @@ class Game:
                 player.hand = []
                 player.equipment = []
                 self._log({'event': 'death', 'seat': player.seat})
+
+    def _try_save_dying(self, player: Player, max_peaches: int = 4) -> bool:
+        # 濒死求桃：按座位顺序，其他存活角色有【桃】则使用（确定性近似）
+        for _ in range(max_peaches):
+            if player.hp > 0 or not player.alive:
+                break
+            healer = None
+            for other in self.players:
+                if not other.alive or other.seat == player.seat:
+                    continue
+                if any(card.card_id == 'peach' for card in other.hand):
+                    healer = other
+                    break
+            if healer is None:
+                break
+            index = self.find_card(healer, 'peach')
+            card = healer.hand.pop(index)
+            self.discard.append(card)
+            self._after_hand_lost(healer)
+            player.hp = min(player.max_hp, player.hp + 1)
+            self._log({'event': 'dying_save', 'from': healer.seat,
+                       'to': player.seat, 'hp': player.hp,
+                       'card': card.to_dict()})
+        return player.hp > 0
         alive_teams = {p.team for p in self.players if p.alive}
         if len(alive_teams) <= 1:
             self.winner_team = next(iter(alive_teams)) if alive_teams else None

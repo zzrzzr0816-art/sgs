@@ -856,3 +856,35 @@ def test_tuxi_steals_instead_of_full_draw():
     game.start_turn()
     assert len(player.hand) == 3          # 摸 1 + 突袭 2 张
     assert all(len(t.hand) == 1 for t in targets)
+
+
+def test_dying_saved_by_ally_peach():
+    game = _fixed_game(seed=181)
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    ally = game.player(4)      # 与 seat2 不同队？team1=[1,4]；这里用 seat3 同队
+    ally = game.player(3)
+    target.hp = 1
+    target.hand = []
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    ally.hand = [CardInstance('peach', 'heart', 3)]
+    game.play_card(1, 'slash', 2)
+    assert target.alive is True
+    assert target.hp == 1          # 被桃救回
+    assert not ally.hand           # 桃被消耗
+
+
+def test_dying_death_without_peach():
+    game = _fixed_game(seed=182)
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    for seat in (2, 3, 4):
+        game.player(seat).hand = []
+    target.hp = 1
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    game.play_card(1, 'slash', 2)
+    assert target.alive is False
