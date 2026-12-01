@@ -817,6 +817,8 @@ function SVC.new_match(params)
   end
   install_deal_hooks()
 
+  -- 记录本局实际牌堆快照（供差分场景构造合法起手牌）
+  SVC.deck_snapshot = deck_ids
   -- 让 prepareDrawPile 使用我们的牌序（仅在需要严格牌序时；起手注入模式下用默认）
   if not params.opening_hands then
     SVC.original_get_all_card_ids = SVC.original_get_all_card_ids or Fk.getAllCardIds
@@ -2311,6 +2313,31 @@ handlers.mark_frame = function(params)
   SVC.last_frame = params.frame
   return { ok = true, frame = SVC.last_frame }
 end
+
+function SVC.export_deck_faces()
+  local faces = {}
+  for _, card in ipairs(Fk.cards or {}) do
+    if card.id and card.name then
+      faces[#faces + 1] = { name = card.name, suit = card.suit, number = card.number }
+    end
+  end
+  return { ok = true, faces = faces }
+end
+
+handlers.export_deck_faces = function(params) return SVC.export_deck_faces() end
+
+function SVC.export_match_deck()
+  local faces = {}
+  for _, cid in ipairs(SVC.deck_snapshot or {}) do
+    local card = Fk:getCardById(cid, true)
+    if card then
+      faces[#faces + 1] = { name = card.name, suit = card.suit, number = card.number }
+    end
+  end
+  return { ok = true, faces = faces }
+end
+
+handlers.export_match_deck = function(params) return SVC.export_match_deck() end
 handlers.list_generals = function(params) return SVC.list_generals(params) end
 
 function __svc_dispatch()

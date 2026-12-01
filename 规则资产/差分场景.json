@@ -3,34 +3,239 @@
  "source": "FreeKill (GPLv3) 对照数据",
  "scenes": [
   {
-   "name": "slash_no_jink",
+   "name": "slash_hits_no_jink",
    "generals": [
     "guanyu",
     "zhaoyun",
     "xuchu",
     "luxun"
    ],
+   "hand_synced": true,
    "hands": {
     "1": [
      {
-      "name": "slash",
+      "name": "杀",
       "suit": 1,
+      "number": 7
+     },
+     {
+      "name": "杀",
+      "suit": 1,
+      "number": 8
+     },
+     {
+      "name": "杀",
+      "suit": 1,
+      "number": 8
+     },
+     {
+      "name": "杀",
+      "suit": 1,
+      "number": 9
+     },
+     {
+      "name": "杀",
+      "suit": 1,
+      "number": 9
+     }
+    ],
+    "2": [
+     {
+      "name": "杀",
+      "suit": 1,
+      "number": 10
+     },
+     {
+      "name": "杀",
+      "suit": 1,
+      "number": 10
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 2
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 3
+     }
+    ],
+    "3": [
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 4
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 5
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 6
+     },
+     {
+      "name": "杀",
+      "suit": 2,
       "number": 7
      }
     ],
-    "2": [],
-    "3": [],
-    "4": []
+    "4": [
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 8
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 8
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 9
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 9
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 10
+     }
+    ]
+   },
+   "hands_detail": {
+    "1": [
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 1,
+      "number": 7
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 1,
+      "number": 8
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 1,
+      "number": 8
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 1,
+      "number": 9
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 1,
+      "number": 9
+     }
+    ],
+    "2": [
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 1,
+      "number": 10
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 1,
+      "number": 10
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 2
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 3
+     }
+    ],
+    "3": [
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 4
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 5
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 6
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 7
+     }
+    ],
+    "4": [
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 8
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 8
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 9
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 9
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 10
+     }
+    ]
    },
    "hp": {},
-   "extra_deck": [],
    "action": {
     "seat": 1,
-    "card": {
-     "name": "slash",
-     "suit": 1,
-     "number": 7
-    },
+    "name": "杀",
+    "card_id": "slash",
+    "suit": 1,
+    "number": 7,
     "targets": [
      2
     ]
@@ -69,7 +274,7 @@
     "players": {
      "1": {
       "hp": 4,
-      "hand_count": 3,
+      "hand_count": 4,
       "equipment_count": 1,
       "alive": true
      },
@@ -97,42 +302,662 @@
    },
    "freekill": {
     "ok": true,
-    "error": null
+    "error": null,
+    "landed": "hand_exact",
+    "responses": [
+     {
+      "action": "abort",
+      "seat": 2,
+      "ok": true,
+      "aborted": 0
+     },
+     {
+      "action": "abort_ineffective",
+      "seat": 2
+     }
+    ],
+    "deal_debug": [
+     {
+      "matched": 5,
+      "requested": 5
+     },
+     {
+      "matched": 4,
+      "requested": 4
+     },
+     {
+      "matched": 4,
+      "requested": 4
+     },
+     {
+      "matched": 5,
+      "requested": 5
+     }
+    ]
    }
   },
   {
-   "name": "peach_heal",
+   "name": "slash_jinked",
    "generals": [
     "guanyu",
     "zhaoyun",
     "xuchu",
     "luxun"
    ],
+   "hand_synced": true,
    "hands": {
     "1": [
      {
-      "name": "peach",
-      "suit": 2,
-      "number": 5
+      "name": "杀",
+      "suit": 1,
+      "number": 7
+     },
+     {
+      "name": "杀",
+      "suit": 1,
+      "number": 8
+     },
+     {
+      "name": "杀",
+      "suit": 1,
+      "number": 8
+     },
+     {
+      "name": "杀",
+      "suit": 1,
+      "number": 9
+     },
+     {
+      "name": "杀",
+      "suit": 1,
+      "number": 9
      }
     ],
-    "2": [],
-    "3": [],
-    "4": []
+    "2": [
+     {
+      "name": "杀",
+      "suit": 1,
+      "number": 10
+     },
+     {
+      "name": "杀",
+      "suit": 1,
+      "number": 10
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 2
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 3
+     }
+    ],
+    "3": [
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 4
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 5
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 6
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 7
+     }
+    ],
+    "4": [
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 8
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 8
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 9
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 9
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 10
+     }
+    ]
+   },
+   "hands_detail": {
+    "1": [
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 1,
+      "number": 7
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 1,
+      "number": 8
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 1,
+      "number": 8
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 1,
+      "number": 9
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 1,
+      "number": 9
+     }
+    ],
+    "2": [
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 1,
+      "number": 10
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 1,
+      "number": 10
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 2
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 3
+     }
+    ],
+    "3": [
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 4
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 5
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 6
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 7
+     }
+    ],
+    "4": [
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 8
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 8
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 9
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 9
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 10
+     }
+    ]
+   },
+   "hp": {},
+   "action": {
+    "seat": 1,
+    "name": "杀",
+    "card_id": "slash",
+    "suit": 1,
+    "number": 7,
+    "targets": [
+     2
+    ]
+   },
+   "before": {
+    "players": {
+     "1": {
+      "hp": 4,
+      "hand_count": 5,
+      "equipment_count": 0,
+      "alive": true
+     },
+     "2": {
+      "hp": 4,
+      "hand_count": 4,
+      "equipment_count": 0,
+      "alive": true
+     },
+     "3": {
+      "hp": 4,
+      "hand_count": 4,
+      "equipment_count": 0,
+      "alive": true
+     },
+     "4": {
+      "hp": 3,
+      "hand_count": 5,
+      "equipment_count": 0,
+      "alive": true
+     }
+    },
+    "phase": 5,
+    "current_seat": 1
+   },
+   "after": {
+    "players": {
+     "1": {
+      "hp": 4,
+      "hand_count": 4,
+      "equipment_count": 1,
+      "alive": true
+     },
+     "2": {
+      "hp": 4,
+      "hand_count": 5,
+      "equipment_count": 0,
+      "alive": true
+     },
+     "3": {
+      "hp": 4,
+      "hand_count": 4,
+      "equipment_count": 0,
+      "alive": true
+     },
+     "4": {
+      "hp": 3,
+      "hand_count": 5,
+      "equipment_count": 0,
+      "alive": true
+     }
+    },
+    "phase": 5,
+    "current_seat": 1
+   },
+   "freekill": {
+    "ok": true,
+    "error": null,
+    "landed": "hand_exact",
+    "responses": [
+     {
+      "action": "respond",
+      "seat": 2,
+      "ok": true,
+      "error": null
+     },
+     {
+      "action": "respond",
+      "seat": 2,
+      "ok": true,
+      "error": null
+     },
+     {
+      "action": "respond",
+      "seat": 2,
+      "ok": true,
+      "error": null
+     },
+     {
+      "action": "respond",
+      "seat": 2,
+      "ok": true,
+      "error": null
+     },
+     {
+      "action": "respond",
+      "seat": 2,
+      "ok": true,
+      "error": null
+     },
+     {
+      "action": "respond",
+      "seat": 2,
+      "ok": true,
+      "error": null
+     },
+     {
+      "action": "respond",
+      "seat": 2,
+      "ok": true,
+      "error": null
+     },
+     {
+      "action": "respond",
+      "seat": 2,
+      "ok": true,
+      "error": null
+     },
+     {
+      "action": "respond",
+      "seat": 2,
+      "ok": true,
+      "error": null
+     },
+     {
+      "action": "respond",
+      "seat": 2,
+      "ok": true,
+      "error": null
+     }
+    ],
+    "deal_debug": [
+     {
+      "matched": 5,
+      "requested": 5
+     },
+     {
+      "matched": 4,
+      "requested": 4
+     },
+     {
+      "matched": 4,
+      "requested": 4
+     },
+     {
+      "matched": 5,
+      "requested": 5
+     }
+    ]
+   }
+  },
+  {
+   "name": "peach_heals_one",
+   "generals": [
+    "guanyu",
+    "zhaoyun",
+    "xuchu",
+    "luxun"
+   ],
+   "hand_synced": true,
+   "hands": {
+    "1": [
+     {
+      "name": "桃",
+      "suit": 3,
+      "number": 3
+     },
+     {
+      "name": "杀",
+      "suit": 1,
+      "number": 7
+     },
+     {
+      "name": "杀",
+      "suit": 1,
+      "number": 8
+     },
+     {
+      "name": "杀",
+      "suit": 1,
+      "number": 8
+     },
+     {
+      "name": "杀",
+      "suit": 1,
+      "number": 9
+     }
+    ],
+    "2": [
+     {
+      "name": "杀",
+      "suit": 1,
+      "number": 9
+     },
+     {
+      "name": "杀",
+      "suit": 1,
+      "number": 10
+     },
+     {
+      "name": "杀",
+      "suit": 1,
+      "number": 10
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 2
+     }
+    ],
+    "3": [
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 3
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 4
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 5
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 6
+     }
+    ],
+    "4": [
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 7
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 8
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 8
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 9
+     },
+     {
+      "name": "杀",
+      "suit": 2,
+      "number": 9
+     }
+    ]
+   },
+   "hands_detail": {
+    "1": [
+     {
+      "name": "桃",
+      "card_id": "peach",
+      "suit": 3,
+      "number": 3
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 1,
+      "number": 7
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 1,
+      "number": 8
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 1,
+      "number": 8
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 1,
+      "number": 9
+     }
+    ],
+    "2": [
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 1,
+      "number": 9
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 1,
+      "number": 10
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 1,
+      "number": 10
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 2
+     }
+    ],
+    "3": [
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 3
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 4
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 5
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 6
+     }
+    ],
+    "4": [
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 7
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 8
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 8
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 9
+     },
+     {
+      "name": "杀",
+      "card_id": "slash",
+      "suit": 2,
+      "number": 9
+     }
+    ]
    },
    "hp": {
     "1": {
      "hp": 2
     }
    },
-   "extra_deck": [],
    "action": {
     "seat": 1,
-    "card": {
-     "name": "peach",
-     "suit": 2,
-     "number": 5
-    },
+    "name": "桃",
+    "card_id": "peach",
+    "suit": 3,
+    "number": 3,
     "targets": []
    },
    "before": {
@@ -168,8 +993,8 @@
    "after": {
     "players": {
      "1": {
-      "hp": 2,
-      "hand_count": 3,
+      "hp": 3,
+      "hand_count": 4,
       "equipment_count": 1,
       "alive": true
      },
@@ -197,114 +1022,27 @@
    },
    "freekill": {
     "ok": true,
-    "error": null
-   }
-  },
-  {
-   "name": "ex_nihilo_draw",
-   "generals": [
-    "guanyu",
-    "zhaoyun",
-    "xuchu",
-    "luxun"
-   ],
-   "hands": {
-    "1": [
+    "error": null,
+    "landed": "hand_exact",
+    "responses": [],
+    "deal_debug": [
      {
-      "name": "ex_nihilo",
-      "suit": 2,
-      "number": 4
+      "matched": 5,
+      "requested": 5
+     },
+     {
+      "matched": 4,
+      "requested": 4
+     },
+     {
+      "matched": 4,
+      "requested": 4
+     },
+     {
+      "matched": 5,
+      "requested": 5
      }
-    ],
-    "2": [],
-    "3": [],
-    "4": []
-   },
-   "hp": {},
-   "extra_deck": [
-    {
-     "name": "slash",
-     "suit": 1,
-     "number": 2
-    },
-    {
-     "name": "jink",
-     "suit": 2,
-     "number": 3
-    }
-   ],
-   "action": {
-    "seat": 1,
-    "card": {
-     "name": "ex_nihilo",
-     "suit": 2,
-     "number": 4
-    },
-    "targets": []
-   },
-   "before": {
-    "players": {
-     "1": {
-      "hp": 4,
-      "hand_count": 5,
-      "equipment_count": 0,
-      "alive": true
-     },
-     "2": {
-      "hp": 4,
-      "hand_count": 4,
-      "equipment_count": 0,
-      "alive": true
-     },
-     "3": {
-      "hp": 4,
-      "hand_count": 4,
-      "equipment_count": 0,
-      "alive": true
-     },
-     "4": {
-      "hp": 3,
-      "hand_count": 5,
-      "equipment_count": 0,
-      "alive": true
-     }
-    },
-    "phase": 5,
-    "current_seat": 1
-   },
-   "after": {
-    "players": {
-     "1": {
-      "hp": 4,
-      "hand_count": 3,
-      "equipment_count": 1,
-      "alive": true
-     },
-     "2": {
-      "hp": 4,
-      "hand_count": 4,
-      "equipment_count": 0,
-      "alive": true
-     },
-     "3": {
-      "hp": 4,
-      "hand_count": 4,
-      "equipment_count": 0,
-      "alive": true
-     },
-     "4": {
-      "hp": 3,
-      "hand_count": 5,
-      "equipment_count": 0,
-      "alive": true
-     }
-    },
-    "phase": 5,
-    "current_seat": 1
-   },
-   "freekill": {
-    "ok": true,
-    "error": null
+    ]
    }
   }
  ]

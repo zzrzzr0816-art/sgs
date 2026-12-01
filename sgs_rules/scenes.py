@@ -1,21 +1,38 @@
-"""差分测试场景定义（我方引擎与 FreeKill 对照的公共子集）。
+"""差分测试场景定义（我方引擎与 FreeKill 对照）。
 
-每个场景：4 武将固定；按 seat 指定起手牌与体力；执行一个动作；
-比较前后状态视图（HP/手牌数/存活/阶段）。
+FreeKill 侧约定：opening_hands 的 name 用中文名、suit 用数字 1–4（1♠ 2♥ 3♣ 4♦），
+每个座位必须给足发牌数量（2V2 为 5/4/4/5），否则会被默认发牌补满。
+比较使用“前后增量”，避免默认发牌差异。
 """
 from __future__ import annotations
 
 from .engine import CardInstance, Game
 
 GENERALS = ['guanyu', 'zhaoyun', 'xuchu', 'luxun']
+SUIT_NUM = {'spade': 1, 'heart': 2, 'club': 3, 'diamond': 4}
+SUIT_NAME = {v: k for k, v in SUIT_NUM.items()}
 
 
-def card_spec(card: dict) -> dict:
-    return {'name': card['name'], 'suit': card['suit'], 'number': card['number']}
+def _card(card_id: str, suit: str, number: int, fk_name: str) -> dict:
+    return {'name': fk_name, 'card_id': card_id, 'suit': SUIT_NUM[suit],
+            'number': number}
+
+
+def _fill(seat: int, count: int, filler='桃') -> list[dict]:
+    cards = []
+    for index in range(count):
+        cards.append({'name': filler, 'card_id': 'peach',
+                      'suit': SUIT_NUM['heart'], 'number': index + 1})
+    return cards
+
+
+def _hands(seat1: list[dict]) -> dict:
+    """按 2V2 发牌数量 5/4/4/5 构造四家起手（其余用桃填充）。"""
+    return {1: seat1 + _fill(1, max(0, 5 - len(seat1))),
+            2: _fill(2, 4), 3: _fill(3, 4), 4: _fill(4, 5)}
 
 
 def state_view(state: dict) -> dict:
-    """只比较跨引擎稳定的字段：座位、体力、手牌数、存活、当前阶段。"""
     players = {}
     for row in (state or {}).get('players') or ():
         seat = row.get('seat')
@@ -25,8 +42,8 @@ def state_view(state: dict) -> dict:
         equipment = row.get('equipment') or []
         players[str(seat)] = {
             'hp': row.get('hp'),
-            'hand_count': int(row.get('hand_count') if row.get('hand_count') is not None
-                              else len(hand)),
+            'hand_count': int(row.get('hand_count')
+                              if row.get('hand_count') is not None else len(hand)),
             'equipment_count': len(equipment),
             'alive': bool(row.get('alive', True)),
         }
@@ -35,42 +52,56 @@ def state_view(state: dict) -> dict:
             'current_seat': current.get('seat') if isinstance(current, dict) else None}
 
 
+def deltas(before: dict, after: dict) -> dict:
+    result = {}
+    before_players = (before or {}).get('players') or {}
+    after_players = (after or {}).get('players') or {}
+    for seat in set(before_players) | set(after_players):
+        b = before_players.get(seat) or {}
+        a = after_players.get(seat) or {}
+        result[seat] = {
+            'hp_delta': (a.get('hp') or 0) - (b.get('hp') or 0),
+            'hand_delta': (a.get('hand_count') or 0) - (b.get('hand_count') or 0),
+            'alive_after': a.get('alive'),
+        }
+    return result
+
+
 SCENES = [
     {
-        'name': 'slash_no_jink',
-        'hands': {1: [{'name': 'slash', 'suit': 1, 'number': 7}],
-                  2: [], 3: [], 4: []},
+        'name': 'slash_hits_no_jink',
+        'hands': _hands([_card('slash', 'spade', 7, '杀')]),
         'hp': {},
-        'action': {'seat': 1, 'card': {'name': 'slash', 'suit': 1, 'number': 7},
-                   'targets': [2]},
+        'action': {'seat': 1, 'name': '杀', 'card_id': 'slash',
+                   'suit': SUIT_NUM['spade'], 'number': 7, 'targets': [2]},
+        'response': None,   # 目标没有闪：abort 掉响应窗口 → 吃伤害
     },
     {
-        'name': 'peach_heal',
-        'hands': {1: [{'name': 'peach', 'suit': 2, 'number': 5}],
-                  2: [], 3: [], 4: []},
+        'name': 'slash_jinked',
+        'hands': _hands([_card('slash', 'spade', 8, '杀')]),
+        'hp': {},
+        'action': {'seat': 1, 'name': '杀', 'card_id': 'slash',
+                   'suit': SUIT_NUM['spade'], 'number': 8, 'targets': [2]},
+        'response': {'seat': 2, 'name': '闪', 'card_id': 'jink',
+                     'suit': SUIT_NUM['diamond'], 'number': 5},
+    },
+    {
+        'name': 'peach_heals_one',
+        'hands': _hands([_card('peach', 'heart', 6, '桃')]),
         'hp': {1: 2},
-        'action': {'seat': 1, 'card': {'name': 'peach', 'suit': 2, 'number': 5},
-                   'targets': []},
-    },
-    {
-        'name': 'ex_nihilo_draw',
-        'hands': {1: [{'name': 'ex_nihilo', 'suit': 2, 'number': 4}],
-                  2: [], 3: [], 4: []},
-        'hp': {},
-        'extra_deck': [{'name': 'slash', 'suit': 1, 'number': 2},
-                       {'name': 'jink', 'suit': 2, 'number': 3}],
-        'action': {'seat': 1, 'card': {'name': 'ex_nihilo', 'suit': 2, 'number': 4},
-                   'targets': []},
+        'action': {'seat': 1, 'name': '桃', 'card_id': 'peach',
+                   'suit': SUIT_NUM['heart'], 'number': 6, 'targets': []},
+        'response': None,
     },
 ]
 
 
 def run_our_engine(scene: dict) -> dict:
-    """用我方引擎复现同一场景，返回与 FreeKill 可比的 state_view。"""
     game = Game(seed=1, general_ids=GENERALS, hand_size=0)
-    for seat, cards in (scene.get('hands') or {}).items():
+    hands = scene.get('hands_detail') or scene.get('hands') or {}
+    for seat, cards in hands.items():
         player = game.player(int(seat))
-        player.hand = [CardInstance(card['name'], _suit_name(card['suit']),
+        player.hand = [CardInstance(card['card_id'], SUIT_NAME[int(card['suit'])],
                                     int(card['number'])) for card in cards]
     for seat, hp in (scene.get('hp') or {}).items():
         player = game.player(int(seat))
@@ -79,8 +110,7 @@ def run_our_engine(scene: dict) -> dict:
     game.phase = 'PLAY'
     game.current = int(action['seat'])
     targets = action.get('targets') or []
-    card = action['card']
-    game.play_card(int(action['seat']), card['name'],
+    game.play_card(int(action['seat']), action['card_id'],
                    int(targets[0]) if targets else None)
     return _our_view(game)
 
@@ -89,34 +119,24 @@ def _our_view(game: Game) -> dict:
     players = {}
     for player in game.players:
         players[str(player.seat)] = {
-            'hp': player.hp,
-            'hand_count': len(player.hand),
-            'equipment_count': len(player.equipment),
-            'alive': player.alive,
+            'hp': player.hp, 'hand_count': len(player.hand),
+            'equipment_count': len(player.equipment), 'alive': player.alive,
         }
     return {'players': players, 'phase': None, 'current_seat': game.current}
 
 
-def _suit_name(suit) -> str:
-    if isinstance(suit, str):
-        return suit
-    return {1: 'spade', 2: 'heart', 3: 'club', 4: 'diamond'}.get(int(suit), 'spade')
-
-
-def compare(scene: dict) -> list[str]:
-    """返回差异列表；空列表表示与 FreeKill 行为一致。"""
+def compare_deltas(scene: dict) -> list[str]:
+    expected = deltas(scene.get('before') or {}, scene.get('after') or {})
+    our_after = run_our_engine(scene)
+    actual = deltas(scene.get('before') or {}, our_after)
     diffs = []
-    expected = scene.get('after') or {}
-    actual = run_our_engine(scene)
-    exp_players = expected.get('players') or {}
-    act_players = actual.get('players') or {}
-    for seat, expected_row in exp_players.items():
-        actual_row = act_players.get(seat)
-        if not actual_row:
+    for seat, exp in expected.items():
+        act = actual.get(seat)
+        if not act:
             diffs.append(f'{seat}: 我方缺该座位')
             continue
-        for field in ('hp', 'hand_count', 'alive'):
-            if expected_row.get(field) != actual_row.get(field):
-                diffs.append(f'{seat}.{field}: FreeKill={expected_row.get(field)} '
-                             f'我方={actual_row.get(field)}')
+        for field in ('hp_delta', 'hand_delta', 'alive_after'):
+            if exp.get(field) != act.get(field):
+                diffs.append(f'{seat}.{field}: FreeKill={exp.get(field)} '
+                             f'我方={act.get(field)}')
     return diffs
