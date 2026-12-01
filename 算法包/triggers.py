@@ -263,6 +263,32 @@ def _norm(name: str) -> str:
 
 
 @lru_cache(maxsize=1)
+def _runtime_by_name():
+    """加载 武将建模/运行角色索引.json 指向的运行时角色，按中文名索引技能。"""
+    index_path = ROOT / '武将建模' / '运行角色索引.json'
+    if not index_path.exists():
+        return {}
+    try:
+        rows = json.loads(index_path.read_text(encoding='utf-8')).get('characters') or []
+    except Exception:
+        return {}
+    out = {}
+    for row in rows:
+        path = ROOT / '武将建模' / str(row.get('path') or '')
+        if not path.exists():
+            continue
+        try:
+            obj = json.loads(path.read_text(encoding='utf-8'))
+        except Exception:
+            continue
+        template = obj.get('template_id') or row.get('template_id') or ''
+        name = str(template).split('/')[-1]
+        if name:
+            out[name] = obj.get('skills') or []
+    return out
+
+
+@lru_cache(maxsize=1)
 def _asset_index():
     if not GENERALS.exists() or not SKILLS.exists():
         return {}, {}

@@ -506,6 +506,71 @@ class Game:
                     return player
         return None
 
+    def play_collateral(self, actor_seat: int, holder_seat: int,
+                        victim_seat: int) -> dict:
+        """借刀杀人：令持武器角色对另一角色使用【杀】，否则其武器归你。"""
+        if self.phase != 'PLAY' or self.current != actor_seat:
+            raise RuleError('不是该玩家的出牌阶段')
+        actor = self.player(actor_seat)
+        holder = self.player(holder_seat)
+        victim = self.player(victim_seat)
+        index = self.find_card(actor, 'collateral')
+        if index < 0:
+            raise RuleError('手里没有借刀杀人')
+        card = actor.hand.pop(index)
+        self.discard.append(card)
+        self._after_hand_lost(actor)
+        self._log({'event': 'play', 'seat': actor_seat, 'card': card.to_dict(),
+                   'target': holder_seat, 'victim': victim_seat})
+        weapon = next((c for c in holder.equipment if c.card_id in WEAPON_RANGE), None)
+        slash_index = self.find_card(holder, 'slash')
+        if slash_index >= 0:
+            used = holder.hand.pop(slash_index)
+            self.discard.append(used)
+            self._after_hand_lost(holder)
+            self._log({'event': 'collateral_slash', 'seat': holder.seat,
+                       'target': victim.seat})
+            self._resolve_slash(holder, victim)
+        else:
+            if weapon is not None:
+                holder.equipment.remove(weapon)
+                actor.hand.append(weapon)
+                self._log({'event': 'collateral_weapon', 'seat': actor.seat,
+                           'from': holder.seat, 'card': weapon.card_id})
+        self._check_death()
+        return {'ok': True, 'digest': self.digest()}
+
+    def play_fire_attack(self, actor_seat: int, target_seat: int) -> dict:
+        """火攻：目标展示一张手牌，你弃置同花色牌则造成 1 点火焰伤害。"""
+        if self.phase != 'PLAY' or self.current != actor_seat:
+            raise RuleError('不是该玩家的出牌阶段')
+        actor = self.player(actor_seat)
+        target = self.player(target_seat)
+        index = self.find_card(actor, 'fire_attack')
+        if index < 0:
+            raise RuleError('手里没有火攻')
+        card = actor.hand.pop(index)
+        self.discard.append(card)
+        self._after_hand_lost(actor)
+        self._log({'event': 'play', 'seat': actor_seat, 'card': card.to_dict(),
+                   'target': target_seat})
+        if target.hand:
+            revealed = target.hand[0]
+            self._log({'event': 'reveal', 'seat': target.seat,
+                       'card': revealed.to_dict()})
+            for i, own in enumerate(actor.hand):
+                if own.suit == revealed.suit:
+                    actor.hand.pop(i)
+                    self.discard.append(own)
+                    self._after_hand_lost(actor)
+                    self._log({'event': 'fire_attack_match', 'seat': actor.seat,
+                               'card': own.to_dict()})
+                    self._apply_damage(actor, target, 1, [], 'fire_attack',
+                                       element='fire')
+                    break
+        self._check_death()
+        return {'ok': True, 'digest': self.digest()}
+
     def _nullify_chain(self, actor: Player, card_id: str) -> bool:
         """无懈可击链：敌对抵消 → 己方反无懈 → 敌对再反…最终奇数张=被抵消。"""
         actor_team = actor.team

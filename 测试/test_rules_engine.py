@@ -702,3 +702,62 @@ def test_nullification_counter_chain():
     assert not enemy.hand
     # 盟友消耗了反无懈（可能因连营摸牌，故只校验无懈牌已不在手）
     assert all(c.card_id != 'nullification' for c in ally.hand)
+
+
+def test_collateral_makes_holder_slash():
+    game = _fixed_game(seed=151)
+    game.phase = 'PLAY'
+    game.current = 1
+    actor = game.player(1)
+    holder = game.player(2)
+    victim = game.player(3)
+    actor.hand = [CardInstance('collateral', 'spade', 1)]
+    holder.hand = [CardInstance('slash', 'spade', 7)]
+    holder.equipment = [CardInstance('axe', 'club', 5)]
+    victim.hand = []
+    hp_before = victim.hp
+    game.play_collateral(1, 2, 3)
+    assert victim.hp == hp_before - 1
+
+
+def test_collateral_takes_weapon_when_no_slash():
+    game = _fixed_game(seed=152)
+    game.phase = 'PLAY'
+    game.current = 1
+    actor = game.player(1)
+    holder = game.player(2)
+    victim = game.player(3)
+    actor.hand = [CardInstance('collateral', 'spade', 1)]
+    holder.hand = []
+    holder.equipment = [CardInstance('axe', 'club', 5)]
+    game.play_collateral(1, 2, 3)
+    assert any(c.card_id == 'axe' for c in actor.hand)
+    assert not holder.equipment
+
+
+def test_fire_attack_same_suit_damages():
+    game = _fixed_game(seed=153)
+    game.phase = 'PLAY'
+    game.current = 1
+    actor = game.player(1)
+    target = game.player(2)
+    actor.hand = [CardInstance('fire_attack', 'spade', 3),
+                  CardInstance('slash', 'spade', 9)]
+    target.hand = [CardInstance('peach', 'spade', 4)]
+    hp_before = target.hp
+    game.play_fire_attack(1, 2)
+    assert target.hp == hp_before - 1
+
+
+def test_fire_attack_no_match_no_damage():
+    game = _fixed_game(seed=154)
+    game.phase = 'PLAY'
+    game.current = 1
+    actor = game.player(1)
+    target = game.player(2)
+    actor.hand = [CardInstance('fire_attack', 'spade', 3),
+                  CardInstance('slash', 'heart', 9)]
+    target.hand = [CardInstance('peach', 'spade', 4)]
+    hp_before = target.hp
+    game.play_fire_attack(1, 2)
+    assert target.hp == hp_before

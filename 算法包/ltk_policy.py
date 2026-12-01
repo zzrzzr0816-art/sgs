@@ -94,7 +94,7 @@ class View:
             name = (self.players.get(s) or {}).get('general_name') or ''
             if name:
                 names[s] = name
-        return TriggerIndex.for_assets(names)
+        return TriggerIndex.for_general_names(names)
 
     def damage_risk(self, seat):
         return self.triggers.damage_risk(seat)
