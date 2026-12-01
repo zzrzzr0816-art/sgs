@@ -1,6 +1,20 @@
 """界限突破系列技能程序。新增技能只在这里追加，不改共享内核。"""
 
 PROGRAMS = {
+    # 界简雍 巧说：出牌阶段，与一名角色拼点；赢则下一张基本/锦囊可多/少选
+    # 目标且无距离；没赢则结束此阶段且本回合锦囊牌不计入手牌数。
+    'boundary.jianyong.qiaoshuo': {
+        'active': True,
+        'target': {'other': True, 'requires_hand': True},
+        'effects': [{'op': 'QIAOSHUO_JIE'}],
+        'queries': [{'property': 'hand_limit_exempt_categories',
+                     'value': ['锦囊牌'],
+                     'when': {'op': 'AND', 'args': [
+                         {'op': 'EQ', 'args': [{'ref': 'owner'},
+                                               {'ref': 'world.turn_state.actor'}]},
+                         {'op': 'JIANYONG_EXEMPT'}]}}],
+    },
+
     # 界孙鲁班 谮毁：当你使用杀/普通锦囊指定唯一目标时，可指定另一名合法角色，
     # 其选择获得你一张牌后被替换为使用者，或令其也成为目标。
     'boundary.sunluban.zenghui': {

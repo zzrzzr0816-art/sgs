@@ -1022,6 +1022,49 @@ def jiaojin_jie_gain(rt, w, ctx, sid, node):
                      actor=owner, source_skill=sid)
 
 
+def qiaoshuo_jie(rt, w, ctx, sid, node):
+    """巧说（界）：与一名角色拼点；赢则本阶段下一张基本/锦囊可多/少选目标且
+    无距离；没赢则结束此阶段且本回合锦囊牌不计入手牌数。"""
+    owner = ctx['owner']
+    target = ctx['args'].get('target')
+    if target not in w.players or not w.players[target].alive or target == owner:
+        raise RuleError('巧说 requires another living character')
+    own_hand = list(w.cards_in(owner, '手牌'))
+    their_hand = list(w.cards_in(target, '手牌'))
+    if not own_hand or not their_hand:
+        return
+    own = choose(w, ctx, sid, 'select_skill_card', candidates=own_hand,
+                 target=owner)
+    if own not in own_hand:
+        raise RuleError('巧说 requires one own hand card')
+    theirs = choose(w, ctx, sid, 'select_skill_card', choice_owner=target,
+                    candidates=their_hand, target=target)
+    if theirs not in their_hand:
+        raise RuleError('巧说 requires one hand card of the target')
+    result = w.pindian(owner, target, own, theirs)
+    state = w.players[owner].character.skill_state.setdefault('qiaoshuo', {})
+    state['phase'] = w.phase_state['number']
+    state['turn'] = w.turn_state['number']
+    if result == 'WIN':
+        state['lost'] = None
+        w.add_modifier(property='slash_extra_target_count', operation='ADD',
+                       value=1, player=owner, expires='PHASE_END',
+                       source_skill=sid)
+        w.add_modifier(property='slash_distance_unlimited', value=True,
+                       player=owner, expires='PHASE_END', source_skill=sid)
+        w.add_modifier(property='trick_distance_unlimited', value=True,
+                       player=owner, expires='PHASE_END', source_skill=sid)
+    else:
+        state['lost'] = w.turn_state['number']
+        w.skip_current_phase(owner, skill=sid)
+
+
+def jianyong_exempt(w, ctx, args):
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.get('qiaoshuo') or {}
+    return state.get('lost') == w.turn_state['number']
+
+
 def quanji(rt, w, ctx, sid, node):
     """权计：摸一张牌，然后将一张手牌置于武将牌上称为“权”。"""
     owner = ctx['owner']
@@ -2123,7 +2166,7 @@ def qimou_distance(w, ctx, args):
     return -w.read_mark(owner, ctx['skill_id'], 'qimou')
 
 
-EXPRESSIONS = {'OWNER_MAX_HP': owner_max_hp, 'LEN': length,
+EXPRESSIONS = { 'JIANYONG_EXEMPT': jianyong_exempt,'OWNER_MAX_HP': owner_max_hp, 'LEN': length,
                'GAINED_CARD_COUNT': gained_card_count, 'QINGJIAN_DUE': qingjian_due,
                'ALL_SUBCARDS_IN_HAND': all_subcards_in_hand,
                'JIYUAN_GIVE': jiyuan_give, 'JIYUAN_RECIPIENT': jiyuan_recipient,
@@ -2137,7 +2180,8 @@ EXPRESSIONS = {'OWNER_MAX_HP': owner_max_hp, 'LEN': length,
                'RICHER_HAND_LIVING': richer_hand_living,
                'KANPO_NEW_ROUND': kanpo_new_round,
                'QIMOU_DISTANCE': qimou_distance}
-EFFECTS = {'ZENGHUI_JIE': zenghui_jie, 'JIAOJIN_JIE': jiaojin_jie,
+EFFECTS = {'QIAOSHUO_JIE': qiaoshuo_jie,
+           'ZENGHUI_JIE': zenghui_jie, 'JIAOJIN_JIE': jiaojin_jie,
            'JIAOJIN_JIE_GAIN': jiaojin_jie_gain, 'TUXI_DRAW_REPLACE': tuxi_draw_replace, 'JIEYUE_RESOLVE': jieyue_resolve,
            'JIE_FANJIAN': fanjian_reveal_give, 'YIJUE_REVEAL': yijue_reveal,
            'LIYU_GAIN': liyu_gain, 'JIE_JIEYIN': jie_jieyin,

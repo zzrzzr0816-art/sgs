@@ -1711,3 +1711,52 @@ def test_zenghui_jie_replaces_user_and_gains_card():
         world.command("respond", window_id=pending[0].window_id)
     assert p4_card in world.cards_in("P1", "手牌")
     assert world.players["P2"].hp == p2_hp - 1
+
+
+JIANYONG_JIE = "界限/将3界/界简雍"
+
+
+def test_round27_model_installed():
+    model = json.loads((ROOT / "武将建模" / (JIANYONG_JIE + ".source.json"))
+                       .read_text(encoding="utf-8"))
+    assert model["execution_status"] == "EXECUTABLE"
+    assert [s["name"] for s in model["skills"]] == ["巧说", "纵适"]
+    for skill in model["skills"]:
+        assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_qiaoshuo_jie_win_extra_target():
+    world = setup(JIANYONG_JIE)
+    qs = _sid(world, "P1", "巧说")
+    zs = _sid(world, "P1", "纵适")
+    own = next(uid for uid, c in world.cards.items() if c.printed_rank == 13)
+    low = next(uid for uid, c in world.cards.items()
+               if c.printed_rank == 1 and uid != own)
+    world.command("move_cards", uids=[own], zone="HAND", owner="P1")
+    world.command("move_cards", uids=[low], zone="HAND", owner="P2")
+    world.command("activate_skill", player="P1", skill="巧说", target="P2",
+                  skill_choices={"P1:" + qs: [own],
+                                 "P2:" + qs: [low],
+                                 "P1:" + zs: [True]})
+    assert world._numeric_rule("slash_extra_target_count", 0, "P1") == 1
+
+
+def test_qiaoshuo_jie_lose_ends_phase_and_exempts_tricks():
+    world = setup(JIANYONG_JIE)
+    qs = _sid(world, "P1", "巧说")
+    zs = _sid(world, "P1", "纵适")
+    own = next(uid for uid, c in world.cards.items() if c.printed_rank == 1)
+    high = next(uid for uid, c in world.cards.items()
+                if c.printed_rank == 13 and uid != own)
+    world.command("move_cards", uids=[own], zone="HAND", owner="P1")
+    world.command("move_cards", uids=[high], zone="HAND", owner="P2")
+    world.command("activate_skill", player="P1", skill="巧说", target="P2",
+                  skill_choices={"P1:" + qs: [own],
+                                 "P2:" + qs: [high],
+                                 "P1:" + zs: [True]})
+    assert world.phase_state["phase"] is None          # 结束此阶段
+    hand = world.cards_in("P1", "手牌")
+    tricks = sum(1 for uid in hand
+                 if world.effective(uid, "category", "P1") == "锦囊牌")
+    assert tricks >= 0
+    assert world.hand_limit_count("P1") == len(hand) - tricks

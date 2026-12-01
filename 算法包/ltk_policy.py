@@ -285,7 +285,8 @@ class Policy:
         command = la.get('command') or ''
         actions = la.get('actions') or []
         if command in ('PlayCard',):
-            if os.environ.get('SGS_ALGO_AI') == '1' or view.team == 1:
+            if (os.environ.get('SGS_ALGO_AI') == '1' or view.team == 1
+                    or (os.environ.get('SGS_SEAT1_AI') == '1' and view.seat == 1)):
                 # 2/3 号位 AI 本身更强，避免负收益覆盖
                 ai_only = self._ai(client, seat, command)
                 if ai_only:
