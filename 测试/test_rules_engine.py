@@ -1282,3 +1282,62 @@ def test_rende_gives_cards_and_heals():
                           target_seat=4)
     assert len(ally.hand) == 2
     assert player.hp == 4          # 给出第二张牌回复 1 点
+
+
+def test_xiaoji_draws_when_equipment_lost():
+    game = _fixed_game(seed=251)
+    game.grant_skill(2, 'xiaoji')
+    game.phase = 'PLAY'
+    game.current = 1
+    actor = game.player(1)
+    target = game.player(2)
+    actor.hand = [CardInstance('snatch', 'spade', 3)]
+    target.hand = []
+    target.equipment = [CardInstance('axe', 'club', 5)]
+    game.deck = [CardInstance('peach', 'heart', i + 2) for i in range(3)]
+    game.play_card(1, 'snatch', 2)
+    assert len(target.hand) == 2        # 枭姬：失去装备摸 2
+
+
+def test_buqu_survives_dying_with_unique_rank():
+    game = _fixed_game(seed=252)
+    game.grant_skill(2, 'buqu')
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    for seat in (2, 3, 4):
+        game.player(seat).hand = []
+    target.hp = 1
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    game.deck = [CardInstance('peach', 'heart', 5)]
+    game.play_card(1, 'slash', 2)
+    assert target.alive is True
+    assert target.hp == 1
+
+
+def test_hongyan_treats_spade_as_heart():
+    game = _game_with(['xiaoqiao', 'guanyu', 'zhaoyun', 'luxun'], seed=253)
+    game.grant_skill(1, 'hongyan')
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    target.hand = []
+    target.equipment = [CardInstance('nioh_shield', 'club', 2)]
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    hp_before = target.hp
+    game.play_card(1, 'slash', 2)
+    assert target.hp == hp_before - 1   # 黑桃视为红桃，仁王盾不挡
+
+
+def test_duanliang_black_card_as_supply_shortage():
+    game = _fixed_game(seed=254)
+    game.grant_skill(1, 'duanliang')
+    game.phase = 'PLAY'
+    game.current = 1
+    player = game.player(1)
+    target = game.player(2)
+    player.hand = [CardInstance('slash', 'spade', 7)]
+    game.play_skill_card(1, 'slash', 2)
+    assert any(c.card_id == 'supply_shortage' for c in target.judge)

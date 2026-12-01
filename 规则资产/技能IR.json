@@ -1811,16 +1811,16 @@
   {
    "id": "buqu",
    "name_zh": "不屈",
-   "type": "TRIGGER",
+   "type": "LOCKED",
    "timings": [
-    "HpChanged"
+    "Death"
    ],
-   "frequency": "NONE",
+   "frequency": "COMPULSORY",
    "effect": {
-    "kind": "auto_buqu"
+    "kind": "buqu_survive_dying"
    },
-   "description_zh": "不屈（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "锁定技，当你处于濒死状态时，亮出牌堆顶一张牌，若点数与已有不屈牌均不同，则回复至1点体力。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {
@@ -1977,17 +1977,25 @@
   {
    "id": "duanliang",
    "name_zh": "断粮",
-   "type": "ACTIVE",
+   "type": "VIEW_AS",
    "timings": [
     "CardUse"
    ],
-   "frequency": "ONCE_PER_TURN",
+   "frequency": "NONE",
    "effect": {
     "kind": "auto_active_duanliang"
    },
-   "description_zh": "断粮（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
-   "schema": "skill-ir/1"
+   "description_zh": "你可以将一张黑色基本牌或黑色装备牌当【兵粮寸断】使用。",
+   "source": "manual",
+   "schema": "skill-ir/1",
+   "view_as": {
+    "as_card": "supply_shortage",
+    "from_cards": {
+     "zone": "hand",
+     "color": "black",
+     "count": 1
+    }
+   }
   },
   {
    "id": "duorui",
@@ -5272,16 +5280,16 @@
   {
    "id": "hongyan",
    "name_zh": "红颜",
-   "type": "ACTIVE",
+   "type": "LOCKED",
    "timings": [
     "CardUse"
    ],
-   "frequency": "ONCE_PER_TURN",
+   "frequency": "COMPULSORY",
    "effect": {
-    "kind": "auto_active_hongyan"
+    "kind": "spade_as_heart"
    },
-   "description_zh": "红颜（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "锁定技，你的黑桃牌视为红桃牌。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {
@@ -6492,10 +6500,11 @@
    ],
    "frequency": "NONE",
    "effect": {
-    "kind": "auto_xiaoji"
+    "kind": "draw_on_equipment_lost",
+    "draw": 2
    },
-   "description_zh": "枭姬（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "当你失去装备区里的一张牌时，你可以摸两张牌。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {

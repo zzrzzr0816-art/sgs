@@ -389,6 +389,21 @@ class Game:
                 self._log({'event': 'death', 'seat': player.seat})
 
     def _try_save_dying(self, player: Player, max_peaches: int = 4) -> bool:
+        # 不屈：亮出牌堆顶一张牌，点数与已有不屈牌均不同 → 回复至 1 体力
+        if 'buqu' in (self.skills_by_seat.get(player.seat) or {}):
+            seen = getattr(self, '_buqu_ranks', None)
+            if seen is None:
+                seen = self._buqu_ranks = {}
+            ranks = seen.setdefault(player.seat, set())
+            reveal = self._draw_one()
+            if reveal is not None and reveal.rank not in ranks:
+                ranks.add(reveal.rank)
+                player.hp = 1
+                self._log({'event': 'trigger', 'skill': 'buqu',
+                           'seat': player.seat, 'card': reveal.to_dict()})
+                return True
+            if reveal is not None:
+                self.discard.append(reveal)
         # 濒死求桃：按座位顺序，其他存活角色有【桃】则使用（确定性近似）
         for _ in range(max_peaches):
             if player.hp > 0 or not player.alive:
@@ -664,6 +679,13 @@ class Game:
                 raise RuleError(f'{as_card} 需要目标')
             self._resolve_steal(player, self.player(target_seat),
                                 steal=as_card == 'snatch')
+        elif as_card in ('supply_shortage', 'indulgence'):
+            if target_seat is None:
+                raise RuleError(f'{as_card} 需要目标')
+            target = self.player(target_seat)
+            target.judge.append(CardInstance(as_card, 'spade', 1))
+            self._log({'event': 'play', 'seat': seat, 'as_card': as_card,
+                       'target': target_seat, 'skill': True})
         elif as_card == 'jink':
             raise RuleError('闪只能用于响应，不能主动使用')
         else:
@@ -874,7 +896,27 @@ class Game:
                 if not responded:
                     self._apply_damage(player, other, 1, [card])
         elif card_id in WEAPON_RANGE or card_id in ARMOR_IDS or card_id in HORSE_IDS:
+            replaced = None
+            if card_id in WEAPON_RANGE:
+                slot = WEAPON_RANGE
+            elif card_id in ARMOR_IDS:
+                slot = ARMOR_IDS
+            else:
+                slot = HORSE_IDS
+            for existing in list(player.equipment):
+                if existing.card_id in slot:
+                    replaced = existing
+                    player.equipment.remove(existing)
+                    self.discard.append(existing)
             player.equipment.append(card)
+            if replaced is not None and 'xiaoji' in (
+                    self.skills_by_seat.get(seat) or {}):
+                for _ in range(2):
+                    drawn = self._draw_one()
+                    if drawn is not None:
+                        player.hand.append(drawn)
+                self._log({'event': 'trigger', 'skill': 'xiaoji',
+                           'seat': seat, 'draw': 2})
             self._log({'event': 'equip', 'seat': seat, 'card': card_id})
         elif card_id == 'god_salvation':
             for other in self.players:
@@ -1239,6 +1281,8 @@ class Game:
         drunk = getattr(self, '_drunk', {}).pop(attacker.seat, False)
         if drunk:
             bonus += 1
+        if 'hongyan' in attacker_skills and suit == 'spade':
+            suit = 'heart'
         armor_ids = {card.card_id for card in target.equipment}
         if armor_ids & {ARMOR_NIOH} and suit in ('spade', 'club'):
             self._log({'event': 'armor_block', 'seat': target.seat,
@@ -1339,10 +1383,18 @@ class Game:
             self._log({'event': 'steal_empty', 'seat': actor.seat, 'target': target.seat})
             return
         card = self.rng.choice(pool)
+        lost_equipment = card not in target.hand
         if card in target.hand:
             target.hand.remove(card)
         else:
             target.equipment.remove(card)
+        if lost_equipment and 'xiaoji' in (self.skills_by_seat.get(target.seat) or {}):
+            for _ in range(2):
+                drawn = self._draw_one()
+                if drawn is not None:
+                    target.hand.append(drawn)
+            self._log({'event': 'trigger', 'skill': 'xiaoji',
+                       'seat': target.seat, 'draw': 2})
         if card.card_id not in ('',):
             self._after_hand_lost(target)
         self.discard.append(card)
