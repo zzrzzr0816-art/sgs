@@ -1,0 +1,64 @@
+{
+ "schema": "skill-ir/1",
+ "source": "FreeKill 规则事实重表达（GPLv3 合规：不复制实现代码）",
+ "skills": [
+  {
+   "id": "wusheng",
+   "name_zh": "武圣",
+   "type": "VIEW_AS",
+   "timings": ["CardUse", "CardRespond"],
+   "frequency": "NONE",
+   "view_as": {
+    "as_card": "slash",
+    "from_cards": {"zone": "hand", "suit": "red", "count": 1}
+   },
+   "description_zh": "你可以将一张红色牌当【杀】使用或打出。"
+  },
+  {
+   "id": "longdan",
+   "name_zh": "龙胆",
+   "type": "VIEW_AS",
+   "timings": ["CardUse", "CardRespond"],
+   "frequency": "NONE",
+   "view_as": {
+    "as_card": ["slash", "jink"],
+    "from_cards": {"zone": "hand", "suit": "any", "names": ["slash", "jink"], "count": 1}
+   },
+   "description_zh": "你可以将【杀】当【闪】、【闪】当【杀】使用或打出。"
+  },
+  {
+   "id": "qingguo",
+   "name_zh": "倾国",
+   "type": "VIEW_AS",
+   "timings": ["CardUse", "CardRespond"],
+   "frequency": "NONE",
+   "view_as": {
+    "as_card": "jink",
+    "from_cards": {"zone": "hand", "suit": "black", "count": 1}
+   },
+   "description_zh": "你可以将一张黑色手牌当【闪】使用或打出。"
+  },
+  {
+   "id": "jijiu",
+   "name_zh": "急救",
+   "type": "VIEW_AS",
+   "timings": ["CardUse"],
+   "frequency": "NONE",
+   "view_as": {
+    "as_card": "peach",
+    "from_cards": {"zone": "hand", "suit": "red", "count": 1},
+    "window": "outside_turn"
+   },
+   "description_zh": "你的回合外，你可以将一张红色牌当【桃】使用。"
+  },
+  {
+   "id": "paoxiao",
+   "name_zh": "咆哮",
+   "type": "LOCKED",
+   "timings": ["CardUse"],
+   "frequency": "COMPULSORY",
+   "effect": {"kind": "remove_slash_use_limit"},
+   "description_zh": "锁定技，你使用【杀】无次数限制。"
+  }
+ ]
+}

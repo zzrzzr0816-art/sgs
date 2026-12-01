@@ -110,6 +110,14 @@ SCENES = [
         'response': None,   # 其余玩家都没有闪 → 各受 1 点伤害
     },
     {
+        'name': 'god_salvation_heals_all',
+        'hands': _hands([_card('god_salvation', 'heart', 3, '桃园结义')]),
+        'hp': {1: 2, 2: 3, 3: 3, 4: 2},
+        'action': {'seat': 1, 'name': '桃园结义', 'card_id': 'god_salvation',
+                   'suit': SUIT_NUM['heart'], 'number': 3, 'targets': []},
+        'response': None,
+    },
+    {
         'name': 'peach_heals_one',
         'hands': _hands([_card('peach', 'heart', 6, '桃')]),
         'hp': {1: 2},
