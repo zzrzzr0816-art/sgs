@@ -488,6 +488,102 @@ def jiefan_base(rt, w, ctx, sid, node):
             w.draw(target, 1, reason='jiefan')
 
 
+def chengxiang(rt, w, ctx, sid, node):
+    """称象：亮出牌堆顶四张，获得其中任意张点数之和不大于13的牌。"""
+    owner = ctx['owner']
+    deck = list(w.zones[('DRAW_PILE', None, None)][:4])
+    if not deck:
+        return
+    reveal = w._new('CARD_REVEAL', source=owner,
+                    payload={'cards': list(deck), 'visible_to': list(w.players),
+                             'reveal_from': 'DRAW_PILE'}, skill=sid)
+    w._stage(reveal, 'CARD_REVEALED')
+    w._end(reveal)
+    answer = choose(w, ctx, sid, 'select_cards', candidates=deck,
+                    min=0, max=len(deck))
+    picked = answer.get('cards') if isinstance(answer, dict) else None
+    if not isinstance(picked, list) or any(uid not in deck for uid in picked):
+        raise RuleError('称象 requires a subset of the revealed cards')
+    total = sum(int(w.effective(uid, 'rank', owner)) for uid in picked)
+    if total > 13:
+        raise RuleError('称象 requires rank sum <= 13')
+    if picked:
+        w.move_cards(picked, Zone.HAND, owner, reason='skill_gain',
+                     actor=owner, source_skill=sid)
+    rest = [uid for uid in deck if uid not in picked]
+    if rest:
+        w.move_cards(rest, Zone.DISCARD_PILE, None, reason='chengxiang_rest',
+                     actor=owner, source_skill=sid)
+
+
+def renxin_transfer(rt, w, ctx, sid, node):
+    """仁心：将其他角色受到的致命伤害转移给自己。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    victim = event.target
+    if victim in (None, owner) or victim not in w.players:
+        return
+    transfer = w._new('DAMAGE_TRANSFER', victim, owner,
+                      {'damage_event': event.event_id, 'old_target': victim},
+                      skill=sid)
+    event.target = owner
+    event.payload.setdefault('transfer_history', []).append(
+        {'from': victim, 'to': owner, 'skill': sid})
+    w._stage(transfer, 'DAMAGE_TRANSFERRED')
+    w._end(transfer)
+
+
+def zongxuan(rt, w, ctx, sid, node):
+    """纵玄：你的牌因弃置进入弃牌堆后，可以将其中任意张置于牌堆顶。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    payload = event.payload or {}
+    moved = list(payload.get('cards') or [])
+    origin = payload.get('from') or {}
+    own = [uid for uid in moved
+           if (origin.get(uid) or [None, None])[1] == owner]
+    if not own:
+        return
+    answer = choose(w, ctx, sid, 'select_cards', candidates=own,
+                    min=0, max=len(own))
+    picked = answer.get('cards') if isinstance(answer, dict) else None
+    if not isinstance(picked, list) or any(uid not in own for uid in picked):
+        raise RuleError('纵玄 requires a subset of the discarded cards')
+    if picked:
+        w.move_cards(picked, Zone.DRAW_PILE, None, top=True,
+                     reason='zongxuan_top', actor=owner, source_skill=sid)
+
+
+def zhiyan(rt, w, ctx, sid, node):
+    """直言：令一名角色摸一张牌并展示；装备牌则其使用并回复1点体力，
+    否则你摸一张牌。"""
+    owner = ctx['owner']
+    candidates = [pid for pid in w.seat_order if w.players[pid].alive]
+    target = choose(w, ctx, sid, 'select_player', candidates=candidates)
+    if target not in candidates:
+        raise RuleError('直言 requires a living character')
+    deck = list(w.zones[('DRAW_PILE', None, None)])
+    if not deck:
+        return
+    uid = deck[0]
+    w.draw(target, 1, reason='zhiyan')
+    if w.locate(uid)[:2] != ('HAND', target):
+        uid = w.cards_in(target, '手牌')[-1]
+    revealed = w._new('CARD_REVEAL', source=target,
+                      payload={'cards': [uid], 'visible_to': list(w.players),
+                               'hand_owner': target}, skill=sid)
+    w._stage(revealed, 'CARD_REVEALED')
+    w._end(revealed)
+    if w.effective(uid, 'category', target) == '装备牌' or \
+            w.effective(uid, 'category', target) in ('武器', '防具',
+                                                    '坐骑（-1）', '坐骑（+1）'):
+        w.move_cards([uid], Zone.EQUIPMENT, target, reason='zhiyan_equip',
+                     actor=target, source_skill=sid)
+        w.recover(target, 1, source=owner)
+    else:
+        w.draw(owner, 1, reason='zhiyan')
+
+
 EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base,
            'JUECE_BASE': juece_base, 'MIEJI_BASE': miejie_base,
            'PINGKOU_BASE': pingkou_base, 'YANYU_REFORGE': yanyu_reforge,
@@ -496,6 +592,8 @@ EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base,
            'QIETING_BASE': qieting_base, 'XIANZHOU_BASE': xianzhou_base,
            'QICE': qice, 'ZHIYU': zhiyu, 'SHENXING': shenxing,
            'BINGYI': bingyi, 'GONGQI_BASE': gongqi_base,
-           'JIEFAN_BASE': jiefan_base}
+           'JIEFAN_BASE': jiefan_base, 'CHENGXIANG': chengxiang,
+           'RENXIN_TRANSFER': renxin_transfer, 'ZONGXUAN': zongxuan,
+           'ZHIYAN': zhiyan}
 EXPRESSIONS = {'ANY_OTHER_NO_HAND': any_other_no_hand,
                'NOT_MAX_HAND': not_max_hand}

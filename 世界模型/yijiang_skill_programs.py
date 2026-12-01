@@ -42,6 +42,46 @@ PROGRAMS = {
         'target': {'other': True},
         'effects': [{'op': 'MIEJI_BASE'}],
     },
+    # 曹冲 称象：受到伤害后，可以亮出牌堆顶四张，获得点数之和<=13的任意张。
+    'annual.caochong.chengxiang': {
+        'listeners': [
+            {'stage': 'AFTER_DAMAGE', 'optional': True,
+             'when': expr('EQ', TARGET, OWNER),
+             'effects': [{'op': 'CHENGXIANG'}]},
+        ],
+    },
+    # 曹冲 仁心：每轮限一次，其他角色受到致命伤害时，可以弃一张牌转移给自己。
+    'annual.caochong.renxin': {
+        'listeners': [
+            {'stage': 'DAMAGE_RECEIVING', 'optional': True,
+             'limit': 1, 'limit_scope': 'ROUND',
+             'when': expr('AND', expr('NE', TARGET, OWNER),
+                          expr('GT', {'ref': 'event.payload.amount'}, 0),
+                          expr('LE', expr('HP', TARGET),
+                               {'ref': 'event.payload.amount'}),
+                          expr('GT', expr('OWN_CARD_COUNT', OWNER), 0)),
+             'choice_cards': {'zones': ['HAND'], 'min': 1, 'max': 1},
+             'effects': [{'op': 'DISCARD_SELECTED'},
+                         {'op': 'RENXIN_TRANSFER'}]},
+        ],
+    },
+    # 虞翻 纵玄：你的牌因弃置进入弃牌堆后，可以将其中任意张置于牌堆顶。
+    'annual.yufan.zongxuan': {
+        'listeners': [
+            {'stage': 'AFTER_CARD_MOVE', 'optional': True,
+             'when': expr('EQ', {'ref': 'event.payload.reason'}, 'discard'),
+             'effects': [{'op': 'ZONGXUAN'}]},
+        ],
+    },
+    # 虞翻 直言：结束阶段，令一名角色摸一张并展示；装备牌则其使用并回复1，
+    # 否则你摸一张。
+    'annual.yufan.zhiyan': {
+        'listeners': [
+            {'stage': 'PHASE_START_FINISH', 'optional': True,
+             'when': expr('EQ', SOURCE, OWNER),
+             'effects': [{'op': 'ZHIYAN'}]},
+        ],
+    },
     # 荀攸 奇策：出牌阶段限一次，你可以将所有手牌当任意一张普通锦囊牌使用。
     'annual.xunyou.qice': {
         'active': True, 'limit': 1, 'limit_scope': 'PHASE',

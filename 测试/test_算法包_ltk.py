@@ -122,6 +122,24 @@ def test_hybrid_keeps_engine_when_ours_weak():
     assert out['card']['name'] == '无中生有', out
 
 
+def test_flip_counts_as_cost_for_owner():
+    from 算法包.triggers import TriggerIndex, effect_utility
+    value, _ = effect_utility([{'op': 'TURN_OVER', 'player': {'ref': 'owner'}}])
+    assert value < 0, value
+    skills = [{'executable_ir': {'stage': 'AFTER_DAMAGE', 'when': None,
+                                 'effects': [{'op': 'TURN_OVER',
+                                              'player': {'ref': 'owner'}}]}}]
+    index = TriggerIndex.for_skills(skills, seat=2)
+    assert index.damage_risk(2) < 0
+
+
+def test_shencaocao_damage_not_purely_positive():
+    from 算法包.triggers import TriggerIndex
+    index = TriggerIndex.for_general_names({2: '神曹操'})
+    # 归心：抢牌是收益，翻面是成本；净风险不应是无脑正收益
+    assert index.damage_risk(2) <= 0.8
+
+
 def test_dependency_profile_reads_card_needs_and_damage():
     from 算法包.dependence import dependency_profile
     skills = [{

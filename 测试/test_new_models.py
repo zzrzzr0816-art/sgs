@@ -383,3 +383,70 @@ def test_jiefan_all_choose_draw_for_target():
     world.command("activate_skill", player="P1", skill="解烦", target="P2",
                   skill_choices=choices)
     assert len(world.cards_in("P2", "手牌")) == before + 4
+
+
+CAOCHONG = "一将/将3/曹冲"
+YUFAN = "一将/将3/虞翻"
+
+
+def test_round6_models_installed():
+    for tid, names in ((CAOCHONG, ["称象", "仁心"]),
+                       (YUFAN, ["纵玄", "直言"])):
+        model = json.loads((ROOT / "武将建模" / (tid + ".source.json"))
+                           .read_text(encoding="utf-8"))
+        assert model["execution_status"] == "EXECUTABLE"
+        assert [s["name"] for s in model["skills"]] == names
+        for skill in model["skills"]:
+            assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_chengxiang_gains_revealed_cards():
+    world = setup(CAOCHONG)
+    sid = _sid(world, "P1", "称象")
+    deck = list(world.zones[("DRAW_PILE", None, None)][:4])
+    chosen = [deck[0]]
+    before = len(world.cards_in("P1", "手牌"))
+    world.command("damage", source="P2", target="P1", amount=1,
+                  skill_choices={"P1:" + sid: [True, {"cards": chosen}]})
+    assert len(world.cards_in("P1", "手牌")) == before + 1
+    assert chosen[0] in world.cards_in("P1", "手牌")
+
+
+def test_renxin_transfers_lethal_damage_to_owner():
+    world = setup(CAOCHONG)
+    sid = _sid(world, "P1", "仁心")
+    world.players["P2"].hp = 1
+    cost = world.cards_in("P1", "手牌")[0]
+    p1_hp = world.players["P1"].hp
+    p2_hp = world.players["P2"].hp
+    chengxiang_sid = _sid(world, "P1", "称象")
+    world.command("damage", source="P3", target="P2", amount=1,
+                  skill_choices={"P1:" + sid: [{"activate": True,
+                                                "cards": [cost]}],
+                                 "P1:" + chengxiang_sid: [{"activate": False}]})
+    assert world.players["P2"].hp == p2_hp          # 伤害被转移
+    assert world.players["P1"].hp == p1_hp - 1
+    assert world.locate(cost)[0] == "DISCARD_PILE"
+
+
+def test_zongxuan_puts_discarded_card_on_top():
+    world = setup(YUFAN)
+    sid = _sid(world, "P1", "纵玄")
+    card = world.cards_in("P1", "手牌")[0]
+    world.command("move_cards", uids=[card], zone="DISCARD_PILE",
+                  reason="discard", actor="P1",
+                  skill_choices={"P1:" + sid: [True, {"cards": [card]}]})
+    assert world.zones[("DRAW_PILE", None, None)][0] == card
+
+
+def test_zhiyan_non_equipment_gives_owner_draw():
+    world = setup(YUFAN, phase=None)
+    sid = _sid(world, "P1", "直言")
+    peach = next(uid for uid, card in world.cards.items()
+                 if card.printed_name == "桃")
+    world.command("move_cards", uids=[peach], zone="DRAW_PILE", top=True)
+    before_p1 = len(world.cards_in("P1", "手牌"))
+    world.command("start_phase", phase="FINISH",
+                  skill_choices={"P1:" + sid: [True, "P2"]})
+    assert len(world.cards_in("P2", "手牌")) >= 1
+    assert len(world.cards_in("P1", "手牌")) == before_p1 + 1

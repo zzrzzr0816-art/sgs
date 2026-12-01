@@ -25,6 +25,7 @@ SKILLS = ROOT / '规则资产' / 'skills.json'
 
 UNKNOWN_EFFECT_RISK = 1.2
 UNKNOWN_CONDITION_FACTOR = 0.5
+FLIP_COST = 3.0          # 翻面 ≈ 丢掉一个回合，对技能拥有者是负收益
 
 
 _STAGE_CANON = {
@@ -65,6 +66,11 @@ def _amount(node) -> float:
 def _semantic_utility(op: str, effect: dict) -> tuple[float, bool]:
     """按 op 名称的语义族估收益；不认武将，只认效果类型。"""
     name = str(op or '').upper()
+    if 'TURN_OVER' in name or 'FLIP' in name:
+        player = effect.get('player') or {}
+        if isinstance(player, dict) and player.get('ref') == 'owner':
+            return -FLIP_COST, False       # 自己翻面：丢一个回合
+        return 1.0, True
     if 'DRAW' in name:
         return 1.5 * _amount(effect), False
     if 'DAMAGE' in name:
@@ -86,7 +92,8 @@ def _semantic_utility(op: str, effect: dict) -> tuple[float, bool]:
         return 0.0, False
     if 'IF' == name:
         branch = effect.get('effects') or effect.get('then') or ()
-        return effect_utility(branch)
+        value, unknown = effect_utility(branch)
+        return 0.5 * value, unknown       # 条件未知，按半概率计
     return 0.8, True
 
 
