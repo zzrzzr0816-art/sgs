@@ -19,6 +19,10 @@ OUT = ROOT / '规则资产' / '差分场景.json'
 DEAL_COUNTS = {1: 5, 2: 4, 3: 4, 4: 5}
 
 
+def deal_counts_for(scene: dict) -> dict:
+    return dict(scene.get('deal_counts') or DEAL_COUNTS)
+
+
 def gen_face(card: dict) -> dict:
     return {'name': card['name'], 'suit': int(card['suit']), 'number': int(card['number'])}
 
@@ -102,9 +106,10 @@ def build_hands(probe: list[dict], scene: dict, trans: dict) -> dict:
                              'card_id': resp_card['card_id'],
                              'suit': resp_card['suit'],
                              'number': resp_card['number']})
-    # 3) 无干扰填充
+    # 3) 无干扰填充（按场景发牌数量）
+    counts = deal_counts_for(scene)
     for seat in (1, 2, 3, 4):
-        while len(hands[seat]) < DEAL_COUNTS[seat]:
+        while len(hands[seat]) < counts.get(seat, 0):
             filler = None
             for name in FILLER_NAMES:
                 filler = take_by_name(zh_to_en.get(name))

@@ -88,3 +88,5 @@ cards: 224 | generals: 640 | skills: 4343 | translations: 34830
 - 起手牌必须用**中文牌名 + 数字花色（1♠ 2♥ 3♣ 4♦）**，并凑满 2V2 发牌数量（5/4/4/5），再用 `set_state hand_faces` 精确同步；
 - 响应窗口用 `submit_input(reply=cancel/card)` 驱动；触发窗口用 `submit_input(reply=choice, value=true)` 接受；
 - 已知限制：**装备/距离/多动作场景**用 `force_play` 驱动时会出现牌落位与装备区串位，暂不纳入差分门禁；需要在影子 subrequest 流程中逐步驱动（后续轮次处理）。
+
+- 已知限制 2：`过河拆桥/顺手牵羊` 需要驱动「选择目标牌」窗口；未驱动时 FreeKill 不会真正拿牌，因此这类场景（含依赖它的连营场景）暂不纳入门禁。

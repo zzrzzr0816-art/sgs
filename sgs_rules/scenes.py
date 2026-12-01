@@ -26,10 +26,14 @@ def _fill(seat: int, count: int, filler='桃') -> list[dict]:
     return cards
 
 
-def _hands(seat1: list[dict]) -> dict:
-    """按 2V2 发牌数量 5/4/4/5 构造四家起手（其余用桃填充）。"""
-    return {1: seat1 + _fill(1, max(0, 5 - len(seat1))),
-            2: _fill(2, 4), 3: _fill(3, 4), 4: _fill(4, 5)}
+def _hands(seat1: list[dict], counts: dict | None = None) -> dict:
+    """按 2V2 发牌数量（默认 5/4/4/5）构造四家起手（其余用桃填充）。"""
+    counts = counts or {1: 5, 2: 4, 3: 4, 4: 5}
+    hands = {}
+    for seat in (1, 2, 3, 4):
+        base = seat1 if seat == 1 else []
+        hands[seat] = list(base) + _fill(seat, max(0, counts.get(seat, 0) - len(base)))
+    return hands
 
 
 def state_view(state: dict) -> dict:

@@ -146,25 +146,47 @@ class Policy:
         view = View(state, seat)
         command = la.get('command') or ''
         actions = la.get('actions') or []
-        # 技能语义尚未建模（A1）：技能询问/选牌类先交给引擎 AI，避免乱发技能；
-        # 出牌、响应、弃牌由本策略决定。
-        if command in ('AskForSkillInvoke', 'AskForCardChosen', 'AskForAG', 'AskForChoices'):
-            try:
-                res = client.call('suggest_action', seat=seat)['result']
-                if res.get('ok'):
-                    res = dict(res)
-                    res['reason'] = f"技能语义待建模，沿用引擎：{res.get('reason') or ''}"
-                    return res
-            except Exception:
-                pass
-        if not actions and command in ('PlayCard', 'AskForUseCard', 'AskForResponseCard'):
-            # 没有可出的牌：正确动作是取消/放弃，而不是回退给 AI
+        if command in ('PlayCard',):
+            return self._play_hybrid(client, view, actions, la.get('data'))
+        # 其余窗口（响应/技能/选牌/弃牌）暂以引擎 AI 打底，避免未建模语义造成负收益。
+        try:
+            res = client.call('suggest_action', seat=seat)['result']
+            if res.get('ok'):
+                res = dict(res)
+                res['reason'] = f"引擎AI打底：{res.get('reason') or ''}"
+                return res
+        except Exception:
+            pass
+        if not actions and command in ('AskForUseCard', 'AskForResponseCard'):
             return {'ok': True, 'command': command, 'kind': 'cancel',
                     'reason': '无合法牌可出，放弃'}
         choice = self._choose(view, command, actions, la.get('data'))
         if choice is None:
             return {'ok': False, 'error': 'no_assessed_choice'}
         return choice
+
+    def _play_hybrid(self, client, view, actions, data):
+        """出牌阶段：引擎 AI 打底，本策略在“明确更优”时覆盖。"""
+        ours = self._play(view, actions)
+        try:
+            ai = client.call('suggest_action', seat=view.seat)['result']
+        except Exception:
+            ai = None
+        if not isinstance(ai, dict) or not ai.get('ok'):
+            return ours
+        if ours is None or ours.get('kind') != 'card':
+            return ai
+        ai_card = ai.get('card') or {}
+        ai_legal = next((a for a in actions if a.get('card_id') == ai_card.get('id')), None)
+        if ai_legal is None:
+            return ai
+        ai_targets = [t for t in (ai.get('targets') or ()) if t in (ai_legal.get('legal_targets') or ())]
+        ai_score, _ = self._score_play(view, ai_legal.get('card_name'), ai_legal.get('card_id'), ai_targets)
+        our_score = float(ours.get('score') or -1e9)
+        # 只有明显更优才覆盖，避免模型误差导致负收益
+        if our_score >= max(0.8, ai_score + 0.4):
+            return ours
+        return ai
 
     # ---------- 分派 ----------
     def _choose(self, view, command, actions, data):
