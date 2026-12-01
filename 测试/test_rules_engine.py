@@ -1,0 +1,112 @@
+"""自研规则引擎 Phase 2 测试：IR 加载 + 确定性 + 基本规则正确性。"""
+from sgs_rules.ir import load_assets
+from sgs_rules.engine import CardInstance, Game, RuleError
+
+
+def _fixed_game(seed=7):
+    assets = load_assets()
+    generals = [gid for gid in ('guanyu', 'zhaoyun', 'xuchu', 'luxun')
+                if gid in assets.generals]
+    if len(generals) < 4:
+        generals = list(assets.generals)[:4]
+    return Game(seed=seed, general_ids=generals)
+
+
+def test_assets_ir_loads_and_is_consistent():
+    assets = load_assets()
+    coverage = assets.coverage()
+    assert coverage['cards'] >= 150
+    assert coverage['generals'] >= 500
+    assert coverage['skills'] >= 3500
+    problems = assets.problems()
+    assert isinstance(problems, list)
+    # 引用缺失率必须很低（Phase 1 报告 ~0.5%）
+    total_refs = len(assets.cards) + sum(len(g.skills) for g in assets.generals.values())
+    assert len(problems) <= total_refs * 0.02
+
+
+def test_engine_initial_state_is_deterministic():
+    first = _fixed_game(seed=42)
+    second = _fixed_game(seed=42)
+    assert first.digest() == second.digest()
+    for player in first.players:
+        assert len(player.hand) == 4
+        assert player.hp == player.max_hp
+
+
+def test_slash_damages_and_kills():
+    game = _fixed_game(seed=3)
+    attacker = game.player(1)
+    target = game.player(2)
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    target.hand = []
+    target.hp = 1
+    game.play_card(1, 'slash', 2)
+    assert target.hp == 0
+    assert target.alive is False
+    # 只死了 1 人，队伍未全灭 → 游戏未结束
+    assert game.winner_team is None
+
+
+def test_jink_responds_prevents_damage():
+    game = _fixed_game(seed=4)
+    attacker = game.player(1)
+    target = game.player(2)
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    target.hand = [CardInstance('jink', 'heart', 3)]
+    hp_before = target.hp
+    game.play_card(1, 'slash', 2)
+    assert target.hp == hp_before
+    assert not target.hand
+
+
+def test_peach_cannot_exceed_max_hp():
+    game = _fixed_game(seed=5)
+    player = game.player(1)
+    game.phase = 'PLAY'
+    game.current = 1
+    player.hand = [CardInstance('peach', 'heart', 9)]
+    player.hp = player.max_hp
+    game.play_card(1, 'peach')
+    assert player.hp == player.max_hp
+
+
+def test_full_game_runs_to_completion():
+    game = _fixed_game(seed=11)
+
+    def policy(g):
+        seat = g.current
+        me = g.player(seat)
+        # 简单确定性策略：有杀就砍血最少的对手，否则结束
+        slash = g.find_card(me, 'slash')
+        opponents = g.opponents_of(seat)
+        if slash >= 0 and opponents:
+            target = min(opponents, key=lambda p: (p.hp, p.seat))
+            return ('play', 'slash', target.seat)
+        peach = g.find_card(me, 'peach')
+        if peach >= 0 and me.hp < me.max_hp:
+            return ('play', 'peach', None)
+        return ('end',)
+
+    result = game.run(policy, max_turns=200)
+    assert result['winner'] in (1, 2) or game.phase == 'TIMEOUT'
+    assert result['turns'] >= 1
+    # 同一 seed 重跑结果一致
+    again = _fixed_game(seed=11).run(policy, max_turns=200)
+    assert again['digest'] == result['digest']
+
+
+def test_illegal_action_is_recorded_not_crash():
+    game = _fixed_game(seed=6)
+    game.phase = 'PLAY'
+    game.current = 1
+    try:
+        game.play_card(2, 'slash', 1)
+    except RuleError as error:
+        assert '出牌阶段' in str(error)
+    else:
+        raise AssertionError('应当拒绝非当前玩家出牌')

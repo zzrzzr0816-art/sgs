@@ -1,0 +1,321 @@
+"""自研 Python 核心规则引擎（Phase 2 最小闭环）。
+
+范围（先做差分测试需要的核心子集）：
+- 4 座 2V2 队伍（座1/4 一队，座2/3 一队）；
+- 回合：摸牌 2 → 出牌阶段（由策略回调决定）→ 弃牌到体力上限；
+- 牌：杀（含闪响应）、桃、无中生有、决斗、顺手牵羊、过河拆桥、装备（简化）；
+- 伤害/回复/阵亡；一队全灭则结束。
+
+设计原则：纯确定性（同一 seed + 同一策略 → 同一过程），状态可序列化、可 digest，
+为后续与 FreeKill 做差分测试提供对照组。
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import random
+from dataclasses import dataclass, field
+
+from .ir import CardDef, GeneralDef, load_assets
+
+BASIC = 'basic'
+TRICK = 'trick'
+EQUIP = 'equip'
+
+# 标准牌堆配方（按资产 id；缺失的 id 自动跳过）
+DECK_RECIPE = {
+    'slash': 30, 'jink': 15, 'peach': 8, 'duel': 3, 'ex_nihilo': 4,
+    'snatch': 2, 'dismantlement': 3,
+}
+SUITS = ('spade', 'heart', 'club', 'diamond')
+
+
+@dataclass
+class CardInstance:
+    card_id: str
+    suit: str
+    rank: int
+
+    def to_dict(self) -> dict:
+        return {'id': self.card_id, 'suit': self.suit, 'rank': self.rank}
+
+
+@dataclass
+class Player:
+    seat: int
+    team: int
+    general: GeneralDef
+    hp: int
+    max_hp: int
+    hand: list = field(default_factory=list)
+    equipment: list = field(default_factory=list)
+    alive: bool = True
+
+    def to_dict(self) -> dict:
+        return {'seat': self.seat, 'team': self.team, 'general': self.general.id,
+                'hp': self.hp, 'max_hp': self.max_hp,
+                'hand': [c.to_dict() for c in self.hand],
+                'equipment': [c.to_dict() for c in self.equipment],
+                'alive': self.alive}
+
+
+class RuleError(RuntimeError):
+    pass
+
+
+class Game:
+    def __init__(self, seed: int, general_ids: list[str], *, hand_size: int = 4):
+        assets = load_assets()
+        if len(general_ids) != 4:
+            raise RuleError('需要 4 个武将')
+        self.seed = int(seed)
+        self.rng = random.Random(self.seed)
+        self.assets = assets
+        self.players: list[Player] = []
+        for seat, gid in enumerate(general_ids, start=1):
+            general = assets.generals.get(gid)
+            if general is None:
+                raise RuleError(f'未知武将: {gid}')
+            self.players.append(Player(seat=seat, team=1 if seat in (1, 4) else 2,
+                                       general=general, hp=general.max_hp,
+                                       max_hp=general.max_hp))
+        self.deck: list[CardInstance] = []
+        self.discard: list[CardInstance] = []
+        self._build_deck()
+        self.turn = 0
+        self.current = 1
+        self.phase = 'DRAW'
+        self.winner_team: int | None = None
+        self.transcript: list[dict] = []
+        for player in self.players:
+            for _ in range(hand_size):
+                drawn = self._draw_one()
+                if drawn is not None:
+                    player.hand.append(drawn)
+        self._log({'event': 'game_start', 'seed': self.seed,
+                   'generals': general_ids})
+
+    # ------------------------------------------------------------ deck
+    def _build_deck(self):
+        suit_pos = rank_pos = 0
+        for card_id, copies in DECK_RECIPE.items():
+            if card_id not in self.assets.cards:
+                continue
+            for _ in range(copies):
+                self.deck.append(CardInstance(card_id, SUITS[suit_pos % 4],
+                                              rank_pos % 13 + 1))
+                suit_pos += 1
+                rank_pos += 1
+        self.rng.shuffle(self.deck)
+
+    def _draw_one(self) -> CardInstance | None:
+        if not self.deck:
+            if not self.discard:
+                return None
+            self.deck, self.discard = self.discard, []
+            self.rng.shuffle(self.deck)
+        return self.deck.pop() if self.deck else None
+
+    # ------------------------------------------------------------ helpers
+    def player(self, seat: int) -> Player:
+        return self.players[seat - 1]
+
+    def opponents_of(self, seat: int) -> list[Player]:
+        team = self.player(seat).team
+        return [p for p in self.players if p.alive and p.team != team]
+
+    def _log(self, row: dict):
+        self.transcript.append(row)
+
+    def digest(self) -> str:
+        payload = {
+            'seed': self.seed, 'turn': self.turn, 'current': self.current,
+            'phase': self.phase, 'winner': self.winner_team,
+            'players': [p.to_dict() for p in self.players],
+            'deck': len(self.deck), 'discard': len(self.discard),
+        }
+        text = json.dumps(payload, ensure_ascii=False, sort_keys=True,
+                          separators=(',', ':'))
+        return hashlib.sha256(text.encode('utf-8')).hexdigest()
+
+    def snapshot(self) -> dict:
+        return json.loads(json.dumps({'turn': self.turn, 'current': self.current,
+                                      'phase': self.phase,
+                                      'winner': self.winner_team,
+                                      'players': [p.to_dict() for p in self.players],
+                                      'deck': len(self.deck),
+                                      'discard': len(self.discard)},
+                                     ensure_ascii=False))
+
+    # ------------------------------------------------------------ turn flow
+    def _check_death(self):
+        for player in self.players:
+            if player.alive and player.hp <= 0:
+                player.alive = False
+                player.hp = 0
+                self.discard.extend(player.hand)
+                self.discard.extend(player.equipment)
+                player.hand = []
+                player.equipment = []
+                self._log({'event': 'death', 'seat': player.seat})
+        alive_teams = {p.team for p in self.players if p.alive}
+        if len(alive_teams) <= 1:
+            self.winner_team = next(iter(alive_teams)) if alive_teams else None
+            self.phase = 'FINISHED'
+
+    def start_turn(self):
+        if self.phase == 'FINISHED':
+            return
+        while not self.player(self.current).alive:
+            self.current = self.current % 4 + 1
+        player = self.player(self.current)
+        self.turn += 1
+        self.phase = 'DRAW'
+        for _ in range(2):
+            card = self._draw_one()
+            if card is not None:
+                player.hand.append(card)
+        self._log({'event': 'turn_start', 'turn': self.turn, 'seat': player.seat,
+                   'hand': len(player.hand)})
+        self.phase = 'PLAY'
+
+    def end_turn(self):
+        if self.phase == 'FINISHED':
+            return
+        player = self.player(self.current)
+        limit = player.hp
+        while len(player.hand) > max(0, limit):
+            card = player.hand.pop()
+            self.discard.append(card)
+            self._log({'event': 'discard', 'seat': player.seat, 'card': card.to_dict()})
+        self._log({'event': 'turn_end', 'seat': player.seat})
+        self.current = self.current % 4 + 1
+        self._check_death()
+        if self.phase != 'FINISHED':
+            self.start_turn()
+
+    # ------------------------------------------------------------ actions
+    def find_card(self, player: Player, card_id: str) -> int:
+        for index, card in enumerate(player.hand):
+            if card.card_id == card_id:
+                return index
+        return -1
+
+    def play_card(self, seat: int, card_id: str, target_seat: int | None = None) -> dict:
+        if self.phase != 'PLAY' or self.current != seat:
+            raise RuleError('不是该玩家的出牌阶段')
+        player = self.player(seat)
+        index = self.find_card(player, card_id)
+        if index < 0:
+            raise RuleError(f'{seat} 号位手里没有 {card_id}')
+        card = player.hand.pop(index)
+        self.discard.append(card)
+        self._log({'event': 'play', 'seat': seat, 'card': card.to_dict(),
+                   'target': target_seat})
+        if card_id == 'slash':
+            if target_seat is None:
+                raise RuleError('杀需要目标')
+            self._resolve_slash(player, self.player(target_seat))
+        elif card_id == 'peach':
+            player.hp = min(player.max_hp, player.hp + 1)
+            self._log({'event': 'heal', 'seat': seat, 'hp': player.hp})
+        elif card_id == 'ex_nihilo':
+            for _ in range(2):
+                drawn = self._draw_one()
+                if drawn is not None:
+                    player.hand.append(drawn)
+            self._log({'event': 'draw', 'seat': seat, 'count': 2})
+        elif card_id == 'duel':
+            if target_seat is None:
+                raise RuleError('决斗需要目标')
+            self._resolve_duel(player, self.player(target_seat))
+        elif card_id in ('snatch', 'dismantlement'):
+            if target_seat is None:
+                raise RuleError(f'{card_id} 需要目标')
+            self._resolve_steal(player, self.player(target_seat),
+                                steal=True if card_id == 'snatch' else False)
+        else:
+            raise RuleError(f'暂不支持的牌: {card_id}')
+        self._check_death()
+        return {'ok': True, 'digest': self.digest()}
+
+    def _ask_jink(self, target: Player) -> bool:
+        for index, card in enumerate(target.hand):
+            if card.card_id == 'jink':
+                used = target.hand.pop(index)
+                self.discard.append(used)
+                self._log({'event': 'respond', 'seat': target.seat,
+                           'card': used.to_dict()})
+                return True
+        return False
+
+    def _resolve_slash(self, attacker: Player, target: Player):
+        if not target.alive:
+            return
+        if self._ask_jink(target):
+            return
+        target.hp -= 1
+        self._log({'event': 'damage', 'from': attacker.seat, 'to': target.seat,
+                   'amount': 1, 'hp': target.hp})
+
+    def _resolve_duel(self, attacker: Player, target: Player):
+        a, b = attacker, target
+        while True:
+            if not self._ask_slash(b):
+                b.hp -= 1
+                self._log({'event': 'damage', 'from': a.seat, 'to': b.seat,
+                           'amount': 1, 'hp': b.hp})
+                return
+            a, b = b, a
+
+    def _ask_slash(self, player: Player) -> bool:
+        for index, card in enumerate(player.hand):
+            if card.card_id == 'slash':
+                used = player.hand.pop(index)
+                self.discard.append(used)
+                self._log({'event': 'respond', 'seat': player.seat,
+                           'card': used.to_dict()})
+                return True
+        return False
+
+    def _resolve_steal(self, actor: Player, target: Player, *, steal: bool):
+        pool = target.hand + target.equipment
+        if not pool:
+            self._log({'event': 'steal_empty', 'seat': actor.seat, 'target': target.seat})
+            return
+        card = self.rng.choice(pool)
+        if card in target.hand:
+            target.hand.remove(card)
+        else:
+            target.equipment.remove(card)
+        self.discard.append(card)
+        if steal:
+            actor.hand.append(card)
+            self._log({'event': 'steal', 'seat': actor.seat, 'target': target.seat,
+                       'card': card.to_dict()})
+        else:
+            self._log({'event': 'dismantle', 'seat': actor.seat, 'target': target.seat,
+                       'card': card.to_dict()})
+
+    # ------------------------------------------------------------ loop
+    def run(self, policy, *, max_turns: int = 60) -> dict:
+        """policy(game) -> ('end',) | ('play', card_id, target_seat|None)"""
+        self.start_turn()
+        guard = 0
+        while self.phase != 'FINISHED' and self.turn <= max_turns and guard < max_turns * 20:
+            guard += 1
+            action = policy(self)
+            if action is None or action[0] == 'end':
+                self.end_turn()
+                continue
+            if action[0] == 'play':
+                _, card_id, target_seat = action
+                try:
+                    self.play_card(self.current, card_id, target_seat)
+                except RuleError as error:
+                    self._log({'event': 'illegal', 'error': str(error)})
+                    self.end_turn()
+        if self.phase != 'FINISHED':
+            self.phase = 'TIMEOUT'
+        return {'digest': self.digest(), 'winner': self.winner_team,
+                'turns': self.turn, 'transcript': self.transcript}
