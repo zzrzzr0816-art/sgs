@@ -30,6 +30,18 @@ DECK_RECIPE = {
     'archery_attack': 1, 'god_salvation': 2,
 }
 AOE_REQUIRED_RESPONSE = {'savage_assault': 'slash', 'archery_attack': 'jink'}
+
+# 武器攻击范围（装备 id -> range）
+WEAPON_RANGE = {
+    'crossbow': 1, 'qinggang_sword': 2, 'double_swords': 2, 'ice_sword': 2,
+    'blade': 2, 'axe': 3, 'spear': 3, 'halberd': 4, 'fan': 4,
+    'kylin_bow': 5, 'dragon_blade': 3,
+}
+ARMOR_IDS = {'eight_diagram', 'renwang_shield', 'vine', 'silver_lion',
+             'dark_armor', 'crimson_robe'}
+HORSE_IDS = {'chitu', 'dilu', 'jueying', 'dayuan', 'zixing', 'jueying_king',
+             'feidian', 'hualiu', 'zhuahuang'}
+DEFAULT_ATTACK_RANGE = 1
 SUITS = ('spade', 'heart', 'club', 'diamond')
 
 
@@ -135,6 +147,25 @@ class Game:
         return self.deck.pop() if self.deck else None
 
     # ------------------------------------------------------------ helpers
+    # ------------------------------------------------------------ geometry
+    def distance(self, seat_a: int, seat_b: int) -> int:
+        """4 座环形距离（座位相邻为 1）。"""
+        diff = (seat_a - seat_b) % 4
+        return min(diff, 4 - diff)
+
+    def attack_range(self, seat: int) -> int:
+        player = self.player(seat)
+        for card in player.equipment:
+            if card.card_id in WEAPON_RANGE:
+                return WEAPON_RANGE[card.card_id]
+        return DEFAULT_ATTACK_RANGE
+
+    def _check_slash_target(self, attacker: Player, target: Player):
+        if target.seat == attacker.seat:
+            raise RuleError('不能对自己使用杀')
+        if self.distance(attacker.seat, target.seat) > self.attack_range(attacker.seat):
+            raise RuleError('目标超出攻击范围')
+
     def player(self, seat: int) -> Player:
         return self.players[seat - 1]
 
@@ -295,6 +326,8 @@ class Game:
         if as_card == 'slash':
             if target_seat is None:
                 raise RuleError('杀需要目标')
+            self._check_slash_target(player, self.player(target_seat))
+            self.slash_used_turn += 1
             self._resolve_slash(player, self.player(target_seat))
         elif as_card == 'peach':
             player.hp = min(player.max_hp, player.hp + 1)
@@ -328,6 +361,7 @@ class Game:
         if card_id == 'slash':
             if target_seat is None:
                 raise RuleError('杀需要目标')
+            self._check_slash_target(player, self.player(target_seat))
             self.slash_used_turn += 1
             self._resolve_slash(player, self.player(target_seat))
         elif card_id == 'peach':
@@ -359,6 +393,9 @@ class Game:
                     other.hp -= 1
                     self._log({'event': 'damage', 'from': seat,
                                'to': other.seat, 'amount': 1, 'hp': other.hp})
+        elif card_id in WEAPON_RANGE or card_id in ARMOR_IDS or card_id in HORSE_IDS:
+            player.equipment.append(card)
+            self._log({'event': 'equip', 'seat': seat, 'card': card_id})
         elif card_id == 'god_salvation':
             for other in self.players:
                 if not other.alive:

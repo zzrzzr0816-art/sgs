@@ -217,3 +217,37 @@ def test_ganglie_punishes_attacker():
     hp_before = attacker.hp
     game.play_card(1, 'slash', 2)
     assert attacker.hp == hp_before - 1
+
+
+def test_distance_ring():
+    game = _fixed_game(seed=41)
+    assert game.distance(1, 2) == 1
+    assert game.distance(1, 4) == 1
+    assert game.distance(1, 3) == 2
+    assert game.distance(2, 4) == 2
+
+
+def test_slash_out_of_range_rejected():
+    game = _fixed_game(seed=42)
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    with pytest.raises(RuleError):
+        game.play_card(1, 'slash', 3)  # 距离 2 > 攻击范围 1
+
+
+def test_weapon_extends_attack_range():
+    game = _fixed_game(seed=43)
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(3)
+    target.hand = []
+    attacker.hand = [CardInstance('kylin_bow', 'spade', 5),
+                     CardInstance('slash', 'club', 11)]
+    game.play_card(1, 'kylin_bow')
+    assert game.attack_range(1) == 5
+    hp_before = target.hp
+    game.play_card(1, 'slash', 3)
+    assert target.hp == hp_before - 1
