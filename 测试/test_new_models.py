@@ -1207,3 +1207,73 @@ def test_bijing_marks_and_pending_discard():
     world.command("start_phase", phase="DISCARD",
                   skill_choices={"P2:" + sid: [{"cards": p2_hand[:2]}]})
     assert len(world.cards_in("P2", "手牌")) <= before - 1
+
+
+ZHULING = "万象/艮/朱灵"
+
+
+def test_round19_models_installed():
+    model = json.loads((ROOT / "武将建模" / (ZHULING + ".source.json"))
+                       .read_text(encoding="utf-8"))
+    assert model["execution_status"] == "EXECUTABLE"
+    assert [s["name"] for s in model["skills"]] == ["战意"]
+    for skill in model["skills"]:
+        assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_zhanyi_basic_mode_conversion_and_bonus():
+    world = setup(ZHULING)
+    basics = [uid for uid in world.cards_in("P1", "手牌")
+              if world.effective(uid, "category", "P1") == "基本牌"]
+    while len(basics) < 2:
+        extra = next(uid for uid, c in world.cards.items()
+                     if world.effective(uid, "category", "P1") == "基本牌"
+                     and uid not in world.cards_in("P1", "手牌"))
+        world.command("move_cards", uids=[extra], zone="HAND", owner="P1")
+        basics.append(extra)
+    hp_before = world.players["P1"].hp
+    world.command("activate_skill", player="P1", skill="战意",
+                  cards=[basics[0]])
+    assert world.players["P1"].hp == hp_before - 1
+    p2_hp = world.players["P2"].hp
+    world.command("activate_skill", player="P1", skill="战意",
+                  cards=[basics[1]],
+                  skill_choices={"P1:" + _sid(world, "P1", "战意"):
+                                 [{"name": "杀"}, "P2"]})
+    if world.response_windows:
+        world.command("respond",
+                      window_id=world.response_windows[-1].window_id)
+    assert world.players["P2"].hp == p2_hp - 2
+
+
+def test_zhanyi_trick_mode_draws_and_unlimited_distance():
+    world = setup(ZHULING)
+    trick = next(uid for uid, c in world.cards.items()
+                 if world.effective(uid, "category", "P1") == "锦囊牌")
+    world.command("move_cards", uids=[trick], zone="HAND", owner="P1")
+    before = len(world.cards_in("P1", "手牌"))
+    world.command("activate_skill", player="P1", skill="战意", cards=[trick])
+    assert len(world.cards_in("P1", "手牌")) == before - 1 + 3
+    assert world.standard_runtime.query(world, "trick_distance_unlimited",
+                                        "P1", False) is True
+
+
+def test_zhanyi_equip_mode_discards_two_and_gains_one():
+    world = setup(ZHULING)
+    equip = next(uid for uid in world.cards_in("P1", "手牌")
+                 if world.effective(uid, "category", "P1") in
+                 ("武器", "防具", "坐骑（-1）", "坐骑（+1）"))
+    world.command("activate_skill", player="P1", skill="战意", cards=[equip])
+    slash = next(uid for uid, c in world.cards.items()
+                 if c.printed_name == "杀")
+    world.command("move_cards", uids=[slash], zone="HAND", owner="P1")
+    p2_cards = list(world.cards_in("P2", "手牌"))
+    hp_before = world.players["P2"].hp
+    world.command("use_card", player="P1", uid=slash, targets=["P2"],
+                  skill_choices={"P1:" + _sid(world, "P1", "战意"):
+                                 [{"cards": p2_cards[:2]}, p2_cards[0]]})
+    if world.response_windows:
+        world.command("respond",
+                      window_id=world.response_windows[-1].window_id)
+    assert len(world.cards_in("P2", "手牌")) <= len(p2_cards) - 1
+    assert world.players["P2"].hp == hp_before - 1

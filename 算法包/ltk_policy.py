@@ -251,7 +251,8 @@ class View:
         def key(seat):
             hp = int((self.players.get(seat) or {}).get('hp') or 0)
             # 1/4 队先打 2 号：他是 2、3 连动里先手的那一个
-            first = 0 if (self.team == 0 and seat == 2) else 1
+            lowest = min(int((self.players.get(s) or {}).get('hp') or 0) for s in self.enemies)
+            first = 0 if (self.team == 0 and seat == 2 and hp <= lowest + 1) else 1
             return (first, hp, -self.seat_value(seat))
         return min(self.enemies, key=key)
 
@@ -629,8 +630,7 @@ class Policy:
             phase_value = view.play_phase_value(target)
             arch = view.archetype(target)
             phase_value += 0.5 * max(0.0, threat_of(arch)) + 0.3 * view.seat_value(target)
-            if view.team == 0 and view.seat == 1 and target == 2:
-                phase_value += 1.5
+
 
             value = (1 - escape) * (phase_value + 1.0)
             reason = f'{profile.name}{target}: 断出牌阶段价值{phase_value:.1f}（判定逃脱约25%）'

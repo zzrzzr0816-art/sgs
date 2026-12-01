@@ -484,6 +484,117 @@ def bijing_reforge(rt, w, ctx, sid, node):
         w.draw(owner, 1, reason='bijing_reforge')
 
 
+BASIC_CARD_NAMES = ['杀', '火杀', '雷杀', '桃', '酒']
+
+
+def _zhanyi_state(w, owner):
+    return w.players[owner].character.skill_state.setdefault('zhanyi', {})
+
+
+def zhanyi(rt, w, ctx, sid, node):
+    """战意：出牌阶段限一次，弃一张牌并失去1点体力，按牌种类获得本阶段效果；
+    基本牌模式下可将一张基本牌当任意基本牌使用。"""
+    owner = ctx['owner']
+    cards = list(ctx['args'].get('cards') or [])
+    state = _zhanyi_state(w, owner)
+    if state.get('phase') != w.phase_state['number']:
+        if len(cards) != 1:
+            raise RuleError('战意 requires exactly one card to discard')
+        uid = cards[0]
+        category = w.effective(uid, 'category', owner)
+        w.move_cards([uid], Zone.DISCARD_PILE, None, reason='discard',
+                     actor=owner, source_skill=sid)
+        w.lose_hp(owner, 1, source=owner)
+        mode = category if category in ('基本牌', '锦囊牌') else '装备牌'
+        state['phase'] = w.phase_state['number']
+        state['mode'] = mode
+        if mode == '锦囊牌':
+            w.draw(owner, 3, reason='zhanyi')
+        return
+    if state.get('mode') != '基本牌':
+        raise RuleError('战意 conversion is only available in basic-card mode')
+    if len(cards) != 1:
+        raise RuleError('战意 conversion requires one basic card')
+    uid = cards[0]
+    if w.effective(uid, 'category', owner) != '基本牌':
+        raise RuleError('战意 conversion requires a basic card')
+    answer = choose(w, ctx, sid, 'choose_mode',
+                    options=[{'name': n} for n in BASIC_CARD_NAMES])
+    name = answer.get('name') if isinstance(answer, dict) else None
+    if name not in BASIC_CARD_NAMES:
+        raise RuleError('战意 requires a basic card name')
+    virtual = w.virtual_card(name, [uid])
+    virtual.update(source_skill=sid, category='基本牌',
+                   rank_verification='pending')
+    targets = []
+    if name in ('杀', '火杀', '雷杀'):
+        candidates = [pid for pid in w.seat_order
+                      if pid != owner and w.players[pid].alive]
+        if candidates:
+            pick = choose(w, ctx, sid, 'select_player', candidates=candidates)
+            if pick in candidates:
+                targets = [pick]
+    previous = getattr(w, '_active_skill_use_permission', None)
+    w._active_skill_use_permission = {'owner': owner, 'skill_id': sid,
+                                      'name': name,
+                                      'authorized_stage': 'SKILL_REQUEST'}
+    try:
+        w.use_card(owner, virtual, targets)
+    finally:
+        w._active_skill_use_permission = previous
+
+
+def zhanyi_mode_basic(w, ctx, args):
+    owner = ctx['owner']
+    state = _zhanyi_state(w, owner)
+    return state.get('phase') == w.phase_state['number'] and state.get('mode') == '基本牌'
+
+
+def zhanyi_trick(w, ctx, args):
+    owner = ctx['owner']
+    state = _zhanyi_state(w, owner)
+    return state.get('phase') == w.phase_state['number'] and state.get('mode') == '锦囊牌'
+
+
+def zhanyi_equip_mode(w, ctx, args):
+    owner = ctx['owner']
+    state = _zhanyi_state(w, owner)
+    return state.get('phase') == w.phase_state['number'] and state.get('mode') == '装备牌'
+
+
+def zhanyi_equip(rt, w, ctx, sid, node):
+    """战意·装备牌：使用【杀】指定目标后，弃置目标两张牌，然后获得其中一张。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    target = event.target
+    if target in (None, owner) or not w.players[target].alive:
+        return
+    pool = w.cards_in_zones(target, ['HAND', 'EQUIPMENT'])
+    if len(pool) < 2:
+        return
+    picked = choose(w, ctx, sid, 'select_cards', candidates=pool, min=2, max=2)
+    cards = picked.get('cards') if isinstance(picked, dict) else None
+    if not isinstance(cards, list) or len(cards) != 2 or not set(cards) <= set(pool):
+        raise RuleError('战意 requires discarding two cards of the target')
+    w.move_cards(cards, Zone.DISCARD_PILE, None, reason='discard',
+                 actor=owner, source_skill=sid)
+    keep = choose(w, ctx, sid, 'select_skill_card', candidates=cards,
+                  target=owner)
+    if keep not in cards:
+        raise RuleError('战意 requires gaining one of the discarded cards')
+    w.move_cards([keep], Zone.HAND, owner, reason='skill_gain',
+                 actor=owner, source_skill=sid)
+
+
+def zhanyi_no_response(rt, w, ctx, sid, node):
+    """战意·锦囊牌：使用锦囊无距离限制且不能被响应。"""
+    event = ctx['event']
+    use_id = event.payload.get('use_id')
+    use_event = next((e for e in w.events if e.event_id == use_id), None)
+    if use_event is not None:
+        use_event.payload['no_response'] = True
+
+
 EFFECTS = {'DUANFA': duanfa, 'YOUDI': youdi,
            'ZHIYAN_XU': zhiyan_xu, 'JIEWEI': jiewei,
            'QINGUO_SLASH': qinguo_slash, 'QINGUO_HEAL': qinguo_heal,
@@ -493,6 +604,11 @@ EFFECTS = {'DUANFA': duanfa, 'YOUDI': youdi,
            'JIAOHUA': jiaohua, 'TUNAN': tunan,
            'BIJING_MARK': bijing_mark, 'BIJING_LOSS': bijing_loss,
            'BIJING_DISCARD': bijing_discard,
-           'BIJING_REFORGE': bijing_reforge}
+           'BIJING_REFORGE': bijing_reforge, 'ZHANYI': zhanyi,
+           'ZHANYI_EQUIP': zhanyi_equip,
+           'ZHANYI_NORESPONSE': zhanyi_no_response}
 EXPRESSIONS = {'ZHIYAN_TARGETS': zhiyan_targets,
-               'ZHAOXIN_TRIGGER': zhaoxin_trigger}
+               'ZHAOXIN_TRIGGER': zhaoxin_trigger,
+               'ZHANYI_MODE_BASIC': zhanyi_mode_basic,
+               'ZHANYI_TRICK': zhanyi_trick,
+               'ZHANYI_EQUIP_MODE': zhanyi_equip_mode}

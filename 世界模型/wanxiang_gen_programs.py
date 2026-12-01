@@ -1,7 +1,41 @@
 """万象·艮 技能程序（结构化 Skill IR）。"""
 from .standard_runtime import ref, expr, OWNER, SOURCE, TARGET
 
+NAME = ref('event.payload.card_view.name')
+SLASH = ['杀', '火杀', '雷杀']
+
 PROGRAMS = {
+    # 朱灵 战意：出牌阶段限一次，弃一张牌并失去1点体力，按牌种类获得直到
+    # 出牌阶段结束的效果（基本牌转化/锦囊无距离免响应/装备牌拆牌获得）。
+    'myriad.zhuling.zhanyi': {
+        'active': True,
+        'cards': {'zones': ['HAND', 'EQUIPMENT'], 'min': 1, 'max': 1},
+        'effects': [{'op': 'ZHANYI'}],
+        'queries': [
+            {'property': 'trick_distance_unlimited', 'value': True,
+             'when': expr('ZHANYI_TRICK')},
+        ],
+        'listeners': [
+            {'stage': 'DAMAGE_CAUSING', 'optional': False,
+             'when': expr('AND', expr('EQ', SOURCE, OWNER),
+                          expr('EQ', {'ref': 'event.payload.card_view.category'},
+                               '基本牌'),
+                          expr('ZHANYI_MODE_BASIC')),
+             'effects': [{'op': 'EVENT_ADD', 'field': 'amount', 'value': 1}]},
+            {'stage': 'TARGET_CONFIRMED', 'optional': False,
+             'when': expr('AND', expr('EQ', SOURCE, OWNER),
+                          expr('IN', NAME, SLASH),
+                          expr('ZHANYI_EQUIP_MODE')),
+             'effects': [{'op': 'ZHANYI_EQUIP'}]},
+            {'stage': 'TARGET_CONFIRMED', 'optional': False,
+             'when': expr('AND', expr('EQ', SOURCE, OWNER),
+                          expr('EQ', {'ref': 'event.payload.card_view.category'},
+                               '锦囊牌'),
+                          expr('ZHANYI_TRICK')),
+             'effects': [{'op': 'ZHANYI_NORESPONSE'}]},
+        ],
+    },
+
     # 吕凯 图南：出牌阶段限一次，令一名其他角色观看牌堆顶一张，然后其选择
     # 使用此牌（无距离限制）或将其当作普通【杀】使用。
     'myriad.lvkay.tunan': {
