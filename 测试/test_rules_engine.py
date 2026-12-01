@@ -1114,3 +1114,26 @@ def test_benghuai_loses_hp_at_turn_end():
         game.player(seat).hp = 2
     game.end_turn()
     assert player.hp == 3
+
+
+def test_tianxiang_transfers_damage():
+    game = _fixed_game(seed=221)
+    game.grant_skill(2, 'tianxiang')
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    friend = game.player(3)
+    receiver = game.player(4)      # 体力最低，作为转移对象
+    target.hand = [CardInstance('peach', 'heart', 3)]
+    friend.hand = []
+    receiver.hand = []
+    receiver.hp = 3
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    hp_target = target.hp
+    hp_receiver = receiver.hp
+    game.play_card(1, 'slash', 2)
+    assert target.hp == hp_target          # 天香：伤害被转移
+    assert not target.hand
+    assert receiver.hp == hp_receiver - 1  # 转移对象受伤
+    assert len(receiver.hand) == 1         # 转移后摸 1（已损体力）

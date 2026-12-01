@@ -126,9 +126,27 @@ def test_no_attack_on_ally():
     hand = [card(17, '杀', number=6)]
     state = make_state(hand=hand, enemy_hp={2: 4, 3: 4})
     view = View(state, 1)
-    # 座位 4 是队友：即使合法也不打
+    # 座位 4 是队友，且没有可触发的收益：不打
     out = Policy()._play(view, [legal(hand[0], targets=[4])])
     assert out['kind'] == 'cancel', out
+
+
+def test_ally_attack_allowed_when_trigger_big():
+    hand = [card(18, '杀', number=6)]
+    state = make_state(hand=hand, enemy_hp={2: 4, 3: 4})
+    view = View(state, 1)
+
+    class BigBenefit:
+        def damage_risk(self, seat): return 6.0
+        def response_risk(self, seat): return 0.0
+        def card_loss_risk(self, seat, zone='hand'): return 6.0
+        def target_risk(self, seat): return 0.0
+        def equip_exposure(self): return 0.0
+
+    view.ally_triggers = BigBenefit()          # 模拟“遗计/节命/雷击”类高收益
+    out = Policy()._play(view, [legal(hand[0], targets=[4])])
+    assert out['kind'] == 'card' and out['targets'] == [4], out
+    assert '队友' in out['reason']
 
 
 def test_jiu_scores_for_next_slash():

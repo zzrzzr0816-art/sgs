@@ -859,7 +859,7 @@ class Game:
 
     def _apply_damage(self, attacker: Player | None, target: Player, amount: int,
                       cards: list | None = None, source_skill: str | None = None,
-                      element: str | None = None) -> int:
+                      element: str | None = None, chain: int = 0) -> int:
         """统一伤害入口：处理 肯伤（防伤害+摸牌）并触发 Damaged/DamageInflicted。"""
         if not target.alive or amount <= 0:
             return 0
@@ -875,6 +875,30 @@ class Game:
                 self._log({'event': 'trigger', 'skill': 'kenshang',
                            'seat': target.seat, 'prevented': amount})
                 return 0
+        # 天香：弃红桃牌转移伤害给另一名角色
+        if (chain < 2 and 'tianxiang' in (self.skills_by_seat.get(target.seat) or {})
+                and target.hand):
+            heart_index = next((i for i, card in enumerate(target.hand)
+                                if card.suit == 'heart'), -1)
+            others = [p for p in self.players
+                      if p.alive and p.seat != target.seat]
+            if heart_index >= 0 and others:
+                cost = target.hand.pop(heart_index)
+                self.discard.append(cost)
+                self._after_hand_lost(target)
+                receiver = min(others, key=lambda p: (p.hp, p.seat))
+                self._log({'event': 'trigger', 'skill': 'tianxiang',
+                           'seat': target.seat, 'to': receiver.seat,
+                           'card': cost.to_dict()})
+                transferred = self._apply_damage(attacker, receiver, amount,
+                                                 cards, source_skill,
+                                                 element, chain + 1)
+                lost = max(0, receiver.max_hp - receiver.hp)
+                for _ in range(lost):
+                    drawn = self._draw_one()
+                    if drawn is not None:
+                        receiver.hand.append(drawn)
+                return transferred
         target.hp -= amount
         self._last_damage = {'source': attacker, 'target': target}
         self._log({'event': 'damage',

@@ -91,12 +91,35 @@ class View:
 
     def _load_triggers(self):
         from .triggers import TriggerIndex
-        names = {}
+        enemy_names, ally_names = {}, {}
         for s in self.enemies:
             name = (self.players.get(s) or {}).get('general_name') or ''
             if name:
-                names[s] = name
-        return TriggerIndex.for_general_names(names)
+                enemy_names[s] = name
+        for s in self.allies:
+            if s == self.seat:
+                continue
+            name = (self.players.get(s) or {}).get('general_name') or ''
+            if name:
+                ally_names[s] = name
+        self.ally_triggers = TriggerIndex.for_general_names(ally_names)
+        return TriggerIndex.for_general_names(enemy_names)
+
+    def ally_damage_benefit(self, seat):
+        return self.ally_triggers.damage_risk(seat)
+
+    def ally_card_loss_benefit(self, seat, zone='hand'):
+        return self.ally_triggers.card_loss_risk(seat, zone)
+
+    def ally_target_benefit(self, seat):
+        return self.ally_triggers.target_risk(seat)
+
+    def ally_response_benefit(self, seat):
+        return self.ally_triggers.response_risk(seat)
+
+    def ally_has_dodge(self, seat):
+        hand = (self.players.get(seat) or {}).get('hand') or ()
+        return any(c.get('name') in DODGE for c in hand)
 
     def damage_risk(self, seat):
         return self.triggers.damage_risk(seat)
@@ -296,7 +319,13 @@ class Policy:
                 return -1e9, '杀无目标'
             target = targets[0]
             if view.is_ally(target):
-                return -1e9, '不杀队友'
+                dmg = 1
+                cost_hp = HP_VALUE * dmg
+                benefit = view.ally_damage_benefit(target)
+                if view.ally_has_dodge(target):
+                    benefit += view.ally_response_benefit(target)
+                return benefit - cost_hp - CARD_VALUE, \
+                    f'杀队友{target}: 触发收益{benefit:.1f} − 体力{cost_hp:.1f}'
             p = view.players.get(target) or {}
             hc = int(p.get('hand_count') or 0)
             p_dodge = view.has_prob({'闪'}, hc, scale=1.25)
@@ -356,7 +385,9 @@ class Policy:
                 return -1e9, '拆顺无目标'
             target = targets[0]
             if view.is_ally(target):
-                return -1e9, '不拆队友'
+                benefit = view.ally_card_loss_benefit(target, 'hand')
+                return benefit - CARD_VALUE * 2, \
+                    f'拆队友{target}: 失牌触发收益{benefit:.1f}'
             p = view.players.get(target) or {}
             hc = int(p.get('hand_count') or 0)
             p_dodge = view.has_prob({'闪'}, hc, scale=1.25)
@@ -401,7 +432,9 @@ class Policy:
                 return -1e9, '延时无目标'
             target = targets[0]
             if view.is_ally(target):
-                return -1e9, '不对队友延时'
+                benefit = view.ally_target_benefit(target)
+                return benefit - CARD_VALUE * 2, \
+                    f'对队友{name}{target}: 成为目标触发收益{benefit:.1f}'
             p = view.players[target]
             value = 1.2 if (p.get('judge') is None or True) else 0.6
             value -= view.target_risk(target)

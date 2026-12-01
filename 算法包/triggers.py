@@ -75,6 +75,10 @@ def _semantic_utility(op: str, effect: dict) -> tuple[float, bool]:
         return 1.5 * _amount(effect), False
     if 'GAIN' in name or 'RESOURCE' in name:
         return 0.8 * _amount(effect), False
+    if 'AWAKEN' in name:
+        return 3.0, False
+    if 'GRANT_SKILL' in name or name == 'GRANT_SKILL':
+        return 2.0, False
     if 'SKIP' in name or 'FLIP' in name or 'RESET' in name:
         return 0.8, False
     if any(token in name for token in ('EVENT_ADD', 'MODIFIER', 'FLAG', 'MEMORY',
@@ -250,6 +254,14 @@ class TriggerIndex:
         events = [{'stage': 'TARGET_CONFIRMED', 'seat': seat, 'lost_equipment': 0},
                   {'stage': 'AFTER_BECOME_TARGET', 'seat': seat, 'lost_equipment': 0},
                   {'stage': 'BECOME_TARGET_CONFIRMING', 'seat': seat, 'lost_equipment': 0}]
+        return self._risk(events, seat)
+
+    def response_risk(self, seat):
+        """使用/打出牌触发（雷击类响应）的期望收益。"""
+        events = [{'stage': 'CARD_USE_END', 'seat': seat, 'lost_equipment': 0},
+                  {'stage': 'CARD_USING', 'seat': seat, 'lost_equipment': 0},
+                  {'stage': 'AFTER_RESPONSE', 'seat': seat, 'lost_equipment': 0},
+                  {'stage': 'RESPONSE_WINDOW_OPEN', 'seat': seat, 'lost_equipment': 0}]
         return self._risk(events, seat)
 
     def equip_exposure(self):

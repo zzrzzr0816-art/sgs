@@ -38,7 +38,7 @@ RUNTIME_EFFECTS = {
                 'judge_grief_song', 'gain_dead_player_cards',
                 'draw_lost_hp_to_ally', 'draw_three_discard_one',
                 'draw_less_damage_more', 'judge_repeatedly_gain_black',
-                'draw_on_trick_use'},
+                'draw_on_trick_use', 'discard_heart_transfer_damage'},
     'ACTIVE': {'discard_then_draw_same', 'discard_then_heal_target',
                'lose_hp_then_draw', 'give_card_guess_suit_then_damage',
                'discard_two_heal_two'},

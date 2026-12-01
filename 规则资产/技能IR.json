@@ -6350,16 +6350,17 @@
   {
    "id": "tianxiang",
    "name_zh": "天香",
-   "type": "ACTIVE",
+   "type": "TRIGGER",
    "timings": [
-    "CardUse"
+    "Damaged"
    ],
-   "frequency": "ONCE_PER_TURN",
+   "frequency": "NONE",
    "effect": {
-    "kind": "auto_active_tianxiang"
+    "kind": "discard_heart_transfer_damage",
+    "discard": 1
    },
-   "description_zh": "天香（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "当你受到伤害时，你可以弃置一张红桃牌，将此伤害转移给另一名角色，然后该角色摸X张牌（X为其已损失体力值）。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {
