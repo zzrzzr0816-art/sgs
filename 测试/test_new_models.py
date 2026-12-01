@@ -1100,3 +1100,65 @@ def test_kuanshi_prevents_second_damage():
     assert world.players["P2"].hp == hp_before - 1
     world.command("damage", source="P3", target="P2", amount=1)
     assert world.players["P2"].hp == hp_before - 1   # 第二次伤害被防止
+
+
+LIYI = "万象/艮/李遗"
+SHENPEI = "万象/震/审配"
+
+
+def test_round17_models_installed():
+    for tid, names in ((LIYI, ["教化"]),
+                       (SHENPEI, ["守邺", "烈直"])):
+        model = json.loads((ROOT / "武将建模" / (tid + ".source.json"))
+                           .read_text(encoding="utf-8"))
+        assert model["execution_status"] == "EXECUTABLE"
+        assert [s["name"] for s in model["skills"]] == names
+        for skill in model["skills"]:
+            assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_jiaohua_grants_typed_card_and_records():
+    world = setup(LIYI)
+    sid = _sid(world, "P1", "教化")
+    before = len(world.cards_in("P2", "手牌"))
+    world.command("activate_skill", player="P1", skill="教化", target="P2",
+                  skill_choices={"P1:" + sid: [{"category": "基本牌"}]})
+    gained = world.cards_in("P2", "手牌")[before:]
+    assert any(world.effective(uid, "category", "P2") == "基本牌"
+               for uid in world.cards_in("P2", "手牌"))
+    state = world.players["P1"].character.skill_state.get("jiaohua") or {}
+    assert state.get("types") == ["基本牌"]
+
+
+def test_shouye_wins_rock_paper_scissors_and_gains_card():
+    world = GameWorld([SHENPEI, "标/猛/黄盖", "标/猛/黄盖", "标/猛/黄盖"],
+                      strict=False, card_rules=True)
+    world.command("enable_standard_rules", player="P1")
+    world.command("start_match")
+    world.command("start_turn", player="P1")
+    world.command("end_turn")
+    world.command("start_turn", player="P2")
+    world.command("start_phase", phase="PLAY")
+    sid = _sid(world, "P1", "守邺")
+    slash = next(uid for uid, c in world.cards.items()
+                 if c.printed_name == "杀")
+    world.command("move_cards", uids=[slash], zone="HAND", owner="P2")
+    hp_before = world.players["P1"].hp
+    world.command("use_card", player="P2", uid=slash, targets=["P1"],
+                  skill_choices={"P1:" + sid: [True, {"hand": "rock"}],
+                                 "P2:" + sid: [{"hand": "scissors"}]})
+    assert world.players["P1"].hp == hp_before
+    assert slash in world.cards_in("P1", "手牌")
+
+
+def test_liezhi_discards_from_two_targets():
+    world = setup(SHENPEI, phase=None)
+    sid = _sid(world, "P1", "烈直")
+    card2 = world.cards_in("P2", "手牌")[0]
+    card3 = world.cards_in("P3", "手牌")[0]
+    world.command("start_phase", phase="PREPARE",
+                  skill_choices={"P1:" + sid: [
+                      True, {"target": "P2"}, card2,
+                      {"target": "P3"}, card3]})
+    assert card2 not in world.cards_in("P2", "手牌")
+    assert card3 not in world.cards_in("P3", "手牌")

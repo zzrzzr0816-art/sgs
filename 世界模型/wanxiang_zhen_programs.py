@@ -7,6 +7,28 @@ NATURE = ref('event.payload.nature')
 SLASH = ['杀', '火杀', '雷杀']
 
 PROGRAMS = {
+    # 审配 守邺：每回合限一次，成为其他角色使用牌的唯一目标后，与其猜拳；
+    # 若赢，此牌对你无效，且此牌进入弃牌堆时改为由你获得。
+    'myriad.shenpei.shouye': {
+        'listeners': [
+            {'stage': 'TARGET_CONFIRMED', 'optional': True,
+             'limit': 1, 'limit_scope': 'TURN',
+             'when': expr('AND', expr('EQ', TARGET, OWNER),
+                          expr('NE', SOURCE, OWNER)),
+             'effects': [{'op': 'SHOUYE'}]},
+            {'stage': 'AFTER_CARD_MOVE', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'SHOUYE_GAIN'}]},
+        ],
+    },
+    # 审配 烈直：准备阶段，可选择至多两名其他角色，依次弃置其区域内一张牌。
+    'myriad.shenpei.liezhi': {
+        'stage': 'PHASE_START_PREPARE', 'optional': True,
+        'when': expr('EQ', SOURCE, OWNER),
+        'effects': [{'op': 'LIEZHI'}],
+    },
+
     # 阚泽 下书：出牌阶段开始时，将所有手牌交给一名其他角色；其亮出任意数量
     # 手牌，你选择获得亮出的或未亮出的手牌。
     'myriad.kanze.xianshu': {

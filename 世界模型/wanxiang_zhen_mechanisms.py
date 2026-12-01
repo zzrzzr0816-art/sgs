@@ -404,13 +404,97 @@ def kuanshi_tick(rt, w, ctx, sid, node):
         state['count'] = 0
 
 
+HAND_NAMES = {'rock': '石头', 'scissors': '剪刀', 'paper': '布'}
+BEATS = {'rock': 'scissors', 'scissors': 'paper', 'paper': 'rock'}
+
+
+def shouye(rt, w, ctx, sid, node):
+    """守邺：成为其他角色使用牌的唯一目标后，与其猜拳；若赢，此牌对你无效，
+    且此牌进入弃牌堆时改为由你获得。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    source = getattr(event, 'source', None) or w.turn_state.get('actor')
+    if source in (None, owner) or source not in w.players:
+        return
+    if not w.players[source].alive:
+        return
+    options = [{'hand': key} for key in HAND_NAMES]
+    mine = choose(w, ctx, sid, 'choose_mode', options=options)
+    theirs = choose(w, ctx, sid, 'choose_mode', choice_owner=source,
+                    target=source, options=options)
+    my_hand = mine.get('hand') if isinstance(mine, dict) else None
+    their_hand = theirs.get('hand') if isinstance(theirs, dict) else None
+    if my_hand not in HAND_NAMES or their_hand not in HAND_NAMES:
+        raise RuleError('守邺 requires both players to choose a hand sign')
+    if BEATS[my_hand] != their_hand:
+        return
+    event.payload['effect_nullified'] = True
+    use_id = event.payload.get('use_id')
+    use_event = next((e for e in w.events if e.event_id == use_id), None)
+    cards = []
+    if use_event is not None:
+        cards = list((use_event.payload or {}).get('subcards') or [])
+    state = w.players[owner].character.skill_state.setdefault('shouye', {})
+    state['gain'] = cards[0] if cards else None
+
+
+def shouye_gain(rt, w, ctx, sid, node):
+    """守邺：被无效的牌进入弃牌堆时，改为由你获得。"""
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.get('shouye') or {}
+    uid = state.get('gain')
+    if not uid:
+        return
+    payload = ctx['event'].payload or {}
+    moved = list(payload.get('cards') or [])
+    if uid not in moved:
+        return
+    state['gain'] = None
+    if w.locate(uid)[0] == 'DISCARD_PILE':
+        w.move_cards([uid], Zone.HAND, owner, reason='skill_gain',
+                     actor=owner, source_skill=sid)
+
+
+def liezhi(rt, w, ctx, sid, node):
+    """烈直：准备阶段，可依次令至多两名其他角色各弃置区域内一张牌。"""
+    owner = ctx['owner']
+    others = [pid for pid in w.seat_order
+              if pid != owner and w.players[pid].alive]
+    if not others:
+        return
+    picked = []
+    limit = min(2, len(others))
+    while len(picked) < limit:
+        pool = [pid for pid in others if pid not in picked
+                and w.cards_in_zones(pid, ['HAND', 'EQUIPMENT', 'JUDGE'])]
+        if not pool:
+            break
+        options = [{'target': pid} for pid in pool] + [{'target': None}]
+        answer = choose(w, ctx, sid, 'choose_mode', options=options)
+        target = answer.get('target') if isinstance(answer, dict) else None
+        if target is None:
+            break
+        if target not in pool:
+            raise RuleError('烈直 requires an enumerated target')
+        cards = w.cards_in_zones(target, ['HAND', 'EQUIPMENT', 'JUDGE'])
+        uid = choose(w, ctx, sid, 'select_skill_card', candidates=cards,
+                     target=target)
+        if uid not in cards:
+            raise RuleError('烈直 requires one card of the target')
+        w.move_cards([uid], Zone.DISCARD_PILE, None, reason='discard',
+                     actor=owner, source_skill=sid)
+        picked.append(target)
+
+
 EFFECTS = {'YINGJIAN': yingjian, 'SHIXIN_PREVENT': shixin_prevent,
            'TUSE': tuse, 'LIMU': limu, 'ZHIYI_TRACK': zhiyi_track,
            'ZHIYI_FINISH': zhiyi_finish, 'XIANFU_CHOOSE': xianfu_choose,
            'XIANFU_DAMAGE': xianfu_damage, 'XIANFU_RECOVER': xianfu_recover,
            'CHOUCE': chouce, 'TIANMING': tianming, 'MIZHAO': mizhao,
            'XIANSHU': xianshu, 'KUANSHI_START': kuanshi_start,
-           'KUANSHI_PREVENT': kuanshi_prevent, 'KUANSHI_TICK': kuanshi_tick}
+           'KUANSHI_PREVENT': kuanshi_prevent, 'KUANSHI_TICK': kuanshi_tick,
+           'SHOUYE': shouye, 'SHOUYE_GAIN': shouye_gain,
+           'LIEZHI': liezhi}
 EXPRESSIONS = {'UNIQUE_MAX_HAND': unique_max_hand,
                'NO_BASIC_HAND': no_basic_hand,
                'LIMU_READY': limu_ready, 'ZHIYI_READY': zhiyi_ready,

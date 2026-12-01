@@ -284,11 +284,48 @@ def lueding_count_update(rt, w, ctx, sid, node):
     state['lueding_count'] = int(state.get('lueding_count') or 0) + 1
 
 
+TYPES = ('基本牌', '锦囊牌', '装备牌')
+
+
+def jiaohua(rt, w, ctx, sid, node):
+    """教化：令一名角色随机获得一张指定类型且未被记录的牌；记录类型，
+    三种类型都记录过则清空记录。"""
+    owner = ctx['owner']
+    candidates = [pid for pid in w.seat_order if w.players[pid].alive]
+    if not candidates:
+        return
+    state = w.players[owner].character.skill_state.setdefault('jiaohua', {})
+    recorded = list(state.get('types') or [])
+    available = [t for t in TYPES if t not in recorded]
+    if not available:
+        state['types'] = []
+        available = list(TYPES)
+    target = ctx['args'].get('target')
+    if target not in candidates:
+        raise RuleError('教化 requires a living character')
+    answer = choose(w, ctx, sid, 'choose_mode',
+                    options=[{'category': t} for t in available])
+    category = answer.get('category') if isinstance(answer, dict) else None
+    if category not in available:
+        raise RuleError('教化 requires an unrecorded card type')
+    deck = list(w.zones[('DRAW_PILE', None, None)])
+    pool = [uid for uid in deck
+            if w.effective(uid, 'category', target) == category]
+    if not pool:
+        return
+    uid = w.rng.choice(sorted(pool))
+    w.move_cards([uid], Zone.HAND, target, reason='skill_gain',
+                 actor=target, source_skill=sid)
+    recorded.append(category)
+    state['types'] = [] if set(recorded) >= set(TYPES) else recorded
+
+
 EFFECTS = {'DUANFA': duanfa, 'YOUDI': youdi,
            'ZHIYAN_XU': zhiyan_xu, 'JIEWEI': jiewei,
            'QINGUO_SLASH': qinguo_slash, 'QINGUO_HEAL': qinguo_heal,
            'DAIGONG': daigong, 'ZHAOXIN_PLACE': zhaoxin_place,
            'ZHAOXIN_GAIN': zhaoxin_gain, 'LUEDING': lueding,
-           'LUEDING_COUNT': lueding_count_update, 'TUJUN': tujun}
+           'LUEDING_COUNT': lueding_count_update, 'TUJUN': tujun,
+           'JIAOHUA': jiaohua}
 EXPRESSIONS = {'ZHIYAN_TARGETS': zhiyan_targets,
                'ZHAOXIN_TRIGGER': zhaoxin_trigger}

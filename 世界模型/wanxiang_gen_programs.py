@@ -2,6 +2,14 @@
 from .standard_runtime import ref, expr, OWNER, SOURCE, TARGET
 
 PROGRAMS = {
+    # 李遗 教化：出牌阶段限两次，令一名角色随机获得一张你指定类型且未被
+    # “教化”记录的牌；三种类型都记录过则清除记录。
+    'myriad.liyi.jiaohua': {
+        'active': True, 'limit': 2, 'limit_scope': 'PHASE',
+        'target': {'living': True},
+        'effects': [{'op': 'JIAOHUA'}],
+    },
+
     # 司马昭 怠攻：每回合限一次，受到伤害时展示手牌，令来源交一张你没有花色的牌，
     # 或防止此伤害。
     'myriad.simazhao.daigong': {
