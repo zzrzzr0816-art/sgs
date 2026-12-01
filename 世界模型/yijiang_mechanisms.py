@@ -64,5 +64,74 @@ def anxu_base(rt, w, ctx, sid, node):
             raise RuleError('安恤 requires draw or recover choice')
 
 
-EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base}
-EXPRESSIONS = {}
+def any_other_no_hand(w, ctx, args):
+    owner = ctx['owner']
+    return any(pid != owner and w.players[pid].alive
+               and not w.cards_in(pid, '手牌') for pid in w.players)
+
+
+def juece_base(rt, w, ctx, sid, node):
+    """绝策（一将基础版）：结束阶段，可以对一名没有手牌的其他角色造成1点伤害。"""
+    owner = ctx['owner']
+    candidates = [pid for pid in w.seat_order
+                  if pid != owner and w.players[pid].alive
+                  and not w.cards_in(pid, '手牌')]
+    if not candidates:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=candidates)
+    if target not in candidates:
+        raise RuleError('绝策 must choose a handless other character')
+    w.damage(owner, target, 1, skill=sid)
+
+
+def miejie_base(rt, w, ctx, sid, node):
+    """灭计（一将基础版）：将一张黑色锦囊牌置于牌堆顶并选择一名其他角色；
+    该角色弃置一张锦囊牌，或依次弃置两张非锦囊牌（不足则只需弃1张）。"""
+    owner = ctx['owner']
+    pool = [uid for uid in w.cards_in(owner, '手牌')
+            if w.effective(uid, 'color', owner) == 'black'
+            and w.effective(uid, 'category', owner) == '锦囊牌']
+    if not pool:
+        return
+    uid = choose(w, ctx, sid, 'select_skill_card', candidates=pool)
+    if uid not in pool:
+        raise RuleError('灭计 requires a black trick card in hand')
+    w.move_cards([uid], Zone.DRAW_PILE, None, top=True, reason='miejie_top',
+                 actor=owner, source_skill=sid)
+    target = ctx['args'].get('target')
+    if target not in w.players or not w.players[target].alive or target == owner:
+        return
+    hand = list(w.cards_in(target, '手牌'))
+    tricks = [u for u in hand if w.effective(u, 'category', target) == '锦囊牌']
+    others = [u for u in hand if w.effective(u, 'category', target) != '锦囊牌']
+    discard = min(2, len(others))
+    options = [{'mode': 'non_trick'}] if discard else []
+    if tricks:
+        options.insert(0, {'mode': 'trick'})
+    if not options:
+        return
+    answer = choose(w, ctx, sid, 'choose_mode', choice_owner=target, target=target,
+                    options=options)
+    mode = answer.get('mode') if isinstance(answer, dict) else None
+    if mode == 'trick':
+        picked = choose(w, ctx, sid, 'select_skill_card', choice_owner=target,
+                        target=target, candidates=tricks)
+        if picked not in tricks:
+            raise RuleError('灭计 requires one trick card of the target')
+        w.move_cards([picked], Zone.DISCARD_PILE, None, reason='discard',
+                     actor=target, source_skill=sid)
+    elif mode == 'non_trick':
+        picked = choose(w, ctx, sid, 'select_cards', choice_owner=target,
+                        target=target, candidates=others,
+                        min=discard, max=discard)
+        cards = picked.get('cards') if isinstance(picked, dict) else None
+        if not isinstance(cards, list) or len(cards) != discard \
+                or not set(cards) <= set(others):
+            raise RuleError('灭计 requires discarding non-trick cards')
+        w.move_cards(cards, Zone.DISCARD_PILE, None, reason='discard',
+                     actor=target, source_skill=sid)
+
+
+EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base,
+           'JUECE_BASE': juece_base, 'MIEJI_BASE': miejie_base}
+EXPRESSIONS = {'ANY_OTHER_NO_HAND': any_other_no_hand}

@@ -28,6 +28,20 @@ PROGRAMS = {
         'target': {'min': 2, 'max': 2, 'other': True},
         'effects': [{'op': 'ANXU_BASE'}],
     },
+    # 李儒 绝策（一将基础版）：结束阶段，可以对一名没有手牌的其他角色造成1点伤害。
+    'annual.liru.juece': {
+        'stage': 'PHASE_START_FINISH', 'optional': True,
+        'when': expr('AND', expr('EQ', SOURCE, OWNER),
+                     expr('ANY_OTHER_NO_HAND')),
+        'effects': [{'op': 'JUECE_BASE'}],
+    },
+    # 李儒 灭计（一将基础版）：出牌阶段限一次，将一张黑色锦囊牌置于牌堆顶并选择
+    # 一名其他角色；该角色弃置一张锦囊牌，或依次弃置两张非锦囊牌（不足则只需弃1张）。
+    'annual.liru.miejie': {
+        'active': True, 'limit': 1, 'limit_scope': 'PHASE',
+        'target': {'other': True},
+        'effects': [{'op': 'MIEJI_BASE'}],
+    },
     # 公孙瓒 趫猛：当你使用黑色【杀】指定一名角色为目标后，你可以弃置其一张牌，
     # 然后若此牌为装备牌，你获得之。
     'annual.gongsunzan.qiaomeng': {

@@ -156,3 +156,59 @@ class raises_error:
         if exc_type is None:
             raise AssertionError("expected RuleError")
         return issubclass(exc_type, RuleError)
+
+
+LIRU = "一将/将3/李儒"
+
+
+def _cards_where(world, owner, predicate):
+    return [uid for uid in world.cards_in(owner, "手牌") if predicate(world, uid)]
+
+
+def test_liru_model_installed():
+    model = json.loads((ROOT / "武将建模" / "一将" / "将3" /
+                        "李儒.source.json").read_text(encoding="utf-8"))
+    assert model["execution_status"] == "EXECUTABLE"
+    assert [s["name"] for s in model["skills"]] == ["绝策", "灭计", "焚城"]
+    for skill in model["skills"]:
+        assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_juece_damages_handless_other():
+    world = setup(LIRU, phase=None)
+    for pid in ("P2", "P3", "P4"):
+        if world.cards_in(pid, "手牌"):
+            world.command("move_cards", uids=world.cards_in(pid, "手牌"),
+                          zone="DISCARD_PILE", reason="discard")
+    hp_before = world.players["P2"].hp
+    with raises_choice():
+        world.command("start_phase", phase="FINISH")
+    world.command("start_phase", phase="FINISH",
+                  skill_choices=answers(world, "P1", "绝策", [True, "P2"]))
+    assert world.players["P2"].hp == hp_before - 1
+
+
+def test_miejie_topdecks_black_trick_and_target_discards_trick():
+    world = setup(LIRU)
+    TRICKS = ("过河拆桥", "无懈可击", "铁索连环", "决斗", "无中生有",
+              "南蛮入侵", "万箭齐发", "桃园结义", "五谷丰登", "借刀杀人",
+              "火攻", "顺手牵羊", "乐不思蜀", "兵粮寸断", "闪电")
+    black_trick = next(uid for uid, card in world.cards.items()
+                       if card.printed_name in TRICKS
+                       and card.printed_suit in ("spade", "club"))
+    target_trick = next(uid for uid, card in world.cards.items()
+                        if card.printed_name in TRICKS
+                        and uid != black_trick)
+    world.command("move_cards", uids=[black_trick], zone="HAND", owner="P1")
+    world.command("move_cards", uids=[target_trick], zone="HAND", owner="P2")
+    cost = black_trick
+    gift = target_trick
+    top_before = list(world.zones[("DRAW_PILE", None, None)][:1])
+    sid = next(skill["skill_id"] for skill in
+               world.templates[world.players["P1"].character.template_id]["skills"]
+               if skill["name"] == "灭计")
+    world.command("activate_skill", player="P1", skill="灭计", target="P2",
+                  skill_choices={"P1:" + sid: [cost],
+                                 "P2:" + sid: [{"mode": "trick"}, gift]})
+    assert world.zones[("DRAW_PILE", None, None)][0] == cost
+    assert world.locate(gift)[0] == "DISCARD_PILE"

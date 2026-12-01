@@ -249,18 +249,22 @@ class Policy:
         actions = la.get('actions') or []
         if command in ('PlayCard',):
             return self._play_hybrid(client, view, actions, la.get('data'))
-        # 其余窗口（响应/技能/选牌/弃牌）暂以引擎 AI 打底，避免未建模语义造成负收益。
-        try:
-            res = client.call('suggest_action', seat=seat)['result']
-            if res.get('ok'):
-                res = dict(res)
-                res['reason'] = f"引擎AI打底：{res.get('reason') or ''}"
-                return res
-        except Exception:
-            pass
+        if command in ('AskForUseCard', 'AskForResponseCard'):
+            return self._respond_hybrid(client, view, actions, la.get('data'), command)
+        if command == 'AskForSkillInvoke':
+            return self._skill_hybrid(client, view, actions, la.get('data'), command)
+        if command == 'AskForUseActiveSkill':
+            data = la.get('data')
+            if isinstance(data, list) and 'discard' in str(data[0] if data else ''):
+                choice = self._discard(view, actions, data)
+                if choice:
+                    return choice
+            return self._ai(client, seat, command) or self._cancel(command, '无可用主动技')
+        if command in ('AskForChoices', 'AskForCardChosen', 'AskForAG'):
+            return self._ai(client, seat, command) or self._choose(view, command, actions, la.get('data')) \
+                or self._cancel(command, '无评估')
         if not actions and command in ('AskForUseCard', 'AskForResponseCard'):
-            return {'ok': True, 'command': command, 'kind': 'cancel',
-                    'reason': '无合法牌可出，放弃'}
+            return self._cancel(command, '无合法牌可出')
         choice = self._choose(view, command, actions, la.get('data'))
         if choice is None:
             return {'ok': False, 'error': 'no_assessed_choice'}
@@ -295,6 +299,70 @@ class Policy:
         ai = dict(ai)
         ai['reason'] = f"引擎AI打底：{ai.get('reason') or ''}"
         return ai
+
+    def _ai(self, client, seat, command):
+        try:
+            res = client.call('suggest_action', seat=seat)['result']
+            if res.get('ok'):
+                res = dict(res)
+                res['reason'] = f"引擎AI打底：{res.get('reason') or ''}"
+                return res
+        except Exception:
+            pass
+        return None
+
+    def _cancel(self, command, reason):
+        return {'ok': True, 'command': command, 'kind': 'cancel', 'reason': reason}
+
+    def _respond_hybrid(self, client, view, actions, data, command):
+        if not actions:
+            return self._cancel(command, '无合法响应，放弃')
+        ours = self._respond(view, actions, data)
+        if not ours or ours.get('kind') != 'card':
+            return ours
+        name = (ours.get('card') or {}).get('name')
+        hp = view.me_hp()
+        hand = view.me.get('hand') or ()
+        if name == '桃' or name == '无懈可击':
+            return ours
+        if name == '闪':
+            if hp <= 2 or sum(1 for c in hand if c.get('name') == '闪') > 1:
+                return ours
+        elif name in ('杀', '火杀', '雷杀'):
+            if hp > 1 or sum(1 for c in hand if c.get('name') in ('杀', '火杀', '雷杀')) > 1:
+                return ours
+        return self._ai(client, view.seat, command) or ours
+
+    def _skill_hybrid(self, client, view, actions, data, command):
+        from .triggers import effect_utility, listeners, runtime_skills
+        skill_name = ''
+        if isinstance(data, list) and data:
+            skill_name = str(data[0])
+        skills = runtime_skills((view.me or {}).get('general_name') or '')
+        for skill in skills:
+            if str(skill.get('name') or '') != skill_name:
+                continue
+            ir = skill.get('executable_ir') or {}
+            nodes = listeners(ir) or ([ir] if isinstance(ir, dict) else [])
+            benefit = 0.0
+            cost = 0.3
+            for node in nodes:
+                value, _ = effect_utility(node.get('effects') or ())
+                benefit += value
+                if node.get('optional') is False:
+                    cost = 0.1
+                if node.get('limit') or node.get('limited'):
+                    cost += 0.2
+                if any(str((e or {}).get('op')) == 'LOSE_HP' for e in (node.get('effects') or ())):
+                    cost += HP_VALUE
+            if benefit >= cost:
+                return {'ok': True, 'command': command, 'kind': 'button', 'button': '1',
+                        'reason': f'{skill_name}: 收益{benefit:.1f} ≥ 成本{cost:.1f}，发动'}
+            return {'ok': True, 'command': command, 'kind': 'button', 'button': '0',
+                    'reason': f'{skill_name}: 收益{benefit:.1f} < 成本{cost:.1f}，不发动'}
+        return self._ai(client, view.seat, command) or {'ok': True, 'command': command,
+                                                         'kind': 'button', 'button': '1',
+                                                         'reason': '无IR，默认发动'}
 
     # ---------- 分派 ----------
     def _choose(self, view, command, actions, data):
