@@ -74,16 +74,23 @@ def test_mouzhangfei_already_applied():
     assert '【杀】造成过的伤害总值，最大为3' in text
 
 
-def test_official_adjusted_models_in_rebuild_queue():
+def test_official_adjusted_models_rebuilt_or_queued():
     report = _ensure('建模一致性报告.json', '建模一致性检查.py')
     # 文本层与建模来源摘要必须保持一致（不残留旧文本）
     assert report.get('stale_count') == 0
-    queue = _ensure('建模待重建.json', '标记建模待重建.py')
-    queued = {row['template_id'] for row in queue.get('models') or []}
-    assert {'极/权/极何太后', '界限/将4界/界蔡夫人',
-            '限定/谋/谋貂蝉'} <= queued
-    # 谋张飞的调整早已应用，不应进入待重建队列
-    assert '限定/谋/谋张飞' not in queued
+    _ensure('建模待重建.json', '标记建模待重建.py')
+    # 3 个官方调整武将必须已按新文本重建为 EXECUTABLE（或仍留在待重建队列）
+    for tid in ('极/权/极何太后', '界限/将4界/界蔡夫人', '限定/谋/谋貂蝉'):
+        model = _runtime_model(tid)
+        assert model is not None
+        if model.get('execution_status') == 'EXECUTABLE':
+            for skill in model.get('skills') or []:
+                assert skill.get('status') == 'EXECUTABLE'
+                assert skill.get('executable_ir')
+        else:
+            queue = _ensure('建模待重建.json', '标记建模待重建.py')
+            queued = {row['template_id'] for row in queue.get('models') or []}
+            assert tid in queued
 
 
 def test_pending_rebuild_models_not_executable():
@@ -103,3 +110,41 @@ def test_pending_rebuild_models_not_executable():
                 if skill.get('rebuild_required'):
                     assert skill.get('status') == 'UNCOMPILED'
                     assert skill.get('executable_ir') is None
+
+
+def _runtime_model(template_id):
+    models_dir = Path(ROOT) / '武将建模'
+    for path in models_dir.rglob("*.json"):
+        if path.name.endswith('.source.json'):
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(data, dict) and data.get("template_id") == template_id \
+                and data.get("schema_version") == "runtime-character/1.0":
+            return data
+    return None
+
+
+def test_rebuilt_models_reflect_official_rules():
+    ji = _runtime_model("极/权/极何太后")
+    assert ji and ji["execution_status"] == "EXECUTABLE"
+    fuyin = next(s for s in ji["skills"] if s["name"] == "覆胤")
+    listeners = fuyin["executable_ir"]["listeners"]
+    draw_modify = next(l for l in listeners if l.get("stage") == "DRAW_MODIFY")
+    assert draw_modify["effects"][0]["value"] == 3
+    draw_end = next(l for l in listeners if l.get("stage") == "DRAW_END")
+    assert draw_end["effects"][0].get("count_from") == "RECIPIENT_BASE_DRAW"
+
+    mou = _runtime_model("限定/谋/谋貂蝉")
+    assert mou and mou["execution_status"] == "EXECUTABLE"
+    lijian = next(s for s in mou["skills"] if s["name"] == "离间")
+    assert lijian["executable_ir"]["effects"][0].get("allow_wushuang") is True
+    biyue = next(s for s in mou["skills"] if s["name"] == "闭月")
+    assert biyue["executable_ir"].get("optional") is True
+
+    cai = _runtime_model("界限/将4界/界蔡夫人")
+    assert cai and cai["execution_status"] == "EXECUTABLE"
+    xianzhou = next(s for s in cai["skills"] if s["name"] == "献州")
+    assert xianzhou["executable_ir"]["effects"][0]["op"] == "XIANZHOU"

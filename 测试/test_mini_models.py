@@ -42,10 +42,10 @@ def test_model_coverage_baseline():
     assert generals['modeled'] >= 290
     assert data['coverage_pct'] >= 80
     assert skills['total'] >= 570
-    # 官方调整后少量技能进入待重建队列（UNCOMPILED），不允许静默保留旧规则
     uncompiled = (skills.get('status_breakdown') or {}).get('UNCOMPILED', 0)
-    assert skills['executable'] >= 560
-    assert uncompiled <= 10
+    assert skills['executable'] == skills['total']
+    assert uncompiled == 0
+    assert not (data.get('pending_rebuild') or [])
     assert generals['missing'] <= 60
 
 

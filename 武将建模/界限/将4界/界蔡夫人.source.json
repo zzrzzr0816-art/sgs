@@ -7,7 +7,7 @@
   "category": "将4界",
   "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
   "revision": "user_text_20261005",
-  "execution_status": "PARTIAL_RULE_MODEL",
+  "execution_status": "EXECUTABLE",
   "base_state": {
     "initial_hp": 3,
     "max_hp": 3,
@@ -187,8 +187,21 @@
           "line_start": 4
         }
       ],
-      "status": "UNCOMPILED",
-      "executable_ir": null,
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "active": true,
+        "limited": true,
+        "limit": 1,
+        "limit_scope": "MATCH",
+        "target": {
+          "other": true
+        },
+        "effects": [
+          {
+            "op": "XIANZHOU"
+          }
+        ]
+      },
       "activation_type": "LIMITED",
       "timing": [
         {
@@ -198,15 +211,42 @@
       ],
       "optional": true,
       "priority": 0,
-      "event_branches": [],
-      "resolution_links": [],
-      "rebuild_required": "official-announcement"
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "LIMITED",
+          "timing": {
+            "event": "PHASE_ACTIVE_WINDOW",
+            "phase": "PLAY"
+          },
+          "ir_path": [],
+          "optional": true,
+          "guards": [
+            "OWNER_ALIVE",
+            "OWNER_TURN",
+            "UNBLOCKED_PLAY_WINDOW",
+            "SELECTED_TARGETS_LIVING"
+          ],
+          "bindings": {
+            "target": [
+              "target"
+            ],
+            "effects": [
+              "effects"
+            ]
+          },
+          "usage_limit": {
+            "count": 1,
+            "scope": "MATCH"
+          }
+        }
+      ],
+      "resolution_links": []
     }
   ],
   "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
   "strategy_reference": {
     "path": "三国杀351武将_2v2配合与AI决策手册.md",
     "use": "reference_only_not_rule"
-  },
-  "rebuild_required": "official-announcement"
+  }
 }

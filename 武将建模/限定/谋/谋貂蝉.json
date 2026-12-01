@@ -2,7 +2,7 @@
   "schema_version": "runtime-character/1.0",
   "template_id": "限定/谋/谋貂蝉",
   "general_id": "limited.谋貂蝉",
-  "execution_status": "PARTIAL_RULE_MODEL",
+  "execution_status": "EXECUTABLE",
   "base_state": {
     "initial_hp": 3,
     "max_hp": 3,
@@ -11,63 +11,7 @@
     "faction": null
   },
   "skills": [
-    {
-      "skill_id": "limited.谋貂蝉.skill_1",
-      "name": "离间",
-      "status": "UNCOMPILED",
-      "skill_class": "NORMAL",
-      "activation_type": "ACTIVE",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        },
-        {
-          "event": "CARD_USE_END"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "executable_ir": null,
-      "event_branches": [],
-      "resolution_links": [],
-      "card_needs": {
-        "schema_version": "card-needs/1.0",
-        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
-        "requirements": []
-      },
-      "source_text": "出牌阶段限一次，你可以选择至少两名其他角色，令他们依次对逆时针最近座次的另一名“离间”目标角色视为使用一张【决斗】，且你可以令其中一名男性角色于结算中视为拥有技能【无双】。",
-      "rebuild_required": "official-announcement"
-    },
-    {
-      "skill_id": "limited.谋貂蝉.skill_2",
-      "name": "闭月",
-      "status": "UNCOMPILED",
-      "skill_class": "LOCKED",
-      "activation_type": "TRIGGERED_MANDATORY",
-      "timing": [
-        {
-          "event": "PHASE_START_FINISH"
-        }
-      ],
-      "optional": false,
-      "priority": 0,
-      "executable_ir": null,
-      "event_branches": [],
-      "resolution_links": [],
-      "card_needs": {
-        "schema_version": "card-needs/1.0",
-        "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
-        "requirements": []
-      },
-      "source_text": "结束阶段，你可以摸X+1张牌并令一名其他角色弃置X张牌（X为本回合受到伤害的角色数，至少为1且至多为4）。",
-      "rebuild_required": "official-announcement"
-    }
-  ],
-  "source": {
-    "path": "武将原始信息/限定/谋/谋貂蝉.txt",
-    "raw_text": "谋貂蝉\n\n【离间】 出牌阶段限一次，你可以选择至少两名其他角色，令他们依次对逆时针最近座次的另一名“离间”目标角色视为使用一张【决斗】，且你可以令其中一名男性角色于结算中视为拥有技能【无双】。\n【闭月】 结束阶段，你可以摸X+1张牌并令一名其他角色弃置X张牌（X为本回合受到伤害的角色数，至少为1且至多为4）。\n",
-    "sha256": "f8aa011f86dc3b8e40cc35786c47c4c1154227bc320231ebc2d98c400df0a5c9"
-  },
-  "rebuild_required": "official-announcement"
+    {"skill_id":"limited.谋貂蝉.skill_1","name":"离间","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},{"event":"CARD_USE_END"}],"optional":true,"priority":0,"executable_ir":{"active":true,"limit":1,"limit_scope":"PHASE","target":{"min":2,"max":3,"other":true},"effects":[{"op":"LIJIAN","allow_wushuang":true}],"listeners":[{"stage":"CARD_USE_END","optional":false,"when":{"op":"EQ","args":[{"ref":"event.payload.card_view.source_skill"},"limited.diaochan.lijian"]},"effects":[{"op":"LIJIAN_CONTINUE"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW","SELECTED_TARGETS_LIVING"],"bindings":{"target":["target"],"effects":["effects"]},"usage_limit":{"count":1,"scope":"PHASE"}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"CARD_USE_END"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
+    {"skill_id":"limited.谋貂蝉.skill_2","name":"闭月","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PHASE_START_FINISH"}],"optional":true,"priority":0,"executable_ir":{"stage":"PHASE_START_FINISH","optional":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"BIYUE"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_FINISH"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
+  ]
 }

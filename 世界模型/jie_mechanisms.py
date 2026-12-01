@@ -1299,14 +1299,9 @@ def xianzhou(rt, w, ctx, sid, node):
     if equip:
         w.move_cards(equip, Zone.HAND, target, reason='xianzhou_give', actor=owner,
                      source_skill=sid)
-    answer = choose(w, ctx, sid, 'choose_mode', choice_owner=target, target=target,
-                    options=[{'mode': 1}, {'mode': 2}])
-    mode = answer.get('mode') if isinstance(answer, dict) else None
-    if mode == 1:
+    # 官方 10.19 调整：回复X点体力与分配伤害同时生效（不再二选一）
+    if count > 0:
         w.recover(owner, count, source=owner)
-        return
-    if mode != 2:
-        raise RuleError('献州 requires mode 1 or mode 2')
     if count <= 0:
         return
     victims = [p for p in w.seat_order

@@ -14,29 +14,22 @@
 from __future__ import annotations
 
 import json
-import math
 from collections import Counter
 from pathlib import Path
+
+from .config import (
+    AI_OVERRIDE_MARGIN, AI_OVERRIDE_MIN, CARD_VALUE, DRAW_VALUE,
+    ELIMINATION_BONUS, END_PLAY_THRESHOLD, HP_VALUE, RESCUE_DISCOUNT,
+    THREAT_WEIGHTS,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 GOLDEN = ROOT / '卡牌数据' / 'golden_2v2.json'
 
-HP_VALUE = 2.0          # 1 点体力 = 2 分（与旧账目一致，便于解释）
-CARD_VALUE = 1.0
-DRAW_VALUE = 1.8
-ELIMINATION_BONUS = 30.0   # 让对手减员是最高非终局收益（约 15 点体力）
-RESCUE_DISCOUNT = 0.6      # 对方有桃时减员收益打折扣
 SLASH = {'杀', '火杀', '雷杀'}
 DODGE = {'闪'}
 RESCUE = {'桃'}
 NULLIFY = {'无懈可击'}
-AOE_NEED = {'南蛮入侵': '杀', '万箭齐发': '闪'}
-
-# 威胁权重：标签 × 该标签的质量分，得到“优先处理”的综合分
-THREAT_WEIGHTS = {
-    'growth': 0.8, 'draw': 0.6, 'damage': 0.5, 'support': 0.5, 'control': 0.4,
-    'multi_slash': 0.3, 'defense': 0.2, 'heal': 0.2, 'sell_hp': -0.5,
-}
 
 
 def threat_of(arch) -> float:
@@ -62,10 +55,6 @@ def _load_deck():
 
 
 DECK = _load_deck()
-
-
-def _hand_of(player):
-    return [c for c in (player.get('hand') or ()) if isinstance(c, dict)]
 
 
 def _face(card):
@@ -243,13 +232,6 @@ class View:
         player = self.players.get(seat) or {}
         return player.get('team') == self.team
 
-    def enemy_priority(self, seat):
-        p = self.players.get(seat) or {}
-        hp = int(p.get('hp') or 0)
-        hand = int(p.get('hand_count') or 0)
-        # 残血优先、手牌多优先（威胁/资源）
-        return (5.0 / max(1, hp)) + 0.15 * hand
-
 
 class Policy:
     def __init__(self):
@@ -308,7 +290,7 @@ class Policy:
         ai_score, _ = self._score_play(view, ai_legal.get('card_name'), ai_legal.get('card_id'), ai_targets)
         our_score = float(ours.get('score') or -1e9)
         # 只有明显更优才覆盖，避免模型误差导致负收益
-        if our_score >= max(0.8, ai_score + 0.4):
+        if our_score >= max(AI_OVERRIDE_MIN, ai_score + AI_OVERRIDE_MARGIN):
             return ours
         ai = dict(ai)
         ai['reason'] = f"引擎AI打底：{ai.get('reason') or ''}"
@@ -347,7 +329,9 @@ class Policy:
             # legal_targets 是玩家 id，不是座位；内部统一换算成座位
             cands = [view.pid2seat.get(t, t) for t in raw_targets if isinstance(t, int)]
             tmax = int(a.get('target_max') or 0)
-            if tmax == 0 or name in AOE_NEED or not cands:
+            from .cards import profile_for as _profile_for
+            _prof = _profile_for(name)
+            if tmax == 0 or (_prof and _prof.aoe) or not cands:
                 options = [[]]
             elif tmax == 1:
                 options = [[t] for t in cands]
@@ -357,7 +341,7 @@ class Policy:
                 score, reason = self._score_play(view, name, a.get('card_id'), picked)
                 if score > best_score:
                     best, best_score, best_reason = (a, picked), score, reason
-        if best is None or best_score < 0.2:
+        if best is None or best_score < END_PLAY_THRESHOLD:
             return {'ok': True, 'command': 'PlayCard', 'kind': 'cancel',
                     'reason': f'最高期望{best_score:.1f}不足，结束出牌（留防御牌）'}
         a, targets = best
@@ -367,194 +351,182 @@ class Policy:
                 'targets': [view.seat2pid.get(s, s) for s in targets],
                 'reason': best_reason, 'score': round(best_score, 2)}
 
-    def _pick_targets(self, view, name, targets, tmax):
-        if not targets:
-            return []
-        if name in AOE_NEED:
-            return []
-        tmax = 1 if tmax <= 0 else tmax
-        ranked = sorted(targets, key=lambda s: view.enemy_priority(s), reverse=True)
-        return ranked[:tmax]
-
     def _score_play(self, view, name, card_id, targets):
-        if not name:
-            return -1e9, ''
-        hand = view.me.get('hand') or []
-        card = next((c for c in hand if c.get('id') == card_id), None)
-        cost = CARD_VALUE
-        if name in SLASH:
-            if not targets:
-                return -1e9, '杀无目标'
-            target = targets[0]
-            if view.is_ally(target):
-                ally_hp = int((view.players.get(target) or {}).get('hp') or 0)
-                if ally_hp <= 1:
-                    return -1e9, '不杀濒死队友'
-                dmg = 1
-                cost_hp = HP_VALUE * dmg
-                benefit = view.ally_damage_benefit(target)
-                if view.ally_has_dodge(target):
-                    benefit += view.ally_response_benefit(target)
-                return benefit - cost_hp - CARD_VALUE, \
-                    f'杀队友{target}: 触发收益{benefit:.1f} − 体力{cost_hp:.1f}'
-            p = view.players.get(target) or {}
-            hc = int(p.get('hand_count') or 0)
-            p_dodge = view.has_prob({'闪'}, hc, scale=1.25)
-            hp = int(p.get('hp') or 0)
-            dmg = 1 + (1 if (view.players.get(view.seat) or {}).get('drunk') else 0)
-            risk = view.damage_risk(target) + view.target_risk(target)
-            arch = view.archetype(target)
-            priority = threat_of(arch) + 0.4 * view.seat_value(target)
-            value = HP_VALUE * dmg * (1 - p_dodge) - risk + priority
-            # 减员是最高非终局收益：能打到 0 时按概率一次性计入
-            if hp <= dmg:
-                kill_prob = (1 - p_dodge) * (1 - RESCUE_DISCOUNT * view.rescue_prob(target))
-                value += ELIMINATION_BONUS * max(0.0, kill_prob)
-            reason = f'杀{target}: 命中率{1-p_dodge:.0%}（其手牌{hc}，闪剩{(view.pool[0] or {}).get("闪",0)}），期望{value:.1f}'
-            if risk:
-                reason += f'；敌触发-{risk:.1f}'
-            if abs(priority) >= 0.1:
-                reason += f'；类型{priority:+.1f}'
-            return value - cost, reason
-        if name in RESCUE:
-            hurt = [s for s in view.allies if (view.players.get(s) or {}).get('hp')
-                    and int((view.players.get(s) or {}).get('hp')) < int((view.players.get(s) or {}).get('max_hp') or 4)]
-            if not hurt:
-                return -1e9, '无人受伤，桃保留'
-            s = min(hurt, key=lambda x: int(view.players[x]['hp']))
-            low = int(view.players[s]['hp'])
-            value = HP_VALUE * (1.6 if low <= 1 else 1.0)
-            return value - cost, f'桃救{s}（{low}血）'
-        if name == '无中生有':
-            return DRAW_VALUE * 2 - cost, '无中摸2'
-        if name == '火攻':
-            if not targets:
-                return -1e9, '火攻无目标'
-            target = targets[0]
-            p = view.players[target]
-            # 只需同花色即可支付；按牌堆花色比例近似
-            p_suit = 0.25
-            value = HP_VALUE * (1 - p_suit) - view.target_risk(target)
-            if int(p.get('hp') or 0) <= 1:
-                value += ELIMINATION_BONUS * (1 - p_suit) \
-                    * (1 - RESCUE_DISCOUNT * view.rescue_prob(target))
-            return value - cost, f'火攻{target}: 同花色概率约{p_suit:.0%}'
-        if name == '五谷丰登':
-            value = 0.0
-            for s in view.allies:
-                value += 1.2
-            for s in view.enemies:
-                value -= 1.0
-            return value - cost, f'五谷: 我方{len(view.allies)}人受益'
-        if name == '桃园结义':
-            value = 0.0
-            for s in view.allies:
-                p = view.players[s]
-                if int(p.get('hp') or 0) < int(p.get('max_hp') or 4):
-                    value += HP_VALUE * 0.8
-            for s in view.enemies:
-                p = view.players[s]
-                if int(p.get('hp') or 0) < int(p.get('max_hp') or 4):
-                    value -= HP_VALUE * 0.8
-            return value - cost, '桃园按双方受伤人数计'
-        if name == '铁索连环':
-            return 0.2 - cost, '铁索: 传导准备'
-        if name in ('过河拆桥', '顺手牵羊'):
-            if not targets:
-                return -1e9, '拆顺无目标'
-            target = targets[0]
-            if view.is_ally(target):
-                benefit = view.ally_card_loss_benefit(target, 'hand')
-                return benefit - CARD_VALUE * 2, \
-                    f'拆队友{target}: 失牌触发收益{benefit:.1f}'
-            p = view.players.get(target) or {}
-            hc = int(p.get('hand_count') or 0)
-            p_dodge = view.has_prob({'闪'}, hc, scale=1.25)
-            p_peach = view.has_prob({'桃'}, hc)
-            risk = view.card_loss_risk(target) + view.target_risk(target)
-            gain = 1.2 + 1.2 * p_dodge + 1.5 * p_peach - risk
-            reason = f'{name}{target}: 拆中闪概率{p_dodge:.0%}/桃{p_peach:.0%}'
-            if risk:
-                reason += f'；敌失牌触发-{risk:.1f}'
-            return gain - cost, reason
-        if name in ('南蛮入侵', '万箭齐发'):
-            need = AOE_NEED[name]
-            total = 0.0
-            detail = []
-            for s in view.enemies:
-                p = view.players[s]
-                hc = int(p.get('hand_count') or 0)
-                p_resp = view.has_prob({need}, hc)
-                total += (HP_VALUE - view.damage_risk(s) - view.target_risk(s)) * (1 - p_resp)
-                if int(p.get('hp') or 0) <= 1:
-                    total += ELIMINATION_BONUS * (1 - p_resp) * 0.5
-                detail.append(f'{s}:{1-p_resp:.0%}')
-            for s in view.allies:
-                if s == view.seat:
-                    continue
-                p = view.players[s]
-                hc = int(p.get('hand_count') or 0)
-                p_resp = view.has_prob({need}, hc)
-                total -= HP_VALUE * (1 - p_resp) * 0.8
-            return total - cost, f'{name}: 敌方命中{"、".join(detail)}'
-        if name == '决斗':
-            if not targets:
-                return -1e9, '决斗无目标'
-            target = targets[0]
-            if view.is_ally(target):
-                return -1e9, '不决斗队友'
-            p = view.players[target]
-            hc = int(p.get('hand_count') or 0)
-            p_slash = view.has_prob({'杀', '火杀', '雷杀'}, hc)
-            value = HP_VALUE * (1 - p_slash) - view.damage_risk(target) - view.target_risk(target)
-            if int(p.get('hp') or 0) <= 1:
-                value += ELIMINATION_BONUS * (1 - p_slash) \
-                    * (1 - RESCUE_DISCOUNT * view.rescue_prob(target))
-            return value - cost, f'决斗{target}: 其有杀概率{p_slash:.0%}'
-        if name in ('乐不思蜀', '兵粮寸断'):
-            if not targets:
-                return -1e9, '延时无目标'
-            target = targets[0]
-            if view.is_ally(target):
-                benefit = view.ally_target_benefit(target)
-                return benefit - CARD_VALUE * 2, \
-                    f'对队友{name}{target}: 成为目标触发收益{benefit:.1f}'
-            p = view.players[target]
-            if name == '乐不思蜀':
-                phase_value = view.play_phase_value(target)
-                arch = view.archetype(target)
-                phase_value += 0.5 * max(0.0, threat_of(arch)) + 0.3 * view.seat_value(target)
-                value = 0.75 * (phase_value + 1.0)
-                reason = f'乐{target}: 断出牌阶段价值{phase_value:.1f}（判定逃脱约25%）'
-            else:
-                value = 0.75 * 3.0
-                reason = f'兵{target}: 断摸牌2张（判定逃脱约25%）'
-            value -= view.target_risk(target)
-            return value - cost, reason
-        if name == '闪电':
-            return -1e9, '闪电不自放'
-        # 装备/其他
-        if card and card.get('sub_type') in (2, 3, 4):
-            slot_empty = not any((e.get('sub_type') == card.get('sub_type'))
-                                 for e in (view.me.get('equipment') or ()))
-            base = 0.9 if slot_empty else 0.2
-            risk = view.equip_exposure()
-            reason = f'装备{name}'
-            if risk:
-                reason += f'；敌方装备联动风险-{risk:.1f}'
-            return base - risk, reason
-        if name == '酒':
-            hand = view.me.get('hand') or ()
-            has_slash = any((c.get('name') in SLASH) for c in hand)
-            if not has_slash:
-                return -1e9, '无杀不喝酒'
-            p_dodge = min((view.has_prob({'闪'}, int((view.players[s] or {}).get('hand_count') or 0))
-                           for s in view.enemies), default=1.0)
-            value = 0.3 + HP_VALUE * (1 - p_dodge)
-            return value, f'酒: 最佳目标命中率{1-p_dodge:.0%}，为下一杀增伤'
-        return 0.2 - cost, f'{name} 未细评'
+        from .cards import profile_for
+        profile = profile_for(name)
+        if profile is None:
+            return 0.2 - CARD_VALUE, f'{name} 无卡牌规则'
+        if profile.wine:
+            return self._score_wine(view)
+        if profile.delayed_phase:
+            return self._score_delayed(view, profile, targets)
+        if profile.damage:
+            if profile.aoe:
+                return self._score_aoe(view, profile)
+            return self._score_attack(view, profile, targets)
+        if profile.control:
+            return self._score_control(view, profile, targets)
+        if profile.recover:
+            return self._score_recover(view, profile, targets)
+        if profile.select_all:
+            value = 1.2 * len(view.allies) - 1.0 * len(view.enemies)
+            return value - CARD_VALUE, f'{name}: 我方{len(view.allies)}人受益'
+        if profile.draw or profile.recast_draw:
+            amount = max(1, profile.draw or profile.recast_draw)
+            return DRAW_VALUE * amount - CARD_VALUE, f'{name} 摸{amount}'
+        if profile.equip_slot:
+            return self._score_equip(view, profile, card_id)
+        if profile.toggle_chain:
+            return 0.2 - CARD_VALUE, '铁索：传导准备'
+        return 0.2 - CARD_VALUE, f'{name} 未细评'
 
-    # ---------- 响应 ----------
+    def _score_wine(self, view):
+        from .cards import profile_for
+        hand = view.me.get('hand') or ()
+        has_attack = any((p := profile_for(c.get('name'))) and p.damage
+                         and '闪' in p.response_names for c in hand)
+        if not has_attack:
+            return -1e9, '无杀不喝酒'
+        p_dodge = min((view.has_prob({'闪'}, int((view.players[s] or {}).get('hand_count') or 0))
+                       for s in view.enemies), default=1.0)
+        return 0.3 + HP_VALUE * (1 - p_dodge), f'酒: 最佳目标命中率{1-p_dodge:.0%}，为下一杀增伤'
+
+    def _score_attack(self, view, profile, targets):
+        if not targets:
+            return -1e9, '无目标'
+        target = targets[0]
+        player = view.players.get(target) or {}
+        hand_count = int(player.get('hand_count') or 0)
+        if view.is_ally(target):
+            ally_hp = int(player.get('hp') or 0)
+            if ally_hp <= profile.damage:
+                return -1e9, '不杀濒死队友'
+            benefit = view.ally_damage_benefit(target)
+            if view.ally_has_dodge(target):
+                benefit += view.ally_response_benefit(target)
+            cost = HP_VALUE * profile.damage + CARD_VALUE
+            return benefit - cost, f'打队友{target}: 触发收益{benefit:.1f} − 体力{HP_VALUE*profile.damage:.1f}'
+        names = set(profile.response_names)
+        if profile.reveal_hand:
+            p_resp = 0.7
+        elif names:
+            p_resp = view.has_prob(names, hand_count, scale=1.25)
+        else:
+            p_resp = 0.0
+        arch = view.archetype(target)
+        priority = threat_of(arch) + 0.4 * view.seat_value(target)
+        risk = view.damage_risk(target) + view.target_risk(target)
+        value = HP_VALUE * profile.damage * (1 - p_resp) - risk + priority
+        hp = int(player.get('hp') or 0)
+        if hp <= profile.damage:
+            kill_prob = (1 - p_resp) * (1 - RESCUE_DISCOUNT * view.rescue_prob(target))
+            value += ELIMINATION_BONUS * max(0.0, kill_prob)
+        reason = (f'{profile.name}{target}: 命中率{1-p_resp:.0%}'
+                  f'（其手牌{hand_count}），期望{value:.1f}')
+        if risk:
+            reason += f'；敌触发-{risk:.1f}'
+        if abs(priority) >= 0.1:
+            reason += f'；类型{priority:+.1f}'
+        return value - CARD_VALUE, reason
+
+    def _score_aoe(self, view, profile):
+        total = 0.0
+        detail = []
+        for seat in view.enemies:
+            player = view.players[seat]
+            hand_count = int(player.get('hand_count') or 0)
+            names = set(profile.response_names)
+            p_resp = view.has_prob(names, hand_count) if names else 0.0
+            total += (HP_VALUE * profile.damage - view.damage_risk(seat)
+                      - view.target_risk(seat)) * (1 - p_resp)
+            if int(player.get('hp') or 0) <= profile.damage:
+                total += ELIMINATION_BONUS * (1 - p_resp) * 0.5
+            detail.append(f'{seat}:{1-p_resp:.0%}')
+        for seat in view.allies:
+            if seat == view.seat:
+                continue
+            player = view.players[seat]
+            hand_count = int(player.get('hand_count') or 0)
+            names = set(profile.response_names)
+            p_resp = view.has_prob(names, hand_count) if names else 0.0
+            total -= HP_VALUE * profile.damage * (1 - p_resp) * 0.8
+        return total - CARD_VALUE, f'{profile.name}: 敌方命中{"、".join(detail)}'
+
+    def _score_control(self, view, profile, targets):
+        if not targets:
+            return -1e9, '无目标'
+        target = targets[0]
+        player = view.players.get(target) or {}
+        hand_count = int(player.get('hand_count') or 0)
+        if view.is_ally(target):
+            benefit = view.ally_card_loss_benefit(target, 'hand')
+            return benefit - CARD_VALUE * 2, f'拆队友{target}: 失牌触发收益{benefit:.1f}'
+        p_dodge = view.has_prob({'闪'}, hand_count, scale=1.25)
+        p_peach = view.has_prob({'桃'}, hand_count)
+        risk = view.card_loss_risk(target) + view.target_risk(target)
+        gain = 1.2 + 1.2 * p_dodge + 1.5 * p_peach - risk
+        reason = f'{profile.name}{target}: 拆中闪{p_dodge:.0%}/桃{p_peach:.0%}'
+        if risk:
+            reason += f'；敌失牌触发-{risk:.1f}'
+        return gain - CARD_VALUE, reason
+
+    def _score_recover(self, view, profile, targets):
+        if profile.aoe:
+            value = 0.0
+            for seat in view.allies:
+                player = view.players[seat]
+                if int(player.get('hp') or 0) < int(player.get('max_hp') or 4):
+                    value += HP_VALUE * 0.8 * profile.recover
+            for seat in view.enemies:
+                player = view.players[seat]
+                if int(player.get('hp') or 0) < int(player.get('max_hp') or 4):
+                    value -= HP_VALUE * 0.8 * profile.recover
+            return value - CARD_VALUE, f'{profile.name}: 按双方受伤人数计'
+        hurt = [s for s in view.allies
+                if int((view.players.get(s) or {}).get('hp') or 0)
+                < int((view.players.get(s) or {}).get('max_hp') or 4)]
+        if not hurt:
+            return -1e9, '无人受伤，桃保留'
+        target = min(hurt, key=lambda s: int((view.players[s] or {}).get('hp') or 0))
+        low = int((view.players[target] or {}).get('hp') or 0)
+        value = HP_VALUE * profile.recover * (1.6 if low <= 1 else 1.0)
+        return value - CARD_VALUE, f'{profile.name}救{target}（{low}血）'
+
+    def _score_equip(self, view, profile, card_id):
+        hand_card = next((c for c in (view.me.get('hand') or ()) if c.get('id') == card_id), {})
+        sub_type = hand_card.get('sub_type')
+        slot_empty = not any((e.get('sub_type') == sub_type)
+                             for e in (view.me.get('equipment') or ()))
+        base = 0.9 if slot_empty else 0.2
+        risk = view.equip_exposure()
+        reason = f'装备{profile.name}'
+        if risk:
+            reason += f'；敌方装备联动风险-{risk:.1f}'
+        return base - risk, reason
+
+    def _score_delayed(self, view, profile, targets):
+        if not targets:
+            return -1e9, '延时无目标'
+        target = targets[0]
+        if view.is_ally(target):
+            benefit = view.ally_target_benefit(target)
+            return benefit - CARD_VALUE * 2, f'对队友{profile.name}{target}: 成为目标触发收益{benefit:.1f}'
+        escape = 0.25
+        if profile.delayed_phase == 'PLAY':
+            phase_value = view.play_phase_value(target)
+            arch = view.archetype(target)
+            phase_value += 0.5 * max(0.0, threat_of(arch)) + 0.3 * view.seat_value(target)
+            value = (1 - escape) * (phase_value + 1.0)
+            reason = f'{profile.name}{target}: 断出牌阶段价值{phase_value:.1f}（判定逃脱约25%）'
+        elif profile.delayed_phase == 'DRAW':
+            value = (1 - escape) * 3.0
+            reason = f'{profile.name}{target}: 断摸牌2张（判定逃脱约25%）'
+        else:
+            value = 1.0
+            reason = f'{profile.name}{target}: 延时'
+        value -= view.target_risk(target)
+        return value - CARD_VALUE, reason
+
     def _respond(self, view, actions, data):
         best, best_score, best_reason = None, -1e9, ''
         for a in actions:

@@ -296,8 +296,8 @@ def check_official_adjustments():
     ok = (bool(items)
           and all(row.get('source_urls') for row in items)
           and not stale
-          and changed_generals <= set(queue)
-          and len(queue) <= 10)
+          and len(queue) <= 10
+          and changed_generals & set(queue) == set(queue))
     record('official_adjustments', ok,
            f"公告={len(items)} 已应用文本={len(changed_generals)} "
            f"文本一致性差异={len(stale)} 待重建建模={len(queue)}")
@@ -325,10 +325,10 @@ def check_mini_models():
     pending = data.get('pending_rebuild') or []
     ok = (generals.get('pool') == 351
           and generals.get('modeled', 0) >= 290
-          and skills.get('executable', 0) >= 560
-          and uncompiled <= 10
+          and skills.get('executable') == skills.get('total')
+          and uncompiled == 0
           and (data.get('coverage_pct') or 0) >= 80
-          and len(pending) <= 10)
+          and not pending)
     record('mini_models', ok,
            f"generals={generals.get('modeled')}/{generals.get('pool')} "
            f"skills={skills.get('executable')}/{skills.get('total')} "

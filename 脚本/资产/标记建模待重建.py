@@ -52,6 +52,17 @@ def main() -> int:
         txt_path = SRC / (tid + '.txt')
         if not txt_path.exists():
             continue
+        # 已经按新文本重建（技能 EXECUTABLE 且 source_text 一致）的武将不再入队
+        model_path = MODELS / (tid + '.source.json')
+        if model_path.exists():
+            model = json.loads(model_path.read_text(encoding='utf-8'))
+            skill_rows = {row.get('name'): row for row in model.get('skills') or []}
+            rebuilt = all(
+                skill_rows.get(name, {}).get('status') == 'EXECUTABLE'
+                and skill_rows.get(name, {}).get('source_text') == new_text
+                for name, new_text in adjusted.items())
+            if rebuilt:
+                continue
         raw = txt_path.read_bytes()
         sha = hashlib.sha256(raw).hexdigest()
         text = raw.decode('utf-8-sig', errors='ignore').replace('\r\n', '\n')

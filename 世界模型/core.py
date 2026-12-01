@@ -727,6 +727,11 @@ class GameWorld(CardRulesMixin):
         return value
 
     def _numeric_rule(self, prop, value, player, target=None,provenance=None):
+        overrides = getattr(self, '_numeric_overrides', None)
+        if overrides:
+            key = (player, prop)
+            if key in overrides:
+                return overrides[key]
         value = self.standard_runtime.query(self,prop,player,value,provenance)
         if self.card_rules and prop=='slash_limit' and self.weapon_name(player)=='诸葛连弩':
             old=value; value=None

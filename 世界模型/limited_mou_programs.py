@@ -385,16 +385,16 @@ PROGRAMS = {
     'limited.diaochan.lijian': {
         'active': True, 'limit': 1, 'limit_scope': 'PHASE',
         'target': {'min': 2, 'max': 3, 'other': True},
-        'effects': [{'op': 'LIJIAN'}],
+        'effects': [{'op': 'LIJIAN', 'allow_wushuang': True}],
         'listeners': [
             {'stage': 'CARD_USE_END', 'optional': False,
              'when': {'op': 'EQ', 'args': [
                  {'ref': 'event.payload.card_view.source_skill'},
                  'limited.diaochan.lijian']},
              'effects': [{'op': 'LIJIAN_CONTINUE'}]}]},
-    # 闭月：锁定技，结束阶段摸X张牌（X为本回合受到伤害的角色数+1，至多4）。
+    # 闭月（官方 11.16 调整）：结束阶段，你可以摸X+1张牌并令一名其他角色弃置X张牌。
     'limited.diaochan.biyue': {
-        'stage': 'PHASE_START_FINISH', 'optional': False,
+        'stage': 'PHASE_START_FINISH', 'optional': True,
         'when': {'op': 'EQ', 'args': [SOURCE, OWNER]},
         'effects': [{'op': 'BIYUE'}]},
 

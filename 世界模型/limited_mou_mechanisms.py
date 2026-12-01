@@ -1309,10 +1309,33 @@ def damaged_players_this_turn(w):
 
 
 def biyue(rt, w, ctx, sid, effect):
-    """闭月：结束阶段摸X张牌（X为本回合受到伤害的角色数+1，至多4）。"""
+    """闭月（官方 11.16）：结束阶段，可以摸 X+1 张牌并令一名其他角色弃置 X 张牌
+    （X 为本回合受到伤害的角色数，至少为 1 且至多为 4）。"""
     owner = ctx['owner']
-    count = min(4, len(damaged_players_this_turn(w)) + 1)
-    w.draw(owner, count, reason='biyue')
+    x = max(1, min(4, len(damaged_players_this_turn(w))))
+    w.draw(owner, x + 1, reason='biyue')
+    others = [p for p in w.seat_order
+              if p != owner and w.players[p].alive]
+    if not others:
+        return
+    options = [{'target': p} for p in others]
+    answer = choose(w, ctx, sid, 'choose_mode', target=owner, options=options)
+    pick = answer.get('target') if isinstance(answer, dict) else None
+    if pick is None:
+        return
+    if pick not in others:
+        raise RuleError('闭月 requires an enumerated target')
+    pool = w.cards_in(pick, '手牌')
+    want = min(x, len(pool))
+    if want <= 0:
+        return
+    picked = choose(w, ctx, sid, 'select_cards', candidates=pool,
+                    min=want, max=want, target=pick)
+    cards = picked.get('cards') if isinstance(picked, dict) else None
+    if not isinstance(cards, list) or len(cards) != want or not set(cards) <= set(pool):
+        raise RuleError('闭月 requires discarding X cards from the chosen player')
+    w.move_cards(cards, 'DISCARD_PILE', None, reason='discard', actor=owner,
+                 source_skill=sid)
 
 
 LIJIAN_KEY = '#lijian'
@@ -1330,6 +1353,13 @@ def _lijian_next(w, owner, sid):
     w.players[owner].character.skill_state[LIJIAN_KEY] = state
     virtual = w.virtual_card('决斗', [])
     virtual.update(source_skill=sid, rank_verification='pending', category='锦囊牌')
+    wushuang = state.get('wushuang')
+    overrides = getattr(w, '_numeric_overrides', None)
+    if overrides is None:
+        overrides = w._numeric_overrides = {}
+    if wushuang is not None:
+        for participant in (user, target):
+            overrides[(participant, 'duel_response_count')] = 2
     previous = getattr(w, '_active_skill_use_permission', None)
     w._active_skill_use_permission = {'owner': user, 'skill_id': sid, 'name': '决斗',
                                       'authorized_stage': 'SKILL_REQUEST'}
@@ -1349,23 +1379,22 @@ def lijian(rt, w, ctx, sid, effect):
     if any(t not in w.players or not w.players[t].alive or t == owner
            for t in targets):
         raise RuleError('离间 requires living other targets')
-    extra = len(targets) - 2
-    pool = w.cards_in_zones(owner, ['HAND', 'EQUIPMENT'])
-    if extra:
-        if len(pool) < extra:
-            raise RuleError('离间 requires discarding X cards')
-        answer = choose(w, ctx, sid, 'select_cards', candidates=pool,
-                        min=extra, max=extra)
-        picked = answer.get('cards') if isinstance(answer, dict) else None
-        if not isinstance(picked, list) or len(picked) != extra \
-                or not set(picked) <= set(pool):
-            raise RuleError('离间 requires discarding exact X cards')
-        w.move_cards(picked, 'DISCARD_PILE', None, reason='discard',
-                     actor=owner, source_skill=sid)
+    # 官方 11.16：不再弃置X张牌；可令其中一名男性角色于结算中视为拥有【无双】
+    wushuang = None
+    allow = bool(effect.get('allow_wushuang')) if isinstance(effect, dict) else False
+    males = [t for t in targets if getattr(w.players[t], 'gender', None) == 'male']
+    if allow and males:
+        options = [{'target': p} for p in males] + [{'target': None}]
+        answer = choose(w, ctx, sid, 'choose_mode', target=owner, options=options)
+        pick = answer.get('target') if isinstance(answer, dict) else None
+        if pick is not None:
+            if pick not in males:
+                raise RuleError('离间 requires an enumerated male target')
+            wushuang = pick
     order = sorted(targets, key=lambda p: w.seat_order.index(p))
     queue = [(order[i], order[(i + 1) % len(order)]) for i in range(len(order))]
     w.players[owner].character.skill_state[LIJIAN_KEY] = {
-        'queue': queue, 'pending': False}
+        'queue': queue, 'pending': False, 'wushuang': wushuang}
     _lijian_next(w, owner, sid)
 
 
@@ -1380,6 +1409,11 @@ def lijian_continue(rt, w, ctx, sid, effect):
         return
     state['pending'] = False
     w.players[owner].character.skill_state[LIJIAN_KEY] = state
+    overrides = getattr(w, '_numeric_overrides', None)
+    if overrides:
+        for participant in list(overrides):
+            if participant and participant[1] == 'duel_response_count':
+                overrides.pop(participant, None)
     if state.get('queue'):
         _lijian_next(w, owner, sid)
     else:

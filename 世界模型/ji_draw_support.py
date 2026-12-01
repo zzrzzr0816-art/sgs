@@ -17,8 +17,8 @@ PROGRAMS={
  'ji.he.fuyin':{'listeners':[
   {'stage':'MATCH_START','optional':True,'when':True,'choice_target':{'other':True},'effects':[{'op':'SUPPORT_SET_RECIPIENT','mark':'覆胤'}]},
   {'stage':'PHASE_START_DRAW','optional':False,'persistent_rule':True,'when':expr('SUPPORT_FIRST_MARKED_DRAW','覆胤'),'effects':[{'op':'SUPPORT_SKIP_CURRENT_DRAW'}]},
-  {'stage':'DRAW_MODIFY','optional':False,'when':expr('SUPPORT_OWNER_PHASE_DRAW'),'effects':[{'op':'EVENT_ADD','field':'count','value':2}]},
-  {'stage':'DRAW_END','optional':False,'when':expr('SUPPORT_OWNER_PHASE_DRAW'),'effects':[{'op':'SUPPORT_GIVE_NEW_DRAWN','mark':'覆胤','count':2}]}]},
+  {'stage':'DRAW_MODIFY','optional':False,'when':expr('SUPPORT_OWNER_PHASE_DRAW'),'effects':[{'op':'EVENT_ADD','field':'count','value':3}]},
+  {'stage':'DRAW_END','optional':False,'when':expr('SUPPORT_OWNER_PHASE_DRAW'),'effects':[{'op':'SUPPORT_GIVE_NEW_DRAWN','mark':'覆胤','count_from':'RECIPIENT_BASE_DRAW'}]}]},
  'ji.he.qiangji':{'stage':'AFTER_CARD_MOVE','optional':True,'limit':2,'limit_scope':'TURN',
   'when':expr('SUPPORT_OUTSIDE_TURN_GAIN_OTHER'),'effects':[{'op':'SUPPORT_GUESS_MAX_SUIT','damage':1}]},
  'ji.zhugeliang.sangu':{'stage':'AFTER_BECOME_TARGET','optional':False,'when':expr('SUPPORT_TARGET_MULTIPLE',3),
@@ -101,7 +101,13 @@ def give_new(rt,w,c,sid,f):
  owner=c['owner'];recipients=[p for p,v in w.players.items() if v.alive and v.character.marks.get(f['mark'])]
  if not recipients:return
  cards=[u for u in c['event'].payload.get('drawn',[]) if w.locate(u)[:2]==('HAND',owner)]
- n=min(f['count'],len(cards))
+ if f.get('count_from')=='RECIPIENT_BASE_DRAW':
+  recipient=recipients[0]
+  base=1 if (recipient==1 and int(w.turn_state.get('number') or 0)<=1) else 2
+  count=base
+ else:
+  count=f.get('count',2)
+ n=min(count,len(cards))
  if not n:return
  target=recipients[0]
  selected=choose(w,c,sid,'support_new_cards',candidates=cards,count=n,target=target)
