@@ -31,10 +31,8 @@ def general_score(seat: int, tags=None, quality=None) -> float:
     tags = tags or {}
     quality = quality or {}
     weights = SEAT_WEIGHTS.get(seat, {})
-    role = sum(weight * tags.get(tag, 0.0) * quality.get(tag, 0.5)
-               for tag, weight in weights.items())
-    power = 0.3 * sum(tags.get(tag, 0.0) * quality.get(tag, 0.5) for tag in tags)
-    return round(role + power, 2)
+    return round(sum(weight * tags.get(tag, 0.0) * quality.get(tag, 0.5)
+                     for tag, weight in weights.items()), 2)
 
 
 def evaluate(seat: int, general_name: str) -> dict:

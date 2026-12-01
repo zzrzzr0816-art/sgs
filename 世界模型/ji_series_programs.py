@@ -6,6 +6,49 @@ CATEGORY = ref('event.payload.card_view.category')
 SLASH = ['杀', '火杀', '雷杀']
 
 PROGRAMS = {
+    # 荀彧 举贤：你的回合内，其他角色的牌因使用/打出/弃置进入弃牌堆时获得之
+    # （每回合至多3张）。
+    'ji.xunyu.juxian': {
+        'listeners': [
+            {'stage': 'AFTER_CARD_MOVE', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('JUXIAN_READY'),
+             'effects': [{'op': 'JUXIAN'}]},
+            {'stage': 'TURN_START', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', {'ref': 'world.turn_state.actor'}, OWNER),
+             'effects': [{'op': 'XUNYU_RESET'}]},
+        ],
+    },
+    # 荀彧 先识：每轮限一次，一名其他角色摸牌阶段开始时，观看牌堆顶三张并
+    # 用任意张手牌替换等量。
+    'ji.xunyu.xianshi': {
+        'listeners': [
+            {'stage': 'PHASE_START_DRAW', 'optional': True,
+             'limit': 1, 'limit_scope': 'ROUND',
+             'when': expr('NE', SOURCE, OWNER),
+             'effects': [{'op': 'XIANSHI'}]},
+        ],
+    },
+    # 荀彧 王佐：每回合限一次，跳过摸牌/出牌/弃牌阶段之一，令一名其他角色
+    # 获得一个相同的阶段。
+    'ji.xunyu.wangzuo': {
+        'listeners': [
+            {'stage': 'TURN_START', 'optional': True,
+             'limit': 1, 'limit_scope': 'TURN',
+             'when': expr('EQ', {'ref': 'world.turn_state.actor'}, OWNER),
+             'effects': [{'op': 'WANGZUO'}]},
+            {'stage': 'TURN_START', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'WANGZUO_GRANT'}]},
+            {'stage': 'PHASE_END', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'WANGZUO_RESET'}]},
+        ],
+    },
+
     # 孔融 讥谏：出牌阶段结束时秘密标记一张基本牌/锦囊牌；此牌于你的回合外
     # 进入弃牌堆时，你可以对一名其他角色造成1点伤害。
     'ji.kongrong.jijian': {

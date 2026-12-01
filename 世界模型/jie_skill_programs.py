@@ -1,6 +1,34 @@
 """界限突破系列技能程序。新增技能只在这里追加，不改共享内核。"""
 
 PROGRAMS = {
+    # 界廖化 当先：锁定技，回合开始时从弃牌堆获得一张【杀】并执行一个额外的
+    # 出牌阶段。
+    'boundary.liaohua.dangxian': {
+        'listeners': [
+            {'stage': 'TURN_START', 'optional': False,
+             'persistent_rule': True,
+             'when': {'op': 'EQ', 'args': [
+                 {'ref': 'world.turn_state.actor'}, {'ref': 'owner'}]},
+             'effects': [{'op': 'DANGXIAN'}]},
+            {'stage': 'PHASE_END', 'optional': False,
+             'persistent_rule': True,
+             'when': {'op': 'EQ', 'args': [1, 1]},
+             'effects': [{'op': 'DANGXIAN_RESET'}]},
+        ],
+    },
+    # 界廖化 伏枥：限定技，濒死时回复体力至X（X为其他存活角色数）；
+    # 若为全场唯一最高体力，无法使用或打出手牌直到下个回合结束。
+    'boundary.liaohua.fuli': {
+        'limited': True, 'limit': 1, 'limit_scope': 'MATCH',
+        'listeners': [
+            {'stage': 'DYING_ENTER', 'optional': True,
+             'persistent_rule': True,
+             'when': {'op': 'EQ', 'args': [
+                 {'ref': 'event.target'}, {'ref': 'owner'}]},
+             'effects': [{'op': 'FULI'}]},
+        ],
+    },
+
     # 界简雍 巧说：出牌阶段，与一名角色拼点；赢则下一张基本/锦囊可多/少选
     # 目标且无距离；没赢则结束此阶段且本回合锦囊牌不计入手牌数。
     'boundary.jianyong.qiaoshuo': {

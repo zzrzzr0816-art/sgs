@@ -906,7 +906,148 @@ def zhengren(rt, w, ctx, sid, node):
         raise RuleError('诤仁 requires an available option')
 
 
-EFFECTS = {'JIJIAN_MARK': jijian_mark, 'JIJIAN_HIT': jijian_hit,
+def _xunyu_state(w, owner):
+    return w.players[owner].character.skill_state.setdefault('xunyu', {})
+
+
+def juxian_ready(w, ctx, args):
+    owner = ctx['owner']
+    if w.turn_state.get('actor') != owner:
+        return False
+    event = ctx['event']
+    payload = event.payload or {}
+    dest = payload.get('to') or [None]
+    if dest[0] != 'DISCARD_PILE':
+        return False
+    origin = payload.get('from') or {}
+    other = [info for info in origin.values()
+             if isinstance(info, (list, tuple)) and len(info) > 1
+             and info[1] not in (None, owner)]
+    if not other:
+        return False
+    reason = payload.get('reason')
+    if reason not in ('use_card', 'play_card', 'discard', 'play'):
+        return False
+    state = _xunyu_state(w, owner)
+    if state.get('turn') != w.turn_state['number']:
+        return False
+    return int(state.get('count') or 0) < 3
+
+
+def juxian(rt, w, ctx, sid, node):
+    """举贤：你的回合内，其他角色的牌进入弃牌堆时，你获得之（每回合至多3）。"""
+    owner = ctx['owner']
+    payload = ctx['event'].payload or {}
+    moved = list(payload.get('cards') or [])
+    origin = payload.get('from') or {}
+    gainable = [uid for uid in moved
+                if (origin.get(uid) or [None, None])[1] not in (None, owner)]
+    if not gainable:
+        return
+    state = _xunyu_state(w, owner)
+    count = int(state.get('count') or 0)
+    for uid in gainable:
+        if count >= 3:
+            break
+        if w.locate(uid)[0] == 'DISCARD_PILE':
+            w.move_cards([uid], Zone.HAND, owner, reason='skill_gain',
+                         actor=owner, source_skill=sid)
+            count += 1
+    state['count'] = count
+
+
+def xunyu_turn_reset(rt, w, ctx, sid, node):
+    owner = ctx['owner']
+    state = _xunyu_state(w, owner)
+    if state.get('turn') != w.turn_state['number']:
+        state['turn'] = w.turn_state['number']
+        state['count'] = 0
+
+
+def xianshi(rt, w, ctx, sid, node):
+    """先识：一名其他角色摸牌阶段开始时，观看牌堆顶三张并用任意张手牌替换等量。"""
+    owner = ctx['owner']
+    pile = w.zones[('DRAW_PILE', None, None)]
+    top = list(pile[:3])
+    if not top:
+        return
+    view = w._new('PRIVATE_VIEW', source=owner,
+                  payload={'cards': list(top), 'visible_to': [owner]}, skill=sid)
+    w._stage(view, 'PRIVATE_VIEW')
+    w._end(view)
+    hand = list(w.cards_in(owner, '手牌'))
+    answer = choose(w, ctx, sid, 'select_cards', candidates=hand,
+                    min=0, max=min(3, len(top), len(hand)))
+    swaps = answer.get('cards') if isinstance(answer, dict) else None
+    if not isinstance(swaps, list) or not set(swaps) <= set(hand) or len(swaps) > len(top):
+        raise RuleError('先识 requires a subset of own hand cards')
+    if not swaps:
+        return
+    pick = choose(w, ctx, sid, 'select_cards', candidates=top,
+                  min=len(swaps), max=len(swaps))
+    taken = pick.get('cards') if isinstance(pick, dict) else None
+    if not isinstance(taken, list) or len(taken) != len(swaps) or not set(taken) <= set(top):
+        raise RuleError('先识 requires equal number of top cards')
+    if taken:
+        w.move_cards(taken, Zone.HAND, owner, reason='xianshi_gain',
+                     actor=owner, source_skill=sid)
+    for uid in swaps:
+        w.move_cards([uid], Zone.DRAW_PILE, None, top=True,
+                     reason='xianshi_put', actor=owner, source_skill=sid)
+
+
+def wangzuo(rt, w, ctx, sid, node):
+    """王佐：跳过摸牌/出牌/弃牌阶段之一，然后令一名其他角色获得一个相同的阶段。"""
+    owner = ctx['owner']
+    answer = choose(w, ctx, sid, 'choose_mode',
+                    options=[{'phase': p} for p in ('DRAW', 'PLAY', 'DISCARD')])
+    phase = answer.get('phase') if isinstance(answer, dict) else None
+    if phase not in ('DRAW', 'PLAY', 'DISCARD'):
+        raise RuleError('王佐 requires a phase')
+    others = [pid for pid in w.seat_order
+              if pid != owner and w.players[pid].alive]
+    if not others:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=others)
+    if target not in others:
+        raise RuleError('王佐 requires another living character')
+    try:
+        w.skip_phase(owner, phase, skill=sid)
+    except Exception:
+        pass
+    state = _xunyu_state(w, owner)
+    state['grant'] = {'target': target, 'phase': phase}
+
+
+def wangzuo_grant(rt, w, ctx, sid, node):
+    owner = ctx['owner']
+    state = _xunyu_state(w, owner)
+    info = state.get('grant') or {}
+    actor = w.turn_state.get('actor')
+    if info.get('target') != actor:
+        return
+    phase = info.get('phase')
+    state.pop('grant', None)
+    if phase not in ('DRAW', 'PLAY', 'DISCARD'):
+        return
+    state['reset_after'] = True
+    w.start_phase(phase)
+
+
+def wangzuo_reset(rt, w, ctx, sid, node):
+    owner = ctx['owner']
+    state = _xunyu_state(w, owner)
+    if not state.get('reset_after'):
+        return
+    state['reset_after'] = False
+    w._last_phase = -1
+
+
+EFFECTS = {'JUXIAN': juxian, 'XUNYU_RESET': xunyu_turn_reset,
+           'XIANSHI': xianshi, 'WANGZUO': wangzuo,
+           'WANGZUO_GRANT': wangzuo_grant,
+           'WANGZUO_RESET': wangzuo_reset,
+           'JIJIAN_MARK': jijian_mark, 'JIJIAN_HIT': jijian_hit,
            'ZHENGREN_MARK': zhengren_mark_damage,
            'ZHENGREN': zhengren,
            'GUJIN_MARK_TARGET': gujin_mark_target,
@@ -936,4 +1077,5 @@ EXPRESSIONS = {'QINGSHI_READY': qingshi_ready,
                'QUMOU_ACTIVE': qumou_active,
                'QUMOU_LOCKED': qumou_locked,
                'JIJIAN_READY': jijian_ready,
-               'ZHENGREN_READY': zhengren_ready}
+               'ZHENGREN_READY': zhengren_ready,
+               'JUXIAN_READY': juxian_ready}

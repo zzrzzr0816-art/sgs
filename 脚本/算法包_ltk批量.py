@@ -57,8 +57,8 @@ def to_apply(suggestion, command):
     return None
 
 
-def build_draft(client, rng):
-    """模拟游戏选将：每队 10 框、每框一次换将，双方都按座次角色选。"""
+def build_draft(client, rng, ours, enemy_mode="random"):
+    """模拟选将：我方按座次算法选；敌方默认随机（近似 ltk AI 选将）。"""
     generals = client.call("list_generals")["result"].get("generals") or []
     pool = [(g["id"], g["name"]) for g in generals
             if g.get("name") and "士兵" not in g["name"] and g["name"] != "暗将"]
@@ -66,10 +66,22 @@ def build_draft(client, rng):
     frames0 = [Frame(*item) for item in sample[:10]]
     frames1 = [Frame(*item) for item in sample[10:20]]
     used = {frame.id for frame in frames0 + frames1}
-    picks0 = draft_team(frames0, [1, 4], pool, rng, used=used)
-    picks1 = draft_team(frames1, [2, 3], pool, rng, used=used)
+    if ours & {1, 4}:
+        our_frames, enemy_frames = frames0, frames1
+        our_seats, enemy_seats = [1, 4], [2, 3]
+    else:
+        our_frames, enemy_frames = frames1, frames0
+        our_seats, enemy_seats = [2, 3], [1, 4]
+    picks = draft_team(our_frames, our_seats, pool, rng, used=used)
+    if enemy_mode == "ours":
+        enemy_picks = draft_team(enemy_frames, enemy_seats, pool, rng, used=used)
+    else:
+        chosen = rng.sample(enemy_frames, 2)
+        enemy_picks = {seat: (frame.id, frame.name)
+                       for seat, frame in zip(enemy_seats, chosen)}
+        used.update(frame.id for frame in chosen)
     lineup = [None] * 4
-    for seat, (gid, _name) in {**picks0, **picks1}.items():
+    for seat, (gid, _name) in {**picks, **enemy_picks}.items():
         lineup[seat - 1] = gid
     return lineup
 
@@ -159,6 +171,7 @@ def main():
     ap.add_argument('--max-steps', type=int, default=800)
     ap.add_argument('--lineup', nargs=4, default=None, help='固定四将：座位1-4')
     ap.add_argument('--draft', action='store_true', help='模拟选将：10 框 + 每框一次换将')
+    ap.add_argument('--enemy-draft', choices=['random', 'ours'], default='random')
     ap.add_argument('--out', default=None)
     args = ap.parse_args()
     ours = {s for s in args.seats if s in TEAM_OF}
@@ -171,7 +184,7 @@ def main():
         try:
             lineup = args.lineup
             if args.draft:
-                lineup = build_draft(client, random.Random(seed))
+                lineup = build_draft(client, random.Random(seed), ours, args.enemy_draft)
             row = play_one(client, policy, ours, seed, args.max_steps, lineup)
             row['lineup'] = lineup
         finally:

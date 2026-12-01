@@ -1022,6 +1022,49 @@ def jiaojin_jie_gain(rt, w, ctx, sid, node):
                      actor=owner, source_skill=sid)
 
 
+def dangxian(rt, w, ctx, sid, node):
+    """当先：回合开始时从弃牌堆获得一张【杀】，并执行一个额外的出牌阶段。"""
+    owner = ctx['owner']
+    slash_pool = [uid for uid in w.zones[('DISCARD_PILE', None, None)]
+                  if w.effective(uid, 'name', owner) in ('杀', '火杀', '雷杀')]
+    if slash_pool:
+        uid = w.rng.choice(sorted(slash_pool))
+        w.move_cards([uid], Zone.HAND, owner, reason='skill_gain',
+                     actor=owner, source_skill=sid)
+    state = w.players[owner].character.skill_state.setdefault('dangxian', {})
+    if state.get('turn') == w.turn_state['number']:
+        return
+    state['turn'] = w.turn_state['number']
+    state['extra_play'] = True
+    w.start_phase('PLAY')
+
+
+def dangxian_reset(rt, w, ctx, sid, node):
+    """当先：额外出牌阶段结束后恢复阶段顺序，让正常回合继续。"""
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.get('dangxian') or {}
+    if not state.get('extra_play'):
+        return
+    state['extra_play'] = False
+    w._last_phase = -1
+
+
+def fuli(rt, w, ctx, sid, node):
+    """伏枥：濒死时将体力回复至存活其他角色数；若为全场唯一最高体力，
+    本回合起无法使用/打出手牌（简化：持续到本轮结束）。"""
+    owner = ctx['owner']
+    others = sum(1 for pid in w.players
+                 if pid != owner and w.players[pid].alive)
+    player = w.players[owner]
+    if player.hp < others:
+        w.recover(owner, others - player.hp, source=owner)
+    hps = [w.players[pid].hp for pid in w.players
+           if pid != owner and w.players[pid].alive]
+    if hps and w.players[owner].hp > max(hps):
+        w.add_modifier(property='hand_card_use_prohibited', value=True,
+                       player=owner, expires='ROUND_END', source_skill=sid)
+
+
 def qiaoshuo_jie(rt, w, ctx, sid, node):
     """巧说（界）：与一名角色拼点；赢则本阶段下一张基本/锦囊可多/少选目标且
     无距离；没赢则结束此阶段且本回合锦囊牌不计入手牌数。"""
@@ -2180,7 +2223,8 @@ EXPRESSIONS = { 'JIANYONG_EXEMPT': jianyong_exempt,'OWNER_MAX_HP': owner_max_hp,
                'RICHER_HAND_LIVING': richer_hand_living,
                'KANPO_NEW_ROUND': kanpo_new_round,
                'QIMOU_DISTANCE': qimou_distance}
-EFFECTS = {'QIAOSHUO_JIE': qiaoshuo_jie,
+EFFECTS = {'DANGXIAN': dangxian, 'DANGXIAN_RESET': dangxian_reset,
+           'FULI': fuli, 'QIAOSHUO_JIE': qiaoshuo_jie,
            'ZENGHUI_JIE': zenghui_jie, 'JIAOJIN_JIE': jiaojin_jie,
            'JIAOJIN_JIE_GAIN': jiaojin_jie_gain, 'TUXI_DRAW_REPLACE': tuxi_draw_replace, 'JIEYUE_RESOLVE': jieyue_resolve,
            'JIE_FANJIAN': fanjian_reveal_give, 'YIJUE_REVEAL': yijue_reveal,

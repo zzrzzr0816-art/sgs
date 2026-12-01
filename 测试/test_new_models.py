@@ -2138,3 +2138,100 @@ def test_huomo_black_card_to_top_as_slash():
         world.command("respond",
                       window_id=world.response_windows[-1].window_id)
     assert world.players["P2"].hp == p2_hp - 1
+
+
+LIAOHUA_JIE = "界限/将2界/界廖化"
+
+
+def test_round35_model_installed():
+    model = json.loads((ROOT / "武将建模" / (LIAOHUA_JIE + ".source.json"))
+                       .read_text(encoding="utf-8"))
+    assert model["execution_status"] == "EXECUTABLE"
+    assert [s["name"] for s in model["skills"]] == ["当先", "伏枥"]
+    for skill in model["skills"]:
+        assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_dangxian_extra_play_phase():
+    world = GameWorld([LIAOHUA_JIE, "标/猛/黄盖", "标/猛/黄盖", "标/猛/黄盖"],
+                      strict=False, card_rules=False)
+    world.command("enable_standard_rules", player="P1")
+    world.command("start_match")
+    world.command("start_turn", player="P1")
+    assert world.phase_state["phase"] == "PLAY"
+    world.command("end_phase")
+    world.command("start_phase", phase="JUDGE")
+    assert world.phase_state["phase"] == "JUDGE"
+
+
+def test_fuli_recover_in_dying():
+    world = setup(LIAOHUA_JIE, phase=None)
+    sid = _sid(world, "P1", "伏枥")
+    world.command("damage", source="P2", target="P1", amount=10,
+                  skill_choices={"P1:" + sid: [True]})
+    assert world.players["P1"].hp == 3
+
+
+XUNYU_JI = "极/智/极荀彧"
+
+
+def _xunyu_world():
+    world = GameWorld([XUNYU_JI, "标/猛/黄盖", "标/猛/黄盖", "标/猛/黄盖"],
+                      strict=False, card_rules=False)
+    world.command("enable_standard_rules", player="P1")
+    world.command("start_match")
+    return world
+
+
+def test_round35b_model_installed():
+    model = json.loads((ROOT / "武将建模" / (XUNYU_JI + ".source.json"))
+                       .read_text(encoding="utf-8"))
+    assert model["execution_status"] == "EXECUTABLE"
+    assert [s["name"] for s in model["skills"]] == ["王佐", "举贤", "先识"]
+    for skill in model["skills"]:
+        assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_juxian_gains_other_discard_in_turn():
+    world = _xunyu_world()
+    wangzuo = _sid(world, "P1", "王佐")
+    world.command("start_turn", player="P1",
+                  skill_choices={"P1:" + wangzuo: [False]})
+    p1_before = len(world.cards_in("P1", "手牌"))
+    card = world.cards_in("P2", "手牌")[0]
+    world.command("move_cards", uids=[card], zone="DISCARD_PILE",
+                  reason="discard", actor="P2")
+    assert card in world.cards_in("P1", "手牌")
+    assert len(world.cards_in("P1", "手牌")) == p1_before + 1
+
+
+def test_xianshi_swaps_top_card_with_hand():
+    world = _xunyu_world()
+    wangzuo = _sid(world, "P1", "王佐")
+    world.command("start_turn", player="P1",
+                  skill_choices={"P1:" + wangzuo: [False]})
+    xianshi = _sid(world, "P1", "先识")
+    world.command("end_turn")
+    world.command("start_turn", player="P2")
+    own = world.cards_in("P1", "手牌")[0]
+    top = world.zones[("DRAW_PILE", None, None)][0]
+    world.command("start_phase", phase="DRAW",
+                  skill_choices={"P1:" + xianshi: [True, {"cards": [own]},
+                                                  {"cards": [top]}]})
+    assert top in world.cards_in("P1", "手牌")
+    assert own not in world.cards_in("P1", "手牌")
+
+
+def test_wangzuo_skips_and_grants_phase():
+    world = _xunyu_world()
+    wangzuo = _sid(world, "P1", "王佐")
+    world.command("start_turn", player="P1",
+                  skill_choices={"P1:" + wangzuo: [True,
+                                                   {"phase": "DRAW"},
+                                                   "P2"]})
+    assert "DRAW" in (world.turn_state.get("skip_phases") or [])
+    xianshi = _sid(world, "P1", "先识")
+    world.command("end_turn")
+    world.command("start_turn", player="P2",
+                  skill_choices={"P1:" + xianshi: [False]})
+    assert world.phase_state["phase"] == "DRAW"
