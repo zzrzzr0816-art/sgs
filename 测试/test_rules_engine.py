@@ -1389,3 +1389,59 @@ def test_shuangxiong_discard_then_duel():
     game.use_active_skill(1, 'shuangxiong', target_seat=2)
     assert target.hp == hp_before - 1
     assert not player.hand
+
+
+def test_kuanggu_heals_on_nearby_damage():
+    game = _fixed_game(seed=271)
+    game.grant_skill(1, 'kuanggu')
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    attacker.hp = 3
+    target.hand = []
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    game.play_card(1, 'slash', 2)
+    assert attacker.hp == 4            # 狂骨回复 1
+
+
+def test_jiang_draws_on_red_slash():
+    game = _fixed_game(seed=272)
+    game.grant_skill(1, 'jiang')
+    game.phase = 'PLAY'
+    game.current = 1
+    player = game.player(1)
+    target = game.player(2)
+    target.hand = []
+    player.hand = [CardInstance('slash', 'heart', 7)]
+    game.deck = [CardInstance('peach', 'heart', 9)]
+    game.play_card(1, 'slash', 2)
+    assert len(player.hand) == 1       # 用掉红杀后激昂摸 1
+
+
+def test_zhengu_makes_ally_hand_equal_hp():
+    game = _fixed_game(seed=273)
+    game.grant_skill(1, 'zhengu')
+    game.phase = 'PLAY'
+    game.current = 1
+    player = game.player(1)
+    ally = game.player(4)
+    ally.hp = 2
+    ally.hand = [CardInstance('peach', 'heart', 2),
+                 CardInstance('peach', 'heart', 3),
+                 CardInstance('peach', 'heart', 4)]
+    player.hand = []
+    game.end_turn()
+    assert len(ally.hand) == 2
+
+
+def test_zaoxian_awaken_reduces_max_hp():
+    game = _fixed_game(seed=274)
+    game.grant_skill(1, 'zaoxian')
+    player = game.player(1)
+    player.hand = []
+    max_hp_before = player.max_hp
+    game._tian_counts = {1: 3}
+    game.deck = [CardInstance('peach', 'heart', i + 2) for i in range(3)]
+    game.start_turn()
+    assert player.max_hp == max_hp_before - 1

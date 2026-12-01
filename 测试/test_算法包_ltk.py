@@ -122,6 +122,37 @@ def test_hybrid_keeps_engine_when_ours_weak():
     assert out['card']['name'] == '无中生有', out
 
 
+def test_archetype_from_ir():
+    from 算法包.archetypes import classify
+    skills = [
+        {'name': '过牌', 'executable_ir': {
+            'stage': 'PHASE_START_PLAY', 'when': None,
+            'effects': [{'op': 'DRAW', 'count': 2}]}},
+        {'name': '卖血', 'executable_ir': {
+            'stage': 'AFTER_DAMAGE', 'when': None,
+            'effects': [{'op': 'DRAW', 'count': 2}]}},
+        {'name': '菜刀', 'executable_ir': {
+            'stage': 'CARD_USE_END', 'when': None,
+            'effects': [{'op': 'DAMAGE', 'count': 1}]}},
+    ]
+    tags = classify(skills)
+    assert tags['tags'].get('draw', 0) > 0
+    assert tags['tags'].get('sell_hp', 0) > 0
+    assert tags['tags'].get('damage', 0) > 0
+
+
+def test_kill_prefers_growth_target():
+    hand = [card(22, '杀', number=6)]
+    state = make_state(hand=hand, enemy_hp={2: 3, 3: 3})
+    view = View(state, 1)
+    view.archetype = lambda seat: (
+        {'tags': {'growth': 0.9}, 'primary': 'growth'} if seat == 2
+        else {'tags': {}, 'primary': 'generalist'})
+    out = Policy()._play(view, [legal(hand[0], targets=[2]), legal(hand[0], targets=[3])])
+    assert out['targets'] == [2], out
+    assert '类型' in out['reason'], out
+
+
 def test_le_targets_high_phase_value():
     hand = [card(20, '乐不思蜀', number=3), card(21, '乐不思蜀', number=4)]
     state = make_state(hand=hand, generals={2: '刘禅', 3: '黄忠'}, enemy_hp={2: 4, 3: 4})

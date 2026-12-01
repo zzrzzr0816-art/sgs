@@ -2342,10 +2342,10 @@
    ],
    "frequency": "NONE",
    "effect": {
-    "kind": "auto_jiang"
+    "kind": "draw_on_red_slash_or_duel"
    },
-   "description_zh": "激昂（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "当你使用红色【杀】或【决斗】时，你可以摸一张牌。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {
@@ -3319,16 +3319,16 @@
   {
    "id": "kuanggu",
    "name_zh": "狂骨",
-   "type": "TRIGGER",
+   "type": "LOCKED",
    "timings": [
-    "Damaged"
+    "DamageInflicted"
    ],
-   "frequency": "NONE",
+   "frequency": "COMPULSORY",
    "effect": {
-    "kind": "auto_kuanggu"
+    "kind": "heal_on_damage_nearby"
    },
-   "description_zh": "狂骨（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "锁定技，当你对距离1以内的角色造成伤害后，你回复1点体力。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {
@@ -4592,10 +4592,11 @@
    ],
    "frequency": "NONE",
    "effect": {
-    "kind": "auto_zaoxian"
+    "kind": "awaken_zaoxian",
+    "threshold": 3
    },
-   "description_zh": "凿险（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "觉醒技，准备阶段，若你的田不少于3张，你减1点体力上限并觉醒。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {
@@ -4663,15 +4664,14 @@
    "name_zh": "镇骨",
    "type": "TRIGGER",
    "timings": [
-    "PhaseStart",
-    "TurnEnd"
+    "PhaseEnd"
    ],
    "frequency": "NONE",
    "effect": {
-    "kind": "auto_zhengu"
+    "kind": "refill_or_trim_ally_hand"
    },
-   "description_zh": "镇骨（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "结束阶段，你可以令一名角色的手牌数等于其体力值（多弃少摸）。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {

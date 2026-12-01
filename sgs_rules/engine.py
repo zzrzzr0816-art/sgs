@@ -457,6 +457,16 @@ class Game:
         self._drunk = {}
         self._skip_play = False
         skip_draw = False
+        # 凿险：觉醒技（简化：田数量在屯田中累计）
+        if 'zaoxian' in (self.skills_by_seat.get(player.seat) or {}):
+            tian = getattr(self, '_tian_counts', {}).get(player.seat, 0)
+            if tian >= 3 and not getattr(self, '_zaoxian_awake', {}).get(player.seat):
+                self._zaoxian_awake = getattr(self, '_zaoxian_awake', {})
+                self._zaoxian_awake[player.seat] = True
+                player.max_hp = max(1, player.max_hp - 1)
+                player.hp = min(player.hp, player.max_hp)
+                self._log({'event': 'trigger', 'skill': 'zaoxian',
+                           'seat': player.seat, 'max_hp': player.max_hp})
         # 神速：准备阶段跳过摸牌阶段，视为对一名敌人使用【杀】
         shensu_skills = self.skills_by_seat.get(player.seat) or {}
         if 'shensu' in shensu_skills:
@@ -581,6 +591,21 @@ class Game:
                            'seat': player.seat, 'draw': 1})
         if 'jushou' in skills:
             self._trigger('PhaseEnd', player, {})
+        if 'zhengu' in skills:
+            allies = [p for p in self.players
+                      if p.alive and p.team == player.team and p.seat != player.seat]
+            if allies:
+                ally = max(allies, key=lambda p: (len(p.hand), p.seat))
+                while len(ally.hand) > ally.hp:
+                    self.discard.append(ally.hand.pop())
+                while len(ally.hand) < ally.hp:
+                    drawn = self._draw_one()
+                    if drawn is None:
+                        break
+                    ally.hand.append(drawn)
+                self._log({'event': 'trigger', 'skill': 'zhengu',
+                           'seat': player.seat, 'ally': ally.seat,
+                           'hand': len(ally.hand)})
         if 'benghuai' in skills:
             others = [p for p in self.players if p.alive and p.seat != player.seat]
             if others and all(player.hp > p.hp for p in others):
@@ -885,6 +910,13 @@ class Game:
             self._check_slash_target(player, self.player(target_seat))
             self.slash_used_turn += 1
             self.slash_used_by_seat[seat] = self.slash_used_by_seat.get(seat, 0) + 1
+            if ('jiang' in (self.skills_by_seat.get(seat) or {})
+                    and card.suit in ('heart', 'diamond')):
+                drawn = self._draw_one()
+                if drawn is not None:
+                    player.hand.append(drawn)
+                self._log({'event': 'trigger', 'skill': 'jiang',
+                           'seat': seat, 'draw': 1})
             self._resolve_slash(player, self.player(target_seat))
         elif card_id == 'peach':
             heal = 1
@@ -903,6 +935,12 @@ class Game:
         elif card_id == 'duel':
             if target_seat is None:
                 raise RuleError('决斗需要目标')
+            if 'jiang' in (self.skills_by_seat.get(seat) or {}):
+                drawn = self._draw_one()
+                if drawn is not None:
+                    player.hand.append(drawn)
+                self._log({'event': 'trigger', 'skill': 'jiang',
+                           'seat': seat, 'draw': 1})
             self._resolve_duel(player, self.player(target_seat))
         elif card_id in ('snatch', 'dismantlement'):
             if target_seat is None:
@@ -996,6 +1034,9 @@ class Game:
             reveal = self._draw_one()
             if reveal is not None:
                 if reveal.suit in ('spade', 'club'):
+                    self._tian_counts = getattr(self, '_tian_counts', {})
+                    self._tian_counts[player.seat] = (
+                        self._tian_counts.get(player.seat, 0) + 1)
                     player.hand.append(reveal)
                     self._log({'event': 'trigger', 'skill': 'tuntian',
                                'seat': player.seat, 'gain': reveal.to_dict()})
@@ -1060,6 +1101,12 @@ class Game:
                                'to': other.seat, 'element': element})
                     self._apply_damage(attacker, other, amount, cards,
                                        source_skill, element)
+        if (attacker is not None and attacker.alive
+                and 'kuanggu' in (self.skills_by_seat.get(attacker.seat) or {})
+                and self.distance(attacker.seat, target.seat) <= 1):
+            attacker.hp = min(attacker.max_hp, attacker.hp + 1)
+            self._log({'event': 'trigger', 'skill': 'kuanggu',
+                       'seat': attacker.seat, 'hp': attacker.hp})
         self._trigger('Damaged', target,
                       {'source': attacker, 'cards': list(cards or []),
                        'amount': amount})

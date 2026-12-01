@@ -121,8 +121,19 @@ class View:
         hand = (self.players.get(seat) or {}).get('hand') or ()
         return any(c.get('name') in DODGE for c in hand)
 
+    def archetype(self, seat):
+        """本局该座位的武将类型标签（从 IR 推导，缓存）。"""
+        cache = getattr(self, '_arch_cache', None)
+        if cache is None:
+            cache = self._arch_cache = {}
+        if seat not in cache:
+            from .archetypes import classify
+            from .triggers import runtime_skills
+            name = (self.players.get(seat) or {}).get('general_name') or ''
+            cache[seat] = classify(runtime_skills(name))
+        return cache[seat]
+
     def play_phase_value(self, seat):
-        """断掉该角色出牌阶段的价值：主动技 + 出牌阶段触发 + 手牌/距离潜力。"""
         from .triggers import listeners, norm_stage, runtime_skills
         player = self.players.get(seat) or {}
         name = player.get('general_name') or ''
@@ -359,13 +370,19 @@ class Policy:
             hp = int(p.get('hp') or 0)
             dmg = 1 + (1 if (view.players.get(view.seat) or {}).get('drunk') else 0)
             risk = view.damage_risk(target) + view.target_risk(target)
-            value = HP_VALUE * dmg * (1 - p_dodge) - risk
+            tags = view.archetype(target).get('tags') or {}
+            priority = (0.8 * tags.get('growth', 0) + 0.6 * tags.get('draw', 0)
+                        + 0.5 * tags.get('support', 0) + 0.3 * tags.get('control', 0)
+                        - 0.5 * tags.get('sell_hp', 0) - 0.3 * tags.get('defense', 0))
+            value = HP_VALUE * dmg * (1 - p_dodge) - risk + priority
             # 斩杀价值：这一刀能把目标打到 0
             if hp <= dmg:
                 value += 4.0 * (1 - p_dodge)
             reason = f'杀{target}: 命中率{1-p_dodge:.0%}（其手牌{hc}，闪剩{(view.pool[0] or {}).get("闪",0)}），期望{value:.1f}'
             if risk:
                 reason += f'；敌触发-{risk:.1f}'
+            if abs(priority) >= 0.1:
+                reason += f'；类型{priority:+.1f}'
             return value - cost, reason
         if name in RESCUE:
             hurt = [s for s in view.allies if (view.players.get(s) or {}).get('hp')
@@ -465,6 +482,8 @@ class Policy:
             p = view.players[target]
             if name == '乐不思蜀':
                 phase_value = view.play_phase_value(target)
+                tags = view.archetype(target).get('tags') or {}
+                phase_value += 0.5 * tags.get('growth', 0) + 0.4 * tags.get('support', 0)
                 value = 0.75 * (phase_value + 1.0)
                 reason = f'乐{target}: 断出牌阶段价值{phase_value:.1f}（判定逃脱约25%）'
             else:
