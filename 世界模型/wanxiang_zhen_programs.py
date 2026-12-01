@@ -7,6 +7,53 @@ NATURE = ref('event.payload.nature')
 SLASH = ['杀', '火杀', '雷杀']
 
 PROGRAMS = {
+    # 夏侯霸 豹变：锁定技，按体力值获得困奋/挑衅/咆哮/神速。
+    'myriad.xiahouba.baobian': {
+        'listeners': [
+            {'stage': 'MATCH_START', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'BAOBIAN_SYNC'}]},
+            {'stage': 'HP_CHANGE', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', TARGET, OWNER),
+             'effects': [{'op': 'BAOBIAN_SYNC'}]},
+            {'stage': 'MAX_HP_CHANGED', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', TARGET, OWNER),
+             'effects': [{'op': 'BAOBIAN_SYNC'}]},
+        ],
+    },
+    # 夏侯霸 困奋：结束阶段，可以失去1点体力然后摸两张牌。
+    'myriad.xiahouba.kunfen': {
+        'stage': 'PHASE_START_FINISH', 'optional': True,
+        'when': expr('EQ', SOURCE, OWNER),
+        'effects': [{'op': 'KUNFEN'}],
+    },
+    # 夏侯霸 挑衅：出牌阶段限一次，令一名其他角色对你使用杀，否则弃其一张牌。
+    'myriad.xiahouba.tiaoxin': {
+        'active': True, 'limit': 1, 'limit_scope': 'PHASE',
+        'target': {'other': True},
+        'effects': [{'op': 'TIAOXIN'}],
+    },
+    # 夏侯霸 咆哮：锁定技，使用杀无次数限制；本阶段使用过杀后无距离限制。
+    'myriad.xiahouba.paoxiao': {
+        'queries': [{'property': 'slash_limit', 'operation': 'SET', 'value': None},
+                    {'property': 'slash_distance_unlimited', 'value': True}],
+    },
+    # 夏侯霸 神速：选项1跳过判定和摸牌阶段，选项2跳过出牌阶段；
+    # 每选择一项视为使用一张无视距离和防具的【杀】。
+    'myriad.xiahouba.shensu': {
+        'listeners': [
+            {'stage': 'PHASE_START_JUDGE', 'optional': True,
+             'when': expr('EQ', SOURCE, OWNER),
+             'effects': [{'op': 'SHENSU_STAGE1'}]},
+            {'stage': 'PHASE_START_PLAY', 'optional': True,
+             'when': expr('EQ', SOURCE, OWNER),
+             'effects': [{'op': 'SHENSU_STAGE2'}]},
+        ],
+    },
+
     # 审配 守邺：每回合限一次，成为其他角色使用牌的唯一目标后，与其猜拳；
     # 若赢，此牌对你无效，且此牌进入弃牌堆时改为由你获得。
     'myriad.shenpei.shouye': {

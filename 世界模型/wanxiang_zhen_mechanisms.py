@@ -486,6 +486,138 @@ def liezhi(rt, w, ctx, sid, node):
         picked.append(target)
 
 
+BAOBIAN_GRANTS = {4: ['困奋'], 3: ['挑衅'], 2: ['挑衅', '咆哮'],
+                  1: ['挑衅', '咆哮', '神速']}
+
+
+def _skill_id_by_name(w, owner, name):
+    template = w.templates.get(w.players[owner].character.template_id) or {}
+    for skill in template.get('skills') or []:
+        if skill.get('name') == name:
+            return skill.get('skill_id')
+    return None
+
+
+def _revoke_skill(w, owner, skill_id):
+    character = w.players[owner].character
+    if skill_id in character.acquired_skills:
+        character.acquired_skills.remove(skill_id)
+    w.standard_runtime.installed.pop((owner, skill_id), None)
+
+
+def baobian_sync(rt, w, ctx, sid, node):
+    """豹变：按体力值同步拥有的子技能。"""
+    owner = ctx['owner']
+    hp = w.players[owner].hp
+    desired = list(BAOBIAN_GRANTS.get(hp, []))
+    state = w.players[owner].character.skill_state.setdefault('baobian', {})
+    owned = list(state.get('owned') or [])
+    for name in owned:
+        if name in desired:
+            continue
+        skill_id = _skill_id_by_name(w, owner, name)
+        if skill_id:
+            _revoke_skill(w, owner, skill_id)
+        owned.remove(name)
+    for name in desired:
+        if name in owned:
+            continue
+        skill_id = _skill_id_by_name(w, owner, name)
+        if not skill_id:
+            continue
+        w.acquire_skill(owner, w.players[owner].character.template_id, skill_id)
+        owned.append(name)
+    state['owned'] = owned
+
+
+def kunfen(rt, w, ctx, sid, node):
+    """困奋：结束阶段，可以失去1点体力然后摸两张牌。"""
+    owner = ctx['owner']
+    w.lose_hp(owner, 1, source=owner)
+    w.draw(owner, 2, reason='kunfen')
+
+
+def tiaoxin(rt, w, ctx, sid, node):
+    """挑衅：令一名其他角色对你使用一张【杀】，否则你弃置其一张牌。"""
+    owner = ctx['owner']
+    target = ctx['args'].get('target')
+    if target not in w.players or not w.players[target].alive or target == owner:
+        raise RuleError('挑衅 requires another living character')
+    slashes = [uid for uid in w.cards_in(target, '手牌')
+               if w.effective(uid, 'name', target) in ('杀', '火杀', '雷杀')]
+    options = [{'mode': 'skip'}]
+    if slashes:
+        options.insert(0, {'mode': 'slash'})
+    answer = choose(w, ctx, sid, 'choose_mode', choice_owner=target,
+                    target=target, options=options)
+    mode = answer.get('mode') if isinstance(answer, dict) else None
+    if mode == 'slash' and slashes:
+        uid = choose(w, ctx, sid, 'select_skill_card', choice_owner=target,
+                     target=target, candidates=slashes)
+        if uid not in slashes:
+            raise RuleError('挑衅 requires one slash of the target')
+        previous = getattr(w, '_active_skill_use_permission', None)
+        w._active_skill_use_permission = {'owner': target, 'uid': uid,
+                                          'authorized_stage': 'SKILL_REQUEST'}
+        try:
+            w.use_card(target, uid, [owner])
+        finally:
+            w._active_skill_use_permission = previous
+        return
+    pool = w.cards_in_zones(target, ['HAND', 'EQUIPMENT'])
+    if not pool:
+        return
+    uid = choose(w, ctx, sid, 'select_skill_card', candidates=pool,
+                 target=target)
+    if uid not in pool:
+        raise RuleError('挑衅 requires one card of the target')
+    w.move_cards([uid], Zone.DISCARD_PILE, None, reason='discard',
+                 actor=owner, source_skill=sid)
+
+
+def shensu_slash(rt, w, ctx, sid, node):
+    """神速：视为使用一张无视距离和防具的【杀】。"""
+    owner = ctx['owner']
+    virtual = w.virtual_card('杀', [])
+    virtual.update(source_skill=sid, category='基本牌',
+                   rank_verification='pending', distance_unlimited=True,
+                   color=None)
+    candidates = [pid for pid in w.seat_order
+                  if pid != owner and w.players[pid].alive]
+    legal = [pid for pid in candidates if w.target_allowed(owner, pid, virtual)]
+    if not legal:
+        return
+    pick = choose(w, ctx, sid, 'select_player', candidates=legal)
+    if pick not in legal:
+        raise RuleError('神速 requires a legal slash target')
+    previous = getattr(w, '_active_skill_use_permission', None)
+    w._active_skill_use_permission = {'owner': owner, 'skill_id': sid,
+                                      'name': '杀',
+                                      'authorized_stage': 'SKILL_REQUEST'}
+    try:
+        w.use_card(owner, virtual, [pick])
+    finally:
+        w._active_skill_use_permission = previous
+
+
+def shensu_stage1(rt, w, ctx, sid, node):
+    """神速选项1：跳过判定阶段和摸牌阶段，然后视为使用一张杀。"""
+    owner = ctx['owner']
+    w.skip_current_phase(owner, skill=sid)
+    try:
+        w.skip_phase(owner, 'DRAW', skill=sid)
+    except Exception:
+        pass
+    shensu_slash(rt, w, ctx, sid, node)
+
+
+def shensu_stage2(rt, w, ctx, sid, node):
+    """神速选项2：跳过出牌阶段，然后视为使用一张杀。"""
+    owner = ctx['owner']
+    w.skip_current_phase(owner, skill=sid)
+    shensu_slash(rt, w, ctx, sid, node)
+
+
 EFFECTS = {'YINGJIAN': yingjian, 'SHIXIN_PREVENT': shixin_prevent,
            'TUSE': tuse, 'LIMU': limu, 'ZHIYI_TRACK': zhiyi_track,
            'ZHIYI_FINISH': zhiyi_finish, 'XIANFU_CHOOSE': xianfu_choose,
@@ -494,7 +626,10 @@ EFFECTS = {'YINGJIAN': yingjian, 'SHIXIN_PREVENT': shixin_prevent,
            'XIANSHU': xianshu, 'KUANSHI_START': kuanshi_start,
            'KUANSHI_PREVENT': kuanshi_prevent, 'KUANSHI_TICK': kuanshi_tick,
            'SHOUYE': shouye, 'SHOUYE_GAIN': shouye_gain,
-           'LIEZHI': liezhi}
+           'LIEZHI': liezhi, 'BAOBIAN_SYNC': baobian_sync,
+           'KUNFEN': kunfen, 'TIAOXIN': tiaoxin,
+           'SHENSU_STAGE1': shensu_stage1,
+           'SHENSU_STAGE2': shensu_stage2}
 EXPRESSIONS = {'UNIQUE_MAX_HAND': unique_max_hand,
                'NO_BASIC_HAND': no_basic_hand,
                'LIMU_READY': limu_ready, 'ZHIYI_READY': zhiyi_ready,

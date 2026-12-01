@@ -1277,3 +1277,72 @@ def test_zhanyi_equip_mode_discards_two_and_gains_one():
                       window_id=world.response_windows[-1].window_id)
     assert len(world.cards_in("P2", "手牌")) <= len(p2_cards) - 1
     assert world.players["P2"].hp == hp_before - 1
+
+
+XIAHOUBA = "万象/震/夏侯霸"
+
+
+def _owned_skills(world, pid):
+    names = []
+    template = world.templates[world.players[pid].character.template_id]
+    by_id = {sk["skill_id"]: sk["name"] for sk in template["skills"]}
+    for sid in world.players[pid].character.acquired_skills:
+        if sid in by_id:
+            names.append(by_id[sid])
+    return names
+
+
+def test_round20_model_installed():
+    model = json.loads((ROOT / "武将建模" / (XIAHOUBA + ".source.json"))
+                       .read_text(encoding="utf-8"))
+    assert model["execution_status"] == "EXECUTABLE"
+    assert [s["name"] for s in model["skills"]] == ["豹变", "困奋", "挑衅", "咆哮", "神速"]
+    for skill in model["skills"]:
+        assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_baobian_grants_by_hp():
+    world = setup(XIAHOUBA, phase=None)
+    assert "困奋" in _owned_skills(world, "P1")
+    world.command("damage", source="P2", target="P1", amount=1)
+    assert "挑衅" in _owned_skills(world, "P1")
+    assert "困奋" not in _owned_skills(world, "P1")
+    world.command("damage", source="P2", target="P1", amount=1)
+    assert "咆哮" in _owned_skills(world, "P1")
+    world.command("damage", source="P2", target="P1", amount=1)
+    assert "神速" in _owned_skills(world, "P1")
+
+
+def test_kunfen_loses_hp_and_draws():
+    world = setup(XIAHOUBA, phase=None)
+    sid = _sid(world, "P1", "困奋")
+    hp_before = world.players["P1"].hp
+    hand_before = len(world.cards_in("P1", "手牌"))
+    world.command("start_phase", phase="FINISH",
+                  skill_choices={"P1:" + sid: [True]})
+    assert world.players["P1"].hp == hp_before - 1
+    assert len(world.cards_in("P1", "手牌")) == hand_before + 2
+
+
+def test_tiaoxin_skip_discards_card():
+    world = setup(XIAHOUBA)
+    world.command("damage", source="P2", target="P1", amount=1)   # 体力3获得挑衅
+    sid = _sid(world, "P1", "挑衅")
+    card = world.cards_in("P2", "手牌")[0]
+    world.command("activate_skill", player="P1", skill="挑衅", target="P2",
+                  skill_choices={"P2:" + sid: [{"mode": "skip"}],
+                                 "P1:" + sid: [card]})
+    assert card not in world.cards_in("P2", "手牌")
+
+
+def test_shensu_skips_play_and_slashes():
+    world = setup(XIAHOUBA, phase=None)
+    sid = _sid(world, "P1", "神速")
+    world.command("damage", source="P2", target="P1", amount=3)
+    hp_before = world.players["P3"].hp
+    world.command("start_phase", phase="PLAY",
+                  skill_choices={"P1:" + sid: [True, "P3"]})
+    if world.response_windows:
+        world.command("respond",
+                      window_id=world.response_windows[-1].window_id)
+    assert world.players["P3"].hp == hp_before - 1

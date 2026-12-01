@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import json
+import os
 from collections import Counter
 from pathlib import Path
 
@@ -251,9 +252,7 @@ class View:
         def key(seat):
             hp = int((self.players.get(seat) or {}).get('hp') or 0)
             # 1/4 队先打 2 号：他是 2、3 连动里先手的那一个
-            lowest = min(int((self.players.get(s) or {}).get('hp') or 0) for s in self.enemies)
-            first = 0 if (self.team == 0 and seat == 2 and hp <= lowest + 1) else 1
-            return (first, hp, -self.seat_value(seat))
+            return (hp, -self.seat_value(seat))
         return min(self.enemies, key=key)
 
     def rescue_prob(self, seat):
@@ -286,6 +285,10 @@ class Policy:
         command = la.get('command') or ''
         actions = la.get('actions') or []
         if command in ('PlayCard',):
+            if os.environ.get('SGS_ALGO_PURE') == '1':
+                pure = self._play(view, actions)
+                if pure:
+                    return pure
             return self._play_hybrid(client, view, actions, la.get('data'))
         # 默认沿用引擎 AI；只有 AI 不可用时才用本地兜底，避免负收益覆盖。
         ai = self._ai(client, seat, command)
@@ -524,7 +527,7 @@ class Policy:
         if view.focus_target() == target:
             priority += 0.8
         # 1/4 队的 1 号位先手：优先压 2 号，别让他带着 2、3 连动滚起来
-        if view.team == 0 and view.seat == 1 and target == 2:
+        if view.team == 0 and view.seat == 1 and target == 2 and (1 - p_resp) > 0.2:
             priority += 1.2
         risk = view.damage_risk(target) + view.target_risk(target)
         value = HP_VALUE * profile.damage * (1 - p_resp) - risk + priority
