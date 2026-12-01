@@ -59,7 +59,8 @@ def check_tests():
               '测试/test_log_rules.py', '测试/test_diff_scenes.py',
               '测试/test_skill_ir.py', '测试/test_general_coverage.py',
               '测试/test_card_needs.py', '测试/test_ir_conversion.py',
-              '测试/test_mini_pool.py']
+              '测试/test_mini_pool.py', '测试/test_mini_models.py',
+              '测试/test_standard_models.py']
     try:
         proc = subprocess.run([sys.executable, '-m', 'pytest', *suites, '-q'],
                               cwd=str(ROOT), capture_output=True, timeout=600,
@@ -260,6 +261,35 @@ def check_mini_pool():
            f"exec_est={mini.get('executable_estimate')}")
 
 
+def check_mini_models():
+    """小程序武将建模执行层门禁（自有世界模型资产）。"""
+    try:
+        proc = subprocess.run([sys.executable, '-X', 'utf8',
+                               r'脚本/资产/小程序建模覆盖.py'],
+                              cwd=str(ROOT), capture_output=True, timeout=300,
+                              text=True, encoding='utf-8', errors='ignore')
+    except subprocess.TimeoutExpired:
+        record('mini_models', False, 'timeout')
+        return
+    if proc.returncode != 0:
+        record('mini_models', False, (proc.stdout or '')[-120:])
+        return
+    import json as _json
+    data = _json.loads((ROOT / '规则资产' / '小程序建模覆盖.json')
+                       .read_text(encoding='utf-8'))
+    generals = data.get('generals') or {}
+    skills = data.get('skills') or {}
+    ok = (generals.get('pool') == 351
+          and generals.get('modeled', 0) >= 290
+          and skills.get('executable') == skills.get('total')
+          and (data.get('coverage_pct') or 0) >= 80)
+    record('mini_models', ok,
+           f"generals={generals.get('modeled')}/{generals.get('pool')} "
+           f"skills={skills.get('executable')}/{skills.get('total')} "
+           f"coverage={data.get('coverage_pct')}% "
+           f"missing={generals.get('missing')}")
+
+
 def check_card_needs():
     """card_needs 门禁：存在、可复现、装备联动不得标为必备。"""
     try:
@@ -316,6 +346,7 @@ def main():
     check_coverage()
     check_card_needs()
     check_mini_pool()
+    check_mini_models()
     check_soak(args.frames)
     check_replay(max(60, args.frames * 2))
     check_hygiene()

@@ -15,6 +15,16 @@ ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / '规则资产'
 
 
+def _execution_section() -> dict:
+    path = ASSETS / '小程序建模覆盖.json'
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_text(encoding='utf-8'))
+    return {'coverage_pct': data.get('coverage_pct'),
+            'generals': data.get('generals'),
+            'skills': data.get('skills')}
+
+
 def main() -> int:
     pool = json.loads((ASSETS / '小程序武将池.json').read_text(encoding='utf-8'))
     ir = json.loads((ASSETS / '技能IR.json').read_text(encoding='utf-8'))['skills']
@@ -114,6 +124,7 @@ def main() -> int:
             'inferred_only': (mini_ir_payload.get('stats') or {})
             .get('inferred_only'),
         },
+        'model_execution': _execution_section(),
         'freekill_match': {
             'matched_generals': len(matched_generals),
             'unmatched_generals': len(unmatched_generals),

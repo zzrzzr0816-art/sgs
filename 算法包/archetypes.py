@@ -60,55 +60,101 @@ def _max_amount(effects, op_token='DAMAGE') -> float:
     return best
 
 
-def _damage_quality(skills) -> float:
-    """菜刀优劣：稳定性（非可选/非限定/条件少）× 威力（伤害量/增伤时机）× 手牌独立性。"""
-    total, count = 0.0, 0
-    for skill in skills or ():
-        ir = skill.get('executable_ir') or {}
-        needs = (skill.get('card_needs') or {}).get('requirements') or []
-        mandatory = sum(1 for item in needs if isinstance(item, dict) and item.get('mandatory'))
-        query_text = json.dumps(ir.get('queries') or '', ensure_ascii=False).upper()
-        nodes = listeners(ir)
-        if not nodes:
-            text = json.dumps(ir, ensure_ascii=False).upper()
-            if not any(key in text for key in ('DAMAGE', 'SLASH', '杀')):
-                continue
-            count += 1
-            power = min(1.0, 0.35 + 0.2 * _max_amount(ir.get('effects')))
-            if any(key in text for key in ('SLASH', '杀')):
-                power = min(1.0, power + 0.1)
-            if any(key in query_text for key in ('SLASH_DISTANCE_UNLIMITED', 'IGNORE_ARMOR',
-                                                  'NO_RESPONSE', 'FORCED')):
-                power = min(1.0, power + 0.1)
-            independence = max(0.2, 1.0 - 0.15 * mandatory)
-            total += 0.45 * 0.8 + 0.4 * power + 0.15 * independence
+def _skill_nodes(skill):
+    ir = skill.get('executable_ir') or {}
+    nodes = listeners(ir)
+    if nodes:
+        return nodes
+    return [{'stage': 'ACTIVE', 'effects': ir.get('effects') or [], 'when': None,
+             'optional': False, 'queries': ir.get('queries'),
+             'target': ir.get('target') or ir.get('targets')}]
+
+
+def _node_haystack(node) -> str:
+    effects = node.get('effects') or []
+    tokens = ' '.join(str((effect or {}).get('op') or '').upper()
+                      for effect in effects if isinstance(effect, dict))
+    extra = ''
+    for key in ('queries', 'conversion', 'persistent_rule'):
+        value = node.get(key)
+        if value:
+            extra += ' ' + json.dumps(value, ensure_ascii=False).upper()
+    return tokens + extra
+
+
+def _power(family: str, node, haystack: str) -> float:
+    effects = node.get('effects') or []
+    stage = norm_stage(node.get('stage') or '')
+    if family == 'damage':
+        value = 0.35 + 0.2 * _max_amount(effects)
+        if stage == 'DAMAGE_CAUSING':
+            value += 0.2
+        if any(key in haystack for key in ('SLASH_DISTANCE_UNLIMITED', 'IGNORE_ARMOR',
+                                           'NO_RESPONSE', 'FORCED', 'MIANSHANG', '强命')):
+            value += 0.1
+        return min(1.0, value)
+    if family == 'draw':
+        base = 0.3 + 0.15 * _max_amount(effects, 'DRAW')
+        return min(1.0, base + (0.1 if 'GUANXING' in haystack else 0))
+    if family == 'growth':
+        base = 0.3 + 0.15 * _max_amount(effects)
+        return min(1.0, base + (0.1 if stage in ('TURN_END', 'TURN_START') else 0))
+    if family == 'control':
+        return min(1.0, 0.3 + 0.15 * _max_amount(effects, 'DISCARD'))
+    if family == 'defense':
+        return min(1.0, 0.35 + (0.15 if any(k in haystack for k in
+                                            ('PREVENT', 'NULLIFY', 'GUARD', 'SHIELD')) else 0))
+    if family == 'support':
+        return min(1.0, 0.3 + 0.15 * _max_amount(effects, 'DRAW'))
+    if family == 'multi_slash':
+        return min(1.0, 0.35 + 0.15 * _max_amount(effects, 'SLASH'))
+    if family == 'heal':
+        return min(1.0, 0.3 + 0.15 * _max_amount(effects, 'RECOVER'))
+    return min(1.0, 0.3 + 0.15 * _max_amount(effects))
+
+
+def _family_matches(family: str, node, haystack: str) -> bool:
+    stage = norm_stage(node.get('stage') or '')
+    if family == 'sell_hp':
+        return stage in SELL_HP_STAGES
+    if any(key in haystack for key in FAMILIES[family]):
+        return True
+    if family == 'damage' and stage in ('DAMAGE_CAUSING', 'TARGET_CONFIRMED'):
+        return True
+    if family == 'draw' and stage in ('DRAW_MODIFY', 'PHASE_START_DRAW', 'DRAW_END',
+                                      'JUDGMENT_RESULT'):
+        return True
+    return False
+
+
+def _quality_map(skills, tags=None) -> dict:
+    """每个已出现标签的质量分：稳定性 × 威力 × 手牌独立性。"""
+    out = {}
+    families = list(FAMILIES) + ['sell_hp']
+    for family in families:
+        if tags is not None and family not in tags:
             continue
-        for node in nodes:
-            stage = norm_stage(node.get('stage') or '')
-            effects = node.get('effects') or ()
-            tokens = ' '.join(str((effect or {}).get('op') or '').upper()
-                              for effect in effects if isinstance(effect, dict))
-            if not ('DAMAGE' in tokens or stage == 'DAMAGE_CAUSING'
-                    or 'SLASH' in tokens or 'LIEGONG' in tokens):
-                if not any(key in query_text for key in ('SLASH', 'DAMAGE')):
+        values = []
+        for skill in skills or ():
+            needs = (skill.get('card_needs') or {}).get('requirements') or []
+            mandatory = sum(1 for item in needs if isinstance(item, dict) and item.get('mandatory'))
+            for node in _skill_nodes(skill):
+                haystack = _node_haystack(node)
+                if not _family_matches(family, node, haystack):
                     continue
-            count += 1
-            consistency = 0.8
-            if node.get('optional'):
-                consistency -= 0.08
-            if node.get('limit'):
-                consistency -= 0.08
-            consistency -= 0.05 * min(_condition_weight(node.get('when')), 4)
-            power = min(1.0, 0.35 + 0.2 * _max_amount(effects)
-                        + (0.2 if stage == 'DAMAGE_CAUSING' else 0))
-            if any(key in query_text for key in ('SLASH_DISTANCE_UNLIMITED', 'IGNORE_ARMOR',
-                                                  'NO_RESPONSE', 'FORCED')):
-                power = min(1.0, power + 0.1)
-            independence = max(0.2, 1.0 - 0.15 * mandatory)
-            total += 0.45 * max(0.0, consistency) + 0.4 * power + 0.15 * independence
-    if not count:
-        return 0.0
-    return round(min(1.0, total / count), 2)
+                consistency = 0.8
+                if node.get('optional'):
+                    consistency -= 0.08
+                if node.get('limit'):
+                    consistency -= 0.08
+                consistency -= 0.05 * min(_condition_weight(node.get('when')), 4)
+                independence = max(0.2, 1.0 - 0.15 * mandatory)
+                values.append(0.45 * max(0.0, consistency)
+                              + 0.4 * _power(family, node, haystack)
+                              + 0.15 * independence)
+        if values:
+            out[family] = round(min(1.0, sum(values) / len(values)), 2)
+    return out
 
 
 def classify(skills) -> dict:
@@ -175,5 +221,5 @@ def classify(skills) -> dict:
     if scores.get('sell_hp'):
         tags['sell_hp'] = round(min(1.0, 0.35 * scores['sell_hp']), 2)
     primary = max(tags, key=tags.get) if tags else 'generalist'
-    quality = {'damage': _damage_quality(skills)}
+    quality = _quality_map(skills, tags)
     return {'tags': tags, 'quality': quality, 'primary': primary, 'skills': len(skills)}

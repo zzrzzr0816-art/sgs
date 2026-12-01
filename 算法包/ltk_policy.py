@@ -30,6 +30,21 @@ RESCUE = {'桃'}
 NULLIFY = {'无懈可击'}
 AOE_NEED = {'南蛮入侵': '杀', '万箭齐发': '闪'}
 
+# 威胁权重：标签 × 该标签的质量分，得到“优先处理”的综合分
+THREAT_WEIGHTS = {
+    'growth': 0.8, 'draw': 0.6, 'damage': 0.5, 'support': 0.5, 'control': 0.4,
+    'multi_slash': 0.3, 'defense': 0.2, 'heal': 0.2, 'sell_hp': -0.5,
+}
+
+
+def threat_of(arch) -> float:
+    tags = (arch or {}).get('tags') or {}
+    quality = (arch or {}).get('quality') or {}
+    total = 0.0
+    for tag, weight in THREAT_WEIGHTS.items():
+        total += weight * tags.get(tag, 0.0) * quality.get(tag, 0.5)
+    return round(total, 2)
+
 
 def _load_deck():
     try:
@@ -327,7 +342,7 @@ class Policy:
                 score, reason = self._score_play(view, name, a.get('card_id'), picked)
                 if score > best_score:
                     best, best_score, best_reason = (a, picked), score, reason
-        if best is None or best_score < 0.35:
+        if best is None or best_score < 0.2:
             return {'ok': True, 'command': 'PlayCard', 'kind': 'cancel',
                     'reason': f'最高期望{best_score:.1f}不足，结束出牌（留防御牌）'}
         a, targets = best
@@ -371,12 +386,7 @@ class Policy:
             dmg = 1 + (1 if (view.players.get(view.seat) or {}).get('drunk') else 0)
             risk = view.damage_risk(target) + view.target_risk(target)
             arch = view.archetype(target)
-            tags = arch.get('tags') or {}
-            damage_quality = (arch.get('quality') or {}).get('damage', 0.4)
-            priority = (0.8 * tags.get('growth', 0) + 0.6 * tags.get('draw', 0)
-                        + 0.5 * tags.get('support', 0) + 0.3 * tags.get('control', 0)
-                        + 0.5 * tags.get('damage', 0) * damage_quality
-                        - 0.5 * tags.get('sell_hp', 0) - 0.3 * tags.get('defense', 0))
+            priority = threat_of(arch)
             value = HP_VALUE * dmg * (1 - p_dodge) - risk + priority
             # 斩杀价值：这一刀能把目标打到 0
             if hp <= dmg:
@@ -486,10 +496,7 @@ class Policy:
             if name == '乐不思蜀':
                 phase_value = view.play_phase_value(target)
                 arch = view.archetype(target)
-                tags = arch.get('tags') or {}
-                damage_quality = (arch.get('quality') or {}).get('damage', 0.4)
-                phase_value += (0.5 * tags.get('growth', 0) + 0.4 * tags.get('support', 0)
-                                + 0.4 * tags.get('damage', 0) * damage_quality)
+                phase_value += 0.5 * max(0.0, threat_of(arch))
                 value = 0.75 * (phase_value + 1.0)
                 reason = f'乐{target}: 断出牌阶段价值{phase_value:.1f}（判定逃脱约25%）'
             else:
