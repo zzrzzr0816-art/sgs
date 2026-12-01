@@ -1,9 +1,10 @@
-"""稳定性监督器：让“实机识别 + 影子引擎”成为可自愈的一体化服务。
+"""稳定性监督器：让“实机识别 + 本地世界模型决策”成为可自愈的一体化服务。
 
 职责：
 - 等游戏窗口出现并保证 431x788（识别按此尺寸）；
 - 启动/重启 live_app（崩溃、心跳超时、窗口丢失后都会自动拉起）；
-- 用“实机同一会话目录”启动/重启 shadow_match（不再模拟旧局）；
+- 默认不再启动新月杀影子引擎：决策与世界推进使用本地世界模型
+  （需要旧影子引擎做对照时显式设置 SGS_ENGINE=1）；
 - 全程写监督日志；磁盘不足时告警。
 """
 from __future__ import annotations
@@ -139,6 +140,21 @@ def start_shadow(session):
                       "--out-dir", str(session)])
 
 
+def _kill_node_engine():
+    """清掉可能残留的新月杀 node 服务：本地世界模型模式不需要它。"""
+    script = (
+        "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | "
+        "Where-Object { $_.CommandLine -match 'ltk_service|shadow_match' } | "
+        "ForEach-Object { Stop-Process -Id $_.ProcessId -Force }")
+    for shell in ("pwsh", "powershell"):
+        try:
+            subprocess.run([shell, "-NoProfile", "-Command", script],
+                           capture_output=True, timeout=30)
+            return
+        except Exception:
+            continue
+
+
 def disk_free_gb():
     try:
         import shutil
@@ -150,13 +166,14 @@ def disk_free_gb():
 def main(max_hours=8.0):
     import os
     os.environ.setdefault('SGS_SIMPLE', '1')  # 默认稳定小核心；完整策略用 SGS_SIMPLE=0
-    # 决策权在引擎/算法层：默认开启影子引擎（node/WASM 服务）。
-    # 只想做识别+执行、不要 node 时设置 SGS_ENGINE=0。
-    engine_enabled = os.environ.get('SGS_ENGINE', '1') != '0'
+    # 决策权在算法层：默认本地世界模型，不再启动新月杀影子引擎。
+    # 需要旧影子引擎做对照时显式设置 SGS_ENGINE=1。
+    engine_enabled = os.environ.get('SGS_ENGINE', '0') != '0'
     engine_off_logged = False
     log(f"===== 监督器启动（简单模式={os.environ.get('SGS_SIMPLE')}，"
         f"引擎={'开' if engine_enabled else '关'}）=====")
     _kill_python_matching(["live_app", "shadow_match", "watch_start", "run_with_ai"])
+    _kill_node_engine()
     deadline = time.time() + max_hours * 3600
     live_proc = None
     shadow_proc = None

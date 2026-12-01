@@ -180,6 +180,8 @@ def xianfu_damage(rt, w, ctx, sid, node):
 def xianfu_recover(rt, w, ctx, sid, node):
     """先辅：辅佐角色回复体力后，你回复等量体力。"""
     owner = ctx['owner']
+    if not w.players[owner].alive:
+        return
     state = w.players[owner].character.skill_state.get('xianfu') or {}
     bound = state.get('bound')
     if bound is None or ctx['event'].target != bound:

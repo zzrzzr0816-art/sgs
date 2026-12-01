@@ -90,8 +90,10 @@ def build_draft(client, rng, ours, enemy_mode="random"):
 
 def play_one(client, policy, ours, seed, max_steps, lineup=None):
     client.new_match(seed=seed, deck=golden_deck(), generals=lineup or [])
-    stats = {'decisions': 0, 'fallbacks': 0, 'illegal': 0, 'errors': 0}
+    stats = {'decisions': 0, 'fallbacks': 0, 'illegal': 0, 'errors': 0,
+             'turns': 0}
     started = time.perf_counter()
+    last_current = None
     for _ in range(max_steps):
         pr = client.call('pending_request')['result']
         requests = pr.get('requests') or []
@@ -148,6 +150,10 @@ def play_one(client, policy, ours, seed, max_steps, lineup=None):
                 stats['_consecutive'] = 0
             continue
         state = client.observe(None)['state']
+        current = (state.get('current') or {}).get('seat')
+        if current in ours and current != last_current:
+            stats['turns'] += 1
+        last_current = current
         if (state.get('match') or {}).get('ended'):
             break
     state = client.observe(None)['state']
@@ -160,8 +166,60 @@ def play_one(client, policy, ours, seed, max_steps, lineup=None):
         winner = 1
     else:
         winner = None
+    # 技能/手牌/伤害指标：从引擎事件统计
+    from 算法包.cards import profile_for
+    try:
+        events = client.call('export_events')['result'].get('events') or []
+    except LtkError:
+        events = []
+    skills, uses, damage, attack_cards = 0, 0, 0, 0
+    rounds, total_turns = 0, 0
+    turn_seats = []
+    seen_skill, seen_use = set(), set()
+    for event in events:
+        if not isinstance(event, dict):
+            continue
+        log_type = event.get('log_type')
+        if log_type == '$RoundStart':
+            rounds += 1
+            continue
+        if log_type == '$TurnStart':
+            total_turns += 1
+            if isinstance(event.get('from'), int):
+                turn_seats.append(event['from'])
+            continue
+        seat = event.get('from')
+        if seat not in ours:
+            continue
+        if event.get('kind') == 'skill' and log_type in ('#InvokeSkill', '#InvokeSkillTo'):
+            key = (event.get('seq'), event.get('skill'))
+            if key not in seen_skill:
+                seen_skill.add(key)
+                skills += 1
+        elif log_type in ('#UseCardToTargets', '#UseCard', '#UseCardToCard', '#ResponsePlayCard'):
+            if event.get('seq') in seen_use:
+                continue
+            seen_use.add(event.get('seq'))
+            uses += 1
+            card = event.get('card') or {}
+            profile = profile_for(card.get('name'))
+            if profile and profile.damage:
+                attack_cards += 1
+        elif log_type == '#Damage':
+            try:
+                damage += int(event.get('arg') or 0)
+            except (TypeError, ValueError):
+                pass
+    if turn_seats:
+        wraps = sum(1 for prev, cur in zip(turn_seats, turn_seats[1:]) if cur <= prev)
+        rounds = max(rounds, wraps + 1)
+    final_hand = sum(int((p.get('hand_count') or 0)) for p in (state.get('players') or [])
+                     if p.get('seat') in ours)
     stats.update({'seed': seed, 'winner_team': winner, 'team_alive': teams,
-                  'seconds': round(time.perf_counter() - started, 2)})
+                  'seconds': round(time.perf_counter() - started, 2),
+                  'skills': skills, 'cards_used': uses, 'attack_cards': attack_cards,
+                  'damage': damage, 'final_hand': final_hand,
+                  'rounds': rounds, 'total_turns': total_turns})
     return stats
 
 
@@ -209,6 +267,14 @@ def main():
         'fallbacks': sum(r['fallbacks'] for r in rows),
         'illegal': sum(r['illegal'] for r in rows),
         'errors': sum(r['errors'] for r in rows),
+        'turns': sum(r.get('turns', 0) for r in rows),
+        'skills': sum(r.get('skills', 0) for r in rows),
+        'cards_used': sum(r.get('cards_used', 0) for r in rows),
+        'attack_cards': sum(r.get('attack_cards', 0) for r in rows),
+        'damage': sum(r.get('damage', 0) for r in rows),
+        'final_hand': sum(r.get('final_hand', 0) for r in rows),
+        'rounds': sum(r.get('rounds', 0) for r in rows),
+        'total_turns': sum(r.get('total_turns', 0) for r in rows),
         'rows': rows,
     }
     text = json.dumps(summary, ensure_ascii=False, indent=2)

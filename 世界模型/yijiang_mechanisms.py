@@ -1121,6 +1121,8 @@ def jianying_apply(rt, w, ctx, sid, node):
 def shibei(rt, w, ctx, sid, node):
     """矢北：本回合第1次受伤回复1；第2次随机弃置你与来源各一张；第3次失去所有体力。"""
     owner = ctx['owner']
+    if not w.players[owner].alive:
+        return
     event = ctx['event']
     state = w.players[owner].character.skill_state.setdefault('shibei', {})
     if state.get('turn') != w.turn_state['number']:
