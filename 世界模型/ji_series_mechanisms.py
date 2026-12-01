@@ -526,7 +526,159 @@ def miaobi_resolve(rt, w, ctx, sid, node):
         w._active_skill_use_permission = previous
 
 
-EFFECTS = {'HUIXIN_SYNC': huixin_sync, 'JIFENG': jifeng,
+def _simayi_state(w, owner):
+    return w.players[owner].character.skill_state.setdefault('simayi', {})
+
+
+def yinren(rt, w, ctx, sid, node):
+    """隐忍：回合开始时，跳过出牌和弃牌阶段，依次获得奸雄/行殇/明鉴的效果。"""
+    owner = ctx['owner']
+    state = _simayi_state(w, owner)
+    try:
+        w.skip_phase(owner, 'PLAY', skill=sid)
+        w.skip_phase(owner, 'DISCARD', skill=sid)
+    except Exception:
+        pass
+    state['level'] = min(3, int(state.get('level') or 0) + 1)
+
+
+def yinren_level(w, ctx, args):
+    owner = ctx['owner']
+    state = _simayi_state(w, owner)
+    return int(state.get('level') or 0)
+
+
+def yinren_jianxiong(rt, w, ctx, sid, node):
+    """隐忍·奸雄：受到伤害后获得造成伤害的牌。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    cards = list((event.payload or {}).get('subcards') or [])
+    card = (event.payload or {}).get('card')
+    uids = cards or ([card] if card else [])
+    for uid in uids:
+        if w.locate(uid)[0] in ('PROCESSING', 'DISCARD_PILE'):
+            w.move_cards([uid], Zone.HAND, owner, reason='skill_gain',
+                         actor=owner, source_skill=sid)
+
+
+def yinren_xingshang(rt, w, ctx, sid, node):
+    """隐忍·行殇：其他角色死亡后，获得其所有牌。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    dead = getattr(event, 'target', None)
+    if dead in (None, owner) or not w.players[owner].alive:
+        return
+    pool = w.cards_in_zones(dead, ['HAND', 'EQUIPMENT', 'JUDGE'])
+    if pool:
+        w.move_cards(pool, Zone.HAND, owner, reason='skill_gain',
+                     actor=owner, source_skill=sid)
+
+
+def yinren_mingjian(rt, w, ctx, sid, node):
+    """隐忍·明鉴：出牌阶段开始时，可将所有手牌交给一名其他角色并令其下回合
+    手牌上限与出杀次数上限+1。"""
+    owner = ctx['owner']
+    others = [pid for pid in w.seat_order
+              if pid != owner and w.players[pid].alive]
+    if not others:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=others)
+    if target not in others:
+        raise RuleError('明鉴 requires another living character')
+    hand = list(w.cards_in(owner, '手牌'))
+    if hand:
+        w.move_cards(hand, Zone.HAND, target, reason='mingjian',
+                     actor=owner, source_skill=sid)
+    w.add_modifier(property='hand_limit', operation='ADD', value=1,
+                   player=target, expires='TARGET_NEXT_TURN_START',
+                   source_skill=sid)
+    w.add_modifier(property='slash_limit', operation='ADD', value=1,
+                   player=target, expires='TARGET_NEXT_TURN_START',
+                   source_skill=sid)
+
+
+def duoquan(rt, w, ctx, sid, node):
+    """夺权：结束阶段观看一名角色手牌并指定一种牌的类型。"""
+    owner = ctx['owner']
+    others = [pid for pid in w.seat_order
+              if pid != owner and w.players[pid].alive]
+    if not others:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=others)
+    if target not in others:
+        raise RuleError('夺权 requires another living character')
+    hand = list(w.cards_in(target, '手牌'))
+    if hand:
+        view = w._new('PRIVATE_VIEW', source=owner,
+                      payload={'cards': list(hand), 'visible_to': [owner]},
+                      skill=sid)
+        w._stage(view, 'PRIVATE_VIEW')
+        w._end(view)
+    answer = choose(w, ctx, sid, 'choose_mode',
+                    options=[{'category': c} for c in
+                             ('基本牌', '锦囊牌', '装备牌')])
+    category = answer.get('category') if isinstance(answer, dict) else None
+    if category not in ('基本牌', '锦囊牌', '装备牌'):
+        raise RuleError('夺权 requires a card type')
+    state = _simayi_state(w, owner)
+    state['duoquan'] = {'target': target, 'category': category}
+    state['duoquan_gain'] = None
+
+
+def duoquan_match(w, ctx, args):
+    owner = ctx['owner']
+    state = _simayi_state(w, owner)
+    info = state.get('duoquan') or {}
+    if not info:
+        return False
+    event = ctx['event']
+    source = getattr(event, 'source', None)
+    view = (event.payload or {}).get('card_view') or {}
+    return source == info.get('target') and view.get('category') == info.get('category')
+
+
+def duoquan_nullify(rt, w, ctx, sid, node):
+    """夺权：令目标使用的下一张同类型牌无效并记录，待其进入弃牌堆时获得之。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    event.payload['effect_nullified'] = True
+    state = _simayi_state(w, owner)
+    info = state.get('duoquan') or {}
+    use_id = (event.payload or {}).get('use_id')
+    use_event = next((e for e in w.events if e.event_id == use_id), None)
+    uid = use_event.card if use_event is not None else None
+    if not uid:
+        subs = list((use_event.payload or {}).get('subcards') or []) if use_event else []
+        uid = subs[0] if subs else None
+    info['used'] = True
+    state['duoquan'] = info
+    state['duoquan_gain'] = uid
+
+
+def duoquan_gain(rt, w, ctx, sid, node):
+    """夺权：被无效的牌进入弃牌堆后获得之。"""
+    owner = ctx['owner']
+    state = _simayi_state(w, owner)
+    uid = state.get('duoquan_gain')
+    if not uid:
+        return
+    payload = ctx['event'].payload or {}
+    moved = list(payload.get('cards') or [])
+    if uid not in moved:
+        return
+    state['duoquan_gain'] = None
+    state['duoquan'] = None
+    if w.locate(uid)[0] == 'DISCARD_PILE':
+        w.move_cards([uid], Zone.HAND, owner, reason='skill_gain',
+                     actor=owner, source_skill=sid)
+
+
+EFFECTS = {'YINREN': yinren, 'YINREN_JIANXIONG': yinren_jianxiong,
+           'YINREN_XINGSHANG': yinren_xingshang,
+           'YINREN_MINGJIAN': yinren_mingjian,
+           'DUOQUAN': duoquan, 'DUOQUAN_NULLIFY': duoquan_nullify,
+           'DUOQUAN_GAIN': duoquan_gain,
+           'HUIXIN_SYNC': huixin_sync, 'JIFENG': jifeng,
            'MIAOBI_PLACE': miaobi_place, 'MIAOBI_RESOLVE': miaobi_resolve,
            'YANZHENG': yanzheng, 'YANZHENG_DAMAGE': yanzheng_damage,
            'YANZHENG_RESET': yanzheng_reset, 'GAOJIE': gaojie,
@@ -538,4 +690,6 @@ EFFECTS = {'HUIXIN_SYNC': huixin_sync, 'JIFENG': jifeng,
            'LANCE': lance}
 EXPRESSIONS = {'QINGSHI_READY': qingshi_ready,
                'GAOJIE_PROHIBITED': gaojie_prohibited,
-               'MIAOBI_PREPARE': miaobi_prepare}
+               'MIAOBI_PREPARE': miaobi_prepare,
+               'YINREN_LEVEL': yinren_level,
+               'DUOQUAN_MATCH': duoquan_match}

@@ -3,13 +3,7 @@
   "template_id": "一将/将4/孙鲁班",
   "general_id": "annual.孙鲁班",
   "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "gender": null,
-    "faction": null
-  },
+  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
   "skills": [
     {"skill_id":"annual.孙鲁班.skill_1","name":"谮毁","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"TARGET_CONFIRMED"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"TARGET_CONFIRMED","optional":true,"limit":1,"limit_scope":"PHASE","when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"OR","args":[{"op":"IN","args":[{"ref":"event.payload.card_view.name"},["杀","火杀","雷杀"]]},{"op":"EQ","args":[{"ref":"event.payload.card_view.category"},"锦囊牌"]}]}]},"effects":[{"op":"ZENGHUI"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"TARGET_CONFIRMED"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]},"usage_limit":{"count":1,"scope":"PHASE","increment":"ON_ACCEPTED_ACTIVATION"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_CARD","selector":{"names":["杀","火杀","雷杀"]},"mandatory":false,"ir_path":["listeners",0,"when","args",1,"args",0],"event_actor_role":"SELF_SOURCE","resource_direction":"SELF_USE_OR_PLAY","conditions":["MATCH_SKILL_EVENT_AND_OWNER"]}]}},
     {"skill_id":"annual.孙鲁班.skill_2","name":"骄矜","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"DAMAGE_RECEIVING"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"DAMAGE_RECEIVING","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},{"op":"NE","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"GT","args":[{"op":"EQUIPMENT_COUNT","args":[{"ref":"owner"}]},0]}]},"choice_cards":{"zones":["EQUIPMENT"],"min":1,"max":1},"effects":[{"op":"DISCARD_SELECTED"},{"op":"EVENT_ADD","field":"amount","value":-1}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"DAMAGE_RECEIVING"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"choice_cards":["listeners",0,"choice_cards"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_SELECTION","selector":{"zones":["EQUIPMENT"],"min":1,"max":1},"mandatory":true,"ir_path":["listeners",0,"choice_cards"]}]}}

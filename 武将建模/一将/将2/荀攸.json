@@ -3,13 +3,7 @@
   "template_id": "一将/将2/荀攸",
   "general_id": "annual.荀攸",
   "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "gender": null,
-    "faction": null
-  },
+  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
   "skills": [
     {"skill_id":"annual.荀攸.skill_1","name":"奇策","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"}],"optional":true,"priority":0,"executable_ir":{"active":true,"limit":1,"limit_scope":"PHASE","requires_hand":true,"effects":[{"op":"QICE"}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW"],"bindings":{"requires_hand":["requires_hand"],"effects":["effects"]},"usage_limit":{"count":1,"scope":"PHASE"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"ACTIVE_PRECONDITION","selector":{"zones":["HAND"],"min":1},"mandatory":true,"ir_path":["requires_hand"]}]}},
     {"skill_id":"annual.荀攸.skill_2","name":"智愚","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"AFTER_DAMAGE"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"AFTER_DAMAGE","optional":true,"when":{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},"effects":[{"op":"ZHIYU"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"AFTER_DAMAGE"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}

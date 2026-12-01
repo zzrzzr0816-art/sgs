@@ -3,13 +3,7 @@
   "template_id": "万象/震/张翼",
   "general_id": "myriad.张翼",
   "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 4,
-    "max_hp": 4,
-    "initial_armor": 0,
-    "gender": null,
-    "faction": null
-  },
+  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
   "skills": [
     {"skill_id":"myriad.张翼.skill_1","name":"执义","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"CARD_USE_END"},{"event":"PLAY_FINISHED"},{"event":"PHASE_START_FINISH"}],"optional":false,"priority":0,"executable_ir":{"listeners":[{"stage":"CARD_USE_END","optional":false,"persistent_rule":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"ZHIYI_TRACK"}]},{"stage":"PLAY_FINISHED","optional":false,"persistent_rule":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"ZHIYI_TRACK"}]},{"stage":"PHASE_START_FINISH","optional":false,"persistent_rule":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"ZHIYI_READY","args":[]}]},"effects":[{"op":"ZHIYI_FINISH"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"CARD_USE_END"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"PLAY_FINISHED"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}},{"branch_id":"B02","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"PHASE_START_FINISH"},"ir_path":["listeners",2],"optional":false,"bindings":{"when":["listeners",2,"when"],"effects":["listeners",2,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
   ]

@@ -3,13 +3,7 @@
   "template_id": "一将/将3/曹冲",
   "general_id": "annual.曹冲",
   "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "gender": null,
-    "faction": null
-  },
+  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
   "skills": [
     {"skill_id":"annual.曹冲.skill_1","name":"称象","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"AFTER_DAMAGE"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"AFTER_DAMAGE","optional":true,"when":{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},"effects":[{"op":"CHENGXIANG"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"AFTER_DAMAGE"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
     {"skill_id":"annual.曹冲.skill_2","name":"仁心","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"DAMAGE_RECEIVING"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"DAMAGE_RECEIVING","optional":true,"limit":1,"limit_scope":"ROUND","when":{"op":"AND","args":[{"op":"NE","args":[{"ref":"event.target"},{"ref":"owner"}]},{"op":"GT","args":[{"ref":"event.payload.amount"},0]},{"op":"LE","args":[{"op":"HP","args":[{"ref":"event.target"}]},{"ref":"event.payload.amount"}]},{"op":"GT","args":[{"op":"OWN_CARD_COUNT","args":[{"ref":"owner"}]},0]}]},"choice_cards":{"zones":["HAND"],"min":1,"max":1},"effects":[{"op":"DISCARD_SELECTED"},{"op":"RENXIN_TRANSFER"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"DAMAGE_RECEIVING"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"choice_cards":["listeners",0,"choice_cards"],"effects":["listeners",0,"effects"]},"usage_limit":{"count":1,"scope":"ROUND","increment":"ON_ACCEPTED_ACTIVATION"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_SELECTION","selector":{"zones":["HAND"],"min":1,"max":1},"mandatory":true,"ir_path":["listeners",0,"choice_cards"]}]}}

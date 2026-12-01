@@ -1945,3 +1945,60 @@ def test_miaobi_place_and_prepare_give_back():
                   skill_choices={"P2:" + sid: [{"mode": 1}, trick]})
     assert len(world.cards_in("P1", "手牌")) == before + 1
     assert not world.cards_in_zones("P2", ["SPECIAL_ZONE"])
+
+
+SIMAYI_JI = "极/权/极司马懿"
+
+
+def test_round31_model_installed():
+    model = json.loads((ROOT / "武将建模" / (SIMAYI_JI + ".source.json"))
+                       .read_text(encoding="utf-8"))
+    assert model["execution_status"] == "EXECUTABLE"
+    assert [s["name"] for s in model["skills"]] == ["隐忍", "夺权"]
+    for skill in model["skills"]:
+        assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_yinren_skips_phases_and_levels_up():
+    world = GameWorld([SIMAYI_JI, "标/猛/黄盖", "标/猛/黄盖", "标/猛/黄盖"],
+                      strict=False, card_rules=False)
+    world.command("enable_standard_rules", player="P1")
+    world.command("start_match")
+    sid = _sid(world, "P1", "隐忍")
+    world.command("start_turn", player="P1",
+                  skill_choices={"P1:" + sid: [True]})
+    state = world.players["P1"].character.skill_state.get("simayi") or {}
+    assert state.get("level") == 1
+    skipped = world.turn_state.get("skip_phases") or []
+    assert "PLAY" in skipped and "DISCARD" in skipped
+
+
+def test_duoquan_records_and_reclaims_card():
+    world = GameWorld([SIMAYI_JI, "标/猛/黄盖", "标/猛/黄盖", "标/猛/黄盖"],
+                      strict=False, card_rules=False)
+    world.command("enable_standard_rules", player="P1")
+    world.command("start_match")
+    yinren = _sid(world, "P1", "隐忍")
+    world.command("start_turn", player="P1",
+                  skill_choices={"P1:" + yinren: [False]})
+    world.command("start_phase", phase="PLAY")
+    sid = _sid(world, "P1", "夺权")
+    p1_before = len(world.cards_in("P1", "手牌"))
+    world.command("end_phase")
+    world.command("start_phase", phase="FINISH",
+                  skill_choices={"P1:" + sid: [True, "P2",
+                                               {"category": "基本牌"}]})
+    world.command("end_phase")
+    world.command("end_turn")
+    world.command("start_turn", player="P2")
+    world.command("start_phase", phase="PLAY")
+    slash = next(uid for uid, c in world.cards.items()
+                 if c.printed_name == "杀")
+    world.command("move_cards", uids=[slash], zone="HAND", owner="P2")
+    world.command("use_card", player="P2", uid=slash, targets=["P3"])
+    while True:
+        pending = [x for x in world.response_windows if x.result is None]
+        if not pending:
+            break
+        world.command("respond", window_id=pending[0].window_id)
+    assert len(world.cards_in("P1", "手牌")) == p1_before + 1

@@ -18,6 +18,8 @@ sys.path.insert(0, str(ROOT))
 
 from ltk引擎.client import LtkOracleClient, LtkError  # noqa: E402
 from 算法包.ltk_policy import Policy  # noqa: E402
+from 算法包.draft import Frame, draft_team  # noqa: E402
+import random  # noqa: E402
 
 TEAM_OF = {1: 0, 4: 0, 2: 1, 3: 1}
 
@@ -53,6 +55,23 @@ def to_apply(suggestion, command):
     if kind == 'choice':
         return {'kind': 'reply', 'value': suggestion.get('value')}
     return None
+
+
+def build_draft(client, rng):
+    """模拟游戏选将：每队 10 框、每框一次换将，双方都按座次角色选。"""
+    generals = client.call("list_generals")["result"].get("generals") or []
+    pool = [(g["id"], g["name"]) for g in generals
+            if g.get("name") and "士兵" not in g["name"] and g["name"] != "暗将"]
+    sample = rng.sample(pool, min(20, len(pool)))
+    frames0 = [Frame(*item) for item in sample[:10]]
+    frames1 = [Frame(*item) for item in sample[10:20]]
+    used = {frame.id for frame in frames0 + frames1}
+    picks0 = draft_team(frames0, [1, 4], pool, rng, used=used)
+    picks1 = draft_team(frames1, [2, 3], pool, rng, used=used)
+    lineup = [None] * 4
+    for seat, (gid, _name) in {**picks0, **picks1}.items():
+        lineup[seat - 1] = gid
+    return lineup
 
 
 def play_one(client, policy, ours, seed, max_steps, lineup=None):
@@ -139,6 +158,7 @@ def main():
     ap.add_argument('--seed0', type=int, default=100)
     ap.add_argument('--max-steps', type=int, default=800)
     ap.add_argument('--lineup', nargs=4, default=None, help='固定四将：座位1-4')
+    ap.add_argument('--draft', action='store_true', help='模拟选将：10 框 + 每框一次换将')
     ap.add_argument('--out', default=None)
     args = ap.parse_args()
     ours = {s for s in args.seats if s in TEAM_OF}
@@ -149,7 +169,11 @@ def main():
         seed = args.seed0 + index
         client = LtkOracleClient()
         try:
-            row = play_one(client, policy, ours, seed, args.max_steps, args.lineup)
+            lineup = args.lineup
+            if args.draft:
+                lineup = build_draft(client, random.Random(seed))
+            row = play_one(client, policy, ours, seed, args.max_steps, lineup)
+            row['lineup'] = lineup
         finally:
             client.close()
         rows.append(row)

@@ -3,13 +3,7 @@
   "template_id": "万象/震/孙茹",
   "general_id": "myriad.孙茹",
   "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "gender": null,
-    "faction": null
-  },
+  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
   "skills": [
     {"skill_id":"myriad.孙茹.skill_1","name":"影箭","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PHASE_START_PREPARE"}],"optional":true,"priority":0,"executable_ir":{"stage":"PHASE_START_PREPARE","optional":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"YINGJIAN"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_PREPARE"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
     {"skill_id":"myriad.孙茹.skill_2","name":"释衅","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"DAMAGE_RECEIVING"}],"optional":false,"priority":0,"executable_ir":{"listeners":[{"stage":"DAMAGE_RECEIVING","optional":false,"persistent_rule":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"event.payload.nature"},"FIRE"]}]},"effects":[{"op":"SHIXIN_PREVENT"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"DAMAGE_RECEIVING"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}

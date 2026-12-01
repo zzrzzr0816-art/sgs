@@ -24,7 +24,8 @@ ROLE_FIT = {
     2: {'defense': 0.20, 'sell_hp': 0.20, 'control': 0.15, 'support': 0.10,
         'damage': -0.05},
     3: {'damage': 0.15, 'multi_slash': 0.15, 'control': 0.10, 'growth': 0.10},
-    4: {'draw': 0.15, 'growth': 0.20, 'control': 0.10, 'support': 0.10},
+    4: {'draw': 0.15, 'growth': 0.20, 'control': 0.10, 'support': 0.10,
+        'defense': 0.15, 'sell_hp': 0.10},
 }
 
 TEAM = {1: 0, 2: 1, 3: 1, 4: 0}

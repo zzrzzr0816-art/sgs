@@ -191,6 +191,17 @@ def test_no_kill_on_dying_ally():
     assert out['kind'] == 'cancel', out
 
 
+def test_draft_seat_roles():
+    from 算法包.draft import general_score, pick
+    strong_damage = {'damage': 0.9}
+    quality = {'damage': 0.8}
+    assert general_score(1, strong_damage, quality) > general_score(1, {'defense': 0.9}, {'defense': 0.8})
+    assert general_score(2, {'defense': 0.9}, {'defense': 0.8}) > general_score(2, strong_damage, quality)
+    assert general_score(4, {'growth': 0.9}, {'growth': 0.8}) > general_score(4, strong_damage, quality)
+    best = pick(2, ["许褚", "曹仁", "郭嘉"])
+    assert best and best["general"] != "许褚", best
+
+
 def test_seat_value_orders_four_over_one():
     from 算法包.positions import seat_score
     assert seat_score(4) > seat_score(1)

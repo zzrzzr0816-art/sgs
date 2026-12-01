@@ -6,6 +6,47 @@ CATEGORY = ref('event.payload.card_view.category')
 SLASH = ['杀', '火杀', '雷杀']
 
 PROGRAMS = {
+    # 司马懿 隐忍：回合开始时，可跳过出牌和弃牌阶段；若如此做，依次获得
+    # 奸雄/行殇/明鉴的效果（本模型内联实现，作为简化项记录）。
+    'ji.simayi.yinren': {
+        'listeners': [
+            {'stage': 'TURN_START', 'optional': True,
+             'when': expr('EQ', {'ref': 'world.turn_state.actor'}, OWNER),
+             'effects': [{'op': 'YINREN'}]},
+            {'stage': 'AFTER_DAMAGE', 'optional': True,
+             'persistent_rule': True,
+             'when': expr('AND', expr('EQ', TARGET, OWNER),
+                          expr('GE', {'op': 'YINREN_LEVEL'}, 1)),
+             'effects': [{'op': 'YINREN_JIANXIONG'}]},
+            {'stage': 'DEATH_EFFECT', 'optional': True,
+             'persistent_rule': True,
+             'when': expr('GE', {'op': 'YINREN_LEVEL'}, 2),
+             'effects': [{'op': 'YINREN_XINGSHANG'}]},
+            {'stage': 'PHASE_START_PLAY', 'optional': True,
+             'persistent_rule': True,
+             'when': expr('AND', expr('EQ', SOURCE, OWNER),
+                          expr('GE', {'op': 'YINREN_LEVEL'}, 3)),
+             'effects': [{'op': 'YINREN_MINGJIAN'}]},
+        ],
+    },
+    # 司马懿 夺权：结束阶段，观看一名角色手牌并指定一种类型；其使用的下一张
+    # 同类型牌无效，此牌进入弃牌堆后你可以使用/获得之。
+    'ji.simayi.duoquan': {
+        'stage': 'PHASE_START_FINISH', 'optional': True,
+        'when': expr('EQ', SOURCE, OWNER),
+        'effects': [{'op': 'DUOQUAN'}],
+        'listeners': [
+            {'stage': 'TARGET_CONFIRMED', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('DUOQUAN_MATCH'),
+             'effects': [{'op': 'DUOQUAN_NULLIFY'}]},
+            {'stage': 'AFTER_CARD_MOVE', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'DUOQUAN_GAIN'}]},
+        ],
+    },
+
     # 黄月英 妙笔：出牌阶段锦囊牌结算结束后，可将此牌置于一个目标的武将牌上
     # （同名牌每回合限一次）；拥有妙笔牌的角色的准备阶段须选择：交给你一张
     # 锦囊牌并移去，或由你对其使用妙笔牌。

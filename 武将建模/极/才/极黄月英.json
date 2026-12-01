@@ -3,13 +3,7 @@
   "template_id": "极/才/极黄月英",
   "general_id": "ji.极黄月英",
   "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "gender": null,
-    "faction": null
-  },
+  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
   "skills": [
     {"skill_id":"ji.极黄月英.skill_1","name":"妙笔","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"CARD_USE_END"},{"event":"PHASE_START_PREPARE"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"CARD_USE_END","optional":true,"persistent_rule":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"event.payload.card_view.category"},"锦囊牌"]}]},"effects":[{"op":"MIAOBI_PLACE"}]},{"stage":"PHASE_START_PREPARE","optional":false,"persistent_rule":true,"when":{"op":"MIAOBI_PREPARE","args":[]},"effects":[{"op":"MIAOBI_RESOLVE"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"CARD_USE_END"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"PHASE_START_PREPARE"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
     {"skill_id":"ji.极黄月英.skill_2","name":"慧心","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"TURN_START"}],"optional":false,"priority":0,"executable_ir":{"listeners":[{"stage":"TURN_START","optional":false,"persistent_rule":true,"when":{"op":"EQ","args":[{"ref":"world.turn_state.actor"},{"ref":"owner"}]},"effects":[{"op":"HUIXIN_SYNC"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"TURN_START"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},

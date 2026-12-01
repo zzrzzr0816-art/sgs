@@ -3,13 +3,7 @@
   "template_id": "万象/震/戏志才",
   "general_id": "myriad.戏志才",
   "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "gender": null,
-    "faction": null
-  },
+  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
   "skills": [
     {"skill_id":"myriad.戏志才.skill_1","name":"天妒","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"JUDGMENT_RESULT"}],"optional":true,"priority":0,"executable_ir":{"stage":"JUDGMENT_RESULT","optional":true,"when":{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},"effects":[{"op":"GAIN_JUDGMENT","player":{"ref":"owner"}}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"JUDGMENT_RESULT"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
     {"skill_id":"myriad.戏志才.skill_2","name":"先辅","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"MATCH_START"},{"event":"AFTER_DAMAGE"},{"event":"AFTER_RECOVER"}],"optional":false,"priority":0,"executable_ir":{"listeners":[{"stage":"MATCH_START","optional":false,"persistent_rule":true,"when":{"op":"EQ","args":[1,1]},"effects":[{"op":"XIANFU_CHOOSE"}]},{"stage":"AFTER_DAMAGE","optional":false,"persistent_rule":true,"when":{"op":"XIANFU_BOUND","args":[]},"effects":[{"op":"XIANFU_DAMAGE"}]},{"stage":"AFTER_RECOVER","optional":false,"persistent_rule":true,"when":{"op":"XIANFU_BOUND","args":[]},"effects":[{"op":"XIANFU_RECOVER"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"MATCH_START"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"AFTER_DAMAGE"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}},{"branch_id":"B02","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"AFTER_RECOVER"},"ir_path":["listeners",2],"optional":false,"bindings":{"when":["listeners",2,"when"],"effects":["listeners",2,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},

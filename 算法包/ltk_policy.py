@@ -146,6 +146,27 @@ class View:
         arch = self.archetype(seat)
         return seat_score(seat, arch.get('tags'), arch.get('quality'))
 
+    def kill_potential(self, seat):
+        """本回合手里可对该目标造成的期望伤害（粗略，用于发现减员路线）。"""
+        from .cards import profile_for
+        player = self.players.get(seat) or {}
+        hand_count = int(player.get('hand_count') or 0)
+        total = 0.0
+        has_wine = False
+        has_slash = False
+        for card in self.me.get('hand') or ():
+            profile = profile_for(card.get('name'))
+            if not profile or not profile.damage:
+                continue
+            names = set(profile.response_names)
+            hit = 1 - self.has_prob(names, hand_count, scale=1.25) if names else 0.8
+            total += profile.damage * hit
+            has_slash = has_slash or bool(names)
+            has_wine = has_wine or profile.wine
+        if has_wine and has_slash:
+            total += 1.0
+        return round(total, 2)
+
     def dependency(self, seat):
         """对手依赖档案（靠什么运转），按技能 IR 缓存。"""
         cache = getattr(self, '_dep_cache', None)
@@ -297,6 +318,14 @@ class Policy:
                 if pure:
                     return pure
             return self._play_hybrid(client, view, actions, la.get('data'))
+        # 1/4 号位弃牌改用本地价值排序（可选，默认关闭）
+        if (os.environ.get('SGS_DISCARD_LOCAL') == '1' and view.team == 0
+                and command == 'AskForUseActiveSkill'):
+            data = la.get('data')
+            if isinstance(data, list) and 'discard' in str(data[0] if data else ''):
+                local_discard = self._discard(view, actions, data)
+                if local_discard:
+                    return local_discard
         # 默认沿用引擎 AI；只有 AI 不可用时才用本地兜底，避免负收益覆盖。
         if os.environ.get('SGS_LOCAL_WINDOWS') != '1':
             ai = self._ai(client, seat, command)
@@ -551,9 +580,12 @@ class Policy:
         # 1/4 队的 1 号位先手：优先压 2 号，别让他带着 2、3 连动滚起来
         if view.team == 0 and view.seat == 1 and target == 2 and (1 - p_resp) > 0.2:
             priority += 1.2
+
         risk = view.damage_risk(target) + view.target_risk(target)
         value = HP_VALUE * profile.damage * (1 - p_resp) - risk + priority
         hp = int(player.get('hp') or 0)
+        if view.kill_potential(target) >= hp:
+            priority += 4.0        # 本回合能减员：优先推进击杀线
         if hp <= profile.damage:
             kill_prob = (1 - p_resp) * (1 - RESCUE_DISCOUNT * view.rescue_prob(target))
             value += ELIMINATION_BONUS * max(0.0, kill_prob)
@@ -655,6 +687,7 @@ class Policy:
             phase_value = view.play_phase_value(target)
             arch = view.archetype(target)
             phase_value += 0.5 * max(0.0, threat_of(arch)) + 0.3 * view.seat_value(target)
+
 
 
             value = (1 - escape) * (phase_value + 1.0)

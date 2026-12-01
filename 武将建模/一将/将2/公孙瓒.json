@@ -3,13 +3,7 @@
   "template_id": "一将/将2/公孙瓒",
   "general_id": "annual.公孙瓒",
   "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 4,
-    "max_hp": 4,
-    "initial_armor": 0,
-    "gender": null,
-    "faction": null
-  },
+  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
   "skills": [
     {"skill_id":"annual.公孙瓒.skill_1","name":"义从","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"RULE_QUERY"},{"event":"RULE_QUERY"}],"optional":false,"priority":0,"executable_ir":{"queries":[{"property":"distance","operation":"ADD","value":-1,"when":{"op":"GE","args":[{"op":"HP","args":[{"ref":"owner"}]},2]}}],"distance_rules":[{"incoming":true,"value":1,"when":{"op":"LE","args":[{"op":"HP","args":[{"ref":"owner"}]},2]}}]},"event_branches":[{"branch_id":"B00","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"distance"},"ir_path":["queries",0],"optional":false},{"branch_id":"B01","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"distance"},"ir_path":["distance_rules",0],"optional":false}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TARGET_CONDITION","selector":{"equipment_slots":["offensive_mount","defensive_mount"],"requires_empty":true},"mandatory":false,"ir_path":["distance_rules"],"conditions":["ONLY_WHILE_SOURCE_SKILL_ENABLED"]}]}},
     {"skill_id":"annual.公孙瓒.skill_2","name":"趫猛","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"TARGET_CONFIRMED"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"TARGET_CONFIRMED","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"IN","args":[{"ref":"event.payload.card_view.name"},["杀","火杀","雷杀"]]},{"op":"EQ","args":[{"ref":"event.payload.card_view.color"},"black"]},{"op":"NE","args":[{"ref":"event.target"},{"ref":"owner"}]},{"op":"GT","args":[{"op":"OWN_CARD_COUNT","args":[{"ref":"event.target"}]},0]}]},"effects":[{"op":"QIAOMENG"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"TARGET_CONFIRMED"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_CARD","selector":{"names":["杀","火杀","雷杀"]},"mandatory":false,"ir_path":["listeners",0,"when","args",1],"event_actor_role":"SELF_SOURCE","resource_direction":"SELF_USE_OR_PLAY","conditions":["MATCH_SKILL_EVENT_AND_OWNER"]}]}}
