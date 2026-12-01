@@ -322,8 +322,14 @@ class Game:
             player.judge.remove(judge_card)
             if judge_card is not None:
                 self.discard.append(judge_card)
+            tiandu = 'tiandu' in (self.skills_by_seat.get(player.seat) or {})
             if reveal is not None:
-                self.discard.append(reveal)
+                if tiandu:
+                    player.hand.append(reveal)
+                    self._log({'event': 'trigger', 'skill': 'tiandu',
+                               'seat': player.seat, 'gain': reveal.to_dict()})
+                else:
+                    self.discard.append(reveal)
             suit = reveal.suit if reveal is not None else None
             rank = reveal.rank if reveal is not None else 0
             self._log({'event': 'judge', 'seat': player.seat,
@@ -548,6 +554,16 @@ class Game:
                 self._log({'event': 'respond', 'seat': target.seat,
                            'card': used.to_dict()})
                 return True
+        # 八卦阵：需要闪时判定，红色视为闪
+        if any(card.card_id == 'eight_diagram' for card in target.equipment):
+            reveal = self._draw_one()
+            if reveal is not None:
+                self.discard.append(reveal)
+            suit = reveal.suit if reveal is not None else None
+            self._log({'event': 'armor_judge', 'seat': target.seat,
+                       'reveal': reveal.to_dict() if reveal else None})
+            if suit in ('heart', 'diamond'):
+                return True
         return False
 
     # ------------------------------------------------------------ triggers
@@ -713,11 +729,22 @@ class Game:
     def _resolve_slash(self, attacker: Player, target: Player):
         if not target.alive:
             return
-        if self._ask_jink(target):
-            self._trigger('CardRespond', attacker, {'target': target})
-            return
         damage_card = self.discard[-1] if self.discard else None
         bonus = getattr(self, '_slash_bonus', {}).get(attacker.seat, 0)
+        if self._ask_jink(target):
+            # 贯石斧：被闪后弃两张牌，强制造成伤害
+            if any(card.card_id == 'axe' for card in attacker.equipment) \
+                    and len(attacker.hand) >= 2:
+                for _ in range(2):
+                    self.discard.append(attacker.hand.pop())
+                self._after_hand_lost(attacker)
+                self._log({'event': 'axe_force_hit', 'seat': attacker.seat,
+                           'target': target.seat})
+                self._apply_damage(attacker, target, 1 + bonus,
+                                   [damage_card] if damage_card else [])
+                return
+            self._trigger('CardRespond', attacker, {'target': target})
+            return
         self._apply_damage(attacker, target, 1 + bonus,
                            [damage_card] if damage_card else [])
 

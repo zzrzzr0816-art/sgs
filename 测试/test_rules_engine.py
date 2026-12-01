@@ -517,3 +517,49 @@ def test_judge_card_goes_to_judge_zone():
     game.play_card(1, 'indulgence', 2)
     assert any(c.card_id == 'indulgence' for c in target.judge)
     assert not any(c.card_id == 'indulgence' for c in game.discard)
+
+
+def test_eight_diagram_red_judge_counts_as_jink():
+    game = _fixed_game(seed=111)
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    target.hand = []
+    target.equipment = [CardInstance('eight_diagram', 'spade', 2)]
+    game.deck = [CardInstance('peach', 'heart', 9)]
+    hp_before = target.hp
+    game.play_card(1, 'slash', 2)
+    assert target.hp == hp_before     # 八卦阵判定红桃 → 视为闪
+
+
+def test_axe_forces_damage_after_jink():
+    game = _fixed_game(seed=112)
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    attacker.hand = [CardInstance('slash', 'spade', 7),
+                     CardInstance('peach', 'heart', 2),
+                     CardInstance('peach', 'heart', 3)]
+    attacker.equipment = [CardInstance('axe', 'spade', 5)]
+    target.hand = [CardInstance('jink', 'diamond', 4)]
+    hp_before = target.hp
+    game.play_card(1, 'slash', 2)
+    assert target.hp == hp_before - 1   # 贯石斧强命
+    assert len(attacker.hand) == 0      # 弃两张牌
+
+
+def test_tiandu_gains_judge_card():
+    game = _fixed_game(seed=113)
+    game.grant_skill(1, 'tiandu')
+    player = game.player(1)
+    player.judge = [CardInstance('indulgence', 'spade', 1)]
+    # 牌堆顺序（pop 取末尾）：先判定牌，再两张摸牌
+    game.deck = [CardInstance('peach', 'heart', 2),
+                 CardInstance('peach', 'heart', 3),
+                 CardInstance('slash', 'spade', 5)]
+    hand_before = len(player.hand)
+    game.start_turn()
+    assert len(player.hand) == hand_before + 1 + 2  # 判定牌 + 摸牌

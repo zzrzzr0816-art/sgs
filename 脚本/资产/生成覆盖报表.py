@@ -29,7 +29,7 @@ RUNTIME_EFFECTS = {
                 'gain_card_after_slash_hit', 'prevent_damage_and_draw',
                 'force_discard_on_jink', 'gain_card_on_slash_damage',
                 'force_attacker_discard', 'heal_ally_when_damaged',
-                'lose_hp_then_buff_slash'},
+                'lose_hp_then_buff_slash', 'gain_judge_card'},
     'ACTIVE': {'discard_then_draw_same', 'discard_then_heal_target',
                'lose_hp_then_draw', 'give_card_guess_suit_then_damage'},
 }
