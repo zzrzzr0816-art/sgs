@@ -57,7 +57,8 @@ def check_tests():
               '测试/test_situation.py', '测试/test_contracts_v2.py',
               '测试/test_rules_engine.py', '测试/test_asset_extract.py',
               '测试/test_log_rules.py', '测试/test_diff_scenes.py',
-              '测试/test_skill_ir.py', '测试/test_general_coverage.py']
+              '测试/test_skill_ir.py', '测试/test_general_coverage.py',
+              '测试/test_card_needs.py']
     try:
         proc = subprocess.run([sys.executable, '-m', 'pytest', *suites, '-q'],
                               cwd=str(ROOT), capture_output=True, timeout=600,
@@ -225,6 +226,37 @@ def check_coverage():
                  f"playable={pool.get('fully_covered')}/{pool.get('in_assets')}"))
 
 
+def check_card_needs():
+    """card_needs 门禁：存在、可复现、装备联动不得标为必备。"""
+    try:
+        proc = subprocess.run([sys.executable, '-X', 'utf8',
+                               r'脚本/资产/生成card_needs.py'],
+                              cwd=str(ROOT), capture_output=True, timeout=180,
+                              text=True, encoding='utf-8', errors='ignore')
+    except subprocess.TimeoutExpired:
+        record('card_needs', False, 'timeout')
+        return
+    if proc.returncode != 0:
+        record('card_needs', False, (proc.stdout or '')[-120:])
+        return
+    import json as _json
+    path = ROOT / '规则资产' / '武将card_needs.json'
+    data = _json.loads(path.read_text(encoding='utf-8'))
+    text = _json.dumps(data, ensure_ascii=False)
+    generals = data.get('generals') or {}
+    pool = _json.loads((ROOT / '规则资产' / '可玩武将池.json').read_text(encoding='utf-8'))
+    asset = _json.loads((ROOT / '规则资产' / 'generals.json').read_text(encoding='utf-8'))['items']
+    missing = [gid for gid in pool.get('generals') or []
+               if gid in asset and gid not in generals]
+    bad_required = any(item.get('required') for general in generals.values()
+                       for item in (general.get('conditional_equipment') or []))
+    ok = (data.get('schema') == 'card-needs/1' and not missing
+          and '"required": true' not in text and not bad_required)
+    record('card_needs', ok,
+           f'generals={len(generals)} missing={missing[:5]}' if not ok
+           else f'generals={len(generals)} 装备联动均为条件性')
+
+
 def check_hygiene():
     base = ROOT / '对局记录'
     sessions = [p for p in base.iterdir() if p.is_dir()] if base.exists() else []
@@ -248,6 +280,7 @@ def main():
     check_engine()
     check_assets()
     check_coverage()
+    check_card_needs()
     check_soak(args.frames)
     check_replay(max(60, args.frames * 2))
     check_hygiene()

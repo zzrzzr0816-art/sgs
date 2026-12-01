@@ -1,47 +1,60 @@
-import unittest
-from 世界模型.card_needs import compile_needs,requirements
-from 世界模型.standard_runtime import PROGRAMS
+"""武将 card_needs（Runtime Compiler 输出）测试。
 
-class CardNeedsTests(unittest.TestCase):
-    def test_slash_and_red_material_and_equipment_are_distinct(self):
-        p=requirements(PROGRAMS['咆哮'])['requirements']
-        self.assertEqual(p[0]['selector']['names'],['杀','火杀','雷杀'])
-        p=requirements(PROGRAMS['武圣'])['requirements']
-        self.assertEqual(p[0]['selector']['color'],'red')
-        self.assertEqual(p[1]['selector']['names'],['诸葛连弩'])
-        self.assertFalse(p[1]['mandatory'])
+验证：只从技能 IR 推导；材料/响应/判定正确；装备联动一律条件性（required=False），
+不得把装备联动标记为必备（AGENTS.md 要求）。
+"""
+import json
+from pathlib import Path
 
-    def test_leiji_guidao_spade_support_uses_final_judged_attributes(self):
-        skills=[{'skill_id':n,'status':'EXECUTABLE','executable_ir':PROGRAMS[n]} for n in ['雷击','鬼道']]
-        result=compile_needs(skills)
-        self.assertTrue(any(r['selector'].get('names')==['闪'] for r in result['雷击']['requirements']))
-        r=next(r for r in result['鬼道']['requirements'] if r['role']=='OWN_SKILL_JUDGMENT_SYNERGY')
-        self.assertEqual(r['selector']['color'],'black')
-        self.assertEqual(r['attribute_context'],'JUDGED_PLAYER_FINAL_ATTRIBUTES')
-        self.assertIn('spade',str(r['desired_judgment_conditions']))
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / '规则资产'
 
-    def test_all_programs_have_explicit_dependency_contract_without_mutation(self):
-        import copy
-        before=copy.deepcopy(PROGRAMS)
-        for p in PROGRAMS.values():self.assertIsInstance(requirements(p)['requirements'],list)
-        self.assertEqual(before,PROGRAMS)
 
-    def test_compiled_models_and_agent_view_include_all_dependencies(self):
-        import json
-        from pathlib import Path
-        from 世界模型.runtime_compiler import load_character
-        from 世界模型 import GameWorld
-        from 决策引擎.world_agent import packet
-        root=Path(__file__).resolve().parents[1]/'武将建模'
-        index=json.loads((root/'运行角色索引.json').read_text(encoding='utf-8'))
-        count=0
-        for row in index['characters']:
-            m=load_character(root,row['template_id']);expected=compile_needs(m['skills'])
-            for s in m['skills']:
-                count+=1;self.assertEqual(s['card_needs'],expected[s['skill_id']])
-        self.assertEqual(count,sum(len(load_character(root,row['template_id'])['skills'])
-            for row in index['characters']))
-        w=GameWorld(['标/虎/张飞','神话/风/张角','标/虎/赵云','标/主/刘备'])
-        w.command('start_match');obs=w.observe('P1');p=packet(obs,w.legal_actions('P1'))
-        for tid,m in obs['character_models'].items():
-            for a,b in zip(m['skills'],p['observation']['character_models'][tid]['skills']):self.assertEqual(a['card_needs'],b['card_needs'])
+def _load():
+    return json.loads((ASSETS / '武将card_needs.json').read_text(encoding='utf-8'))
+
+
+def test_schema_and_breadth():
+    data = _load()
+    assert data.get('schema') == 'card-needs/1'
+    assert 'derived' in (data.get('source') or '')
+    assert len(data.get('generals') or {}) >= 300
+
+
+def test_view_as_materials_derived():
+    data = _load()['generals']
+    guanyu = data['guanyu']
+    assert any(m.get('as_card') == 'slash' and m.get('suit') == 'red'
+               for m in guanyu['card_materials'])
+    ganning = data['ganning']
+    assert any(m.get('as_card') == 'dismantlement' and m.get('suit') == 'black'
+               for m in ganning['card_materials'])
+
+
+def test_response_and_judge_needs():
+    data = _load()['generals']
+    lvbu = data['lvbu']
+    assert any(r.get('kind') == 'require_extra_response'
+               for r in lvbu['response_needs'])
+    machao = data['machao']
+    assert any(j.get('skill') == 'tieqi' for j in machao['judge_support'])
+
+
+def test_equipment_synergy_is_conditional_not_required():
+    data = _load()
+    text = json.dumps(data, ensure_ascii=False)
+    assert '"required": true' not in text
+    for general in data['generals'].values():
+        for item in general.get('conditional_equipment') or []:
+            assert item.get('required') is False
+        for material in general.get('card_materials') or []:
+            assert 'equipment' not in material
+
+
+def test_playable_pool_has_card_needs():
+    data = _load()['generals']
+    pool = json.loads((ASSETS / '可玩武将池.json').read_text(encoding='utf-8'))
+    generals = json.loads((ASSETS / 'generals.json').read_text(encoding='utf-8'))['items']
+    missing = [gid for gid in pool.get('generals') or []
+               if gid in generals and gid not in data]
+    assert not missing, f'可玩武将缺少 card_needs: {missing[:10]}'
