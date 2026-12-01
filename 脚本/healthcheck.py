@@ -214,12 +214,15 @@ def check_coverage():
     by_id = {row['id']: row for row in report.get('generals') or []}
     missing = [gid for gid in standard if by_id.get(gid, {}).get('state') != 'FULL_IR']
     stats = report.get('stats') or {}
-    ok = not missing and stats.get('full_ir', 0) >= 18
+    pool = report.get('playable_pool') or {}
+    pool_ok = not pool.get('missing') and pool.get('in_assets', 0) >= 140
+    ok = not missing and stats.get('full_ir', 0) >= 350 and pool_ok
     record('coverage', ok,
            f"标准武将缺失: {missing}" if missing
            else (f"full_ir={stats.get('full_ir')} "
                  f"variant={stats.get('full_ir_variant', 0)} "
-                 f"partial={stats.get('partial_ir')}"))
+                 f"partial={stats.get('partial_ir')} "
+                 f"playable={pool.get('fully_covered')}/{pool.get('in_assets')}"))
 
 
 def check_hygiene():

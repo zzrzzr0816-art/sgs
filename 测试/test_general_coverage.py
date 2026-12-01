@@ -33,7 +33,7 @@ def test_report_schema_and_stats():
     assert stats['generals'] >= 1500
     assert (stats['full_ir'] + stats.get('full_ir_variant', 0)
             + stats['partial_ir'] + stats['no_ir']) == stats['generals']
-    assert stats['full_ir'] >= 65
+    assert stats['full_ir'] >= 350
     assert stats['full_ir'] + stats.get('full_ir_variant', 0) >= 65
 
 
@@ -47,7 +47,7 @@ def test_standard_generals_fully_ir_covered():
 
 def test_ir_skill_count():
     report = _report()
-    assert report.get('ir_skills', 0) >= 70
+    assert report.get('ir_skills', 0) >= 400
 
 
 def test_alias_resolution():
@@ -100,3 +100,11 @@ def test_variant_ir_marks_origin():
     skills = load_skills()
     assert 'ol_ex__hujia' in skills
     assert skills['ol_ex__hujia'].variant_of == 'hujia'
+
+
+def test_playable_pool_fully_covered():
+    report = _report()
+    pool = report.get('playable_pool') or {}
+    assert pool.get('generals', 0) >= 150
+    assert pool.get('in_assets', 0) >= 140
+    assert not pool.get('missing'), f"可玩池未覆盖: {pool.get('missing')}"

@@ -175,8 +175,9 @@ def _one(value):
 
 def extract_generals():
     generals = {}
+    # 第一个参数不一定是 `extension`（不同扩展包变量名不同），放宽为任意标识符
     general_re = re.compile(
-        r'General:new\(\s*extension\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*(\d+)\s*\)')
+        r'General:new\(\s*[A-Za-z_][\w.]*\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*(\d+)[^)]*\)')
     next_re = re.compile(r'General:new\(')
     for path in iter_lua_files():
         try:

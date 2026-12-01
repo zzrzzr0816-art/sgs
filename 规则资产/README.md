@@ -90,3 +90,11 @@ cards: 224 | generals: 640 | skills: 4343 | translations: 34830
 - 已知限制：**装备/距离/多动作场景**用 `force_play` 驱动时会出现牌落位与装备区串位，暂不纳入差分门禁；需要在影子 subrequest 流程中逐步驱动（后续轮次处理）。
 
 - 已知限制 2：`过河拆桥/顺手牵羊` 需要驱动「选择目标牌」窗口；未驱动时 FreeKill 不会真正拿牌，因此这类场景（含依赖它的连营场景）暂不纳入门禁。
+
+
+## 可玩武将池覆盖（Phase 3 验收）
+
+- `可玩武将池.json`：ltk 服务实际可用的 152 个武将（实机对局池）；
+- 其中 148 个来自我方资产，**技能 IR 覆盖率 100%（148/148）**；
+- 4 个为引擎动态生成（anjiang / blank_nvshibing / blank_shibing / mouxusheng），不在 Lua 资产中，暂不迁移；
+- 自动生成的 IR 标记 `source=auto-generated`，运行时未实现的记 IR_ONLY，后续人工校核升级。

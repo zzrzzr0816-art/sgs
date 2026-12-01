@@ -112,8 +112,9 @@ def main() -> int:
         covered = [e for e in entries if e['ir']]
         executable = [e for e in entries if e['runtime'] == 'EXECUTABLE']
         if not entries:
-            state = 'NO_IR'
-            stats['no_ir'] += 1
+            # 无技能武将（白板/占位）视为覆盖：没有需要 IR 化的技能
+            state = 'FULL_IR'
+            stats['full_ir'] += 1
         elif len(covered) == len(entries):
             has_variant = any(e.get('alias_kind') == 'VARIANT' for e in entries)
             if has_variant:
@@ -142,10 +143,29 @@ def main() -> int:
 
     stats['alias_resolved'] = alias_count['resolved']
     stats['alias_gave_up'] = alias_count['gave_up']
+    # 可玩武将池（实机对局可用）覆盖统计
+    pool_path = ASSETS / '可玩武将池.json'
+    playable_stats = {}
+    if pool_path.exists():
+        pool = json.loads(pool_path.read_text(encoding='utf-8')).get('generals') or []
+        by_id_local = {row['id']: row for row in generals_report}
+        in_assets = [gid for gid in pool if gid in by_id_local]
+        not_in_assets = [gid for gid in pool if gid not in by_id_local]
+        covered = [gid for gid in in_assets
+                   if by_id_local[gid].get('state') in
+                   ('FULL_IR', 'FULL_IR_VARIANT')]
+        playable_stats = {
+            'generals': len(pool),
+            'in_assets': len(in_assets),
+            'not_in_assets': not_in_assets[:20],
+            'fully_covered': len(covered),
+            'missing': [gid for gid in in_assets if gid not in covered][:20],
+        }
     report = {
         'schema': REPORT_VERSION,
         'stats': stats,
         'ir_skills': len(ir_skills),
+        'playable_pool': playable_stats,
         'generals': generals_report,
     }
     (ASSETS / '武将覆盖报表.json').write_text(
