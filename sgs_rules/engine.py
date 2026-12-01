@@ -272,6 +272,29 @@ class Game:
                 self._log({'event': 'skill', 'seat': seat, 'skill': skill_id,
                            'heal': target.seat, 'amount': heal,
                            'hp': target.hp})
+        elif kind == 'discard_then_duel_two':
+            self._check_skill_once(seat, skill_id)
+            if not player.hand:
+                raise RuleError('离间需要弃置一张牌')
+            cost = player.hand.pop()
+            self.discard.append(cost)
+            self._after_hand_lost(player)
+            others = [p for p in self.players if p.alive and p.seat != seat]
+            if len(others) >= 2:
+                first, second = others[0], others[1]
+                self._log({'event': 'skill', 'seat': seat, 'skill': skill_id,
+                           'duel': [first.seat, second.seat]})
+                self._resolve_duel(first, second)
+        elif kind == 'lose_hp_damage_one':
+            self._check_skill_once(seat, skill_id)
+            if target_seat is None:
+                raise RuleError('强袭需要目标')
+            target = self.player(target_seat)
+            self._check_slash_target(player, target)
+            player.hp -= 1
+            self._log({'event': 'skill', 'seat': seat, 'skill': skill_id,
+                       'hp': player.hp})
+            self._apply_damage(player, target, 1, [], skill_id)
         elif kind == 'lose_hp_then_draw':
             self._check_skill_once(seat, skill_id)
             player.hp -= 1
@@ -854,8 +877,18 @@ class Game:
 
     # ------------------------------------------------------------ triggers
     def _after_hand_lost(self, player: Player):
-        """手牌变动后的触发点：连营（失去最后手牌摸1）。"""
+        """手牌变动后的触发点：连营/屯田等。"""
         self._trigger('CardLost', player, {'hand_size': len(player.hand)})
+        skills = self.skills_by_seat.get(player.seat) or {}
+        if 'tuntian' in skills:
+            reveal = self._draw_one()
+            if reveal is not None:
+                if reveal.suit in ('spade', 'club'):
+                    player.hand.append(reveal)
+                    self._log({'event': 'trigger', 'skill': 'tuntian',
+                               'seat': player.seat, 'gain': reveal.to_dict()})
+                else:
+                    self.discard.append(reveal)
 
     def _apply_damage(self, attacker: Player | None, target: Player, amount: int,
                       cards: list | None = None, source_skill: str | None = None,
@@ -1159,9 +1192,37 @@ class Game:
             bonus += 1
         element = 'fire' if card_id == 'fire__slash' else (
             'thunder' if card_id == 'thunder__slash' else None)
+        if ('liuli' in (self.skills_by_seat.get(target.seat) or {})
+                and target.hand and not getattr(self, '_liuli_busy', False)):
+            self._liuli_busy = True
+            try:
+                cost = target.hand.pop(0)
+                self.discard.append(cost)
+                self._after_hand_lost(target)
+                others = [p for p in self.players
+                          if p.alive and p.seat not in (attacker.seat, target.seat)]
+                if others:
+                    receiver = min(others, key=lambda p: (p.hp, p.seat))
+                    self._log({'event': 'trigger', 'skill': 'liuli',
+                               'seat': target.seat, 'to': receiver.seat,
+                               'card': cost.to_dict()})
+                    self._resolve_slash(attacker, receiver)
+                    return
+            finally:
+                self._liuli_busy = False
+        attacker_skills = self.skills_by_seat.get(attacker.seat) or {}
+        liegong_block = False
+        if 'liegong' in attacker_skills:
+            hand_count = len(target.hand)
+            if hand_count >= attacker.hp or hand_count <= self.attack_range(attacker.seat):
+                liegong_block = True
+                self._log({'event': 'trigger', 'skill': 'liegong',
+                           'seat': attacker.seat, 'target': target.seat})
         jinks_needed = 2 if wushuang else 1
         jink_count = 0
         for _ in range(jinks_needed):
+            if liegong_block:
+                break
             if self._ask_jink(target):
                 jink_count += 1
             else:

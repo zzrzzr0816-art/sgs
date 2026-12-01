@@ -3393,10 +3393,10 @@
    ],
    "frequency": "NONE",
    "effect": {
-    "kind": "auto_liegong"
+    "kind": "liegong_prevent_jink"
    },
-   "description_zh": "烈弓（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "当你使用【杀】指定目标后，若目标手牌数不小于你的体力值或不大于你的攻击范围，则其不能使用【闪】。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {
@@ -3619,10 +3619,10 @@
    ],
    "frequency": "ONCE_PER_TURN",
    "effect": {
-    "kind": "auto_active_qiangxi"
+    "kind": "lose_hp_damage_one"
    },
-   "description_zh": "强袭（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "出牌阶段限一次，你可以失去1点体力，对攻击范围内一名角色造成1点伤害。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {
@@ -3949,15 +3949,14 @@
    "name_zh": "屯田",
    "type": "TRIGGER",
    "timings": [
-    "CardsMove",
-    "JudgeFinish"
+    "CardLost"
    ],
    "frequency": "NONE",
    "effect": {
-    "kind": "auto_tuntian"
+    "kind": "judge_black_gain_tian"
    },
-   "description_zh": "屯田（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "当你失去一张牌后，你可以判定，若为黑色则获得判定牌（田）。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {
@@ -5491,10 +5490,10 @@
    ],
    "frequency": "ONCE_PER_TURN",
    "effect": {
-    "kind": "auto_active_lijian"
+    "kind": "discard_then_duel_two"
    },
-   "description_zh": "离间（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "出牌阶段限一次，你可以弃置一张牌并令两名男性角色进行决斗。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {
@@ -5502,14 +5501,14 @@
    "name_zh": "流离",
    "type": "TRIGGER",
    "timings": [
-    "CardUse"
+    "CardEffect"
    ],
    "frequency": "NONE",
    "effect": {
-    "kind": "auto_liuli"
+    "kind": "discard_transfer_slash"
    },
-   "description_zh": "流离（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "当你成为【杀】的目标时，你可以弃置一张牌，将此【杀】转移给另一名角色。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {

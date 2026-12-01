@@ -1137,3 +1137,83 @@ def test_tianxiang_transfers_damage():
     assert not target.hand
     assert receiver.hp == hp_receiver - 1  # 转移对象受伤
     assert len(receiver.hand) == 1         # 转移后摸 1（已损体力）
+
+
+def test_liegong_prevents_jink_when_target_hand_ge_hp():
+    game = _fixed_game(seed=231)
+    game.grant_skill(1, 'liegong')
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)     # hp 4
+    target = game.player(2)
+    target.hand = [CardInstance('jink', 'diamond', 3) for _ in range(4)]
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    hp_before = target.hp
+    game.play_card(1, 'slash', 2)
+    assert target.hp == hp_before - 1      # 烈弓：不能出闪
+    assert len(target.hand) == 4           # 闪未使用
+
+
+def test_lijian_duel_between_two_others():
+    game = _fixed_game(seed=232)
+    game.grant_skill(1, 'lijian')
+    game.phase = 'PLAY'
+    game.current = 1
+    player = game.player(1)
+    player.hand = [CardInstance('peach', 'heart', 2)]
+    first = game.player(2)
+    second = game.player(3)
+    first.hand = []
+    second.hand = []
+    hp_first, hp_second = first.hp, second.hp
+    game.use_active_skill(1, 'lijian')
+    assert (first.hp < hp_first) or (second.hp < hp_second)
+
+
+def test_liuli_transfers_slash():
+    game = _fixed_game(seed=233)
+    game.grant_skill(2, 'liuli')
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    receiver = game.player(4)
+    target.hand = [CardInstance('peach', 'heart', 3)]
+    receiver.hand = []
+    receiver.hp = 2
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    hp_target = target.hp
+    hp_receiver = receiver.hp
+    game.play_card(1, 'slash', 2)
+    assert target.hp == hp_target
+    assert receiver.hp == hp_receiver - 1
+    assert not target.hand
+
+
+def test_qiangxi_loses_hp_and_damages():
+    game = _fixed_game(seed=234)
+    game.grant_skill(1, 'qiangxi')
+    game.phase = 'PLAY'
+    game.current = 1
+    player = game.player(1)
+    target = game.player(2)
+    player.hp = 3
+    target.hand = []
+    hp_target = target.hp
+    game.use_active_skill(1, 'qiangxi', target_seat=2)
+    assert player.hp == 2
+    assert target.hp == hp_target - 1
+
+
+def test_tuntian_gains_black_judge_card():
+    game = _fixed_game(seed=235)
+    game.grant_skill(1, 'tuntian')
+    game.phase = 'PLAY'
+    game.current = 1
+    player = game.player(1)
+    player.hp = 2
+    player.hand = [CardInstance('peach', 'heart', 2)]
+    game.deck = [CardInstance('slash', 'spade', 5)]
+    game.play_card(1, 'peach')
+    assert len(player.hand) == 1            # 桃用完，屯田获得黑色判定牌
+    assert player.hand[0].suit == 'spade'
