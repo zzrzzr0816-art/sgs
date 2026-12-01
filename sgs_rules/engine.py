@@ -25,8 +25,10 @@ EQUIP = 'equip'
 # 标准牌堆配方（按资产 id；缺失的 id 自动跳过）
 DECK_RECIPE = {
     'slash': 30, 'jink': 15, 'peach': 8, 'duel': 3, 'ex_nihilo': 4,
-    'snatch': 2, 'dismantlement': 3,
+    'snatch': 2, 'dismantlement': 3, 'savage_assault': 3,
+    'archery_attack': 1, 'god_salvation': 2,
 }
+AOE_REQUIRED_RESPONSE = {'savage_assault': 'slash', 'archery_attack': 'jink'}
 SUITS = ('spade', 'heart', 'club', 'diamond')
 
 
@@ -234,6 +236,23 @@ class Game:
                 raise RuleError(f'{card_id} 需要目标')
             self._resolve_steal(player, self.player(target_seat),
                                 steal=True if card_id == 'snatch' else False)
+        elif card_id in AOE_REQUIRED_RESPONSE:
+            required = AOE_REQUIRED_RESPONSE[card_id]
+            for other in self.players:
+                if other.seat == seat or not other.alive:
+                    continue
+                responded = (self._ask_slash(other) if required == 'slash'
+                             else self._ask_jink(other))
+                if not responded:
+                    other.hp -= 1
+                    self._log({'event': 'damage', 'from': seat,
+                               'to': other.seat, 'amount': 1, 'hp': other.hp})
+        elif card_id == 'god_salvation':
+            for other in self.players:
+                if not other.alive:
+                    continue
+                other.hp = min(other.max_hp, other.hp + 1)
+                self._log({'event': 'heal', 'seat': other.seat, 'hp': other.hp})
         else:
             raise RuleError(f'暂不支持的牌: {card_id}')
         self._check_death()

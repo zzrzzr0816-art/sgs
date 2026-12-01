@@ -86,6 +86,30 @@ SCENES = [
                      'suit': SUIT_NUM['diamond'], 'number': 5},
     },
     {
+        'name': 'duel_damage',
+        'hands': _hands([_card('duel', 'spade', 1, '决斗')]),
+        'hp': {},
+        'action': {'seat': 1, 'name': '决斗', 'card_id': 'duel',
+                   'suit': SUIT_NUM['spade'], 'number': 1, 'targets': [2]},
+        'response': None,   # 目标没有杀：取消响应 → 受 1 点伤害
+    },
+    {
+        'name': 'nanman_hits_all',
+        'hands': _hands([_card('savage_assault', 'spade', 7, '南蛮入侵')]),
+        'hp': {},
+        'action': {'seat': 1, 'name': '南蛮入侵', 'card_id': 'savage_assault',
+                   'suit': SUIT_NUM['spade'], 'number': 7, 'targets': []},
+        'response': None,   # 其余玩家都没有杀 → 各受 1 点伤害
+    },
+    {
+        'name': 'wanjian_hits_all',
+        'hands': _hands([_card('archery_attack', 'heart', 1, '万箭齐发')]),
+        'hp': {},
+        'action': {'seat': 1, 'name': '万箭齐发', 'card_id': 'archery_attack',
+                   'suit': SUIT_NUM['heart'], 'number': 1, 'targets': []},
+        'response': None,   # 其余玩家都没有闪 → 各受 1 点伤害
+    },
+    {
         'name': 'peach_heals_one',
         'hands': _hands([_card('peach', 'heart', 6, '桃')]),
         'hp': {1: 2},
