@@ -42,6 +42,39 @@ PROGRAMS = {
         'target': {'other': True},
         'effects': [{'op': 'MIEJI_BASE'}],
     },
+    # 朱桓 平寇（一将基础版）：回合结束后，对至多X名其他角色各造成1点伤害
+    # （X为本回合跳过的阶段数）；与界版相比不获得装备牌。
+    'annual.zhuhuan.pingkou': {
+        'listeners': [
+            {'stage': 'TURN_END', 'optional': True,
+             'when': expr('EQ', OWNER, {'ref': 'world.turn_state.actor'}),
+             'effects': [{'op': 'PINGKOU_ARM'}]},
+            {'stage': 'TURN_START', 'optional': False, 'persistent_rule': True,
+             'when': expr('LIVING', OWNER),
+             'effects': [{'op': 'PINGKOU_BASE'}]},
+        ],
+    },
+    # 夏侯氏 樵拾：任意角色的结束阶段，若你的手牌数不为全场最多，则你摸1张牌。
+    'annual.xiahoushi.qiaoshi': {
+        'listeners': [
+            {'stage': 'PHASE_START_FINISH', 'optional': False,
+             'when': expr('NOT_MAX_HAND'),
+             'effects': [{'op': 'DRAW', 'player': OWNER, 'count': 1}]},
+        ],
+    },
+    # 夏侯氏 燕语：出牌阶段，你可以重铸【杀】；出牌阶段结束时，你可以令一名
+    # 男性角色摸X张牌（X为重铸【杀】的次数且至多为2）。
+    'annual.xiahoushi.yanyu': {
+        'active': True,
+        'cards': {'zones': ['HAND'], 'min': 1, 'max': 1,
+                  'names': ['杀', '火杀', '雷杀']},
+        'effects': [{'op': 'YANYU_REFORGE'}],
+        'listeners': [
+            {'stage': 'PHASE_END_PLAY', 'optional': True,
+             'when': expr('EQ', SOURCE, OWNER),
+             'effects': [{'op': 'YANYU_REWARD'}]},
+        ],
+    },
     # 公孙瓒 趫猛：当你使用黑色【杀】指定一名角色为目标后，你可以弃置其一张牌，
     # 然后若此牌为装备牌，你获得之。
     'annual.gongsunzan.qiaomeng': {

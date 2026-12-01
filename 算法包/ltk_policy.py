@@ -145,6 +145,33 @@ class View:
         arch = self.archetype(seat)
         return seat_score(seat, arch.get('tags'), arch.get('quality'))
 
+    def dependency(self, seat):
+        """对手依赖档案（靠什么运转），按技能 IR 缓存。"""
+        cache = getattr(self, '_dep_cache', None)
+        if cache is None:
+            cache = self._dep_cache = {}
+        if seat not in cache:
+            from .dependence import dependency_profile
+            from .triggers import runtime_skills
+            name = (self.players.get(seat) or {}).get('general_name') or ''
+            cache[seat] = dependency_profile(runtime_skills(name))
+        return cache[seat]
+
+    def deny_value(self, seat):
+        """拆/顺掉对手依赖牌的期望收益。"""
+        dep = self.dependency(seat)
+        hand_count = int((self.players.get(seat) or {}).get('hand_count') or 0)
+        if hand_count <= 0:
+            return 0.0
+        if dep.get('names'):
+            probability = self.has_prob(dep['names'], hand_count)
+        elif dep.get('multi_target'):
+            probability = 0.4
+        else:
+            return 0.0
+        payoff = 1.5 + 0.5 * dep.get('damage_payoff', 0.0) + (0.8 if dep.get('multi_target') else 0.0)
+        return round(probability * payoff, 2)
+
     def play_phase_value(self, seat):
         from .triggers import listeners, norm_stage, runtime_skills
         player = self.players.get(seat) or {}
@@ -532,8 +559,11 @@ class Policy:
         p_dodge = view.has_prob({'闪'}, hand_count, scale=1.25)
         p_peach = view.has_prob({'桃'}, hand_count)
         risk = view.card_loss_risk(target) + view.target_risk(target)
-        gain = 1.2 + 1.2 * p_dodge + 1.5 * p_peach - risk
+        deny = view.deny_value(target)
+        gain = 1.2 + 1.2 * p_dodge + 1.5 * p_peach + deny - risk
         reason = f'{profile.name}{target}: 拆中闪{p_dodge:.0%}/桃{p_peach:.0%}'
+        if deny:
+            reason += f'；断其依赖+{deny:.1f}'
         if risk:
             reason += f'；敌失牌触发-{risk:.1f}'
         return gain - CARD_VALUE, reason

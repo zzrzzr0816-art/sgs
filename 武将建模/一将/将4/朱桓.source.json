@@ -1,0 +1,410 @@
+{
+  "schema_version": "character-template/1.0",
+  "template_id": "一将/将4/朱桓",
+  "general_id": "annual.朱桓",
+  "display_name": "朱桓",
+  "package": "一将",
+  "category": "将4",
+  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+  "revision": "user_text_20261005",
+  "execution_status": "EXECUTABLE",
+  "base_state": {
+    "initial_hp": 4,
+    "max_hp": 4,
+    "initial_armor": 0,
+    "armor_rule_note": 0,
+    "marks_source": "",
+    "gender": null,
+    "gender_evidence": null,
+    "faction": null
+  },
+  "hp_source": {
+    "path": "体力数据",
+    "record": {
+      "series": "一将",
+      "sub": "将4",
+      "name": "朱桓",
+      "hp": 4,
+      "max": 4,
+      "armor": 0,
+      "marks": "",
+      "note": ""
+    },
+    "evidence": "user_supplied"
+  },
+  "source": {
+    "path": "武将原始信息/一将/将4/朱桓.txt",
+    "sha256": "4f119f9c7b3219c5807ccc867730822fd8a5e43b8c388d8fe8de715735de2944",
+    "raw_text": "朱桓\n\n【奋励】 若你的手牌数为全场最多，你可以跳过摸牌阶段；若你的体力值为全场最多，你可以跳过出牌阶段；若你的装备区里有牌且数量为全场最多，你可以跳过弃牌阶段。\n【平寇】 回合结束后，你可以对至多X名其他角色各造成1点伤害（X为你本回合跳过的阶段数）。\n",
+    "evidence_status": "user_supplied"
+  },
+  "skills": [
+    {
+      "skill_id": "annual.朱桓.skill_1",
+      "name": "奋励",
+      "source_text": "若你的手牌数为全场最多，你可以跳过摸牌阶段；若你的体力值为全场最多，你可以跳过出牌阶段；若你的装备区里有牌且数量为全场最多，你可以跳过弃牌阶段。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/一将/将4/朱桓.txt",
+          "source_sha256": "4f119f9c7b3219c5807ccc867730822fd8a5e43b8c388d8fe8de715735de2944",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "listeners": [
+          {
+            "stage": "PHASE_START_DRAW",
+            "optional": true,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "GE",
+                  "args": [
+                    {
+                      "op": "HAND_COUNT",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "MAX_HAND_COUNT"
+                    }
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "FENLI_SKIP"
+              }
+            ]
+          },
+          {
+            "stage": "PHASE_START_PLAY",
+            "optional": true,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "GE",
+                  "args": [
+                    {
+                      "op": "HP",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "MAX_HP_ALL"
+                    }
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "FENLI_SKIP"
+              }
+            ]
+          },
+          {
+            "stage": "PHASE_START_DISCARD",
+            "optional": true,
+            "when": {
+              "op": "AND",
+              "args": [
+                {
+                  "op": "EQ",
+                  "args": [
+                    {
+                      "ref": "event.source"
+                    },
+                    {
+                      "ref": "owner"
+                    }
+                  ]
+                },
+                {
+                  "op": "GT",
+                  "args": [
+                    {
+                      "op": "EQUIPMENT_COUNT",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        }
+                      ]
+                    },
+                    0
+                  ]
+                },
+                {
+                  "op": "GE",
+                  "args": [
+                    {
+                      "op": "EQUIPMENT_COUNT",
+                      "args": [
+                        {
+                          "ref": "owner"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "MAX_EQUIPMENT_COUNT"
+                    }
+                  ]
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "FENLI_SKIP"
+              }
+            ]
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_DRAW"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_PLAY"
+          },
+          "ir_path": [
+            "listeners",
+            1
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              1,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              1,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B02",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "PHASE_START_DISCARD"
+          },
+          "ir_path": [
+            "listeners",
+            2
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              2,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              2,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [],
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "PHASE_START_DRAW"
+        },
+        {
+          "event": "PHASE_START_PLAY"
+        },
+        {
+          "event": "PHASE_START_DISCARD"
+        }
+      ],
+      "optional": true,
+      "priority": 0
+    },
+    {
+      "skill_id": "annual.朱桓.skill_2",
+      "name": "平寇",
+      "source_text": "回合结束后，你可以对至多X名其他角色各造成1点伤害（X为你本回合跳过的阶段数）。",
+      "evidence": [
+        {
+          "source_type": "user_supplied_text",
+          "source_ref": "武将原始信息/一将/将4/朱桓.txt",
+          "source_sha256": "4f119f9c7b3219c5807ccc867730822fd8a5e43b8c388d8fe8de715735de2944",
+          "line_start": 3
+        }
+      ],
+      "status": "EXECUTABLE",
+      "executable_ir": {
+        "listeners": [
+          {
+            "stage": "TURN_END",
+            "optional": true,
+            "when": {
+              "op": "EQ",
+              "args": [
+                {
+                  "ref": "owner"
+                },
+                {
+                  "ref": "world.turn_state.actor"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "PINGKOU_ARM"
+              }
+            ]
+          },
+          {
+            "stage": "TURN_START",
+            "optional": false,
+            "persistent_rule": true,
+            "when": {
+              "op": "LIVING",
+              "args": [
+                {
+                  "ref": "owner"
+                }
+              ]
+            },
+            "effects": [
+              {
+                "op": "PINGKOU_BASE"
+              }
+            ]
+          }
+        ]
+      },
+      "event_branches": [
+        {
+          "branch_id": "B00",
+          "activation_type": "TRIGGERED_OPTIONAL",
+          "timing": {
+            "event": "TURN_END"
+          },
+          "ir_path": [
+            "listeners",
+            0
+          ],
+          "optional": true,
+          "bindings": {
+            "when": [
+              "listeners",
+              0,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              0,
+              "effects"
+            ]
+          }
+        },
+        {
+          "branch_id": "B01",
+          "activation_type": "TRIGGERED_MANDATORY",
+          "timing": {
+            "event": "TURN_START"
+          },
+          "ir_path": [
+            "listeners",
+            1
+          ],
+          "optional": false,
+          "bindings": {
+            "when": [
+              "listeners",
+              1,
+              "when"
+            ],
+            "effects": [
+              "listeners",
+              1,
+              "effects"
+            ]
+          }
+        }
+      ],
+      "resolution_links": [],
+      "activation_type": "TRIGGERED_OPTIONAL",
+      "timing": [
+        {
+          "event": "TURN_END"
+        },
+        {
+          "event": "TURN_START"
+        }
+      ],
+      "optional": true,
+      "priority": 0
+    }
+  ],
+  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+  "strategy_reference": {
+    "path": "三国杀351武将_2v2配合与AI决策手册.md",
+    "use": "reference_only_not_rule"
+  }
+}

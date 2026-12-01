@@ -15,6 +15,7 @@ config.py      全部数值参数（唯一来源，校准只改这里）
 cards.py       卡牌建模 → CardProfile（类别/目标/响应/效果/延时/装备）
    ↑
 triggers.py    技能 IR → 触发事件/收益（stage / when / effects）
+dependence.py  技能 IR / card_needs → 对手依赖（靠什么牌、靠不靠出牌阶段、是否多目标）
 archetypes.py  技能 IR → 标签 tags + 每类强度 quality
 positions.py   座次价值（1 压制 / 2 反制 / 3 补刀 / 4 发育）
    ↑

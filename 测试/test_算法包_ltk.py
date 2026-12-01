@@ -122,6 +122,25 @@ def test_hybrid_keeps_engine_when_ours_weak():
     assert out['card']['name'] == '无中生有', out
 
 
+def test_dependency_profile_reads_card_needs_and_damage():
+    from 算法包.dependence import dependency_profile
+    skills = [{
+        'card_needs': {'requirements': [{'role': 'X', 'selector': {'names': ['桃', '酒']}}]},
+        'executable_ir': {'stage': 'AFTER_DAMAGE', 'effects': [{'op': 'DRAW', 'count': 2}]},
+    }]
+    dep = dependency_profile(skills)
+    assert {'桃', '酒'} <= dep['names']
+    assert dep['damage_payoff'] > 0
+
+
+def test_strip_bonus_from_dependency():
+    from 算法包.cards import profile_for
+    view = View(make_state(hand=[card(40, '过河拆桥')], enemy_hand=5), 1)
+    view.deny_value = lambda seat: 2.0
+    score, reason = Policy()._score_control(view, profile_for('过河拆桥'), [2])
+    assert score > 1.0 and '断其依赖' in reason, (score, reason)
+
+
 def test_elimination_bonus_dominates():
     policy = Policy()
     # 同一张杀：打 1 血目标（可减员）应远高于打 3 血目标

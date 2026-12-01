@@ -212,3 +212,52 @@ def test_miejie_topdecks_black_trick_and_target_discards_trick():
                                  "P2:" + sid: [{"mode": "trick"}, gift]})
     assert world.zones[("DRAW_PILE", None, None)][0] == cost
     assert world.locate(gift)[0] == "DISCARD_PILE"
+
+
+ZHUHUAN = "一将/将4/朱桓"
+XIAHOUSHI = "一将/将5/夏侯氏"
+
+
+def test_zhuhuan_model_installed():
+    model = json.loads((ROOT / "武将建模" / "一将" / "将4" /
+                        "朱桓.source.json").read_text(encoding="utf-8"))
+    assert model["execution_status"] == "EXECUTABLE"
+    assert [s["name"] for s in model["skills"]] == ["奋励", "平寇"]
+    for skill in model["skills"]:
+        assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_xiahoushi_model_installed():
+    model = json.loads((ROOT / "武将建模" / "一将" / "将5" /
+                        "夏侯氏.source.json").read_text(encoding="utf-8"))
+    assert model["execution_status"] == "EXECUTABLE"
+    assert [s["name"] for s in model["skills"]] == ["樵拾", "燕语"]
+    for skill in model["skills"]:
+        assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_qiaoshi_draws_when_not_max_hand():
+    world = setup(XIAHOUSHI, phase=None)
+    extra = [uid for uid in world.cards if uid not in
+             set(world.cards_in("P1", "手牌"))][:3]
+    world.command("move_cards", uids=extra, zone="HAND", owner="P2")
+    before = len(world.cards_in("P1", "手牌"))
+    world.command("start_phase", phase="FINISH")
+    assert len(world.cards_in("P1", "手牌")) == before + 1
+
+
+def test_yanyu_reforge_and_reward():
+    world = setup(XIAHOUSHI)
+    slash = next(uid for uid, card in world.cards.items()
+                 if card.printed_name == "杀")
+    world.command("move_cards", uids=[slash], zone="HAND", owner="P1")
+    before = len(world.cards_in("P1", "手牌"))
+    world.command("activate_skill", player="P1", skill="燕语", cards=[slash])
+    assert len(world.cards_in("P1", "手牌")) == before   # 弃1摸1
+    p2_before = len(world.cards_in("P2", "手牌"))
+    sid = next(skill["skill_id"] for skill in
+               world.templates[world.players["P1"].character.template_id]["skills"]
+               if skill["name"] == "燕语")
+    world.command("end_phase",
+                  skill_choices={"P1:" + sid: [True, "P2"]})
+    assert len(world.cards_in("P2", "手牌")) == p2_before + 1

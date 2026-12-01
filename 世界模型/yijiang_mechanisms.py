@@ -132,6 +132,90 @@ def miejie_base(rt, w, ctx, sid, node):
                      actor=target, source_skill=sid)
 
 
+def pingkou_base(rt, w, ctx, sid, node):
+    """平寇（一将基础版）：回合结束后对至多X名其他角色各造成1点伤害
+    （X为本回合跳过的阶段数），不获得装备牌。"""
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.setdefault('pingkou', {})
+    count = int(state.pop('pending', 0) or 0)
+    if count <= 0 or not w.players[owner].alive:
+        return
+    candidates = [pid for pid in w.seat_order
+                  if pid != owner and w.players[pid].alive]
+    picked = []
+    while candidates and len(picked) < count:
+        pool = [pid for pid in candidates if pid not in picked]
+        if not pool:
+            break
+        options = [{'target': pid} for pid in pool] + [{'target': None}]
+        answer = choose(w, ctx, sid, 'choose_mode', options=options)
+        target = answer.get('target') if isinstance(answer, dict) else None
+        if target is None:
+            break
+        if target not in pool:
+            raise RuleError('平寇 requires an enumerated target')
+        picked.append(target)
+    for target in picked:
+        w.damage(owner, target, 1, skill=sid)
+
+
+def yanyu_reforge(rt, w, ctx, sid, node):
+    """燕语：重铸一张【杀】（弃置并摸一张），记入本回合重铸次数。"""
+    owner = ctx['owner']
+    cards = list(ctx['args'].get('cards') or [])
+    if len(cards) != 1:
+        raise RuleError('燕语 requires exactly one slash card')
+    uid = cards[0]
+    if w.locate(uid)[:2] != ('HAND', owner):
+        raise RuleError('燕语 requires an own hand card')
+    w.move_cards([uid], Zone.DISCARD_PILE, None, reason='reforge',
+                 actor=owner, source_skill=sid)
+    w.draw(owner, 1, reason='yanyu')
+    state = w.players[owner].character.skill_state.setdefault('yanyu', {})
+    if state.get('turn') != w.turn_state['number']:
+        state['turn'] = w.turn_state['number']
+        state['count'] = 0
+    state['count'] = int(state.get('count') or 0) + 1
+
+
+def _gender(w, pid):
+    character = w.players[pid].character
+    if getattr(character, 'gender_override', None):
+        return character.gender_override
+    template = w.templates.get(character.template_id) or {}
+    return (template.get('base_state') or {}).get('gender')
+
+
+def yanyu_reward(rt, w, ctx, sid, node):
+    """燕语：出牌阶段结束时，可以令一名男性角色摸X张牌（X为重铸次数，至多2）。"""
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.setdefault('yanyu', {})
+    count = min(2, int(state.get('count') or 0))
+    if count <= 0:
+        return
+    state['count'] = 0
+    candidates = [pid for pid in w.seat_order
+                  if w.players[pid].alive and pid != owner
+                  and _gender(w, pid) == 'male']
+    if not candidates:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=candidates)
+    if target not in candidates:
+        raise RuleError('燕语 requires an enumerated male character')
+    w.draw(target, count, reason='yanyu')
+
+
+def not_max_hand(w, ctx, args):
+    owner = ctx['owner']
+    mine = len(w.cards_in(owner, '手牌'))
+    others = [len(w.cards_in(pid, '手牌')) for pid in w.players
+              if pid != owner and w.players[pid].alive]
+    return not others or mine < max(others)
+
+
 EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base,
-           'JUECE_BASE': juece_base, 'MIEJI_BASE': miejie_base}
-EXPRESSIONS = {'ANY_OTHER_NO_HAND': any_other_no_hand}
+           'JUECE_BASE': juece_base, 'MIEJI_BASE': miejie_base,
+           'PINGKOU_BASE': pingkou_base, 'YANYU_REFORGE': yanyu_reforge,
+           'YANYU_REWARD': yanyu_reward}
+EXPRESSIONS = {'ANY_OTHER_NO_HAND': any_other_no_hand,
+               'NOT_MAX_HAND': not_max_hand}
