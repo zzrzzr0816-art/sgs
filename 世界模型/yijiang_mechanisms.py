@@ -584,6 +584,77 @@ def zhiyan(rt, w, ctx, sid, node):
         w.draw(owner, 1, reason='zhiyan')
 
 
+def qingxi(rt, w, ctx, sid, node):
+    """倾袭：对他人造成伤害时，令其选择弃置等同攻击范围张数手牌并卸下你的武器，
+    或令此伤害+1。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    target = event.target
+    if event.source != owner or target in (None, owner):
+        return
+    attack = max(1, int(w.attack_range(owner)))
+    hand = list(w.cards_in(target, '手牌'))
+    weapon = w.players[owner].equipment_slots.get('weapon')
+    options = [{'mode': 2}]
+    if weapon and len(hand) >= attack:
+        options.insert(0, {'mode': 1})
+    answer = choose(w, ctx, sid, 'choose_mode', choice_owner=target,
+                    target=target, options=options)
+    mode = answer.get('mode') if isinstance(answer, dict) else None
+    if mode == 1:
+        picked = choose(w, ctx, sid, 'select_cards', choice_owner=target,
+                        target=target, candidates=hand, min=attack, max=attack)
+        cards = picked.get('cards') if isinstance(picked, dict) else None
+        if not isinstance(cards, list) or len(cards) != attack \
+                or not set(cards) <= set(hand):
+            raise RuleError('倾袭 requires discarding attack-range cards')
+        w.move_cards(cards, Zone.DISCARD_PILE, None, reason='discard',
+                     actor=target, source_skill=sid)
+        w.move_cards([weapon], Zone.DISCARD_PILE, None, reason='discard',
+                     actor=owner, source_skill=sid)
+    elif mode == 2:
+        event.payload['amount'] = int(event.payload.get('amount') or 1) + 1
+    else:
+        raise RuleError('倾袭 requires mode 1 or mode 2')
+
+
+def huituo(rt, w, ctx, sid, node):
+    """恢拓：受到伤害后，令一名角色判定；红色回复1点体力，黑色摸X张牌。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    candidates = [pid for pid in w.seat_order if w.players[pid].alive]
+    target = choose(w, ctx, sid, 'select_player', candidates=candidates)
+    if target not in candidates:
+        raise RuleError('恢拓 requires a living character')
+    result = w.judge(target, purpose={'kind': 'skill', 'source_skill': sid})
+    color = (result or {}).get('color')
+    if color == 'red':
+        w.recover(target, 1, source=owner)
+    else:
+        x = int(event.payload.get('final_amount')
+                or event.payload.get('amount') or 1)
+        w.draw(target, max(1, x), reason='huituo')
+
+
+def mingjian(rt, w, ctx, sid, node):
+    """明鉴：出牌阶段限一次，将所有手牌交给一名其他角色；
+    其下回合手牌上限+1、出杀次数上限+1。"""
+    owner = ctx['owner']
+    target = ctx['args'].get('target')
+    if target not in w.players or not w.players[target].alive or target == owner:
+        raise RuleError('明鉴 requires another living character')
+    hand = list(w.cards_in(owner, '手牌'))
+    if hand:
+        w.move_cards(hand, Zone.HAND, target, reason='mingjian',
+                     actor=owner, source_skill=sid)
+    w.add_modifier(property='hand_limit', operation='ADD', value=1,
+                   player=target, expires='TARGET_NEXT_TURN_START',
+                   source_skill=sid)
+    w.add_modifier(property='slash_limit', operation='ADD', value=1,
+                   player=target, expires='TARGET_NEXT_TURN_START',
+                   source_skill=sid)
+
+
 EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base,
            'JUECE_BASE': juece_base, 'MIEJI_BASE': miejie_base,
            'PINGKOU_BASE': pingkou_base, 'YANYU_REFORGE': yanyu_reforge,
@@ -594,6 +665,7 @@ EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base,
            'BINGYI': bingyi, 'GONGQI_BASE': gongqi_base,
            'JIEFAN_BASE': jiefan_base, 'CHENGXIANG': chengxiang,
            'RENXIN_TRANSFER': renxin_transfer, 'ZONGXUAN': zongxuan,
-           'ZHIYAN': zhiyan}
+           'ZHIYAN': zhiyan, 'QINGXI': qingxi, 'HUITUO': huituo,
+           'MINGJIAN': mingjian}
 EXPRESSIONS = {'ANY_OTHER_NO_HAND': any_other_no_hand,
                'NOT_MAX_HAND': not_max_hand}

@@ -79,6 +79,8 @@ def _semantic_utility(op: str, effect: dict) -> tuple[float, bool]:
         return 1.0 * _amount(effect), False
     if 'RECOVER' in name or 'HEAL' in name:
         return 1.5 * _amount(effect), False
+    if 'FROM_EACH' in name or 'FROM_EACH_OTHER' in name:
+        return 3.6, False        # 每名其他角色一张：4 人局约 3 张的团队牌差
     if 'GAIN' in name or 'RESOURCE' in name:
         return 0.8 * _amount(effect), False
     if 'AWAKEN' in name:
@@ -155,6 +157,8 @@ def _scalar(node, ctx):
         return None
     if 'ref' in node:
         ref = str(node.get('ref') or '')
+        if 'final_amount' in ref or ref.endswith('.amount'):
+            return float(ctx.get('final_amount', 1))
         if ref in ('owner', 'event.target', 'event.source'):
             return ctx.get('owner', 0)
         return None
@@ -248,7 +252,8 @@ class TriggerIndex:
 
     # ---- 查询 ----
     def damage_risk(self, seat):
-        return self._risk([{'stage': 'DAMAGED', 'seat': seat, 'lost_equipment': 0}], seat)
+        return self._risk([{'stage': 'DAMAGED', 'seat': seat, 'lost_equipment': 0,
+                            'final_amount': 1}], seat)
 
     def card_loss_risk(self, seat, zone='hand', count=1):
         event = {'stage': 'AFTER_CARD_MOVE', 'seat': seat,

@@ -1,127 +1,17 @@
 {
-  "schema_version": "character-template/1.0",
+  "schema_version": "runtime-character/1.0",
   "template_id": "一将/将5/曹叡",
   "general_id": "annual.曹叡",
-  "display_name": "曹叡",
-  "package": "一将",
-  "category": "将5",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "UNCOMPILED",
+  "execution_status": "EXECUTABLE",
   "base_state": {
     "initial_hp": 3,
     "max_hp": 3,
     "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
     "gender": null,
-    "gender_evidence": null,
     "faction": null
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "一将",
-      "sub": "将5",
-      "name": "曹叡",
-      "hp": 3,
-      "max": 3,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/一将/将5/曹叡.txt",
-    "sha256": "32e11dd901398aa1452a644ef86f29614cde72297d1ced8f1b7552aeb9b2cc78",
-    "raw_text": "曹叡\r\n\r\n【恢拓】 每当你受到伤害后，你可以令一名角色进行一次判定，若结果为：红色，该角色回复1点体力；黑色，该角色摸X张牌（X为此次伤害的伤害数）。\r\n【明鉴】 出牌阶段限一次，你可以将所有手牌交给一名其他角色。若如此做，该角色于其下回合的手牌上限+1，且出牌阶段内使用【杀】的次数上限+1。\r\n",
-    "evidence_status": "user_supplied"
-  },
   "skills": [
-    {
-      "skill_id": "annual.曹叡.skill_1",
-      "name": "恢拓",
-      "source_text": "每当你受到伤害后，你可以令一名角色进行一次判定，若结果为：红色，该角色回复1点体力；黑色，该角色摸X张牌（X为此次伤害的伤害数）。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/一将/将5/曹叡.txt",
-          "source_sha256": "32e11dd901398aa1452a644ef86f29614cde72297d1ced8f1b7552aeb9b2cc78",
-          "line_start": 3
-        }
-      ],
-      "status": "UNCOMPILED",
-      "executable_ir": null,
-      "activation_type": null,
-      "timing": [],
-      "optional": null,
-      "priority": null,
-      "mechanism_candidates": [
-        "judgment",
-        "damage",
-        "hp"
-      ],
-      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
-      "required_ir_fields": [
-        "activation",
-        "triggers",
-        "conditions",
-        "costs",
-        "targets",
-        "effects",
-        "usage_limits",
-        "duration",
-        "branches",
-        "choice_windows"
-      ],
-      "open_questions": [
-        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
-      ]
-    },
-    {
-      "skill_id": "annual.曹叡.skill_2",
-      "name": "明鉴",
-      "source_text": "出牌阶段限一次，你可以将所有手牌交给一名其他角色。若如此做，该角色于其下回合的手牌上限+1，且出牌阶段内使用【杀】的次数上限+1。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/一将/将5/曹叡.txt",
-          "source_sha256": "32e11dd901398aa1452a644ef86f29614cde72297d1ced8f1b7552aeb9b2cc78",
-          "line_start": 4
-        }
-      ],
-      "status": "UNCOMPILED",
-      "executable_ir": null,
-      "activation_type": null,
-      "timing": [],
-      "optional": null,
-      "priority": null,
-      "mechanism_candidates": [
-        "card_move",
-        "response"
-      ],
-      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
-      "required_ir_fields": [
-        "activation",
-        "triggers",
-        "conditions",
-        "costs",
-        "targets",
-        "effects",
-        "usage_limits",
-        "duration",
-        "branches",
-        "choice_windows"
-      ],
-      "open_questions": [
-        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
-      ]
-    }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
-  }
+    {"skill_id":"annual.曹叡.skill_1","name":"恢拓","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"AFTER_DAMAGE"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"AFTER_DAMAGE","optional":true,"when":{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},"effects":[{"op":"HUITUO"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"AFTER_DAMAGE"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
+    {"skill_id":"annual.曹叡.skill_2","name":"明鉴","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"}],"optional":true,"priority":0,"executable_ir":{"active":true,"limit":1,"limit_scope":"PHASE","target":{"other":true},"effects":[{"op":"MINGJIAN"}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW","SELECTED_TARGETS_LIVING"],"bindings":{"target":["target"],"effects":["effects"]},"usage_limit":{"count":1,"scope":"PHASE"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
+  ]
 }

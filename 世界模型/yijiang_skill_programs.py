@@ -42,6 +42,36 @@ PROGRAMS = {
         'target': {'other': True},
         'effects': [{'op': 'MIEJI_BASE'}],
     },
+    # 曹休 千驹：锁定技，若你已受伤，你计算与其他角色距离-X（X为已损失体力）。
+    'annual.caoxiu.qianju': {
+        'queries': [{'property': 'distance', 'operation': 'ADD',
+                     'value': {'op': 'MUL', 'args': [
+                         -1, {'op': 'LOST_HP', 'args': [OWNER]}]}}],
+    },
+    # 曹休 倾袭：当你对其他角色造成伤害时，令其选择弃牌并卸武器，或令伤害+1。
+    'annual.caoxiu.qingxi': {
+        'listeners': [
+            {'stage': 'DAMAGE_CAUSING', 'optional': True,
+             'when': expr('AND', expr('EQ', SOURCE, OWNER),
+                          expr('NE', TARGET, OWNER)),
+             'effects': [{'op': 'QINGXI'}]},
+        ],
+    },
+    # 曹叡 恢拓：受到伤害后，令一名角色判定；红色回复1，黑色摸X张（X=伤害数）。
+    'annual.caorui.huituo': {
+        'listeners': [
+            {'stage': 'AFTER_DAMAGE', 'optional': True,
+             'when': expr('EQ', TARGET, OWNER),
+             'effects': [{'op': 'HUITUO'}]},
+        ],
+    },
+    # 曹叡 明鉴：出牌阶段限一次，将所有手牌交给一名其他角色；
+    # 其下回合手牌上限+1、出杀次数上限+1。
+    'annual.caorui.mingjian': {
+        'active': True, 'limit': 1, 'limit_scope': 'PHASE',
+        'target': {'other': True},
+        'effects': [{'op': 'MINGJIAN'}],
+    },
     # 曹冲 称象：受到伤害后，可以亮出牌堆顶四张，获得点数之和<=13的任意张。
     'annual.caochong.chengxiang': {
         'listeners': [

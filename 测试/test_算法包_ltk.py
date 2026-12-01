@@ -122,6 +122,19 @@ def test_hybrid_keeps_engine_when_ours_weak():
     assert out['card']['name'] == '无中生有', out
 
 
+def test_shencaocao_only_kill_justifies_damage():
+    from 算法包.cards import profile_for
+    hand = [card(50, '杀')]
+    view_kill = View(make_state(hand=hand, generals={2: '神曹操'},
+                                enemy_hp={2: 1, 3: 4}, enemy_hand=3), 1)
+    score_kill, _ = Policy()._score_attack(view_kill, profile_for('杀'), [2])
+    view_chip = View(make_state(hand=hand, generals={2: '神曹操'},
+                                enemy_hp={2: 3, 3: 4}, enemy_hand=3), 1)
+    score_chip, _ = Policy()._score_attack(view_chip, profile_for('杀'), [2])
+    assert score_kill > 10, score_kill
+    assert score_chip < 1, score_chip
+
+
 def test_flip_counts_as_cost_for_owner():
     from 算法包.triggers import TriggerIndex, effect_utility
     value, _ = effect_utility([{'op': 'TURN_OVER', 'player': {'ref': 'owner'}}])
@@ -133,11 +146,11 @@ def test_flip_counts_as_cost_for_owner():
     assert index.damage_risk(2) < 0
 
 
-def test_shencaocao_damage_not_purely_positive():
+def test_shencaocao_damage_is_dangerous():
     from 算法包.triggers import TriggerIndex
     index = TriggerIndex.for_general_names({2: '神曹操'})
-    # 归心：抢牌是收益，翻面是成本；净风险不应是无脑正收益
-    assert index.damage_risk(2) <= 0.8
+    # 归心一次抢每名其他角色一张：风险必须高到“没人敢随便让他受伤”
+    assert index.damage_risk(2) >= 1.5, index.damage_risk(2)
 
 
 def test_dependency_profile_reads_card_needs_and_damage():

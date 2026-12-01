@@ -450,3 +450,59 @@ def test_zhiyan_non_equipment_gives_owner_draw():
                   skill_choices={"P1:" + sid: [True, "P2"]})
     assert len(world.cards_in("P2", "手牌")) >= 1
     assert len(world.cards_in("P1", "手牌")) == before_p1 + 1
+
+
+CAOXIU = "一将/将5/曹休"
+CAORUI = "一将/将5/曹叡"
+
+
+def test_round7_models_installed():
+    for tid, names in ((CAOXIU, ["千驹", "倾袭"]),
+                       (CAORUI, ["恢拓", "明鉴"])):
+        model = json.loads((ROOT / "武将建模" / (tid + ".source.json"))
+                           .read_text(encoding="utf-8"))
+        assert model["execution_status"] == "EXECUTABLE"
+        assert [s["name"] for s in model["skills"]] == names
+        for skill in model["skills"]:
+            assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_qianju_reduces_distance_by_lost_hp():
+    world = setup(CAOXIU, phase=None)
+    assert world.distance("P1", "P3") == 2
+    world.players["P1"].hp = 2                 # 已损失2
+    assert world.distance("P1", "P3") == 1     # 2-2 下限为1
+    world.players["P1"].hp = 1
+    assert world.distance("P1", "P3") == 1
+
+
+def test_qingxi_adds_damage_when_target_chooses_mode2():
+    world = setup(CAOXIU)
+    sid = _sid(world, "P1", "倾袭")
+    hp_before = world.players["P2"].hp
+    world.command("damage", source="P1", target="P2", amount=1,
+                  skill_choices={"P1:" + sid: [True],
+                                 "P2:" + sid: [{"mode": 2}]})
+    assert world.players["P2"].hp == hp_before - 2
+
+
+def test_huituo_red_judgment_recovers():
+    world = setup(CAORUI)
+    sid = _sid(world, "P1", "恢拓")
+    world.players["P2"].hp = 3
+    heart = next(uid for uid, card in world.cards.items()
+                 if card.printed_suit == "heart")
+    world.command("move_cards", uids=[heart], zone="DRAW_PILE", top=True)
+    world.command("damage", source="P3", target="P1", amount=1,
+                  skill_choices={"P1:" + sid: [True, "P2"]})
+    assert world.players["P2"].hp == 4
+
+
+def test_mingjian_gives_hand_and_buffs_target():
+    world = setup(CAORUI)
+    hand = list(world.cards_in("P1", "手牌"))
+    world.command("activate_skill", player="P1", skill="明鉴", target="P2")
+    assert not world.cards_in("P1", "手牌")
+    assert len(world.cards_in("P2", "手牌")) >= len(hand)
+    assert world.hand_limit("P2") == world.players["P2"].hp + 1
+    assert world._numeric_rule("slash_limit", 1, "P2") == 2
