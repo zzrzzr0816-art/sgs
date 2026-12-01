@@ -366,12 +366,15 @@ class LiveRunner:
             try:
                 import traceback
                 stack = traceback.extract_stack()[-8:-1]
-                self._log({'kind': 'AUTO_STATE_CHANGED', 'auto': self.auto,
-                           'was': was, 'clicks': self.clicks,
-                           'stage': (self.last_frame or {}).get('stage'),
-                           'caller': [f'{row.name}:{row.lineno}' for row in stack]})
-            except Exception:
-                pass
+                row = {'kind': 'AUTO_STATE_CHANGED', 'auto': self.auto,
+                       'was': was, 'clicks': self.clicks,
+                       'stage': (self.last_frame or {}).get('stage'),
+                       'caller': [f'{r.name}:{r.lineno}' for r in stack]}
+                self._log(row)
+            except Exception as error:
+                import sys
+                print(f'[AUTO_STATE_CHANGED] was={was} auto={self.auto} '
+                      f'clicks={self.clicks} err={error}', file=sys.stderr, flush=True)
 
     def request_single(self):
         self.single_requested = True

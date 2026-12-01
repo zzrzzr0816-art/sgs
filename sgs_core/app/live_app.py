@@ -794,6 +794,18 @@ class LiveConsole:
             pass
 
     def _refresh(self):
+        # --auto-click 模式：若 auto 被中途关掉（或没开起来），20 秒后自动恢复。
+        if getattr(self, '_auto_click_requested', False) and self.runner is not None:
+            now = time.monotonic()
+            if (not self.runner.auto and self.runner.clicks < self.runner.max_clicks
+                    and now - getattr(self, '_auto_reenable_at', 0.0) > 20.0):
+                self._auto_reenable_at = now
+                try:
+                    self.runner.set_auto(True)
+                    self._set_auto_ui(True)
+                    self._add_ui('自动打恢复', '检测到自动点击被关闭，已重新开启')
+                except Exception:
+                    pass
         if self.runner:
             if not self.runner.running and self.start_button['text'] == '识别中…':
                 self.start_button.configure(text='开始识别')
@@ -1681,6 +1693,7 @@ def main():
             console.one_click_auto()
         if args.auto_click and not (args.hand_only or args.timing_only):
             console.max_clicks.set(str(args.max_clicks))
+            console._auto_click_requested = True
             console.one_click_auto()
 
     root.after(500, start_console)
