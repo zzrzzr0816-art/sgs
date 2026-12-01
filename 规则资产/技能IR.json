@@ -323,6 +323,99 @@
    },
    "description_zh": "你可以失去1点体力，然后摸两张牌。",
    "schema": "skill-ir/1"
+  },
+  {
+   "id": "jizhi",
+   "name_zh": "集智",
+   "type": "TRIGGER",
+   "timings": [
+    "CardUse"
+   ],
+   "frequency": "NONE",
+   "effect": {
+    "kind": "draw_on_trick_use",
+    "draw": 1
+   },
+   "description_zh": "你使用非延时锦囊牌时，可以摸一张牌。",
+   "schema": "skill-ir/1"
+  },
+  {
+   "id": "qicai",
+   "name_zh": "奇才",
+   "type": "LOCKED",
+   "timings": [
+    "CardUse"
+   ],
+   "frequency": "COMPULSORY",
+   "effect": {
+    "kind": "no_distance_limit_for_tricks"
+   },
+   "description_zh": "锁定技，你使用锦囊牌无距离限制。",
+   "schema": "skill-ir/1"
+  },
+  {
+   "id": "guanxing",
+   "name_zh": "观星",
+   "type": "TRIGGER",
+   "timings": [
+    "PhaseStart"
+   ],
+   "frequency": "NONE",
+   "effect": {
+    "kind": "reorder_top_cards",
+    "phase": "Prepare",
+    "count": 5
+   },
+   "description_zh": "准备阶段，你可以观看牌堆顶的若干张牌并调整顺序。",
+   "schema": "skill-ir/1"
+  },
+  {
+   "id": "tieqi",
+   "name_zh": "铁骑",
+   "type": "TRIGGER",
+   "timings": [
+    "CardUse"
+   ],
+   "frequency": "NONE",
+   "effect": {
+    "kind": "judge_to_disable_jink",
+    "judge_suit": "red"
+   },
+   "description_zh": "你使用【杀】指定目标后，可以判定；若为红色，目标不能使用【闪】。",
+   "schema": "skill-ir/1"
+  },
+  {
+   "id": "wushuang",
+   "name_zh": "无双",
+   "type": "LOCKED",
+   "timings": [
+    "CardUse",
+    "CardRespond"
+   ],
+   "frequency": "COMPULSORY",
+   "effect": {
+    "kind": "require_extra_response",
+    "cards": [
+     "slash",
+     "jink"
+    ]
+   },
+   "description_zh": "锁定技，你使用的【杀】需两张【闪】才能抵消；与你决斗时对方需两张【杀】。",
+   "schema": "skill-ir/1"
+  },
+  {
+   "id": "kongcheng",
+   "name_zh": "空城",
+   "type": "LOCKED",
+   "timings": [
+    "CardEffect"
+   ],
+   "frequency": "COMPULSORY",
+   "effect": {
+    "kind": "immune_slash_when_no_hand"
+   },
+   "description_zh": "锁定技，若你没有手牌，你不能成为【杀】或【决斗】的目标。",
+   "schema": "skill-ir/1"
   }
  ]
 }

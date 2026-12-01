@@ -14,7 +14,7 @@ def test_skill_ir_file_exists_and_loads():
     if not IR_PATH.exists():
         pytest.skip('技能 IR 尚未生成')
     skills = load_skills(IR_PATH)
-    assert len(skills) >= 20
+    assert len(skills) >= 26
     for skill_id in ('wusheng', 'longdan', 'qingguo', 'jijiu', 'paoxiao'):
         assert skill_id in skills, f'缺少基础技能 {skill_id}'
 
