@@ -6,6 +6,52 @@ CATEGORY = ref('event.payload.card_view.category')
 SLASH = ['杀', '火杀', '雷杀']
 
 PROGRAMS = {
+    # 志伏皇后 危鸾：每轮开始分配+1值到双方；总加值不等则各失去1点体力。
+    'zhi.fuhuanghou.weiluan': {
+        'listeners': [
+            {'stage': 'TURN_START', 'optional': True,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'WEILUAN'}]},
+            {'stage': 'DRAW_MODIFY', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('WEILUAN_DRAW'),
+             'effects': [{'op': 'EVENT_ADD', 'field': 'count', 'value': 1}]},
+        ],
+    },
+    # 志伏皇后 纾隤：限定技，令一名角色不能成为其他角色普通锦囊的目标。
+    'zhi.fuhuanghou.shuhui': {
+        'active': True, 'limited': True, 'limit': 1, 'limit_scope': 'MATCH',
+        'effects': [{'op': 'SHUHUI'}],
+    },
+    # 志伏皇后 祛僭：出牌阶段限一次，视为使用一张【杀】。
+    'zhi.fuhuanghou.qujian': {
+        'active': True, 'limit': 1, 'limit_scope': 'PHASE',
+        'effects': [{'op': 'QUJIAN'}],
+    },
+    # 志张角 众信：使用非装备牌结算后，令一名其他角色获得此牌并选择一项。
+    'zhi.zhangjiao.zhongxin': {
+        'listeners': [
+            {'stage': 'CARD_USE_END', 'optional': True,
+             'persistent_rule': True,
+             'when': expr('AND', expr('EQ', SOURCE, OWNER),
+                          expr('NE', CATEGORY, '装备牌')),
+             'effects': [{'op': 'ZHONGXIN'}]},
+        ],
+    },
+    # 志张角 天启：出牌阶段限一次，将目标手牌中本回合被使用过牌名的牌
+    # 置于其武将牌上，直到其下次受到伤害。
+    'zhi.zhangjiao.tianqi': {
+        'active': True, 'limit': 1, 'limit_scope': 'PHASE',
+        'effects': [{'op': 'TIANQI'}],
+        'listeners': [
+            {'stage': 'AFTER_DAMAGE', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'TIANQI_RETURN'}]},
+        ],
+    },
+
     # 志曹操 贰材（移志技）：昔——令体力小于你的角色回复值时+1；
     # 今——对手牌少于你的角色造成伤害时+1。使用牌结算后若已失去所有手牌，
     # 可令济时增加基本牌名、摸两张并移志。

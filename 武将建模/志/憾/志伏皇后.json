@@ -1,165 +1,18 @@
 {
-  "schema_version": "character-template/1.0",
+  "schema_version": "runtime-character/1.0",
   "template_id": "志/憾/志伏皇后",
-  "general_id": "zhi.伏皇后",
-  "display_name": "志伏皇后",
-  "package": "志",
-  "category": "憾",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "UNCOMPILED",
+  "general_id": "annual.志伏皇后",
+  "execution_status": "EXECUTABLE",
   "base_state": {
     "initial_hp": 3,
     "max_hp": 3,
     "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
     "gender": null,
-    "gender_evidence": null,
     "faction": null
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "志",
-      "sub": "憾",
-      "name": "志伏皇后",
-      "hp": 3,
-      "max": 3,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/志/憾/志伏皇后.txt",
-    "sha256": "22ed4009e9b7214f17e1cb770a368357f469cb324bac888de8ba5bd43625cdbe",
-    "raw_text": "志伏皇后\r\n\r\n【危鸾】 每轮开始时，你可以将摸牌阶段摸牌数、手牌上限、出杀次数、攻击范围的+1值分配至你和一名其他角色直到本轮结束。若你与其的总加值不相等，则各失去1点体力。\r\n【纾隤】 限定技，出牌阶段，你可以令一名角色不能成为其他角色使用普通锦囊牌的目标，直到其下次回复体力。你死亡后，其失去此效果。\r\n【祛僭】 出牌阶段限一次，你可以视为使用一张【杀】。若此【杀】造成伤害，你可以删除“危鸾”的一项效果，并令剩余所有效果的数值+1。\r\n",
-    "evidence_status": "user_supplied"
-  },
   "skills": [
-    {
-      "skill_id": "zhi.伏皇后.skill_1",
-      "name": "危鸾",
-      "source_text": "每轮开始时，你可以将摸牌阶段摸牌数、手牌上限、出杀次数、攻击范围的+1值分配至你和一名其他角色直到本轮结束。若你与其的总加值不相等，则各失去1点体力。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/志/憾/志伏皇后.txt",
-          "source_sha256": "22ed4009e9b7214f17e1cb770a368357f469cb324bac888de8ba5bd43625cdbe",
-          "line_start": 3
-        }
-      ],
-      "status": "UNCOMPILED",
-      "executable_ir": null,
-      "activation_type": null,
-      "timing": [],
-      "optional": null,
-      "priority": null,
-      "mechanism_candidates": [
-        "hp"
-      ],
-      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
-      "required_ir_fields": [
-        "activation",
-        "triggers",
-        "conditions",
-        "costs",
-        "targets",
-        "effects",
-        "usage_limits",
-        "duration",
-        "branches",
-        "choice_windows"
-      ],
-      "open_questions": [
-        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
-      ]
-    },
-    {
-      "skill_id": "zhi.伏皇后.skill_2",
-      "name": "纾隤",
-      "source_text": "限定技，出牌阶段，你可以令一名角色不能成为其他角色使用普通锦囊牌的目标，直到其下次回复体力。你死亡后，其失去此效果。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/志/憾/志伏皇后.txt",
-          "source_sha256": "22ed4009e9b7214f17e1cb770a368357f469cb324bac888de8ba5bd43625cdbe",
-          "line_start": 4
-        }
-      ],
-      "status": "UNCOMPILED",
-      "executable_ir": null,
-      "activation_type": null,
-      "timing": [],
-      "optional": null,
-      "priority": null,
-      "mechanism_candidates": [
-        "hp",
-        "response"
-      ],
-      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
-      "required_ir_fields": [
-        "activation",
-        "triggers",
-        "conditions",
-        "costs",
-        "targets",
-        "effects",
-        "usage_limits",
-        "duration",
-        "branches",
-        "choice_windows"
-      ],
-      "open_questions": [
-        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
-      ]
-    },
-    {
-      "skill_id": "zhi.伏皇后.skill_3",
-      "name": "祛僭",
-      "source_text": "出牌阶段限一次，你可以视为使用一张【杀】。若此【杀】造成伤害，你可以删除“危鸾”的一项效果，并令剩余所有效果的数值+1。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/志/憾/志伏皇后.txt",
-          "source_sha256": "22ed4009e9b7214f17e1cb770a368357f469cb324bac888de8ba5bd43625cdbe",
-          "line_start": 5
-        }
-      ],
-      "status": "UNCOMPILED",
-      "executable_ir": null,
-      "activation_type": null,
-      "timing": [],
-      "optional": null,
-      "priority": null,
-      "mechanism_candidates": [
-        "card_property",
-        "damage",
-        "response"
-      ],
-      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
-      "required_ir_fields": [
-        "activation",
-        "triggers",
-        "conditions",
-        "costs",
-        "targets",
-        "effects",
-        "usage_limits",
-        "duration",
-        "branches",
-        "choice_windows"
-      ],
-      "open_questions": [
-        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
-      ]
-    }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
-  }
+    {"skill_id":"annual.志伏皇后.skill_1","name":"危鸾","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"TURN_START"},{"event":"DRAW_MODIFY"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"TURN_START","optional":true,"persistent_rule":true,"when":{"op":"EQ","args":[1,1]},"effects":[{"op":"WEILUAN"}]},{"stage":"DRAW_MODIFY","optional":false,"persistent_rule":true,"when":{"op":"WEILUAN_DRAW","args":[]},"effects":[{"op":"EVENT_ADD","field":"count","value":1}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"TURN_START"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"DRAW_MODIFY"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
+    {"skill_id":"annual.志伏皇后.skill_2","name":"纾隤","status":"EXECUTABLE","skill_class":"LIMITED","activation_type":"LIMITED","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"}],"optional":true,"priority":0,"executable_ir":{"active":true,"limited":true,"limit":1,"limit_scope":"MATCH","effects":[{"op":"SHUHUI"}]},"event_branches":[{"branch_id":"B00","activation_type":"LIMITED","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW"],"bindings":{"effects":["effects"]},"usage_limit":{"count":1,"scope":"MATCH"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
+    {"skill_id":"annual.志伏皇后.skill_3","name":"祛僭","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"}],"optional":true,"priority":0,"executable_ir":{"active":true,"limit":1,"limit_scope":"PHASE","effects":[{"op":"QUJIAN"}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW"],"bindings":{"effects":["effects"]},"usage_limit":{"count":1,"scope":"PHASE"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
+  ]
 }

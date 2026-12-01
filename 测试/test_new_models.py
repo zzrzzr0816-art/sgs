@@ -2289,3 +2289,53 @@ def test_weiqi_marks_bound_cards():
                                                  {"cards": p2_hand[:1]}]})
     state = world.players["P1"].character.skill_state.get("zhi") or {}
     assert state.get("watch")
+
+
+ZHI_FUHUANGHOU = "志/憾/志伏皇后"
+ZHI_ZHANGJIAO = "志/憾/志张角"
+
+
+def test_round37_models_installed():
+    for tid, names in ((ZHI_FUHUANGHOU, ["危鸾", "纾隤", "祛僭"]),
+                       (ZHI_ZHANGJIAO, ["众信", "天启"])):
+        model = json.loads((ROOT / "武将建模" / (tid + ".source.json"))
+                           .read_text(encoding="utf-8"))
+        assert model["execution_status"] == "EXECUTABLE"
+        assert [s["name"] for s in model["skills"]] == names
+        for skill in model["skills"]:
+            assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_weiluan_allocates_and_avoids_loss_when_equal():
+    world = GameWorld([ZHI_FUHUANGHOU, "标/猛/黄盖", "标/猛/黄盖", "标/猛/黄盖"],
+                      strict=False, card_rules=False)
+    world.command("enable_standard_rules", player="P1")
+    world.command("start_match")
+    sid = _sid(world, "P1", "危鸾")
+    hp1 = world.players["P1"].hp
+    hp2 = world.players["P2"].hp
+    world.command("start_turn", player="P1",
+                  skill_choices={"P1:" + sid: [True, "P2", {"mode": 2}]})
+    state = world.players["P1"].character.skill_state.get("fuhuanghou") or {}
+    assert state.get("self_stats") and state.get("other_stats")
+    assert world.players["P1"].hp == hp1 and world.players["P2"].hp == hp2
+
+
+def test_zhongxin_gives_card_and_records():
+    world = setup(ZHI_ZHANGJIAO)
+    sid = _sid(world, "P1", "众信")
+    slash = next(uid for uid, c in world.cards.items()
+                 if c.printed_name == "杀")
+    world.command("move_cards", uids=[slash], zone="HAND", owner="P1")
+    world.command("use_card", player="P1", uid=slash, targets=["P2"],
+                  skill_choices={"P1:" + sid: [True, "P2"],
+                                 "P2:" + sid: [{"mode": 4}]})
+    while True:
+        pending = [x for x in world.response_windows if x.result is None]
+        if not pending:
+            break
+        world.command("respond", window_id=pending[0].window_id,
+                      skill_choices={"P1:" + sid: [True, "P2"],
+                                     "P2:" + sid: [{"mode": 4}]})
+    state = world.players["P1"].character.skill_state.get("zhi") or {}
+    assert state.get("zhongxin_records")

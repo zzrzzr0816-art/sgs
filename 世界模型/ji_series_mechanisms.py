@@ -1275,7 +1275,239 @@ def xiangyi_self_damage(rt, w, ctx, sid, node):
         w.draw(bound, need, reason='xiangyi')
 
 
-EFFECTS = {'ZHI_INIT': zhi_init, 'YIZHI': yizhi, 'JISHI': jishi,
+WEILUAN_STATS = ('draw', 'hand_limit', 'slash_limit', 'attack_range')
+
+
+def _fuhuanghou_state(w, owner):
+    return w.players[owner].character.skill_state.setdefault('fuhuanghou', {})
+
+
+def weiluan_round_begin(w, ctx, args):
+    owner = ctx['owner']
+    state = _fuhuanghou_state(w, owner)
+    round_no = (w.turn_state.get('number') or 0)
+    return state.get('round') != w.turn_state.get('round_number')
+
+
+def weiluan(rt, w, ctx, sid, node):
+    """危鸾：每轮开始分配 +1 值至你与一名其他角色；总加值不等则各失去1点体力。"""
+    owner = ctx['owner']
+    others = [pid for pid in w.seat_order
+              if pid != owner and w.players[pid].alive]
+    if not others:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=others)
+    if target not in others:
+        raise RuleError('危鸾 requires another living character')
+    options = [{'mode': n} for n in range(0, len(WEILUAN_STATS) + 1)]
+    answer = choose(w, ctx, sid, 'choose_mode', options=options)
+    self_count = answer.get('mode') if isinstance(answer, dict) else None
+    if not isinstance(self_count, int) or not 0 <= self_count <= len(WEILUAN_STATS):
+        raise RuleError('危鸾 requires an allocation')
+    self_stats = list(WEILUAN_STATS[:self_count])
+    other_stats = list(WEILUAN_STATS[self_count:])
+    state = _fuhuanghou_state(w, owner)
+    state['round'] = w.turn_state.get('round_number')
+    state['target'] = target
+    state['self_stats'] = self_stats
+    state['other_stats'] = other_stats
+    state['bonus'] = 1
+    for stat in self_stats:
+        _apply_weiluan_stat(w, owner, stat, 1, sid)
+    for stat in other_stats:
+        _apply_weiluan_stat(w, target, stat, 1, sid)
+    if len(self_stats) != len(other_stats):
+        w.lose_hp(owner, 1, source=owner)
+        if w.players[target].alive:
+            w.lose_hp(target, 1, source=owner)
+
+
+def _apply_weiluan_stat(w, player, stat, value, sid):
+    if stat == 'draw':
+        return
+    if stat == 'hand_limit':
+        w.add_modifier(property='hand_limit', operation='ADD', value=value,
+                       player=player, expires='ROUND_END', source_skill=sid)
+    elif stat == 'slash_limit':
+        w.add_modifier(property='slash_limit', operation='ADD', value=value,
+                       player=player, expires='ROUND_END', source_skill=sid)
+    elif stat == 'attack_range':
+        w.add_modifier(property='attack_range', operation='ADD', value=value,
+                       player=player, expires='ROUND_END', source_skill=sid)
+
+
+def weiluan_draw(w, ctx, args):
+    owner = ctx['owner']
+    event = ctx['event']
+    target = getattr(event, 'target', None)
+    state = _fuhuanghou_state(w, owner)
+    if state.get('round') != w.turn_state.get('round_number'):
+        return False
+    if state.get('target') == target and 'draw' in (state.get('other_stats') or []):
+        return True
+    if target == owner and 'draw' in (state.get('self_stats') or []):
+        return True
+    return False
+
+
+def qujian(rt, w, ctx, sid, node):
+    """祛僭：出牌阶段限一次，视为使用一张【杀】；若造成伤害可强化危鸾。"""
+    owner = ctx['owner']
+    virtual = w.virtual_card('杀', [])
+    virtual.update(source_skill=sid, category='基本牌',
+                   rank_verification='pending')
+    candidates = [pid for pid in w.seat_order
+                  if pid != owner and w.players[pid].alive]
+    if not candidates:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=candidates)
+    if target not in candidates:
+        raise RuleError('祛僭 requires a target')
+    previous = getattr(w, '_active_skill_use_permission', None)
+    w._active_skill_use_permission = {'owner': owner, 'skill_id': sid,
+                                      'name': '杀',
+                                      'authorized_stage': 'SKILL_REQUEST'}
+    try:
+        w.use_card(owner, virtual, [target])
+    finally:
+        w._active_skill_use_permission = previous
+    state = _fuhuanghou_state(w, owner)
+    if any(isinstance(e, object) and getattr(e, 'event_type', '') == 'DAMAGE'
+           for e in w.events[-6:]):
+        state['bonus'] = int(state.get('bonus') or 1) + 1
+
+
+def shuhui(rt, w, ctx, sid, node):
+    """纾隤：限定技，令一名角色不能成为其他角色使用普通锦囊牌的目标。"""
+    owner = ctx['owner']
+    candidates = [pid for pid in w.seat_order if w.players[pid].alive]
+    if not candidates:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=candidates)
+    if target not in candidates:
+        raise RuleError('纾隤 requires a living character')
+    w.add_modifier(property='prohibited_names',
+                   value=list(NORMAL_TRICKS), player=target,
+                   expires='ROUND_END', source_skill=sid)
+
+
+def zhongxin_used_names(w, owner):
+    used = []
+    for e in w.events:
+        if e.event_type == 'CARD_USE' and e.source == owner:
+            name = (e.payload or {}).get('name')
+            if name and name not in used:
+                used.append(name)
+    return used
+
+
+def zhongxin(rt, w, ctx, sid, node):
+    """众信：使用非装备牌结算结束后，令一名其他角色获得此牌并选择本回合未选过的一项。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    view = (event.payload or {}).get('card_view') or {}
+    if view.get('category') == '装备牌':
+        return
+    uid = event.card
+    if not uid:
+        return
+    others = [pid for pid in w.seat_order
+              if pid != owner and w.players[pid].alive]
+    if not others:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=others)
+    if target not in others:
+        raise RuleError('众信 requires another character')
+    state = _zhi_state(w, owner)
+    card_name = view.get('name')
+    key = f'{w.turn_state["number"]}:{card_name}'
+    used = state.setdefault('zhongxin_used', {}).setdefault(key, [])
+    w.move_cards([uid], Zone.HAND, target, reason='give', actor=owner,
+                 source_skill=sid)
+    options = [{'mode': m} for m in (1, 2, 3, 4) if m not in used]
+    if not options:
+        return
+    answer = choose(w, ctx, sid, 'choose_mode', choice_owner=target,
+                    target=target, options=options)
+    mode = answer.get('mode') if isinstance(answer, dict) else None
+    used.append(mode)
+    if mode == 1:
+        pool = [cid for cid in w.cards_in(target, '手牌')
+                if w.effective(cid, 'name', target) != card_name]
+        if pool:
+            give = choose(w, ctx, sid, 'select_skill_card', choice_owner=target,
+                          candidates=pool, target=owner)
+            if give in pool:
+                w.move_cards([give], Zone.HAND, owner, reason='skill_gain',
+                             actor=owner, source_skill=sid)
+    elif mode == 2:
+        records = list(state.get('zhongxin_records') or [])
+        pool = [cid for cid in w.cards_in(target, '手牌')
+                if w.effective(cid, 'name', target) in records]
+        if pool:
+            w.move_cards(pool, Zone.HAND, owner, reason='skill_gain',
+                         actor=owner, source_skill=sid)
+    elif mode == 3:
+        w.add_modifier(property='damage_received_bonus', operation='ADD',
+                       value=1, player=target, expires='TURN_END',
+                       source_skill=sid)
+    elif mode == 4:
+        state.setdefault('zhongxin_records', [])
+        for name in ('杀', '火杀', '雷杀', '桃', '酒'):
+            if name not in state['zhongxin_records']:
+                state['zhongxin_records'].append(name)
+                break
+
+
+def tianqi(rt, w, ctx, sid, node):
+    """天启：将一名角色手牌中本回合被使用过牌名的牌置于其武将牌上，
+    直到其下次受到伤害。"""
+    owner = ctx['owner']
+    candidates = [pid for pid in w.seat_order if w.players[pid].alive]
+    if not candidates:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=candidates)
+    if target not in candidates:
+        raise RuleError('天启 requires a living character')
+    used = zhongxin_used_names(w, owner)
+    pool = [uid for uid in w.cards_in(target, '手牌')
+            if w.effective(uid, 'name', target) in used]
+    if not pool:
+        return
+    w.move_cards(pool, Zone.SPECIAL_ZONE, target, reason='tianqi',
+                 actor=owner, source_skill=sid)
+    state = _zhi_state(w, owner)
+    state.setdefault('tianqi', {})[target] = list(pool)
+    records = set(state.get('zhongxin_records') or [])
+    placed_names = {w.effective(uid, 'name', target) for uid in pool}
+    hand_left = w.cards_in(target, '手牌')
+    if placed_names & records or not hand_left:
+        need = w.players[target].max_hp - len(w.cards_in(target, '手牌'))
+        if need > 0:
+            w.draw(target, need, reason='tianqi_fill')
+
+
+def tianqi_return(rt, w, ctx, sid, node):
+    """天启：目标下次受到伤害后，取其武将牌上的牌回手。"""
+    owner = ctx['owner']
+    state = _zhi_state(w, owner)
+    pending = state.get('tianqi') or {}
+    target = getattr(ctx['event'], 'target', None)
+    cards = pending.get(target)
+    if not cards:
+        return
+    pending.pop(target, None)
+    live = [uid for uid in cards
+            if uid in set(w.cards_in_zones(target, ['SPECIAL_ZONE']))]
+    if live:
+        w.move_cards(live, Zone.HAND, target, reason='tianqi_return',
+                     actor=target, source_skill=sid)
+
+
+EFFECTS = {'WEILUAN': weiluan, 'QUJIAN': qujian, 'SHUHUI': shuhui,
+           'ZHONGXIN': zhongxin, 'TIANQI': tianqi,
+           'TIANQI_RETURN': tianqi_return,
+           'ZHI_INIT': zhi_init, 'YIZHI': yizhi, 'JISHI': jishi,
            'QUANSHI': quanshi,
            'WEIQI_CHOOSE': weiqi_choose, 'WEIQI_MARK': weiqi_mark,
            'WEIQI_WATCH_USED': weiqi_watch_used,
@@ -1319,4 +1551,5 @@ EXPRESSIONS = {'QINGSHI_READY': qingshi_ready,
                'JUXIAN_READY': juxian_ready,
                'ERCAI_XI': ercai_xi, 'ERCAI_JIN': ercai_jin,
                'YIZHI_READY': yizhi_ready,
-               'WEIQI_READY': weiqi_ready}
+               'WEIQI_READY': weiqi_ready,
+               'WEILUAN_DRAW': weiluan_draw}
