@@ -17,6 +17,7 @@ import random
 from dataclasses import dataclass, field
 
 from .ir import CardDef, GeneralDef, load_assets
+from .skill_ir import CompiledSkill, compile_all
 
 BASIC = 'basic'
 TRICK = 'trick'
@@ -52,6 +53,7 @@ class Player:
     hand: list = field(default_factory=list)
     equipment: list = field(default_factory=list)
     alive: bool = True
+    skills: list = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return {'seat': self.seat, 'team': self.team, 'general': self.general.id,
@@ -84,6 +86,20 @@ class Game:
         self.deck: list[CardInstance] = []
         self.discard: list[CardInstance] = []
         self._build_deck()
+        self.skills_by_seat: dict[int, dict[str, CompiledSkill]] = {}
+        try:
+            compiled = compile_all()
+        except Exception:
+            compiled = {}
+        for player in self.players:
+            skills = {}
+            for skill_id in player.general.skills:
+                base = str(skill_id).rstrip('&')
+                if base in compiled:
+                    skills[base] = compiled[base]
+            self.skills_by_seat[player.seat] = skills
+            player.skills = list(skills)
+        self.slash_used_turn = 0
         self.turn = 0
         self.current = 1
         self.phase = 'DRAW'
@@ -172,6 +188,7 @@ class Game:
             self.current = self.current % 4 + 1
         player = self.player(self.current)
         self.turn += 1
+        self.slash_used_turn = 0
         self.phase = 'DRAW'
         for _ in range(2):
             card = self._draw_one()
@@ -197,6 +214,98 @@ class Game:
             self.start_turn()
 
     # ------------------------------------------------------------ actions
+    # ------------------------------------------------------------ skills
+    def grant_skill(self, seat: int, skill_id: str):
+        """测试/建模用：给某座位授予技能（IR 必须已编译）。"""
+        compiled = compile_all().get(skill_id)
+        if compiled is None:
+            raise RuleError(f'未知技能 IR: {skill_id}')
+        self.skills_by_seat.setdefault(seat, {})[skill_id] = compiled
+        player = self.player(seat)
+        if skill_id not in player.skills:
+            player.skills.append(skill_id)
+
+    def player_skill_kinds(self, seat: int) -> dict:
+        return {sid: skill.kind for sid, skill in
+                (self.skills_by_seat.get(seat) or {}).items()}
+
+    def _check_slash_limit(self, player: Player):
+        if 'paoxiao' in (self.skills_by_seat.get(player.seat) or {}):
+            return
+        if self.slash_used_turn >= 1:
+            raise RuleError('本回合出杀次数已用完（无咆哮）')
+
+    def convert_card(self, seat: int, card_id: str) -> str | None:
+        """按 VIEW_AS 技能把一张手牌转化为可使用的牌（返回转化目标卡 id）。"""
+        player = self.player(seat)
+        index = self.find_card(player, card_id)
+        if index < 0:
+            return None
+        card = player.hand[index]
+        card_def = self.assets.cards.get(card.card_id)
+        suit = card.suit
+        for skill in (self.skills_by_seat.get(seat) or {}).values():
+            if skill.kind != 'VIEW_AS':
+                continue
+            rule = skill.rule or {}
+            from_rule = rule.get('from_cards') or {}
+            allowed_suit = from_rule.get('suit', 'any')
+            if allowed_suit == 'red' and suit not in ('heart', 'diamond'):
+                continue
+            if allowed_suit == 'black' and suit not in ('spade', 'club'):
+                continue
+            if allowed_suit not in ('any', 'red', 'black') and suit != allowed_suit:
+                continue
+            names = from_rule.get('names')
+            if names and card.card_id not in names:
+                continue
+            as_card = rule.get('as_card')
+            if isinstance(as_card, list):
+                canonical = card_def.id if card_def else card.card_id
+                if canonical == 'slash':
+                    as_card = 'jink'
+                elif canonical == 'jink':
+                    as_card = 'slash'
+                elif len(as_card) == 1:
+                    as_card = as_card[0]
+                else:
+                    continue
+            if isinstance(as_card, str) and as_card:
+                return as_card
+        return None
+
+    def play_skill_card(self, seat: int, card_id: str,
+                        target_seat: int | None = None) -> dict:
+        """把一张手牌按 VIEW_AS 技能转化后使用（如红牌当杀）。"""
+        as_card = self.convert_card(seat, card_id)
+        if as_card is None:
+            raise RuleError(f'{card_id} 没有可用的转化技能')
+        if self.phase != 'PLAY' or self.current != seat:
+            raise RuleError('不是该玩家的出牌阶段')
+        player = self.player(seat)
+        index = self.find_card(player, card_id)
+        if index < 0:
+            raise RuleError(f'{seat} 号位手里没有 {card_id}')
+        if as_card == 'slash':
+            self._check_slash_limit(player)
+        card = player.hand.pop(index)
+        self.discard.append(card)
+        self._log({'event': 'play', 'seat': seat, 'card': card.to_dict(),
+                   'as_card': as_card, 'target': target_seat, 'skill': True})
+        if as_card == 'slash':
+            if target_seat is None:
+                raise RuleError('杀需要目标')
+            self._resolve_slash(player, self.player(target_seat))
+        elif as_card == 'peach':
+            player.hp = min(player.max_hp, player.hp + 1)
+            self._log({'event': 'heal', 'seat': seat, 'hp': player.hp})
+        elif as_card == 'jink':
+            raise RuleError('闪只能用于响应，不能主动使用')
+        else:
+            raise RuleError(f'暂不支持转化目标 {as_card}')
+        self._check_death()
+        return {'ok': True, 'as_card': as_card, 'digest': self.digest()}
+
     def find_card(self, player: Player, card_id: str) -> int:
         for index, card in enumerate(player.hand):
             if card.card_id == card_id:
@@ -210,6 +319,8 @@ class Game:
         index = self.find_card(player, card_id)
         if index < 0:
             raise RuleError(f'{seat} 号位手里没有 {card_id}')
+        if card_id == 'slash':
+            self._check_slash_limit(player)
         card = player.hand.pop(index)
         self.discard.append(card)
         self._log({'event': 'play', 'seat': seat, 'card': card.to_dict(),
@@ -217,6 +328,7 @@ class Game:
         if card_id == 'slash':
             if target_seat is None:
                 raise RuleError('杀需要目标')
+            self.slash_used_turn += 1
             self._resolve_slash(player, self.player(target_seat))
         elif card_id == 'peach':
             player.hp = min(player.max_hp, player.hp + 1)

@@ -59,6 +59,88 @@
    "frequency": "COMPULSORY",
    "effect": {"kind": "remove_slash_use_limit"},
    "description_zh": "锁定技，你使用【杀】无次数限制。"
+  },
+  {
+   "id": "jianxiong",
+   "name_zh": "奸雄",
+   "type": "TRIGGER",
+   "timings": ["Damaged"],
+   "frequency": "ONCE_PER_TURN",
+   "effect": {"kind": "gain_damage_source_cards"},
+   "description_zh": "当你受到伤害后，你可以获得对你造成伤害的牌。"
+  },
+  {
+   "id": "fankui",
+   "name_zh": "反馈",
+   "type": "TRIGGER",
+   "timings": ["Damaged"],
+   "frequency": "ONCE_PER_TURN",
+   "effect": {"kind": "gain_one_card_from_damage_source",
+              "target": "damage_source", "zone": "hej"},
+   "description_zh": "当你受到伤害后，你可以获得伤害来源的一张牌。"
+  },
+  {
+   "id": "yiji",
+   "name_zh": "遗计",
+   "type": "TRIGGER",
+   "timings": ["Damaged"],
+   "frequency": "NONE",
+   "effect": {"kind": "draw_then_distribute", "draw": 2, "per_damage": true},
+   "description_zh": "当你受到1点伤害后，你可以摸两张牌并分配。"
+  },
+  {
+   "id": "guicai",
+   "name_zh": "鬼才",
+   "type": "TRIGGER",
+   "timings": ["Retrial"],
+   "frequency": "NONE",
+   "effect": {"kind": "replace_judge_card", "zone": "hand"},
+   "description_zh": "一名角色的判定牌生效前，你可以打出一张牌代替之。"
+  },
+  {
+   "id": "ganglie",
+   "name_zh": "刚烈",
+   "type": "TRIGGER",
+   "timings": ["Damaged"],
+   "frequency": "NONE",
+   "effect": {"kind": "judge_then_punish_damage_source", "damage": 1},
+   "description_zh": "当你受到伤害后，你可以进行判定，若结果不为红桃则伤害来源受到1点伤害或弃两张牌。"
+  },
+  {
+   "id": "luoshen",
+   "name_zh": "洛神",
+   "type": "TRIGGER",
+   "timings": ["PhaseStart"],
+   "frequency": "COMPULSORY",
+   "effect": {"kind": "judge_repeatedly_gain_black", "phase": "Prepare"},
+   "description_zh": "准备阶段，你可以进行判定，若为黑色则获得之并重复。"
+  },
+  {
+   "id": "luoyi",
+   "name_zh": "裸衣",
+   "type": "TRIGGER",
+   "timings": ["DrawNCards", "DamageInflicted"],
+   "frequency": "ONCE_PER_TURN",
+   "effect": {"kind": "draw_less_damage_more", "draw_delta": -1, "damage_bonus": 1},
+   "description_zh": "摸牌阶段少摸一张；本回合使用杀/决斗造成伤害+1。"
+  },
+  {
+   "id": "jieming",
+   "name_zh": "节命",
+   "type": "TRIGGER",
+   "timings": ["Damaged"],
+   "frequency": "NONE",
+   "effect": {"kind": "draw_to_hp_limit_for_other", "draw_to": "target_max_hp"},
+   "description_zh": "当你受到伤害后，你可以令一名角色将手牌补至其体力上限。"
+  },
+  {
+   "id": "qianxun",
+   "name_zh": "谦逊",
+   "type": "LOCKED",
+   "timings": ["CardEffect"],
+   "frequency": "COMPULSORY",
+   "effect": {"kind": "immune_snatch_and_dismantle"},
+   "description_zh": "锁定技，你不能成为顺手牵羊和过河拆桥的目标。"
   }
  ]
 }

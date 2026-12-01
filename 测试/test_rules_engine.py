@@ -1,5 +1,7 @@
 """自研规则引擎 Phase 2 测试：IR 加载 + 确定性 + 基本规则正确性。"""
 from sgs_rules.ir import load_assets
+import pytest
+
 from sgs_rules.engine import CardInstance, Game, RuleError
 
 
@@ -110,3 +112,66 @@ def test_illegal_action_is_recorded_not_crash():
         assert '出牌阶段' in str(error)
     else:
         raise AssertionError('应当拒绝非当前玩家出牌')
+
+
+def _game_with_skill(skill_id: str, seed=21):
+    game = _fixed_game(seed=seed)
+    game.grant_skill(1, skill_id)
+    game.phase = 'PLAY'
+    game.current = 1
+    return game
+
+
+def test_wusheng_red_card_as_slash():
+    game = _game_with_skill('wusheng')
+    attacker = game.player(1)
+    target = game.player(2)
+    attacker.hand = [CardInstance('peach', 'heart', 6)]
+    target.hand = []
+    hp_before = target.hp
+    assert game.convert_card(1, 'peach') == 'slash'
+    game.play_skill_card(1, 'peach', 2)
+    assert target.hp == hp_before - 1
+
+
+def test_qingguo_black_card_converts_to_jink():
+    game = _game_with_skill('qingguo')
+    game.player(1).hand = [CardInstance('slash', 'spade', 5)]
+    assert game.convert_card(1, 'slash') == 'jink'
+
+
+def test_longdan_swaps_slash_and_jink():
+    game = _game_with_skill('longdan')
+    attacker = game.player(1)
+    target = game.player(2)
+    attacker.hand = [CardInstance('jink', 'heart', 4)]
+    target.hand = []
+    assert game.convert_card(1, 'jink') == 'slash'
+    hp_before = target.hp
+    game.play_skill_card(1, 'jink', 2)
+    assert target.hp == hp_before - 1
+
+
+def test_paoxiao_allows_two_slashes():
+    game = _game_with_skill('paoxiao')
+    attacker = game.player(1)
+    target = game.player(2)
+    target.hand = []
+    attacker.hand = [CardInstance('slash', 'spade', 3),
+                     CardInstance('slash', 'spade', 4)]
+    game.play_card(1, 'slash', 2)
+    game.play_card(1, 'slash', 2)
+    assert target.hp == target.max_hp - 2
+
+
+def test_without_paoxiao_second_slash_rejected():
+    game = _fixed_game(seed=23)
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    attacker.hand = [CardInstance('slash', 'spade', 3),
+                     CardInstance('slash', 'spade', 4)]
+    game.player(2).hand = []
+    game.play_card(1, 'slash', 2)
+    with pytest.raises(RuleError):
+        game.play_card(1, 'slash', 2)

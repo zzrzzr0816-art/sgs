@@ -23,7 +23,8 @@ IR_VERSION = 'skill-ir/1'
 STANDARD_TIMINGS = {
     'GameStart', 'RoundStart', 'TurnStart', 'PhaseStart', 'PhaseEnd', 'TurnEnd',
     'CardUse', 'CardRespond', 'CardEffect', 'DamageInflicted', 'Damaged',
-    'CardsMove', 'CardLost', 'HpChanged', 'Death',
+    'CardsMove', 'CardLost', 'HpChanged', 'Death', 'Retrial', 'DrawNCards',
+    'CardUsing', 'JudgeFinish',
 }
 SKILL_TYPES = {'VIEW_AS', 'ACTIVE', 'TRIGGER', 'LOCKED'}
 FREQUENCIES = {'ONCE_PER_TURN', 'ONCE_PER_ROUND', 'LIMITED', 'COMPULSORY', 'NONE'}
@@ -71,8 +72,11 @@ class SkillIR:
                     errors.append('view_as 规则不完整')
                 if not view.get('as_card') and not view.get('from_cards'):
                     errors.append('view_as 规则不完整')
-        if self.type == 'LOCKED' and not self.effect:
-            errors.append('LOCKED 技能必须有 effect')
+        if self.type in ('LOCKED', 'TRIGGER'):
+            if not isinstance(self.effect, dict) or not self.effect.get('kind'):
+                errors.append(f'{self.type} 技能必须有 effect.kind')
+        if self.type == 'TRIGGER' and not self.timings:
+            errors.append('TRIGGER 技能必须有 timings')
         return errors
 
     def to_dict(self) -> dict:
@@ -117,6 +121,9 @@ class SkillCompiler:
             return CompiledSkill(ir=ir, kind='VIEW_AS', rule=dict(ir.view_as or {}))
         if ir.type == 'LOCKED':
             return CompiledSkill(ir=ir, kind='LOCKED', rule=dict(ir.effect or {}))
+        if ir.type == 'TRIGGER':
+            # TRIGGER 先编译为可校验的规则元数据，运行时挂接在后续阶段实现。
+            return CompiledSkill(ir=ir, kind='TRIGGER', rule=dict(ir.effect or {}))
         raise SkillIRError(f'暂不支持编译技能类型 {ir.type}')
 
 

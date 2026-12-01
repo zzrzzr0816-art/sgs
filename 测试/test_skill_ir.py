@@ -14,7 +14,7 @@ def test_skill_ir_file_exists_and_loads():
     if not IR_PATH.exists():
         pytest.skip('技能 IR 尚未生成')
     skills = load_skills(IR_PATH)
-    assert len(skills) >= 5
+    assert len(skills) >= 14
     for skill_id in ('wusheng', 'longdan', 'qingguo', 'jijiu', 'paoxiao'):
         assert skill_id in skills, f'缺少基础技能 {skill_id}'
 
@@ -24,7 +24,7 @@ def test_every_skill_validates_and_compiles():
     compiled = compile_all(IR_PATH)
     assert set(compiled) == set(skills)
     for skill_id, skill in compiled.items():
-        assert skill.kind in ('VIEW_AS', 'LOCKED')
+        assert skill.kind in ('VIEW_AS', 'LOCKED', 'TRIGGER')
         assert skill.ir.validate() == []
 
 
