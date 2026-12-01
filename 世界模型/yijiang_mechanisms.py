@@ -1222,6 +1222,72 @@ def zongshi(rt, w, ctx, sid, node):
                          actor=owner, source_skill=sid)
 
 
+def _liufeng_state(w, owner):
+    return w.players[owner].character.skill_state.setdefault('liufeng', {})
+
+
+def xiansi(rt, w, ctx, sid, node):
+    """陷嗣：准备阶段将至多两名角色各一张牌置于武将牌上称为“逆”。"""
+    owner = ctx['owner']
+    others = [pid for pid in w.seat_order
+              if pid != owner and w.players[pid].alive]
+    if not others:
+        return
+    state = _liufeng_state(w, owner)
+    zoned = set(w.cards_in_zones(owner, ['SPECIAL_ZONE']))
+    state['ni'] = [uid for uid in (state.get('ni') or []) if uid in zoned]
+    picked = []
+    for _ in range(2):
+        pool = [pid for pid in others if pid not in picked
+                and w.cards_in_zones(pid, ['HAND', 'EQUIPMENT', 'JUDGE'])]
+        if not pool:
+            break
+        options = [{'target': pid} for pid in pool] + [{'target': None}]
+        answer = choose(w, ctx, sid, 'choose_mode', options=options)
+        target = answer.get('target') if isinstance(answer, dict) else None
+        if target is None:
+            break
+        cards = w.cards_in_zones(target, ['HAND', 'EQUIPMENT', 'JUDGE'])
+        if not cards:
+            continue
+        uid = choose(w, ctx, sid, 'select_skill_card', candidates=cards,
+                     target=target)
+        if uid not in cards:
+            raise RuleError('陷嗣 requires one card of the target')
+        w.move_cards([uid], Zone.SPECIAL_ZONE, owner, reason='xiansi',
+                     actor=owner, source_skill=sid)
+        state.setdefault('ni', []).append(uid)
+        picked.append(target)
+
+
+def xiansi_ready(w, ctx, args):
+    owner = ctx['owner']
+    event = ctx['event']
+    view = (event.payload or {}).get('card_view') or {}
+    if view.get('name') not in ('杀', '火杀', '雷杀'):
+        return False
+    if getattr(event, 'target', None) != owner:
+        return False
+    state = _liufeng_state(w, owner)
+    zoned = set(w.cards_in_zones(owner, ['SPECIAL_ZONE']))
+    return len([uid for uid in (state.get('ni') or []) if uid in zoned]) >= 2
+
+
+def xiansi_yi(rt, w, ctx, sid, node):
+    """陷嗣：移去两张“逆”，视为该【杀】对你已使用/对你无效（近似）。"""
+    owner = ctx['owner']
+    state = _liufeng_state(w, owner)
+    zoned = set(w.cards_in_zones(owner, ['SPECIAL_ZONE']))
+    ni = [uid for uid in (state.get('ni') or []) if uid in zoned]
+    if len(ni) < 2:
+        return
+    used = ni[:2]
+    w.move_cards(used, Zone.DISCARD_PILE, None, reason='discard',
+                 actor=owner, source_skill=sid)
+    state['ni'] = [uid for uid in ni if uid not in used]
+    ctx['event'].payload['effect_nullified'] = True
+
+
 def _zhongyao_state(w, owner):
     return w.players[owner].character.skill_state.setdefault('zhongyao', {})
 
@@ -1349,7 +1415,8 @@ EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base,
            'JIANYING_TRACK': jianying_track, 'JIANYING_SUIT': jianying_suit,
            'JIANYING_APPLY': jianying_apply, 'SHIBEI': shibei,
            'QIAOSHUO': qiaoshuo, 'QIAOSHUO_PROHIBIT': qiaoshuo_prohibit,
-           'ZONGSHI': zongshi, 'ZUODING': zuoding,
+           'ZONGSHI': zongshi, 'XIANSI': xiansi, 'XIANSI_YI': xiansi_yi,
+           'ZUODING': zuoding,
            'ZUODING_MARK': zuoding_mark_damage,
            'HUOMO_TRACK': huomo_track, 'HUOMO': huomo}
 EXPRESSIONS = {'ANY_OTHER_NO_HAND': any_other_no_hand,
@@ -1358,6 +1425,7 @@ EXPRESSIONS = {'ANY_OTHER_NO_HAND': any_other_no_hand,
                'ZONGSHI_HAND_BONUS': zongshi_hand_bonus,
                'ZONGSHI_SLASH_BONUS': zongshi_slash_bonus,
                'JIGONG_ACTIVE': jigong_active,
+               'XIANSI_READY': xiansi_ready,
                'ZUODING_READY': zuoding_ready,
                'ZHANJUE_READY': zhanjue_ready,
                'QINWANG_WINDOW': qinwang_window,

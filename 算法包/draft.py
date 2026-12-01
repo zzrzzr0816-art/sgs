@@ -33,7 +33,7 @@ def general_score(seat: int, tags=None, quality=None) -> float:
     weights = SEAT_WEIGHTS.get(seat, {})
     role = sum(weight * tags.get(tag, 0.0) * quality.get(tag, 0.5)
                for tag, weight in weights.items())
-    power = 1.0 * sum(tags.get(tag, 0.0) * quality.get(tag, 0.5) for tag in tags)
+    power = 0.6 * sum(tags.get(tag, 0.0) * quality.get(tag, 0.5) for tag in tags)
     return round(role + power, 2)
 
 

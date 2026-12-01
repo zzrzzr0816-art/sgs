@@ -1504,7 +1504,320 @@ def tianqi_return(rt, w, ctx, sid, node):
                      actor=target, source_skill=sid)
 
 
-EFFECTS = {'WEILUAN': weiluan, 'QUJIAN': qujian, 'SHUHUI': shuhui,
+def _sunquan_state(w, owner):
+    return w.players[owner].character.skill_state.setdefault('sunquan', {})
+
+
+def chengfan(rt, w, ctx, sid, node):
+    """承帆：摸牌阶段多摸一张，且改为获得等量张点数10~J的牌。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    state = _sunquan_state(w, owner)
+    bonus = int(state.get('chengfan_bonus') or 0)
+    low, high = 10, 13 + bonus
+    need = 3 + bonus
+    event.payload['count'] = 0
+    gained = 0
+    for uid in list(w.zones[('DRAW_PILE', None, None)]):
+        if gained >= need:
+            break
+        rank = int(w.effective(uid, 'rank', owner) or 0)
+        if low <= rank <= high:
+            w.move_cards([uid], Zone.HAND, owner, reason='draw',
+                         actor=owner, source_skill=sid)
+            gained += 1
+    if gained < need:
+        for uid in list(w.zones[('DISCARD_PILE', None, None)]):
+            if gained >= need:
+                break
+            rank = int(w.effective(uid, 'rank', owner) or 0)
+            if low <= rank <= high:
+                w.move_cards([uid], Zone.HAND, owner, reason='draw',
+                             actor=owner, source_skill=sid)
+                gained += 1
+    if gained < need and w.players[owner].alive:
+        w.draw(owner, need - gained, reason='chengfan_fallback')
+
+
+def zhenxian(rt, w, ctx, sid, node):
+    """镇舷：出牌阶段限三次，重铸一张牌（点数不可与本次阶段已重铸重复）。"""
+    owner = ctx['owner']
+    cards = list(ctx['args'].get('cards') or [])
+    if len(cards) != 1:
+        raise RuleError('镇舷 requires one card')
+    uid = cards[0]
+    rank = int(w.effective(uid, 'rank', owner) or 0)
+    state = _sunquan_state(w, owner)
+    if state.get('phase') != w.phase_state.get('number'):
+        state['phase'] = w.phase_state.get('number')
+        state['ranks'] = []
+        state['last_rank'] = None
+    if rank in (state.get('ranks') or []):
+        raise RuleError('镇舷 cannot reforge the same rank twice')
+    adjacent = state.get('last_rank') is not None and abs(rank - state['last_rank']) == 1
+    state['ranks'] = list(state.get('ranks') or []) + [rank]
+    state['last_rank'] = rank
+    w.move_cards([uid], Zone.DISCARD_PILE, None, reason='reforge',
+                 actor=owner, source_skill=sid)
+    w.draw(owner, 1, reason='zhenxian')
+    if not adjacent:
+        return
+    others = [pid for pid in w.seat_order
+              if pid != owner and w.players[pid].alive]
+    if not others:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=others)
+    if target not in others:
+        raise RuleError('镇舷 requires another character')
+    pool = w.cards_in_zones(target, ['HAND', 'EQUIPMENT', 'JUDGE'])
+    if not pool:
+        return
+    pick = choose(w, ctx, sid, 'select_skill_card', candidates=pool,
+                  target=target)
+    if pick not in pool:
+        raise RuleError('镇舷 requires one card of the target')
+    w.move_cards([pick], Zone.HAND, owner, reason='skill_gain',
+                 actor=owner, source_skill=sid)
+
+
+def lihai(rt, w, ctx, sid, node):
+    """犁海：出牌阶段结束时，若装备数为全场最多，承帆区间与摸牌数+1。"""
+    owner = ctx['owner']
+    equip = len(w.cards_in(owner, '装备区的牌'))
+    others = [len(w.cards_in(pid, '装备区的牌')) for pid in w.players
+              if pid != owner]
+    if equip <= 0 or (others and equip < max(others)):
+        return
+    state = _sunquan_state(w, owner)
+    state['chengfan_bonus'] = int(state.get('chengfan_bonus') or 0) + 1
+
+
+def lihai_discard_to_draw(rt, w, ctx, sid, node):
+    """犁海：下个弃牌阶段改为摸牌阶段（近似：跳过弃牌并摸等量牌）。"""
+    owner = ctx['owner']
+    state = _sunquan_state(w, owner)
+    if state.get('discard_to_draw') != w.phase_state.get('number'):
+        return
+    w.skip_current_phase(owner, skill=sid)
+    w.draw(owner, 2, reason='lihai')
+
+
+def lihai_mark(rt, w, ctx, sid, node):
+    owner = ctx['owner']
+    state = _sunquan_state(w, owner)
+    state['discard_to_draw'] = w.phase_state.get('number') + 1
+
+
+def _xushi_state(w, owner):
+    return w.players[owner].character.skill_state.setdefault('xushi', {})
+
+
+def liaochou(rt, w, ctx, sid, node):
+    """勠仇：受到伤害后，从本轮未选过的项中选一项（X=本轮发动次数含本次）。"""
+    owner = ctx['owner']
+    state = _xushi_state(w, owner)
+    round_no = w.turn_state.get('round_number')
+    if state.get('round') != round_no:
+        state['round'] = round_no
+        state['count'] = 0
+        state['used'] = []
+    state['count'] = int(state.get('count') or 0) + 1
+    x = state['count']
+    used = state.setdefault('used', [])
+    options = [{'mode': m} for m in (1, 2, 3) if m not in used]
+    if not options:
+        return
+    answer = choose(w, ctx, sid, 'choose_mode', options=options)
+    mode = answer.get('mode') if isinstance(answer, dict) else None
+    if mode not in (1, 2, 3):
+        raise RuleError('勠仇 requires an option')
+    used.append(mode)
+    if mode == 1:
+        others = [pid for pid in w.seat_order
+                  if pid != owner and w.players[pid].alive][:x]
+        w.set_chained(owner, True)
+        for pid in others:
+            w.set_chained(pid, True)
+    elif mode == 2:
+        chained = [pid for pid in w.players
+                   if w.players[pid].chained and w.players[pid].alive]
+        w.draw(owner, x + 1, reason='liaochou')
+        for pid in chained:
+            if pid != owner:
+                w.draw(pid, x + 1, reason='liaochou')
+    else:
+        state['slash_bonus'] = x
+
+
+def liaochou_slash_bonus(w, ctx, args):
+    owner = ctx['owner']
+    state = _xushi_state(w, owner)
+    if not state.get('slash_bonus'):
+        return False
+    event = ctx['event']
+    if getattr(event, 'source', None) != owner:
+        return False
+    view = (event.payload or {}).get('card_view') or {}
+    return view.get('name') in ('杀', '火杀', '雷杀')
+
+
+def liaochou_apply(rt, w, ctx, sid, node):
+    owner = ctx['owner']
+    state = _xushi_state(w, owner)
+    bonus = int(state.get('slash_bonus') or 0)
+    state['slash_bonus'] = 0
+    if bonus:
+        ctx['event'].payload['amount'] = int(ctx['event'].payload.get('amount') or 1) + bonus
+
+
+def shizhu_ready(w, ctx, args):
+    owner = ctx['owner']
+    return w.players[owner].hp < w.players[owner].max_hp
+
+
+def shizhu(rt, w, ctx, sid, node):
+    """誓诛：准备阶段若已受伤（或濒死时），回复1点体力并选择未执行过的一项。"""
+    owner = ctx['owner']
+    state = _xushi_state(w, owner)
+    w.recover(owner, 1, source=owner)
+    done = state.setdefault('shizhu_done', [])
+    options = [{'mode': m} for m in (1, 2) if m not in done]
+    if not options:
+        return
+    answer = choose(w, ctx, sid, 'choose_mode', options=options)
+    mode = answer.get('mode') if isinstance(answer, dict) else None
+    done.append(mode)
+    if mode == 1:
+        state['liaochou_play'] = True
+    elif mode == 2:
+        w.add_modifier(property='slash_extra_target_count', operation='ADD',
+                       value=1, player=owner, expires='PERMANENT',
+                       source_skill=sid)
+
+
+def _zhushixing_state(w, owner):
+    return w.players[owner].character.skill_state.setdefault('zhushixing', {})
+
+
+def _prev_alive(w, pid):
+    order = [p for p in w.seat_order if w.players[p].alive]
+    if pid not in order or len(order) < 2:
+        return None
+    idx = order.index(pid)
+    return order[(idx - 1) % len(order)]
+
+
+def xunjing(rt, w, ctx, sid, node):
+    """寻经：观看牌堆顶一张，令上家交一张牌；花色不同可继续上家；结算后若
+    获得过同花色牌，将X张手牌交给一名其他角色。"""
+    owner = ctx['owner']
+    pile = w.zones[('DRAW_PILE', None, None)]
+    if not pile:
+        return
+    viewed = pile[0]
+    view = w._new('PRIVATE_VIEW', source=owner,
+                  payload={'cards': [viewed], 'visible_to': [owner]}, skill=sid)
+    w._stage(view, 'PRIVATE_VIEW')
+    w._end(view)
+    suit = w.effective(viewed, 'suit', owner)
+    gained_same = 0
+    giver = _prev_alive(w, owner)
+    while giver is not None:
+        hand = list(w.cards_in(giver, '手牌'))
+        if not hand:
+            break
+        uid = choose(w, ctx, sid, 'select_skill_card', choice_owner=giver,
+                     candidates=hand, target=owner)
+        if uid not in hand:
+            raise RuleError('寻经 requires one card from the upstream player')
+        card_suit = w.effective(uid, 'suit', giver)
+        w.move_cards([uid], Zone.HAND, owner, reason='skill_gain',
+                     actor=owner, source_skill=sid)
+        if card_suit == suit:
+            gained_same += 1
+            break
+        giver = _prev_alive(w, giver)
+    if gained_same <= 0:
+        return
+    others = [pid for pid in w.seat_order
+              if pid != owner and w.players[pid].alive]
+    if not others:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=others)
+    if target not in others:
+        raise RuleError('寻经 requires another character')
+    hand = list(w.cards_in(owner, '手牌'))
+    count = min(gained_same, len(hand))
+    if count <= 0:
+        return
+    picked = choose(w, ctx, sid, 'select_cards', candidates=hand,
+                    min=count, max=count)
+    cards = picked.get('cards') if isinstance(picked, dict) else None
+    if not isinstance(cards, list) or len(cards) != count or not set(cards) <= set(hand):
+        raise RuleError('寻经 requires giving X hand cards')
+    w.move_cards(cards, Zone.HAND, target, reason='give', actor=owner,
+                 source_skill=sid)
+
+
+def qiusuo(rt, w, ctx, sid, node):
+    """求索：首个回合开始获得一张点数为2的非装备牌。"""
+    owner = ctx['owner']
+    state = _zhushixing_state(w, owner)
+    if state.get('qiusuo_started'):
+        return
+    state['qiusuo_started'] = True
+    uid = _find_qiusuo_card(w, owner, 2)
+    if uid:
+        w.move_cards([uid], Zone.HAND, owner, reason='skill_gain',
+                     actor=owner, source_skill=sid)
+        state['qiusuo_card'] = uid
+
+
+def _find_qiusuo_card(w, owner, rank):
+    for zone in (('DRAW_PILE', None, None), ('DISCARD_PILE', None, None)):
+        for uid in list(w.zones[zone]):
+            if int(w.effective(uid, 'rank', owner) or 0) != rank:
+                continue
+            if w.effective(uid, 'category', owner) in (
+                    '武器', '防具', '坐骑（-1）', '坐骑（+1）'):
+                continue
+            return uid
+    return None
+
+
+def qiusuo_watch(rt, w, ctx, sid, node):
+    """求索：失去此牌时获得一张点数+1的非装备牌（连续追踪）。"""
+    owner = ctx['owner']
+    state = _zhushixing_state(w, owner)
+    tracked = state.get('qiusuo_card')
+    if not tracked:
+        return
+    payload = ctx['event'].payload or {}
+    moved = list(payload.get('cards') or [])
+    if tracked not in moved:
+        return
+    state['qiusuo_card'] = None
+    rank = int(w.effective(tracked, 'rank', owner) or 0) + 1
+    if rank > 13:
+        return
+    uid = _find_qiusuo_card(w, owner, rank)
+    if uid:
+        w.move_cards([uid], Zone.HAND, owner, reason='skill_gain',
+                     actor=owner, source_skill=sid)
+        state['qiusuo_card'] = uid
+        state['qiusuo_count'] = int(state.get('qiusuo_count') or 0) + 1
+    else:
+        w.add_modifier(property='hand_limit', value=None, player=owner,
+                       expires='TURN_END', source_skill=sid)
+
+
+EFFECTS = {'XUNJING': xunjing, 'QIUSUO': qiusuo,
+           'QIUSUO_WATCH': qiusuo_watch,
+           'CHENGFAN': chengfan, 'ZHENXIAN': zhenxian,
+           'LIHAI': lihai, 'LIHAI_SKIP': lihai_discard_to_draw,
+           'LIHAI_MARK': lihai_mark, 'LIAOCHOU': liaochou,
+           'LIAOCHOU_APPLY': liaochou_apply, 'SHIZHU': shizhu,
+           'WEILUAN': weiluan, 'QUJIAN': qujian, 'SHUHUI': shuhui,
            'ZHONGXIN': zhongxin, 'TIANQI': tianqi,
            'TIANQI_RETURN': tianqi_return,
            'ZHI_INIT': zhi_init, 'YIZHI': yizhi, 'JISHI': jishi,
@@ -1552,4 +1865,6 @@ EXPRESSIONS = {'QINGSHI_READY': qingshi_ready,
                'ERCAI_XI': ercai_xi, 'ERCAI_JIN': ercai_jin,
                'YIZHI_READY': yizhi_ready,
                'WEIQI_READY': weiqi_ready,
-               'WEILUAN_DRAW': weiluan_draw}
+               'WEILUAN_DRAW': weiluan_draw,
+               'LIAOCHOU_BONUS': liaochou_slash_bonus,
+               'SHIZHU_READY': shizhu_ready}

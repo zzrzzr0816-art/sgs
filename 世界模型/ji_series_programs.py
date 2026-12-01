@@ -6,6 +6,81 @@ CATEGORY = ref('event.payload.card_view.category')
 SLASH = ['杀', '火杀', '雷杀']
 
 PROGRAMS = {
+    # 志朱士行 寻经：出牌阶段限一次，观看牌堆顶一张并沿上家链索牌，
+    # 若获得同花色牌则交X张手牌给一名其他角色。
+    'zhi.zhushixing.xunjing': {
+        'active': True, 'limit': 1, 'limit_scope': 'PHASE',
+        'effects': [{'op': 'XUNJING'}],
+    },
+    # 志朱士行 求索：首个回合开始获得点数为2的非装备牌，失去时追踪+1点数。
+    'zhi.zhushixing.qiusuo': {
+        'listeners': [
+            {'stage': 'TURN_START', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', {'ref': 'world.turn_state.actor'}, OWNER),
+             'effects': [{'op': 'QIUSUO'}]},
+            {'stage': 'AFTER_CARD_MOVE', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'QIUSUO_WATCH'}]},
+        ],
+    },
+
+    # 志孙权 承帆：锁定技，摸牌阶段改为获得等量张点数10~J的牌（+1张）。
+    'zhi.sunquan.chengfan': {
+        'listeners': [
+            {'stage': 'DRAW_MODIFY', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('AND', expr('EQ', TARGET, OWNER),
+                          expr('EQ', {'ref': 'event.payload.reason'},
+                               'phase_draw')),
+             'effects': [{'op': 'CHENGFAN'}]},
+        ],
+        'queries': [{'property': 'slash_limit', 'operation': 'SET',
+                     'value': None}],
+    },
+    # 志孙权 镇舷：出牌阶段限三次重铸一张牌（同点数不可重复）。
+    'zhi.sunquan.zhenxian': {
+        'active': True, 'limit': 3, 'limit_scope': 'PHASE',
+        'cards': {'zones': ['HAND', 'EQUIPMENT'], 'min': 1, 'max': 1},
+        'effects': [{'op': 'ZHENXIAN'}],
+    },
+    # 志孙权 犁海（成器2）：出牌阶段结束时若装备为全场最多，承帆强化；
+    # 下个弃牌阶段改为摸牌阶段。
+    'zhi.sunquan.lihai': {
+        'listeners': [
+            {'stage': 'PHASE_END_PLAY', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', SOURCE, OWNER),
+             'effects': [{'op': 'LIHAI'}, {'op': 'LIHAI_MARK'}]},
+            {'stage': 'PHASE_START_DISCARD', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', SOURCE, OWNER),
+             'effects': [{'op': 'LIHAI_SKIP'}]},
+        ],
+    },
+    # 志徐氏 勠仇：受到伤害后，本轮每项限一次：连环/各摸牌/下张杀加成。
+    'zhi.xushi.liaochou': {
+        'listeners': [
+            {'stage': 'AFTER_DAMAGE', 'optional': True,
+             'when': expr('EQ', TARGET, OWNER),
+             'effects': [{'op': 'LIAOCHOU'}]},
+            {'stage': 'DAMAGE_CAUSING', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('LIAOCHOU_BONUS'),
+             'effects': [{'op': 'LIAOCHOU_APPLY'}]},
+        ],
+    },
+    # 志徐氏 誓诛（成器2）：准备阶段若已受伤回复1点并选择未执行过的一项。
+    'zhi.xushi.shizhu': {
+        'listeners': [
+            {'stage': 'PHASE_START_PREPARE', 'optional': True,
+             'persistent_rule': True,
+             'when': expr('SHIZHU_READY'),
+             'effects': [{'op': 'SHIZHU'}]},
+        ],
+    },
+
     # 志伏皇后 危鸾：每轮开始分配+1值到双方；总加值不等则各失去1点体力。
     'zhi.fuhuanghou.weiluan': {
         'listeners': [

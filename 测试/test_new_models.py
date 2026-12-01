@@ -2339,3 +2339,97 @@ def test_zhongxin_gives_card_and_records():
                                      "P2:" + sid: [{"mode": 4}]})
     state = world.players["P1"].character.skill_state.get("zhi") or {}
     assert state.get("zhongxin_records")
+
+
+ZHI_SUNQUAN = "志/立/志孙权"
+ZHI_XUSHI = "志/立/志徐氏"
+
+
+def test_round38_models_installed():
+    for tid, names in ((ZHI_SUNQUAN, ["承帆", "镇舷", "犁海"]),
+                       (ZHI_XUSHI, ["勠仇", "誓诛"])):
+        model = json.loads((ROOT / "武将建模" / (tid + ".source.json"))
+                           .read_text(encoding="utf-8"))
+        assert model["execution_status"] == "EXECUTABLE"
+        assert [s["name"] for s in model["skills"]] == names
+        for skill in model["skills"]:
+            assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_chengfan_draws_high_rank_cards():
+    world = setup(ZHI_SUNQUAN, phase=None)
+    before = len(world.cards_in("P1", "手牌"))
+    world.command("start_phase", phase="DRAW")
+    gained = world.cards_in("P1", "手牌")[before:]
+    assert len(gained) >= 2
+    assert all(10 <= int(world.effective(uid, "rank", "P1")) <= 13
+               for uid in gained)
+
+
+def test_liaochou_draws_after_damage():
+    world = setup(ZHI_XUSHI, phase=None)
+    sid = _sid(world, "P1", "勠仇")
+    before = len(world.cards_in("P1", "手牌"))
+    world.command("damage", source="P2", target="P1", amount=1,
+                  skill_choices={"P1:" + sid: [True, {"mode": 2}]})
+    assert len(world.cards_in("P1", "手牌")) > before
+
+
+def test_shizhu_recover_and_buff():
+    world = setup(ZHI_XUSHI, phase=None)
+    world.players["P1"].hp = 2
+    sid = _sid(world, "P1", "誓诛")
+    world.command("start_phase", phase="PREPARE",
+                  skill_choices={"P1:" + sid: [True, {"mode": 2}]})
+    assert world.players["P1"].hp == 3
+    assert world._numeric_rule("slash_extra_target_count", 0, "P1") >= 1
+
+
+ZHI_ZHUSHIXING = "志/立/志朱士行"
+LIUFENG = "一将/将3/刘封"
+
+
+def test_round39_models_installed():
+    for tid, names in ((ZHI_ZHUSHIXING, ["寻经", "求索"]),
+                       (LIUFENG, ["陷嗣"])):
+        model = json.loads((ROOT / "武将建模" / (tid + ".source.json"))
+                           .read_text(encoding="utf-8"))
+        assert model["execution_status"] == "EXECUTABLE"
+        assert [s["name"] for s in model["skills"]] == names
+        for skill in model["skills"]:
+            assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_xiansi_places_ni_and_consumes_for_slash():
+    world = setup(LIUFENG, phase=None)
+    sid = _sid(world, "P1", "陷嗣")
+    p2_card = world.cards_in("P2", "手牌")[0]
+    p3_card = world.cards_in("P3", "手牌")[0]
+    world.command("start_phase", phase="PREPARE",
+                  skill_choices={"P1:" + sid: [
+                      True, {"target": "P2"}, p2_card,
+                      {"target": "P3"}, p3_card]})
+    ni = world.cards_in_zones("P1", ["SPECIAL_ZONE"])
+    assert len(ni) == 2
+    world.command("end_phase")
+    world.command("end_turn")
+    world.command("start_turn", player="P2")
+    world.command("start_phase", phase="PLAY")
+    slash = next(uid for uid, c in world.cards.items()
+                 if c.printed_name == "杀")
+    world.command("move_cards", uids=[slash], zone="HAND", owner="P2")
+    hp_before = world.players["P1"].hp
+    world.command("use_card", player="P2", uid=slash, targets=["P1"],
+                  skill_choices={"P1:" + sid: [True]})
+    assert world.players["P1"].hp == hp_before
+    assert not world.cards_in_zones("P1", ["SPECIAL_ZONE"])
+
+
+def test_qiusuo_gains_rank_two_non_equipment():
+    world = setup(ZHI_ZHUSHIXING)
+    state = world.players["P1"].character.skill_state.get("zhushixing") or {}
+    uid = state.get("qiusuo_card")
+    assert uid and uid in world.cards_in("P1", "手牌")
+    assert int(world.effective(uid, "rank", "P1")) == 2
+    assert world.effective(uid, "category", "P1") not in (
+        "武器", "防具", "坐骑（-1）", "坐骑（+1）")

@@ -1,90 +1,16 @@
 {
-  "schema_version": "character-template/1.0",
+  "schema_version": "runtime-character/1.0",
   "template_id": "一将/将3/刘封",
   "general_id": "annual.刘封",
-  "display_name": "刘封",
-  "package": "一将",
-  "category": "将3",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "UNCOMPILED",
+  "execution_status": "EXECUTABLE",
   "base_state": {
     "initial_hp": 4,
     "max_hp": 4,
     "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "逆",
     "gender": null,
-    "gender_evidence": null,
     "faction": null
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "一将",
-      "sub": "将3",
-      "name": "刘封",
-      "hp": 4,
-      "max": 4,
-      "armor": 0,
-      "marks": "逆",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/一将/将3/刘封.txt",
-    "sha256": "a4149028d4d463c341ab1119f91810e1ecda0ddbf161bcbed671fb4ea7812817",
-    "raw_text": "刘封\r\n\r\n【陷嗣】 准备阶段，你可将至多两名角色的各一张牌置于你武将牌上，称为“逆”；当有角色需要对你使用【杀】时，其可移去两张“逆”，视为对你使用【杀】。\r\n",
-    "evidence_status": "user_supplied"
-  },
   "skills": [
-    {
-      "skill_id": "annual.刘封.skill_1",
-      "name": "陷嗣",
-      "source_text": "准备阶段，你可将至多两名角色的各一张牌置于你武将牌上，称为“逆”；当有角色需要对你使用【杀】时，其可移去两张“逆”，视为对你使用【杀】。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/一将/将3/刘封.txt",
-          "source_sha256": "a4149028d4d463c341ab1119f91810e1ecda0ddbf161bcbed671fb4ea7812817",
-          "line_start": 3
-        }
-      ],
-      "status": "UNCOMPILED",
-      "executable_ir": null,
-      "activation_type": null,
-      "timing": [],
-      "optional": null,
-      "priority": null,
-      "mechanism_candidates": [
-        "card_property",
-        "character_change",
-        "special_zone",
-        "card_move",
-        "response"
-      ],
-      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
-      "required_ir_fields": [
-        "activation",
-        "triggers",
-        "conditions",
-        "costs",
-        "targets",
-        "effects",
-        "usage_limits",
-        "duration",
-        "branches",
-        "choice_windows"
-      ],
-      "open_questions": [
-        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
-      ]
-    }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
-  }
+    {"skill_id":"annual.刘封.skill_1","name":"陷嗣","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PHASE_START_PREPARE"},{"event":"TARGET_CONFIRMED"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"PHASE_START_PREPARE","optional":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"XIANSI"}]},{"stage":"TARGET_CONFIRMED","optional":true,"persistent_rule":true,"when":{"op":"XIANSI_READY","args":[]},"effects":[{"op":"XIANSI_YI"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_PREPARE"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"TARGET_CONFIRMED"},"ir_path":["listeners",1],"optional":true,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
+  ]
 }

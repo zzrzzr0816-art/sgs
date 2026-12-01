@@ -165,6 +165,19 @@ PROGRAMS = {
              'effects': [{'op': 'SHIFEI'}]},
         ],
     },
+    # 刘封 陷嗣：准备阶段将至多两名角色各一张牌置于武将牌上称“逆”；
+    # 有角色需要对你使用【杀】时，可移去两张逆（近似：令该杀对你无效）。
+    'annual.liufeng.xiansi': {
+        'listeners': [
+            {'stage': 'PHASE_START_PREPARE', 'optional': True,
+             'when': expr('EQ', SOURCE, OWNER),
+             'effects': [{'op': 'XIANSI'}]},
+            {'stage': 'TARGET_CONFIRMED', 'optional': True,
+             'persistent_rule': True,
+             'when': expr('XIANSI_READY'),
+             'effects': [{'op': 'XIANSI_YI'}]},
+        ],
+    },
     # 钟繇 佐定：其他角色出牌阶段使用黑桃牌指定目标后，若此阶段此前无伤害，
     # 可以令其中一个目标摸一张牌。
     'annual.zhongyao.zuoding': {
