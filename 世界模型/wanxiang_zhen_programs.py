@@ -7,6 +7,31 @@ NATURE = ref('event.payload.nature')
 SLASH = ['杀', '火杀', '雷杀']
 
 PROGRAMS = {
+    # 阚泽 下书：出牌阶段开始时，将所有手牌交给一名其他角色；其亮出任意数量
+    # 手牌，你选择获得亮出的或未亮出的手牌。
+    'myriad.kanze.xianshu': {
+        'stage': 'PHASE_START_PLAY', 'optional': True,
+        'when': expr('EQ', SOURCE, OWNER),
+        'effects': [{'op': 'XIANSHU'}],
+    },
+    # 阚泽 宽释：结束阶段，选择一名角色；直到你的下回合开始，其非本回合
+    # 第一次受到的伤害被防止。
+    'myriad.kanze.kuanshi': {
+        'stage': 'PHASE_START_FINISH', 'optional': True,
+        'when': expr('EQ', SOURCE, OWNER),
+        'effects': [{'op': 'KUANSHI_START'}],
+        'listeners': [
+            {'stage': 'DAMAGE_RECEIVING', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('KUANSHI_WARD'),
+             'effects': [{'op': 'KUANSHI_PREVENT'}]},
+            {'stage': 'TURN_START', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'KUANSHI_TICK'}]},
+        ],
+    },
+
     # 戏志才 天妒：当你的判定牌生效后，可以获得此牌（复用标准程序）。
     'myriad.xizhicai.tiandu': {
         'stage': 'JUDGMENT_RESULT', 'optional': True,

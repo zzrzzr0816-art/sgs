@@ -524,7 +524,7 @@ class Policy:
             priority += 0.8
         # 1/4 队的 1 号位先手：优先压 2 号，别让他带着 2、3 连动滚起来
         if view.team == 0 and view.seat == 1 and target == 2:
-            priority += 1.8
+            priority += 1.2
         risk = view.damage_risk(target) + view.target_risk(target)
         value = HP_VALUE * profile.damage * (1 - p_resp) - risk + priority
         hp = int(player.get('hp') or 0)
@@ -629,8 +629,7 @@ class Policy:
             phase_value = view.play_phase_value(target)
             arch = view.archetype(target)
             phase_value += 0.5 * max(0.0, threat_of(arch)) + 0.3 * view.seat_value(target)
-            if view.team == 0 and target == 2:
-                phase_value += 0.8
+
             value = (1 - escape) * (phase_value + 1.0)
             reason = f'{profile.name}{target}: 断出牌阶段价值{phase_value:.1f}（判定逃脱约25%）'
         elif profile.delayed_phase == 'DRAW':

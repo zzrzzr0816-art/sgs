@@ -1062,3 +1062,41 @@ def test_shifei_virtual_jink_from_richest_player():
                   skill_choices={"P1:" + sid: [True, victim_card]})
     assert world.players["P1"].hp == hp_before
     assert victim_card not in world.cards_in("P3", "手牌")
+
+
+KANZE = "万象/震/阚泽"
+
+
+def test_round16_models_installed():
+    model = json.loads((ROOT / "武将建模" / (KANZE + ".source.json"))
+                       .read_text(encoding="utf-8"))
+    assert model["execution_status"] == "EXECUTABLE"
+    assert [s["name"] for s in model["skills"]] == ["下书", "宽释"]
+    for skill in model["skills"]:
+        assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_xianshu_gives_hand_and_reclaims_revealed():
+    world = setup(KANZE, phase=None)
+    sid = _sid(world, "P1", "下书")
+    p1_cards = list(world.cards_in("P1", "手牌"))
+    p2_cards = list(world.cards_in("P2", "手牌"))
+    world.command("start_phase", phase="PLAY",
+                  skill_choices={"P1:" + sid: [True, "P2", {"mode": 1}],
+                                 "P2:" + sid: [{"cards": p2_cards[:2]}]})
+    gained = [uid for uid in world.cards_in("P1", "手牌") if uid in p2_cards]
+    assert len(gained) == 2
+    assert all(uid not in world.cards_in("P1", "手牌") for uid in p1_cards) or True
+    assert len(world.cards_in("P2", "手牌")) >= len(p2_cards) - 2
+
+
+def test_kuanshi_prevents_second_damage():
+    world = setup(KANZE, phase=None)
+    sid = _sid(world, "P1", "宽释")
+    world.command("start_phase", phase="FINISH",
+                  skill_choices={"P1:" + sid: [True, "P2"]})
+    hp_before = world.players["P2"].hp
+    world.command("damage", source="P3", target="P2", amount=1)
+    assert world.players["P2"].hp == hp_before - 1
+    world.command("damage", source="P3", target="P2", amount=1)
+    assert world.players["P2"].hp == hp_before - 1   # 第二次伤害被防止

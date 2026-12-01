@@ -311,12 +311,108 @@ def mizhao(rt, w, ctx, sid, node):
         w._active_skill_use_permission = previous
 
 
+def xianshu(rt, w, ctx, sid, node):
+    """下书：将所有手牌交给一名其他角色，然后其亮出任意数量手牌，
+    你选择获得亮出的或未亮出的手牌。"""
+    owner = ctx['owner']
+    others = [pid for pid in w.seat_order
+              if pid != owner and w.players[pid].alive]
+    if not others:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=others)
+    if target not in others:
+        raise RuleError('下书 requires an enumerated character')
+    hand = list(w.cards_in(owner, '手牌'))
+    if hand:
+        w.move_cards(hand, Zone.HAND, target, reason='xianshu',
+                     actor=owner, source_skill=sid)
+    target_hand = list(w.cards_in(target, '手牌'))
+    if not target_hand:
+        return
+    picked = choose(w, ctx, sid, 'select_cards', choice_owner=target,
+                    target=target, candidates=target_hand,
+                    min=0, max=len(target_hand))
+    revealed = picked.get('cards') if isinstance(picked, dict) else None
+    if not isinstance(revealed, list) or any(uid not in target_hand
+                                             for uid in revealed):
+        raise RuleError('下书 requires a revealed subset of the target hand')
+    if revealed:
+        reveal = w._new('CARD_REVEAL', source=target,
+                        payload={'cards': list(revealed),
+                                 'visible_to': list(w.players),
+                                 'hand_owner': target}, skill=sid)
+        w._stage(reveal, 'CARD_REVEALED')
+        w._end(reveal)
+    options = [{'mode': 1}]
+    unrevealed = [uid for uid in target_hand if uid not in revealed]
+    if unrevealed:
+        options.append({'mode': 2})
+    answer = choose(w, ctx, sid, 'choose_mode', options=options)
+    mode = answer.get('mode') if isinstance(answer, dict) else None
+    gained = revealed if mode == 1 else unrevealed
+    if gained:
+        w.move_cards(gained, Zone.HAND, owner, reason='skill_gain',
+                     actor=owner, source_skill=sid)
+
+
+def kuanshi_start(rt, w, ctx, sid, node):
+    """宽释：选择一名角色，直到你的下回合开始，其非本回合首次伤害被防止。"""
+    owner = ctx['owner']
+    candidates = [pid for pid in w.seat_order if w.players[pid].alive]
+    if not candidates:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=candidates)
+    if target not in candidates:
+        raise RuleError('宽释 requires a living character')
+    state = w.players[owner].character.skill_state.setdefault('kuanshi', {})
+    state['ward'] = target
+    state['count'] = 0
+
+
+def kuanshi_ward(w, ctx, args):
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.get('kuanshi') or {}
+    if not state.get('ward'):
+        return False
+    return state.get('ward') == ctx['event'].target
+
+
+def kuanshi_prevent(rt, w, ctx, sid, node):
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.setdefault('kuanshi', {})
+    ward = state.get('ward')
+    if ward is None:
+        return
+    count = int(state.get('count') or 0)
+    if count == 0:
+        state['count'] = 1
+        return
+    ctx['event'].cancelled = True
+    ctx['event'].payload['final_amount'] = 0
+
+
+def kuanshi_tick(rt, w, ctx, sid, node):
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.get('kuanshi')
+    if not state:
+        return
+    actor = w.turn_state.get('actor')
+    if actor == owner:
+        state.pop('ward', None)
+        state['count'] = 0
+    elif actor == state.get('ward'):
+        state['count'] = 0
+
+
 EFFECTS = {'YINGJIAN': yingjian, 'SHIXIN_PREVENT': shixin_prevent,
            'TUSE': tuse, 'LIMU': limu, 'ZHIYI_TRACK': zhiyi_track,
            'ZHIYI_FINISH': zhiyi_finish, 'XIANFU_CHOOSE': xianfu_choose,
            'XIANFU_DAMAGE': xianfu_damage, 'XIANFU_RECOVER': xianfu_recover,
-           'CHOUCE': chouce, 'TIANMING': tianming, 'MIZHAO': mizhao}
+           'CHOUCE': chouce, 'TIANMING': tianming, 'MIZHAO': mizhao,
+           'XIANSHU': xianshu, 'KUANSHI_START': kuanshi_start,
+           'KUANSHI_PREVENT': kuanshi_prevent, 'KUANSHI_TICK': kuanshi_tick}
 EXPRESSIONS = {'UNIQUE_MAX_HAND': unique_max_hand,
                'NO_BASIC_HAND': no_basic_hand,
                'LIMU_READY': limu_ready, 'ZHIYI_READY': zhiyi_ready,
-               'XIANFU_BOUND': xianfu_bound}
+               'XIANFU_BOUND': xianfu_bound,
+               'KUANSHI_WARD': kuanshi_ward}
