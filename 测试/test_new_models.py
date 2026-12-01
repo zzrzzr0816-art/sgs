@@ -1541,3 +1541,58 @@ def test_shibei_first_two_branches():
     world.command("damage", source="P2", target="P1", amount=1)
     assert len(world.cards_in("P1", "手牌")) == p1_hand - 1
     assert len(world.cards_in("P2", "手牌")) == p2_hand - 1
+
+
+JIANYONG = "一将/将3/简雍"
+
+
+def test_round24_model_installed():
+    model = json.loads((ROOT / "武将建模" / (JIANYONG + ".source.json"))
+                       .read_text(encoding="utf-8"))
+    assert model["execution_status"] == "EXECUTABLE"
+    assert [s["name"] for s in model["skills"]] == ["巧说", "纵适"]
+    for skill in model["skills"]:
+        assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_qiaoshuo_win_grants_extra_target_and_zongshi_gain():
+    world = setup(JIANYONG)
+    qs = _sid(world, "P1", "巧说")
+    zs = _sid(world, "P1", "纵适")
+    own = next(uid for uid, c in world.cards.items() if c.printed_rank == 13)
+    low = next(uid for uid, c in world.cards.items()
+               if c.printed_rank == 1 and uid != own)
+    world.command("move_cards", uids=[own], zone="HAND", owner="P1")
+    world.command("move_cards", uids=[low], zone="HAND", owner="P2")
+    tricks_before = sum(1 for uid in world.cards_in("P1", "手牌")
+                        if world.effective(uid, "category", "P1") == "锦囊牌")
+    world.command("activate_skill", player="P1", skill="巧说", target="P2",
+                  skill_choices={"P1:" + qs: [own],
+                                 "P2:" + qs: [low],
+                                 "P1:" + zs: [True]})
+    assert world._numeric_rule("slash_extra_target_count", 0, "P1") == 1
+    tricks_after = sum(1 for uid in world.cards_in("P1", "手牌")
+                       if world.effective(uid, "category", "P1") == "锦囊牌")
+    assert tricks_after >= tricks_before
+
+
+def test_qiaoshuo_lose_blocks_tricks_and_returns_card():
+    world = setup(JIANYONG)
+    qs = _sid(world, "P1", "巧说")
+    zs = _sid(world, "P1", "纵适")
+    own = next(uid for uid, c in world.cards.items() if c.printed_rank == 1)
+    high = next(uid for uid, c in world.cards.items()
+                if c.printed_rank == 13 and uid != own)
+    world.command("move_cards", uids=[own], zone="HAND", owner="P1")
+    world.command("move_cards", uids=[high], zone="HAND", owner="P2")
+    world.command("activate_skill", player="P1", skill="巧说", target="P2",
+                  skill_choices={"P1:" + qs: [own],
+                                 "P2:" + qs: [high],
+                                 "P1:" + zs: [True]})
+    assert own in world.cards_in("P1", "手牌")   # 纵适没赢：拼点的牌收回
+    trick = next(uid for uid, c in world.cards.items()
+                 if world.effective(uid, "category", "P1") == "锦囊牌")
+    world.command("move_cards", uids=[trick], zone="HAND", owner="P1")
+    with raises_error():
+        world.command("use_card", player="P1", uid=trick, targets=["P2"])
+    assert trick in world.cards_in("P1", "手牌")

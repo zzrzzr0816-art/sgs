@@ -42,6 +42,28 @@ PROGRAMS = {
         'target': {'other': True},
         'effects': [{'op': 'MIEJI_BASE'}],
     },
+    # 简雍 巧说：出牌阶段限一次，与一名角色拼点；赢则本阶段使用下一张基本牌
+    # 或普通锦囊可以多/少选目标且无距离，没赢则本阶段不能使用锦囊牌。
+    'annual.jianyong.qiaoshuo': {
+        'active': True, 'limit': 1, 'limit_scope': 'PHASE',
+        'target': {'other': True, 'requires_hand': True},
+        'effects': [{'op': 'QIAOSHUO'}],
+        'listeners': [
+            {'stage': 'CARD_USE_DECLARE', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('QIAOSHUO_LOST'),
+             'effects': [{'op': 'QIAOSHUO_PROHIBIT'}]},
+        ],
+    },
+    # 简雍 纵适：当你拼点后，赢则随机获得一张锦囊牌，没赢则获得你拼点的牌。
+    'annual.jianyong.zongshi': {
+        'listeners': [
+            {'stage': 'PINDIAN_END', 'optional': True,
+             'persistent_rule': True,
+             'when': expr('EQ', SOURCE, OWNER),
+             'effects': [{'op': 'ZONGSHI'}]},
+        ],
+    },
     # 沮授 渐营：出牌阶段使用牌时，若与此阶段上一张牌花色或点数相同，
     # 可以摸一张牌；出牌阶段限一次，可指定一种花色，令本阶段下一张基本牌或
     # 普通锦囊牌视为此花色。

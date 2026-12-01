@@ -1147,6 +1147,81 @@ def shibei(rt, w, ctx, sid, node):
     w.lose_hp(owner, w.players[owner].hp, source=owner)
 
 
+def qiaoshuo(rt, w, ctx, sid, node):
+    """巧说：与一名角色拼点；赢则本阶段下一张基本/锦囊可多或少选目标且无距离，
+    没赢则本阶段不能使用锦囊牌。"""
+    owner = ctx['owner']
+    target = ctx['args'].get('target')
+    if target not in w.players or not w.players[target].alive or target == owner:
+        raise RuleError('巧说 requires another living character')
+    own_hand = list(w.cards_in(owner, '手牌'))
+    their_hand = list(w.cards_in(target, '手牌'))
+    if not own_hand or not their_hand:
+        return
+    own = choose(w, ctx, sid, 'select_skill_card', candidates=own_hand,
+                 target=owner)
+    if own not in own_hand:
+        raise RuleError('巧说 requires one own hand card')
+    theirs = choose(w, ctx, sid, 'select_skill_card', choice_owner=target,
+                    candidates=their_hand, target=target)
+    if theirs not in their_hand:
+        raise RuleError('巧说 requires one hand card of the target')
+    result = w.pindian(owner, target, own, theirs)
+    state = w.players[owner].character.skill_state.setdefault('qiaoshuo', {})
+    state['phase'] = w.phase_state['number']
+    if result == 'WIN':
+        state['won'] = w.phase_state['number']
+        w.add_modifier(property='slash_extra_target_count', operation='ADD',
+                       value=1, player=owner, expires='PHASE_END',
+                       source_skill=sid)
+        w.add_modifier(property='slash_distance_unlimited', value=True,
+                       player=owner, expires='PHASE_END', source_skill=sid)
+        w.add_modifier(property='trick_distance_unlimited', value=True,
+                       player=owner, expires='PHASE_END', source_skill=sid)
+    else:
+        state['lost'] = w.phase_state['number']
+
+
+def qiaoshuo_lost(w, ctx, args):
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.get('qiaoshuo') or {}
+    if state.get('lost') != w.phase_state['number']:
+        return False
+    event = ctx['event']
+    view = (event.payload or {}).get('card_view') or {}
+    return view.get('category') == '锦囊牌'
+
+
+def qiaoshuo_prohibit(rt, w, ctx, sid, node):
+    """巧说没赢：本阶段不能使用锦囊牌（取消该次使用）。"""
+    ctx['event'].cancelled = True
+
+
+def zongshi(rt, w, ctx, sid, node):
+    """纵适：拼点后，赢则随机获得一张锦囊牌；没赢则获得自己拼点的牌。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    payload = event.payload or {}
+    result = payload.get('result')
+    cards = list(payload.get('cards') or [])
+    if result == 'WIN':
+        deck = list(w.zones[('DRAW_PILE', None, None)])
+        pool = [uid for uid in deck
+                if w.effective(uid, 'category', owner) == '锦囊牌']
+        if not pool:
+            return
+        uid = w.rng.choice(sorted(pool))
+        w.move_cards([uid], Zone.HAND, owner, reason='skill_gain',
+                     actor=owner, source_skill=sid)
+    else:
+        if not cards:
+            return
+        own = cards[0]
+        if w.locate(own)[0] == 'DISCARD_PILE':
+            w.move_cards([own], Zone.HAND, owner, reason='skill_gain',
+                         actor=owner, source_skill=sid)
+
+
 EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base,
            'JUECE_BASE': juece_base, 'MIEJI_BASE': miejie_base,
            'PINGKOU_BASE': pingkou_base, 'YANYU_REFORGE': yanyu_reforge,
@@ -1167,7 +1242,9 @@ EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base,
            'ZHANJUE': zhanjue, 'ZHANJUE_MARK_DAMAGED': zhanjue_mark_damaged,
            'ZHANJUE_AFTER': zhanjue_after, 'QINWANG': qinwang,
            'JIANYING_TRACK': jianying_track, 'JIANYING_SUIT': jianying_suit,
-           'JIANYING_APPLY': jianying_apply, 'SHIBEI': shibei}
+           'JIANYING_APPLY': jianying_apply, 'SHIBEI': shibei,
+           'QIAOSHUO': qiaoshuo, 'QIAOSHUO_PROHIBIT': qiaoshuo_prohibit,
+           'ZONGSHI': zongshi}
 EXPRESSIONS = {'ANY_OTHER_NO_HAND': any_other_no_hand,
                'NOT_MAX_HAND': not_max_hand,
                'ZISHOU_TARGETS': zishou_targets,
@@ -1177,4 +1254,5 @@ EXPRESSIONS = {'ANY_OTHER_NO_HAND': any_other_no_hand,
                'ZHANJUE_READY': zhanjue_ready,
                'QINWANG_WINDOW': qinwang_window,
                'JIANYING_MATCH': jianying_match,
-               'JIANYING_PENDING': jianying_pending}
+               'JIANYING_PENDING': jianying_pending,
+               'QIAOSHUO_LOST': qiaoshuo_lost}
