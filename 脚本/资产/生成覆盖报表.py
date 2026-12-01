@@ -26,7 +26,10 @@ RUNTIME_EFFECTS = {
                 'draw_then_distribute', 'judge_then_punish_damage_source',
                 'draw_when_hand_empty', 'counter_damage_if_attacker_slash',
                 'discard_source_then_draw', 'damage_source_lose_hp',
-                'gain_card_after_slash_hit', 'prevent_damage_and_draw'},
+                'gain_card_after_slash_hit', 'prevent_damage_and_draw',
+                'force_discard_on_jink', 'gain_card_on_slash_damage',
+                'force_attacker_discard', 'heal_ally_when_damaged',
+                'lose_hp_then_buff_slash'},
     'ACTIVE': {'discard_then_draw_same', 'discard_then_heal_target',
                'lose_hp_then_draw', 'give_card_guess_suit_then_damage'},
 }

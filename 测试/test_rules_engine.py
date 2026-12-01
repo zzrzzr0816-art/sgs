@@ -402,3 +402,64 @@ def test_mashu_reduces_distance_and_danji_extends_range():
     game2 = _fixed_game(seed=87)
     game2.grant_skill(1, 'danji')
     assert game2.attack_range(1) == 2   # 1 + 1
+
+
+def test_mengjin_discards_target_after_jink():
+    game = _fixed_game(seed=91)
+    game.grant_skill(1, 'mengjin')
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    target.hand = [CardInstance('jink', 'diamond', 3),
+                   CardInstance('peach', 'heart', 4)]
+    game.play_card(1, 'slash', 2)
+    assert len(target.hand) == 0      # 闪被消耗 + 猛进再弃一张
+
+
+def test_chongzhen_gains_card_on_slash_damage():
+    game = _fixed_game(seed=92)
+    game.grant_skill(1, 'chongzhen')
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    target.hand = [CardInstance('peach', 'heart', 4)]
+    game.play_card(1, 'slash', 2)
+    assert any(c.card_id == 'peach' for c in attacker.hand)
+
+
+def test_quhu_makes_attacker_discard():
+    game, attacker, target = _victim_skill_game('quhu', seed=93)
+    attacker.hand = [CardInstance('slash', 'spade', 7),
+                     CardInstance('peach', 'heart', 3)]
+    game.play_card(1, 'slash', 2)
+    assert len(attacker.hand) == 0    # 屈虎令来源弃一张
+
+
+def test_zhaxiang_buffs_next_slash():
+    game = _fixed_game(seed=94)
+    game.grant_skill(1, 'zhaxiang')
+    game.phase = 'PLAY'
+    game.current = 1
+    target = game.player(2)
+    game._slash_bonus = {1: 0}
+    game._trigger('Damaged', game.player(1), {'source': target, 'cards': []})
+    assert game._slash_bonus.get(1) == 1   # 诈降触发后杀伤害 +1
+
+
+def test_zhongyi_heals_ally():
+    game = _fixed_game(seed=95)
+    game.grant_skill(2, 'zhongyi')  # seat2 team1; 盟友 seat3
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    ally = game.player(3)
+    ally.hp = 2
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    target.hand = []
+    game.play_card(1, 'slash', 2)
+    assert ally.hp == 3               # 忠义治疗友方

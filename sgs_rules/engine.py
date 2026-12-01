@@ -309,6 +309,7 @@ class Game:
         self.turn += 1
         self.slash_used_turn = 0
         self.skills_used_turn = set()
+        self._slash_bonus = {}
         self.phase = 'DRAW'
         for _ in range(2):
             card = self._draw_one()
@@ -588,6 +589,47 @@ class Game:
                         owner.hand.append(drawn)
                 self._log({'event': 'trigger', 'skill': skill_id,
                            'seat': owner.seat, 'draw': draws})
+            elif kind == 'force_discard_on_jink':
+                target = (data or {}).get('target')
+                if target is not None and target.alive and target.hand:
+                    card = target.hand.pop(0)
+                    self.discard.append(card)
+                    self._after_hand_lost(target)
+                    self._log({'event': 'trigger', 'skill': skill_id,
+                               'seat': owner.seat, 'discard_from': target.seat,
+                               'card': card.card_id})
+            elif kind == 'gain_card_on_slash_damage':
+                target = (data or {}).get('target')
+                if target is not None and target.alive and target.hand:
+                    card = target.hand.pop(0)
+                    owner.hand.append(card)
+                    self._after_hand_lost(target)
+                    self._log({'event': 'trigger', 'skill': skill_id,
+                               'seat': owner.seat, 'gain': card.card_id})
+            elif kind == 'force_attacker_discard':
+                source = (data or {}).get('source')
+                if source is not None and source.alive and source.hand:
+                    card = source.hand.pop(0)
+                    self.discard.append(card)
+                    self._after_hand_lost(source)
+                    self._log({'event': 'trigger', 'skill': skill_id,
+                               'seat': owner.seat, 'discard_from': source.seat,
+                               'card': card.card_id})
+            elif kind == 'heal_ally_when_damaged':
+                allies = [p for p in self.players
+                          if p.alive and p.team == owner.team and p.seat != owner.seat]
+                if allies:
+                    ally = min(allies, key=lambda p: (p.hp, p.seat))
+                    ally.hp = min(ally.max_hp, ally.hp + 1)
+                    self._log({'event': 'trigger', 'skill': skill_id,
+                               'seat': owner.seat, 'heal': ally.seat,
+                               'hp': ally.hp})
+            elif kind == 'lose_hp_then_buff_slash':
+                self._slash_bonus = getattr(self, '_slash_bonus', {})
+                self._slash_bonus[owner.seat] = self._slash_bonus.get(owner.seat, 0) + 1
+                owner.hp -= 1
+                self._log({'event': 'trigger', 'skill': skill_id,
+                           'seat': owner.seat, 'hp': owner.hp, 'slash_bonus': 1})
             elif kind == 'counter_damage_if_attacker_slash':
                 source = (data or {}).get('source')
                 cards = (data or {}).get('cards') or []
@@ -638,9 +680,11 @@ class Game:
         if not target.alive:
             return
         if self._ask_jink(target):
+            self._trigger('CardRespond', attacker, {'target': target})
             return
         damage_card = self.discard[-1] if self.discard else None
-        self._apply_damage(attacker, target, 1,
+        bonus = getattr(self, '_slash_bonus', {}).get(attacker.seat, 0)
+        self._apply_damage(attacker, target, 1 + bonus,
                            [damage_card] if damage_card else [])
 
     def _resolve_duel(self, attacker: Player, target: Player):
