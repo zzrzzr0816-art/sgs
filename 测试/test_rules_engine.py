@@ -614,3 +614,69 @@ def test_nioh_shield_blocks_black_slash():
     game.slash_used_turn = 0
     game.play_card(1, 'slash', 2)
     assert target.hp == hp_before - 1    # 红杀有效
+
+
+def test_nullification_cancels_duel():
+    game = _fixed_game(seed=131)
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    enemy_ally = game.player(3)   # 与 seat2 同队，持无懈
+    attacker.hand = [CardInstance('duel', 'spade', 1)]
+    target.hand = []
+    enemy_ally.hand = [CardInstance('nullification', 'heart', 4)]
+    hp_before = target.hp
+    result = game.play_card(1, 'duel', 2)
+    assert result.get('nullified') is True
+    assert target.hp == hp_before
+    assert not enemy_ally.hand
+
+
+def test_ally_nullification_not_used():
+    game = _fixed_game(seed=132)
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    ally = game.player(4)         # 与 seat1 同队
+    attacker.hand = [CardInstance('duel', 'spade', 1)]
+    target.hand = []
+    ally.hand = [CardInstance('nullification', 'heart', 4)]
+    hp_before = target.hp
+    result = game.play_card(1, 'duel', 2)
+    assert not result.get('nullified')
+    assert target.hp == hp_before - 1
+
+
+def test_iron_chain_toggles_chained():
+    game = _fixed_game(seed=133)
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    attacker.hand = [CardInstance('iron_chain', 'spade', 2)]
+    game.play_card(1, 'iron_chain', 2)
+    assert target.chained is True
+    attacker.hand = [CardInstance('iron_chain', 'club', 2)]
+    game.play_card(1, 'iron_chain', 2)
+    assert target.chained is False
+
+
+def test_chain_propagates_elemental_damage():
+    game = _fixed_game(seed=134)
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    other = game.player(3)
+    attacker.hand = [CardInstance('fire__slash', 'heart', 8)]
+    target.hand = []
+    other.hand = []
+    target.chained = True
+    other.chained = True
+    hp2, hp3 = target.hp, other.hp
+    game.play_card(1, 'fire__slash', 2)
+    assert target.hp == hp2 - 1
+    assert other.hp == hp3 - 1      # 铁索传导
+    assert target.chained is False and other.chained is False

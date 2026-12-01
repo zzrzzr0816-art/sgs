@@ -31,7 +31,11 @@ DECK_RECIPE = {
     'indulgence': 3, 'supply_shortage': 2, 'lightning': 2,
     'analeptic': 5, 'fire__slash': 5, 'thunder__slash': 5,
     'nioh_shield': 2, 'vine': 2, 'eight_diagram': 2,
+    'nullification': 4, 'iron_chain': 4,
 }
+TRICK_IDS = {'duel', 'ex_nihilo', 'snatch', 'dismantlement', 'savage_assault',
+             'archery_attack', 'god_salvation', 'indulgence',
+             'supply_shortage', 'lightning'}
 JUDGE_CARDS = {'indulgence', 'supply_shortage', 'lightning'}
 SLASH_IDS = {'slash', 'fire__slash', 'thunder__slash', 'ice__slash'}
 ARMOR_NIOH = 'nioh_shield'
@@ -73,6 +77,7 @@ class Player:
     hand: list = field(default_factory=list)
     equipment: list = field(default_factory=list)
     judge: list = field(default_factory=list)
+    chained: bool = False
     alive: bool = True
     skills: list = field(default_factory=list)
 
@@ -82,6 +87,7 @@ class Player:
                 'hand': [c.to_dict() for c in self.hand],
                 'equipment': [c.to_dict() for c in self.equipment],
                 'judge': [c.to_dict() for c in self.judge],
+                'chained': self.chained,
                 'alive': self.alive}
 
 
@@ -485,6 +491,27 @@ class Game:
                 return index
         return -1
 
+    def _try_nullify(self, actor: Player, card_id: str) -> bool:
+        """锦囊被无懈可击抵消：按座位顺序，第一个持无懈的敌对角色使用之。"""
+        for player in self.players:
+            if not player.alive or player.seat == actor.seat:
+                continue
+            if player.team == actor.team:
+                continue
+            for index, card in enumerate(player.hand):
+                if card.card_id == 'nullification':
+                    player.hand.pop(index)
+                    self.discard.append(card)
+                    self._after_hand_lost(player)
+                    self._log({'event': 'nullify', 'seat': player.seat,
+                               'card': card_id, 'from': actor.seat})
+                    return True
+        return False
+
+    def _resolve_chain(self, card_id: str, target: Player):
+        target.chained = not target.chained
+        self._log({'event': 'chain', 'seat': target.seat, 'chained': target.chained})
+
     def play_card(self, seat: int, card_id: str, target_seat: int | None = None) -> dict:
         if self.phase != 'PLAY' or self.current != seat:
             raise RuleError('不是该玩家的出牌阶段')
@@ -504,6 +531,13 @@ class Game:
             self._log({'event': 'play', 'seat': seat, 'card': card.to_dict(),
                        'target': target_seat, 'judge': True})
             return {'ok': True, 'digest': self.digest()}
+        if card_id == 'iron_chain':
+            if target_seat is None:
+                raise RuleError('铁索连环需要目标')
+            self._resolve_chain(card_id, self.player(target_seat))
+            return {'ok': True, 'digest': self.digest()}
+        if card_id in TRICK_IDS and self._try_nullify(player, card_id):
+            return {'ok': True, 'nullified': True, 'digest': self.digest()}
         self.discard.append(card)
         self._log({'event': 'play', 'seat': seat, 'card': card.to_dict(),
                    'target': target_seat})
@@ -584,7 +618,8 @@ class Game:
         self._trigger('CardLost', player, {'hand_size': len(player.hand)})
 
     def _apply_damage(self, attacker: Player | None, target: Player, amount: int,
-                      cards: list | None = None, source_skill: str | None = None) -> int:
+                      cards: list | None = None, source_skill: str | None = None,
+                      element: str | None = None) -> int:
         """统一伤害入口：处理 肯伤（防伤害+摸牌）并触发 Damaged/DamageInflicted。"""
         if not target.alive or amount <= 0:
             return 0
@@ -604,7 +639,17 @@ class Game:
         self._log({'event': 'damage',
                    'from': attacker.seat if attacker else None,
                    'to': target.seat, 'amount': amount, 'hp': target.hp,
-                   'skill': source_skill})
+                   'skill': source_skill, 'element': element})
+        # 铁索连环：元素伤害传导到其他横置角色
+        if element in ('fire', 'thunder') and target.chained:
+            target.chained = False
+            for other in self.players:
+                if other.alive and other.seat != target.seat and other.chained:
+                    other.chained = False
+                    self._log({'event': 'chain_damage', 'from': target.seat,
+                               'to': other.seat, 'element': element})
+                    self._apply_damage(attacker, other, amount, cards,
+                                       source_skill, element)
         self._trigger('Damaged', target,
                       {'source': attacker, 'cards': list(cards or []),
                        'amount': amount})
@@ -759,6 +804,8 @@ class Game:
             return
         if armor_ids & {ARMOR_VINE} and card_id == 'fire__slash':
             bonus += 1
+        element = 'fire' if card_id == 'fire__slash' else (
+            'thunder' if card_id == 'thunder__slash' else None)
         if self._ask_jink(target):
             # 贯石斧：被闪后弃两张牌，强制造成伤害
             if any(card.card_id == 'axe' for card in attacker.equipment) \
@@ -769,12 +816,13 @@ class Game:
                 self._log({'event': 'axe_force_hit', 'seat': attacker.seat,
                            'target': target.seat})
                 self._apply_damage(attacker, target, 1 + bonus,
-                                   [damage_card] if damage_card else [])
+                                   [damage_card] if damage_card else [],
+                                   element=element)
                 return
             self._trigger('CardRespond', attacker, {'target': target})
             return
         self._apply_damage(attacker, target, 1 + bonus,
-                           [damage_card] if damage_card else [])
+                           [damage_card] if damage_card else [], element=element)
 
     def _resolve_duel(self, attacker: Player, target: Player):
         a, b = attacker, target
