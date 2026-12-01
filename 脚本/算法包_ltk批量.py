@@ -55,8 +55,8 @@ def to_apply(suggestion, command):
     return None
 
 
-def play_one(client, policy, ours, seed, max_steps):
-    client.new_match(seed=seed, deck=golden_deck())
+def play_one(client, policy, ours, seed, max_steps, lineup=None):
+    client.new_match(seed=seed, deck=golden_deck(), generals=lineup or [])
     stats = {'decisions': 0, 'fallbacks': 0, 'illegal': 0, 'errors': 0}
     started = time.perf_counter()
     for _ in range(max_steps):
@@ -138,6 +138,7 @@ def main():
     ap.add_argument('--games', type=int, default=20)
     ap.add_argument('--seed0', type=int, default=100)
     ap.add_argument('--max-steps', type=int, default=800)
+    ap.add_argument('--lineup', nargs=4, default=None, help='固定四将：座位1-4')
     ap.add_argument('--out', default=None)
     args = ap.parse_args()
     ours = {s for s in args.seats if s in TEAM_OF}
@@ -148,7 +149,7 @@ def main():
         seed = args.seed0 + index
         client = LtkOracleClient()
         try:
-            row = play_one(client, policy, ours, seed, args.max_steps)
+            row = play_one(client, policy, ours, seed, args.max_steps, args.lineup)
         finally:
             client.close()
         rows.append(row)

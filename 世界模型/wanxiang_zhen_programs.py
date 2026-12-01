@@ -7,6 +7,58 @@ NATURE = ref('event.payload.nature')
 SLASH = ['杀', '火杀', '雷杀']
 
 PROGRAMS = {
+    # 戏志才 天妒：当你的判定牌生效后，可以获得此牌（复用标准程序）。
+    'myriad.xizhicai.tiandu': {
+        'stage': 'JUDGMENT_RESULT', 'optional': True,
+        'when': expr('EQ', TARGET, OWNER),
+        'effects': [{'op': 'GAIN_JUDGMENT',
+                     'player': {'ref': 'owner'}}],
+    },
+    # 戏志才 先辅：锁定技，游戏开始时选择一名其他角色；其受伤后你受等量
+    # 无来源伤害，其回复后你回复等量体力。
+    'myriad.xizhicai.xianfu': {
+        'listeners': [
+            {'stage': 'MATCH_START', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', 1, 1),
+             'effects': [{'op': 'XIANFU_CHOOSE'}]},
+            {'stage': 'AFTER_DAMAGE', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('XIANFU_BOUND'),
+             'effects': [{'op': 'XIANFU_DAMAGE'}]},
+            {'stage': 'AFTER_RECOVER', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('XIANFU_BOUND'),
+             'effects': [{'op': 'XIANFU_RECOVER'}]},
+        ],
+    },
+    # 戏志才 筹策：受到一点伤害后，可以判定；黑色弃一名角色一张牌，
+    # 红色令一名角色摸牌（先辅角色摸2）。
+    'myriad.xizhicai.chouce': {
+        'listeners': [
+            {'stage': 'AFTER_DAMAGE', 'optional': True,
+             'when': expr('EQ', TARGET, OWNER),
+             'effects': [{'op': 'CHOUCE'}]},
+        ],
+    },
+    # 刘协 天命：成为【杀】的目标后，可以弃两张牌摸两张；体力唯一最大的
+    # 其他角色也可以如此做。
+    'myriad.liuxie.tianming': {
+        'listeners': [
+            {'stage': 'TARGET_CONFIRMED', 'optional': True,
+             'when': expr('AND', expr('EQ', TARGET, OWNER),
+                          expr('IN', NAME, SLASH)),
+             'effects': [{'op': 'TIANMING'}]},
+        ],
+    },
+    # 刘协 密诏：出牌阶段限一次，将所有手牌交给一名其他角色，令其与你选择
+    # 的另一名其他角色拼点，赢家视为对没赢的角色使用一张【杀】。
+    'myriad.liuxie.mizhao': {
+        'active': True, 'limit': 1, 'limit_scope': 'PHASE',
+        'target': {'other': True},
+        'effects': [{'op': 'MIZHAO'}],
+    },
+
     # 刘焉 图射：使用非装备牌指定目标后，若没有基本牌，可以摸X张（X=目标数）。
     'myriad.liuyan.tuse': {
         'listeners': [

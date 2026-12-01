@@ -908,3 +908,101 @@ def test_tujun_uses_equipment_cards():
                   skill_choices={"P2:" + sid: [{"rank": rank}]})
     world.command("activate_skill", player="P1", skill="屯军", target="P3")
     assert world.cards_in("P3", "装备区的牌")
+
+
+XIZHICAI = "万象/震/戏志才"
+LIUXIE = "万象/震/刘协"
+
+
+def setup_xizhicai():
+    world = GameWorld([XIZHICAI, "标/猛/黄盖", "标/猛/黄盖", "标/猛/黄盖"],
+                      strict=False, card_rules=False)
+    world.command("enable_standard_rules", player="P1")
+    sid = _sid(world, "P1", "先辅")
+    world.command("start_match", skill_choices={"P1:" + sid: ["P2"]})
+    world.command("start_turn", player="P1")
+    world.command("start_phase", phase="PLAY")
+    return world
+
+
+def test_round14_models_installed():
+    for tid, names in ((XIZHICAI, ["天妒", "先辅", "筹策"]),
+                       (LIUXIE, ["天命", "密诏"])):
+        model = json.loads((ROOT / "武将建模" / (tid + ".source.json"))
+                           .read_text(encoding="utf-8"))
+        assert model["execution_status"] == "EXECUTABLE"
+        assert [s["name"] for s in model["skills"]] == names
+        for skill in model["skills"]:
+            assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_xianfu_damage_and_recover_follow_bound():
+    world = setup_xizhicai()
+    p1_before = world.players["P1"].hp
+    chouce = _sid(world, "P1", "筹策")
+    world.command("damage", source="P3", target="P2", amount=2,
+                  skill_choices={"P1:" + chouce: [False]})
+    assert world.players["P1"].hp == p1_before - 2
+    world.players["P2"].hp = 2
+    world.command("recover", target="P2", amount=1)
+    assert world.players["P1"].hp == p1_before - 1
+
+
+def test_tiandu_obtains_judgment():
+    world = setup_xizhicai()
+    uid = world.zones[("DRAW_PILE", None, None)][0]
+    sid = _sid(world, "P1", "天妒")
+    world.command("judge", player="P1",
+                  skill_choices={"P1:" + sid: [True]})
+    assert world.locate(uid) == ("HAND", "P1", None)
+
+
+def test_chouce_black_discards_card():
+    world = setup_xizhicai()
+    sid = _sid(world, "P1", "筹策")
+    spade = next(uid for uid, c in world.cards.items()
+                 if c.printed_suit == "spade")
+    world.command("move_cards", uids=[spade], zone="DRAW_PILE", top=True)
+    victim_card = world.cards_in("P2", "手牌")[0]
+    tiandu = _sid(world, "P1", "天妒")
+    world.command("damage", source="P3", target="P1", amount=1,
+                  skill_choices={"P1:" + sid: [True, "P2", victim_card],
+                                 "P1:" + tiandu: [False]})
+    assert victim_card not in world.cards_in("P2", "手牌")
+
+
+def test_tianming_discards_and_draws():
+    world = setup(LIUXIE, phase=None)
+    sid = _sid(world, "P1", "天命")
+    world.command("end_turn")
+    world.command("start_turn", player="P2")
+    world.command("start_phase", phase="PLAY")
+    if len(world.cards_in("P1", "手牌")) < 2:
+        extra = [uid for uid, c in world.cards.items()
+                 if uid not in set(world.cards_in("P1", "手牌"))][:2]
+        world.command("move_cards", uids=extra, zone="HAND", owner="P1")
+    hand = list(world.cards_in("P1", "手牌"))
+    before = len(hand)
+    slash = next(uid for uid, c in world.cards.items()
+                 if c.printed_name == "杀")
+    world.command("move_cards", uids=[slash], zone="HAND", owner="P2")
+    world.command("use_card", player="P2", uid=slash, targets=["P1"],
+                  skill_choices={"P1:" + sid: [True, {"cards": hand[:2]}]})
+    assert len(world.cards_in("P1", "手牌")) == before
+
+
+def test_mizhao_pindian_then_slash():
+    world = setup(LIUXIE)
+    sid = _sid(world, "P1", "密诏")
+    p2_card = world.cards_in("P2", "手牌")[0]
+    p3_card = world.cards_in("P3", "手牌")[0]
+    hp_before = (world.players["P2"].hp, world.players["P3"].hp)
+    world.command("activate_skill", player="P1", skill="密诏", target="P2",
+                  skill_choices={"P1:" + sid: ["P3"],
+                                 "P2:" + sid: [p2_card],
+                                 "P3:" + sid: [p3_card]})
+    if world.response_windows:
+        world.command("respond",
+                      window_id=world.response_windows[-1].window_id)
+    hp_after = (world.players["P2"].hp, world.players["P3"].hp)
+    assert sum(hp_before) - sum(hp_after) == 1

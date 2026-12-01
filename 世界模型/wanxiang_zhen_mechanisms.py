@@ -142,9 +142,181 @@ def zhiyi_finish(rt, w, ctx, sid, node):
         raise RuleError('执义 requires mode 1 or mode 2')
 
 
+def xianfu_choose(rt, w, ctx, sid, node):
+    """先辅：游戏开始时选择一名其他角色。"""
+    owner = ctx['owner']
+    others = [pid for pid in w.seat_order
+              if pid != owner and w.players[pid].alive]
+    if not others:
+        return
+    target = choose(w, ctx, sid, 'select_player', candidates=others)
+    if target not in others:
+        raise RuleError('先辅 requires an enumerated character')
+    state = w.players[owner].character.skill_state.setdefault('xianfu', {})
+    state['bound'] = target
+
+
+def xianfu_bound(w, ctx, args):
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.get('xianfu') or {}
+    return state.get('bound') == ctx['event'].target
+
+
+def xianfu_damage(rt, w, ctx, sid, node):
+    """先辅：辅佐角色受到伤害后，若其存活，你受到等量无来源伤害。"""
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.get('xianfu') or {}
+    bound = state.get('bound')
+    if bound is None or not w.players[bound].alive:
+        return
+    if ctx['event'].target != bound:
+        return
+    x = int(ctx['event'].payload.get('final_amount')
+            or ctx['event'].payload.get('amount') or 0)
+    if x > 0 and w.players[owner].alive:
+        w.damage(None, owner, x, skill=sid)
+
+
+def xianfu_recover(rt, w, ctx, sid, node):
+    """先辅：辅佐角色回复体力后，你回复等量体力。"""
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.get('xianfu') or {}
+    bound = state.get('bound')
+    if bound is None or ctx['event'].target != bound:
+        return
+    y = int(ctx['event'].payload.get('final_amount')
+            or ctx['event'].payload.get('amount') or 0)
+    if y > 0 and w.players[owner].alive:
+        w.recover(owner, y, source=None)
+
+
+def chouce(rt, w, ctx, sid, node):
+    """筹策：受到伤害后判定；黑色弃一名角色区域内一张牌，红色令一名角色摸牌
+    （先辅角色摸2，否则摸1）。"""
+    owner = ctx['owner']
+    result = w.judge(owner, purpose={'kind': 'skill', 'source_skill': sid})
+    color = (result or {}).get('color')
+    living = [pid for pid in w.seat_order if w.players[pid].alive]
+    if not living:
+        return
+    if color == 'black':
+        target = choose(w, ctx, sid, 'select_player',
+                        candidates=[pid for pid in living
+                                    if w.cards_in_zones(pid, ['HAND', 'EQUIPMENT', 'JUDGE'])])
+        if target is None:
+            return
+        pool = w.cards_in_zones(target, ['HAND', 'EQUIPMENT', 'JUDGE'])
+        if not pool:
+            return
+        uid = choose(w, ctx, sid, 'select_skill_card', candidates=pool,
+                     target=target)
+        if uid not in pool:
+            raise RuleError('筹策 requires one card of the chosen character')
+        w.move_cards([uid], Zone.DISCARD_PILE, None, reason='discard',
+                     actor=owner, source_skill=sid)
+    else:
+        target = choose(w, ctx, sid, 'select_player', candidates=living)
+        if target is None:
+            return
+        state = w.players[owner].character.skill_state.get('xianfu') or {}
+        count = 2 if target == state.get('bound') else 1
+        w.draw(target, count, reason='chouce')
+
+
+def tianming(rt, w, ctx, sid, node):
+    """天命：成为杀的目标后，可弃两张牌摸两张；体力唯一最大的其他角色也可以如此。"""
+    owner = ctx['owner']
+    pool = w.cards_in_zones(owner, ['HAND', 'EQUIPMENT'])
+    if len(pool) < 2:
+        return
+    picked = choose(w, ctx, sid, 'select_cards', candidates=pool, min=2, max=2)
+    cards = picked.get('cards') if isinstance(picked, dict) else None
+    if not isinstance(cards, list) or len(cards) != 2 or not set(cards) <= set(pool):
+        raise RuleError('天命 requires discarding two cards')
+    w.move_cards(cards, Zone.DISCARD_PILE, None, reason='discard',
+                 actor=owner, source_skill=sid)
+    w.draw(owner, 2, reason='tianming')
+    others = [pid for pid in w.seat_order
+              if pid != owner and w.players[pid].alive]
+    hps = {pid: w.players[pid].hp for pid in others}
+    if not hps:
+        return
+    top = max(hps.values())
+    if list(hps.values()).count(top) != 1:
+        return
+    lucky = next(pid for pid, hp in hps.items() if hp == top)
+    answer = choose(w, ctx, sid, 'choose_mode', choice_owner=lucky,
+                    target=lucky, options=[{'mode': 'do'}, {'mode': 'skip'}])
+    if (answer.get('mode') if isinstance(answer, dict) else None) != 'do':
+        return
+    lucky_pool = w.cards_in_zones(lucky, ['HAND', 'EQUIPMENT'])
+    if len(lucky_pool) < 2:
+        return
+    extra = choose(w, ctx, sid, 'select_cards', choice_owner=lucky,
+                   target=lucky, candidates=lucky_pool, min=2, max=2)
+    extra_cards = extra.get('cards') if isinstance(extra, dict) else None
+    if not isinstance(extra_cards, list) or len(extra_cards) != 2             or not set(extra_cards) <= set(lucky_pool):
+        raise RuleError('天命 requires the lucky character to discard two cards')
+    w.move_cards(extra_cards, Zone.DISCARD_PILE, None, reason='discard',
+                 actor=lucky, source_skill=sid)
+    w.draw(lucky, 2, reason='tianming')
+
+
+def mizhao(rt, w, ctx, sid, node):
+    """密诏：将所有手牌交给一名其他角色，令其与你选择的另一名其他角色拼点；
+    拼点赢的角色视为对没赢的角色使用一张【杀】。"""
+    owner = ctx['owner']
+    target = ctx['args'].get('target')
+    if target not in w.players or not w.players[target].alive or target == owner:
+        raise RuleError('密诏 requires another living character')
+    hand = list(w.cards_in(owner, '手牌'))
+    if hand:
+        w.move_cards(hand, Zone.HAND, target, reason='mizhao',
+                     actor=owner, source_skill=sid)
+    others = [pid for pid in w.seat_order
+              if pid not in (owner, target) and w.players[pid].alive
+              and w.cards_in(pid, '手牌')]
+    if not others or not w.cards_in(target, '手牌'):
+        return
+    rival = choose(w, ctx, sid, 'select_player', candidates=others)
+    if rival not in others:
+        raise RuleError('密诏 requires an enumerated rival')
+    target_card = choose(w, ctx, sid, 'select_skill_card', choice_owner=target,
+                         target=target, candidates=list(w.cards_in(target, '手牌')))
+    if target_card not in w.cards_in(target, '手牌'):
+        raise RuleError('密诏 requires one hand card of the recipient')
+    rival_card = choose(w, ctx, sid, 'select_skill_card', choice_owner=rival,
+                        target=rival, candidates=list(w.cards_in(rival, '手牌')))
+    if rival_card not in w.cards_in(rival, '手牌'):
+        raise RuleError('密诏 requires one hand card of the rival')
+    status = w.pindian(target, rival, target_card, rival_card)
+    if status == 'WIN':
+        winner, loser = target, rival
+    elif status == 'LOSE':
+        winner, loser = rival, target
+    else:
+        return
+    if not w.players[winner].alive or not w.players[loser].alive:
+        return
+    virtual = w.virtual_card('杀', [])
+    virtual.update(source_skill=sid, category='基本牌',
+                   rank_verification='pending')
+    previous = getattr(w, '_active_skill_use_permission', None)
+    w._active_skill_use_permission = {'owner': winner, 'skill_id': sid,
+                                      'name': '杀', 'authorized_stage': 'SKILL_REQUEST',
+                                      'declared_targets': [loser]}
+    try:
+        w.use_card(winner, virtual, [loser])
+    finally:
+        w._active_skill_use_permission = previous
+
+
 EFFECTS = {'YINGJIAN': yingjian, 'SHIXIN_PREVENT': shixin_prevent,
            'TUSE': tuse, 'LIMU': limu, 'ZHIYI_TRACK': zhiyi_track,
-           'ZHIYI_FINISH': zhiyi_finish}
+           'ZHIYI_FINISH': zhiyi_finish, 'XIANFU_CHOOSE': xianfu_choose,
+           'XIANFU_DAMAGE': xianfu_damage, 'XIANFU_RECOVER': xianfu_recover,
+           'CHOUCE': chouce, 'TIANMING': tianming, 'MIZHAO': mizhao}
 EXPRESSIONS = {'UNIQUE_MAX_HAND': unique_max_hand,
                'NO_BASIC_HAND': no_basic_hand,
-               'LIMU_READY': limu_ready, 'ZHIYI_READY': zhiyi_ready}
+               'LIMU_READY': limu_ready, 'ZHIYI_READY': zhiyi_ready,
+               'XIANFU_BOUND': xianfu_bound}
