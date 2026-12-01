@@ -206,10 +206,10 @@
    ],
    "frequency": "NONE",
    "effect": {
-    "kind": "draw_to_hp_limit_for_other",
-    "draw_to": "target_max_hp"
+    "kind": "refill_ally_to_max_hp"
    },
-   "description_zh": "当你受到伤害后，你可以令一名角色将手牌补至其体力上限。"
+   "description_zh": "当你受到伤害后，你可以令一名角色将手牌补至其体力上限（最多摸5张）。",
+   "source": "manual"
   },
   {
    "id": "qianxun",
@@ -361,11 +361,11 @@
    "frequency": "NONE",
    "effect": {
     "kind": "reorder_top_cards",
-    "phase": "Prepare",
     "count": 5
    },
-   "description_zh": "准备阶段，你可以观看牌堆顶的若干张牌并调整顺序。",
-   "schema": "skill-ir/1"
+   "description_zh": "准备阶段，你可以观看牌堆顶的5张牌并调整顺序（确定性策略：桃/闪/杀优先）。",
+   "schema": "skill-ir/1",
+   "source": "manual"
   },
   {
    "id": "tieqi",
@@ -3707,12 +3707,13 @@
    "timings": [
     "CardUse"
    ],
-   "frequency": "ONCE_PER_TURN",
+   "frequency": "NONE",
    "effect": {
-    "kind": "auto_active_rende"
+    "kind": "give_card_heal_accum",
+    "threshold": 2
    },
-   "description_zh": "仁德（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "出牌阶段，你可以将任意张手牌交给其他角色；当你以此法给出第二张牌时，回复1点体力。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {
@@ -3871,16 +3872,16 @@
   {
    "id": "songwei",
    "name_zh": "颂威",
-   "type": "TRIGGER",
+   "type": "LOCKED",
    "timings": [
     "JudgeFinish"
    ],
-   "frequency": "NONE",
+   "frequency": "COMPULSORY",
    "effect": {
-    "kind": "auto_songwei"
+    "kind": "lord_songwei_black_judge_draw"
    },
-   "description_zh": "颂威（自动生成 IR，待人工校核）",
-   "source": "auto-generated",
+   "description_zh": "主公技，其他魏势力角色的判定牌为黑色时，你可以摸一张牌。",
+   "source": "manual",
    "schema": "skill-ir/1"
   },
   {

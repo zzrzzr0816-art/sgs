@@ -197,7 +197,7 @@ class TriggerIndex:
         runtime = _runtime_by_name()
         out = []
         for seat, name in (names or {}).items():
-            skills = runtime.get(name) or runtime.get(_norm(name))
+            skills = runtime.get(name) or runtime.get('~' + _norm(name))
             if skills:
                 out.extend(cls.for_skills(skills, seat).triggers)
                 continue
@@ -300,6 +300,16 @@ def _listeners(ir):
     return []
 
 
+def listeners(ir):
+    return _listeners(ir)
+
+
+def runtime_skills(general_name):
+    """按中文名取运行时技能（含 IR）；没有返回空。精确名优先，其次去版本前缀。"""
+    by_name = _runtime_by_name()
+    return list(by_name.get(general_name) or by_name.get('~' + _norm(general_name)) or ())
+
+
 def _targets_equipment(ir):
     """技能目标条件是否引用装备区（如“选择一名装备区有牌的角色”）。"""
     target = ir.get('target') or ir.get('targets')
@@ -342,7 +352,8 @@ def _runtime_by_name():
         template = obj.get('template_id') or row.get('template_id') or ''
         name = str(template).split('/')[-1]
         if name:
-            out[name] = obj.get('skills') or []
+            out.setdefault(name, obj.get('skills') or [])          # 精确名优先
+            out.setdefault('~' + _norm(name), obj.get('skills') or [])  # 去版本前缀的兜底
     return out
 
 

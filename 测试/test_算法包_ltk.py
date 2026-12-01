@@ -122,6 +122,17 @@ def test_hybrid_keeps_engine_when_ours_weak():
     assert out['card']['name'] == '无中生有', out
 
 
+def test_le_targets_high_phase_value():
+    hand = [card(20, '乐不思蜀', number=3), card(21, '乐不思蜀', number=4)]
+    state = make_state(hand=hand, generals={2: '刘禅', 3: '黄忠'}, enemy_hp={2: 4, 3: 4})
+    view = View(state, 1)
+    # 断出牌阶段价值：2 号位远高于 3 号位
+    view.play_phase_value = lambda seat: 6.0 if seat == 2 else 1.0
+    out = Policy()._play(view, [legal(hand[0], targets=[2]), legal(hand[1], targets=[3])])
+    assert out['kind'] == 'card' and out['targets'] == [2], out
+    assert '出牌阶段' in out['reason'], out
+
+
 def test_no_attack_on_ally():
     hand = [card(17, '杀', number=6)]
     state = make_state(hand=hand, enemy_hp={2: 4, 3: 4})

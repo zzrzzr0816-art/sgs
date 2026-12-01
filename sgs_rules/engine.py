@@ -272,6 +272,26 @@ class Game:
                 self._log({'event': 'skill', 'seat': seat, 'skill': skill_id,
                            'heal': target.seat, 'amount': heal,
                            'hp': target.hp})
+        elif kind == 'give_card_heal_accum':
+            if not cards:
+                raise RuleError('仁德需要给出至少一张牌')
+            for card_id in cards:
+                index = self.find_card(player, card_id)
+                if index < 0:
+                    raise RuleError(f'手里没有 {card_id}')
+                card = player.hand.pop(index)
+                receiver = self.player(target_seat) if target_seat else (
+                    next(p for p in self.players
+                         if p.alive and p.seat != seat))
+                receiver.hand.append(card)
+                self._after_hand_lost(player)
+                self._rende_count = getattr(self, '_rende_count', {})
+                self._rende_count[seat] = self._rende_count.get(seat, 0) + 1
+                if self._rende_count[seat] >= 2:
+                    self._rende_count[seat] -= 2
+                    player.hp = min(player.max_hp, player.hp + 1)
+                    self._log({'event': 'skill', 'seat': seat,
+                               'skill': skill_id, 'heal': 1})
         elif kind == 'discard_then_duel_two':
             self._check_skill_once(seat, skill_id)
             if not player.hand:
@@ -410,6 +430,23 @@ class Game:
         self._drunk = {}
         self._skip_play = False
         skip_draw = False
+        # 观星：准备阶段查看牌堆顶 5 张并确定性重排（桃/闪/杀优先）
+        if 'guanxing' in (self.skills_by_seat.get(player.seat) or {}):
+            count = 5
+            peeked = []
+            for _ in range(count):
+                card = self._draw_one()
+                if card is None:
+                    break
+                peeked.append(card)
+            priority = {'peach': 0, 'jink': 1, 'slash': 2}
+            ordered = sorted(peeked, key=lambda c: (priority.get(c.card_id, 9),
+                                                    -c.rank))
+            for card in reversed(ordered):
+                self.deck.append(card)
+            self._log({'event': 'trigger', 'skill': 'guanxing',
+                       'seat': player.seat,
+                       'order': [c.to_dict() for c in ordered]})
         # 洛神：准备阶段连续判定，黑色牌收入手牌，红色停止
         if 'luoshen' in (self.skills_by_seat.get(player.seat) or {}):
             for _ in range(10):
@@ -444,6 +481,16 @@ class Game:
             self._log({'event': 'judge', 'seat': player.seat,
                        'card': judge_card.card_id if judge_card else None,
                        'reveal': reveal.to_dict() if reveal else None})
+            if (suit in ('spade', 'club')
+                    and player.general.kingdom == 'wei'):
+                for owner in self.players:
+                    if (owner.alive and owner.seat != player.seat
+                            and 'songwei' in (self.skills_by_seat.get(owner.seat) or {})):
+                        drawn = self._draw_one()
+                        if drawn is not None:
+                            owner.hand.append(drawn)
+                        self._log({'event': 'trigger', 'skill': 'songwei',
+                                   'seat': owner.seat, 'draw': 1})
             if judge_card.card_id == 'indulgence' and suit != 'heart':
                 self._skip_play = True
             elif judge_card.card_id == 'supply_shortage' and suit != 'club':
@@ -1123,6 +1170,19 @@ class Game:
                     self._log({'event': 'trigger', 'skill': skill_id,
                                'seat': owner.seat, 'ally': ally.seat,
                                'draw': lost})
+            elif kind == 'refill_ally_to_max_hp':
+                allies = [p for p in self.players
+                          if p.alive and p.team == owner.team and p.seat != owner.seat]
+                if allies:
+                    ally = min(allies, key=lambda p: (len(p.hand), p.seat))
+                    need = min(5, max(0, ally.max_hp - len(ally.hand)))
+                    for _ in range(need):
+                        drawn = self._draw_one()
+                        if drawn is not None:
+                            ally.hand.append(drawn)
+                    self._log({'event': 'trigger', 'skill': skill_id,
+                               'seat': owner.seat, 'ally': ally.seat,
+                               'draw': need})
             elif kind == 'draw_three_discard_one':
                 for _ in range(3):
                     drawn = self._draw_one()

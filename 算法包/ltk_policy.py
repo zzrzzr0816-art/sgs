@@ -121,6 +121,33 @@ class View:
         hand = (self.players.get(seat) or {}).get('hand') or ()
         return any(c.get('name') in DODGE for c in hand)
 
+    def play_phase_value(self, seat):
+        """断掉该角色出牌阶段的价值：主动技 + 出牌阶段触发 + 手牌/距离潜力。"""
+        from .triggers import listeners, norm_stage, runtime_skills
+        player = self.players.get(seat) or {}
+        name = player.get('general_name') or ''
+        value = 1.0 + 0.3 * min(int(player.get('hand_count') or 0), 6)
+        for skill in runtime_skills(name):
+            ir = skill.get('executable_ir') or {}
+            nodes = listeners(ir)
+            if not nodes:
+                value += 1.2                      # 主动技只能在自己出牌阶段用
+            for node in nodes:
+                stage = norm_stage(node.get('stage') or '')
+                if stage == 'PHASE_START_PLAY':
+                    value += 0.8
+                elif stage in ('CARD_USING', 'CARD_USE_END', 'CARD_USE_CONFIRMED',
+                               'TARGET_CONFIRMED', 'PHASE_ACTIVE_WINDOW'):
+                    value += 0.4
+                for effect in node.get('effects') or ():
+                    op = str((effect or {}).get('op') or '').upper()
+                    if any(token in op for token in ('PHASE', 'QUEUE_TURN', 'INSERT_PHASE',
+                                                     'EXTRA_TURN', 'SKIP_PHASE')):
+                        value += 1.5
+                    elif 'GRANT' in op:
+                        value += 1.0
+        return value
+
     def damage_risk(self, seat):
         return self.triggers.damage_risk(seat)
 
@@ -436,9 +463,15 @@ class Policy:
                 return benefit - CARD_VALUE * 2, \
                     f'对队友{name}{target}: 成为目标触发收益{benefit:.1f}'
             p = view.players[target]
-            value = 1.2 if (p.get('judge') is None or True) else 0.6
+            if name == '乐不思蜀':
+                phase_value = view.play_phase_value(target)
+                value = 0.75 * (phase_value + 1.0)
+                reason = f'乐{target}: 断出牌阶段价值{phase_value:.1f}（判定逃脱约25%）'
+            else:
+                value = 0.75 * 3.0
+                reason = f'兵{target}: 断摸牌2张（判定逃脱约25%）'
             value -= view.target_risk(target)
-            return value - cost, f'{name}{target}: 压制下回合'
+            return value - cost, reason
         if name == '闪电':
             return -1e9, '闪电不自放'
         # 装备/其他

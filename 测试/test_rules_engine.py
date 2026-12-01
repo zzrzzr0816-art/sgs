@@ -1217,3 +1217,68 @@ def test_tuntian_gains_black_judge_card():
     game.play_card(1, 'peach')
     assert len(player.hand) == 1            # 桃用完，屯田获得黑色判定牌
     assert player.hand[0].suit == 'spade'
+
+
+def test_guanxing_reorders_priority_cards():
+    game = _fixed_game(seed=241)
+    game.grant_skill(1, 'guanxing')
+    player = game.player(1)
+    for seat in (1, 2, 3, 4):
+        game.player(seat).hand = []
+    game.deck = [CardInstance('iron_chain', 'club', 11),
+                 CardInstance('lightning', 'spade', 1),
+                 CardInstance('peach', 'heart', 3),
+                 CardInstance('jink', 'diamond', 4),
+                 CardInstance('slash', 'spade', 5)]
+    game.start_turn()
+    drawn = {c.card_id for c in player.hand}
+    assert 'peach' in drawn and 'jink' in drawn
+
+
+def test_songwei_lord_draws_on_wei_black_judge():
+    game = _game_with(['caopi', 'xuchu', 'guanyu', 'luxun'], seed=242)
+    game.grant_skill(1, 'songwei')
+    player2 = game.player(2)
+    lord = game.player(1)
+    lord.hand = []
+    game.current = 2
+    player2.judge = [CardInstance('indulgence', 'spade', 1)]
+    # pop 取末尾：先判定黑桃（黑），再摸到桃
+    game.deck = [CardInstance('peach', 'heart', 6),
+                 CardInstance('slash', 'spade', 5)]
+    game.start_turn()
+    assert len(lord.hand) >= 1     # 颂威：魏将黑判定，主公摸 1
+
+
+def test_jieming_refills_ally():
+    game = _fixed_game(seed=243)
+    game.grant_skill(2, 'jieming')
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    ally = game.player(3)
+    ally.hand = [CardInstance('peach', 'heart', 2)]
+    target.hand = []
+    attacker.hand = [CardInstance('slash', 'spade', 7)]
+    game.deck = [CardInstance('peach', 'heart', i + 3) for i in range(5)]
+    game.play_card(1, 'slash', 2)
+    assert len(ally.hand) == ally.max_hp   # 补至体力上限
+
+
+def test_rende_gives_cards_and_heals():
+    game = _fixed_game(seed=244)
+    game.grant_skill(1, 'rende')
+    game.phase = 'PLAY'
+    game.current = 1
+    player = game.player(1)
+    ally = game.player(4)
+    player.hp = 3
+    player.hand = [CardInstance('peach', 'heart', 2),
+                   CardInstance('peach', 'heart', 3)]
+    ally.hand = []
+    game.deck = []
+    game.use_active_skill(1, 'rende', cards=['peach', 'peach'],
+                          target_seat=4)
+    assert len(ally.hand) == 2
+    assert player.hp == 4          # 给出第二张牌回复 1 点
