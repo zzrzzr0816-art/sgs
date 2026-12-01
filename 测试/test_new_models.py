@@ -569,3 +569,81 @@ def test_xiantu_gives_two_and_loses_hp_if_no_kill():
     hp_before = world.players["P1"].hp
     world.command("end_phase")
     assert world.players["P1"].hp == hp_before - 1
+
+
+LIUBIAO = "一将/将2/刘表"
+ZHOUFANG = "万象/艮/周鲂"
+
+
+def test_round9_models_installed():
+    for tid, names in ((LIUBIAO, ["自守", "宗室"]),
+                       (ZHOUFANG, ["断发", "诱敌"])):
+        model = json.loads((ROOT / "武将建模" / (tid + ".source.json"))
+                           .read_text(encoding="utf-8"))
+        assert model["execution_status"] == "EXECUTABLE"
+        assert [s["name"] for s in model["skills"]] == names
+        for skill in model["skills"]:
+            assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_zongshi_hand_limit_and_slash_limit():
+    world = setup(LIUBIAO, phase=None)
+    assert world.hand_limit("P1") == world.players["P1"].hp + 3   # 其他3名存活
+    world.players["P1"].hand = [pick(world, "桃") for _ in range(5)]
+    zishou_sid = _sid(world, "P1", "自守")
+    world.command("start_phase", phase="PREPARE")
+    world.command("end_phase")
+    world.command("start_phase", phase="DRAW",
+                  skill_choices={"P1:" + zishou_sid: [False]})
+    world.command("end_phase")
+    world.command("start_phase", phase="PLAY")
+    assert world._numeric_rule("slash_limit", 1, "P1") == 1 + 3
+
+
+def test_zishou_draws_three_and_restricts_targets():
+    world = setup(LIUBIAO, phase=None)
+    sid = _sid(world, "P1", "自守")
+    before = len(world.cards_in("P1", "手牌"))
+    world.command("start_phase", phase="DRAW",
+                  skill_choices={"P1:" + sid: [True]})
+    assert len(world.cards_in("P1", "手牌")) == before + 4    # 首回合基础1 + 自守3
+    assert world.use_against_prohibited("P1", "P2") is True
+
+
+def test_duanfa_black_cards_and_limit():
+    world = setup(ZHOUFANG)
+    for pid in ("P1", "P2"):
+        if world.cards_in(pid, "手牌"):
+            world.command("move_cards", uids=world.cards_in(pid, "手牌"),
+                          zone="DISCARD_PILE", reason="discard")
+    blacks = [uid for uid, c in world.cards.items()
+              if c.printed_suit in ("spade", "club")][:4]
+    world.command("move_cards", uids=blacks, zone="HAND", owner="P1")
+    before = len(world.cards_in("P1", "手牌"))
+    world.command("activate_skill", player="P1", skill="断发",
+                  cards=blacks[:2])
+    assert len(world.cards_in("P1", "手牌")) == before
+    with raises_error():
+        world.command("activate_skill", player="P1", skill="断发",
+                      cards=blacks[2:4])
+
+
+def test_youdi_draws_and_gains_when_not_black_slash():
+    world = setup(ZHOUFANG, phase=None)
+    for pid in ("P1", "P2"):
+        if world.cards_in(pid, "手牌"):
+            world.command("move_cards", uids=world.cards_in(pid, "手牌"),
+                          zone="DISCARD_PILE", reason="discard")
+    red = next(uid for uid, c in world.cards.items()
+               if c.printed_suit in ("heart", "diamond")
+               and c.printed_name not in ("杀", "火杀", "雷杀"))
+    other = next(uid for uid, c in world.cards.items()
+                 if uid != red and c.printed_name != "闪"
+                 and c.printed_name not in ("杀", "火杀", "雷杀"))
+    world.command("move_cards", uids=[red], zone="HAND", owner="P1")
+    world.command("move_cards", uids=[other], zone="HAND", owner="P2")
+    sid = _sid(world, "P1", "诱敌")
+    world.command("start_phase", phase="FINISH",
+                  skill_choices={"P1:" + sid: [True, "P2", other],
+                                 "P2:" + sid: [red]})
+    assert other in world.cards_in("P1", "手牌")

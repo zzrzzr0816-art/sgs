@@ -276,20 +276,19 @@ class Policy:
         actions = la.get('actions') or []
         if command in ('PlayCard',):
             return self._play_hybrid(client, view, actions, la.get('data'))
+        # 默认沿用引擎 AI；只有 AI 不可用时才用本地兜底，避免负收益覆盖。
+        ai = self._ai(client, seat, command)
+        if ai is not None:
+            return ai
         if command in ('AskForUseCard', 'AskForResponseCard'):
-            return self._respond_hybrid(client, view, actions, la.get('data'), command)
-        if command == 'AskForSkillInvoke':
-            return self._skill_hybrid(client, view, actions, la.get('data'), command)
+            return self._respond(view, actions, la.get('data'))
         if command == 'AskForUseActiveSkill':
             data = la.get('data')
             if isinstance(data, list) and 'discard' in str(data[0] if data else ''):
-                choice = self._discard(view, actions, data)
-                if choice:
-                    return choice
-            return self._ai(client, seat, command) or self._cancel(command, '无可用主动技')
+                return self._discard(view, actions, data) or self._cancel(command, '无可用主动技')
+            return self._cancel(command, '无可用主动技')
         if command in ('AskForChoices', 'AskForCardChosen', 'AskForAG'):
-            return self._ai(client, seat, command) or self._choose(view, command, actions, la.get('data')) \
-                or self._cancel(command, '无评估')
+            return self._choose(view, command, actions, la.get('data')) or self._cancel(command, '无评估')
         if not actions and command in ('AskForUseCard', 'AskForResponseCard'):
             return self._cancel(command, '无合法牌可出')
         choice = self._choose(view, command, actions, la.get('data'))
@@ -321,7 +320,7 @@ class Policy:
         ai_score, _ = self._score_play(view, ai_legal.get('card_name'), ai_legal.get('card_id'), ai_targets)
         our_score = float(ours.get('score') or -1e9)
         # 只有明显更优才覆盖，避免模型误差导致负收益
-        if our_score >= max(AI_OVERRIDE_MIN, ai_score + AI_OVERRIDE_MARGIN):
+        if our_score >= max(1.5, ai_score + 1.0):
             return ours
         ai = dict(ai)
         ai['reason'] = f"引擎AI打底：{ai.get('reason') or ''}"

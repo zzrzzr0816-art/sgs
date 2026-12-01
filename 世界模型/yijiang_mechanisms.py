@@ -793,6 +793,43 @@ def xiantu_end(rt, w, ctx, sid, node):
         w.lose_hp(owner, 1, source=owner)
 
 
+def zishou_activate(rt, w, ctx, sid, node):
+    """自守：记录本回合已发动（用于“不能选择其他角色为目标”的限制）。"""
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.setdefault('zishou', {})
+    state['turn'] = w.turn_state['number']
+
+
+def zishou_targets(w, ctx, args):
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.get('zishou') or {}
+    if state.get('turn') != w.turn_state['number']:
+        return []
+    return [pid for pid in w.players if pid != owner and w.players[pid].alive]
+
+
+def zongshi_hand_bonus(w, ctx, args):
+    owner = ctx['owner']
+    living = sum(1 for pid in w.players
+                 if pid != owner and w.players[pid].alive)
+    return max(0, living)
+
+
+def zongshi_mark(rt, w, ctx, sid, node):
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.setdefault('zongshi', {})
+    state['turn'] = w.turn_state['number']
+
+
+def zongshi_slash_bonus(w, ctx, args):
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.get('zongshi') or {}
+    if state.get('turn') != w.turn_state['number']:
+        return 0
+    return sum(1 for pid in w.players
+               if pid != owner and w.players[pid].alive)
+
+
 EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base,
            'JUECE_BASE': juece_base, 'MIEJI_BASE': miejie_base,
            'PINGKOU_BASE': pingkou_base, 'YANYU_REFORGE': yanyu_reforge,
@@ -807,6 +844,10 @@ EFFECTS = {'QIAOMENG': qiaomeng, 'ANXU_BASE': anxu_base,
            'MINGJIAN': mingjian, 'HUAIYI': huaiyi,
            'QIANGSHI_REVEAL': qiangshi_reveal,
            'QIANGSHI_DRAW': qiangshi_draw, 'XIANTU': xiantu,
-           'XIANTU_MARK_KILL': xiantu_mark_kill, 'XIANTU_END': xiantu_end}
+           'XIANTU_MARK_KILL': xiantu_mark_kill, 'XIANTU_END': xiantu_end,
+           'ZISHOU_ACTIVATE': zishou_activate, 'ZONGSHI_MARK': zongshi_mark}
 EXPRESSIONS = {'ANY_OTHER_NO_HAND': any_other_no_hand,
-               'NOT_MAX_HAND': not_max_hand}
+               'NOT_MAX_HAND': not_max_hand,
+               'ZISHOU_TARGETS': zishou_targets,
+               'ZONGSHI_HAND_BONUS': zongshi_hand_bonus,
+               'ZONGSHI_SLASH_BONUS': zongshi_slash_bonus}

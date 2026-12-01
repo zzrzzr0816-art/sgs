@@ -42,6 +42,35 @@ PROGRAMS = {
         'target': {'other': True},
         'effects': [{'op': 'MIEJI_BASE'}],
     },
+    # 刘表 自守：摸牌阶段，可以多摸三张牌；若如此做，本回合使用牌不能选择
+    # 其他角色为目标。
+    'annual.liubiao.zishou': {
+        'listeners': [
+            {'stage': 'DRAW_MODIFY', 'optional': True,
+             'when': expr('AND', expr('EQ', TARGET, OWNER),
+                          expr('EQ', {'ref': 'event.payload.reason'},
+                               'phase_draw')),
+             'effects': [{'op': 'ZISHOU_ACTIVATE'},
+                         {'op': 'EVENT_ADD', 'field': 'count', 'value': 3}]},
+        ],
+        'queries': [{'property': 'use_against_prohibited',
+                     'value': {'op': 'ZISHOU_TARGETS'}}],
+    },
+    # 刘表 宗室：锁定技，手牌上限+X（X为场上其他存活角色数）；准备阶段若
+    # 手牌数大于体力值，本回合出杀次数+X。
+    'annual.liubiao.zongshi': {
+        'queries': [{'property': 'hand_limit', 'operation': 'ADD',
+                     'value': {'op': 'ZONGSHI_HAND_BONUS'}},
+                    {'property': 'slash_limit', 'operation': 'ADD',
+                     'value': {'op': 'ZONGSHI_SLASH_BONUS'}}],
+        'listeners': [
+            {'stage': 'PHASE_START_PREPARE', 'optional': False,
+             'when': expr('AND', expr('EQ', SOURCE, OWNER),
+                          expr('GT', expr('HAND_COUNT', OWNER),
+                               expr('HP', OWNER))),
+             'effects': [{'op': 'ZONGSHI_MARK'}]},
+        ],
+    },
     # 公孙渊 怀异：出牌阶段限一次，展示所有手牌并弃置一种颜色的牌，
     # 然后获得至多X名其他角色各一张牌（X为弃置的手牌数）。
     'annual.gongsunyuan.huaiyi': {

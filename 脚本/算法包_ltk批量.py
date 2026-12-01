@@ -87,12 +87,15 @@ def play_one(client, policy, ours, seed, max_steps):
             action = {'kind': 'ai'}
         try:
             client.apply(seat=seat, action=action)
-        except LtkError:
+            consecutive_errors = 0
+        except LtkError as exc:
             stats['errors'] += 1
-            try:
-                client.apply(seat=seat, action={'kind': 'ai'})
-            except LtkError:
+            stats.setdefault('error_messages', []).append(str(exc)[:120])
+            consecutive_errors = stats.get('_consecutive', 0) + 1
+            stats['_consecutive'] = consecutive_errors
+            if consecutive_errors >= 5:
                 break
+            continue
         state = client.observe(None)['state']
         if (state.get('match') or {}).get('ended'):
             break
@@ -123,17 +126,17 @@ def main():
     our_team = TEAM_OF.get(next(iter(ours))) if ours else 0   # 对照模式统计队伍 A
     policy = Policy()
     rows = []
-    client = LtkOracleClient()
-    try:
-        for index in range(args.games):
-            seed = args.seed0 + index
+    for index in range(args.games):
+        seed = args.seed0 + index
+        client = LtkOracleClient()
+        try:
             row = play_one(client, policy, ours, seed, args.max_steps)
-            rows.append(row)
-            print(f'{index + 1}/{args.games} seed={seed} winner={row["winner_team"]} '
-                  f'dec={row["decisions"]} fb={row["fallbacks"]} err={row["errors"]} '
-                  f'{row["seconds"]}s', flush=True)
-    finally:
-        client.close()
+        finally:
+            client.close()
+        rows.append(row)
+        print(f'{index + 1}/{args.games} seed={seed} winner={row["winner_team"]} '
+              f'dec={row["decisions"]} fb={row["fallbacks"]} err={row["errors"]} '
+              f'{row["seconds"]}s', flush=True)
     decided = [r for r in rows if r['winner_team'] is not None]
     wins = sum(1 for r in decided if r['winner_team'] == our_team) if our_team is not None else 0
     summary = {
