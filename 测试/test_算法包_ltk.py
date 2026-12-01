@@ -122,6 +122,31 @@ def test_hybrid_keeps_engine_when_ours_weak():
     assert out['card']['name'] == '无中生有', out
 
 
+def test_damage_quality_ranks_stronger_skill_higher():
+    from 算法包.archetypes import classify
+    strong = {'name': '强', 'executable_ir': {
+        'stage': 'DAMAGE_CAUSING', 'optional': False, 'when': None,
+        'effects': [{'op': 'DAMAGE', 'count': 2}]}}
+    weak = {'name': '弱', 'executable_ir': {
+        'stage': 'CARD_USE_END', 'optional': True, 'limit': 1,
+        'when': {'op': 'AND', 'args': [{'op': 'EQ'}, {'op': 'GT'}, {'op': 'IN'}]},
+        'effects': [{'op': 'DAMAGE', 'count': 1}]}}
+    q_strong = classify([strong])['quality']['damage']
+    q_weak = classify([weak])['quality']['damage']
+    assert q_strong > q_weak, (q_strong, q_weak)
+
+
+def test_kill_prefers_greater_damage_threat():
+    hand = [card(23, '杀', number=6)]
+    state = make_state(hand=hand, enemy_hp={2: 3, 3: 3})
+    view = View(state, 1)
+    view.archetype = lambda seat: (
+        {'tags': {'damage': 0.8}, 'quality': {'damage': 0.9 if seat == 3 else 0.2},
+         'primary': 'damage'})
+    out = Policy()._play(view, [legal(hand[0], targets=[2]), legal(hand[0], targets=[3])])
+    assert out['targets'] == [3], out
+
+
 def test_archetype_from_ir():
     from 算法包.archetypes import classify
     skills = [

@@ -58,7 +58,8 @@ def check_tests():
               '测试/test_rules_engine.py', '测试/test_asset_extract.py',
               '测试/test_log_rules.py', '测试/test_diff_scenes.py',
               '测试/test_skill_ir.py', '测试/test_general_coverage.py',
-              '测试/test_card_needs.py', '测试/test_ir_conversion.py']
+              '测试/test_card_needs.py', '测试/test_ir_conversion.py',
+              '测试/test_mini_pool.py']
     try:
         proc = subprocess.run([sys.executable, '-m', 'pytest', *suites, '-q'],
                               cwd=str(ROOT), capture_output=True, timeout=600,
@@ -226,6 +227,39 @@ def check_coverage():
                  f"playable={pool.get('fully_covered')}/{pool.get('in_assets')}"))
 
 
+def check_mini_pool():
+    """小程序武将池门禁：351 将解析、Skill IR 全覆盖（变体感知）、版本差异可追溯。"""
+    scripts = ['脚本/资产/构建小程序武将池.py',
+               '脚本/资产/构建小程序SkillIR.py',
+               '脚本/资产/小程序覆盖报表.py']
+    for script in scripts:
+        try:
+            proc = subprocess.run([sys.executable, '-X', 'utf8', script],
+                                  cwd=str(ROOT), capture_output=True,
+                                  timeout=300, text=True, encoding='utf-8',
+                                  errors='ignore')
+        except subprocess.TimeoutExpired:
+            record('mini_pool', False, f'{script} timeout')
+            return
+        if proc.returncode != 0:
+            record('mini_pool', False, f'{script}: {(proc.stdout or "")[-100:]}')
+            return
+    import json as _json
+    report = _json.loads((ROOT / '规则资产' / '小程序覆盖报表.json')
+                         .read_text(encoding='utf-8'))
+    pool = report.get('pool') or {}
+    mini = report.get('mini_skill_ir') or {}
+    ok = (pool.get('generals') == 351
+          and mini.get('covered_segments') == mini.get('skill_segments')
+          and mini.get('entry_coverage_pct') == 100.0
+          and (report.get('variance') or {}).get('count', 0) >= 50)
+    record('mini_pool', ok,
+           f"generals={pool.get('generals')} "
+           f"ir={mini.get('covered_segments')}/{mini.get('skill_segments')} "
+           f"variant_skills={(report.get('variance') or {}).get('count')} "
+           f"exec_est={mini.get('executable_estimate')}")
+
+
 def check_card_needs():
     """card_needs 门禁：存在、可复现、装备联动不得标为必备。"""
     try:
@@ -281,6 +315,7 @@ def main():
     check_assets()
     check_coverage()
     check_card_needs()
+    check_mini_pool()
     check_soak(args.frames)
     check_replay(max(60, args.frames * 2))
     check_hygiene()

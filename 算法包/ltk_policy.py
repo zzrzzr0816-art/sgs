@@ -370,9 +370,12 @@ class Policy:
             hp = int(p.get('hp') or 0)
             dmg = 1 + (1 if (view.players.get(view.seat) or {}).get('drunk') else 0)
             risk = view.damage_risk(target) + view.target_risk(target)
-            tags = view.archetype(target).get('tags') or {}
+            arch = view.archetype(target)
+            tags = arch.get('tags') or {}
+            damage_quality = (arch.get('quality') or {}).get('damage', 0.4)
             priority = (0.8 * tags.get('growth', 0) + 0.6 * tags.get('draw', 0)
                         + 0.5 * tags.get('support', 0) + 0.3 * tags.get('control', 0)
+                        + 0.5 * tags.get('damage', 0) * damage_quality
                         - 0.5 * tags.get('sell_hp', 0) - 0.3 * tags.get('defense', 0))
             value = HP_VALUE * dmg * (1 - p_dodge) - risk + priority
             # 斩杀价值：这一刀能把目标打到 0
@@ -482,8 +485,11 @@ class Policy:
             p = view.players[target]
             if name == '乐不思蜀':
                 phase_value = view.play_phase_value(target)
-                tags = view.archetype(target).get('tags') or {}
-                phase_value += 0.5 * tags.get('growth', 0) + 0.4 * tags.get('support', 0)
+                arch = view.archetype(target)
+                tags = arch.get('tags') or {}
+                damage_quality = (arch.get('quality') or {}).get('damage', 0.4)
+                phase_value += (0.5 * tags.get('growth', 0) + 0.4 * tags.get('support', 0)
+                                + 0.4 * tags.get('damage', 0) * damage_quality)
                 value = 0.75 * (phase_value + 1.0)
                 reason = f'乐{target}: 断出牌阶段价值{phase_value:.1f}（判定逃脱约25%）'
             else:
