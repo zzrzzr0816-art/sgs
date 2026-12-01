@@ -18,7 +18,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / '规则资产'
-SOURCES = [ROOT / '研究资料' / 'FreeKill', ROOT / '研究资料' / 'FreeKill扩展']
+SOURCES = [ROOT / '研究资料' / 'FreeKill', ROOT / '研究资料' / 'FreeKillCore',
+           ROOT / '研究资料' / 'FreeKill扩展', ROOT / '研究资料' / '工具' / 'deps']
 
 ASSET_VERSION = 'freekill-assets/1'
 
@@ -175,8 +176,8 @@ def _one(value):
 def extract_generals():
     generals = {}
     general_re = re.compile(
-        r'General:new\(\s*extension\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*(\d+)\s*\)'
-        r'(?P<tail>.{0,600})', re.S)
+        r'General:new\(\s*extension\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*(\d+)\s*\)')
+    next_re = re.compile(r'General:new\(')
     for path in iter_lua_files():
         try:
             text = path.read_text(encoding='utf-8', errors='ignore')
@@ -184,9 +185,14 @@ def extract_generals():
             continue
         if 'General:new' not in text:
             continue
-        for match in general_re.finditer(text):
+        matches = list(general_re.finditer(text))
+        bounds = [m.start() for m in next_re.finditer(text)]
+        for match in matches:
             gid, kingdom, hp = match.group(1), match.group(2), int(match.group(3))
-            tail = match.group('tail')
+            # 只看“本条定义到下一条 General:new 之间”的内容，避免跨武将串味。
+            following = [bound for bound in bounds if bound > match.start()]
+            tail_end = following[0] if following else min(len(text), match.end() + 800)
+            tail = text[match.end():tail_end]
             skills = []
             for block in ('addSkills', 'addRelatedSkills'):
                 for inner in re.findall(block + r'\s*\{([^}]*)\}', tail):
@@ -255,7 +261,13 @@ def extract_translations():
                 if not parts:
                     continue
                 value = ''.join(parts).replace('\\"', '"')
-                if value and key not in table:
+                if not value:
+                    continue
+                def has_cjk(text):
+                    return any('\u4e00' <= ch <= '\u9fff' for ch in text)
+                if key not in table:
+                    table[key] = value
+                elif has_cjk(value) and not has_cjk(table[key]):
                     table[key] = value
     return table
 

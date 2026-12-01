@@ -10,6 +10,34 @@
    "name_zh": null,
    "source_file": "研究资料\\FreeKill扩展\\gamemode\\pkg\\gamemodes\\rule_skills\\1v2_brawl.lua"
   },
+  "#RenPileTrigger": {
+   "events": [
+    "AfterCardsMove"
+   ],
+   "frequency": null,
+   "id": "#RenPileTrigger",
+   "name_zh": "仁区",
+   "source_file": "研究资料\\工具\\deps\\utility\\aux_skills\\ren_pile_trigger.lua"
+  },
+  "#ThisTurnDiscardedRecorder": {
+   "events": [
+    "AfterCardsMove",
+    "AfterDrawPileShuffle"
+   ],
+   "frequency": null,
+   "id": "#ThisTurnDiscardedRecorder",
+   "name_zh": null,
+   "source_file": "研究资料\\工具\\deps\\utility\\aux_skills\\this_turn_discarded_recorder.lua"
+  },
+  "#UseCardRecoder": {
+   "events": [
+    "AfterCardUseDeclared"
+   ],
+   "frequency": null,
+   "id": "#UseCardRecoder",
+   "name_zh": null,
+   "source_file": "研究资料\\工具\\deps\\utility\\aux_skills\\use_card_recorder.lua"
+  },
   "#WangzhanBattleRoyal": {
    "events": [
     "TurnEnd"
@@ -72,7 +100,7 @@
    ],
    "frequency": null,
    "id": "#axe_skill",
-   "name_zh": "Axe",
+   "name_zh": "贯石斧",
    "source_file": "研究资料\\FreeKill\\packages\\standard_cards\\pkg\\skills\\axe.lua"
   },
   "#baipi_blade_skill": {
@@ -125,7 +153,7 @@
    ],
    "frequency": null,
    "id": "#blade_skill",
-   "name_zh": "Blade",
+   "name_zh": "青龙偃月刀",
    "source_file": "研究资料\\FreeKill\\packages\\standard_cards\\pkg\\skills\\blade.lua"
   },
   "#blood_blade_skill": {
@@ -273,13 +301,23 @@
    "name_zh": "彩莲",
    "source_file": "研究资料\\FreeKill扩展\\ol\\pkg\\ol_derived\\skills\\colorful_lotus.lua"
   },
+  "#connected_cards_rule": {
+   "events": [
+    "AfterCardsMove",
+    "BeforeCardsMove"
+   ],
+   "frequency": null,
+   "id": "#connected_cards_rule",
+   "name_zh": "弃置连接牌",
+   "source_file": "研究资料\\工具\\deps\\utility\\aux_skills\\connected_cards_rule.lua"
+  },
   "#crossbow_skill": {
    "events": [
     "CardUsing"
    ],
    "frequency": null,
    "id": "#crossbow_skill",
-   "name_zh": "Crossbow",
+   "name_zh": "诸葛连弩",
    "source_file": "研究资料\\FreeKill\\packages\\standard_cards\\pkg\\skills\\crossbow.lua"
   },
   "#crow_bow_skill": {
@@ -331,7 +369,7 @@
    ],
    "frequency": null,
    "id": "#double_swords_skill",
-   "name_zh": "Double Sword",
+   "name_zh": "雌雄双股剑",
    "source_file": "研究资料\\FreeKill\\packages\\standard_cards\\pkg\\skills\\double_swords.lua"
   },
   "#douji_kiriyasu_skill": {
@@ -359,7 +397,7 @@
    ],
    "frequency": null,
    "id": "#eight_diagram_skill",
-   "name_zh": "Eight Diagram",
+   "name_zh": "八卦阵",
    "source_file": "研究资料\\FreeKill\\packages\\standard_cards\\pkg\\skills\\eight_diagram.lua"
   },
   "#elephant_skill": {
@@ -558,7 +596,7 @@
    ],
    "frequency": null,
    "id": "#halberd_skill",
-   "name_zh": "Halberd",
+   "name_zh": "方天画戟",
    "source_file": "研究资料\\FreeKill\\packages\\standard_cards\\pkg\\skills\\halberd.lua"
   },
   "#hasshaku_keikogyoku_skill": {
@@ -593,7 +631,7 @@
    ],
    "frequency": null,
    "id": "#ice_sword_skill",
-   "name_zh": "Ice Sword",
+   "name_zh": "寒冰剑",
    "source_file": "研究资料\\FreeKill\\packages\\standard_cards\\pkg\\skills\\ice_sword.lua"
   },
   "#illusory_coronet_skill": {
@@ -737,7 +775,7 @@
    ],
    "frequency": null,
    "id": "#kylin_bow_skill",
-   "name_zh": "Kylin Bow",
+   "name_zh": "麒麟弓",
    "source_file": "研究资料\\FreeKill\\packages\\standard_cards\\pkg\\skills\\kylin_bow.lua"
   },
   "#lightning_cutter_skill": {
@@ -859,6 +897,18 @@
    "name_zh": "传国玉玺",
    "source_file": "研究资料\\FreeKill扩展\\gamemode\\pkg\\mobile_cards\\skills\\mobile_seal.lua"
   },
+  "#mobile_zhengsu_recorder": {
+   "events": [
+    "AfterCardsMove",
+    "CardUsing",
+    "EventPhaseEnd",
+    "TurnEnd"
+   ],
+   "frequency": null,
+   "id": "#mobile_zhengsu_recorder",
+   "name_zh": null,
+   "source_file": "研究资料\\工具\\deps\\utility\\aux_skills\\zhengsu_recorder.lua"
+  },
   "#mukashi_gusoku_skill": {
    "events": [
     "DamageInflicted"
@@ -899,7 +949,7 @@
    ],
    "frequency": null,
    "id": "#nioh_shield_skill",
-   "name_zh": "Nioh Shield",
+   "name_zh": "仁王盾",
    "source_file": "研究资料\\FreeKill\\packages\\standard_cards\\pkg\\skills\\nioh_shield.lua"
   },
   "#offensive_siege_engine_skill": {
@@ -939,6 +989,15 @@
    "id": "#poisonous_dagger_skill",
    "name_zh": "混毒弯匕",
    "source_file": "研究资料\\FreeKill扩展\\tenyear\\pkg\\tenyear_token\\skills\\poisonous_dagger.lua"
+  },
+  "#premeditate_rule&": {
+   "events": [
+    "EventPhaseStart"
+   ],
+   "frequency": null,
+   "id": "#premeditate_rule&",
+   "name_zh": "蓄谋",
+   "source_file": "研究资料\\工具\\deps\\utility\\aux_skills\\premeditate_rule.lua"
   },
   "#put_equip": {
    "events": [],
@@ -985,7 +1044,7 @@
    ],
    "frequency": null,
    "id": "#qinggang_sword_skill",
-   "name_zh": "Qinggang Sword",
+   "name_zh": "青釭剑",
    "source_file": "研究资料\\FreeKill\\packages\\standard_cards\\pkg\\skills\\qinggang_sword.lua"
   },
   "#qingnang_book_skill": {
@@ -1237,6 +1296,13 @@
    "name_zh": null,
    "source_file": "研究资料\\FreeKill扩展\\tenyear\\pkg\\tenyear_wei\\skills\\yushou_savage_assault.lua"
   },
+  "#util_addandcanceltarget": {
+   "events": [],
+   "frequency": null,
+   "id": "#util_addandcanceltarget",
+   "name_zh": "增减目标",
+   "source_file": "研究资料\\工具\\deps\\utility\\aux_skills\\add_and_cancel_target.lua"
+  },
   "#v11_lb__crossbow_skill": {
    "events": [
     "CardUsing"
@@ -1464,7 +1530,7 @@
    "events": [],
    "frequency": null,
    "id": "amazing_grace_skill",
-   "name_zh": "AG",
+   "name_zh": "五谷丰登",
    "source_file": "研究资料\\FreeKill\\packages\\standard_cards\\pkg\\skills\\amazing_grace.lua"
   },
   "amazing_mushroom_skill": {
@@ -1729,6 +1795,24 @@
    "id": "armor_invalidity",
    "name_zh": null,
    "source_file": "研究资料\\FreeKill\\packages\\standard_cards\\pkg\\skills\\armor_invalidity.lua"
+  },
+  "aux_dawu": {
+   "events": [
+    "DamageInflicted"
+   ],
+   "frequency": null,
+   "id": "aux_dawu",
+   "name_zh": "大雾",
+   "source_file": "研究资料\\工具\\deps\\utility\\aux_skills\\dawu.lua"
+  },
+  "aux_kuangfeng": {
+   "events": [
+    "DamageInflicted"
+   ],
+   "frequency": null,
+   "id": "aux_kuangfeng",
+   "name_zh": "狂风",
+   "source_file": "研究资料\\工具\\deps\\utility\\aux_skills\\kuangfeng.lua"
   },
   "bachao": {
    "events": [
@@ -2376,7 +2460,7 @@
    ],
    "frequency": null,
    "id": "biyue",
-   "name_zh": "Envious by Moon",
+   "name_zh": "闭月",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\biyue.lua"
   },
   "bizheng": {
@@ -3608,18 +3692,25 @@
    "name_zh": "冲阻",
    "source_file": "研究资料\\FreeKill扩展\\tenyear\\pkg\\tenyear_star\\skills\\chongzu.lua"
   },
+  "choose_cards_mutlipat_skill": {
+   "events": [],
+   "frequency": null,
+   "id": "choose_cards_mutlipat_skill",
+   "name_zh": "选牌",
+   "source_file": "研究资料\\工具\\deps\\utility\\aux_skills\\choose_cards_mutlipat_skill.lua"
+  },
   "choose_players_skill": {
    "events": [],
    "frequency": null,
    "id": "choose_players_skill",
-   "name_zh": "Choose players",
+   "name_zh": "选择角色",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\aux_skills_dir\\choose_players_skill.lua"
   },
   "choose_players_to_move_card_in_board": {
    "events": [],
    "frequency": null,
    "id": "choose_players_to_move_card_in_board",
-   "name_zh": "Choose players",
+   "name_zh": "选择角色",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\aux_skills_dir\\choose_players_to_move_card_in_board.lua"
   },
   "chouce": {
@@ -4876,14 +4967,14 @@
    "events": [],
    "frequency": null,
    "id": "dismantlement_skill",
-   "name_zh": "Dismantlement",
+   "name_zh": "过河拆桥",
    "source_file": "研究资料\\FreeKill\\packages\\standard_cards\\pkg\\skills\\dismantlement.lua"
   },
   "distribution_select_skill": {
    "events": [],
    "frequency": null,
    "id": "distribution_select_skill",
-   "name_zh": "Distribute",
+   "name_zh": "选择",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\aux_skills_dir\\distribution_select_skill.lua"
   },
   "diting": {
@@ -5428,7 +5519,7 @@
    "events": [],
    "frequency": null,
    "id": "ex__choose_skill",
-   "name_zh": "Choose",
+   "name_zh": "选择",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\aux_skills_dir\\ex__choose_skill.lua"
   },
   "ex__chuli": {
@@ -5853,7 +5944,7 @@
    "events": [],
    "frequency": null,
    "id": "fanjian",
-   "name_zh": "Sow Dissension",
+   "name_zh": "反间",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\fanjian.lua"
   },
   "fankui": {
@@ -5862,7 +5953,7 @@
    ],
    "frequency": null,
    "id": "fankui",
-   "name_zh": "Retaliation",
+   "name_zh": "反馈",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\fankui.lua"
   },
   "fanshi": {
@@ -5906,14 +5997,14 @@
    "events": [],
    "frequency": null,
    "id": "fastchat_f",
-   "name_zh": "quick chats",
+   "name_zh": "快捷短语",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\aux_skills_dir\\init.lua"
   },
   "fastchat_m": {
    "events": [],
    "frequency": null,
    "id": "fastchat_m",
-   "name_zh": "quick chats",
+   "name_zh": "快捷短语",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\aux_skills_dir\\init.lua"
   },
   "fazhu": {
@@ -6894,7 +6985,7 @@
    ],
    "frequency": null,
    "id": "game_rule",
-   "name_zh": "GameRule",
+   "name_zh": "游戏规则",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\aux_skills_dir\\game_rule.lua"
   },
   "ganggeng": {
@@ -6922,7 +7013,7 @@
    ],
    "frequency": null,
    "id": "ganglie",
-   "name_zh": "Eye for an Eye",
+   "name_zh": "刚烈",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\ganglie.lua"
   },
   "gangquan": {
@@ -7108,11 +7199,18 @@
    "name_zh": "烂银甲",
    "source_file": "研究资料\\FreeKill扩展\\gamemode\\pkg\\vanished_dragon_cards\\skills\\glittery_armor.lua"
   },
+  "global_slash_targetmod": {
+   "events": [],
+   "frequency": null,
+   "id": "global_slash_targetmod",
+   "name_zh": null,
+   "source_file": "研究资料\\工具\\deps\\utility\\aux_skills\\global_slash_targetmod.lua"
+  },
   "god_salvation_skill": {
    "events": [],
    "frequency": null,
    "id": "god_salvation_skill",
-   "name_zh": "God Salvation",
+   "name_zh": "桃园结义",
    "source_file": "研究资料\\FreeKill\\packages\\standard_cards\\pkg\\skills\\god_salvation.lua"
   },
   "gongao": {
@@ -7405,7 +7503,7 @@
    ],
    "frequency": null,
    "id": "guanxing",
-   "name_zh": "Stargaze",
+   "name_zh": "观星",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\guanxing.lua"
   },
   "guanxu": {
@@ -7458,7 +7556,7 @@
    ],
    "frequency": null,
    "id": "guicai",
-   "name_zh": "Demonic Talent",
+   "name_zh": "鬼才",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\guicai.lua"
   },
   "guidao": {
@@ -7625,7 +7723,7 @@
    "events": [],
    "frequency": null,
    "id": "guose",
-   "name_zh": "National Beauty",
+   "name_zh": "国色",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\guose.lua"
   },
   "guowu": {
@@ -8651,7 +8749,7 @@
    ],
    "frequency": null,
    "id": "hujia",
-   "name_zh": "Royal Escort",
+   "name_zh": "护驾",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\hujia.lua"
   },
   "hulao__aozhan": {
@@ -9641,7 +9739,7 @@
    ],
    "frequency": null,
    "id": "jianxiong",
-   "name_zh": "Villainous Hero",
+   "name_zh": "奸雄",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\jianxiong.lua"
   },
   "jianxuan": {
@@ -10204,7 +10302,7 @@
    "events": [],
    "frequency": null,
    "id": "jieyin",
-   "name_zh": "Marriage",
+   "name_zh": "结姻",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\jieyin.lua"
   },
   "jieying": {
@@ -10352,7 +10450,7 @@
    "events": [],
    "frequency": null,
    "id": "jijiang",
-   "name_zh": "Rouse",
+   "name_zh": "激将",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\jijiang.lua"
   },
   "jijiao": {
@@ -10396,7 +10494,7 @@
    "events": [],
    "frequency": null,
    "id": "jijiu",
-   "name_zh": "First Aid",
+   "name_zh": "急救",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\jijiu.lua"
   },
   "jijun": {
@@ -11026,7 +11124,7 @@
    ],
    "frequency": null,
    "id": "jiuyuan",
-   "name_zh": "Rescued",
+   "name_zh": "救援",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\jiuyuan.lua"
   },
   "jiuzhu": {
@@ -11217,7 +11315,7 @@
    ],
    "frequency": null,
    "id": "jizhi",
-   "name_zh": "Wisdom",
+   "name_zh": "集智",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\jizhi.lua"
   },
   "jizhong": {
@@ -12034,7 +12132,7 @@
    ],
    "frequency": null,
    "id": "keji",
-   "name_zh": "Self Mastery",
+   "name_zh": "克己",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\keji.lua"
   },
   "keming": {
@@ -12073,7 +12171,7 @@
    ],
    "frequency": null,
    "id": "kongcheng",
-   "name_zh": "Empty Fort",
+   "name_zh": "空城",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\kongcheng.lua"
   },
   "kongsheng": {
@@ -12488,7 +12586,7 @@
    "events": [],
    "frequency": null,
    "id": "kurou",
-   "name_zh": "Trojan Flesh",
+   "name_zh": "苦肉",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\kurou.lua"
   },
   "laishou": {
@@ -12788,7 +12886,7 @@
    ],
    "frequency": null,
    "id": "lianying",
-   "name_zh": "One After Another",
+   "name_zh": "连营",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\lianying.lua"
   },
   "lianyou": {
@@ -13124,7 +13222,7 @@
    "events": [],
    "frequency": null,
    "id": "lijian",
-   "name_zh": "Seed of Animosity",
+   "name_zh": "离间",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\lijian.lua"
   },
   "lijun": {
@@ -13371,7 +13469,7 @@
    ],
    "frequency": null,
    "id": "liuli",
-   "name_zh": "Shirk",
+   "name_zh": "流离",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\liuli.lua"
   },
   "liunian": {
@@ -13494,7 +13592,7 @@
    "events": [],
    "frequency": null,
    "id": "longdan",
-   "name_zh": "Dragon Heart",
+   "name_zh": "龙胆",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\longdan.lua"
   },
   "longhun": {
@@ -13793,7 +13891,7 @@
    ],
    "frequency": null,
    "id": "luoshen",
-   "name_zh": "Goddess Luo",
+   "name_zh": "洛神",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\luoshen.lua"
   },
   "luoyan": {
@@ -13819,7 +13917,7 @@
    ],
    "frequency": null,
    "id": "luoyi",
-   "name_zh": "Bare Chested",
+   "name_zh": "裸衣",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\luoyi.lua"
   },
   "luoying": {
@@ -15015,7 +15113,7 @@
    "events": [],
    "frequency": null,
    "id": "mashu",
-   "name_zh": "Horsemanship",
+   "name_zh": "马术",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\mashu.lua"
   },
   "max_cards_skill": {
@@ -24040,7 +24138,7 @@
    ],
    "frequency": null,
    "id": "paoxiao",
-   "name_zh": "Roar",
+   "name_zh": "咆哮",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\paoxiao.lua"
   },
   "paranoid_skill": {
@@ -25337,7 +25435,7 @@
    "events": [],
    "frequency": null,
    "id": "qianxun",
-   "name_zh": "Humility",
+   "name_zh": "谦逊",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\qianxun.lua"
   },
   "qianya": {
@@ -25499,7 +25597,7 @@
    "events": [],
    "frequency": null,
    "id": "qicai",
-   "name_zh": "Genius",
+   "name_zh": "奇才",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\qicai.lua"
   },
   "qice": {
@@ -25989,7 +26087,7 @@
    "events": [],
    "frequency": null,
    "id": "qingguo",
-   "name_zh": "Helen of Troy",
+   "name_zh": "倾国",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\qingguo.lua"
   },
   "qinghuang": {
@@ -26100,7 +26198,7 @@
    "events": [],
    "frequency": null,
    "id": "qingnang",
-   "name_zh": "Green Salve",
+   "name_zh": "青囊",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\qingnang.lua"
   },
   "qingren": {
@@ -26535,7 +26633,7 @@
    "events": [],
    "frequency": null,
    "id": "qixi",
-   "name_zh": "Surprise Raid",
+   "name_zh": "奇袭",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\qixi.lua"
   },
   "qixian": {
@@ -26932,6 +27030,13 @@
    "name_zh": "自守",
    "source_file": "研究资料\\FreeKill扩展\\sp\\pkg\\sp_re\\skills\\zishou.lua"
   },
+  "realcard_viewas": {
+   "events": [],
+   "frequency": null,
+   "id": "realcard_viewas",
+   "name_zh": "使用",
+   "source_file": "研究资料\\工具\\deps\\utility\\aux_skills\\realcard_viewas.lua"
+  },
   "recast": {
    "events": [],
    "frequency": null,
@@ -26973,7 +27078,7 @@
    "events": [],
    "frequency": null,
    "id": "rende",
-   "name_zh": "Benevolence",
+   "name_zh": "仁德",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\rende.lua"
   },
   "renegade_loyalty&": {
@@ -27124,7 +27229,7 @@
    "events": [],
    "frequency": null,
    "id": "reveal_skill&",
-   "name_zh": "Reveal",
+   "name_zh": "亮将",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\aux_skills_dir\\reveal_skill.lua"
   },
   "rihui": {
@@ -29208,7 +29313,7 @@
    "events": [],
    "frequency": null,
    "id": "snatch_skill",
-   "name_zh": "Snatch",
+   "name_zh": "顺手牵羊",
    "source_file": "研究资料\\FreeKill\\packages\\standard_cards\\pkg\\skills\\snatch.lua"
   },
   "songci": {
@@ -29380,7 +29485,7 @@
    "events": [],
    "frequency": null,
    "id": "spear_skill&",
-   "name_zh": "Spear",
+   "name_zh": "丈八矛",
    "source_file": "研究资料\\FreeKill\\packages\\standard_cards\\pkg\\skills\\spear.lua"
   },
   "spin_skill": {
@@ -29786,7 +29891,7 @@
    ],
    "frequency": null,
    "id": "tiandu",
-   "name_zh": "Envy of Heaven",
+   "name_zh": "天妒",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\tiandu.lua"
   },
   "tianen": {
@@ -30038,7 +30143,7 @@
    ],
    "frequency": null,
    "id": "tieqi",
-   "name_zh": "Iron Cavalry",
+   "name_zh": "铁骑",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\tieqi.lua"
   },
   "time_flying_skill": {
@@ -30394,7 +30499,7 @@
    ],
    "frequency": null,
    "id": "tuxi",
-   "name_zh": "Sudden Strike",
+   "name_zh": "突袭",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\tuxi.lua"
   },
   "tuxing": {
@@ -32940,7 +33045,7 @@
    "events": [],
    "frequency": null,
    "id": "userealcard_skill",
-   "name_zh": "Use",
+   "name_zh": "选择",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\aux_skills_dir\\userealcard_skill.lua"
   },
   "v11__aibing": {
@@ -33219,7 +33324,7 @@
    "events": [],
    "frequency": null,
    "id": "virtual_viewas",
-   "name_zh": "Use",
+   "name_zh": "选择",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\aux_skills_dir\\virtual_viewas.lua"
   },
   "wance": {
@@ -33950,7 +34055,7 @@
    "events": [],
    "frequency": null,
    "id": "wusheng",
-   "name_zh": "Warrior Saint",
+   "name_zh": "武圣",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\wusheng.lua"
   },
   "wushuang": {
@@ -33960,7 +34065,7 @@
    ],
    "frequency": null,
    "id": "wushuang",
-   "name_zh": "Without Equal",
+   "name_zh": "无双",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\wushuang.lua"
   },
   "wushuo": {
@@ -34484,7 +34589,7 @@
    ],
    "frequency": null,
    "id": "xiaoji",
-   "name_zh": "Warrior Lady",
+   "name_zh": "枭姬",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\xiaoji.lua"
   },
   "xiaojie": {
@@ -36078,7 +36183,7 @@
    ],
    "frequency": null,
    "id": "yiji",
-   "name_zh": "Bequeathed Strategy",
+   "name_zh": "遗计",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\yiji.lua"
   },
   "yijia": {
@@ -36395,7 +36500,7 @@
    ],
    "frequency": null,
    "id": "yingzi",
-   "name_zh": "Handsome",
+   "name_zh": "英姿",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\yingzi.lua"
   },
   "yinhui": {
@@ -38351,7 +38456,7 @@
    "events": [],
    "frequency": null,
    "id": "zhiheng",
-   "name_zh": "Balance of Power",
+   "name_zh": "制衡",
    "source_file": "研究资料\\FreeKill\\packages\\standard\\pkg\\skills\\zhiheng.lua"
   },
   "zhihu": {

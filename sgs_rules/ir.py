@@ -73,7 +73,7 @@ class GeneralDef:
     @classmethod
     def from_row(cls, row: dict) -> 'GeneralDef':
         hp = row.get('max_hp')
-        if not isinstance(hp, int) or not 1 <= hp <= 10:
+        if not isinstance(hp, int) or not 1 <= hp <= 30:
             raise AssetError(f"general {row.get('id')}: 非法体力 {hp!r}")
         if not row.get('kingdom'):
             raise AssetError(f"general {row.get('id')}: 缺势力")

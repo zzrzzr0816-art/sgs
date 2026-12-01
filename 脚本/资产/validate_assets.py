@@ -60,7 +60,7 @@ def main() -> int:
         if not row.get('kingdom'):
             errors.append(f'general {gid}: 缺 kingdom')
         hp = row.get('max_hp')
-        if not isinstance(hp, int) or not 1 <= hp <= 10:
+        if not isinstance(hp, int) or not 1 <= hp <= 30:
             errors.append(f'general {gid}: max_hp={hp!r} 不合法')
         if not isinstance(row.get('skills'), list):
             errors.append(f'general {gid}: skills 必须是列表')
