@@ -391,7 +391,144 @@ def gaojie_prohibited(w, ctx, args):
             and w.players[pid].hp < w.players[owner].hp]
 
 
-EFFECTS = {'YANZHENG': yanzheng, 'YANZHENG_DAMAGE': yanzheng_damage,
+def _huangyueying_state(w, owner):
+    return w.players[owner].character.skill_state.setdefault('huangyueying', {})
+
+
+def huixin_sync(rt, w, ctx, sid, node):
+    """慧心：回合开始时按装备区牌数奇偶获得【集智】或【祭风】。"""
+    owner = ctx['owner']
+    equip = len(w.cards_in(owner, '装备区的牌'))
+    state = _huangyueying_state(w, owner)
+    wanted = '集智' if equip % 2 == 0 else '祭风'
+    other = '祭风' if wanted == '集智' else '集智'
+    template = w.templates[w.players[owner].character.template_id]
+    ids = {sk.get('name'): sk.get('skill_id') for sk in template.get('skills') or []}
+    want_id = ids.get(wanted)
+    other_id = ids.get(other)
+    if other_id:
+        character = w.players[owner].character
+        if other_id in character.acquired_skills:
+            character.acquired_skills.remove(other_id)
+        w.standard_runtime.installed.pop((owner, other_id), None)
+    if want_id and want_id not in w.players[owner].character.acquired_skills:
+        w.acquire_skill(owner, w.players[owner].character.template_id, want_id)
+    state['skill'] = wanted
+
+
+def jifeng(rt, w, ctx, sid, node):
+    """祭风：出牌阶段限一次，弃一张手牌，随机获得牌堆一张锦囊牌。"""
+    owner = ctx['owner']
+    cards = list(ctx['args'].get('cards') or [])
+    if len(cards) != 1:
+        raise RuleError('祭风 requires exactly one hand card')
+    w.move_cards(cards, Zone.DISCARD_PILE, None, reason='discard',
+                 actor=owner, source_skill=sid)
+    deck = list(w.zones[('DRAW_PILE', None, None)])
+    pool = [uid for uid in deck
+            if w.effective(uid, 'category', owner) == '锦囊牌']
+    if pool:
+        uid = w.rng.choice(sorted(pool))
+        w.move_cards([uid], Zone.HAND, owner, reason='skill_gain',
+                     actor=owner, source_skill=sid)
+
+
+def miaobi_prepare(w, ctx, args):
+    owner = ctx['owner']
+    state = _huangyueying_state(w, owner)
+    actor = w.turn_state.get('actor')
+    cards = (state.get('by_target') or {}).get(actor) or []
+    zones = set(w.cards_in_zones(actor, ['SPECIAL_ZONE']))
+    return any(uid in zones for uid in cards)
+
+
+def miaobi_place(rt, w, ctx, sid, node):
+    """妙笔：出牌阶段锦囊牌结算结束后，将此牌置于一个目标的武将牌上。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    view = (event.payload or {}).get('card_view') or {}
+    if view.get('category') != '锦囊牌':
+        return
+    if w.phase_state.get('phase') != 'PLAY':
+        return
+    uid = event.card
+    if not uid:
+        return
+    targets = list((event.payload or {}).get('targets') or [])
+    if not targets:
+        return
+    state = _huangyueying_state(w, owner)
+    if state.get('turn') != w.turn_state['number']:
+        state['turn'] = w.turn_state['number']
+        state['names'] = []
+    name = view.get('name')
+    if name in (state.get('names') or []):
+        return
+    options = []
+    for pid in targets:
+        if pid in w.players and w.players[pid].alive:
+            options.append({'target': pid})
+    if not options:
+        return
+    answer = choose(w, ctx, sid, 'choose_mode', options=options)
+    target = answer.get('target') if isinstance(answer, dict) else None
+    if target not in targets:
+        raise RuleError('妙笔 requires one of the targets')
+    w.move_cards([uid], Zone.SPECIAL_ZONE, target, reason='miaobi',
+                 actor=owner, source_skill=sid)
+    state.setdefault('by_target', {}).setdefault(target, []).append(uid)
+    state.setdefault('names', []).append(name)
+
+
+def miaobi_resolve(rt, w, ctx, sid, node):
+    """妙笔：拥有妙笔牌的角色的准备阶段，其选择交给你一张锦囊牌并移去，
+    或由你对其依次使用妙笔牌。"""
+    owner = ctx['owner']
+    state = _huangyueying_state(w, owner)
+    actor = w.turn_state.get('actor')
+    if actor is None or actor not in w.players:
+        return
+    cards = [uid for uid in (state.get('by_target') or {}).get(actor, [])
+             if uid in set(w.cards_in_zones(actor, ['SPECIAL_ZONE']))]
+    if not cards:
+        return
+    options = [{'mode': 2}]
+    tricks = [uid for uid in w.cards_in(actor, '手牌')
+              if w.effective(uid, 'category', actor) == '锦囊牌']
+    if tricks:
+        options.insert(0, {'mode': 1})
+    answer = choose(w, ctx, sid, 'choose_mode', choice_owner=actor,
+                    target=actor, options=options)
+    mode = answer.get('mode') if isinstance(answer, dict) else None
+    if mode == 1 and tricks:
+        uid = choose(w, ctx, sid, 'select_skill_card', choice_owner=actor,
+                     candidates=tricks, target=actor)
+        if uid not in tricks:
+            raise RuleError('妙笔 requires one trick card')
+        w.move_cards([uid], Zone.HAND, owner, reason='skill_gain',
+                     actor=owner, source_skill=sid)
+        for cid in cards:
+            w.move_cards([cid], Zone.DISCARD_PILE, None, reason='discard',
+                         actor=owner, source_skill=sid)
+        state['by_target'][actor] = []
+        return
+    # 模式2：由你对其使用妙笔牌（当前实现按单张顺序结算，可重复触发处理剩余）
+    first = cards[0]
+    w.move_cards([first], Zone.HAND, owner, reason='miaobi_take',
+                 actor=owner, source_skill=sid)
+    state['by_target'][actor] = [uid for uid in cards if uid != first]
+    previous = getattr(w, '_active_skill_use_permission', None)
+    w._active_skill_use_permission = {'owner': owner, 'uid': first,
+                                      'authorized_stage': 'SKILL_REQUEST'}
+    try:
+        w.use_card(owner, first, [actor])
+    finally:
+        w._active_skill_use_permission = previous
+
+
+EFFECTS = {'HUIXIN_SYNC': huixin_sync, 'JIFENG': jifeng,
+           'MIAOBI_PLACE': miaobi_place, 'MIAOBI_RESOLVE': miaobi_resolve,
+           'YANZHENG': yanzheng, 'YANZHENG_DAMAGE': yanzheng_damage,
            'YANZHENG_RESET': yanzheng_reset, 'GAOJIE': gaojie,
            'JUEJUE_WATCH': juejue_watch, 'JUEJUE_RESOLVE': juejue_resolve,
            'QINGSHI': qingshi, 'QINGSHI_DRAW': qingshi_draw,
@@ -400,4 +537,5 @@ EFFECTS = {'YANZHENG': yanzheng, 'YANZHENG_DAMAGE': yanzheng_damage,
            'WEIMO_WATCH': weimo_watch,
            'LANCE': lance}
 EXPRESSIONS = {'QINGSHI_READY': qingshi_ready,
-               'GAOJIE_PROHIBITED': gaojie_prohibited}
+               'GAOJIE_PROHIBITED': gaojie_prohibited,
+               'MIAOBI_PREPARE': miaobi_prepare}

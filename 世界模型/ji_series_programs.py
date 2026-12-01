@@ -6,6 +6,38 @@ CATEGORY = ref('event.payload.card_view.category')
 SLASH = ['杀', '火杀', '雷杀']
 
 PROGRAMS = {
+    # 黄月英 妙笔：出牌阶段锦囊牌结算结束后，可将此牌置于一个目标的武将牌上
+    # （同名牌每回合限一次）；拥有妙笔牌的角色的准备阶段须选择：交给你一张
+    # 锦囊牌并移去，或由你对其使用妙笔牌。
+    'ji.huangyueying.miaobi': {
+        'listeners': [
+            {'stage': 'CARD_USE_END', 'optional': True,
+             'persistent_rule': True,
+             'when': expr('AND', expr('EQ', SOURCE, OWNER),
+                          expr('EQ', CATEGORY, '锦囊牌')),
+             'effects': [{'op': 'MIAOBI_PLACE'}]},
+            {'stage': 'PHASE_START_PREPARE', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('MIAOBI_PREPARE'),
+             'effects': [{'op': 'MIAOBI_RESOLVE'}]},
+        ],
+    },
+    # 黄月英 慧心：回合开始时，装备区牌数偶数拥有【集智】，奇数拥有【祭风】。
+    'ji.huangyueying.huixin': {
+        'listeners': [
+            {'stage': 'TURN_START', 'optional': False,
+             'persistent_rule': True,
+             'when': expr('EQ', {'ref': 'world.turn_state.actor'}, OWNER),
+             'effects': [{'op': 'HUIXIN_SYNC'}]},
+        ],
+    },
+    # 黄月英 祭风：出牌阶段限一次，弃一张手牌，随机获得牌堆一张锦囊牌。
+    'ji.huangyueying.jifeng': {
+        'active': True, 'limit': 1, 'limit_scope': 'PHASE',
+        'cards': {'zones': ['HAND'], 'min': 1, 'max': 1},
+        'effects': [{'op': 'JIFENG'}],
+    },
+
     # 辛宪英 言正：摸牌阶段可改为与一名其他角色各摸三张；直到你的下回合开始，
     # 你或其下次造成伤害后，弃置伤害来源区域内一张牌。
     'ji.xinxianying.yanzheng': {

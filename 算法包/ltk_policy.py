@@ -348,6 +348,13 @@ class Policy:
         if (view.team == 0 and view.seat == 1 and view.me_hp() <= 2
                 and ours.get('kind') == 'cancel'):
             return ours
+        # 酒杀铺垫：手里有杀、对面有人 ≤2 血时，先喝酒
+        if ours.get('kind') == 'card' and (ours.get('card') or {}).get('name') == '酒':
+            low = min((int((view.players.get(s) or {}).get('hp') or 9) for s in view.enemies),
+                      default=9)
+            has_slash = any((c.get('name') in SLASH) for c in (view.me.get('hand') or ()))
+            if has_slash and low <= 2:
+                return ours
         margin = float(os.environ.get('SGS_ALGO_MARGIN', '2.0'))
         floor = float(os.environ.get('SGS_ALGO_MIN', '3.0'))
         if our_score >= max(floor, ai_score + margin) or our_score >= 0.5 * ELIMINATION_BONUS:

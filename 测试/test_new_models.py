@@ -1853,3 +1853,95 @@ def test_gaojie_reforge_and_gift_and_restriction():
     assert len(world.cards_in("P1", "手牌")) == p1_before   # 重铸等量
     assert len(world.cards_in("P2", "手牌")) == p2_before + 2
     assert world.use_against_prohibited("P1", "P3") is True
+
+
+HUANGYUEYING_JI = "极/才/极黄月英"
+
+
+def _acquired(world, pid):
+    names = []
+    template = world.templates[world.players[pid].character.template_id]
+    by_id = {sk["skill_id"]: sk["name"] for sk in template["skills"]}
+    for sid in world.players[pid].character.acquired_skills:
+        if sid in by_id:
+            names.append(by_id[sid])
+    return names
+
+
+def test_round30_model_installed():
+    model = json.loads((ROOT / "武将建模" / (HUANGYUEYING_JI + ".source.json"))
+                       .read_text(encoding="utf-8"))
+    assert model["execution_status"] == "EXECUTABLE"
+    assert [s["name"] for s in model["skills"]] == ["妙笔", "慧心", "集智", "祭风"]
+    for skill in model["skills"]:
+        assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_huixin_grants_by_equip_parity():
+    world = setup(HUANGYUEYING_JI)
+    assert "集智" in _acquired(world, "P1")
+    weapon = pick(world, "青釭剑")
+    world.command("move_cards", uids=[weapon], zone="HAND", owner="P1")
+    world.command("use_card", player="P1", uid=weapon, targets=[])
+    world.command("end_phase")
+    world.command("end_turn")
+    world.command("start_turn", player="P2")
+    world.command("end_turn")
+    world.command("start_turn", player="P1")
+    owned = _acquired(world, "P1")
+    assert "祭风" in owned and "集智" not in owned
+
+
+def test_jifeng_discards_and_gains_trick():
+    world = setup(HUANGYUEYING_JI, phase=None)
+    world.command("start_phase", phase="PLAY")
+    weapon = pick(world, "青釭剑")
+    world.command("move_cards", uids=[weapon], zone="HAND", owner="P1")
+    world.command("use_card", player="P1", uid=weapon, targets=[])
+    world.command("end_phase")
+    world.command("end_turn")
+    world.command("start_turn", player="P2")
+    world.command("end_turn")
+    world.command("start_turn", player="P1")
+    world.command("start_phase", phase="PLAY")
+    card = world.cards_in("P1", "手牌")[0]
+    before = len(world.cards_in("P1", "手牌"))
+    world.command("activate_skill", player="P1", skill="祭风", cards=[card])
+    assert len(world.cards_in("P1", "手牌")) == before   # 弃1摸1
+
+
+def test_miaobi_place_and_prepare_give_back():
+    world = GameWorld([HUANGYUEYING_JI, "标/猛/黄盖", "标/猛/黄盖", "标/猛/黄盖"],
+                      strict=False, card_rules=True)
+    world.command("enable_standard_rules", player="P1")
+    world.command("start_match")
+    world.command("start_turn", player="P1")
+    world.command("start_phase", phase="PLAY")
+    sid = _sid(world, "P1", "妙笔")
+    peach_garden = pick(world, "桃园结义")
+    world.command("move_cards", uids=[peach_garden], zone="HAND", owner="P1")
+    jizhi = _sid(world, "P1", "集智")
+    world.command("use_card", player="P1", uid=peach_garden,
+                  targets=["P1", "P2", "P3", "P4"],
+                  skill_choices={"P1:" + sid: [True, {"target": "P2"}],
+                                 "P1:" + jizhi: [False]})
+    choices = {"P1:" + sid: [True, {"target": "P2"}],
+               "P1:" + jizhi: [False]}
+    while True:
+        pending = [x for x in world.response_windows if x.result is None]
+        if not pending:
+            break
+        world.command("respond", window_id=pending[0].window_id,
+                      skill_choices=choices)
+    placed = world.cards_in_zones("P2", ["SPECIAL_ZONE"])
+    assert placed
+    world.command("end_phase")
+    world.command("end_turn")
+    world.command("start_turn", player="P2")
+    trick = next(uid for uid in world.cards_in("P2", "手牌")
+                 if world.effective(uid, "category", "P2") == "锦囊牌")
+    before = len(world.cards_in("P1", "手牌"))
+    world.command("start_phase", phase="PREPARE",
+                  skill_choices={"P2:" + sid: [{"mode": 1}, trick]})
+    assert len(world.cards_in("P1", "手牌")) == before + 1
+    assert not world.cards_in_zones("P2", ["SPECIAL_ZONE"])
