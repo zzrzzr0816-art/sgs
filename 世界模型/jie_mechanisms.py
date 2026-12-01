@@ -936,6 +936,92 @@ def quan_count(w, ctx, args):
     return len(_quan_cards(w, ctx['owner']))
 
 
+def zenghui_jie(rt, w, ctx, sid, node):
+    """谮毁（界）：指定能成为此牌目标的另一名角色，其选择获得一张牌后被替换
+    为使用者，或令其也成为此牌的目标。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    use_id = (event.payload or {}).get('use_id')
+    use_event = next((e for e in w.events if e.event_id == use_id), None)
+    if use_event is None:
+        return
+    targets = use_event.payload.get('targets') or []
+    if len(targets) != 1:
+        return
+    current = targets[0]
+    card_view = dict(use_event.payload.get('card_view') or {})
+    card_view['is_virtual'] = True
+    candidates = [pid for pid in w.seat_order
+                  if pid not in (owner, current) and w.players[pid].alive
+                  and w.target_allowed(owner, pid, card_view)]
+    if not candidates:
+        return
+    other = choose(w, ctx, sid, 'select_player', candidates=candidates)
+    if other not in candidates:
+        raise RuleError('谮毁 requires an enumerated legal target')
+    pool = w.cards_in_zones(other, ['HAND', 'EQUIPMENT'])
+    options = [{'mode': 2}]
+    if pool:
+        options.insert(0, {'mode': 1})
+    answer = choose(w, ctx, sid, 'choose_mode', choice_owner=other,
+                    target=other, options=options)
+    mode = answer.get('mode') if isinstance(answer, dict) else None
+    if mode == 1 and pool:
+        uid = choose(w, ctx, sid, 'select_skill_card', candidates=pool,
+                     target=other)
+        if uid not in pool:
+            raise RuleError('谮毁 requires one card of the chosen character')
+        w.move_cards([uid], Zone.HAND, owner, reason='skill_gain',
+                     actor=owner, source_skill=sid)
+        use_event.source = other
+        pending = w.pending_uses.get(use_id)
+        if pending is not None:
+            pending['source'] = other
+            pending['origin_source'] = owner
+    elif mode == 2:
+        target_list = use_event.payload.get('targets')
+        if isinstance(target_list, list) and other not in target_list:
+            target_list.append(other)
+        pending = w.pending_uses.get(use_id)
+        if pending is not None:
+            remaining = pending.get('remaining_targets')
+            if isinstance(remaining, list) and other not in remaining:
+                remaining.append(other)
+    else:
+        raise RuleError('谮毁 requires mode 1 or mode 2')
+
+
+def jiaojin_jie(rt, w, ctx, sid, node):
+    """骄矜（界）：弃一张装备牌，防止此伤害并获得造成此伤害的牌。"""
+    owner = ctx['owner']
+    event = ctx['event']
+    event.cancelled = True
+    event.payload['final_amount'] = 0
+    cards = list((event.payload or {}).get('subcards') or [])
+    card = (event.payload or {}).get('card')
+    uid = card or (cards[0] if cards else None)
+    if uid:
+        state = w.players[owner].character.skill_state.setdefault('jiaojin_jie', {})
+        state['gain'] = uid
+
+
+def jiaojin_jie_gain(rt, w, ctx, sid, node):
+    """骄矜（界）：造成伤害的牌进入弃牌堆时获得之。"""
+    owner = ctx['owner']
+    state = w.players[owner].character.skill_state.get('jiaojin_jie') or {}
+    uid = state.get('gain')
+    if not uid:
+        return
+    payload = ctx['event'].payload or {}
+    moved = list(payload.get('cards') or [])
+    if uid not in moved:
+        return
+    state['gain'] = None
+    if w.locate(uid)[0] == 'DISCARD_PILE':
+        w.move_cards([uid], Zone.HAND, owner, reason='skill_gain',
+                     actor=owner, source_skill=sid)
+
+
 def quanji(rt, w, ctx, sid, node):
     """权计：摸一张牌，然后将一张手牌置于武将牌上称为“权”。"""
     owner = ctx['owner']
@@ -2051,7 +2137,8 @@ EXPRESSIONS = {'OWNER_MAX_HP': owner_max_hp, 'LEN': length,
                'RICHER_HAND_LIVING': richer_hand_living,
                'KANPO_NEW_ROUND': kanpo_new_round,
                'QIMOU_DISTANCE': qimou_distance}
-EFFECTS = {'TUXI_DRAW_REPLACE': tuxi_draw_replace, 'JIEYUE_RESOLVE': jieyue_resolve,
+EFFECTS = {'ZENGHUI_JIE': zenghui_jie, 'JIAOJIN_JIE': jiaojin_jie,
+           'JIAOJIN_JIE_GAIN': jiaojin_jie_gain, 'TUXI_DRAW_REPLACE': tuxi_draw_replace, 'JIEYUE_RESOLVE': jieyue_resolve,
            'JIE_FANJIAN': fanjian_reveal_give, 'YIJUE_REVEAL': yijue_reveal,
            'LIYU_GAIN': liyu_gain, 'JIE_JIEYIN': jie_jieyin,
            'JIE_YIJI': jie_yiji, 'ZHAXIANG_LOSE_HP': zhaxiang_lose_hp,

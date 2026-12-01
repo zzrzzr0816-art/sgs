@@ -1,6 +1,42 @@
 """界限突破系列技能程序。新增技能只在这里追加，不改共享内核。"""
 
 PROGRAMS = {
+    # 界孙鲁班 谮毁：当你使用杀/普通锦囊指定唯一目标时，可指定另一名合法角色，
+    # 其选择获得你一张牌后被替换为使用者，或令其也成为目标。
+    'boundary.sunluban.zenghui': {
+        'listeners': [
+            {'stage': 'TARGET_CONFIRMED', 'optional': True,
+             'limit': 1, 'limit_scope': 'PHASE',
+             'when': {'op': 'AND', 'args': [
+                 {'op': 'EQ', 'args': [{'ref': 'event.source'}, {'ref': 'owner'}]},
+                 {'op': 'OR', 'args': [
+                     {'op': 'IN', 'args': [{'ref': 'event.payload.card_view.name'},
+                                           ['杀', '火杀', '雷杀']]},
+                     {'op': 'EQ', 'args': [{'ref': 'event.payload.card_view.category'},
+                                           '锦囊牌']}]}]},
+             'effects': [{'op': 'ZENGHUI_JIE'}]},
+        ],
+    },
+    # 界孙鲁班 骄矜：受到其他角色造成的伤害时，可以弃一张装备牌防止此伤害，
+    # 并获得造成此伤害的牌。
+    'boundary.sunluban.jiaojin': {
+        'listeners': [
+            {'stage': 'DAMAGE_RECEIVING', 'optional': True,
+             'when': {'op': 'AND', 'args': [
+                 {'op': 'EQ', 'args': [{'ref': 'event.target'}, {'ref': 'owner'}]},
+                 {'op': 'NE', 'args': [{'ref': 'event.source'}, {'ref': 'owner'}]},
+                 {'op': 'GT', 'args': [
+                     {'op': 'EQUIPMENT_COUNT', 'args': [{'ref': 'owner'}]}, 0]}]},
+             'choice_cards': {'zones': ['EQUIPMENT'], 'min': 1, 'max': 1},
+             'effects': [{'op': 'DISCARD_SELECTED'},
+                         {'op': 'JIAOJIN_JIE'}]},
+            {'stage': 'AFTER_CARD_MOVE', 'optional': False,
+             'persistent_rule': True,
+             'when': {'op': 'EQ', 'args': [1, 1]},
+             'effects': [{'op': 'JIAOJIN_JIE_GAIN'}]},
+        ],
+    },
+
     # 烈弓：杀 可按点数距离选目标（查询），指定目标后按条件禁闪/伤害+1/非锁定技失效。
     'boundary.huangzhong.liegong': {
         'listeners': [

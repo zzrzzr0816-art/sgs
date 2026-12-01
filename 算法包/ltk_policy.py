@@ -341,8 +341,10 @@ class Policy:
         # 否决明显亏的 AI 出牌：结束出牌保牌
         if ours.get('kind') == 'cancel' and ai_score < -0.5:
             return ours
-        # 只有明显更优才覆盖，避免模型误差导致负收益
-        # 只在高置信（斩杀线或明显更优）时覆盖引擎 AI
+        # 1/4 队的 1 号位残血时保命：不再主动进攻，留闪/桃
+        if (view.team == 0 and view.seat == 1 and view.me_hp() <= 2
+                and ours.get('kind') == 'cancel'):
+            return ours
         margin = float(os.environ.get('SGS_ALGO_MARGIN', '2.0'))
         floor = float(os.environ.get('SGS_ALGO_MIN', '3.0'))
         if our_score >= max(floor, ai_score + margin) or our_score >= 0.5 * ELIMINATION_BONUS:

@@ -1645,3 +1645,69 @@ def test_lance_places_and_uses_virtual_trick():
             break
         world.command("respond", window_id=pending[0].window_id)
     assert world.players["P2"].hp == p2_hp - 1
+
+
+SUNLUBAN_JIE = "界限/将4界/界孙鲁班"
+
+
+def test_round26_model_installed():
+    model = json.loads((ROOT / "武将建模" / (SUNLUBAN_JIE + ".source.json"))
+                       .read_text(encoding="utf-8"))
+    assert model["execution_status"] == "EXECUTABLE"
+    assert [s["name"] for s in model["skills"]] == ["谮毁", "骄矜"]
+    for skill in model["skills"]:
+        assert skill["status"] == "EXECUTABLE" and skill["executable_ir"]
+
+
+def test_jiaojin_jie_prevents_damage():
+    world = setup(SUNLUBAN_JIE)
+    armor = pick(world, "仁王盾")
+    world.command("move_cards", uids=[armor], zone="HAND", owner="P1")
+    world.command("use_card", player="P1", uid=armor, targets=[])
+    sid = _sid(world, "P1", "骄矜")
+    hp_before = world.players["P1"].hp
+    world.command("damage", source="P2", target="P1", amount=2,
+                  skill_choices={"P1:" + sid: [
+                      {"activate": True, "cards": [armor]}]})
+    assert world.players["P1"].hp == hp_before
+    assert not world.cards_in("P1", "装备区的牌")
+
+
+def test_zenghui_jie_adds_target():
+    world = setup(SUNLUBAN_JIE)
+    sid = _sid(world, "P1", "谮毁")
+    slash = next(uid for uid, c in world.cards.items()
+                 if c.printed_name == "杀")
+    world.command("move_cards", uids=[slash], zone="HAND", owner="P1")
+    p2_hp = world.players["P2"].hp
+    p3_hp = world.players["P4"].hp
+    world.command("use_card", player="P1", uid=slash, targets=["P2"],
+                  skill_choices={"P1:" + sid: [True, "P4"],
+                                 "P4:" + sid: [{"mode": 2}]})
+    while True:
+        pending = [x for x in world.response_windows if x.result is None]
+        if not pending:
+            break
+        world.command("respond", window_id=pending[0].window_id)
+    assert world.players["P2"].hp == p2_hp - 1
+    assert world.players["P4"].hp == p3_hp - 1
+
+
+def test_zenghui_jie_replaces_user_and_gains_card():
+    world = setup(SUNLUBAN_JIE)
+    sid = _sid(world, "P1", "谮毁")
+    slash = next(uid for uid, c in world.cards.items()
+                 if c.printed_name == "杀")
+    world.command("move_cards", uids=[slash], zone="HAND", owner="P1")
+    p4_card = world.cards_in("P4", "手牌")[0]
+    p2_hp = world.players["P2"].hp
+    world.command("use_card", player="P1", uid=slash, targets=["P2"],
+                  skill_choices={"P1:" + sid: [True, "P4", p4_card],
+                                 "P4:" + sid: [{"mode": 1}]})
+    while True:
+        pending = [x for x in world.response_windows if x.result is None]
+        if not pending:
+            break
+        world.command("respond", window_id=pending[0].window_id)
+    assert p4_card in world.cards_in("P1", "手牌")
+    assert world.players["P2"].hp == p2_hp - 1
