@@ -13,4 +13,21 @@
 """
 from .agent import NAME, Agent, build
 
-__all__ = ['NAME', 'Agent', 'build']
+try:
+    from .ltk_policy import Policy as LtkPolicy
+except Exception:  # 依赖缺失时不影响主包导入
+    LtkPolicy = None
+
+__all__ = ['NAME', 'Agent', 'build', 'LtkPolicy', 'suggest']
+
+_default_ltk = None
+
+
+def suggest(client, seat):
+    """ltk（新月杀）接口：与 client.call('suggest_action', seat) 同 schema。"""
+    global _default_ltk
+    if LtkPolicy is None:
+        return {'ok': False, 'error': 'ltk_policy_unavailable'}
+    if _default_ltk is None:
+        _default_ltk = LtkPolicy()
+    return _default_ltk.suggest(client, seat)

@@ -146,8 +146,21 @@ class Policy:
         view = View(state, seat)
         command = la.get('command') or ''
         actions = la.get('actions') or []
+        # 技能语义尚未建模（A1）：技能询问/选牌类先交给引擎 AI，避免乱发技能；
+        # 出牌、响应、弃牌由本策略决定。
+        if command in ('AskForSkillInvoke', 'AskForCardChosen', 'AskForAG', 'AskForChoices'):
+            try:
+                res = client.call('suggest_action', seat=seat)['result']
+                if res.get('ok'):
+                    res = dict(res)
+                    res['reason'] = f"技能语义待建模，沿用引擎：{res.get('reason') or ''}"
+                    return res
+            except Exception:
+                pass
         if not actions and command in ('PlayCard', 'AskForUseCard', 'AskForResponseCard'):
-            return {'ok': False, 'error': 'no_legal_action'}
+            # 没有可出的牌：正确动作是取消/放弃，而不是回退给 AI
+            return {'ok': True, 'command': command, 'kind': 'cancel',
+                    'reason': '无合法牌可出，放弃'}
         choice = self._choose(view, command, actions, la.get('data'))
         if choice is None:
             return {'ok': False, 'error': 'no_assessed_choice'}
@@ -192,8 +205,9 @@ class Policy:
             score, reason = self._score_play(view, a.get('card_name'), a.get('card_id'), picked)
             if score > best_score:
                 best, best_score, best_reason = (a, picked), score, reason
-        if best is None:
-            return None
+        if best is None or best_score < 0.35:
+            return {'ok': True, 'command': 'PlayCard', 'kind': 'cancel',
+                    'reason': f'最高期望{best_score:.1f}不足，结束出牌（留防御牌）'}
         a, targets = best
         card = self._card_brief(view, a.get('card_id'), a.get('card_name'))
         self.last_reason = best_reason
@@ -288,7 +302,9 @@ class Policy:
             return -1e9, '闪电不自放'
         # 装备/其他
         if card and card.get('sub_type') in (2, 3, 4):
-            return 0.8 - cost, f'装备{name}'
+            slot_empty = not any((e.get('sub_type') == card.get('sub_type'))
+                                 for e in (view.me.get('equipment') or ()))
+            return (0.9 if slot_empty else 0.2), f'装备{name}'
         if name == '酒':
             has_slash = any((c.get('name') in SLASH) for c in (view.me.get('hand') or ()))
             if not has_slash:

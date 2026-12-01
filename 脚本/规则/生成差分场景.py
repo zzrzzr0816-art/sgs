@@ -198,9 +198,15 @@ def main() -> int:
             handled = []
             play = {}
             for index, action in enumerate(actions, start=1):
-                skill = (scene.get('skill') if len(actions) == 1 else None) \
-                    or action.get('skill')
-                if skill:
+                skill = (scene.get('skill') if len(actions) == 1 else None)
+                if isinstance(action.get('skill'), dict):
+                    skill = action['skill']
+                if action.get('kind') == 'active':
+                    play = client.call('force_skill',
+                                       seat=action['seat'], skill=action['skill'],
+                                       cost_cards=[], targets=[],
+                                       evidence_frame=index)['result']
+                elif skill:
                     play = client.call('play_view_as',
                                        seat=skill['seat'], skill=skill['id'],
                                        cost_cards=[face(skill['cost'])],

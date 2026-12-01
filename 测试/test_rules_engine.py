@@ -298,3 +298,29 @@ def test_qixi_black_card_as_dismantlement():
     assert game.convert_card(1, 'slash') == 'dismantlement'
     game.play_skill_card(1, 'slash', 2)
     assert not target.hand  # 目标被拆掉一张
+
+
+def test_kurou_loses_hp_and_draws():
+    game = _active_game('kurou', seed=61)
+    player = game.player(1)
+    player.hand = []
+    hp_before = player.hp
+    deck_before = len(game.deck)
+    game.use_active_skill(1, 'kurou')
+    assert player.hp == hp_before - 1
+    assert len(player.hand) == 2
+    assert len(game.deck) == deck_before - 2
+
+
+def test_lianying_draws_when_last_hand_card_lost():
+    game = _fixed_game(seed=62)
+    game.grant_skill(2, 'lianying')
+    game.phase = 'PLAY'
+    game.current = 1
+    attacker = game.player(1)
+    target = game.player(2)
+    attacker.hand = [CardInstance('snatch', 'spade', 3)]
+    target.hand = [CardInstance('peach', 'heart', 4)]
+    game.play_card(1, 'snatch', 2)
+    # 连营：失去最后手牌 → 摸 1，再被顺手牵羊拿走 1 张？实际顺序：先被牵走→触发连营摸1
+    assert len(target.hand) >= 1

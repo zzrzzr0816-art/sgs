@@ -205,6 +205,16 @@ class Game:
             target.hp = min(target.max_hp, target.hp + 1)
             self._log({'event': 'skill', 'seat': seat, 'skill': skill_id,
                        'heal': target.seat, 'hp': target.hp})
+        elif kind == 'lose_hp_then_draw':
+            self._check_skill_once(seat, skill_id)
+            player.hp -= 1
+            draws = int((skill.rule or {}).get('draw') or 2)
+            for _ in range(draws):
+                drawn = self._draw_one()
+                if drawn is not None:
+                    player.hand.append(drawn)
+            self._log({'event': 'skill', 'seat': seat, 'skill': skill_id,
+                       'hp': player.hp, 'draw': draws})
         else:
             raise RuleError(f'暂未实现的主动技效果: {kind}')
         self._check_death()
@@ -289,6 +299,7 @@ class Game:
             card = player.hand.pop()
             self.discard.append(card)
             self._log({'event': 'discard', 'seat': player.seat, 'card': card.to_dict()})
+            self._after_hand_lost(player)
         self._log({'event': 'turn_end', 'seat': player.seat})
         self.current = self.current % 4 + 1
         self._check_death()
@@ -374,6 +385,7 @@ class Game:
         self.discard.append(card)
         self._log({'event': 'play', 'seat': seat, 'card': card.to_dict(),
                    'as_card': as_card, 'target': target_seat, 'skill': True})
+        self._after_hand_lost(player)
         if as_card == 'slash':
             if target_seat is None:
                 raise RuleError('杀需要目标')
@@ -414,6 +426,7 @@ class Game:
         self.discard.append(card)
         self._log({'event': 'play', 'seat': seat, 'card': card.to_dict(),
                    'target': target_seat})
+        self._after_hand_lost(player)
         if card_id == 'slash':
             if target_seat is None:
                 raise RuleError('杀需要目标')
@@ -474,6 +487,10 @@ class Game:
         return False
 
     # ------------------------------------------------------------ triggers
+    def _after_hand_lost(self, player: Player):
+        """手牌变动后的触发点：连营（失去最后手牌摸1）。"""
+        self._trigger('CardLost', player, {'hand_size': len(player.hand)})
+
     def _trigger(self, timing: str, owner: Player, data: dict | None = None):
         """简易触发技分发：按 IR effect.kind 执行已支持的触发效果。"""
         if not owner.alive:
@@ -500,10 +517,21 @@ class Game:
                 if source is not None and source.alive and source.hand:
                     card = source.hand.pop(0)
                     owner.hand.append(card)
+                    self._after_hand_lost(source)
                     self._log({'event': 'trigger', 'skill': skill_id,
                                'seat': owner.seat, 'steal': card.card_id})
             elif kind == 'draw_then_distribute':
                 draws = int((skill.rule or {}).get('draw') or 2)
+                for _ in range(draws):
+                    drawn = self._draw_one()
+                    if drawn is not None:
+                        owner.hand.append(drawn)
+                self._log({'event': 'trigger', 'skill': skill_id,
+                           'seat': owner.seat, 'draw': draws})
+            elif kind == 'draw_when_hand_empty':
+                if (data or {}).get('hand_size', 1) != 0:
+                    continue
+                draws = int((skill.rule or {}).get('draw') or 1)
                 for _ in range(draws):
                     drawn = self._draw_one()
                     if drawn is not None:
@@ -562,6 +590,8 @@ class Game:
             target.hand.remove(card)
         else:
             target.equipment.remove(card)
+        if card.card_id not in ('',):
+            self._after_hand_lost(target)
         self.discard.append(card)
         if steal:
             actor.hand.append(card)

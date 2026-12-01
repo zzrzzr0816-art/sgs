@@ -22,8 +22,10 @@ RUNTIME_EFFECTS = {
                'no_distance_limit_for_tricks', 'require_extra_response',
                'immune_slash_when_no_hand'},
     'TRIGGER': {'gain_damage_source_cards', 'gain_one_card_from_damage_source',
-                'draw_then_distribute', 'judge_then_punish_damage_source'},
-    'ACTIVE': {'discard_then_draw_same', 'discard_then_heal_target'},
+                'draw_then_distribute', 'judge_then_punish_damage_source',
+                'draw_when_hand_empty'},
+    'ACTIVE': {'discard_then_draw_same', 'discard_then_heal_target',
+               'lose_hp_then_draw'},
 }
 
 
