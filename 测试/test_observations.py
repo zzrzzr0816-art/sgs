@@ -120,3 +120,52 @@ def test_target_line_observations_mark_target_seat_only():
     assert facts[0].target_seats == (3,)
     assert facts[0].actor_seat is None, '指向线不能凭空判定使用者'
     assert facts[0].status == FUZZY
+
+
+def test_link_target_hint_requires_known_actor():
+    ledger = ObservationLedger()
+    use = ledger.record('use_card', actor_seat=2, card={'name': '杀'},
+                        status=CONFIRMED, confidence=0.9)
+    hint = ledger.record('target_hint', target_seats=(4,), status=FUZZY,
+                         confidence=0.7,
+                         evidence=[Evidence(EVIDENCE_TARGET_LINE,
+                                            {'from': [214, 430],
+                                             'to': [360, 375]}, 0.7)])
+    assert ledger.link_target_hint(hint, actor_seat=None) is None
+    linked = ledger.link_target_hint(hint, actor_seat=2)
+    assert linked is use
+    assert use.target_seats == (4,)
+    assert hint.status == CONFIRMED
+    assert any(evidence.source == EVIDENCE_TARGET_LINE
+               for evidence in use.evidence)
+
+
+def test_link_target_hint_does_not_cross_different_actor():
+    ledger = ObservationLedger()
+    ledger.record('use_card', actor_seat=2, card={'name': '杀'},
+                  status=CONFIRMED)
+    hint = ledger.record('target_hint', target_seats=(4,), status=FUZZY)
+    assert ledger.link_target_hint(hint, actor_seat=1) is None
+
+
+def test_record_played_card_narrows_and_consumes_fuzzy_hand():
+    ledger = ObservationLedger()
+    ledger.declare_unknown_hand(2, 3)
+    result = ledger.record_played_card(2, '闪', skill=None)
+    assert result['card'] is not None
+    assert result['card']['known'].get('name') == '闪'
+    assert result['card']['status'] == CONFIRMED
+    kinds = [row['kind'] for row in result['trace']['provenance']]
+    assert 'PLAYED' in kinds and 'CONSUMED' in kinds
+    remaining = ledger.fuzzy_in(2)
+    assert sum(card.count for card in remaining) == 2
+    use_fact = ledger.recent_use_fact(actor_seat=2)
+    assert use_fact is not None and use_fact.card == {'name': '闪'}
+
+
+def test_record_played_card_without_face_consumes_unknown():
+    ledger = ObservationLedger()
+    ledger.declare_unknown_hand(4, 2)
+    result = ledger.record_played_card(4, None)
+    assert result['card'] is not None
+    assert sum(card.count for card in ledger.fuzzy_in(4)) == 1

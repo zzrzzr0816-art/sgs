@@ -395,6 +395,77 @@ class ObservationLedger:
                 'known': dict(card.known), 'candidates': card.candidate_names(),
                 'provenance': [dict(row) for row in card.provenance]}
 
+    # ---- 用牌/目标交叉验证 ----
+    def recent_use_fact(self, *, actor_seat=None, card_name=None,
+                        skill=None, kinds=('use_card', 'skill')) -> 'ObservationFact | None':
+        """最近的用牌/技能事实（可按使用者/牌名过滤），用于目标交叉验证。"""
+        for fact in reversed(self.facts):
+            if fact.kind not in kinds:
+                continue
+            if actor_seat is not None and fact.actor_seat != actor_seat:
+                continue
+            if skill is not None and fact.skill != skill:
+                continue
+            if card_name is not None and (fact.card or {}).get('name') != card_name:
+                continue
+            return fact
+        return None
+
+    def link_target_hint(self, hint: 'ObservationFact', *,
+                         actor_seat=None) -> 'ObservationFact | None':
+        """把指向线目标提示并入已知使用者的用牌/技能事实。
+
+        只有“指向线目标 + 已知使用者”同时存在才合并；使用者未知时保持
+        提示为 FUZZY，不猜“谁指向谁”。
+        """
+        if actor_seat is None:
+            return None
+        use = self.recent_use_fact(actor_seat=actor_seat)
+        if use is None:
+            return None
+        targets = list(use.target_seats)
+        for seat in hint.target_seats:
+            if seat not in targets:
+                targets.append(seat)
+        use.target_seats = tuple(targets)
+        for evidence in hint.evidence:
+            use.add_evidence(evidence)
+        if hint.confidence >= 0.6:
+            use.promote(CONFIRMED, hint.confidence)
+        hint.promote(use.status, hint.confidence)
+        return use
+
+    def record_played_card(self, seat: int, card_name: str | None,
+                           *, evidence: 'Evidence | None' = None,
+                           skill: str | None = None) -> dict:
+        """对手打出一张牌：按牌名收窄并消耗一张模糊手牌，保留溯源链。"""
+        note = f'played:{card_name or "UNKNOWN"}'
+        pool = self.fuzzy_in(seat, 'HAND')
+        chosen = None
+        if card_name:
+            chosen = next((card for card in pool
+                           if card_name in (card.name_candidates or ())),
+                          None)
+            if chosen is None:
+                chosen = next((card for card in pool
+                               if card.name_candidates is None), None)
+        if chosen is None and pool:
+            chosen = pool[0]
+        fact_card = {'name': card_name} if card_name else None
+        fact = self.record('use_card', actor_seat=seat, card=fact_card,
+                           skill=skill, status=FUZZY, confidence=0.4,
+                           evidence=[evidence] if evidence else [])
+        if chosen is not None:
+            if card_name:
+                chosen.narrow(names=[card_name], note=note)
+            chosen.consume(1, note=note)
+            chosen._add_provenance('PLAYED', {'card': card_name,
+                                              'skill': skill})
+        return {'fact': fact.to_dict(),
+                'card': chosen.to_dict() if chosen is not None else None,
+                'trace': self.trace(chosen.card_id) if chosen is not None else
+                {'found': False}}
+
     # ---- 数量对账 ----
     def reconcile_zone(self, zone: str, *, engine_count: int,
                        screen_count: int | None,
