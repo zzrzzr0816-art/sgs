@@ -564,16 +564,10 @@ class LiveConsole:
                 session = WindowCaptureSession.lock(info.hwnd)
             except WindowCaptureError as lock_error:
                 if '最小化' in str(lock_error) or '过小' in str(lock_error):
-                    try:
-                        from .live_capture import user32
-                        user32.ShowWindow(int(info.hwnd), 9)  # SW_RESTORE
-                        user32.SetForegroundWindow(int(info.hwnd))
-                        user32.BringWindowToTop(int(info.hwnd))
-                        import time as _time
-                        _time.sleep(0.8)
-                    except Exception:
-                        pass
-                    session = WindowCaptureSession.lock(info.hwnd)
+                    # 硬约束：不自动抢前台。窗口恢复交给用户手动完成。
+                    raise WindowCaptureError(
+                        '游戏窗口已最小化或过小，请手动恢复后再启动；'
+                        '程序不会自动置前窗口')
                 else:
                     raise
             output = ROOT / '对局记录' / ('实机识屏_' + datetime.now().strftime('%Y%m%d_%H%M%S'))
@@ -584,6 +578,10 @@ class LiveConsole:
                                      frame_policy=self.frame_policy_mode.get(),
                                      max_saved_frames=self.max_saved_frames,
                                      ai_suggestions=self.ai_suggestions)
+            # 帧率优先：自动对局用快速点击路径 + 短验证超时（点击等待曾到 5s）。
+            if not self.hand_only and not self.timing_only:
+                self.runner.fast_clicks = True
+                self.runner.structured_step_timeout = 0.7
         except (WindowCaptureError, ValueError) as error:
             messagebox.showerror('锁定失败', str(error))
             return
@@ -794,18 +792,8 @@ class LiveConsole:
             pass
 
     def _refresh(self):
-        # --auto-click 模式：若 auto 被中途关掉（或没开起来），20 秒后自动恢复。
-        if getattr(self, '_auto_click_requested', False) and self.runner is not None:
-            now = time.monotonic()
-            if (not self.runner.auto and self.runner.clicks < self.runner.max_clicks
-                    and now - getattr(self, '_auto_reenable_at', 0.0) > 20.0):
-                self._auto_reenable_at = now
-                try:
-                    self.runner.set_auto(True)
-                    self._set_auto_ui(True)
-                    self._add_ui('自动打恢复', '检测到自动点击被关闭，已重新开启')
-                except Exception:
-                    pass
+        # --auto-click 只决定启动时的初始状态；运行中被熔断（连续错误/点击预算）
+        # 后不自动恢复，必须由用户手动重启，否则错误会无限重试。
         if self.runner:
             if not self.runner.running and self.start_button['text'] == '识别中…':
                 self.start_button.configure(text='开始识别')

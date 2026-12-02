@@ -55,6 +55,13 @@ except Exception:  # pragma: no cover - import guard
 ROOT=PROJECT_ROOT
 PROFILE=ROOT/'屏幕桥接/profiles/wechat_431/profile.json'
 
+# 每帧最多刷新一个“慢速读屏”（默认关闭；打开后把偶发的 1–2s 长帧摊平）。
+SLOW_READ_BUDGET=os.environ.get('SGS_SLOW_READ_BUDGET')=='1'
+# “没有缓存条目”的哨兵：与“缓存了一个 None”区分开。
+_SLOW_MISSING=object()
+# 已停用的异步全窗 OCR 方案用过这个阈值；保留仅为对照实验（当前同步路径不使用）。
+UI_TEXT_CLICK_MAX_AGE_MS=float(os.environ.get('SGS_UI_TEXT_CLICK_MAX_AGE_MS') or 1200)
+
 
 @lru_cache(maxsize=1)
 def ruleset_version():
@@ -89,6 +96,45 @@ def controls_from_templates(gray, match):
                              'center':[round(x1+point[0]+template.shape[1]/2),round(y1+point[1]+template.shape[0]/2)],
                              'score':round(float(score),4)})
     return controls
+
+
+SKILL_CLICK_LABELS = ('确定', '确认', '发动', '使用')
+SKILL_NON_CLICK_TYPES = ('PASSIVE_MODIFIER', 'LOCKED')
+
+
+def skill_window_gate(frame):
+    """「是否发动【X】」提示的放行判定（纯函数，便于单测）。
+
+    只有同时满足以下条件才放行（返回 {'skill','timing_event','player'}）：
+    * 画面读到技能提示名；
+    * 该名字在「模型先天的时机期望」∩ 画面证据 里（闭集匹配）；
+    * 该技能的发动类型不是被动/锁定（那些自动发动，不能点）；
+    * 画面上有可用的确定/发动按钮。
+    """
+    frame = frame if isinstance(frame, dict) else {}
+    prompt = frame.get('skill_prompt') or {}
+    name = str(prompt.get('name') or '') if isinstance(prompt, dict) else ''
+    if not name:
+        return None
+    evidence = frame.get('skill_evidence') or {}
+    matched = [row for row in (evidence.get('matched') or ())
+               if isinstance(row, dict) and str(row.get('skill') or '') == name]
+    if not matched:
+        return None
+    row = matched[0]
+    if row.get('feasible') is False:
+        return None
+    if str(row.get('activation_type') or '').upper() in SKILL_NON_CLICK_TYPES:
+        return None
+    labels = {str(control.get('label_zh') or '')
+              for control in (frame.get('controls') or ())
+              if isinstance(control, dict) and control.get('enabled') is not False}
+    if not (labels & set(SKILL_CLICK_LABELS)):
+        return None
+    return {'skill': name,
+            'timing_event': row.get('timing_event'),
+            'player': row.get('player'),
+            'source': row.get('source')}
 
 
 class ScreenWorker:
@@ -502,12 +548,13 @@ class ScreenWorker:
         return dict(state['result'])
 
     def _ui_text_scan_async(self, image, max_age=2.0):
-        """全窗口 UI 文本扫描（后台线程）。
+        """【已停用，勿接线】全窗口 UI 文本扫描（后台线程）。
 
-        单次 431x788 全窗 OCR 实测 50ms~1.3s；同步执行时它一个人就把帧率压到
-        1fps 以下（实机 ``world_prep`` 的 p90 就是它）。这里改成后台线程刷新，
-        主循环每帧只用“最近一次完成的结果”，超过 ``max_age`` 视为过期返回
-        None：宁可暂时没有可点候选，也不拿陈旧坐标去点击。
+        停用原因（实机证据）：把全窗 OCR 挪到后台线程后，同一路径 `world_prep`
+        从中位 196ms 跳到 1227–1904ms。WinRT OCR 每个调用都走 `asyncio.run`
+        （新建/销毁 Proactor 事件循环），多线程并发调用会互相阻塞。
+        现主循环已回退为同步调用（见 `analyze()` 里的 ui_full 分支）。
+        保留本方法仅供对照/实验，重新启用前必须先在实机上做 CPU 单线程 vs 并发 A/B。
         """
         state = getattr(self, '_ui_text_scan_state', None)
         if state is None:
@@ -534,12 +581,20 @@ class ScreenWorker:
         result = state.get('result')
         if result is None:
             return None
-        if time.monotonic() - float(state.get('at') or 0.0) > max_age:
+        age = time.monotonic() - float(state.get('at') or 0.0)
+        if age > max_age:
             return None
+        # 记录这次结果的产生时间：调用方据此决定“这些坐标还能不能当按钮点”。
+        self._ui_text_scan_at_used = float(state.get('at') or 0.0)
         return result
 
     def _target_scan_loop(self):
-        """常驻线程：永远只处理“最新一帧”，检测慢了就丢中间帧而不是排队。"""
+        """【已停用，勿接线】常驻线程：只处理“最新一帧”，检测慢了就丢中间帧。
+
+        停用原因同 `_ui_text_scan_async`：并发线程 + 后台 OCR 在实机上让同一条
+        `world_prep` 路径从 196ms 退化到 1227–1904ms。指向线检测已回退为主线程
+        同步调用（保留“只算 rings”的优化）。
+        """
         while True:
             with self._target_lock:
                 payload = self._target_pending
@@ -549,9 +604,12 @@ class ScreenWorker:
                 continue
             image, stage = payload
             try:
-                if self._target_last_stage != stage:
+                # UNKNOWN 只是“这一帧没认出阶段”，不是场景切换：不要因此清掉时序背景，
+                # 否则 UNKNOWN↔PLAY 抖动会让背景差分每帧重置、永远检测不出指向线。
+                key = None if stage in (None, 'UNKNOWN') else stage
+                if key is not None and self._target_last_stage != key:
                     self.target_line_detector.reset()
-                    self._target_last_stage = stage
+                    self._target_last_stage = key
                 lines = self.target_line_detector.detect(image)
                 rings = read_target_rings(image)
                 with self._target_result_lock:
@@ -574,15 +632,7 @@ class ScreenWorker:
         self._target_thread.start()
 
     def _target_signals_async(self, image, stage_key, max_age=0.5):
-        """指向线/头像描边检测放到后台线程，主循环只用最近一次完成的结果。
-
-        检测本体（背景差分 + 连通域/霍夫）实测 40ms+，是单帧剩下的最大头。
-        正确性约束：
-        * 结果必须来自**同一阶段**（阶段变了就当作没有证据）；
-        * 结果超过 ``max_age`` 视为过期 → 返回空（宁可 WAIT，不拿陈旧指向线猜目标）；
-        * 检测器只被这一个常驻线程访问；阶段切换时的 reset 也在该线程里做；
-        * 永远只处理最新一帧，检测跟不上时丢掉中间帧，不排队、不累积延迟。
-        """
+        """【已停用，勿接线】指向线/头像描边的后台版本（见 `_target_scan_loop` 的说明）。"""
         self._ensure_target_thread()
         with self._target_lock:
             self._target_pending = (image.copy(), stage_key)
@@ -596,6 +646,33 @@ class ScreenWorker:
             return {'lines': [], 'rings': []}
         return {'lines': list(result.get('lines') or ()),
                 'rings': list(result.get('rings') or ())}
+
+    def _slow_read(self, key, interval, fn, *, now=None):
+        """按间隔缓存“变化很慢”的读屏结果。
+
+        默认行为：到点即刷新（多个慢速读屏可能撞在同一帧——实机出现过
+        单帧 1.2–1.9s）。打开 ``SGS_SLOW_READ_BUDGET=1`` 后，每帧最多刷新
+        一个慢速读屏，其余先用上一次的值（这些事实变化慢，晚几百毫秒无妨），
+        从而把一次性的长帧摊平。两种模式都**只会返回真实读到的值**，不会编造。
+        """
+        if not hasattr(self, '_slow_cache'):
+            self._slow_cache = {}
+        if now is None:
+            now = time.monotonic()
+        entry = self._slow_cache.get(key, _SLOW_MISSING)
+        if entry is not _SLOW_MISSING:
+            stamp, value = entry
+            if now - stamp < interval:
+                return value
+            if (SLOW_READ_BUDGET
+                    and getattr(self, '_slow_budget_frame', None) == self.frame_number):
+                return value
+        # 没有条目、或条目已过期：真的读一次。注意“读到 None”也是一种结果，
+        # 会被缓存下来；否则 read_judgment_panel 这类常返回 None 的慢读会每帧重跑。
+        value = fn()
+        self._slow_cache[key] = (now, value)
+        self._slow_budget_frame = self.frame_number
+        return value
 
     def _deck_count_async(self, image):
         """后台线程读牌堆数字：单次 OCR 约 0.2~0.6s，不能阻塞帧循环。"""
@@ -1162,11 +1239,11 @@ class ScreenWorker:
         # （只复用 WAIT；CLICK 计划必须重新读屏，避免重复点击。）
         fast_frame = None
         prev_fast = getattr(self, '_fast_prev', None)
-        if prev_fast is not None and getattr(self, '_fast_reuse', 0) < 3:
+        if prev_fast is not None and getattr(self, '_fast_reuse', 0) < 6:
             small = cv2.resize(gray, (108, 197), interpolation=cv2.INTER_AREA)
             diff = float(np.mean(np.abs(small.astype(np.int16) - prev_fast['small'])))
             prev_plan = (prev_fast['frame'].get('plan') or {})
-            if diff < 1.0 and prev_plan.get('kind') == 'WAIT':
+            if diff < 2.0 and prev_plan.get('kind') == 'WAIT':
                 fast_frame = prev_fast['frame']
         if fast_frame is not None:
             import copy as _copy
@@ -1262,6 +1339,7 @@ class ScreenWorker:
                         pass
             # 手牌数抖动保护：单帧突变（>2）先不采信，等下一帧复核。
             if isinstance(badge, int):
+                raw_badge = badge
                 recent_badges = getattr(self, '_recent_badges', None)
                 if recent_badges is None:
                     recent_badges = self._recent_badges = []
@@ -1270,11 +1348,12 @@ class ScreenWorker:
                                     if now_badge - item[0] <= 2.0]
                 if recent_badges:
                     last_value = recent_badges[-1][1]
-                    if abs(badge - last_value) > 2 and badge_source == 'BOARD_BADGE':
+                    if abs(raw_badge - last_value) > 2 and badge_source == 'BOARD_BADGE':
                         frame['hand_badge_suspect'] = True
                         badge = last_value
                         badge_source = 'BADGE_SMOOTHED'
-                recent_badges.append((now_badge, badge))
+                # 记录的是**原始**读数：若记录平滑后的值，真实变化会被永久压回。
+                recent_badges.append((now_badge, raw_badge))
             frame['own_hand_count_badge']=badge
             frame['own_hand_count_badge_source']=badge_source
             if badge_source=='BOARD_BADGE' and isinstance(badge,int):
@@ -1565,14 +1644,30 @@ class ScreenWorker:
                 if not frame.get('hand') and not frame.get('controls'):
                     # 大厅/结算等非战斗帧：只读必要区域，避免动画背景让 OCR 缓存
                     # 全部失效（每帧 3–6 秒延迟会导致点击被判过期）。
-                    minimal=('lobby_bar','room_start_btn','return_room_btn','play_prompt',
-                             'mode_list','mode_list_bottom','room_title','room_list')
+                    minimal=('lobby_bar','room_start_btn','mode_list',
+                             'mode_list_bottom','room_title')
                     regions={key:EXTRA_REGIONS[key] for key in minimal if key in EXTRA_REGIONS}
                     regions['prompt']=INTERFACE_REGIONS['prompt']
                 else:
-                    regions={key:value for key,value in INTERFACE_REGIONS.items() if key!='own_seat'}
-                    regions.update(EXTRA_REGIONS)
-                texts=self._ocr_texts(image,gray,regions)
+                    # 战斗提示窗口：只读提示/按钮附近；之前读全部 20 个区域
+                    # 是 analyze 400~570ms 的最大来源。
+                    interface_keys=('prompt','left_button','right_button')
+                    extra_keys=('center_prompt','play_prompt','play_left_button',
+                                'play_right_button','play_left_button_dark',
+                                'play_right_button_dark','death_prompt')
+                    regions={key:value for key,value in INTERFACE_REGIONS.items()
+                             if key in interface_keys}
+                    regions.update({key:value for key,value in EXTRA_REGIONS.items()
+                                    if key in extra_keys})
+                now_fb=time.monotonic()
+                cached_fb=getattr(self,'_fallback_ocr_texts',None)
+                if (frame.get('hand') and not frame['controls'] and cached_fb
+                        and now_fb-getattr(self,'_fallback_ocr_at',0.0)<0.20):
+                    texts=dict(cached_fb)
+                else:
+                    texts=self._ocr_texts(image,gray,regions)
+                    self._fallback_ocr_texts=dict(texts)
+                    self._fallback_ocr_at=now_fb
             frame['ocr_extra']=texts;joined=''.join(texts.values())
             def ensure(cid,label,center):
                 if not any(c['id']==cid for c in frame['controls']):
@@ -1590,9 +1685,7 @@ class ScreenWorker:
                                ('mode_list','mode_list_bottom'))
             if any(word in mode_text for word in ('自建赛', '八人军争', '五人身份')):
                 frame['stage']='LOBBY_MODE';frame['stage_zh']='好友房模式选择'
-                if not any(c.get('id')=='mode_card_5p' for c in frame['controls']):
-                    frame['controls'].append({'id':'mode_card_5p','label_zh':'五人身份',
-                                              'center':[215,525],'source':'MODE_CARD'})
+                # 只打 2V2：不再生成“五人身份”入口，避免误进 5 人房。
                 if '2V2' in mode_text and not any(c.get('id')=='mode_card_2v2' for c in frame['controls']):
                     center=[215,700]
                     try:
@@ -1607,6 +1700,12 @@ class ScreenWorker:
                         pass
                     frame['controls'].append({'id':'mode_card_2v2','label_zh':'好友房2V2',
                                               'center':center,'source':'MODE_CARD'})
+                elif not any(c.get('id')=='mode_card_2v2' for c in frame['controls']):
+                    # 2V2 卡在列表最底部、标题可能读不到：固定点底部可见卡面，
+                    # 进错房间有 room_mode_wrong 守卫，不会填 5 人房。
+                    frame['controls'].append({'id':'mode_card_2v2','label_zh':'好友房2V2',
+                                              'center':[215,730],
+                                              'source':'MODE_CARD_BOTTOM_FALLBACK'})
             lobby_text=str(texts.get('lobby_bar') or '')
             room_hint=('好友房' in lobby_text or '好友房' in joined)
             if (room_hint and '开始游戏' not in joined
@@ -1615,6 +1714,20 @@ class ScreenWorker:
                 if not any(c.get('id')=='open_friend_room' for c in frame['controls']):
                     frame['controls'].append({'id':'open_friend_room','label_zh':'好友房',
                                               'center':[52,597],'source':'LOBBY_TEXT_SCAN'})
+            # 大厅兜底：金色“好友房”字体本机 OCR 读不到，但异步 UI OCR 能读到
+            # 排位/斗地主/活动场等大厅标签；此时按大厅处理并给固定“好友房”入口。
+            lobby_joined=str(frame.get('ui_text_joined') or '')
+            lobby_markers=('排位','斗地主','活动场','演武','身份场')
+            ws_status=getattr(self.world_session,'status',None)
+            if (frame.get('stage') in ('UNKNOWN', 'LOBBY')
+                    and not frame.get('hand') and not frame['controls']
+                    and ws_status in (None,'UNBOUND','WAITING_IDENTITY')
+                    and '开始游戏' not in lobby_joined
+                    and any(word in lobby_joined for word in lobby_markers)):
+                frame['stage']='LOBBY';frame['stage_zh']='游戏大厅'
+                frame['stage_source']='LOBBY_UI_TEXT'
+                frame['controls'].append({'id':'open_friend_room','label_zh':'好友房',
+                                          'center':[52,597],'source':'LOBBY_UI_SCAN'})
             start_text=str(texts.get('room_start_btn') or '')
             death_text=str(texts.get('death_prompt') or '')
             death_screen=('您已阵亡' in death_text or '阵亡后退出游戏' in death_text)
@@ -1640,6 +1753,8 @@ class ScreenWorker:
                 # 只支持 2V2：未读到明确 5 人/八人标题时按 4 人房处理。
                 required = 5 if any(word in title for word in
                                     ('五人', '八人', '身份', '军争')) else 4
+                # 标题读不到 = 房间模式未知：不允许自动填满/开局（否则可能开进 5 人房）。
+                frame['room_mode_unknown'] = not bool(title)
                 # 就位人数 = “准备”字样数量 + 房主/自己（OCR 可能把 已/准 读成 己/淮）
                 filled=len(re.findall(r'[备俻]', room_list))
                 if re.search(r'房主|自己', room_list):
@@ -1763,8 +1878,16 @@ class ScreenWorker:
         promptish = frame['stage'] in ('PLAY', 'UNKNOWN', 'SELECT_TARGET', 'SELECT_CARD',
                                        'PROMPT_PANEL', 'SKILL_PROMPT', 'CARD_PICK',
                                        'DISCARD_SELECTION')
-        scan_interval = 0.6 if promptish else 1.2
+        # 帧率优先：战斗帧（有手牌）里 UI 扫描只做低频兜底；
+        # 大厅/房间没有手牌时才需要较快的 UI 扫描来发现入口。
+        scan_interval = (2.0 if frame.get('hand') else
+                         (0.8 if promptish else 1.5))
+        combat_stage = frame['stage'] in (
+            'PLAY', 'SELECT_TARGET', 'SELECT_CARD', 'SKILL_PROMPT',
+            'PROMPT_PANEL', 'DISCARD_SELECTION', 'CARD_PICK', 'MULLIGAN',
+            'DEAD_SPECTATING')
         if (frame['stage'] not in ('HUMAN_ROOM', 'MATCH_RESULT', 'SELECT_GENERAL')
+                and not frame.get('hand')
                 and (now_slow := time.monotonic()) - getattr(self, '_ui_scan_at', 0.0) > scan_interval):
             self._ui_scan_at = now_slow
             try:
@@ -1788,9 +1911,11 @@ class ScreenWorker:
                                       'source': 'RAPID_OCR'})
                     source = 'RAPID_OCR'
                 if not items:
-                    # 全窗口 OCR 单次 50ms~1.3s（实机 p90 就是它），同步执行会把
-                    # 帧率压到 1fps：改成后台线程刷新，主循环只用最近一次结果。
-                    row = self._ui_text_scan_async(image) or {}
+                    # 同步执行。曾把这段挪到后台线程，实机同一路径从 196ms 跳到
+                    # 1227–1904ms（WinRT OCR 每调用一次 asyncio.run，多线程并发时互相阻塞），
+                    # 已回退：宁可单线程慢，也不并发。
+                    full = recognize_regions(image, {'ui_full': {'rect': [0, 0, 431, 788]}})
+                    row = full.get('ui_full') or {}
                     for line in row.get('lines') or ():
                         words = [dict(word) for word in (line.get('words') or ())
                                  if str(word.get('text') or '').strip()]
@@ -1944,12 +2069,7 @@ class ScreenWorker:
             self._slow_cache = {}
 
         def _slow(key, interval, fn):
-            cached = self._slow_cache.get(key)
-            if cached is not None and now_slow - cached[0] < interval:
-                return cached[1]
-            value = fn()
-            self._slow_cache[key] = (now_slow, value)
-            return value
+            return self._slow_read(key, interval, fn, now=now_slow)
 
         if in_match:
             identities = _slow('portrait_identity', 2.0,
@@ -1968,6 +2088,7 @@ class ScreenWorker:
                         row.update(identity)
                         frame.setdefault('portrait_ocr_evidence',
                                          {})[role]=dict(identity)
+            mark('portrait_identity')
             if (self.own_general is None
                     and frame['stage']!='DEAD_SPECTATING'
                     and time.monotonic()-self.self_name_at>3.0):
@@ -1984,6 +2105,7 @@ class ScreenWorker:
                     self.own_general=template
                     frame['board'].setdefault('SELF',{}).update(
                         general_name=name,general_id=template)
+            mark('self_name')
             known={}
             if self.stable.latest is not None:
                 for pid,slot in self.stable.latest.slots.items():
@@ -1994,10 +2116,12 @@ class ScreenWorker:
                         lambda: read_judgment_panel(image, gray, frame['board'],
                                                     self._ocr_texts, known))
             frame['judgment_panel']=panel
+            mark('judgment_panel')
             visible_roles=[role for role in frame['board']
                            if not panel or role not in ('LEFT','RIGHT')]
             for role, fields in self.portrait_status.read(image,visible_roles).items():
                 frame['board'][role].update(fields)
+            mark('portrait_status')
             # 座位号直读：“N号位”写在每个头像姓名条下方；own_seat 以 SELF 的“一号位”为准。
             try:
                 from sgs_core.vision.seat_labels import (read_seat_labels,
@@ -2037,6 +2161,7 @@ class ScreenWorker:
                     self.own_seat = int(self_seat)
             except Exception as error:
                 frame['seat_labels_error'] = f'{type(error).__name__}: {error}'
+            mark('seat_labels')
             texts=frame.get('ocr_extra') or {}
             frame['conversion_observation']=next((value for key in ('play_prompt','prompt','center_prompt')
                 if (value:=read_conversion_prompt(texts.get(key,'') or frame.get('prompt','')))),None)
@@ -2111,6 +2236,25 @@ class ScreenWorker:
                 except Exception as error:
                     frame['events_error']=f'{type(error).__name__}: {error}'
             mark('events')
+            # 模型先验的“时机期望”：从已确认事件 + 武技 IR 推出此刻谁能发动什么，
+            # 识别只与这个集合做闭集匹配（出现集合外的技能名不动作，只记 unexpected）。
+            try:
+                from sgs_core.state import timing_expect
+                observed_skills = []
+                prompt_row = frame.get('skill_prompt') or {}
+                if isinstance(prompt_row, dict) and prompt_row.get('name'):
+                    observed_skills.append(str(prompt_row['name']))
+                for row in frame.get('skill_buttons') or ():
+                    if isinstance(row, dict) and row.get('skill'):
+                        observed_skills.append(str(row['skill']))
+                # 时机知识由 L1（world_session/世界模型）回答，识别层只提供证据。
+                expected = self.world_session.expected_activations(
+                    events, requested=frame.get('requested_response') or ())
+                frame['skill_expect'] = expected[:24]
+                frame['skill_evidence'] = timing_expect.match_evidence(
+                    expected, observed_skills)
+            except Exception as error:
+                frame['skill_expect_error'] = f'{type(error).__name__}: {error}'
             # World-model constraints: verify recognition against the formal world
             # and the golden deck before it is allowed to drive input. The layer
             # only degrades/reports; it never writes a value it did not confirm.
@@ -2187,8 +2331,10 @@ class ScreenWorker:
                         except Exception:
                             digest=None
                         now_ws=time.monotonic()
+                        last_ws=(getattr(self,'_ws_report',None) or {})
+                        ws_interval=(2.0 if last_ws.get('status')=='DESYNC' else 0.25)
                         too_soon=(getattr(self,'_ws_report',None) is not None
-                                  and now_ws-getattr(self,'_ws_at',0.0)<0.25)
+                                  and now_ws-getattr(self,'_ws_at',0.0)<ws_interval)
                         if too_soon:
                             frame['world_session']=self._ws_report
                             frame['world_session_reused']=True
@@ -2197,13 +2343,16 @@ class ScreenWorker:
                             frame['world_session']=self._ws_report
                             frame['world_session_reused']=True
                         else:
-                            self._ws_digest=digest
-                            self._ws_at=now_ws
-                            self._ws_report=self.world_session.update(
+                            # 先 update 成功再提交 digest：否则 update 抛错后
+                            # 同摘要的下一帧会复用旧 _ws_report（决策基于过期世界）。
+                            report=self.world_session.update(
                                 stable_snapshot,events,own_seat=self.own_seat,
                                 flow=self.card_flow,constraints=constraint_report,
                                 seat_numbers=seat_numbers or None)
-                            frame['world_session']=self._ws_report
+                            self._ws_digest=digest
+                            self._ws_at=now_ws
+                            self._ws_report=report
+                            frame['world_session']=report
                         mark('world_update')
                 except Exception as error:
                     frame['world_session_error']=str(error)
@@ -2238,9 +2387,19 @@ class ScreenWorker:
                                             'SELECT_TARGET','SELECT_CARD','PROMPT_PANEL')
         visible_table = sum(p['relationship'] in ('ALLY','ENEMY')
                             for role,p in frame['board'].items() if role!='SELF')>=2
-        frame['public_cards'] = self.public_reader.read(image, gray, frame['hand']+frame['equipped_previews'], PROFILE) if (
-            self.public_reader is not None and
-            (public_context or (frame['stage']=='UNKNOWN' and visible_table))) else []
+        if (self.public_reader is not None
+                and (public_context or (frame['stage']=='UNKNOWN' and visible_table))):
+            now_pub=time.monotonic()
+            if (getattr(self,'_public_cache_at',0.0)
+                    and now_pub-getattr(self,'_public_cache_at',0.0)<0.5):
+                frame['public_cards']=list(getattr(self,'_public_cache',()) or ())
+            else:
+                frame['public_cards'] = self.public_reader.read(
+                    image, gray, frame['hand']+frame['equipped_previews'], PROFILE)
+                self._public_cache=frame['public_cards']
+                self._public_cache_at=now_pub
+        else:
+            frame['public_cards']=[]
         mark('public_cards')
         stage=frame['stage']
         new_room=stage=='HUMAN_ROOM' and self.previous_stage!='HUMAN_ROOM'
@@ -2276,11 +2435,51 @@ class ScreenWorker:
                 if public_context:
                     # 高帧率时序检测：背景差分只保留瞬态指向线，抗 UI 直边；
                     # 阶段切换时重置背景，避免把整屏变化当成指向线。
-                    # 检测本体 40ms+ 放到后台线程：主循环只取最近一次结果，
-                    # 超过 max_age 或阶段已变就当作“没有证据”（不猜目标）。
-                    signals = self._target_signals_async(image, frame.get('stage'))
-                    frame['target_lines'] = signals['lines']
-                    frame['target_rings'] = signals['rings']
+                    # 已回退到主线程同步执行（并发 OCR/线程是实机退化源）；
+                    # UNKNOWN 只是“本帧没认出阶段”，不触发 reset。
+                    stage_key = frame.get('stage')
+                    if stage_key not in (None, 'UNKNOWN'):
+                        if self._target_detector_stage != stage_key:
+                            self.target_line_detector.reset()
+                            self._target_detector_stage = stage_key
+                    # 指向线检测 ~60~150ms：放到后台线程，主循环只用最近一次结果
+                    # （最多滞后一帧）；阶段切换时检测器状态在锁内重置。
+                    st=getattr(self,'_target_async',None)
+                    if st is None:
+                        st={'thread':None,'lines':[],'rings':[],'at':0.0,'stage':None}
+                        self._target_async=st
+                    lock=getattr(self,'_target_lock',None)
+                    if lock is None:
+                        lock=threading.Lock(); self._target_lock=lock
+                    thread=st.get('thread')
+                    busy=thread is not None and thread.is_alive()
+                    if not busy and self._target_detector_stage != stage_key:
+                        with lock:
+                            self.target_line_detector.reset()
+                        self._target_detector_stage=stage_key
+                    now_target=time.monotonic()
+                    reuse_target=(st.get('at') and now_target-float(st.get('at') or 0.0)<0.20
+                                  and st.get('stage')==stage_key)
+                    if reuse_target:
+                        frame['target_lines']=list(st.get('lines') or ())
+                        frame['target_rings']=list(st.get('rings') or ())
+                    else:
+                        if not busy:
+                            img=image.copy()
+                            def _target_run(img=img,stage_key=stage_key,st=st,lock=lock):
+                                try:
+                                    with lock:
+                                        lines=self.target_line_detector.detect(img)
+                                        rings=read_target_rings(img)
+                                    st.update(lines=lines,rings=rings,
+                                              at=time.monotonic(),stage=stage_key)
+                                except Exception:
+                                    pass
+                            thread=threading.Thread(target=_target_run,daemon=True)
+                            st['thread']=thread
+                            thread.start()
+                        frame['target_lines']=list(st.get('lines') or ())
+                        frame['target_rings']=list(st.get('rings') or ())
                 else:
                     frame['target_lines'] = []
                     frame['target_rings'] = []
@@ -2427,7 +2626,20 @@ class ScreenWorker:
                     result=self._world_session_decide(frame)
             elif self.input_driven and 'world_session' in frame:
                 result=self._world_session_decide(frame)
-            if result is None:
+            skill_plan=None
+            if result is not None and str(result.get('status') or '') in (
+                    'WAITING_TURN','WAITING_PHASE','WAITING_WINDOW','WAITING_SEAT',
+                    'NO_ACTION','UNCONFIRMED_FIELDS','HAND_INCOMPLETE'):
+                # 世界只认“自己回合的出牌/弃牌”，但技能时机可能在别人回合：
+                # 用模型先验 + 闭集证据放行「是否发动【X】」的确认点击。
+                skill_plan=self._skill_window_plan(frame)
+            if skill_plan is not None:
+                frame['world_model']=result
+                frame['plan']=skill_plan
+                frame['skill_window']=skill_plan.get('skill_timing')
+                plan_source='SKILL_TIMING_UI'
+                self.pilot.last_candidates=[]
+            elif result is None:
                 frame['plan']=self.pilot.plan(frame)
                 plan_source='UI_PILOT'
             else:
@@ -2620,6 +2832,34 @@ class ScreenWorker:
             return {'status':'DECISION_ERROR',
                     'reason':f'{type(error).__name__}: {error}'}
 
+    def _skill_window_plan(self, frame):
+        """「是否发动【X】」提示：模型先验 + 闭集证据放行，复用 UI 层的确认规划。
+
+        只在 `skill_window_gate` 通过时调用；返回的 plan 必须确实指向该技能的
+        确认点击，否则放弃（宁可不点，也不点错）。
+        """
+        gate = skill_window_gate(frame)
+        if gate is None:
+            return None
+        try:
+            plan = self.pilot.plan(frame)
+        except Exception:
+            return None
+        if not isinstance(plan, dict) or plan.get('kind') != 'CLICK':
+            return None
+        structured = plan.get('structured_action')
+        if not isinstance(structured, dict):
+            structured = {}
+        got = str(structured.get('skill') or plan.get('skill') or '')
+        if got != gate['skill']:
+            return None
+        plan = dict(plan)
+        plan['source'] = 'SKILL_TIMING_UI'
+        plan.setdefault('reason_zh',
+                        f"模型先验+画面证据：发动【{gate['skill']}】")
+        plan['skill_timing'] = gate
+        return plan
+
     def _ui_fallback_allowed(self, world_result, snapshot, session_status=None):
         """Explicit opt-in only, and only when the screen itself is trustworthy.
 
@@ -2630,6 +2870,16 @@ class ScreenWorker:
         if not self.ui_fallback:
             return False
         status=str(world_result.get('status') or '')
+        # 安全层给出的“不确定”必须阻断，不能因为“没冲突”就下探到贪心 UI：
+        #   CONSTRAINT_BLOCKED 世界约束判定冲突；
+        #   IDENTITY_UNRESOLVED 多帧仍无法确认身份；
+        #   UNAVAILABLE 约束层本身失效（安全网不在）。
+        # HAND_INCOMPLETE 仍然允许：UI 回退只点 status==RECOGNIZED 的牌，不猜牌。
+        if status in ('CONSTRAINT_BLOCKED', 'IDENTITY_UNRESOLVED', 'UNAVAILABLE'):
+            return False
+        session_status = str(session_status or '')
+        if session_status in ('CONSTRAINT_BLOCKED', 'IDENTITY_UNRESOLVED', 'UNAVAILABLE'):
+            return False
         # WORLD_ACTION 表示“世界给了合法动作但界面映射失败”：这时应回退到
         # UI 贪心计划（有画面证据的牌/目标/按钮），而不是一直 WAIT。
         if status == 'DESYNC' and '画面与世界不一致' in str(world_result.get('reason') or ''):
@@ -2638,7 +2888,7 @@ class ScreenWorker:
             return True
         if status in ('DESYNC','DECISION_ERROR','UNSUPPORTED_TEMPLATE'):
             return False
-        if str(session_status or '') in ('DESYNC','UNSUPPORTED_TEMPLATE'):
+        if session_status in ('DESYNC','UNSUPPORTED_TEMPLATE'):
             return False
         return True
 
