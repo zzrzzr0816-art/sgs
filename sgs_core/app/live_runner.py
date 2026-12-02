@@ -420,11 +420,13 @@ class LiveRunner:
                                        'reason': '磁盘剩余空间不足 2GB，已停止保存帧'})
                     except OSError:
                         pass
+                t_loop = time.perf_counter()
                 capture_mode = _resolve_frame_capture(self.frame_policy, self.sequence,
                                                       self._match_recording)
                 captured = self.capture.capture(
                     save_dir=self.frames_dir if capture_mode == 'window' else None,
                     sequence=self.sequence)
+                t_capture = time.perf_counter()
                 image = captured.image
                 if capture_mode == 'window' and captured.path is not None:
                     self._frames_saved += 1
@@ -432,6 +434,7 @@ class LiveRunner:
                     self._save_policy_frame(captured.image, self.sequence)
                 result = self.worker.analyze(captured.image, monotonic_ns=captured.monotonic_ns,
                                              window_id=self.window.label)
+                t_analyze = time.perf_counter()
                 frame = self.worker.last_frame
                 self._record_frame_stats(frame, result)
                 stage = frame.get('stage')
@@ -459,6 +462,7 @@ class LiveRunner:
                         fps = (len(self._recent) - 1) / span
                 action_plan = build_action_plan(frame, result.get('plan'))
                 game_view = build_game_view(frame)
+                t_view = time.perf_counter()
                 packet = {
                     'sequence': self.sequence,
                     'captured_at': captured.captured_at,
@@ -483,11 +487,21 @@ class LiveRunner:
                 with self._latest_lock:
                     self._latest = packet
                 self._verify_effect(packet)
-                if packet['sequence'] % 5 == 0:
-                    self._write_latest(packet)
                 if packet['sequence'] % 3 == 0 or self._last_stage == stage:
                     self._write_heartbeat(packet)
+                t_publish = time.perf_counter()
                 self._maybe_click(packet)
+                t_click = time.perf_counter()
+                packet['loop_timing'] = {
+                    'capture_ms': round((t_capture - t_loop) * 1000, 2),
+                    'analyze_ms': round((t_analyze - t_capture) * 1000, 2),
+                    'view_ms': round((t_view - t_analyze) * 1000, 2),
+                    'publish_ms': round((t_publish - t_view) * 1000, 2),
+                    'click_ms': round((t_click - t_publish) * 1000, 2),
+                    'total_ms': round((t_click - t_loop) * 1000, 2),
+                }
+                if packet['sequence'] % 5 == 0:
+                    self._write_latest(packet)
                 self._consecutive_errors = 0
             except WindowCaptureError as error:
                 message = str(error)

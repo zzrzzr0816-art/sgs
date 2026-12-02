@@ -1594,7 +1594,11 @@ class WorldSession:
             return {'status': 'WAITING_SEAT', 'reason': '自己座位未映射到世界玩家',
                     'revision': self.revision}
         hand_faces, hp = self._decision_signature()
-        key = (self.revision, phase.get('value'), actor, bool(hand_complete),
+        # revision 每帧镜像都会变；决策只需在世界命令/手牌/阶段变化时重算。
+        # 用 world.commands 长度（正式世界状态版本）做缓存键，避免每帧跑
+        # RealtimeSearch/算法包（实机每帧 130ms 的卡顿来源）。
+        world_revision = len(getattr(self.world, 'commands', ()))
+        key = (world_revision, phase.get('value'), actor, bool(hand_complete),
                hand_faces, hp)
         if self._decision_key == key and self._decision is not None:
             return self._decision
