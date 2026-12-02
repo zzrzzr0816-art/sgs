@@ -426,6 +426,10 @@ class StandardRuntime:
                 if q.get('when') and not self.eval(q['when'],{'world':w,'owner':owner,'args':{},'event':None,'skill_id':sid}):continue
                 if q.get('if_no_weapon') and 'weapon' in w.players[owner].equipment_slots: continue
                 old=value
+                try:
+                    w.triggered_skills.add(sid)
+                except AttributeError:
+                    w.triggered_skills={sid}
                 qvalue=self.eval(q['value'],{'world':w,'owner':owner,'skill_id':sid,'args':{},'event':None})
                 value=(None if value is None else value+qvalue) if q.get('operation')=='ADD' else qvalue
                 if provenance is not None:
@@ -441,6 +445,10 @@ class StandardRuntime:
                 if rule.get('when') and not self.eval(rule['when'],
                         {'world':w,'owner':owner,'target':target,'skill_id':sid,'args':{},'event':None}):continue
                 value=rule['value']
+                try:
+                    w.triggered_skills.add(sid)
+                except AttributeError:
+                    w.triggered_skills={sid}
         return value
 
     def incoming_distance(self,w,source,target,value):
@@ -467,7 +475,10 @@ class StandardRuntime:
         for (pid,sid),data in self.installed.items():
             if pid!=owner or not self.enabled(w,pid,sid): continue
             for rule in data['program'].get('card_properties',[]):
-                if rule['property']==property and value==rule['from']: value=rule['to']
+                if rule['property']==property and value==rule['from']:
+                    try: w.triggered_skills.add(sid)
+                    except AttributeError: w.triggered_skills={sid}
+                    value=rule['to']
         return value
 
     def effects(self,w,effects,ctx,sid):

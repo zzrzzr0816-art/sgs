@@ -42,6 +42,8 @@ def main(argv=None):
                         help="未指定报告时，取最近 N 份")
     parser.add_argument("--min-skill-coverage", type=int, default=0)
     parser.add_argument("--out", default=None)
+    parser.add_argument("--extra-skills", nargs="*", default=None,
+                        help="额外的技能触发 JSON（数组，或含 triggered_skills 的报告），可多个")
     args = parser.parse_args(argv)
 
     if args.reports:
@@ -68,6 +70,17 @@ def main(argv=None):
             covered_generals.update(result.get("generals") or ())
             triggered_skills.update(result.get("triggered_skills") or ())
 
+    extra_triggered = set()
+    for extra in args.extra_skills or ():
+        extra_path = Path(extra)
+        if not extra_path.is_absolute():
+            extra_path = ROOT / extra_path
+        extra_data = json.loads(extra_path.read_text(encoding="utf-8"))
+        if isinstance(extra_data, list):
+            extra_triggered |= set(extra_data)
+        elif isinstance(extra_data, dict):
+            extra_triggered |= set(extra_data.get("triggered_skills") or ())
+    triggered_skills |= extra_triggered
     covered_generals &= set(generals)
     triggered_skills &= skills
     missing_skills = sorted(skills - triggered_skills)
@@ -77,6 +90,7 @@ def main(argv=None):
         "matches": matches,
         "generals": {"known": len(generals), "covered": len(covered_generals),
                      "missing_count": len(missing_generals)},
+        "triggered_skills": sorted(triggered_skills),
         "skills": {"known": len(skills), "triggered": len(triggered_skills),
                    "coverage_pct": round(100.0 * len(triggered_skills) / len(skills), 1)
                    if skills else 0.0,

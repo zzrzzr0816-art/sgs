@@ -267,6 +267,11 @@ class GameWorld(CardRulesMixin):
             kind + '_CREATED', data, copy.deepcopy(data), card=card, skill=skill)
         self.events.append(e)
         self.event_stack.append(e)
+        if skill:
+            try:
+                self.triggered_skills.add(skill)
+            except AttributeError:
+                self.triggered_skills={skill}
         return e
 
     def _stage(self, e, stage):
@@ -1933,7 +1938,10 @@ class GameWorld(CardRulesMixin):
                 if self.players[responder].character.marks.get(rule['responder_resource'],0)<=0: continue
                 if responder not in use.payload.get('targets',[]): continue
                 if rule['operation'] not in ('ANY',window.operation): continue
-                if view.get('name') in rule['names']:return False
+                if view.get('name') in rule['names']:
+                    try: self.triggered_skills.add(sid)
+                    except AttributeError: self.triggered_skills={sid}
+                    return False
                 continue
             if rule.get('responder_hp_at_least_owner'):
                 # “体力值不小于你的角色不能响应你的杀”：按响应者与拥有者的体力比较。
@@ -1942,7 +1950,10 @@ class GameWorld(CardRulesMixin):
                 if responder not in use.payload.get('targets',[]): continue
                 if rule['operation'] not in ('ANY',window.operation): continue
                 if view.get('name') not in rule['names']: continue
-                if self.players[responder].hp>=self.players[owner].hp:return False
+                if self.players[responder].hp>=self.players[owner].hp:
+                    try: self.triggered_skills.add(sid)
+                    except AttributeError: self.triggered_skills={sid}
+                    return False
                 continue
             if rule.get('use_suit'):
                 # “你使用的某花色牌不能被响应”：按使用牌的花色判定。
@@ -1950,7 +1961,10 @@ class GameWorld(CardRulesMixin):
                 if rule['operation'] not in ('ANY',window.operation): continue
                 card_view=use.payload.get('card_view') or {}
                 if card_view.get('suit')!=rule['use_suit']: continue
-                if view.get('name') in rule['names']:return False
+                if view.get('name') in rule['names']:
+                    try: self.triggered_skills.add(sid)
+                    except AttributeError: self.triggered_skills={sid}
+                    return False
                 continue
             if rule.get('all_responses'):
                 # “你的回合外，其他角色不能响应你使用的牌”。
@@ -1975,6 +1989,8 @@ class GameWorld(CardRulesMixin):
             use_source=use.source
             if rule.get('own_turn_only') and self.turn_state.get('actor')!=owner:continue
             if use_source==owner:continue
+            try: self.triggered_skills.add(sid)
+            except AttributeError: self.triggered_skills={sid}
             return False
         for modifier in self.modifiers:
             if modifier.property!='cannot_respond_names' or modifier.player!=window.responder:
