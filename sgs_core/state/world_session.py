@@ -24,6 +24,10 @@ import json
 
 from sgs_core.common.pipeline_contracts import to_dict
 from sgs_core.common.skill_view import SkillView
+from sgs_core.state.observations import (
+    CONFIRMED as FACT_CONFIRMED, FUZZY as FACT_FUZZY,
+    EVIDENCE_PHASE_BANNER, EVIDENCE_TURN_BANNER, EVIDENCE_TARGET_LINE,
+    EVIDENCE_ZONE_COUNT, Evidence, ObservationFact, ObservationLedger)
 
 PHASES = ('PREPARE', 'JUDGE', 'DRAW', 'PLAY', 'DISCARD', 'FINISH')
 PLAYABLE_PHASES = ('PLAY', 'DISCARD')
@@ -135,6 +139,122 @@ class WorldSession:
         self._decision = None
         self._decision_key = None
         self._build_failure = None
+        self.observations = ObservationLedger(session_id=self.session_id)
+
+    def _seat_number_of_world_player(self, player):
+        """世界玩家 id（P1..P4）→ 座位号。
+
+        世界玩家编号即绝对座位号（建图时以 own_seat_number 为基准，
+        按确认的回合环推进），所以 P3 就是 3 号位。
+        """
+        if not player:
+            return None
+        text = str(player)
+        if len(text) >= 2 and text[0] == 'P' and text[1:].isdigit():
+            seat = int(text[1:])
+            if 1 <= seat <= 8:
+                return seat
+        return None
+
+    def observe_frame(self, frame):
+        """把一帧识别事实汇入观测账本（指向线/阶段/模糊手牌/数量对账）。
+
+        只登记事实，不改世界、不猜牌面：
+        * 回合/阶段开始 → turn_start / phase_start 事实（带证据）；
+        * target_hints（指向线）→ target_hint 事实（只给目标座位，FUZZY）；
+        * 对手 hand_count → 模糊手牌实体（增加/减少即视为获得/打出）；
+        * frame['zone_counts'] / frame['deck_count'] → 区域数量对账。
+        """
+        frame = frame if isinstance(frame, Mapping) else {}
+        ledger = self.observations
+        situation = frame.get('situation') or {}
+        timing = situation.get('timing') or {}
+        turn = timing.get('round')
+        world_player = timing.get('current_turn_player')
+        actor_seat = self._seat_number_of_world_player(world_player)
+        phase = timing.get('current_phase')
+        if turn is not None and actor_seat is not None:
+            ledger.record(
+                'turn_start', actor_seat=actor_seat,
+                evidence=[Evidence(EVIDENCE_TURN_BANNER,
+                                   {'round': turn, 'player': world_player},
+                                   0.8)],
+                status=FACT_CONFIRMED, confidence=0.8)
+        if phase and actor_seat is not None:
+            ledger.record(
+                'phase_start', actor_seat=actor_seat,
+                card={'phase': str(phase)},
+                evidence=[Evidence(EVIDENCE_PHASE_BANNER,
+                                   {'phase': phase, 'round': turn,
+                                    'player': world_player}, 0.8)],
+                status=FACT_CONFIRMED, confidence=0.8)
+        for row in frame.get('target_hints') or ():
+            if not isinstance(row, Mapping):
+                continue
+            targets = tuple(row.get('target_seats') or ())
+            if not targets:
+                continue
+            ledger.record(
+                'target_hint', target_seats=targets, status=FACT_FUZZY,
+                confidence=float(row.get('confidence') or 0.4),
+                evidence=[Evidence(EVIDENCE_TARGET_LINE,
+                                   {'hint': dict(row.get('fact_id') and
+                                                 {'fact_id': row.get('fact_id')}
+                                                 or {})},
+                                   float(row.get('confidence') or 0.4))])
+        # 对手手牌：只知道张数 → 模糊实体；张数变化即获得/打出。
+        board = frame.get('board') or {}
+        own_role = 'SELF'
+        own_seat = self.own_seat_number
+        for role, row in board.items():
+            if not isinstance(row, Mapping):
+                continue
+            seat = self._seat_number_of_world_player(
+                self.seat_map.get(role)) if role != own_role else own_seat
+            if seat is None or seat == own_seat:
+                continue
+            count = row.get('hand_count')
+            if count is None:
+                continue
+            current = ledger.fuzzy_in(seat, 'HAND')
+            tracked = sum(card.count for card in current)
+            try:
+                count = int(count)
+            except (TypeError, ValueError):
+                continue
+            if count > tracked:
+                ledger.declare_unknown_hand(seat, count - tracked)
+            elif count < tracked:
+                ledger.consume(seat, 'HAND', tracked - count,
+                               note='hand_count decreased')
+        # 数量对账：屏幕数量 → 引擎区域数量。
+        world = self.world
+        zone_counts = frame.get('zone_counts')
+        if isinstance(zone_counts, Mapping) and world is not None:
+            for zone, item in zone_counts.items():
+                if not isinstance(item, Mapping):
+                    continue
+                engine = item.get('engine')
+                screen = item.get('screen')
+                if isinstance(engine, int) and isinstance(screen, int):
+                    ledger.reconcile_zone(
+                        str(zone), engine_count=engine, screen_count=screen,
+                        evidence={'source': EVIDENCE_ZONE_COUNT})
+        deck_count = frame.get('deck_count')
+        if isinstance(deck_count, int) and world is not None:
+            try:
+                engine = len(world.zones[('DRAW_PILE', None, None)])
+            except Exception:
+                engine = None
+            if engine is not None:
+                ledger.reconcile_zone(
+                    'DRAW_PILE', engine_count=engine, screen_count=deck_count,
+                    evidence={'source': EVIDENCE_ZONE_COUNT})
+        return ledger.to_dict()
+
+    def trace(self, card_id):
+        return self.observations.trace(card_id) if self.observations else {
+            'card_id': card_id, 'found': False}
 
     # ---- per-frame update ----------------------------------------------
     def update(self, snapshot, events=(), own_seat=None, flow=None,
@@ -1132,4 +1252,20 @@ class WorldSession:
                           'label': decision.get('action_label'),
                           'candidate_count': decision.get('candidate_count')}
                          if decision else None),
+            'observations': self._observation_summary(),
+        }
+
+    def _observation_summary(self):
+        ledger = getattr(self, 'observations', None)
+        if ledger is None:
+            return {}
+        fuzzy = [card for card in ledger.fuzzy.values() if card.count > 0]
+        return {
+            'facts': len(ledger.facts),
+            'confirmed': len(ledger.confirmed_facts()),
+            'pending': len(ledger.pending_facts()),
+            'fuzzy_cards': len(fuzzy),
+            'unknown_hand_cards': sum(card.count for card in fuzzy
+                                      if card.zone == 'HAND'),
+            'reconcile_pending': len(ledger.reconcile_issues),
         }

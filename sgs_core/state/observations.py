@@ -347,10 +347,16 @@ class ObservationLedger:
         return card
 
     def declare_unknown_hand(self, seat: int, count: int) -> list[FuzzyCard]:
-        """把对手 N 张未知手牌登记为模糊实体（不是假装已知）。"""
+        """把对手 N 张未知手牌登记为模糊实体（不是假装已知）。
+
+        同一座位多次调用时按已有记录追加，不覆盖/不重复使用 card_id。
+        """
         created = []
+        existing = [card for card in self.fuzzy.values()
+                    if card.seat == seat and card.zone == 'HAND']
+        offset = len(existing)
         for index in range(max(0, int(count))):
-            card = FuzzyCard(card_id=f'FUZZY:{seat}:HAND:{index}',
+            card = FuzzyCard(card_id=f'FUZZY:{seat}:HAND:{offset + index}',
                              seat=seat, zone='HAND', count=1,
                              name_candidates=None)
             self.add_fuzzy_card(card)

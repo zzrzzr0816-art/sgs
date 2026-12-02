@@ -1872,6 +1872,10 @@ class ScreenWorker:
         except Exception as error:
             frame['canonical_error'] = f'{type(error).__name__}: {error}'
         try:
+            frame['observations'] = self.world_session.observe_frame(frame)
+        except Exception as error:
+            frame['observations_error'] = f'{type(error).__name__}: {error}'
+        try:
             self._observe_binding_audit(frame)
         except Exception as error:
             frame['binding_audit_error'] = f'{type(error).__name__}: {error}'

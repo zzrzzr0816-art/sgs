@@ -1,0 +1,91 @@
+"""WorldSession 观测接入：阶段/指向线/模糊手牌/数量对账。"""
+from types import SimpleNamespace
+
+from sgs_core.state.world_session import WorldSession
+
+
+def _session():
+    session = WorldSession('s1', 'ruleset', own_seat='P3')
+    session.own_seat_number = 3
+    session.seat_map = {'SELF': 'P3', 'RIGHT': 'P2',
+                        'TOP': 'P4', 'LEFT': 'P1'}
+    return session
+
+
+def _frame(**updates):
+    frame = {
+        'situation': {'timing': {'round': 1, 'current_turn_player': 'P3',
+                                 'current_phase': 'PLAY'}},
+        'board': {
+            'SELF': {'hand_count': 5},
+            'LEFT': {'hand_count': 2},
+            'TOP': {'hand_count': 3},
+            'RIGHT': {'hand_count': 4},
+        },
+        'target_hints': [{'target_seats': [3], 'fact_id': 'hint1',
+                          'confidence': 0.6}],
+    }
+    frame.update(updates)
+    return frame
+
+
+def test_turn_and_phase_facts_recorded_with_evidence():
+    session = _session()
+    session.observe_frame(_frame())
+    facts = {(fact.kind, fact.actor_seat) for fact in session.observations.facts}
+    assert ('turn_start', 3) in facts
+    assert ('phase_start', 3) in facts
+    phase_fact = next(fact for fact in session.observations.facts
+                      if fact.kind == 'phase_start')
+    assert phase_fact.card == {'phase': 'PLAY'}
+    assert phase_fact.evidence and phase_fact.evidence[0].source
+
+
+def test_target_hint_is_fuzzy_and_keeps_evidence():
+    session = _session()
+    session.observe_frame(_frame())
+    hints = [fact for fact in session.observations.facts
+             if fact.kind == 'target_hint']
+    assert len(hints) == 1
+    assert hints[0].target_seats == (3,)
+    assert hints[0].status == 'FUZZY'
+
+
+def test_opponent_hand_counts_become_fuzzy_and_consume_on_decrease():
+    session = _session()
+    session.observe_frame(_frame())
+    # TOP(P4)=3, RIGHT(P2)=4, LEFT(P1)=2 → 共 9 张模糊手牌
+    cards = [card for card in session.observations.fuzzy.values()
+             if card.zone == 'HAND' and card.count > 0]
+    assert len(cards) == 9
+    assert all(card.candidate_names() == [] for card in cards)
+    frame = _frame()
+    frame['board']['TOP'] = {'hand_count': 1}
+    session.observe_frame(frame)
+    top = session.observations.fuzzy_in(4, 'HAND')
+    assert sum(card.count for card in top) == 1
+
+
+def test_zone_and_deck_count_reconciliation():
+    session = _session()
+    session.world = SimpleNamespace(zones={('DRAW_PILE', None, None):
+                                           list(range(40))})
+    frame = _frame(zone_counts={'DISCARD_PILE': {'engine': 3, 'screen': 5}},
+                   deck_count=38)
+    session.observe_frame(frame)
+    issues = session.observations.reconcile_issues
+    zones = {issue['zone']: issue for issue in issues}
+    assert zones['DISCARD_PILE']['status'] == 'RECONCILE_PENDING'
+    assert zones['DISCARD_PILE']['delta'] == 2
+    assert zones['DRAW_PILE']['status'] == 'RECONCILE_PENDING'
+    assert zones['DRAW_PILE']['delta'] == -2
+
+
+def test_report_exposes_observation_summary():
+    session = _session()
+    session.observe_frame(_frame())
+    report = session.report()
+    assert 'observations' in report
+    summary = report['observations']
+    assert summary['facts'] >= 2
+    assert summary['unknown_hand_cards'] == 9
