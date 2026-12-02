@@ -423,6 +423,74 @@ class PortraitReader:
         return observations
 
 
+def match_portrait_texts(texts):
+    """把 OCR 文本匹配到唯一武将显示名（供竖排名牌 OCR 兜底）。
+
+    只接受与某个显示名完全一致、或包含该显示名且无歧义的文本；多候选时
+    选最长名字。返回 (name, confidence) 或 (None, 0.0)。score>=0.4 才采信。
+    """
+    names = _roster()
+    candidates = {}
+    for text, score in texts:
+        compact = ''.join(str(text or '').split())
+        compact = re.sub(r'[^0-9A-Za-z\u4e00-\u9fff]', '', compact)
+        if len(compact) < 2 or float(score or 0) < 0.4:
+            continue
+        matches = [name for name in names if name and name in compact]
+        if not matches:
+            continue
+        best = max(matches, key=len)
+        if len(best) < 2:
+            continue
+        weight = float(score) + 0.01 * len(best)
+        if weight > candidates.get(best, (0.0, 0.0))[0]:
+            candidates[best] = (weight, float(score))
+    if not candidates:
+        return None, 0.0
+    ranked = sorted(candidates.items(), key=lambda row: row[1][0], reverse=True)
+    name, (weight, score) = ranked[0]
+    if len(ranked) > 1 and weight - ranked[1][1][0] < 0.05:
+        # 两个名字分数几乎一样：不猜。
+        return None, score
+    return name, score
+
+
+def read_portrait_name_ocr(image, roles):
+    """竖排名牌 OCR 兜底：返回 {role: identity}，只给唯一匹配。"""
+    if image is None:
+        return {}
+    try:
+        import cv2
+        from .rapid_text import read_texts
+    except Exception:
+        return {}
+    identities = {}
+    for role in roles or ():
+        if role not in STRIP_ORIGINS:
+            continue
+        try:
+            x0, y0, x1, y1 = _roi_box(role, image.shape)
+            crop = image[y0:y1, x0:x1]
+            if crop.size == 0:
+                continue
+            sample = cv2.resize(crop, None, fx=3.0, fy=3.0,
+                                interpolation=cv2.INTER_CUBIC)
+            rows = read_texts(sample)
+        except Exception:
+            continue
+        texts = [(row.get('text'), row.get('score', 0.0)) for row in rows]
+        name, score = match_portrait_texts(texts)
+        if not name:
+            continue
+        templates = _names_to_templates().get(name) if False else None
+        identities[role] = {
+            'general_name': name,
+            'general_id': _roster().get(name),
+            'general_source': 'PORTRAIT_NAME_OCR',
+            'general_confidence': round(float(score), 3)}
+    return identities
+
+
 def extract_self_strip(image):
     """提取 SELF 名牌条（青色竖条）的 ink 图；用于自己武将确认后的自动入库。"""
     if image is None:

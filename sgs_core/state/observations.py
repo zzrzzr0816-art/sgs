@@ -437,7 +437,8 @@ class ObservationLedger:
 
     def record_played_card(self, seat: int, card_name: str | None,
                            *, evidence: 'Evidence | None' = None,
-                           skill: str | None = None) -> dict:
+                           skill: str | None = None,
+                           record_fact: bool = True) -> dict:
         """对手打出一张牌：按牌名收窄并消耗一张模糊手牌，保留溯源链。"""
         note = f'played:{card_name or "UNKNOWN"}'
         pool = self.fuzzy_in(seat, 'HAND')
@@ -452,16 +453,17 @@ class ObservationLedger:
         if chosen is None and pool:
             chosen = pool[0]
         fact_card = {'name': card_name} if card_name else None
-        fact = self.record('use_card', actor_seat=seat, card=fact_card,
-                           skill=skill, status=FUZZY, confidence=0.4,
-                           evidence=[evidence] if evidence else [])
+        fact = (self.record('use_card', actor_seat=seat, card=fact_card,
+                            skill=skill, status=FUZZY, confidence=0.4,
+                            evidence=[evidence] if evidence else [])
+                if record_fact else None)
         if chosen is not None:
             if card_name:
                 chosen.narrow(names=[card_name], note=note)
             chosen.consume(1, note=note)
             chosen._add_provenance('PLAYED', {'card': card_name,
                                               'skill': skill})
-        return {'fact': fact.to_dict(),
+        return {'fact': fact.to_dict() if fact is not None else None,
                 'card': chosen.to_dict() if chosen is not None else None,
                 'trace': self.trace(chosen.card_id) if chosen is not None else
                 {'found': False}}

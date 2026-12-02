@@ -128,3 +128,37 @@ def test_seat_numbers_reject_incomplete_or_duplicate():
     assert session.apply_seat_numbers(
         {'SELF': 2, 'RIGHT': 2, 'TOP': 4, 'LEFT': 1}) is False
     assert session.cycle == ['SELF', 'RIGHT', 'TOP', 'LEFT']
+
+def test_public_log_skill_banner_and_rescue_prompt_facts():
+    session = _session()
+    frame = _frame()
+    frame['situation']['settled_actions'] = [
+        {'card': '杀', 'actor': 'LEFT', 'target': 'TOP', 'sequence': 1}]
+    frame['situation']['skill_events'] = [
+        {'event': 'SKILL_USE', 'skill': '武圣', 'actor': 'RIGHT',
+         'status': 'CONFIRMED', 'sequence': 2}]
+    frame['skill_banner'] = {'role': 'SELF', 'skills': [{'name': '马术'}]}
+    frame['prompt'] = '吕布生命危急，需要1个桃'
+    frame['board']['LEFT']['general_name'] = '吕布'
+    session.observe_frame(frame)
+    facts = session.observations.facts
+    use = next(fact for fact in facts if fact.kind == 'use_card')
+    assert use.actor_seat == 1 and use.target_seats == (4,)
+    assert use.card == {'name': '杀'} and use.status == 'CONFIRMED'
+    skills = [fact.skill for fact in facts if fact.kind == 'skill']
+    assert '武圣' in skills and '马术' in skills
+    rescue = [fact for fact in facts if fact.kind == 'respond']
+    assert rescue and rescue[0].target_seats == (1,)
+    summary = session.report()['observations']
+    assert summary['use_facts'] == 1 and summary['skill_facts'] >= 2
+    assert summary['targeted_facts'] >= 1
+
+def test_seat_numbers_fill_single_missing_role():
+    session = _session()
+    session.own_seat_number = 1
+    session.cycle = None
+    ok = session.apply_seat_numbers(
+        {'SELF': 1, 'TOP': 3, 'LEFT': 4})
+    assert ok is True
+    assert session.cycle == ['SELF', 'RIGHT', 'TOP', 'LEFT']
+    assert session.own_seat_number == 1

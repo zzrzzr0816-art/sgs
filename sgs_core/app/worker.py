@@ -450,6 +450,43 @@ class ScreenWorker:
             reason=(frame.get('world_session') or {}).get('reason') or '')
         frame['binding_audit'] = self.binding_audit.snapshot()
 
+    def _portrait_name_ocr_async(self, image, roles):
+        """对手竖排名牌 OCR 兜底（后台线程，避免拖慢帧循环）。
+
+        只在模板库/常规识别没给出身份的角色上调用；OCR 结果只提供唯一
+        匹配的武将名，重复帧/未完成时返回 None。
+        """
+        state = getattr(self, '_portrait_ocr_state', None)
+        if state is None:
+            state = {'thread': None, 'result': None, 'started_at': 0.0,
+                     'roles': ()}
+            self._portrait_ocr_state = state
+        if state.get('result'):
+            result = state['result']
+            state['result'] = None
+            return result
+        thread = state.get('thread')
+        if thread is not None and thread.is_alive():
+            return None
+        if time.monotonic() - float(state.get('started_at') or 0.0) < 2.0:
+            return None
+        state['started_at'] = time.monotonic()
+        state['roles'] = tuple(roles)
+        snapshot = image.copy()
+
+        def run():
+            try:
+                from sgs_core.vision.portrait_names import read_portrait_name_ocr
+                state['result'] = read_portrait_name_ocr(snapshot,
+                                                         state['roles'])
+            except Exception:
+                state['result'] = None
+
+        thread = threading.Thread(target=run, daemon=True)
+        state['thread'] = thread
+        thread.start()
+        return None
+
     def _harvest_self_template(self, image, name):
         """自己武将经 OCR 确认后，把 SELF 名牌条采集进模板库（失败回滚）。
 
@@ -636,6 +673,7 @@ class ScreenWorker:
         self._self_ocr_state = {'thread': None, 'result': None,
                                 'started_at': 0.0}
         self._harvested_templates = set()
+        self._portrait_ocr_state = None
 
     def _maybe_reset_new_match(self, frame):
         """人机连续多局：画面上≥3个座位武将已确认且与已建世界武将全不相同 → 视为新对局。"""
@@ -1556,6 +1594,18 @@ class ScreenWorker:
                                lambda: self.portrait_reader.read(image, frame['board']))
             for role, identity in (identities or {}).items():
                 frame['board'][role].update(identity)
+            missing_identity=[role for role,row in frame['board'].items()
+                              if isinstance(row,dict)
+                              and not row.get('general_name')]
+            if missing_identity:
+                ocr_identities=self._portrait_name_ocr_async(
+                    image, missing_identity)
+                for role,identity in (ocr_identities or {}).items():
+                    row=frame['board'].get(role)
+                    if isinstance(row,dict) and not row.get('general_name'):
+                        row.update(identity)
+                        frame.setdefault('portrait_ocr_evidence',
+                                         {})[role]=dict(identity)
             if (self.own_general is None
                     and frame['stage']!='DEAD_SPECTATING'
                     and time.monotonic()-self.self_name_at>3.0):

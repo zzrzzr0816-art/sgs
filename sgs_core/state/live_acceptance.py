@@ -15,6 +15,9 @@ import json
 from pathlib import Path
 
 PHASES = ('PREPARE', 'JUDGE', 'DRAW', 'PLAY', 'DISCARD', 'FINISH')
+COMBAT_STAGES = ('PLAY', 'DISCARD_SELECTION', 'PROMPT_PANEL',
+                 'SELECT_TARGET', 'SELECT_CARD', 'SKILL_PROMPT',
+                 'DEAD_SPECTATING')
 DEFAULT_THRESHOLDS = {
     'min_bound_ratio': 0.85,
     'min_turn_ratio': 0.60,
@@ -23,6 +26,7 @@ DEFAULT_THRESHOLDS = {
     'require_no_shadow': True,
     'require_world_ready': True,
     'min_ready_ratio': 0.75,
+    'max_desync_ratio': 0.10,
 }
 
 
@@ -136,7 +140,13 @@ def evaluate_window(rows, *, window=120, thresholds=None):
     窗口内绑定率增量，再叠加累计回合完整性。
     """
     rows = [row for row in (rows or ()) if isinstance(row, dict)]
-    rows = rows[-int(window):] if rows else []
+    # 只对“对局内”帧做验收：大厅/房间/选将过渡帧不属于 2v2 对局本身。
+    combat = [row for row in rows
+              if str(row.get('stage') or '') in COMBAT_STAGES]
+    if len(combat) >= 20:
+        rows = combat[-int(window):]
+    else:
+        rows = rows[-int(window):] if rows else []
     limits = dict(DEFAULT_THRESHOLDS)
     limits.update(thresholds or {})
     latest = rows[-1] if rows else {}
@@ -151,6 +161,12 @@ def evaluate_window(rows, *, window=120, thresholds=None):
             ready += 1
     ready_ratio = ready / len(rows) if rows else 0.0
     metrics['window_ready_ratio'] = round(ready_ratio, 4)
+    desync_frames = sum(
+        1 for row in rows
+        if str((row.get('world_session') or {}).get('status') or '') == 'DESYNC')
+    metrics['window_desync_frames'] = desync_frames
+    metrics['window_desync_ratio'] = round(
+        desync_frames / len(rows), 4) if rows else 0.0
     # 窗口内绑定率增量（扣除两局之间未绑定的过渡帧仍会体现出来）。
     window_bound_ratio = None
     if len(rows) >= 2:
@@ -166,6 +182,16 @@ def evaluate_window(rows, *, window=120, thresholds=None):
         gates['window_bound_ratio'] = window_bound_ratio >= float(
             limits['min_bound_ratio'])
     gates['window_ready'] = ready_ratio >= float(limits['min_ready_ratio'])
+    gates['desync_ratio'] = metrics['window_desync_ratio'] <= float(
+        limits['max_desync_ratio'])
+    observations = metrics.get('observations') or {}
+    metrics['use_facts'] = observations.get('use_facts')
+    metrics['skill_facts'] = observations.get('skill_facts')
+    metrics['targeted_facts'] = observations.get('targeted_facts')
+    used = int(metrics.get('use_facts') or 0) + int(
+        metrics.get('skill_facts') or 0)
+    metrics['target_ratio'] = round(
+        int(metrics.get('targeted_facts') or 0) / used, 4) if used else 0.0
     report['gates'] = gates
     report['passed'] = all(gates.values())
     report['window'] = int(window)

@@ -21,6 +21,7 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Mapping
 import json
+import re
 
 from sgs_core.common.pipeline_contracts import to_dict
 from sgs_core.common.skill_view import SkillView
@@ -159,6 +160,13 @@ class WorldSession:
                 return seat
         return None
 
+    def _seat_of_role(self, role):
+        """屏幕角色（SELF/LEFT/TOP/RIGHT）→ 座位号；不是已知角色返回 None。"""
+        if not role:
+            return None
+        player = self.seat_map.get(role)
+        return self._seat_number_of_world_player(player)
+
     def observe_frame(self, frame):
         """把一帧识别事实汇入观测账本（指向线/阶段/模糊手牌/数量对账）。
 
@@ -260,6 +268,81 @@ class WorldSession:
                                                  {'fact_id': row.get('fact_id')}
                                                  or {})},
                                    float(row.get('confidence') or 0.4))])
+        board = frame.get('board') or {}
+        # 公共日志里的“谁对谁用什么牌/技能” → use_card/skill 事实。
+        own_pid = self.seat_map.get('SELF')
+        for row in situation.get('settled_actions') or ():
+            if not isinstance(row, Mapping):
+                continue
+            card_name = row.get('card')
+            actor_seat = self._seat_of_role(row.get('actor'))
+            if not card_name or actor_seat is None:
+                continue
+            targets = []
+            target_seat = self._seat_of_role(row.get('target'))
+            if target_seat is not None:
+                targets.append(target_seat)
+            before = len(ledger.facts)
+            fact = ledger.record(
+                'use_card', actor_seat=actor_seat,
+                target_seats=tuple(targets), card={'name': str(card_name)},
+                status=FACT_CONFIRMED, confidence=0.7,
+                evidence=[Evidence('PUBLIC_LOG',
+                                   {'sequence': row.get('sequence'),
+                                    'card': card_name,
+                                    'target': row.get('target')}, 0.7)])
+            if (len(ledger.facts) > before
+                    and actor_seat != self.own_seat_number):
+                ledger.record_played_card(actor_seat, str(card_name),
+                                          evidence=None, record_fact=False)
+        for event in situation.get('skill_events') or ():
+            if not isinstance(event, Mapping):
+                continue
+            if event.get('status') not in (None, 'CONFIRMED'):
+                continue
+            skill = event.get('skill')
+            actor_seat = self._seat_of_role(event.get('actor'))
+            if not skill or actor_seat is None:
+                continue
+            ledger.record(
+                'skill', actor_seat=actor_seat, skill=str(skill),
+                status=FACT_CONFIRMED, confidence=0.7,
+                evidence=[Evidence('SKILL_BANNER',
+                                   {'event': event.get('event'),
+                                    'sequence': event.get('sequence')}, 0.7)])
+        banner = frame.get('skill_banner') or {}
+        if isinstance(banner, Mapping):
+            actor_seat = self._seat_of_role(banner.get('role'))
+            if actor_seat is not None:
+                for item in banner.get('skills') or ():
+                    name = item.get('name') if isinstance(item, Mapping) else item
+                    if not name:
+                        continue
+                    ledger.record(
+                        'skill', actor_seat=actor_seat, skill=str(name),
+                        status=FACT_CONFIRMED, confidence=0.8,
+                        evidence=[Evidence('SKILL_BANNER',
+                                           {'role': banner.get('role')}, 0.8)])
+        # 濒死求桃：提示文本里出现“X生命危急，需要1个桃” → 目标角色事实。
+        prompt = str(frame.get('prompt') or '')
+        if '生命危急' in prompt and '桃' in prompt:
+            match = re.search(r'([\u4e00-\u9fff]{2,5})生命危急', prompt)
+            if match:
+                name = match.group(1)
+                target_seat = None
+                for role, row in board.items():
+                    if not isinstance(row, Mapping):
+                        continue
+                    if row.get('general_name') == name:
+                        target_seat = self._seat_of_role(role)
+                        break
+                if target_seat is not None:
+                    ledger.record(
+                        'respond', target_seats=(target_seat,),
+                        card={'name': '桃'}, status=FACT_FUZZY,
+                        confidence=0.6,
+                        evidence=[Evidence('PROMPT_TEXT',
+                                           {'text': prompt}, 0.6)])
         # 对手手牌：只知道张数 → 模糊实体；张数变化即获得/打出。
         board = frame.get('board') or {}
         own_role = 'SELF'
@@ -479,10 +562,19 @@ class WorldSession:
                 continue
             if 1 <= value <= 4:
                 numbers[role] = value
-        if len(numbers) != 4 or len(set(numbers.values())) != 4:
-            return False
+        roles = {'SELF', 'LEFT', 'TOP', 'RIGHT'}
         own = numbers.get('SELF') or self.own_seat_number
         if own not in (1, 2, 3, 4):
+            return False
+        if len(numbers) == 3 and len(set(numbers.values())) == 3:
+            # 有一个座位的“N号位”标签被遮挡：座位号 1..4 互异，剩下的
+            # 那个号就是缺失角色的座位（不猜，纯枚举）。
+            missing_role = (roles - set(numbers)) - {'SELF'}
+            if len(missing_role) != 1:
+                return False
+            remaining = ({1, 2, 3, 4} - set(numbers.values())).pop()
+            numbers[missing_role.pop()] = remaining
+        if len(numbers) != 4 or len(set(numbers.values())) != 4:
             return False
         self.own_seat_number = own
         self.cycle = sorted(numbers, key=lambda role: (numbers[role] - own) % 4)
@@ -1396,4 +1488,11 @@ class WorldSession:
             'unknown_hand_cards': sum(card.count for card in fuzzy
                                       if card.zone == 'HAND'),
             'reconcile_pending': len(ledger.reconcile_issues),
+            'use_facts': sum(1 for fact in ledger.facts
+                             if fact.kind == 'use_card'),
+            'skill_facts': sum(1 for fact in ledger.facts
+                               if fact.kind == 'skill'),
+            'targeted_facts': sum(1 for fact in ledger.facts
+                                  if fact.kind in ('use_card', 'skill')
+                                  and fact.target_seats),
         }

@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,6 +45,8 @@ def main():
     parser.add_argument('--max-reconcile', type=int,
                         default=DEFAULT_THRESHOLDS['max_reconcile'])
     parser.add_argument('--window', type=int, default=120)
+    parser.add_argument('--wait-ready', type=float, default=0.0,
+                        help='最多等待多少秒让世界进入 READY/PARTIAL 再采样')
     parser.add_argument('--json', action='store_true')
     args = parser.parse_args()
     session = Path(args.session) if args.session else _latest_session()
@@ -51,6 +54,16 @@ def main():
                   'min_turn_ratio': args.min_turn_ratio,
                   'max_skipped': args.max_skipped,
                   'max_reconcile': args.max_reconcile}
+    if args.wait_ready > 0:
+        deadline = time.time() + args.wait_ready
+        while time.time() < deadline:
+            latest_now = json.loads(
+                (Path(session) / 'latest.json').read_text(encoding='utf-8'))
+            status = str((latest_now.get('world_session') or {}).get('status')
+                         or '')
+            if status in ('READY', 'PARTIAL'):
+                break
+            time.sleep(2.0)
     observations_path = Path(session) / 'observations.jsonl'
     rows = []
     if observations_path.exists():

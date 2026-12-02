@@ -102,3 +102,20 @@ def test_windowed_metrics_use_recent_ready_frames():
     report = evaluate_window(rows, window=10)
     assert report['metrics']['window_ready_ratio'] == 0.8
     assert report['gates']['window_ready'] is True
+
+def test_window_desync_ratio_gate():
+    rows = []
+    for index in range(10):
+        status = 'DESYNC' if index in (3, 4, 5) else 'READY'
+        rows.append({
+            'world_session': {'status': status,
+                              'observations': {'reconcile_pending': 0}},
+            'binding_audit': {'frames': index + 1, 'bound_frames': index + 1},
+        })
+    rows[-1]['binding_audit'].update(_latest()['binding_audit'])
+    rows[-1]['binding_audit']['first_bound_frame'] = 0
+    rows[-1]['binding_audit']['frames'] = 10
+    rows[-1]['binding_audit']['bound_frames'] = 10
+    report = evaluate_window(rows, window=10)
+    assert report['metrics']['window_desync_frames'] == 3
+    assert report['gates']['desync_ratio'] is False
