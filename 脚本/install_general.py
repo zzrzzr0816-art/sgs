@@ -198,14 +198,34 @@ def install(tid: str, keys: list[str]) -> dict:
     return runtime
 
 
+def acceptance(tid: str, matches: int = 4) -> int:
+    """接入验收闸门：随机对局矩阵，返回退出码（0=通过）。"""
+    import subprocess
+    cmd = [sys.executable, '-X', 'utf8', str(ROOT / '脚本' / '引擎集成验收.py'),
+           '--generals', tid, '--matches', str(matches), '--workers', '2',
+           '--seed0', '900']
+    print('验收：', ' '.join(cmd))
+    return subprocess.run(cmd, cwd=str(ROOT)).returncode
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument('--tid', required=True)
     parser.add_argument('--keys', nargs='+', required=True)
+    parser.add_argument('--no-accept', action='store_true',
+                        help='跳过随机对局接入验收（仅限测试/临时排查）')
+    parser.add_argument('--accept-matches', type=int, default=4)
     args = parser.parse_args()
     runtime = install(args.tid, args.keys)
     print('installed:', args.tid, '->',
           [(s['name'], s['status']) for s in runtime['skills']])
+    if args.no_accept:
+        print('WARN: 已跳过接入验收（--no-accept）')
+        return 0
+    code = acceptance(args.tid, args.accept_matches)
+    if code != 0:
+        print('FAIL: 接入验收未通过，该武将不能进入可玩池；请修复后重跑。')
+        return 1
     return 0
 
 

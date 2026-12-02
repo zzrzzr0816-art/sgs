@@ -471,6 +471,504 @@ class StandardRuntime:
         return value
 
     def effects(self,w,effects,ctx,sid):
+        try:
+            triggered = getattr(w, 'triggered_skills', None)
+            if triggered is None:
+                triggered = w.triggered_skills = set()
+            triggered.add(sid)
+        except Exception:
+            pass
+        ctx=dict(ctx,skill_id=sid)
+        for effect in effects:
+            op=effect['op']
+            val=lambda field: self.eval(effect[field],ctx)
+            if op=='SWAP_SEATS': w.swap_seats(*val('players'),skill=sid)
+            elif op=='SKIP_PHASE': w.skip_phase(val('player'),effect['phase'],skill=sid)
+            elif op=='SKIP_CURRENT_PHASE': w.skip_current_phase(val('player'),skill=sid)
+            elif op=='TURN_OVER': w.turn_over(val('player'),skill=sid)
+            elif op=='DRAW': w.draw(val('player'),val('count'))
+            elif op=='RESOURCE_ADD':
+                from .advanced_mechanisms import resource_add
+                resource_add(w,val('player'),effect['resource'],val('value'),sid)
+            elif op=='RESOURCE_MODE_RESOLVE':
+                from .resource_rhythm_mechanisms import resolve_mode
+                resolve_mode(self,w,ctx,sid,effect)
+            elif op in ('DISCARD_EQUIPMENT_OR_SUPPRESS_RESPONSE','USE_DECLARED_VIRTUAL_CARD'):
+                from .response_suppression_mechanisms import discard_or_suppress,use_virtual
+                (discard_or_suppress if op=='DISCARD_EQUIPMENT_OR_SUPPRESS_RESPONSE' else use_virtual)(w,ctx,sid,effect)
+            elif op in ('REVEAL_ONE_THEN_OFFER_OR_SLASH','PAY_ESCALATING_DISCARD','DISCARD_TARGET_THEN_COMPARE_RANKS'):
+                from .offer_discard_mechanisms import offer,pay,discard_target
+                {'REVEAL_ONE_THEN_OFFER_OR_SLASH':offer,'PAY_ESCALATING_DISCARD':pay,'DISCARD_TARGET_THEN_COMPARE_RANKS':discard_target}[op](w,ctx,sid)
+            elif op=='RANDOM_GAIN_SELECTED_RANK':
+                from .history_conversion_mechanisms import gain_rank
+                gain_rank(w,ctx,sid)
+            elif op=='RHYTHM_TRANSFER':
+                from .resource_rhythm_mechanisms import transfer
+                transfer(self,w,ctx,sid)
+            elif op=='FLIP_RHYTHM_RESET_QUOTA':
+                from .resource_rhythm_mechanisms import flip
+                flip(w,ctx,sid,effect)
+            elif op=='RESERVE_NEXT_DAMAGE_BONUS':
+                from .advanced_mechanisms import reserve_next_bonus
+                reserve_next_bonus(w,ctx,sid,effect['mark'])
+            elif op=='REVEAL_HANDS_THEN_CONTROL':
+                from .advanced_mechanisms import reveal_control
+                reveal_control(self,w,ctx,sid)
+            elif op=='DISCARD_ONE_EACH':
+                from .advanced_mechanisms import discard_one_each
+                discard_one_each(w,ctx,sid,effect)
+            elif op=='OPTIONAL_SAME_COLOR_DAMAGE':
+                from .advanced_mechanisms import optional_same_color
+                optional_same_color(w,ctx,sid,effect)
+            elif op=='DAMAGE_SELECTED_AT':
+                from .advanced_mechanisms import damage_selected
+                damage_selected(w,ctx,sid,effect)
+            elif op=='FIND_GAIN':
+                # A hidden deck search has no player choice and exposes only
+                # the gained cards. Exhausted matches give fewer cards.
+                if effect['selection']!='FIRST_IN_ZONE_ORDER' or effect['zones']!=['DRAW_PILE']:
+                    raise UnsupportedRule('Unsupported hidden search selection')
+                names=effect['selector']['names']
+                selected=[uid for uid in w.zones[('DRAW_PILE',None,None)]
+                          if w.cards[uid].printed_name in names][:val('count')]
+                if selected:w.move_cards(selected,'HAND',val('player'),reason='skill_gain',actor=ctx['owner'],source_skill=sid)
+            elif op=='DISCARD_FIELD_FOR_VIRTUAL':
+                from .active_mechanisms import discard_for_virtual
+                discard_for_virtual(self,w,ctx,sid)
+            elif op=='AFTER_VIRTUAL_TARGET_BONUS':
+                from .active_mechanisms import after_virtual
+                after_virtual(self,w,ctx,sid)
+            elif op=='SIMULTANEOUS_REVEAL_UNTIL_CATEGORY_MATCH':
+                from .active_mechanisms import reveal_until_match
+                reveal_until_match(self,w,ctx,sid,effect)
+            elif op=='DRAW_REVEAL_TRANSFER':
+                target=val('target')
+                if target==ctx['owner'] or target not in w.players or not w.players[target].alive:
+                    raise RuleError('Transfer requires another living recipient')
+                drawn=w.draw(ctx['owner'],effect['draw_count'])
+                if len(drawn)!=effect['draw_count']: raise RuleError('Required new card could not be drawn')
+                w._stage(ctx['event'],'CHOICE_WINDOW_OPEN')
+                owner_choices=w._skill_choices.get(ctx['owner']+':'+sid,[])
+                if not owner_choices:
+                    raise SkillChoiceRequired(ctx['owner'],sid,ctx['event'],
+                        {'type':'reveal_with_drawn','skill_owner':ctx['owner'],'count':effect['reveal_count'],
+                         'required':drawn if effect.get('include_drawn') else [],
+                         'candidates':w.cards_in(ctx['owner'],'手牌')},world=w)
+                answer=owner_choices.pop(0)
+                cards=answer.get('cards',[]) if isinstance(answer,dict) else []
+                self.validate_cards(w,{'zones':['HAND'],'min':effect['reveal_count'],
+                    'max':effect['reveal_count']},cards,ctx)
+                if effect.get('include_drawn') and not set(drawn)<=set(cards):
+                    raise RuleError('Revealed cards must include the newly drawn UID')
+                w._stage(ctx['event'],'CHOICE_WINDOW_CLOSE')
+                reveal=w._new('CARD_REVEAL',source=ctx['owner'],target=target,
+                    payload={'cards':cards,'visible_to':list(w.players),'hand_owner':ctx['owner']},skill=sid)
+                w._stage(reveal,'CARD_REVEALED');w._end(reveal)
+                target_choices=w._skill_choices.get(target+':'+sid,[])
+                w._stage(ctx['event'],'CHOICE_WINDOW_OPEN')
+                if not target_choices:
+                    raise SkillChoiceRequired(target,sid,ctx['event'],
+                        {'type':'choose_revealed_card','skill_owner':ctx['owner'],'candidates':cards},world=w)
+                chosen=target_choices.pop(0)
+                if not isinstance(chosen,str) or chosen not in cards:
+                    raise RuleError('Recipient must choose one of the revealed UIDs')
+                w._stage(ctx['event'],'CHOICE_WINDOW_CLOSE')
+                w.move_cards([chosen],'HAND',target,reason='skill_gain',actor=target)
+                if chosen not in drawn: w.lose_hp(target,effect['old_card_lose_hp'],source=ctx['owner'])
+            elif op=='DAMAGE': w.damage(val('source'),val('target'),amount=val('amount'),nature=effect.get('nature','NORMAL'),skill=sid)
+            elif op=='RECOVER': w.recover(val('target'),val('amount'),source=ctx['owner'])
+            elif op=='LOSE_HP': w.lose_hp(val('target'),val('amount'),source=ctx['owner'])
+            elif op=='DISCARD_SELECTED': w.move_cards(ctx['args']['cards'],'DISCARD_PILE',reason='discard',actor=ctx['owner'])
+            elif op=='GAIN_SELECTED': w.move_cards(ctx['args']['cards'],'HAND',val('player'),reason='skill_gain',actor=ctx['owner'])
+            elif op=='TRANSFER_SELECTED':
+                w.move_cards(ctx['args']['cards'],'HAND',val('player'),reason='give',actor=ctx['owner'],source_skill=sid,skill_event=ctx['event'].event_id)
+                if ctx['args'].get('reward') is not None and not ctx['event'].payload.get('reward_available'):
+                    raise RuleError('Reward only at cumulative second card')
+            elif op=='COUNTER_ADD':
+                if effect['scope']!='PHASE': raise UnsupportedRule('Counter scope needs an implemented world scope')
+                key=(ctx['owner'],sid,effect['counter'].lower(),w.phase_state['number'])
+                old=w.usage_counter.get(key,0); new=old+val('value'); w.usage_counter[key]=new
+                changed=w._new('COUNTER',ctx['owner'],payload={'counter':effect['counter'],'scope':effect['scope'],'old':old,'new':new,
+                    'skill_event':ctx['event'].payload.get('skill_event')},skill=sid)
+                w._stage(changed,'COUNTER_CHANGED'); w._end(changed)
+            elif op=='OPEN_VIRTUAL_CARD_CHOICE':
+                root=next(e for e in w.events if e.event_id==ctx['event'].payload['skill_event'])
+                root.payload['reward_available']=True
+                reward=root.payload.get('reward')
+                choice=w._new('CHOICE_WINDOW',ctx['owner'],payload={'kind':'VIRTUAL_BASIC_CARD','cards':effect['allowed_names']},skill=sid)
+                w._stage(choice,'CHOICE_WINDOW_OPEN')
+                if reward is None and getattr(w,'_agent_interactive',False):
+                    answers=w._skill_choices.get(ctx['owner']+':'+sid,[])
+                    if not answers:
+                        raise SkillChoiceRequired(ctx['owner'],sid,choice,
+                            {'type':'virtual_basic_card','allowed_names':effect['allowed_names']},world=w)
+                    answer=answers.pop(0)
+                    reward=answer if answer is not False else None
+                if reward is not None:
+                    if not isinstance(reward,dict) or reward.get('name') not in effect['allowed_names']: raise RuleError('Invalid virtual basic-card reward')
+                    virtual=w.virtual_card(reward['name'],[])
+                    virtual.update(category='基本牌',source_skill=sid,rank_verification='pending')
+                    w.use_card(ctx['owner'],virtual,reward.get('targets',[]))
+                choice.payload['result']=reward if reward is not None else 'PASS'
+                w._stage(choice,'CHOICE_WINDOW_CLOSE'); w._end(choice)
+            elif op=='ALLOCATE_TOP':
+                cards=w.take_top_cards(effect['count'])
+                count=len(cards)
+                recipients=ctx['args'].get('allocation')
+                if recipients is None:
+                    choices=w._skill_choices.get(ctx['owner']+':'+sid,[])
+                    if not choices: raise SkillChoiceRequired(ctx['owner'],sid,ctx['event'],
+                        {'type':'allocate_viewed_cards','cards':cards,'recipients':[pid for pid,p in w.players.items() if p.alive]},world=w)
+                    recipients=choices.pop(0)
+                if not isinstance(recipients,list) or len(recipients)!=count or any(pid not in w.players or not w.players[pid].alive for pid in recipients):
+                    raise RuleError('Supply one living recipient for each viewed top card')
+                reveal=w._new('PRIVATE_VIEW',source=ctx['owner'],payload={'cards':cards,'visible_to':[ctx['owner']]},skill=sid)
+                w._stage(reveal,'PRIVATE_VIEW')
+                for uid,pid in zip(cards,recipients): w.move_cards([uid],'HAND',pid,reason='skill_allocate',actor=ctx['owner'])
+                w._end(reveal)
+            elif op=='TARGET_SUIT_RANDOM_HAND':
+                target=ctx['args']['target']
+                choices=w._skill_choices.get(target+':'+sid,[])
+                if not choices: raise SkillChoiceRequired(target,sid,ctx['event'],{'type':'choose_suit','skill_owner':ctx['owner']},world=w)
+                suit=choices.pop(0)
+                if suit not in ('spade','heart','club','diamond'): raise RuleError('Target must choose a suit')
+                uid=w.rng.choice(w.cards_in(ctx['owner'],'手牌'))
+                actual=w.effective(uid,'suit',ctx['owner'])
+                ctx['event'].payload.update(target_suit_choice=suit,random_card=uid,actual_suit=actual)
+                w.move_cards([uid],'HAND',target,reason='skill_gain',actor=target)
+                if actual!=suit: w.damage(ctx['owner'],target,amount=1,skill=sid)
+            elif op=='TRANSFER_DAMAGE_TO_CHOSEN_OTHER':
+                target=ctx['args'].get('target')
+                if target not in w.players or not w.players[target].alive or target==ctx['owner']:
+                    raise RuleError('Damage transfer requires another living target')
+                parent=ctx['event']
+                transfer=w._new('DAMAGE_TRANSFER',ctx['owner'],target,{'damage_event':parent.event_id,'old_target':parent.target},skill=sid)
+                parent.target=target
+                parent.payload.setdefault('transfer_history',[]).append({'from':ctx['owner'],'to':target,'skill':sid})
+                w._stage(transfer,'DAMAGE_TRANSFERRED'); w._end(transfer)
+            elif op=='POST_DAMAGE_LOST_HP_DRAW': ctx['event'].payload.setdefault('post_damage_draws',[]).append(ctx['event'].target)
+            elif op=='GAIN_DAMAGE_SUBCARDS':
+                event=ctx['event']; name=self.eval(expr('DAMAGE_CARD_NAME'),ctx)
+                cards=[uid for uid in event.payload['subcards'] if w.locate(uid)[0] in ('PROCESSING','DISCARD_PILE','TABLE')]
+                w.move_cards(cards,'HAND',ctx['owner'],reason='skill_gain',actor=ctx['owner'])
+                w.usage_counter[(ctx['owner'],'奸雄',name,'phase',w.phase_state['number'])]=1
+            elif op in ('REPLACE_JUDGMENT_WITH_PLAYED_HAND','REPLACE_JUDGMENT_WITH_PLAYED_CARD'):
+                w.replace_judgment_card(ctx['event'],ctx['owner'],ctx['args']['cards'][0],
+                                       old_destination=effect.get('old_destination','DISCARD_PILE'),skill=sid)
+            elif op=='SOURCE_DISCARD_TWO_OR_DAMAGE':
+                source=ctx['event'].source
+                if source not in w.players or not w.players[source].alive: continue
+                choices=w._skill_choices.get(source+':'+sid,[])
+                if not choices: raise SkillChoiceRequired(source,sid,ctx['event'],{'type':'discard_two_or_take_damage',
+                    'can_discard_two':len(w.cards_in(source,'手牌'))>=2},world=w)
+                answer=choices.pop(0)
+                if answer=='damage': w.damage(ctx['owner'],source,amount=1,skill=sid)
+                elif isinstance(answer,dict) and answer.get('operation')=='discard':
+                    cards=answer.get('cards',[])
+                    self.validate_cards(w,{'zones':['HAND'],'min':2,'max':2,'owner':source},cards,ctx)
+                    w.move_cards(cards,'DISCARD_PILE',reason='discard',actor=source)
+                else: raise RuleError('Ganglie source must explicitly choose damage or two hand-card discard')
+            elif op=='GAIN_ALL_HAND':
+                target=val('target')
+                if target not in w.players or not w.players[target].alive:
+                    raise RuleError('Invalid all-hand target')
+                receiver=val('player') if 'player' in effect else ctx['owner']
+                uids=list(w.cards_in(target,'手牌'))
+                if uids:
+                    w.move_cards(uids,'HAND',receiver,reason='skill_gain',actor=ctx['owner'],source_skill=sid)
+                ctx['args']['gained_all_hand']=len(uids)
+                if ctx.get('event') is not None:
+                    ctx['event'].payload['gained_all_hand']=len(uids)
+            elif op=='MODIFIER':
+                args={k:self.eval(v,ctx) for k,v in effect.items() if k!='op'}
+                w.add_modifier(**args,source_skill=sid)
+            elif op in ('SET_MARK','ADD_MARK'):
+                if effect.get('scope')!='TURN': raise UnsupportedRule('Only TURN-scoped marks are implemented')
+                player=val('player') if 'player' in effect else ctx['owner']
+                value=val('value')
+                if op=='ADD_MARK': value+=w.read_mark(player,sid,effect['mark'])
+                w.write_mark(player,sid,effect['mark'],value)
+            elif op=='EVENT_ADD': ctx['event'].payload[effect['field']]+=val('value')
+            elif op=='EVENT_SET': ctx['event'].payload[effect['field']]=val('value')
+            elif op=='TARGET_FLAG': ctx['event'].payload[effect['field']]=val('value')
+            elif op=='GAIN_JUDGMENT':
+                uid=ctx['event'].payload['card']
+                if w.locate(uid)[0]=='PROCESSING': w.move_cards([uid],'HAND',val('player'),reason='skill_gain',actor=ctx['owner'])
+            elif op=='GAIN_LAST_JUDGMENT':
+                uid=ctx['judgment']['card']
+                if w.locate(uid)[0]=='PROCESSING': w.move_cards([uid],'HAND',val('player'),reason='skill_gain',actor=ctx['owner'])
+            elif op in ('JUDGE_BRANCH','JUDGE_WHILE'):
+                for _ in range(len(w.cards)+1):
+                    conditions=[b['condition'] for b in effect['branches']] if op=='JUDGE_BRANCH' else [effect['condition']]
+                    ctx['judgment']=w.judge(self.eval(effect.get('player',OWNER),ctx),retain=True,
+                        purpose={'kind':'SKILL','source_skill':sid,'source_player':ctx['owner'],'conditions':conditions})
+                    if op=='JUDGE_BRANCH':
+                        for branch in effect['branches']:
+                            if self.eval(branch['condition'],ctx): self.effects(w,branch['effects'],ctx,sid)
+                    else:
+                        success=self.eval(effect['condition'],ctx)
+                        if success: self.effects(w,effect['success'],ctx,sid)
+                    uid=ctx['judgment']['card']
+                    if w.locate(uid)[0]=='PROCESSING': w.move_cards([uid],'DISCARD_PILE',reason='judgment_cleanup')
+                    if op=='JUDGE_BRANCH' or not success: break
+                    choices=w._skill_choices.get(ctx['owner']+':'+sid,[])
+                    if not choices: raise SkillChoiceRequired(ctx['owner'],sid,ctx['event'],{'type':'continue_judgment','last_result':dict(ctx['judgment'])},world=w)
+                    again=choices.pop(0)
+                    if again not in (True,False): raise RuleError('Judgment continuation choice must be boolean')
+                    ctx['event'].payload.setdefault('repeat_choices',[]).append(again)
+                    if not again: break
+                else: raise UnsupportedRule('Judgment repeat exceeds engine limit')
+            elif op=='REDIRECT_TO_CHOSEN_IN_OWNER_RANGE':
+                target=ctx['args'].get('target'); e=ctx['event']
+                if target not in w.players or not w.players[target].alive or target in (ctx['owner'],e.source):
+                    raise RuleError('Invalid redirected slash target')
+                if w.distance(ctx['owner'],target)>w.attack_range(ctx['owner']): raise RuleError('Redirected target outside owner range after cost')
+                e.target=target
+            elif op=='REDIRECT_TO_OWNER':
+                e=ctx['event']
+                if w.distance(e.target,ctx['owner'])>w.attack_range(e.target): raise RuleError('Tongji recipient outside giver range after cost')
+                e.target=ctx['owner']
+            elif op=='IF':
+                self.effects(w,effect['then'] if self.eval(effect['condition'],ctx) else effect.get('else',[]),ctx,sid)
+            else:
+                from .ji_runtime_extensions import effect as extension_effect
+                if not extension_effect(op,self,w,ctx,sid,effect):raise UnsupportedRule(f'Unknown rule primitive: {op}')
+
+    def eval_repeat(self,value,ctx):
+        """Counted continuation: a list is iterated per element and repeats the value."""
+        if isinstance(value,list):
+            for item in value:
+                repeated=self.eval_repeat(item,ctx)
+                if repeated:return repeated
+            return 0
+        if isinstance(value,dict) and value.get('op')=='FOREACH':
+            count=self.eval(value['count'],ctx)
+            if not isinstance(count,(int,float)) or count<0: raise RuleError('FOREACH count must be nonnegative')
+            if int(count)!=count: raise RuleError('FOREACH count must be an integer')
+            repeated=0
+            for index in range(int(count)):
+                self.effects(ctx['world'],value['effects'],{**ctx,'args':{**ctx['args'],'index':index}},ctx['skill_id'])
+                repeated+=self.eval(value.get('repeat',0),ctx)
+            return repeated
+        return self.eval(value,ctx)
+
+    def validate_cards(self,w,rule,cards,ctx):
+        owner=self.eval(rule.get('owner',OWNER),ctx)
+        from .active_mechanisms import material_pool
+        candidates=material_pool(w,owner,rule)
+        maximum=len(candidates) if rule['max']=='AVAILABLE' else rule['max']
+        if len(cards)!=len(set(cards)) or not rule['min']<=len(cards)<=maximum:
+            raise RuleError('Invalid skill cost count')
+        if any(uid not in candidates for uid in cards):
+            raise RuleError('Invalid skill card zone/owner')
+        if rule.get('suit') and any(w.effective(uid,'suit',owner)!=rule['suit'] for uid in cards):
+            raise RuleError('Wrong skill cost suit')
+        if rule.get('color') and any(w.effective(uid,'color',owner)!=rule['color'] for uid in cards):
+            raise RuleError('Wrong skill cost color')
+        if rule.get('same_color') and len({w.effective(uid,'color',owner) for uid in cards})>1:
+            raise RuleError('Skill cost cards must share one color')
+        if rule.get('categories') and any(w.effective(uid,'category',owner) not in rule['categories'] for uid in cards):
+            raise RuleError('Wrong skill material category')
+        if rule.get('names') and any(w.effective(uid,'name',owner) not in rule['names'] for uid in cards):
+            raise RuleError('Wrong skill material name')
+
+    def activate(self,w,owner,skill,cards=None,target=None,reward=None):
+        matches=[(sid,data) for (pid,sid),data in self.installed.items() if pid==owner and (sid==skill or data['name']==skill)]
+        if len(matches)!=1: raise RuleError('Skill not installed')
+        sid,data=matches[0]; program=data['program']
+        if not program.get('active') or not self.enabled(w,owner,sid): raise RuleError('Skill cannot be activated')
+        if not any(w.skill_window_available(owner,b['timing']) for b in data['event_branches']
+                   if b['activation_type'] in ('ACTIVE','LIMITED')): raise RuleError('No legal skill timing window')
+        if w.turn_state['actor']!=owner or w.phase_state['phase']!='PLAY' or w.resolution_stack or w.pending_uses or w.pending_skills or w.pending_draws or w.pending_chains:
+            raise RuleError('Active skill requires unblocked owner play phase')
+        cards=list(cards or [])
+        rule=program.get('cards')
+        if rule:
+            self.validate_cards(w,rule,cards,{'owner':owner,'world':w,'args':{}})
+        elif cards and not program.get('escalating_discard'): raise RuleError('Skill has no card cost')
+        if program.get('requires_hand') and not w.cards_in(owner,'手牌'):
+            raise RuleError('Skill requires hand cards')
+        if program.get('condition') and not self.eval(program['condition'],{'world':w,'owner':owner,'skill_id':sid,'args':{}}):
+            raise RuleError('Skill condition not satisfied')
+        if 'target' in program:
+            rule=program['target']
+            targets=target if (rule.get('count') or 'min' in rule) and isinstance(target,list) else [target]
+            if not rule.get('min',rule.get('count',1))<=len(targets)<=rule.get('max',rule.get('count',1)) or len(set(targets))!=len(targets): raise RuleError('Invalid skill target count')
+            if rule.get('adjacent_pair') and len(targets)==2:
+                alive=[p for p in w.seat_order if w.players[p].alive]
+                if any(p not in alive for p in targets) or (alive.index(targets[0])-alive.index(targets[1]))%len(alive) not in (1,len(alive)-1):
+                    raise RuleError('Skill targets must be adjacent living seats')
+            for pid in targets:
+                if pid not in w.players or not w.players[pid].alive: raise RuleError('Invalid skill target')
+                if rule.get('wounded') and w.players[pid].hp>=w.players[pid].max_hp: raise RuleError('Target must be wounded')
+                if rule.get('other') and pid==owner: raise RuleError('Target must be another player')
+                if rule.get('in_attack_range') and w.distance(owner,pid)>w.attack_range(owner):
+                    raise RuleError('Target outside attack range')
+                if rule.get('requires_hand') and not w.cards_in(pid,'手牌'):raise RuleError('Target needs hand cards')
+                if rule.get('requires_cards') and not w.cards_in_zones(pid,rule.get('card_zones',['HAND','EQUIPMENT'])):raise RuleError('Target needs discardable cards')
+                if 'hand_delta_max' in rule and abs(len(w.cards_in(owner,'手牌'))-len(w.cards_in(pid,'手牌')))>rule['hand_delta_max']:
+                    raise RuleError('Target hand count difference exceeds skill limit')
+                if rule.get('male'):
+                    gender=w.gender_of(pid)
+                    if gender is None: raise UnsupportedRule('Target gender not provided')
+                    if gender!='male': raise RuleError('Target must be male')
+                if rule.get('without_mark') and w.players[pid].character.marks.get(rule['without_mark'],0):
+                    raise RuleError('Target already has the mark')
+                if rule.get('exclude_phase_recipients') and w.usage_counter.get(
+                        (owner,sid,'recipient',w.phase_state['number'],pid),0):
+                    raise RuleError('Target already received this skill this phase')
+        elif target is not None: raise RuleError('Skill has no target')
+        scope=program.get('limit_scope','PHASE')
+        key=((owner,sid,'match') if scope=='MATCH' else
+             (owner,sid,'turn',w.turn_state['number']) if scope=='TURN' else
+             (owner,sid,'phase',w.phase_state['number']))
+        if program.get('limit_per_target'):
+            # “对每名角色限一次”：次数按目标分别计。
+            key=key+(tuple(target) if isinstance(target,list) else target,)
+        limit=self.eval(program.get('limit'),{'world':w,'owner':owner,'skill_id':sid,'args':{}})
+        if limit is not None and (type(limit) is not int or limit<1): raise RuleError('Invalid skill quota')
+        if limit is not None and w.usage_counter.get(key,0)>=limit: raise RuleError('Skill quota exhausted')
+        payload={'cards':cards,'skill_id':sid,'reward':reward}
+        if isinstance(target,list): payload['targets']=target
+        event=w._new('SKILL_ACTIVATE',owner,None if isinstance(target,list) else target,payload,skill=sid)
+        w._stage(event,'PHASE_ACTIVE_WINDOW')
+        w._stage(event,'SKILL_ACTIVATE')
+        ctx={'world':w,'owner':owner,'event':event,'args':{'cards':cards,'target':target,'reward':reward}}
+        self.effects(w,program.get('costs',[]),ctx,sid)
+        if limit is not None: w.usage_counter[key]=w.usage_counter.get(key,0)+1
+        sequence=program['effects']
+        for i,effect in enumerate(sequence):
+            before=w.pending_ids()
+            self.effects(w,[effect],ctx,sid)
+            dependencies=w.pending_ids()-before
+            if w.resolution_stack or dependencies:
+                w.pending_skills[event.event_id]={'owner':owner,'sid':sid,'remaining':sequence[i+1:],'args':ctx['args'],
+                    'dependencies':list(dependencies),
+                    'continue_after_owner_death':program.get('continue_after_owner_death',False)}
+                event.status='SUSPENDED'
+                w.event_stack.pop()
+                return event.event_id
+        w._stage(event,'SKILL_END'); w._end(event)
+        return event.event_id
+
+    def use_conversion(self,w,owner,skill,cards,targets=None,window_id=None,rescue_target=None,name=None):
+        matches=[(sid,data) for (pid,sid),data in self.installed.items() if pid==owner and (sid==skill or data['name']==skill)]
+        if len(matches)!=1: raise RuleError('Conversion skill not installed')
+        sid,data=matches[0]; rule=data['program'].get('conversion')
+        if not rule or not self.enabled(w,owner,sid): raise RuleError('Conversion unavailable')
+        if not any(w.skill_window_available(owner,b['timing'],window_id,rescue_target) for b in data['event_branches']
+                   if b['activation_type']=='TRANSFORMATION'):
+            raise RuleError('Conversion cannot be used at this world timing')
+        self.validate_cards(w,{'zones':rule['zones'],'min':rule.get('min_count',rule['count']),
+            'max':rule['count'],'categories':rule.get('categories'),'names':rule.get('names')},
+            cards,{'owner':owner})
+        if rule.get('outside_turn') and w.turn_state['actor']==owner:
+            raise RuleError('Skill only usable outside owner turn')
+        if rule.get('active_phase') and (w.turn_state['actor']!=owner or w.phase_state['phase']!='PLAY' or window_id or rescue_target):
+            raise RuleError('Conversion only usable in owner play phase')
+        if rule.get('color') and any(w.effective(uid,'color',owner)!=rule['color'] for uid in cards):
+            raise RuleError('Wrong conversion material color')
+        if rule.get('suit') and any(w.effective(uid,'suit',owner)!=rule['suit'] for uid in cards):
+            raise RuleError('Wrong conversion material suit')
+        if rule.get('suit_match') and len({w.effective(uid,'suit',owner) for uid in cards})!=1:
+            raise RuleError('Conversion materials must share one suit')
+        if rule.get('color_match') and len({w.effective(uid,'color',owner) for uid in cards})!=1:
+            raise RuleError('Conversion materials must share one color')
+        outputs=rule['outputs']
+        tier_awake=bool(rule.get('awakened_when') and self.eval(
+            rule['awakened_when'],
+            {'world':w,'owner':owner,'skill_id':sid,'args':{},'event':None}))
+        if tier_awake and rule.get('tier_outputs'):
+            # 觉醒后的转化：可选输出由当前回合已用牌名动态决定。
+            available=self.eval(rule['tier_outputs'],
+                {'world':w,'owner':owner,'skill_id':sid,'args':{},'event':None}) or []
+            if name not in available:
+                raise RuleError('Conversion output unavailable this turn')
+            outputs=list(available)
+        elif rule.get('history'):
+            from .history_conversion_mechanisms import validate_and_charge
+            validate_and_charge(w,owner,sid,rule,cards,name,window_id)
+        else:
+            if rule.get('color_outputs'):
+                expected=rule['color_outputs'].get(w.effective(cards[0],'color',owner))
+            elif rule.get('suit_map'):
+                expected=rule['suit_map'].get(w.effective(cards[0],'suit',owner))
+            elif rule.get('name_map'):
+                expected=rule['name_map'].get(w.effective(cards[0],'name',owner))
+            else:
+                expected=outputs[0]
+            if expected is None:raise RuleError('Conversion material attribute has no declared output')
+            if name is not None and name!=expected:raise RuleError('Unexpected conversion output')
+            name=expected
+        if name not in outputs: raise RuleError('Wrong conversion material name')
+        key=(owner,sid,'phase',w.phase_state['number'])
+        if rule.get('phase_limit') and w.usage_counter.get(key,0)>=rule['phase_limit']:
+            raise RuleError('Conversion phase quota exhausted')
+        if rule.get('conversion_enabled_when') and not self.eval(
+                rule['conversion_enabled_when'],
+                {'world':w,'owner':owner,'skill_id':sid,'event':None,'args':{}}):
+            raise RuleError('Conversion requires its declared turn state')
+        from .ji_runtime_extensions import prepare_conversion
+        prepare_conversion(self,w,owner,sid,data['program'],cards,name)
+        virtual=w.transformed_card(owner,name,cards,rule['attribute_policy'],context='response' if window_id else 'use')
+        if rule.get('category_from_card'):
+            from .card_models import rule_for
+            output_category=rule_for(name)['category']
+        elif rule.get('history'):
+            from .card_models import rule_for
+            output_category=rule_for(name)['category']
+        else:output_category=rule.get('category','基本牌')
+        virtual.update(category=output_category,source_skill=sid,rank_verification='pending',
+            allowed_material_zones=rule['zones'],distance_unlimited=rule.get('distance_unlimited',False))
+        if rule.get('count_bonus') and len(cards)==rule['count']:
+            # “若你以此法使用了两张红色牌，则此牌回复值或伤害值+1”：按整份材料数生效。
+            virtual.update(rule['count_bonus'])
+        bonus_by_color=(rule.get('count_bonus_by_color') or {}).get(
+            w.effective(cards[0],'color',owner))
+        if bonus_by_color and len(cards)==rule['count']:
+            virtual.update(bonus_by_color)
+        exempt=bool(rule.get('quota_exempt') and not window_id and name in ('杀','火杀','雷杀'))
+        if exempt:
+            # “以此法使用的【杀】不计入次数且无次数限制”：走通用豁免通道，只作用于本次转化牌。
+            w.grant_rule_charge(owner,'card_count_exempt',1)
+            w.grant_rule_charge(owner,'slash_limit_unlimited',1)
+        try:
+            if window_id:
+                result=w.respond(window_id,virtual)
+            elif rescue_target:
+                result=w.rescue(owner,rescue_target,virtual)
+            else:
+                result=w.use_card(owner,virtual,list(targets or []))
+        except Exception:
+            if exempt:
+                w.clear_rule_charge(owner,'card_count_exempt')
+                w.clear_rule_charge(owner,'slash_limit_unlimited')
+            raise
+        if rule.get('phase_limit'): w.usage_counter[key]=w.usage_counter.get(key,0)+1
+        if rule.get('track_used') and tier_awake:
+            state=w.players[owner].character.skill_state.setdefault(sid,{})
+            if state.get('turn')!=w.turn_state['number']:
+                state['turn']=w.turn_state['number'];state['used']=[]
+            state['used'].append(name)
+        return result
+
+    def resume(self,w,event_id):
+        if event_id not in w.pending_skills or not w.continuation_ready(w.pending_skills[event_id]): raise RuleError('Skill cannot resume')
+        pending=w.pending_skills.pop(event_id)
+        event=next(e for e in w.events if e.event_id==event_id)
+        w.event_stack.append(event)
+        if (w.players[pending['owner']].alive or pending.get('continue_after_owner_death')) and not w.match_state['ended']:
+            context=next(e for e in w.events if e.event_id==pending.get('context_event_id',event_id))
+            ctx={'world':w,'event':context,'owner':pending['owner'],'args':pending['args']}
+            for i,effect in enumerate(pending['remaining']):
+                before=w.pending_ids()
+                self.effects(w,[effect],ctx,pending['sid'])
+                dependencies=w.pending_ids()-before
+                if w.resolution_stack or dependencies:
+                    pending.update(remaining=pending['remaining'][i+1:],dependencies=list(dependencies))
+                    w.pending_skills[event_id]=pending;event.status='SUSPENDED';w.event_stack.pop();return
+        w._stage(event,'SKILL_END'); w._end(event)
+
         ctx=dict(ctx,skill_id=sid)
         for effect in effects:
             op=effect['op']

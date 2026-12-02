@@ -25,6 +25,37 @@ if str(ROOT) not in sys.path:
 POOL_FILE = ROOT / "规则资产" / "小程序武将池.json"
 
 
+def known_skills():
+    """从已建模武将 source 中收集全部技能 ID。"""
+    ids = set()
+    for gid in load_generals():
+        path = ROOT / "武将建模" / (gid + ".source.json")
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        for skill in data.get("skills") or ():
+            if skill.get("skill_id"):
+                ids.add(skill["skill_id"])
+    return ids
+
+
+def _coverage_summary(results):
+    known = known_skills()
+    triggered = set()
+    for result in results:
+        triggered.update(result.get("triggered_skills") or ())
+    covered = known & triggered
+    missing = sorted(known - triggered)
+    return {
+        "known_skills": len(known),
+        "triggered_skills": len(covered),
+        "coverage_pct": round(100.0 * len(covered) / len(known), 1) if known else 0.0,
+        "missing_count": len(missing),
+        "missing_sample": missing[:40],
+    }
+
+
 def _summarize_skips(results):
     summary = {}
     for result in results:
@@ -123,6 +154,8 @@ def run_one(args):
                     result["defects"] += 1
             steps += 1
         result["steps"] = steps
+        result["triggered_skills"] = sorted(
+            set(getattr(world, "triggered_skills", set())))
         result["ended"] = bool(world.match_state.get("ended"))
         result["winner"] = world.match_state.get("winner")
         if not result["ended"] and result["status"] == "OK":
@@ -207,6 +240,7 @@ def main(argv=None):
                    "SKIPS": sum(len(r.get("skips") or []) for r in results),
                    "ENGINE_DEFECTS": sum(r.get("defects", 0) for r in results)},
         "skip_summary": _summarize_skips(results),
+        "skill_coverage": _coverage_summary(results),
         "crashes": [{"seed": r["seed"], "generals": r["generals"],
                      "error": r["error"], "traceback": r["traceback"],
                      "context": r["step_context"]} for r in crashes],
@@ -220,8 +254,14 @@ def main(argv=None):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(summary, ensure_ascii=False, indent=1),
                    encoding="utf-8")
+    coverage = _coverage_summary(results)
     print(f"\n完成：OK={len(ok)} CRASH={len(crashes)} STUCK={len(stuck)} "
           f"STEP_LIMIT={len(limits)}  耗时={elapsed}s")
+    print(f"技能触发覆盖：{coverage['triggered_skills']}/{coverage['known_skills']}"
+          f"（{coverage['coverage_pct']}%），未触发 {coverage['missing_count']} 个")
+    skips = sum(len(r.get("skips") or []) for r in results)
+    defects = sum(r.get("defects", 0) for r in results)
+    print(f"技能跳过诊断：{skips} 次；引擎缺陷：{defects} 次")
     print(f"报告: {out}")
     return 0 if not crashes else 1
 

@@ -268,11 +268,17 @@ def action(world,player,kind,operation,args):
     return value
 
 
+PROBE_FAILURES = []
+
+
 def probe(world,operation,args,choices=None):
     trial=fork(world)
     try: execute(trial,operation,resolve_refs(world,args),choices); return True
     except SkillChoiceRequired: return True  # Executable entry that explicitly suspends for a decision.
-    except (RuleError, UnsupportedRule): return False
+    except (RuleError, UnsupportedRule) as error:
+        if len(PROBE_FAILURES) < 30:
+            PROBE_FAILURES.append(f"{type(error).__name__}: {error}")
+        return False
 
 
 def execute(world,operation,args,choices=None):
@@ -638,7 +644,8 @@ class SkillChoiceAborted(Exception):
         self.owner = getattr(error, 'owner', None)
         self.skill = getattr(error, 'skill', None)
         self.stage = getattr(getattr(error, 'event', None), 'stage', None)
-        self.choice_kind = (getattr(error, 'request', None) or {}).get('type')
+        self.request = getattr(error, 'request', None) or {}
+        self.choice_kind = self.request.get('type')
         self.reason = reason
         super().__init__(reason)
 
@@ -684,12 +691,14 @@ def _record_defect(world, operation, args, error):
 
 def pending_options(world,operation,args,choices,error):
     options=[]; key=error.owner+':'+error.skill
+    PROBE_FAILURES.clear()
     for item in choice_answers(error):
         answered=copy.deepcopy(choices)
         answered.setdefault(key,[]).append(resolve_refs(error.decision_world,item['answer'],item['mapping']))
         if probe(world,operation,args,answered): options.append(item)
     if not options:
-        raise SkillChoiceAborted(error, 'no executable answer for skill choice')
+        raise SkillChoiceAborted(
+            error, 'no executable answer: ' + ' | '.join(PROBE_FAILURES[:8]))
     frames={p:observe(error.decision_world,p,ignore_pending=True) for p in world.players}
     if error.request.get('public_context') is not None:frames[error.owner]['choice_context']=copy.deepcopy(error.request['public_context'])
     for player in frames: frames[player]['current_event']=public_event(error.decision_world,error.event,player)
