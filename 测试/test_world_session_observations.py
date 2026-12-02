@@ -62,7 +62,7 @@ def test_opponent_hand_counts_become_fuzzy_and_consume_on_decrease():
     frame = _frame()
     frame['board']['TOP'] = {'hand_count': 1}
     session.observe_frame(frame)
-    top = session.observations.fuzzy_in(4, 'HAND')
+    top = session.observations.fuzzy_in(1, 'HAND')
     assert sum(card.count for card in top) == 1
 
 

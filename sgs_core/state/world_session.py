@@ -390,8 +390,8 @@ class WorldSession:
         for role, row in board.items():
             if not isinstance(row, Mapping):
                 continue
-            seat = self._seat_number_of_world_player(
-                self.seat_map.get(role)) if role != own_role else own_seat
+            seat = (own_seat if role == own_role
+                    else self._seat_of_role(role, frame))
             if seat is None or seat == own_seat:
                 continue
             count = row.get('hand_count')

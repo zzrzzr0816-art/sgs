@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from sgs_core.state.live_acceptance import (DEFAULT_THRESHOLDS,
+from sgs_core.state.live_acceptance import (COMBAT_STAGES, DEFAULT_THRESHOLDS,
                                             evaluate_session,
                                             evaluate_window)
 
@@ -44,9 +44,12 @@ def main():
                         default=DEFAULT_THRESHOLDS['max_skipped'])
     parser.add_argument('--max-reconcile', type=int,
                         default=DEFAULT_THRESHOLDS['max_reconcile'])
-    parser.add_argument('--window', type=int, default=120)
+    parser.add_argument('--window', type=int, default=0,
+                        help='0=整会话战斗帧（多局连续）；>0=最近 N 帧')
     parser.add_argument('--wait-ready', type=float, default=0.0,
                         help='最多等待多少秒让世界进入 READY/PARTIAL 再采样')
+    parser.add_argument('--wait-turns', type=int, default=4,
+                        help='采样前至少等到多少个已开始回合（稳定对局窗口）')
     parser.add_argument('--json', action='store_true')
     args = parser.parse_args()
     session = Path(args.session) if args.session else _latest_session()
@@ -61,13 +64,22 @@ def main():
                 (Path(session) / 'latest.json').read_text(encoding='utf-8'))
             status = str((latest_now.get('world_session') or {}).get('status')
                          or '')
-            if status in ('READY', 'PARTIAL'):
+            binding_now = latest_now.get('binding_audit') or {}
+            turns_now = binding_now.get('turns') or {}
+            effective_turns = sum(
+                1 for row in turns_now.values()
+                if row.get('complete') or row.get('engine_phases')
+                or row.get('engine_previous'))
+            stage = str(latest_now.get('stage') or '')
+            if (status in ('READY', 'PARTIAL')
+                    and stage in COMBAT_STAGES
+                    and effective_turns >= int(args.wait_turns or 1)):
                 break
             time.sleep(2.0)
     observations_path = Path(session) / 'observations.jsonl'
     rows = []
     if observations_path.exists():
-        for line in observations_path.read_text(encoding='utf-8').splitlines()[-400:]:
+        for line in observations_path.read_text(encoding='utf-8').splitlines()[-4000:]:
             line = line.strip()
             if not line:
                 continue

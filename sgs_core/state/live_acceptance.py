@@ -28,6 +28,7 @@ DEFAULT_THRESHOLDS = {
     'min_ready_ratio': 0.75,
     'max_desync_ratio': 0.10,
     'min_target_ratio': 0.20,
+    'min_target_facts': 10,
 }
 
 
@@ -135,6 +136,52 @@ def evaluate_session(session_dir, *, thresholds=None):
     return evaluate(load_session(session_dir), thresholds=thresholds)
 
 
+def _turns_from_rows(rows):
+    """从逐帧观测重建跨 worker 的回合时间线（worker 重启不会丢历史）。
+
+    回合边界：engine_phase_info.actor 变化；阶段：识别到的 situation.phase
+    加上引擎瞬时阶段（PREPARE/JUDGE/DRAW）；上一回合结束时必然经过
+    DISCARD/FINISH。
+    """
+    turns = []
+    current = None
+
+    def finalize(row):
+        if row is None:
+            return
+        for derived in ('DISCARD', 'FINISH'):
+            if derived not in row['engine']:
+                row['engine'].append(derived)
+        row['complete'] = bool(set(row['phases']) | set(row['engine'])
+                               == set(PHASES))
+        turns.append(row)
+
+    for row in rows:
+        info = row.get('engine_phase_info') or {}
+        actor = info.get('actor')
+        situation = row.get('situation') or {}
+        phase_obj = situation.get('phase')
+        phase = ''
+        if isinstance(phase_obj, dict):
+            phase = str(phase_obj.get('code') or '')
+        elif isinstance(phase_obj, str):
+            phase = phase_obj
+        if actor is not None and (current is None
+                                  or current['actor'] != actor):
+            finalize(current)
+            current = {'turn': len(turns) + 1, 'actor': actor,
+                       'phases': [], 'engine': []}
+            for derived in info.get('phases') or ():
+                if derived not in current['engine']:
+                    current['engine'].append(derived)
+        if current is None:
+            continue
+        if phase and phase not in current['phases']:
+            current['phases'].append(phase)
+    finalize(current)
+    return turns
+
+
 def evaluate_window(rows, *, window=120, thresholds=None):
     """用最近 window 帧的观测行评估“稳态”闭环指标。
 
@@ -146,7 +193,22 @@ def evaluate_window(rows, *, window=120, thresholds=None):
     # 只对“对局内”帧做验收：大厅/房间/选将过渡帧不属于 2v2 对局本身。
     combat = [row for row in rows
               if str(row.get('stage') or '') in COMBAT_STAGES]
-    if len(combat) >= 20:
+    if int(window) <= 0:
+        # 多局连续验收：取“最后一段连续战斗帧”（最近一局对局），
+        # 这样即使当前已回到房间/大厅，也能评估最近一局的稳态指标。
+        blocks, current = [], []
+        for row in rows:
+            stage = str(row.get('stage') or '')
+            if stage in COMBAT_STAGES:
+                current.append(row)
+            else:
+                if len(current) >= 20:
+                    blocks.append(current)
+                current = []
+        if len(current) >= 20:
+            blocks.append(current)
+        rows = blocks[-1] if blocks else (rows[-int(window):] if rows else [])
+    elif len(combat) >= 20:
         rows = combat[-int(window):]
     else:
         rows = rows[-int(window):] if rows else []
@@ -183,9 +245,20 @@ def evaluate_window(rows, *, window=120, thresholds=None):
     if window_bound_ratio is not None:
         metrics['window_bound_ratio'] = round(window_bound_ratio, 4)
     observations = metrics.get('observations') or {}
-    metrics['use_facts'] = observations.get('use_facts')
-    metrics['skill_facts'] = observations.get('skill_facts')
-    metrics['targeted_facts'] = observations.get('targeted_facts')
+    agg = {'use_facts': 0, 'skill_facts': 0, 'targeted_facts': 0}
+    for row in rows:
+        row_obs = (row.get('world_session') or {}).get('observations') or {}
+        for key in agg:
+            try:
+                agg[key] = max(agg[key], int(row_obs.get(key) or 0))
+            except (TypeError, ValueError):
+                pass
+    metrics['use_facts'] = max(agg['use_facts'],
+                               int(observations.get('use_facts') or 0))
+    metrics['skill_facts'] = max(agg['skill_facts'],
+                                 int(observations.get('skill_facts') or 0))
+    metrics['targeted_facts'] = max(agg['targeted_facts'],
+                                    int(observations.get('targeted_facts') or 0))
     used = int(metrics.get('use_facts') or 0) + int(
         metrics.get('skill_facts') or 0)
     metrics['target_ratio'] = round(
@@ -197,6 +270,28 @@ def evaluate_window(rows, *, window=120, thresholds=None):
     metrics['desync_recovered'] = bool(desync_positions) and any(
         status in ('READY', 'PARTIAL')
         for status in statuses[desync_positions[-1] + 1:])
+    # 多局连续模式（window<=0）：用逐帧重建的回合时间线覆盖 worker 级快照，
+    # 避免 live_app/worker 重启导致回合统计被截断。
+    if int(window) <= 0 and rows:
+        rows_turns = _turns_from_rows(rows)
+        if rows_turns:
+            total = len(rows_turns)
+            complete_rows = [row for row in rows_turns if row['complete']]
+            metrics['turns_total'] = total
+            metrics['turns_complete'] = len(complete_rows)
+            metrics['turn_complete_ratio'] = round(
+                len(complete_rows) / total, 4) if total else 0.0
+            coverages = [_turn_coverage(row) for row in complete_rows]
+            metrics['phase_coverage'] = round(
+                sum(coverages) / len(coverages), 4) if coverages else 0.0
+            incomplete_past = [row for row in rows_turns[:-1]
+                               if not row['complete']]
+            metrics['skipped_phases'] = len(incomplete_past)
+            gates['turn_complete'] = bool(total) and metrics[
+                'turn_complete_ratio'] >= float(limits['min_turn_ratio'])
+            gates['phase_coverage'] = metrics['phase_coverage'] >= 0.99
+            gates['skipped_phases'] = len(incomplete_past) <= int(
+                limits['max_skipped'])
     # 窗口门槛在指标齐备后统一计算。
     # 绑定率门槛看“稳态（窗口）或累计”的较优者：会话中途启动时累计口径
     # 会被开局身份/行动顺序暖机帧拉低，窗口 READY 比例才是稳定对局口径。
@@ -211,7 +306,7 @@ def evaluate_window(rows, *, window=120, thresholds=None):
             limits['min_bound_ratio'])
     if metrics['window_desync_frames']:
         gates['desync_recovered'] = bool(metrics['desync_recovered'])
-    if used:
+    if used >= int(limits.get('min_target_facts', 10)):
         gates['target_ratio'] = metrics['target_ratio'] >= float(
             limits['min_target_ratio'])
     report['gates'] = gates

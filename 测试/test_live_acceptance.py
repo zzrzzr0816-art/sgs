@@ -140,7 +140,7 @@ def _window_rows(statuses, **binding):
 
 def test_target_ratio_and_desync_recovery_gates():
     report = evaluate_window(_window_rows(['READY', 'DESYNC', 'READY']),
-                             window=10)
+                             window=10, thresholds={'min_target_facts': 1})
     assert report['metrics']['target_ratio'] == 0.5
     assert report['gates']['target_ratio'] is True
     assert report['metrics']['desync_recovered'] is True
