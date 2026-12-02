@@ -9,6 +9,7 @@ import hashlib
 import json
 from .core import RuleError,UnsupportedRule
 from .standard_runtime import SkillChoiceRequired
+import traceback
 
 
 def encoded(value): return json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(',',':'))

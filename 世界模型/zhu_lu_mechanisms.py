@@ -106,6 +106,7 @@ def lost_pre_move_max(w,ctx,args):
     pre=list(w.cards_in(owner,'手牌'))
     pre.extend(uid for uid in moved if w.locate(uid)[0]!='HAND')
     ranks={uid:w.effective(uid,'rank',owner,'pindian') for uid in pre}
+    if not ranks:return False
     maximum=max(ranks.values())
     return any(ranks.get(uid)==maximum for uid in moved)
 

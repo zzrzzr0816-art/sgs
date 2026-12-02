@@ -1063,7 +1063,17 @@ class GameWorld(CardRulesMixin):
         base=3 if self.card_rules and self.weapon_name(player)=='方天画戟' and set(materials)==set(self.cards_in(player,'手牌')) else 1
         return base+self._numeric_rule('slash_extra_target_count',0,player)
 
-    def use_card(self, player, uid, targets, followup_id=None,weapon_options=None,borrow_id=None):
+    def use_card(self, *args, **kwargs):
+        """安全包装：失败时回滚未关闭的事件栈，避免污染后续选择回放。"""
+        depth = len(self.event_stack)
+        try:
+            return self._use_card(*args, **kwargs)
+        except Exception:
+            while len(self.event_stack) > depth:
+                self.event_stack.pop()
+            raise
+
+    def _use_card(self, player, uid, targets, followup_id=None,weapon_options=None,borrow_id=None):
         """Shared card lifecycle; response/effect choices suspend in pending_uses."""
         borrowed=self.pending_uses.get(borrow_id,{}) if borrow_id else {}
         if borrow_id and (borrowed.get('stage')!='BORROW_CHILD' or borrowed.get('target')!=player or borrowed.get('authorized_slash')!=uid or targets!=[borrowed.get('borrow_victim')]):
@@ -2286,6 +2296,11 @@ class GameWorld(CardRulesMixin):
         """结束逐鹿并按契约清理仍留在 PROCESSING 的逐鹿牌。"""
         if event.event_type != 'PINDIAN' or event.payload.get('subtype') != 'ZHULU':
             raise RuleError('Not a zhulu event')
+        if getattr(event, 'status', None) in ('RESOLVED', 'CANCELLED'):
+            return
+        if not any(e is event for e in self.event_stack):
+            # 逐鹿事件在濒死挂起期间被移出事件栈：恢复时补回栈顶，保证清理可正常收尾。
+            self.event_stack.append(event)
         remaining = [uid for uid in event.payload['submitted_cards']
                      if self.locate(uid)[0] == 'PROCESSING']
         if remaining:

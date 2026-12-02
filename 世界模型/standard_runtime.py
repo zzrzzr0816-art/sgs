@@ -956,7 +956,8 @@ class StandardRuntime:
         if event_id not in w.pending_skills or not w.continuation_ready(w.pending_skills[event_id]): raise RuleError('Skill cannot resume')
         pending=w.pending_skills.pop(event_id)
         event=next(e for e in w.events if e.event_id==event_id)
-        w.event_stack.append(event)
+        if not any(e is event for e in w.event_stack):
+            w.event_stack.append(event)
         if (w.players[pending['owner']].alive or pending.get('continue_after_owner_death')) and not w.match_state['ended']:
             context=next(e for e in w.events if e.event_id==pending.get('context_event_id',event_id))
             ctx={'world':w,'event':context,'owner':pending['owner'],'args':pending['args']}

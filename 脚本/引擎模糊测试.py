@@ -40,6 +40,17 @@ def known_skills():
     return ids
 
 
+def _general_coverage(results):
+    known = set(load_generals())
+    covered = set()
+    for result in results:
+        covered.update(result.get("generals") or ())
+    missing = sorted(known - covered)
+    return {"known_generals": len(known), "covered_generals": len(covered & known),
+            "coverage_pct": round(100.0 * len(covered & known) / len(known), 1) if known else 0.0,
+            "missing_count": len(missing), "missing_sample": missing[:30]}
+
+
 def _coverage_summary(results):
     known = known_skills()
     triggered = set()
@@ -156,13 +167,19 @@ def run_one(args):
                 raise
             if isinstance(outcome, dict) and outcome.get("status") == "SKIPPED":
                 diagnostic = outcome.get("diagnostic") or {}
-                result["skips"].append({
+                entry = {
                     "kind": diagnostic.get("kind"),
                     "skill": diagnostic.get("skill"),
                     "choice_kind": diagnostic.get("choice_kind"),
                     "stage": diagnostic.get("stage"),
                     "reason": str(diagnostic.get("reason"))[:200],
-                })
+                }
+                if diagnostic.get("kind") == "ENGINE_DEFECT":
+                    entry["error"] = diagnostic.get("error")
+                    entry["message"] = str(diagnostic.get("message"))[:300]
+                    entry["traceback_tail"] = str(
+                        diagnostic.get("traceback"))[-1500:]
+                result["skips"].append(entry)
                 if diagnostic.get("kind") == "ENGINE_DEFECT":
                     result["defects"] += 1
             steps += 1
@@ -215,6 +232,11 @@ def main(argv=None):
     parser.add_argument("--seed0", type=int, default=1)
     parser.add_argument("--max-steps", type=int, default=1200)
     parser.add_argument("--fixed-generals", nargs=4, default=None)
+    parser.add_argument("--cover-generals", action="store_true",
+                        help="全将覆盖模式：351 将切分阵容，保证每个武将至少上场一次")
+    parser.add_argument("--focus-file", default=None,
+                        help="定向武将 JSON 列表文件；每个阵容优先包含其中武将")
+    parser.add_argument("--focus-per-lineup", type=int, default=2)
     parser.add_argument("--out", default=None)
     args = parser.parse_args(argv)
 
@@ -223,11 +245,37 @@ def main(argv=None):
         raise SystemExit(f"可用模板不足: {len(generals)}")
     rng = random.Random(args.seed0 * 7919 + 13)
     tasks = []
-    for index in range(args.matches):
-        seed = args.seed0 + index
-        lineup = list(args.fixed_generals) if args.fixed_generals else \
-            rng.sample(generals, 4)
-        tasks.append((seed, lineup, args.max_steps, seed * 31 + 7))
+    if args.cover_generals:
+        shuffled = list(generals)
+        rng.shuffle(shuffled)
+        lineups = [shuffled[i:i + 4] for i in range(0, len(shuffled), 4)]
+        if lineups and len(lineups[-1]) < 4:
+            lineups[-1] = lineups[-1] + rng.sample(generals, 4 - len(lineups[-1]))
+        for index, lineup in enumerate(lineups):
+            seed = args.seed0 + index
+            tasks.append((seed, lineup, args.max_steps, seed * 31 + 7))
+    elif args.focus_file:
+        focus = json.loads(Path(args.focus_file).read_text(encoding="utf-8"))
+        if not isinstance(focus, list) or not focus:
+            raise SystemExit("focus-file 必须是非空 JSON 数组")
+        focus = [g for g in focus if g in generals]
+        per = max(1, min(3, args.focus_per_lineup))
+        tasks = []
+        for index in range(args.matches):
+            seed = args.seed0 + index
+            picked = []
+            for j in range(per):
+                picked.append(focus[(index * per + j) % len(focus)])
+            rest = [g for g in generals if g not in picked]
+            lineup = picked + rng.sample(rest, 4 - len(picked))
+            rng.shuffle(lineup)
+            tasks.append((seed, lineup, args.max_steps, seed * 31 + 7))
+    else:
+        for index in range(args.matches):
+            seed = args.seed0 + index
+            lineup = list(args.fixed_generals) if args.fixed_generals else \
+                rng.sample(generals, 4)
+            tasks.append((seed, lineup, args.max_steps, seed * 31 + 7))
 
     print(f"开始 {len(tasks)} 局随机对局（workers={args.workers}）", flush=True)
     results = []
@@ -266,6 +314,7 @@ def main(argv=None):
                    "ENGINE_DEFECTS": sum(r.get("defects", 0) for r in results)},
         "skip_summary": _summarize_skips(results),
         "skill_coverage": _coverage_summary(results),
+        "general_coverage": _general_coverage(results),
         "crashes": [{"seed": r["seed"], "generals": r["generals"],
                      "error": r["error"], "traceback": r["traceback"],
                      "context": r["step_context"]} for r in crashes],
@@ -286,6 +335,9 @@ def main(argv=None):
           f"STEP_LIMIT={len(limits)} LOOP={len(loops)}  耗时={elapsed}s")
     print(f"技能触发覆盖：{coverage['triggered_skills']}/{coverage['known_skills']}"
           f"（{coverage['coverage_pct']}%），未触发 {coverage['missing_count']} 个")
+    gc = _general_coverage(results)
+    print(f"武将覆盖：{gc['covered_generals']}/{gc['known_generals']}"
+          f"（{gc['coverage_pct']}%），未上场 {gc['missing_count']} 个")
     skips = sum(len(r.get("skips") or []) for r in results)
     defects = sum(r.get("defects", 0) for r in results)
     print(f"技能跳过诊断：{skips} 次；引擎缺陷：{defects} 次")

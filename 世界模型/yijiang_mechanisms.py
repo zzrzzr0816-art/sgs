@@ -999,6 +999,8 @@ def zhanjue_after(rt, w, ctx, sid, node):
     view = ((event.payload or {}).get('card_view') or {})
     if view.get('source_skill') != ZHANJUE_SID:
         return
+    if not w.players[owner].alive:
+        return
     state = _zhanjue_state(w, owner)
     damaged = [pid for pid in state.get('damaged', [])
                if pid in w.players and w.players[pid].alive]
