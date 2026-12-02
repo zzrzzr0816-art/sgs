@@ -65,3 +65,17 @@ def test_shadow_seen_flag():
     audit = BindingAudit()
     audit.observe(turn=1, phase='PLAY', world_bound=True, shadow=True)
     assert audit.snapshot()['shadow_seen'] is True
+
+def test_actor_transition_splits_turns_and_detects_skips():
+    audit = BindingAudit()
+    for phase in PHASE_ORDER:
+        audit.observe(phase=phase, actor=1, world_bound=True)
+    for phase in ('PREPARE', 'JUDGE', 'PLAY'):
+        audit.observe(phase=phase, actor=2, world_bound=True)
+    snapshot = audit.snapshot()
+    assert snapshot['turns_total'] == 2
+    assert snapshot['turns']['1']['complete'] is True
+    assert snapshot['turns']['2']['complete'] is False
+    skipped = snapshot['skipped_phases']
+    assert skipped and skipped[0]['from'] == 'JUDGE'
+    assert 'DRAW' in skipped[0]['missing']

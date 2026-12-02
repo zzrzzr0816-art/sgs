@@ -377,19 +377,60 @@ class ScreenWorker:
     def _observe_binding_audit(self, frame):
         """每帧喂一次绑定/阶段完整性审计（只读摘要，不改变决策）。"""
         situation = frame.get('situation') or {}
-        timing = situation.get('timing') or {}
+        timing = dict(situation.get('timing') or {})
         world = self.world_session.world
+        phase_obj = situation.get('phase')
+        if not timing.get('current_phase'):
+            if isinstance(phase_obj, dict) and phase_obj.get('code'):
+                timing['current_phase'] = phase_obj['code']
+            elif isinstance(phase_obj, str):
+                timing['current_phase'] = phase_obj
+        if timing.get('actor_seat') is None and situation.get('actor'):
+            timing['actor_seat'] = self.world_session._seat_number_of_world_player(
+                self.world_session.seat_map.get(situation['actor']))
+        if timing.get('actor_seat') is None and world is not None:
+            context_turn = (getattr(self.world_session.snapshot, 'context', None)
+                            or {}).get('turn') or {}
+            value = context_turn.get('value') if isinstance(context_turn, dict) else None
+            if isinstance(value, int):
+                timing['actor_seat'] = value
+            elif isinstance(value, str):
+                timing['actor_seat'] = \
+                    self.world_session._seat_number_of_world_player(value)
+        if timing.get('round') is None and isinstance(situation.get('round'), int):
+            timing['round'] = situation['round']
+        # situation 没有时机时，用世界快照上下文兜底；用“行动者切换”切分回合。
+        if not timing.get('current_phase') and world is not None:
+            context = getattr(self.world_session.snapshot, 'context', None) or {}
+            phase_fact = context.get('phase') or {}
+            turn_fact = context.get('turn') or {}
+            if phase_fact.get('status') == 'CONFIRMED':
+                timing['current_phase'] = phase_fact.get('value')
+            if isinstance(turn_fact.get('value'), int):
+                timing['actor_seat'] = turn_fact.get('value')
+        audit_actor = timing.get('actor_seat')
+        if audit_actor is None and timing.get('current_turn_player'):
+            audit_actor = self.world_session._seat_number_of_world_player(
+                timing['current_turn_player'])
+        if not hasattr(self, '_audit_turn_id'):
+            self._audit_turn_id = 0
+            self._audit_last_actor = None
+        if audit_actor is not None and audit_actor != self._audit_last_actor:
+            self._audit_turn_id += 1
+            self._audit_last_actor = audit_actor
+        if isinstance(timing.get('round'), int) and audit_actor is not None:
+            timing['audit_turn'] = f"{timing['round']}:{audit_actor}"
+        else:
+            timing['audit_turn'] = getattr(self, '_audit_turn_id', None)
         constraints = getattr(self, 'constraint_report', None) or {}
         reconcile = frame.get('reconcile_issues') or ()
         reconcile_pending = sum(
             1 for issue in reconcile
             if str((issue or {}).get('status')) == 'RECONCILE_PENDING')
-        turn = None
-        if timing.get('round') is not None:
-            turn = f"{timing.get('round')}:{timing.get('current_turn_player')}"
         shadow = os.environ.get('SGS_ENGINE', '0') not in ('0', '', None)
         self.binding_audit.observe(
-            turn=turn, phase=timing.get('current_phase'),
+            turn=timing.get('audit_turn'), phase=timing.get('current_phase'),
+            actor=audit_actor,
             world_bound=world is not None,
             constraints_ok=constraints.get('status') != 'CONFLICT',
             stage=frame.get('stage'),
@@ -398,6 +439,34 @@ class ScreenWorker:
             shadow=shadow,
             reason=(frame.get('world_session') or {}).get('reason') or '')
         frame['binding_audit'] = self.binding_audit.snapshot()
+
+    def _self_general_ocr_async(self, image):
+        """后台线程跑 SELF 名牌 OCR：识别慢时也绝不阻塞帧循环/心跳。"""
+        state = getattr(self, '_self_ocr_state', None)
+        if state is None:
+            state = {'thread': None, 'result': None, 'started_at': 0.0}
+            self._self_ocr_state = state
+        if state.get('result'):
+            return state['result']
+        thread = state.get('thread')
+        if thread is not None and thread.is_alive():
+            return None
+        if time.monotonic() - float(state.get('started_at') or 0.0) < 3.0:
+            return None
+        state['started_at'] = time.monotonic()
+        snapshot = image.copy()
+
+        def run():
+            try:
+                from sgs_core.vision.seat_labels import read_self_general_ocr
+                state['result'] = read_self_general_ocr(snapshot, prefer='rapid')
+            except Exception:
+                state['result'] = None
+
+        thread = threading.Thread(target=run, daemon=True)
+        state['thread'] = thread
+        thread.start()
+        return None
 
     def _seat_anchor_map(self, frame):
         """角色座位号 → 屏幕头像锚点（用于指向线端点归属）。
@@ -519,6 +588,8 @@ class ScreenWorker:
         self.own_general = None
         self.self_name_at = 0.0
         self.self_name_tries = 0
+        self._self_ocr_state = {'thread': None, 'result': None,
+                                'started_at': 0.0}
 
     def _maybe_reset_new_match(self, frame):
         """人机连续多局：画面上≥3个座位武将已确认且与已建世界武将全不相同 → 视为新对局。"""
@@ -1464,11 +1535,19 @@ class ScreenWorker:
                 frame['board'][role].update(fields)
             # 座位号直读：“N号位”写在每个头像姓名条下方；own_seat 以 SELF 的“一号位”为准。
             try:
-                from sgs_core.vision.seat_labels import read_seat_labels, read_self_general
+                from sgs_core.vision.seat_labels import (read_seat_labels,
+                                                           read_self_general,
+                                                           read_self_general_ocr)
                 seat_rows = _slow('seat_labels', 1.0, lambda: read_seat_labels(image))
                 frame['seat_labels'] = seat_rows
                 self_general = _slow('self_general', 1.5,
                                      lambda: read_self_general(image))
+                if not (self_general or {}).get('general_name'):
+                    # 竖排名牌模板匹配失败时用后台 OCR 兜底（只认唯一显示名，
+                    # 线程化避免拖慢帧循环导致监督器心跳超时）。
+                    ocr_general = self._self_general_ocr_async(image)
+                    if (ocr_general or {}).get('general_name'):
+                        self_general = ocr_general
                 if self_general:
                     frame['self_general'] = self_general
                     if not self.own_general and self_general.get('general_name'):
@@ -1477,7 +1556,8 @@ class ScreenWorker:
                         'general_name': self_general.get('general_name'),
                         'variant_prefix': self_general.get('variant_prefix'),
                         'display_name': self_general.get('display_name'),
-                        'general_source': 'SEAT_LABEL_VARIANT'}
+                        'general_source': self_general.get('source')
+                        or 'SEAT_LABEL_VARIANT'}
                     if self_general.get('general_id'):
                         self_update['general_id'] = self_general['general_id']
                     frame['board'].setdefault('SELF', {}).update(self_update)

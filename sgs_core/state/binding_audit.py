@@ -38,10 +38,12 @@ class BindingAudit:
         self.last_turn = None
         self.last_phase = None
         self.last_reason = ''
+        self._actor = None
+        self._turn_counter = 0
 
     def observe(self, *, turn=None, phase=None, world_bound=False,
                 constraints_ok=True, stage=None, target_hints=0,
-                reconcile_pending=0, shadow=False, reason=''):
+                reconcile_pending=0, shadow=False, reason='', actor=None):
         """喂入一帧摘要；turn/phase 为 None 表示当前帧不可判定（保留缺口）。"""
         self.frames += 1
         if world_bound and constraints_ok:
@@ -59,6 +61,16 @@ class BindingAudit:
             turn_no = None if turn is None else str(turn)
         except (TypeError, ValueError):
             turn_no = None
+        # 用“行动者切换”切分回合：识别层给的 round 可能缺失/滞后，
+        # 但一名角色开始行动是可靠的回合边界。
+        if actor is not None:
+            actor_key = str(actor)
+            if self._actor is None:
+                self._turn_counter = max(1, self._turn_counter)
+            elif actor_key != self._actor:
+                self._turn_counter += 1
+            self._actor = actor_key
+            turn_no = self._turn_counter
         phase_no = _norm_phase(phase)
         if phase_no is None:
             return

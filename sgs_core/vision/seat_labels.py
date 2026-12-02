@@ -284,6 +284,94 @@ def _prefix_for_band(image, roi, location, template_shape):
     return None
 
 
+def _match_self_name_texts(texts):
+    """在 OCR 文本里找唯一武将显示名；多字优先，允许“基础名”但要求整词。"""
+    import re
+    names = _names_to_templates()
+    compact = [re.sub(r'[^0-9A-Za-z\u4e00-\u9fff]', '', str(text))
+               for text in texts]
+    compact = [text for text in compact if len(text) >= 2]
+    for text in sorted(compact, key=len, reverse=True):
+        matches = [name for name in names if name and name in text]
+        if not matches:
+            matches = [name for name in names
+                       if text in name and len(text) >= 2]
+        if not matches:
+            continue
+        best = max(matches, key=len)
+        templates = names.get(best) or ()
+        general_id = templates[0] if len(templates) == 1 else None
+        return {'display_name': best, 'general_name': best,
+                'variant_prefix': None, 'general_id': general_id,
+                'general_candidates': list(templates),
+                'source': 'SELF_NAME_OCR', 'confidence': 0.6,
+                'reason': 'OCR_NAME_MATCH', 'ocr_text': text}
+    return None
+
+
+def read_self_general_ocr(image, prefer='local'):
+    """OCR 兜底读取 SELF 竖排名牌（模板匹配失败时用）。
+
+    自己的名牌是竖排小字，部分皮肤/武将模板匹配不到；这里对名牌区域做
+    “原图 + 旋转 90°”多方向 OCR，再按“显示名（含神/界/谋/极/SP/志前缀）”
+    匹配到武将模板。只返回唯一匹配，避免猜错身份。
+
+    优先使用 Windows 本机 OCR（单次 10-30ms，不拖慢帧循环）；RapidOCR
+    仅在显式设置 SGS_OCR_RAPID=1 时作为调试兜底（引擎加载较慢）。
+    """
+    if image is None or getattr(image, 'shape', None) is None:
+        return None
+    try:
+        import cv2
+        if image.shape[:2] != (788, 431):
+            return None
+        from .local_ocr import recognize_regions
+    except Exception:
+        return None
+    import os
+    regions = ((295, 585, 365, 720), (285, 570, 380, 740), (300, 590, 352, 705))
+    texts = []
+    use_rapid = prefer == 'rapid' or os.environ.get('SGS_OCR_RAPID', '0') != '0'
+    rapid = None
+    if use_rapid:
+        try:
+            from .rapid_text import read_texts as rapid
+        except Exception:
+            rapid = None
+    for x1, y1, x2, y2 in regions:
+        crop = image[y1:y2, x1:x2]
+        if crop.size == 0:
+            continue
+        for rotation in (None, cv2.ROTATE_90_CLOCKWISE,
+                         cv2.ROTATE_90_COUNTERCLOCKWISE):
+            sample = crop if rotation is None else cv2.rotate(crop, rotation)
+            sample = cv2.resize(sample, None, fx=2.4, fy=2.4,
+                                interpolation=cv2.INTER_CUBIC)
+            if rapid is not None:
+                try:
+                    texts.extend(str(row.get('text') or '')
+                                 for row in rapid(sample))
+                except Exception:
+                    pass
+                continue
+            try:
+                height, width = sample.shape[:2]
+                rows = recognize_regions(sample, {'self_name': {
+                    'rect': [0, 0, width, height]}})
+            except Exception:
+                continue
+            row = rows.get('self_name') or {}
+            compact = str(row.get('compact_text') or '')
+            if compact:
+                texts.append(compact)
+            for line in row.get('lines') or ():
+                text = ''.join(str(word.get('text') or '')
+                               for word in line.get('words') or ())
+                if text:
+                    texts.append(text)
+    return _match_self_name_texts(texts)
+
+
 def read_self_general(image):
     """Read the SELF name strip: display name, base name, variant prefix, id."""
     if image is None or (image.ndim == 3 and image.shape[:2] != (788, 431)) or \

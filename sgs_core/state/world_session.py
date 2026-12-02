@@ -169,10 +169,32 @@ class WorldSession:
         ledger = self.observations
         situation = frame.get('situation') or {}
         timing = situation.get('timing') or {}
-        turn = timing.get('round')
+        turn = timing.get('round') or situation.get('round')
         world_player = timing.get('current_turn_player')
         actor_seat = self._seat_number_of_world_player(world_player)
         phase = timing.get('current_phase')
+        if phase is None:
+            phase_obj = situation.get('phase')
+            if isinstance(phase_obj, Mapping):
+                phase = phase_obj.get('code')
+            elif isinstance(phase_obj, str):
+                phase = phase_obj
+        if actor_seat is None and situation.get('actor'):
+            actor_seat = self._seat_number_of_world_player(
+                self.seat_map.get(situation['actor']))
+        # situation 未给出时机时，回退到稳定快照的上下文事实（世界绑定后可用）。
+        context = getattr(self.snapshot, 'context', None) or {}
+        if actor_seat is None:
+            turn_fact = context.get('turn') or {}
+            value = turn_fact.get('value') if isinstance(turn_fact, Mapping) else None
+            if isinstance(value, int):
+                actor_seat = value
+            elif isinstance(value, str):
+                actor_seat = self._seat_number_of_world_player(value)
+        if not phase:
+            phase_fact = context.get('phase') or {}
+            if phase_fact.get('status') == 'CONFIRMED':
+                phase = phase_fact.get('value')
         if turn is not None and actor_seat is not None:
             ledger.record(
                 'turn_start', actor_seat=actor_seat,
@@ -180,7 +202,7 @@ class WorldSession:
                                    {'round': turn, 'player': world_player},
                                    0.8)],
                 status=FACT_CONFIRMED, confidence=0.8)
-        if phase and actor_seat is not None:
+        if phase:
             ledger.record(
                 'phase_start', actor_seat=actor_seat,
                 card={'phase': str(phase)},
@@ -250,7 +272,14 @@ class WorldSession:
                 ledger.reconcile_zone(
                     'DRAW_PILE', engine_count=engine, screen_count=deck_count,
                     evidence={'source': EVIDENCE_ZONE_COUNT})
-        return ledger.to_dict()
+        result = ledger.to_dict()
+        result['timing'] = {'actor_seat': actor_seat, 'phase': phase,
+                            'turn': turn,
+                            'situation_keys': sorted(situation.keys())
+                            if isinstance(situation, Mapping) else [],
+                            'context_keys': sorted(context.keys())
+                            if isinstance(context, Mapping) else []}
+        return result
 
     def trace(self, card_id):
         return self.observations.trace(card_id) if self.observations else {
