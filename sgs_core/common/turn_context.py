@@ -58,6 +58,60 @@ def _active_border(hsv):
     return None
 
 
+PHASE_WORDS=(('准备阶段','PREPARE'),('判定阶段','JUDGE'),('摸牌阶段','DRAW'),
+            ('出牌阶段','PLAY'),('弃牌阶段','DISCARD'),('结束阶段','FINISH'))
+_OCR_PHASE_CACHE={}
+
+
+def _phase_from_text(text):
+    compact=''.join(str(text or '').split())
+    for word,phase in PHASE_WORDS:
+        if word in compact:
+            return phase
+    return None
+
+
+def _phase_from_ocr(image,role,now=None):
+    """阶段横幅模板匹配失败时，用本机离线 OCR 读琥珀色阶段文字。
+
+    结果按角色短缓存（0.6s），避免每帧重复 OCR 拖慢帧循环。
+    """
+    if role not in TURN_BANDS:
+        return None
+    import time
+    now=time.monotonic() if now is None else now
+    cached=_OCR_PHASE_CACHE.get(role)
+    if cached and now-cached[0]<0.6:
+        return cached[1]
+    phase=None
+    try:
+        from sgs_core.vision.local_ocr import recognize_regions
+        x,y,x2,y2=TURN_BANDS[role]
+        pad=6
+        x=max(0,x-pad);y=max(0,y-pad)
+        x2=min(image.shape[1],x2+pad);y2=min(image.shape[0],y2+pad)
+        crop=image[y:y2,x:x2]
+        if crop.size:
+            scale=3.0
+            sample=cv2.resize(crop,None,fx=scale,fy=scale,
+                              interpolation=cv2.INTER_CUBIC)
+            height,width=sample.shape[:2]
+            rows=recognize_regions(sample,{'phase':{'rect':[0,0,width,height]}})
+            row=rows.get('phase') or {}
+            texts=[row.get('compact_text') or '']
+            for line in row.get('lines') or ():
+                texts.append(''.join(str(word.get('text') or '')
+                                     for word in line.get('words') or ()))
+            for text in texts:
+                phase=_phase_from_text(text)
+                if phase:
+                    break
+    except Exception:
+        phase=None
+    _OCR_PHASE_CACHE[role]=(now,phase)
+    return phase
+
+
 def read_turn_context(image,gray,hsv,frame,read_text):
     texts=read_text(image,gray,ROUND_REGION)
     raw=texts.get('round_label','')
@@ -69,6 +123,13 @@ def read_turn_context(image,gray,hsv,frame,read_text):
     phase=banner_phase if banner_role==role else None
     evidence=('VISIBLE_ACTIVE_BORDER' if border_role else
               'VISIBLE_PHASE_BANNER' if banner_role else None)
+    if phase is None and role is not None and role!='SELF':
+        # 模板没匹配上时用离线 OCR 读角色下方的琥珀色阶段文字。
+        ocr_phase=_phase_from_ocr(image,role)
+        if ocr_phase:
+            phase=ocr_phase
+            evidence = ('VISIBLE_PHASE_OCR' if not evidence
+                        else evidence + "+OCR")
     labels={row['label_zh'] for row in frame.get('controls',())}
     ocr=frame.get('ocr_extra') or {}
     prompt=' '.join((frame.get('prompt') or '',ocr.get('play_prompt') or ''))
