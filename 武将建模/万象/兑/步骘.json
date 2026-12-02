@@ -1,11 +1,151 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "万象/兑/步骘",
-  "general_id": "myriad.步骘",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"myriad.步骘.skill_1","name":"弘德","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"AFTER_CARD_MOVE"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"AFTER_CARD_MOVE","optional":true,"when":{"op":"HONGDE_READY","args":[{"ref":"owner"}]},"effects":[{"op":"HONGDE"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"AFTER_CARD_MOVE"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"myriad.步骘.skill_2","name":"定叛","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"}],"optional":true,"priority":0,"executable_ir":{"active":true,"limit":2,"limit_scope":"PHASE","target":{"other":false,"requires_cards":true,"card_zones":["EQUIPMENT"]},"effects":[{"op":"DINGPAN"}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW","SELECTED_TARGETS_LIVING"],"bindings":{"target":["target"],"effects":["effects"]},"usage_limit":{"count":2,"scope":"PHASE"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "万象/兑/步骘",
+ "general_id": "myriad.步骘",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "myriad.步骘.skill_1",
+   "name": "弘德",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "AFTER_CARD_MOVE"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "AFTER_CARD_MOVE",
+      "optional": true,
+      "when": {
+       "op": "HONGDE_READY",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "HONGDE"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "AFTER_CARD_MOVE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  },
+  {
+   "skill_id": "myriad.步骘.skill_2",
+   "name": "定叛",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "active": true,
+    "limit": 2,
+    "limit_scope": "PHASE",
+    "target": {
+     "other": false,
+     "requires_cards": true,
+     "card_zones": [
+      "EQUIPMENT"
+     ]
+    },
+    "effects": [
+     {
+      "op": "DINGPAN"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "SELECTED_TARGETS_LIVING"
+     ],
+     "bindings": {
+      "target": [
+       "target"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 2,
+      "scope": "PHASE"
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

@@ -1,183 +1,183 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "万象/巽/诸葛果",
-  "general_id": "myriad.诸葛果",
-  "display_name": "诸葛果",
-  "package": "万象",
-  "category": "巽",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "万象/巽/诸葛果",
+ "general_id": "myriad.诸葛果",
+ "display_name": "诸葛果",
+ "package": "万象",
+ "category": "巽",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "female",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "万象",
+   "sub": "巽",
+   "name": "诸葛果",
+   "hp": 3,
+   "max": 3,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "万象",
-      "sub": "巽",
-      "name": "诸葛果",
-      "hp": 3,
-      "max": 3,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/万象/巽/诸葛果.txt",
-    "sha256": "14b5162d15fcb487cf71b64626455f8ed67cf7fc08620030aa589f1bbd912e7a",
-    "raw_text": "诸葛果\r\n\r\n【祈禳】 祈禳[qí ráng]，当装备牌置入你的装备区后，你可以从牌堆里随机获得一张锦囊牌。你本回合使用以此法获得的非延时锦囊牌时，可额外选择1个目标。\r\n【羽化】 锁定技，弃牌阶段内，你的锦囊牌和装备牌不计入你的手牌数。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/万象/巽/诸葛果.txt",
+  "sha256": "14b5162d15fcb487cf71b64626455f8ed67cf7fc08620030aa589f1bbd912e7a",
+  "raw_text": "诸葛果\r\n\r\n【祈禳】 祈禳[qí ráng]，当装备牌置入你的装备区后，你可以从牌堆里随机获得一张锦囊牌。你本回合使用以此法获得的非延时锦囊牌时，可额外选择1个目标。\r\n【羽化】 锁定技，弃牌阶段内，你的锦囊牌和装备牌不计入你的手牌数。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "myriad.诸葛果.skill_1",
+   "name": "祈禳",
+   "source_text": "祈禳[qí ráng]，当装备牌置入你的装备区后，你可以从牌堆里随机获得一张锦囊牌。你本回合使用以此法获得的非延时锦囊牌时，可额外选择1个目标。",
+   "evidence": [
     {
-      "skill_id": "myriad.诸葛果.skill_1",
-      "name": "祈禳",
-      "source_text": "祈禳[qí ráng]，当装备牌置入你的装备区后，你可以从牌堆里随机获得一张锦囊牌。你本回合使用以此法获得的非延时锦囊牌时，可额外选择1个目标。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/万象/巽/诸葛果.txt",
-          "source_sha256": "14b5162d15fcb487cf71b64626455f8ed67cf7fc08620030aa589f1bbd912e7a",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "listeners": [
-          {
-            "stage": "AFTER_EQUIP",
-            "optional": true,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.target"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "XUN_QIRANG_READY",
-                  "args": [
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "XUN_QIRANG"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "AFTER_EQUIP"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "AFTER_EQUIP"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "myriad.诸葛果.skill_2",
-      "name": "羽化",
-      "source_text": "锁定技，弃牌阶段内，你的锦囊牌和装备牌不计入你的手牌数。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/万象/巽/诸葛果.txt",
-          "source_sha256": "14b5162d15fcb487cf71b64626455f8ed67cf7fc08620030aa589f1bbd912e7a",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "queries": [
-          {
-            "property": "hand_limit_exempt_categories",
-            "value": [
-              "锦囊牌",
-              "装备牌"
-            ]
-          }
-        ]
-      },
-      "activation_type": "PASSIVE_MODIFIER",
-      "timing": [
-        {
-          "event": "RULE_QUERY"
-        }
-      ],
-      "optional": false,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "hand_limit_exempt_categories"
-          },
-          "ir_path": [
-            "queries",
-            0
-          ],
-          "optional": false
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/万象/巽/诸葛果.txt",
+     "source_sha256": "14b5162d15fcb487cf71b64626455f8ed67cf7fc08620030aa589f1bbd912e7a",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "AFTER_EQUIP",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.target"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "XUN_QIRANG_READY",
+         "args": [
+          {
+           "ref": "owner"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "XUN_QIRANG"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "AFTER_EQUIP"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "AFTER_EQUIP"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "myriad.诸葛果.skill_2",
+   "name": "羽化",
+   "source_text": "锁定技，弃牌阶段内，你的锦囊牌和装备牌不计入你的手牌数。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/万象/巽/诸葛果.txt",
+     "source_sha256": "14b5162d15fcb487cf71b64626455f8ed67cf7fc08620030aa589f1bbd912e7a",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "queries": [
+     {
+      "property": "hand_limit_exempt_categories",
+      "value": [
+       "锦囊牌",
+       "装备牌"
+      ]
+     }
+    ]
+   },
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "RULE_QUERY"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "hand_limit_exempt_categories"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

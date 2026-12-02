@@ -144,6 +144,71 @@ def inject(world, rng):
         pass
 
 
+def apply_preset(world, gid, attempt):
+    """开局长局前布置有利状态：发牌、装备、标记、压血/空手等预设。"""
+    others = [p for p in world.seat_order if p != gid]
+    deck = list(world.zones[("DRAW_PILE", None, None)])
+    rng = random.Random(attempt * 131 + 17)
+
+    def draw_to(pid, count):
+        for _ in range(count):
+            pile = list(world.zones[("DRAW_PILE", None, None)])
+            if not pile:
+                return
+            try:
+                world.command("move_cards", uids=[pile[0]], zone="HAND",
+                              owner=pid)
+            except Exception:
+                return
+
+    for pid in world.seat_order:
+        draw_to(pid, 6)
+    equip_cards = []
+    for pid in world.seat_order:
+        hand = list(world.cards_in(pid, "手牌"))
+        for uid in hand:
+            cat = world.effective(uid, "category", pid)
+            if cat in ("武器", "防具", "坐骑（-1）", "坐骑（+1）"):
+                try:
+                    world.command("equip", player=pid, uid=uid)
+                except Exception:
+                    pass
+                break
+    marks = ["权", "橘", "拥怀", "忍", "梦", "烈", "魂", "义", "略", "储",
+             "珠", "奇", "逆", "品", "冕", "博", "奕", "龙", "虎", "豹",
+             "军", "功", "粮", "州", "贤", "兵", "乐", "怒", "暴", "道",
+             "势", "威", "望", "名", "残"]
+    for name in marks:
+        world.players[gid].character.marks[name] = 3
+    if attempt % 4 == 0:
+        for pid in world.seat_order:
+            world.players[pid].hp = min(world.players[pid].hp,
+                                        max(1, world.players[pid].max_hp - 1))
+    elif attempt % 4 == 1:
+        # 空手 + 半血：触发空城/失去装备类
+        for pid in world.seat_order:
+            hand = list(world.cards_in(pid, "手牌"))
+            if hand:
+                try:
+                    world.command("move_cards", uids=hand,
+                                  zone="DISCARD_PILE", owner=None)
+                except Exception:
+                    pass
+    elif attempt % 4 == 2:
+        # 失去装备
+        for pid in world.seat_order:
+            slots = list(world.players[pid].equipment_slots.values())
+            if slots:
+                try:
+                    world.command("move_cards", uids=[rng.choice(slots)],
+                                  zone="DISCARD_PILE", owner=None)
+                except Exception:
+                    pass
+    else:
+        for pid in others:
+            world.players[pid].hp = 1
+
+
 def run_general(gid, missing, pool, rng, attempts, steps):
     covered = set()
     hits = []
@@ -155,8 +220,18 @@ def run_general(gid, missing, pool, rng, attempts, steps):
         rng.shuffle(lineup)
         try:
             world = GameWorld(lineup, seed=rng.randrange(1, 10**9))
+            world.command("start_match")
         except Exception:
             continue
+        template = gid
+        try:
+            pid = next((p for p in world.seat_order
+                        if getattr(world.players[p].character, "template_id", None)
+                        == template), world.seat_order[0])
+            world._directed_pid = pid
+            apply_preset(world, pid, attempt)
+        except Exception:
+            pass
         for step in range(steps):
             if world.match_state.get("ended"):
                 break

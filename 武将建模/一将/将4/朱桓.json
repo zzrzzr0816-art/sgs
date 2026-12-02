@@ -1,11 +1,372 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "一将/将4/朱桓",
-  "general_id": "annual.朱桓",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"annual.朱桓.skill_1","name":"奋励","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PHASE_START_DRAW"},{"event":"PHASE_START_PLAY"},{"event":"PHASE_START_DISCARD"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"PHASE_START_DRAW","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"GE","args":[{"op":"HAND_COUNT","args":[{"ref":"owner"}]},{"op":"MAX_HAND_COUNT"}]}]},"effects":[{"op":"FENLI_SKIP"}]},{"stage":"PHASE_START_PLAY","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"GE","args":[{"op":"HP","args":[{"ref":"owner"}]},{"op":"MAX_HP_ALL"}]}]},"effects":[{"op":"FENLI_SKIP"}]},{"stage":"PHASE_START_DISCARD","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"GT","args":[{"op":"EQUIPMENT_COUNT","args":[{"ref":"owner"}]},0]},{"op":"GE","args":[{"op":"EQUIPMENT_COUNT","args":[{"ref":"owner"}]},{"op":"MAX_EQUIPMENT_COUNT"}]}]},"effects":[{"op":"FENLI_SKIP"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_DRAW"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_PLAY"},"ir_path":["listeners",1],"optional":true,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}},{"branch_id":"B02","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_DISCARD"},"ir_path":["listeners",2],"optional":true,"bindings":{"when":["listeners",2,"when"],"effects":["listeners",2,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"annual.朱桓.skill_2","name":"平寇","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"TURN_END"},{"event":"TURN_START"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"TURN_END","optional":true,"when":{"op":"EQ","args":[{"ref":"owner"},{"ref":"world.turn_state.actor"}]},"effects":[{"op":"PINGKOU_ARM"}]},{"stage":"TURN_START","optional":false,"persistent_rule":true,"when":{"op":"LIVING","args":[{"ref":"owner"}]},"effects":[{"op":"PINGKOU_BASE"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"TURN_END"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"TURN_START"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "一将/将4/朱桓",
+ "general_id": "annual.朱桓",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "annual.朱桓.skill_1",
+   "name": "奋励",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_DRAW"
+    },
+    {
+     "event": "PHASE_START_PLAY"
+    },
+    {
+     "event": "PHASE_START_DISCARD"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "PHASE_START_DRAW",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "GE",
+         "args": [
+          {
+           "op": "HAND_COUNT",
+           "args": [
+            {
+             "ref": "owner"
+            }
+           ]
+          },
+          {
+           "op": "MAX_HAND_COUNT"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "FENLI_SKIP"
+       }
+      ]
+     },
+     {
+      "stage": "PHASE_START_PLAY",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "GE",
+         "args": [
+          {
+           "op": "HP",
+           "args": [
+            {
+             "ref": "owner"
+            }
+           ]
+          },
+          {
+           "op": "MAX_HP_ALL"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "FENLI_SKIP"
+       }
+      ]
+     },
+     {
+      "stage": "PHASE_START_DISCARD",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "GT",
+         "args": [
+          {
+           "op": "EQUIPMENT_COUNT",
+           "args": [
+            {
+             "ref": "owner"
+            }
+           ]
+          },
+          0
+         ]
+        },
+        {
+         "op": "GE",
+         "args": [
+          {
+           "op": "EQUIPMENT_COUNT",
+           "args": [
+            {
+             "ref": "owner"
+            }
+           ]
+          },
+          {
+           "op": "MAX_EQUIPMENT_COUNT"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "FENLI_SKIP"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_DRAW"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_PLAY"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_DISCARD"
+     },
+     "ir_path": [
+      "listeners",
+      2
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       2,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       2,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  },
+  {
+   "skill_id": "annual.朱桓.skill_2",
+   "name": "平寇",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "TURN_END"
+    },
+    {
+     "event": "TURN_START"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "TURN_END",
+      "optional": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "owner"
+        },
+        {
+         "ref": "world.turn_state.actor"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "PINGKOU_ARM"
+       }
+      ]
+     },
+     {
+      "stage": "TURN_START",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "LIVING",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "PINGKOU_BASE"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "TURN_END"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "TURN_START"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

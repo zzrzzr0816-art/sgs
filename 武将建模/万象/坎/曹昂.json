@@ -1,10 +1,83 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "万象/坎/曹昂",
-  "general_id": "myriad.曹昂",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"myriad.曹昂.skill_1","name":"慷忾","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"TARGET_CONFIRMED"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"TARGET_CONFIRMED","optional":true,"when":{"op":"KANGKAI_READY","args":[{"ref":"owner"}]},"effects":[{"op":"KANGKAI"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"TARGET_CONFIRMED"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "万象/坎/曹昂",
+ "general_id": "myriad.曹昂",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "myriad.曹昂.skill_1",
+   "name": "慷忾",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "TARGET_CONFIRMED"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "TARGET_CONFIRMED",
+      "optional": true,
+      "when": {
+       "op": "KANGKAI_READY",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "KANGKAI"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "TARGET_CONFIRMED"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

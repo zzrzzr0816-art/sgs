@@ -1,349 +1,349 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "万象/兑/司马师",
-  "general_id": "myriad.司马师",
-  "display_name": "司马师",
-  "package": "万象",
-  "category": "兑",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 4,
-    "max_hp": 4,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "死士",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "万象/兑/司马师",
+ "general_id": "myriad.司马师",
+ "display_name": "司马师",
+ "package": "万象",
+ "category": "兑",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "死士",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "万象",
+   "sub": "兑",
+   "name": "司马师",
+   "hp": 4,
+   "max": 4,
+   "armor": 0,
+   "marks": "死士",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "万象",
-      "sub": "兑",
-      "name": "司马师",
-      "hp": 4,
-      "max": 4,
-      "armor": 0,
-      "marks": "死士",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/万象/兑/司马师.txt",
-    "sha256": "05674858f55355b291c9961dd07f9618659ee87b7e75369ec5785016cf9050df",
-    "raw_text": "司马师\r\n\r\n【景略】 出牌阶段限一次，若场上没有“死士”牌，则你可以观看一名角色的手牌，标记其中的一张牌作为“死士”。当“死士”牌被该角色使用时，你令之无效；当“死士”牌非因使用而进入弃牌堆时，或其回合结束后“死士”牌在其区域内，你展示并获得之。\r\n【败移】 限定技，出牌阶段，若场上存在已受伤的角色，你可以指定两名其他角色，令二者交换座次。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/万象/兑/司马师.txt",
+  "sha256": "05674858f55355b291c9961dd07f9618659ee87b7e75369ec5785016cf9050df",
+  "raw_text": "司马师\r\n\r\n【景略】 出牌阶段限一次，若场上没有“死士”牌，则你可以观看一名角色的手牌，标记其中的一张牌作为“死士”。当“死士”牌被该角色使用时，你令之无效；当“死士”牌非因使用而进入弃牌堆时，或其回合结束后“死士”牌在其区域内，你展示并获得之。\r\n【败移】 限定技，出牌阶段，若场上存在已受伤的角色，你可以指定两名其他角色，令二者交换座次。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "myriad.司马师.skill_1",
+   "name": "景略",
+   "source_text": "出牌阶段限一次，若场上没有“死士”牌，则你可以观看一名角色的手牌，标记其中的一张牌作为“死士”。当“死士”牌被该角色使用时，你令之无效；当“死士”牌非因使用而进入弃牌堆时，或其回合结束后“死士”牌在其区域内，你展示并获得之。",
+   "evidence": [
     {
-      "skill_id": "myriad.司马师.skill_1",
-      "name": "景略",
-      "source_text": "出牌阶段限一次，若场上没有“死士”牌，则你可以观看一名角色的手牌，标记其中的一张牌作为“死士”。当“死士”牌被该角色使用时，你令之无效；当“死士”牌非因使用而进入弃牌堆时，或其回合结束后“死士”牌在其区域内，你展示并获得之。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/万象/兑/司马师.txt",
-          "source_sha256": "05674858f55355b291c9961dd07f9618659ee87b7e75369ec5785016cf9050df",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "active": true,
-        "limit": 1,
-        "limit_scope": "PHASE",
-        "condition": {
-          "op": "AND",
-          "args": [
-            {
-              "op": "JINGLUE_NONE",
-              "args": [
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            {
-              "op": "LIVING_WITH_HAND",
-              "args": []
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "JINGLUE"
-          }
-        ],
-        "listeners": [
-          {
-            "stage": "CARD_USING",
-            "optional": false,
-            "when": {
-              "op": "JINGLUE_USE",
-              "args": [
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "JINGLUE_NEGATE"
-              }
-            ]
-          },
-          {
-            "stage": "AFTER_CARD_MOVE",
-            "optional": false,
-            "when": {
-              "op": "JINGLUE_DISCARD",
-              "args": [
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "JINGLUE_GAIN"
-              }
-            ]
-          },
-          {
-            "stage": "TURN_END",
-            "optional": false,
-            "when": {
-              "op": "JINGLUE_TURN_END",
-              "args": [
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "JINGLUE_GAIN"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "ACTIVE",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        },
-        {
-          "event": "CARD_USING"
-        },
-        {
-          "event": "AFTER_CARD_MOVE"
-        },
-        {
-          "event": "TURN_END"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "ACTIVE",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "guards": [
-            "OWNER_ALIVE",
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW"
-          ],
-          "bindings": {
-            "condition": [
-              "condition"
-            ],
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 1,
-            "scope": "PHASE"
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "CARD_USING"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B02",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "AFTER_CARD_MOVE"
-          },
-          "ir_path": [
-            "listeners",
-            1
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              1,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              1,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B03",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "TURN_END"
-          },
-          "ir_path": [
-            "listeners",
-            2
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              2,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              2,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "myriad.司马师.skill_2",
-      "name": "败移",
-      "source_text": "限定技，出牌阶段，若场上存在已受伤的角色，你可以指定两名其他角色，令二者交换座次。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/万象/兑/司马师.txt",
-          "source_sha256": "05674858f55355b291c9961dd07f9618659ee87b7e75369ec5785016cf9050df",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "active": true,
-        "limited": true,
-        "limit": 1,
-        "limit_scope": "MATCH",
-        "condition": {
-          "op": "ANY_WOUNDED_LIVING",
-          "args": []
-        },
-        "target": {
-          "count": 2,
-          "other": true
-        },
-        "effects": [
-          {
-            "op": "SWAP_SEATS",
-            "players": {
-              "ref": "args.target"
-            }
-          }
-        ]
-      },
-      "activation_type": "LIMITED",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "rule_notes": [
-        "出牌阶段限定技，整局只能发动一次；须存在存活受伤角色，交换两名其他存活角色的座次。",
-        "只交换当前座位，身份/队伍/血量/手牌/装备/武将不交换；距离和按当前座位的轮转更新。"
-      ],
-      "rule_notes_binding": {
-        "program_sha256": "c694e68fcaff145016cf3240825b9ac27935cf04689026db584081a766a54296",
-        "notes_sha256": "0778f73582bf883a1493c589a1b1cd0dc9ad181f7a544daabdfcf060405d5d58"
-      },
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "LIMITED",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "guards": [
-            "OWNER_ALIVE",
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW",
-            "SELECTED_TARGETS_LIVING"
-          ],
-          "bindings": {
-            "condition": [
-              "condition"
-            ],
-            "target": [
-              "target"
-            ],
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 1,
-            "scope": "MATCH"
-          }
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/万象/兑/司马师.txt",
+     "source_sha256": "05674858f55355b291c9961dd07f9618659ee87b7e75369ec5785016cf9050df",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "active": true,
+    "limit": 1,
+    "limit_scope": "PHASE",
+    "condition": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "JINGLUE_NONE",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "LIVING_WITH_HAND",
+       "args": []
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "JINGLUE"
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "CARD_USING",
+      "optional": false,
+      "when": {
+       "op": "JINGLUE_USE",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "JINGLUE_NEGATE"
+       }
+      ]
+     },
+     {
+      "stage": "AFTER_CARD_MOVE",
+      "optional": false,
+      "when": {
+       "op": "JINGLUE_DISCARD",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "JINGLUE_GAIN"
+       }
+      ]
+     },
+     {
+      "stage": "TURN_END",
+      "optional": false,
+      "when": {
+       "op": "JINGLUE_TURN_END",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "JINGLUE_GAIN"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "CARD_USING"
+    },
+    {
+     "event": "AFTER_CARD_MOVE"
+    },
+    {
+     "event": "TURN_END"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW"
+     ],
+     "bindings": {
+      "condition": [
+       "condition"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "PHASE"
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CARD_USING"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_CARD_MOVE"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B03",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "TURN_END"
+     },
+     "ir_path": [
+      "listeners",
+      2
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       2,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       2,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "myriad.司马师.skill_2",
+   "name": "败移",
+   "source_text": "限定技，出牌阶段，若场上存在已受伤的角色，你可以指定两名其他角色，令二者交换座次。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/万象/兑/司马师.txt",
+     "source_sha256": "05674858f55355b291c9961dd07f9618659ee87b7e75369ec5785016cf9050df",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "active": true,
+    "limited": true,
+    "limit": 1,
+    "limit_scope": "MATCH",
+    "condition": {
+     "op": "ANY_WOUNDED_LIVING",
+     "args": []
+    },
+    "target": {
+     "count": 2,
+     "other": true
+    },
+    "effects": [
+     {
+      "op": "SWAP_SEATS",
+      "players": {
+       "ref": "args.target"
+      }
+     }
+    ]
+   },
+   "activation_type": "LIMITED",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "rule_notes": [
+    "出牌阶段限定技，整局只能发动一次；须存在存活受伤角色，交换两名其他存活角色的座次。",
+    "只交换当前座位，身份/队伍/血量/手牌/装备/武将不交换；距离和按当前座位的轮转更新。"
+   ],
+   "rule_notes_binding": {
+    "program_sha256": "c694e68fcaff145016cf3240825b9ac27935cf04689026db584081a766a54296",
+    "notes_sha256": "0778f73582bf883a1493c589a1b1cd0dc9ad181f7a544daabdfcf060405d5d58"
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "LIMITED",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "SELECTED_TARGETS_LIVING"
+     ],
+     "bindings": {
+      "condition": [
+       "condition"
+      ],
+      "target": [
+       "target"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "MATCH"
+     }
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

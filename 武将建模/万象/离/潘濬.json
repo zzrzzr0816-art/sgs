@@ -1,11 +1,146 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "万象/离/潘濬",
-  "general_id": "myriad.潘濬",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"myriad.潘濬.skill_1","name":"观微","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PHASE_END_PLAY"}],"optional":true,"priority":0,"executable_ir":{"stage":"PHASE_END_PLAY","optional":true,"limit":1,"limit_scope":"TURN","when":{"op":"LI_GUANWEI_READY","args":[{"ref":"owner"}]},"effects":[{"op":"LI_GUANWEI"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_END_PLAY"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]},"usage_limit":{"count":1,"scope":"TURN","increment":"ON_ACCEPTED_ACTIVATION"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"myriad.潘濬.skill_2","name":"公清","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"DAMAGE_RECEIVING"}],"optional":false,"priority":0,"executable_ir":{"listeners":[{"stage":"DAMAGE_RECEIVING","optional":false,"when":{"op":"LI_GONGQING_READY","args":[{"ref":"owner"}]},"effects":[{"op":"LI_GONGQING"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"DAMAGE_RECEIVING"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "万象/离/潘濬",
+ "general_id": "myriad.潘濬",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "myriad.潘濬.skill_1",
+   "name": "观微",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_END_PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "PHASE_END_PLAY",
+    "optional": true,
+    "limit": 1,
+    "limit_scope": "TURN",
+    "when": {
+     "op": "LI_GUANWEI_READY",
+     "args": [
+      {
+       "ref": "owner"
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "LI_GUANWEI"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_END_PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "TURN",
+      "increment": "ON_ACCEPTED_ACTIVATION"
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  },
+  {
+   "skill_id": "myriad.潘濬.skill_2",
+   "name": "公清",
+   "status": "EXECUTABLE",
+   "skill_class": "LOCKED",
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "DAMAGE_RECEIVING"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "DAMAGE_RECEIVING",
+      "optional": false,
+      "when": {
+       "op": "LI_GONGQING_READY",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "LI_GONGQING"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "DAMAGE_RECEIVING"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

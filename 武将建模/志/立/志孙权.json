@@ -1,18 +1,352 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "志/立/志孙权",
-  "general_id": "annual.志孙权",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 4,
-    "max_hp": 4,
-    "initial_armor": 0,
-    "gender": null,
-    "faction": null
+ "schema_version": "runtime-character/1.0",
+ "template_id": "志/立/志孙权",
+ "general_id": "annual.志孙权",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "annual.志孙权.skill_1",
+   "name": "承帆",
+   "status": "EXECUTABLE",
+   "skill_class": "LOCKED",
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "RULE_QUERY"
+    },
+    {
+     "event": "DRAW_MODIFY"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "DRAW_MODIFY",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.target"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.payload.reason"
+          },
+          "phase_draw"
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "CHENGFAN"
+       }
+      ]
+     }
+    ],
+    "queries": [
+     {
+      "property": "slash_limit",
+      "operation": "SET",
+      "value": null
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "DRAW_MODIFY"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "slash_limit"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "SKILL_PAYOFF_RESOURCE",
+      "selector": {
+       "zones": [
+        "HAND"
+       ],
+       "names": [
+        "杀",
+        "火杀",
+        "雷杀"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "queries",
+       0
+      ],
+      "conditions": [
+       "LEGAL_SLASH_TARGET_EXISTS"
+      ]
+     }
+    ]
+   }
   },
-  "skills": [
-    {"skill_id":"annual.志孙权.skill_1","name":"承帆","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"RULE_QUERY"},{"event":"DRAW_MODIFY"}],"optional":false,"priority":0,"executable_ir":{"listeners":[{"stage":"DRAW_MODIFY","optional":false,"persistent_rule":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"event.payload.reason"},"phase_draw"]}]},"effects":[{"op":"CHENGFAN"}]}],"queries":[{"property":"slash_limit","operation":"SET","value":null}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"DRAW_MODIFY"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"slash_limit"},"ir_path":["queries",0],"optional":false}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"SKILL_PAYOFF_RESOURCE","selector":{"zones":["HAND"],"names":["杀","火杀","雷杀"]},"mandatory":false,"ir_path":["queries",0],"conditions":["LEGAL_SLASH_TARGET_EXISTS"]}]}},
-    {"skill_id":"annual.志孙权.skill_2","name":"镇舷","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"}],"optional":true,"priority":0,"executable_ir":{"active":true,"limit":3,"limit_scope":"PHASE","cards":{"zones":["HAND","EQUIPMENT"],"min":1,"max":1},"effects":[{"op":"ZHENXIAN"}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW"],"bindings":{"cards":["cards"],"effects":["effects"]},"usage_limit":{"count":3,"scope":"PHASE"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"ACTIVE_SELECTION","selector":{"zones":["HAND","EQUIPMENT"],"min":1,"max":1},"mandatory":true,"ir_path":["cards"]}]}},
-    {"skill_id":"annual.志孙权.skill_3","name":"犁海","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"PHASE_END_PLAY"},{"event":"PHASE_START_DISCARD"}],"optional":false,"priority":0,"executable_ir":{"listeners":[{"stage":"PHASE_END_PLAY","optional":false,"persistent_rule":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"LIHAI"},{"op":"LIHAI_MARK"}]},{"stage":"PHASE_START_DISCARD","optional":false,"persistent_rule":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"LIHAI_SKIP"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"PHASE_END_PLAY"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"PHASE_START_DISCARD"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+  {
+   "skill_id": "annual.志孙权.skill_2",
+   "name": "镇舷",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "active": true,
+    "limit": 3,
+    "limit_scope": "PHASE",
+    "cards": {
+     "zones": [
+      "HAND",
+      "EQUIPMENT"
+     ],
+     "min": 1,
+     "max": 1
+    },
+    "effects": [
+     {
+      "op": "ZHENXIAN"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW"
+     ],
+     "bindings": {
+      "cards": [
+       "cards"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 3,
+      "scope": "PHASE"
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "ACTIVE_SELECTION",
+      "selector": {
+       "zones": [
+        "HAND",
+        "EQUIPMENT"
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "mandatory": true,
+      "ir_path": [
+       "cards"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "annual.志孙权.skill_3",
+   "name": "犁海",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "PHASE_END_PLAY"
+    },
+    {
+     "event": "PHASE_START_DISCARD"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "PHASE_END_PLAY",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "LIHAI"
+       },
+       {
+        "op": "LIHAI_MARK"
+       }
+      ]
+     },
+     {
+      "stage": "PHASE_START_DISCARD",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "LIHAI_SKIP"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "PHASE_END_PLAY"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "PHASE_START_DISCARD"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

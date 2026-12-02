@@ -1,383 +1,383 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "万象/乾/霍峻",
-  "general_id": "myriad.霍峻",
-  "display_name": "霍峻",
-  "package": "万象",
-  "category": "乾",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 4,
-    "max_hp": 4,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "万象/乾/霍峻",
+ "general_id": "myriad.霍峻",
+ "display_name": "霍峻",
+ "package": "万象",
+ "category": "乾",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "万象",
+   "sub": "乾",
+   "name": "霍峻",
+   "hp": 4,
+   "max": 4,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "万象",
-      "sub": "乾",
-      "name": "霍峻",
-      "hp": 4,
-      "max": 4,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/万象/乾/霍峻.txt",
-    "sha256": "774b44b97c99748e3cf7c092d398b155357239e9225b83cb32248651d8d1272e",
-    "raw_text": "霍峻\r\n\r\n【伺怠】 限定技，出牌阶段，你可将手牌中的所有基本牌当做一张无次数限制的普通【杀】使用，若这些基本牌中有：【酒】，此【杀】造成伤害时伤害+1；【桃】，此【杀】造成伤害后受伤角色扣减1点体力上限；【闪】，此【杀】指定目标后，其需要弃置一张基本牌方可响应。\r\n【竭御】 结束阶段，你可从弃牌堆中随机获得【杀】【闪】【桃】【酒】其中X个牌名的牌各一张，（X为3-你上次发动竭御后至本阶段，你成为其他角色使用伤害类卡牌目标的次数，且X至少为1）。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/万象/乾/霍峻.txt",
+  "sha256": "774b44b97c99748e3cf7c092d398b155357239e9225b83cb32248651d8d1272e",
+  "raw_text": "霍峻\r\n\r\n【伺怠】 限定技，出牌阶段，你可将手牌中的所有基本牌当做一张无次数限制的普通【杀】使用，若这些基本牌中有：【酒】，此【杀】造成伤害时伤害+1；【桃】，此【杀】造成伤害后受伤角色扣减1点体力上限；【闪】，此【杀】指定目标后，其需要弃置一张基本牌方可响应。\r\n【竭御】 结束阶段，你可从弃牌堆中随机获得【杀】【闪】【桃】【酒】其中X个牌名的牌各一张，（X为3-你上次发动竭御后至本阶段，你成为其他角色使用伤害类卡牌目标的次数，且X至少为1）。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "myriad.霍峻.skill_1",
+   "name": "伺怠",
+   "source_text": "限定技，出牌阶段，你可将手牌中的所有基本牌当做一张无次数限制的普通【杀】使用，若这些基本牌中有：【酒】，此【杀】造成伤害时伤害+1；【桃】，此【杀】造成伤害后受伤角色扣减1点体力上限；【闪】，此【杀】指定目标后，其需要弃置一张基本牌方可响应。",
+   "evidence": [
     {
-      "skill_id": "myriad.霍峻.skill_1",
-      "name": "伺怠",
-      "source_text": "限定技，出牌阶段，你可将手牌中的所有基本牌当做一张无次数限制的普通【杀】使用，若这些基本牌中有：【酒】，此【杀】造成伤害时伤害+1；【桃】，此【杀】造成伤害后受伤角色扣减1点体力上限；【闪】，此【杀】指定目标后，其需要弃置一张基本牌方可响应。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/万象/乾/霍峻.txt",
-          "source_sha256": "774b44b97c99748e3cf7c092d398b155357239e9225b83cb32248651d8d1272e",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "active": true,
-        "limited": true,
-        "limit": 1,
-        "limit_scope": "MATCH",
-        "condition": {
-          "op": "SIDAI_READY",
-          "args": [
-            {
-              "ref": "owner"
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "SIDAI"
-          }
-        ],
-        "listeners": [
-          {
-            "stage": "AFTER_DAMAGE",
-            "optional": false,
-            "when": {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "SIDAI_MAXHP"
-              }
-            ]
-          },
-          {
-            "stage": "RESPONSE_WINDOW_OPEN",
-            "optional": false,
-            "when": {
-              "op": "ALWAYS",
-              "args": []
-            },
-            "effects": [
-              {
-                "op": "SIDAI_COST"
-              }
-            ]
-          },
-          {
-            "stage": "CARD_USE_END",
-            "optional": false,
-            "when": {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "SIDAI_CLEAR"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "LIMITED",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        },
-        {
-          "event": "AFTER_DAMAGE"
-        },
-        {
-          "event": "RESPONSE_WINDOW_OPEN"
-        },
-        {
-          "event": "CARD_USE_END"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "LIMITED",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "guards": [
-            "OWNER_ALIVE",
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW"
-          ],
-          "bindings": {
-            "condition": [
-              "condition"
-            ],
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 1,
-            "scope": "MATCH"
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "AFTER_DAMAGE"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B02",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "RESPONSE_WINDOW_OPEN"
-          },
-          "ir_path": [
-            "listeners",
-            1
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              1,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              1,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B03",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "CARD_USE_END"
-          },
-          "ir_path": [
-            "listeners",
-            2
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              2,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              2,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "myriad.霍峻.skill_2",
-      "name": "竭御",
-      "source_text": "结束阶段，你可从弃牌堆中随机获得【杀】【闪】【桃】【酒】其中X个牌名的牌各一张，（X为3-你上次发动竭御后至本阶段，你成为其他角色使用伤害类卡牌目标的次数，且X至少为1）。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/万象/乾/霍峻.txt",
-          "source_sha256": "774b44b97c99748e3cf7c092d398b155357239e9225b83cb32248651d8d1272e",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "PHASE_START_FINISH",
-        "optional": true,
-        "when": {
-          "op": "EQ",
-          "args": [
-            {
-              "ref": "event.source"
-            },
-            {
-              "ref": "owner"
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "JIEYU"
-          }
-        ],
-        "listeners": [
-          {
-            "stage": "TARGET_CONFIRMED",
-            "optional": false,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.target"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "NE",
-                  "args": [
-                    {
-                      "ref": "event.source"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "JIEYU_HIT"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "PHASE_START_FINISH"
-        },
-        {
-          "event": "TARGET_CONFIRMED"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "PHASE_START_FINISH"
-          },
-          "ir_path": [],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "TARGET_CONFIRMED"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/万象/乾/霍峻.txt",
+     "source_sha256": "774b44b97c99748e3cf7c092d398b155357239e9225b83cb32248651d8d1272e",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "active": true,
+    "limited": true,
+    "limit": 1,
+    "limit_scope": "MATCH",
+    "condition": {
+     "op": "SIDAI_READY",
+     "args": [
+      {
+       "ref": "owner"
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "SIDAI"
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "AFTER_DAMAGE",
+      "optional": false,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "SIDAI_MAXHP"
+       }
+      ]
+     },
+     {
+      "stage": "RESPONSE_WINDOW_OPEN",
+      "optional": false,
+      "when": {
+       "op": "ALWAYS",
+       "args": []
+      },
+      "effects": [
+       {
+        "op": "SIDAI_COST"
+       }
+      ]
+     },
+     {
+      "stage": "CARD_USE_END",
+      "optional": false,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "SIDAI_CLEAR"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "LIMITED",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "AFTER_DAMAGE"
+    },
+    {
+     "event": "RESPONSE_WINDOW_OPEN"
+    },
+    {
+     "event": "CARD_USE_END"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "LIMITED",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW"
+     ],
+     "bindings": {
+      "condition": [
+       "condition"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "MATCH"
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_DAMAGE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "RESPONSE_WINDOW_OPEN"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B03",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CARD_USE_END"
+     },
+     "ir_path": [
+      "listeners",
+      2
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       2,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       2,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "myriad.霍峻.skill_2",
+   "name": "竭御",
+   "source_text": "结束阶段，你可从弃牌堆中随机获得【杀】【闪】【桃】【酒】其中X个牌名的牌各一张，（X为3-你上次发动竭御后至本阶段，你成为其他角色使用伤害类卡牌目标的次数，且X至少为1）。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/万象/乾/霍峻.txt",
+     "source_sha256": "774b44b97c99748e3cf7c092d398b155357239e9225b83cb32248651d8d1272e",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "PHASE_START_FINISH",
+    "optional": true,
+    "when": {
+     "op": "EQ",
+     "args": [
+      {
+       "ref": "event.source"
+      },
+      {
+       "ref": "owner"
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "JIEYU"
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "TARGET_CONFIRMED",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.target"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "NE",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "JIEYU_HIT"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_FINISH"
+    },
+    {
+     "event": "TARGET_CONFIRMED"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_FINISH"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "TARGET_CONFIRMED"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

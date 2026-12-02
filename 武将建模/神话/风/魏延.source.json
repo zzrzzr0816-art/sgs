@@ -1,162 +1,162 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "神话/风/魏延",
-  "general_id": "myth.魏延",
-  "display_name": "魏延",
-  "package": "神话",
-  "category": "风",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 4,
-    "max_hp": 4,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "神话/风/魏延",
+ "general_id": "myth.魏延",
+ "display_name": "魏延",
+ "package": "神话",
+ "category": "风",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "神话",
+   "sub": "风",
+   "name": "魏延",
+   "hp": 4,
+   "max": 4,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "神话",
-      "sub": "风",
-      "name": "魏延",
-      "hp": 4,
-      "max": 4,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/神话/风/魏延.txt",
-    "sha256": "b4decb6e11ed5639f4e13de4dd4a834e5b4c4eb6e0718f68f3cfa198627129c1",
-    "raw_text": "魏延\r\n\r\n【狂骨】 锁定技，当你对距离1以内的一名角色造成1点伤害后，你回复1点体力并摸1张牌。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/神话/风/魏延.txt",
+  "sha256": "b4decb6e11ed5639f4e13de4dd4a834e5b4c4eb6e0718f68f3cfa198627129c1",
+  "raw_text": "魏延\r\n\r\n【狂骨】 锁定技，当你对距离1以内的一名角色造成1点伤害后，你回复1点体力并摸1张牌。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "myth.魏延.skill_1",
+   "name": "狂骨",
+   "source_text": "锁定技，当你对距离1以内的一名角色造成1点伤害后，你回复1点体力并摸1张牌。",
+   "evidence": [
     {
-      "skill_id": "myth.魏延.skill_1",
-      "name": "狂骨",
-      "source_text": "锁定技，当你对距离1以内的一名角色造成1点伤害后，你回复1点体力并摸1张牌。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/神话/风/魏延.txt",
-          "source_sha256": "b4decb6e11ed5639f4e13de4dd4a834e5b4c4eb6e0718f68f3cfa198627129c1",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "AFTER_DAMAGE",
-        "optional": false,
-        "when": {
-          "op": "AND",
-          "args": [
-            {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            {
-              "op": "DISTANCE_LE",
-              "args": [
-                {
-                  "ref": "owner"
-                },
-                {
-                  "ref": "event.target"
-                },
-                1
-              ]
-            },
-            {
-              "op": "GT",
-              "args": [
-                {
-                  "ref": "event.payload.final_amount"
-                },
-                0
-              ]
-            }
-          ]
-        },
-        "repeat": {
-          "ref": "event.payload.final_amount"
-        },
-        "effects": [
-          {
-            "op": "RECOVER",
-            "target": {
-              "ref": "owner"
-            },
-            "amount": 1
-          },
-          {
-            "op": "DRAW",
-            "player": {
-              "ref": "owner"
-            },
-            "count": 1
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_MANDATORY",
-      "timing": [
-        {
-          "event": "AFTER_DAMAGE"
-        }
-      ],
-      "optional": false,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "AFTER_DAMAGE"
-          },
-          "ir_path": [],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "repeat": [
-              "repeat"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": [],
-      "rule_notes": [
-        "距离按存活座次环计算，自身距离为0，因此对自己造成的伤害也计入“距离1以内”。",
-        "按最终伤害点数逐点触发：一次2点伤害回复2点体力并摸2张牌。",
-        "目标因本次伤害进入濒死或死亡时，仍按座次环计算距离，不因目标已不在存活集合而漏触发。"
-      ],
-      "rule_notes_binding": {
-        "program_sha256": "ca6586d2d0f3d98d23a28ca32faf450d8274727a1b73dbfdc767e673500289f4",
-        "notes_sha256": "a4b8880f6a9a2ea4084ddd6670658a4a122619baa69d52498802b5caa167e558"
-      }
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/神话/风/魏延.txt",
+     "source_sha256": "b4decb6e11ed5639f4e13de4dd4a834e5b4c4eb6e0718f68f3cfa198627129c1",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "AFTER_DAMAGE",
+    "optional": false,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "DISTANCE_LE",
+       "args": [
+        {
+         "ref": "owner"
+        },
+        {
+         "ref": "event.target"
+        },
+        1
+       ]
+      },
+      {
+       "op": "GT",
+       "args": [
+        {
+         "ref": "event.payload.final_amount"
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "repeat": {
+     "ref": "event.payload.final_amount"
+    },
+    "effects": [
+     {
+      "op": "RECOVER",
+      "target": {
+       "ref": "owner"
+      },
+      "amount": 1
+     },
+     {
+      "op": "DRAW",
+      "player": {
+       "ref": "owner"
+      },
+      "count": 1
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_MANDATORY",
+   "timing": [
+    {
+     "event": "AFTER_DAMAGE"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_DAMAGE"
+     },
+     "ir_path": [],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "repeat": [
+       "repeat"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "rule_notes": [
+    "距离按存活座次环计算，自身距离为0，因此对自己造成的伤害也计入“距离1以内”。",
+    "按最终伤害点数逐点触发：一次2点伤害回复2点体力并摸2张牌。",
+    "目标因本次伤害进入濒死或死亡时，仍按座次环计算距离，不因目标已不在存活集合而漏触发。"
+   ],
+   "rule_notes_binding": {
+    "program_sha256": "ca6586d2d0f3d98d23a28ca32faf450d8274727a1b73dbfdc767e673500289f4",
+    "notes_sha256": "a4b8880f6a9a2ea4084ddd6670658a4a122619baa69d52498802b5caa167e558"
+   }
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

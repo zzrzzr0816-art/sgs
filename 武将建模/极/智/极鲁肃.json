@@ -1,11 +1,221 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "极/智/极鲁肃",
-  "general_id": "ji.鲁肃",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"ji.鲁肃.skill_1","name":"虑远","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"AFTER_CARD_MOVE"}],"optional":true,"priority":0,"executable_ir":{"stage":"AFTER_CARD_MOVE","optional":true,"limit":1,"limit_scope":"TURN","when":{"op":"SUPPORT_FIRST_OUTSIDE_DRAW_GAIN","args":[]},"effects":[{"op":"SUPPORT_FIND_DEFENCE","names":["杀","闪"]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"AFTER_CARD_MOVE"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]},"usage_limit":{"count":1,"scope":"TURN","increment":"ON_ACCEPTED_ACTIVATION"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"GAIN_CARD","selector":{"zones":["DRAW_PILE"],"names":["杀","闪"]},"ir_path":["effects",0],"conditions":["FIRST_OUTSIDE_OWN_DRAW_GAIN_THIS_TURN","NO_PREVIOUSLY_GRANTED_CARD_IN_RECIPIENT_HAND","PERSISTENT_UID_TAG"],"mandatory":false}]}},
-    {"skill_id":"ji.鲁肃.skill_2","name":"合纵","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"}],"optional":true,"priority":0,"executable_ir":{"active":true,"target":{"other":false},"support_modes":{"modes":["SLASH","RECAST_DODGES"],"scope":"PHASE","limit":1,"slash_names":["杀","火杀","雷杀"],"recast_names":["闪"],"physical_only":true,"ignore_distance":true,"ignore_limit":true,"count_exempt":true},"effects":[{"op":"SUPPORT_COMMAND_CARD"},{"op":"SUPPORT_OPTIONAL_LOSS_DRAW","count":1}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW","SELECTED_TARGETS_LIVING"],"bindings":{"target":["target"],"effects":["effects"]},"usage_limit":{"count":null,"scope":null}}],"resolution_links":[{"ir_path":["effects",0],"flow":"REQUESTED_CARD_USE"}],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"SKILL_PAYOFF_RESOURCE","selector":{"names":["杀","火杀","雷杀","闪"],"zones":["HAND"]},"ir_path":["effects",0],"conditions":["PHYSICAL_UNTRANSFORMED_SLASH_OR_RECAST_ALL_DODGES","TARGET_OWNS_CHOICE","PER_MODE_PHASE_QUOTA"],"mandatory":false}]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "极/智/极鲁肃",
+ "general_id": "ji.鲁肃",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "ji.鲁肃.skill_1",
+   "name": "虑远",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "AFTER_CARD_MOVE"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "AFTER_CARD_MOVE",
+    "optional": true,
+    "limit": 1,
+    "limit_scope": "TURN",
+    "when": {
+     "op": "SUPPORT_FIRST_OUTSIDE_DRAW_GAIN",
+     "args": []
+    },
+    "effects": [
+     {
+      "op": "SUPPORT_FIND_DEFENCE",
+      "names": [
+       "杀",
+       "闪"
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "AFTER_CARD_MOVE"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "TURN",
+      "increment": "ON_ACCEPTED_ACTIVATION"
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "GAIN_CARD",
+      "selector": {
+       "zones": [
+        "DRAW_PILE"
+       ],
+       "names": [
+        "杀",
+        "闪"
+       ]
+      },
+      "ir_path": [
+       "effects",
+       0
+      ],
+      "conditions": [
+       "FIRST_OUTSIDE_OWN_DRAW_GAIN_THIS_TURN",
+       "NO_PREVIOUSLY_GRANTED_CARD_IN_RECIPIENT_HAND",
+       "PERSISTENT_UID_TAG"
+      ],
+      "mandatory": false
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "ji.鲁肃.skill_2",
+   "name": "合纵",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "active": true,
+    "target": {
+     "other": false
+    },
+    "support_modes": {
+     "modes": [
+      "SLASH",
+      "RECAST_DODGES"
+     ],
+     "scope": "PHASE",
+     "limit": 1,
+     "slash_names": [
+      "杀",
+      "火杀",
+      "雷杀"
+     ],
+     "recast_names": [
+      "闪"
+     ],
+     "physical_only": true,
+     "ignore_distance": true,
+     "ignore_limit": true,
+     "count_exempt": true
+    },
+    "effects": [
+     {
+      "op": "SUPPORT_COMMAND_CARD"
+     },
+     {
+      "op": "SUPPORT_OPTIONAL_LOSS_DRAW",
+      "count": 1
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "SELECTED_TARGETS_LIVING"
+     ],
+     "bindings": {
+      "target": [
+       "target"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": null,
+      "scope": null
+     }
+    }
+   ],
+   "resolution_links": [
+    {
+     "ir_path": [
+      "effects",
+      0
+     ],
+     "flow": "REQUESTED_CARD_USE"
+    }
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "SKILL_PAYOFF_RESOURCE",
+      "selector": {
+       "names": [
+        "杀",
+        "火杀",
+        "雷杀",
+        "闪"
+       ],
+       "zones": [
+        "HAND"
+       ]
+      },
+      "ir_path": [
+       "effects",
+       0
+      ],
+      "conditions": [
+       "PHYSICAL_UNTRANSFORMED_SLASH_OR_RECAST_ALL_DODGES",
+       "TARGET_OWNS_CHOICE",
+       "PER_MODE_PHASE_QUOTA"
+      ],
+      "mandatory": false
+     }
+    ]
+   }
+  }
+ ]
 }

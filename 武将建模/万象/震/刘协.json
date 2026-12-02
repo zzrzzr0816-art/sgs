@@ -1,11 +1,192 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "万象/震/刘协",
-  "general_id": "myriad.刘协",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"myriad.刘协.skill_1","name":"天命","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"TARGET_CONFIRMED"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"TARGET_CONFIRMED","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},{"op":"IN","args":[{"ref":"event.payload.card_view.name"},["杀","火杀","雷杀"]]}]},"effects":[{"op":"TIANMING"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"TARGET_CONFIRMED"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_CARD","selector":{"names":["杀","火杀","雷杀"]},"mandatory":false,"ir_path":["listeners",0,"when","args",1],"event_actor_role":"SELF_TARGET","resource_direction":"INCOMING_EVENT_CARD","conditions":["MATCH_SKILL_EVENT_AND_OWNER"]}]}},
-    {"skill_id":"myriad.刘协.skill_2","name":"密诏","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"}],"optional":true,"priority":0,"executable_ir":{"active":true,"limit":1,"limit_scope":"PHASE","target":{"other":true},"effects":[{"op":"MIZHAO"}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW","SELECTED_TARGETS_LIVING"],"bindings":{"target":["target"],"effects":["effects"]},"usage_limit":{"count":1,"scope":"PHASE"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "万象/震/刘协",
+ "general_id": "myriad.刘协",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "myriad.刘协.skill_1",
+   "name": "天命",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "TARGET_CONFIRMED"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "TARGET_CONFIRMED",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.target"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "IN",
+         "args": [
+          {
+           "ref": "event.payload.card_view.name"
+          },
+          [
+           "杀",
+           "火杀",
+           "雷杀"
+          ]
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "TIANMING"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "TARGET_CONFIRMED"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "TRIGGER_CARD",
+      "selector": {
+       "names": [
+        "杀",
+        "火杀",
+        "雷杀"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "listeners",
+       0,
+       "when",
+       "args",
+       1
+      ],
+      "event_actor_role": "SELF_TARGET",
+      "resource_direction": "INCOMING_EVENT_CARD",
+      "conditions": [
+       "MATCH_SKILL_EVENT_AND_OWNER"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "myriad.刘协.skill_2",
+   "name": "密诏",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "active": true,
+    "limit": 1,
+    "limit_scope": "PHASE",
+    "target": {
+     "other": true
+    },
+    "effects": [
+     {
+      "op": "MIZHAO"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "SELECTED_TARGETS_LIVING"
+     ],
+     "bindings": {
+      "target": [
+       "target"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "PHASE"
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

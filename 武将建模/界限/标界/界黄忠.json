@@ -1,10 +1,147 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "界限/标界/界黄忠",
-  "general_id": "boundary.界黄忠",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"boundary.界黄忠.skill_1","name":"烈弓","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"RULE_QUERY"},{"event":"TARGET_CONFIRMED"},{"event":"TURN_END"}],"optional":false,"priority":0,"executable_ir":{"listeners":[{"stage":"TARGET_CONFIRMED","optional":false,"when":{"op":"USED_CARD_IS_SLASH"},"effects":[{"op":"LIEGONG_MARK"}]},{"stage":"TURN_END","optional":false,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"LIEGONG_RESTORE"}]}],"queries":[{"property":"slash_rank_distance","value":true}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"TARGET_CONFIRMED"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"TURN_END"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}},{"branch_id":"B02","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"slash_rank_distance"},"ir_path":["queries",0],"optional":false}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "界限/标界/界黄忠",
+ "general_id": "boundary.界黄忠",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "boundary.界黄忠.skill_1",
+   "name": "烈弓",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "RULE_QUERY"
+    },
+    {
+     "event": "TARGET_CONFIRMED"
+    },
+    {
+     "event": "TURN_END"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "TARGET_CONFIRMED",
+      "optional": false,
+      "when": {
+       "op": "USED_CARD_IS_SLASH"
+      },
+      "effects": [
+       {
+        "op": "LIEGONG_MARK"
+       }
+      ]
+     },
+     {
+      "stage": "TURN_END",
+      "optional": false,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "LIEGONG_RESTORE"
+       }
+      ]
+     }
+    ],
+    "queries": [
+     {
+      "property": "slash_rank_distance",
+      "value": true
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "TARGET_CONFIRMED"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "TURN_END"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "slash_rank_distance"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

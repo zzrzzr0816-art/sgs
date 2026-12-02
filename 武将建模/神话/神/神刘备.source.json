@@ -1,532 +1,532 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "神话/神/神刘备",
-  "general_id": "myth.神刘备",
-  "display_name": "神刘备",
-  "package": "神话",
-  "category": "神",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 6,
-    "max_hp": 6,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "神话/神/神刘备",
+ "general_id": "myth.神刘备",
+ "display_name": "神刘备",
+ "package": "神话",
+ "category": "神",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 6,
+  "max_hp": 6,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "神话",
+   "sub": "神",
+   "name": "神刘备",
+   "hp": 6,
+   "max": 6,
+   "armor": 0,
+   "marks": "",
+   "note": "6/6格式显示，开局6血上限6"
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "神话",
-      "sub": "神",
-      "name": "神刘备",
-      "hp": 6,
-      "max": 6,
-      "armor": 0,
-      "marks": "",
-      "note": "6/6格式显示，开局6血上限6"
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/神话/神/神刘备.txt",
-    "sha256": "0f7f5a8eebec6891e67d20a671dd7882fb4adb8a22e6db92ef81328c7425c51f",
-    "raw_text": "神刘备\r\n\r\n【龙怒】 锁定技，出牌阶段开始时，你选择1项执行：1.失去1点体力并摸两张牌，然后本回合你的红色手牌均视为火【杀】且无距离限制；2.减1点体力上限，然后本回合你的黑色手牌均视为雷【杀】且无次数限制。\r\n【结营】 锁定技，你始终处于连环状态，且受到属性伤害时摸一张牌；处于连环状态的角色手牌上限+2；结束阶段，你选择一名其他角色进入连环状态。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/神话/神/神刘备.txt",
+  "sha256": "0f7f5a8eebec6891e67d20a671dd7882fb4adb8a22e6db92ef81328c7425c51f",
+  "raw_text": "神刘备\r\n\r\n【龙怒】 锁定技，出牌阶段开始时，你选择1项执行：1.失去1点体力并摸两张牌，然后本回合你的红色手牌均视为火【杀】且无距离限制；2.减1点体力上限，然后本回合你的黑色手牌均视为雷【杀】且无次数限制。\r\n【结营】 锁定技，你始终处于连环状态，且受到属性伤害时摸一张牌；处于连环状态的角色手牌上限+2；结束阶段，你选择一名其他角色进入连环状态。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "myth.神刘备.skill_1",
+   "name": "龙怒",
+   "source_text": "锁定技，出牌阶段开始时，你选择1项执行：1.失去1点体力并摸两张牌，然后本回合你的红色手牌均视为火【杀】且无距离限制；2.减1点体力上限，然后本回合你的黑色手牌均视为雷【杀】且无次数限制。",
+   "evidence": [
     {
-      "skill_id": "myth.神刘备.skill_1",
-      "name": "龙怒",
-      "source_text": "锁定技，出牌阶段开始时，你选择1项执行：1.失去1点体力并摸两张牌，然后本回合你的红色手牌均视为火【杀】且无距离限制；2.减1点体力上限，然后本回合你的黑色手牌均视为雷【杀】且无次数限制。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/神话/神/神刘备.txt",
-          "source_sha256": "0f7f5a8eebec6891e67d20a671dd7882fb4adb8a22e6db92ef81328c7425c51f",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "conversion": {
-          "zones": [
-            "HAND"
-          ],
-          "count": 1,
-          "color_outputs": {
-            "red": "火杀",
-            "black": "雷杀"
-          },
-          "outputs": [
-            "火杀",
-            "雷杀"
-          ],
-          "active_outputs": [
-            "火杀",
-            "雷杀"
-          ],
-          "category": "基本牌",
-          "attribute_policy": {
-            "suit_policy": "INHERIT_SINGLE",
-            "rank_policy": "UNRESOLVED",
-            "color_policy": "MATERIAL_COLOR_AGREEMENT"
-          },
-          "conversion_enabled_when": {
-            "op": "LONGNU_ACTIVE"
-          }
-        },
-        "queries": [
-          {
-            "property": "slash_distance_unlimited",
-            "value": true,
-            "when": {
-              "op": "LONGNU_MODE_ONE"
-            }
-          },
-          {
-            "property": "slash_limit",
-            "operation": "SET",
-            "value": null,
-            "when": {
-              "op": "LONGNU_MODE_TWO"
-            }
-          }
-        ],
-        "stage": "PHASE_START_PLAY",
-        "optional": false,
-        "when": {
-          "op": "EQ",
-          "args": [
-            {
-              "ref": "event.source"
-            },
-            {
-              "ref": "owner"
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "LONGNU"
-          }
-        ]
-      },
-      "activation_type": "TRANSFORMATION",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        },
-        {
-          "event": "PHASE_START_PLAY"
-        },
-        {
-          "event": "RULE_QUERY"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRANSFORMATION",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [
-            "conversion"
-          ],
-          "optional": true,
-          "outputs": [
-            "火杀",
-            "雷杀"
-          ],
-          "guards": [
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW",
-            "NORMAL_CARD_USE_VALIDATION"
-          ]
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "PHASE_START_PLAY"
-          },
-          "ir_path": [],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B02",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "slash_distance_unlimited"
-          },
-          "ir_path": [
-            "queries",
-            0
-          ],
-          "optional": false
-        },
-        {
-          "branch_id": "B03",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "slash_limit"
-          },
-          "ir_path": [
-            "queries",
-            1
-          ],
-          "optional": false
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "myth.神刘备.skill_2",
-      "name": "结营",
-      "source_text": "锁定技，你始终处于连环状态，且受到属性伤害时摸一张牌；处于连环状态的角色手牌上限+2；结束阶段，你选择一名其他角色进入连环状态。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/神话/神/神刘备.txt",
-          "source_sha256": "0f7f5a8eebec6891e67d20a671dd7882fb4adb8a22e6db92ef81328c7425c51f",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "listeners": [
-          {
-            "stage": "MATCH_START",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "LIVING",
-              "args": [
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "FORCE_CHAIN"
-              },
-              {
-                "op": "JIEYING_REFRESH",
-                "value": 2
-              }
-            ]
-          },
-          {
-            "stage": "CHAIN_CHANGE_APPLY",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.target"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.payload.value"
-                    },
-                    false
-                  ]
-                },
-                {
-                  "op": "LIVING",
-                  "args": [
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "FORCE_CHAIN"
-              }
-            ]
-          },
-          {
-            "stage": "AFTER_DAMAGE",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.target"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "LIVING",
-                  "args": [
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "IN",
-                  "args": [
-                    {
-                      "ref": "event.payload.nature"
-                    },
-                    [
-                      "FIRE",
-                      "THUNDER"
-                    ]
-                  ]
-                },
-                {
-                  "op": "GT",
-                  "args": [
-                    {
-                      "ref": "event.payload.final_amount"
-                    },
-                    0
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "DRAW",
-                "player": {
-                  "ref": "owner"
-                },
-                "count": 1
-              }
-            ]
-          },
-          {
-            "stage": "TURN_START",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "LIVING",
-              "args": [
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "JIEYING_REFRESH",
-                "value": 2
-              }
-            ]
-          },
-          {
-            "stage": "PHASE_START_FINISH",
-            "optional": false,
-            "when": {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "JIEYING_CHAIN"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "PASSIVE_MODIFIER",
-      "timing": [
-        {
-          "event": "MATCH_START"
-        },
-        {
-          "event": "CHAIN_CHANGE_APPLY"
-        },
-        {
-          "event": "AFTER_DAMAGE"
-        },
-        {
-          "event": "TURN_START"
-        },
-        {
-          "event": "PHASE_START_FINISH"
-        }
-      ],
-      "optional": false,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "MATCH_START"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "CHAIN_CHANGE_APPLY"
-          },
-          "ir_path": [
-            "listeners",
-            1
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              1,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              1,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B02",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "AFTER_DAMAGE"
-          },
-          "ir_path": [
-            "listeners",
-            2
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              2,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              2,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B03",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "TURN_START"
-          },
-          "ir_path": [
-            "listeners",
-            3
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              3,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              3,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B04",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "PHASE_START_FINISH"
-          },
-          "ir_path": [
-            "listeners",
-            4
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              4,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              4,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/神话/神/神刘备.txt",
+     "source_sha256": "0f7f5a8eebec6891e67d20a671dd7882fb4adb8a22e6db92ef81328c7425c51f",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "conversion": {
+     "zones": [
+      "HAND"
+     ],
+     "count": 1,
+     "color_outputs": {
+      "red": "火杀",
+      "black": "雷杀"
+     },
+     "outputs": [
+      "火杀",
+      "雷杀"
+     ],
+     "active_outputs": [
+      "火杀",
+      "雷杀"
+     ],
+     "category": "基本牌",
+     "attribute_policy": {
+      "suit_policy": "INHERIT_SINGLE",
+      "rank_policy": "UNRESOLVED",
+      "color_policy": "MATERIAL_COLOR_AGREEMENT"
+     },
+     "conversion_enabled_when": {
+      "op": "LONGNU_ACTIVE"
+     }
+    },
+    "queries": [
+     {
+      "property": "slash_distance_unlimited",
+      "value": true,
+      "when": {
+       "op": "LONGNU_MODE_ONE"
+      }
+     },
+     {
+      "property": "slash_limit",
+      "operation": "SET",
+      "value": null,
+      "when": {
+       "op": "LONGNU_MODE_TWO"
+      }
+     }
+    ],
+    "stage": "PHASE_START_PLAY",
+    "optional": false,
+    "when": {
+     "op": "EQ",
+     "args": [
+      {
+       "ref": "event.source"
+      },
+      {
+       "ref": "owner"
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "LONGNU"
+     }
+    ]
+   },
+   "activation_type": "TRANSFORMATION",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "PHASE_START_PLAY"
+    },
+    {
+     "event": "RULE_QUERY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRANSFORMATION",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [
+      "conversion"
+     ],
+     "optional": true,
+     "outputs": [
+      "火杀",
+      "雷杀"
+     ],
+     "guards": [
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "NORMAL_CARD_USE_VALIDATION"
+     ]
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "PHASE_START_PLAY"
+     },
+     "ir_path": [],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "slash_distance_unlimited"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    },
+    {
+     "branch_id": "B03",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "slash_limit"
+     },
+     "ir_path": [
+      "queries",
+      1
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "myth.神刘备.skill_2",
+   "name": "结营",
+   "source_text": "锁定技，你始终处于连环状态，且受到属性伤害时摸一张牌；处于连环状态的角色手牌上限+2；结束阶段，你选择一名其他角色进入连环状态。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/神话/神/神刘备.txt",
+     "source_sha256": "0f7f5a8eebec6891e67d20a671dd7882fb4adb8a22e6db92ef81328c7425c51f",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "MATCH_START",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "LIVING",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "FORCE_CHAIN"
+       },
+       {
+        "op": "JIEYING_REFRESH",
+        "value": 2
+       }
+      ]
+     },
+     {
+      "stage": "CHAIN_CHANGE_APPLY",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.target"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.payload.value"
+          },
+          false
+         ]
+        },
+        {
+         "op": "LIVING",
+         "args": [
+          {
+           "ref": "owner"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "FORCE_CHAIN"
+       }
+      ]
+     },
+     {
+      "stage": "AFTER_DAMAGE",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.target"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "LIVING",
+         "args": [
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "IN",
+         "args": [
+          {
+           "ref": "event.payload.nature"
+          },
+          [
+           "FIRE",
+           "THUNDER"
+          ]
+         ]
+        },
+        {
+         "op": "GT",
+         "args": [
+          {
+           "ref": "event.payload.final_amount"
+          },
+          0
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "DRAW",
+        "player": {
+         "ref": "owner"
+        },
+        "count": 1
+       }
+      ]
+     },
+     {
+      "stage": "TURN_START",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "LIVING",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "JIEYING_REFRESH",
+        "value": 2
+       }
+      ]
+     },
+     {
+      "stage": "PHASE_START_FINISH",
+      "optional": false,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "JIEYING_CHAIN"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "MATCH_START"
+    },
+    {
+     "event": "CHAIN_CHANGE_APPLY"
+    },
+    {
+     "event": "AFTER_DAMAGE"
+    },
+    {
+     "event": "TURN_START"
+    },
+    {
+     "event": "PHASE_START_FINISH"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "MATCH_START"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CHAIN_CHANGE_APPLY"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_DAMAGE"
+     },
+     "ir_path": [
+      "listeners",
+      2
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       2,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       2,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B03",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "TURN_START"
+     },
+     "ir_path": [
+      "listeners",
+      3
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       3,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       3,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B04",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "PHASE_START_FINISH"
+     },
+     "ir_path": [
+      "listeners",
+      4
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       4,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       4,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

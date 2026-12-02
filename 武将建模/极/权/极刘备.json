@@ -1,11 +1,243 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "极/权/极刘备",
-  "general_id": "ji.刘备",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"ji.刘备.skill_1","name":"圭志","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PHASE_START_PREPARE"},{"event":"PHASE_START_PLAY"}],"optional":true,"priority":0,"executable_ir":{"stage":"PHASE_START_PREPARE","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"ZHULU_CAN_START"}]},"effects":[{"op":"ZHULU_CONTEST","participants":"CHOICE_OTHER_PLAYERS","max_targets":3},{"op":"ZHULU_WINNER_QUOTA_GRANT"},{"op":"ZHULU_OWNER_NONWINNER_GAIN"},{"op":"ZHULU_CLEANUP"}],"listeners":[{"stage":"PHASE_START_PLAY","optional":false,"when":{"op":"ZHULU_HAS_PENDING_QUOTA"},"effects":[{"op":"ZHULU_GRANT_PENDING_QUOTA"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_PREPARE"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"PHASE_START_PLAY"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[{"ir_path":["effects",0],"flow":"COMMITTED_CONTEST"}],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"PINDIAN_MATERIAL","selector":{"owner":"EACH_PARTICIPANT","zones":["HAND"],"count":1},"ir_path":["effects",0],"mandatory":false,"resource_direction":"EACH_PARTICIPANT_SUBMITS_OWN_HAND_CARD","conditions":["LEGAL_PINDIAN_PARTICIPANT","UNIQUE_MAX_EFFECTIVE_RANK_WINS","TWO_OR_MORE_PARTICIPANTS"]}]}},
-    {"skill_id":"ji.刘备.skill_2","name":"恒毅","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"AFTER_CARD_MOVE"}],"optional":true,"priority":0,"executable_ir":{"stage":"AFTER_CARD_MOVE","optional":true,"limit":1,"limit_scope":"TURN","when":{"op":"LOST_PRE_MOVE_MAX_RANK_HAND"},"effects":[{"op":"HENGYI_LOST_CARD"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"AFTER_CARD_MOVE"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]},"usage_limit":{"count":1,"scope":"TURN","increment":"ON_ACCEPTED_ACTIVATION"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_EVENT_CARD","selector":{"zones":["HAND"],"count":1},"ir_path":["effects",0],"mandatory":false,"conditions":["LOST_PRE_MOVE_MAX_RANK_HAND","OBTAINABLE_AFTER_MOVE"],"resource_direction":"LOST_OWN_CARD_NOT_PREDECLARED_MATERIAL"}]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "极/权/极刘备",
+ "general_id": "ji.刘备",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "ji.刘备.skill_1",
+   "name": "圭志",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_PREPARE"
+    },
+    {
+     "event": "PHASE_START_PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "PHASE_START_PREPARE",
+    "optional": true,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "ZHULU_CAN_START"
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "ZHULU_CONTEST",
+      "participants": "CHOICE_OTHER_PLAYERS",
+      "max_targets": 3
+     },
+     {
+      "op": "ZHULU_WINNER_QUOTA_GRANT"
+     },
+     {
+      "op": "ZHULU_OWNER_NONWINNER_GAIN"
+     },
+     {
+      "op": "ZHULU_CLEANUP"
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "PHASE_START_PLAY",
+      "optional": false,
+      "when": {
+       "op": "ZHULU_HAS_PENDING_QUOTA"
+      },
+      "effects": [
+       {
+        "op": "ZHULU_GRANT_PENDING_QUOTA"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_PREPARE"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "PHASE_START_PLAY"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [
+    {
+     "ir_path": [
+      "effects",
+      0
+     ],
+     "flow": "COMMITTED_CONTEST"
+    }
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "PINDIAN_MATERIAL",
+      "selector": {
+       "owner": "EACH_PARTICIPANT",
+       "zones": [
+        "HAND"
+       ],
+       "count": 1
+      },
+      "ir_path": [
+       "effects",
+       0
+      ],
+      "mandatory": false,
+      "resource_direction": "EACH_PARTICIPANT_SUBMITS_OWN_HAND_CARD",
+      "conditions": [
+       "LEGAL_PINDIAN_PARTICIPANT",
+       "UNIQUE_MAX_EFFECTIVE_RANK_WINS",
+       "TWO_OR_MORE_PARTICIPANTS"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "ji.刘备.skill_2",
+   "name": "恒毅",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "AFTER_CARD_MOVE"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "AFTER_CARD_MOVE",
+    "optional": true,
+    "limit": 1,
+    "limit_scope": "TURN",
+    "when": {
+     "op": "LOST_PRE_MOVE_MAX_RANK_HAND"
+    },
+    "effects": [
+     {
+      "op": "HENGYI_LOST_CARD"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "AFTER_CARD_MOVE"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "TURN",
+      "increment": "ON_ACCEPTED_ACTIVATION"
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "TRIGGER_EVENT_CARD",
+      "selector": {
+       "zones": [
+        "HAND"
+       ],
+       "count": 1
+      },
+      "ir_path": [
+       "effects",
+       0
+      ],
+      "mandatory": false,
+      "conditions": [
+       "LOST_PRE_MOVE_MAX_RANK_HAND",
+       "OBTAINABLE_AFTER_MOVE"
+      ],
+      "resource_direction": "LOST_OWN_CARD_NOT_PREDECLARED_MATERIAL"
+     }
+    ]
+   }
+  }
+ ]
 }

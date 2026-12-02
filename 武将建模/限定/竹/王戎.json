@@ -1,11 +1,215 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "限定/竹/王戎",
-  "general_id": "limited.王戎",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"limited.王戎.skill_1","name":"俭吝","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"TURN_END"}],"optional":true,"priority":0,"executable_ir":{"stage":"TURN_END","optional":true,"when":{"op":"JIANLIN_AVAILABLE","args":[{"ref":"owner"}]},"effects":[{"op":"JIANLIN"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"TURN_END"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"limited.王戎.skill_2","name":"死孝","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"MATCH_START"},{"event":"PHASE_START_PLAY"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"MATCH_START","optional":false,"when":{"op":"LIVING","args":[{"ref":"owner"}]},"effects":[{"op":"SIXIAO_CHOOSE"}]},{"stage":"PHASE_START_PLAY","optional":true,"limit":1,"limit_scope":"TURN","choice_player":{"ref":"event.source"},"when":{"op":"AND","args":[{"op":"SIXIAO_TARGET","args":[{"ref":"owner"},"limited.wangrong.sixiao",{"ref":"event.source"}]},{"op":"LIVING","args":[{"ref":"event.source"}]}]},"effects":[{"op":"SIXIAO_USE"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"MATCH_START"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_PLAY"},"ir_path":["listeners",1],"optional":true,"bindings":{"when":["listeners",1,"when"],"choice_player":["listeners",1,"choice_player"],"effects":["listeners",1,"effects"]},"usage_limit":{"count":1,"scope":"TURN","increment":"ON_ACCEPTED_ACTIVATION"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "限定/竹/王戎",
+ "general_id": "limited.王戎",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "limited.王戎.skill_1",
+   "name": "俭吝",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "TURN_END"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "TURN_END",
+    "optional": true,
+    "when": {
+     "op": "JIANLIN_AVAILABLE",
+     "args": [
+      {
+       "ref": "owner"
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "JIANLIN"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "TURN_END"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  },
+  {
+   "skill_id": "limited.王戎.skill_2",
+   "name": "死孝",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "MATCH_START"
+    },
+    {
+     "event": "PHASE_START_PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "MATCH_START",
+      "optional": false,
+      "when": {
+       "op": "LIVING",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "SIXIAO_CHOOSE"
+       }
+      ]
+     },
+     {
+      "stage": "PHASE_START_PLAY",
+      "optional": true,
+      "limit": 1,
+      "limit_scope": "TURN",
+      "choice_player": {
+       "ref": "event.source"
+      },
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "SIXIAO_TARGET",
+         "args": [
+          {
+           "ref": "owner"
+          },
+          "limited.wangrong.sixiao",
+          {
+           "ref": "event.source"
+          }
+         ]
+        },
+        {
+         "op": "LIVING",
+         "args": [
+          {
+           "ref": "event.source"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "SIXIAO_USE"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "MATCH_START"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_PLAY"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "choice_player": [
+       "listeners",
+       1,
+       "choice_player"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "TURN",
+      "increment": "ON_ACCEPTED_ACTIVATION"
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

@@ -1,11 +1,296 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "一将/将4/张松",
-  "general_id": "annual.张松",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"annual.张松.skill_1","name":"强识","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PHASE_START_PLAY"},{"event":"CARD_USING"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"PHASE_START_PLAY","optional":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"QIANGSHI_REVEAL"}]},{"stage":"CARD_USING","optional":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"QIANGSHI_DRAW"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_PLAY"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"CARD_USING"},"ir_path":["listeners",1],"optional":true,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"annual.张松.skill_2","name":"献图","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PHASE_START_PLAY"},{"event":"DEATH_EFFECT"},{"event":"PHASE_END_PLAY"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"PHASE_START_PLAY","optional":true,"when":{"op":"NE","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"XIANTU"}]},{"stage":"DEATH_EFFECT","optional":false,"persistent_rule":true,"when":{"op":"LIVING","args":[{"ref":"owner"}]},"effects":[{"op":"XIANTU_MARK_KILL"}]},{"stage":"PHASE_END_PLAY","optional":false,"persistent_rule":true,"when":{"op":"NE","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"XIANTU_END"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_PLAY"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"DEATH_EFFECT"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}},{"branch_id":"B02","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"PHASE_END_PLAY"},"ir_path":["listeners",2],"optional":false,"bindings":{"when":["listeners",2,"when"],"effects":["listeners",2,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "一将/将4/张松",
+ "general_id": "annual.张松",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "annual.张松.skill_1",
+   "name": "强识",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_PLAY"
+    },
+    {
+     "event": "CARD_USING"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "PHASE_START_PLAY",
+      "optional": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "QIANGSHI_REVEAL"
+       }
+      ]
+     },
+     {
+      "stage": "CARD_USING",
+      "optional": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "QIANGSHI_DRAW"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_PLAY"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "CARD_USING"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  },
+  {
+   "skill_id": "annual.张松.skill_2",
+   "name": "献图",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_PLAY"
+    },
+    {
+     "event": "DEATH_EFFECT"
+    },
+    {
+     "event": "PHASE_END_PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "PHASE_START_PLAY",
+      "optional": true,
+      "when": {
+       "op": "NE",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "XIANTU"
+       }
+      ]
+     },
+     {
+      "stage": "DEATH_EFFECT",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "LIVING",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "XIANTU_MARK_KILL"
+       }
+      ]
+     },
+     {
+      "stage": "PHASE_END_PLAY",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "NE",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "XIANTU_END"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_PLAY"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "DEATH_EFFECT"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "PHASE_END_PLAY"
+     },
+     "ir_path": [
+      "listeners",
+      2
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       2,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       2,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

@@ -1,18 +1,241 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "志/憾/志伏皇后",
-  "general_id": "annual.志伏皇后",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "gender": null,
-    "faction": null
+ "schema_version": "runtime-character/1.0",
+ "template_id": "志/憾/志伏皇后",
+ "general_id": "annual.志伏皇后",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "female",
+  "faction": null,
+  "gender_evidence": "curated_roster"
+ },
+ "skills": [
+  {
+   "skill_id": "annual.志伏皇后.skill_1",
+   "name": "危鸾",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "TURN_START"
+    },
+    {
+     "event": "DRAW_MODIFY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "TURN_START",
+      "optional": true,
+      "persistent_rule": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        1,
+        1
+       ]
+      },
+      "effects": [
+       {
+        "op": "WEILUAN"
+       }
+      ]
+     },
+     {
+      "stage": "DRAW_MODIFY",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "WEILUAN_DRAW",
+       "args": []
+      },
+      "effects": [
+       {
+        "op": "EVENT_ADD",
+        "field": "count",
+        "value": 1
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "TURN_START"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "DRAW_MODIFY"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
   },
-  "skills": [
-    {"skill_id":"annual.志伏皇后.skill_1","name":"危鸾","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"TURN_START"},{"event":"DRAW_MODIFY"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"TURN_START","optional":true,"persistent_rule":true,"when":{"op":"EQ","args":[1,1]},"effects":[{"op":"WEILUAN"}]},{"stage":"DRAW_MODIFY","optional":false,"persistent_rule":true,"when":{"op":"WEILUAN_DRAW","args":[]},"effects":[{"op":"EVENT_ADD","field":"count","value":1}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"TURN_START"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"DRAW_MODIFY"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"annual.志伏皇后.skill_2","name":"纾隤","status":"EXECUTABLE","skill_class":"LIMITED","activation_type":"LIMITED","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"}],"optional":true,"priority":0,"executable_ir":{"active":true,"limited":true,"limit":1,"limit_scope":"MATCH","effects":[{"op":"SHUHUI"}]},"event_branches":[{"branch_id":"B00","activation_type":"LIMITED","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW"],"bindings":{"effects":["effects"]},"usage_limit":{"count":1,"scope":"MATCH"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"annual.志伏皇后.skill_3","name":"祛僭","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"}],"optional":true,"priority":0,"executable_ir":{"active":true,"limit":1,"limit_scope":"PHASE","effects":[{"op":"QUJIAN"}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW"],"bindings":{"effects":["effects"]},"usage_limit":{"count":1,"scope":"PHASE"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+  {
+   "skill_id": "annual.志伏皇后.skill_2",
+   "name": "纾隤",
+   "status": "EXECUTABLE",
+   "skill_class": "LIMITED",
+   "activation_type": "LIMITED",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "active": true,
+    "limited": true,
+    "limit": 1,
+    "limit_scope": "MATCH",
+    "effects": [
+     {
+      "op": "SHUHUI"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "LIMITED",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW"
+     ],
+     "bindings": {
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "MATCH"
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  },
+  {
+   "skill_id": "annual.志伏皇后.skill_3",
+   "name": "祛僭",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "active": true,
+    "limit": 1,
+    "limit_scope": "PHASE",
+    "effects": [
+     {
+      "op": "QUJIAN"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW"
+     ],
+     "bindings": {
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "PHASE"
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

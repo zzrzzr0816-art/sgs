@@ -1,13 +1,626 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "限定/谋/谋诸葛亮",
-  "general_id": "limited.谋诸葛亮",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"limited.谋诸葛亮.skill_1","name":"火计","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},{"event":"DAMAGE_CAUSING"},{"event":"TURN_START"},{"event":"DYING_ENTER"}],"optional":true,"priority":0,"executable_ir":{"active":true,"limit":1,"limit_scope":"PHASE","target":{"other":true},"effects":[{"op":"HUOJI_DAMAGE"}],"listeners":[{"stage":"DAMAGE_CAUSING","optional":false,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"HUOJI_CONVERT"}]},{"stage":"TURN_START","optional":false,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"HUOJI_SUCCESS_READY","args":[{"ref":"owner"},"limited.zhugeliang.huoji"]}]},"effects":[{"op":"HUOJI_SUCCESS"}]},{"stage":"DYING_ENTER","optional":false,"when":{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},"effects":[{"op":"HUOJI_FAIL"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW","SELECTED_TARGETS_LIVING"],"bindings":{"target":["target"],"effects":["effects"]},"usage_limit":{"count":1,"scope":"PHASE"}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"DAMAGE_CAUSING"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B02","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"TURN_START"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}},{"branch_id":"B03","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"DYING_ENTER"},"ir_path":["listeners",2],"optional":false,"bindings":{"when":["listeners",2,"when"],"effects":["listeners",2,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"limited.谋诸葛亮.skill_2","name":"看破","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"TURN_START"},{"event":"CARD_USING"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"TURN_START","optional":true,"when":{"op":"KANPO_ROUND_READY","args":[{"ref":"owner"},"limited.zhugeliang.kanpo"]},"effects":[{"op":"KANPO_RECORD"}]},{"stage":"CARD_USING","optional":true,"when":{"op":"AND","args":[{"op":"NE","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"KANPO_HAS_NAME","args":[{"ref":"owner"},"limited.zhugeliang.kanpo",{"ref":"event.payload.card_view.name"}]}]},"effects":[{"op":"KANPO_NEGATE"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"TURN_START"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"CARD_USING"},"ir_path":["listeners",1],"optional":true,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"limited.谋诸葛亮.skill_3","name":"观星","status":"EXECUTABLE","granted_only":true,"skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PHASE_START_PREPARE"},{"event":"PHASE_START_PLAY"},{"event":"PHASE_START_FINISH"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"PHASE_START_PREPARE","optional":true,"limit":2,"limit_scope":"TURN","when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"GUANXING2"}]},{"stage":"PHASE_START_PLAY","optional":true,"limit":2,"limit_scope":"TURN","when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"GUANXING2"}]},{"stage":"PHASE_START_FINISH","optional":true,"limit":2,"limit_scope":"TURN","when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"GUANXING2"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_PREPARE"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]},"usage_limit":{"count":2,"scope":"TURN","increment":"ON_ACCEPTED_ACTIVATION"}},{"branch_id":"B01","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_PLAY"},"ir_path":["listeners",1],"optional":true,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]},"usage_limit":{"count":2,"scope":"TURN","increment":"ON_ACCEPTED_ACTIVATION"}},{"branch_id":"B02","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_FINISH"},"ir_path":["listeners",2],"optional":true,"bindings":{"when":["listeners",2,"when"],"effects":["listeners",2,"effects"]},"usage_limit":{"count":2,"scope":"TURN","increment":"ON_ACCEPTED_ACTIVATION"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"limited.谋诸葛亮.skill_4","name":"空城","status":"EXECUTABLE","granted_only":true,"skill_class":"LOCKED","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"DAMAGE_RECEIVING"}],"optional":false,"priority":0,"executable_ir":{"listeners":[{"stage":"DAMAGE_RECEIVING","optional":false,"when":{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},"effects":[{"op":"KONGCHENG"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"DAMAGE_RECEIVING"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "限定/谋/谋诸葛亮",
+ "general_id": "limited.谋诸葛亮",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "limited.谋诸葛亮.skill_1",
+   "name": "火计",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "DAMAGE_CAUSING"
+    },
+    {
+     "event": "TURN_START"
+    },
+    {
+     "event": "DYING_ENTER"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "active": true,
+    "limit": 1,
+    "limit_scope": "PHASE",
+    "target": {
+     "other": true
+    },
+    "effects": [
+     {
+      "op": "HUOJI_DAMAGE"
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "DAMAGE_CAUSING",
+      "optional": false,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "HUOJI_CONVERT"
+       }
+      ]
+     },
+     {
+      "stage": "TURN_START",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "HUOJI_SUCCESS_READY",
+         "args": [
+          {
+           "ref": "owner"
+          },
+          "limited.zhugeliang.huoji"
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "HUOJI_SUCCESS"
+       }
+      ]
+     },
+     {
+      "stage": "DYING_ENTER",
+      "optional": false,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.target"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "HUOJI_FAIL"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "SELECTED_TARGETS_LIVING"
+     ],
+     "bindings": {
+      "target": [
+       "target"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "PHASE"
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "DAMAGE_CAUSING"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "TURN_START"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B03",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "DYING_ENTER"
+     },
+     "ir_path": [
+      "listeners",
+      2
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       2,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       2,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  },
+  {
+   "skill_id": "limited.谋诸葛亮.skill_2",
+   "name": "看破",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "TURN_START"
+    },
+    {
+     "event": "CARD_USING"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "TURN_START",
+      "optional": true,
+      "when": {
+       "op": "KANPO_ROUND_READY",
+       "args": [
+        {
+         "ref": "owner"
+        },
+        "limited.zhugeliang.kanpo"
+       ]
+      },
+      "effects": [
+       {
+        "op": "KANPO_RECORD"
+       }
+      ]
+     },
+     {
+      "stage": "CARD_USING",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "NE",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "KANPO_HAS_NAME",
+         "args": [
+          {
+           "ref": "owner"
+          },
+          "limited.zhugeliang.kanpo",
+          {
+           "ref": "event.payload.card_view.name"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "KANPO_NEGATE"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "TURN_START"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "CARD_USING"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  },
+  {
+   "skill_id": "limited.谋诸葛亮.skill_3",
+   "name": "观星",
+   "status": "EXECUTABLE",
+   "granted_only": true,
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_PREPARE"
+    },
+    {
+     "event": "PHASE_START_PLAY"
+    },
+    {
+     "event": "PHASE_START_FINISH"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "PHASE_START_PREPARE",
+      "optional": true,
+      "limit": 2,
+      "limit_scope": "TURN",
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "GUANXING2"
+       }
+      ]
+     },
+     {
+      "stage": "PHASE_START_PLAY",
+      "optional": true,
+      "limit": 2,
+      "limit_scope": "TURN",
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "GUANXING2"
+       }
+      ]
+     },
+     {
+      "stage": "PHASE_START_FINISH",
+      "optional": true,
+      "limit": 2,
+      "limit_scope": "TURN",
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "GUANXING2"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_PREPARE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 2,
+      "scope": "TURN",
+      "increment": "ON_ACCEPTED_ACTIVATION"
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_PLAY"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 2,
+      "scope": "TURN",
+      "increment": "ON_ACCEPTED_ACTIVATION"
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_FINISH"
+     },
+     "ir_path": [
+      "listeners",
+      2
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       2,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       2,
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 2,
+      "scope": "TURN",
+      "increment": "ON_ACCEPTED_ACTIVATION"
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  },
+  {
+   "skill_id": "limited.谋诸葛亮.skill_4",
+   "name": "空城",
+   "status": "EXECUTABLE",
+   "granted_only": true,
+   "skill_class": "LOCKED",
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "DAMAGE_RECEIVING"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "DAMAGE_RECEIVING",
+      "optional": false,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.target"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "KONGCHENG"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "DAMAGE_RECEIVING"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

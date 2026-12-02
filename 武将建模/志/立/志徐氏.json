@@ -1,17 +1,191 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "志/立/志徐氏",
-  "general_id": "annual.志徐氏",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "gender": null,
-    "faction": null
+ "schema_version": "runtime-character/1.0",
+ "template_id": "志/立/志徐氏",
+ "general_id": "annual.志徐氏",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "female",
+  "faction": null,
+  "gender_evidence": "curated_roster"
+ },
+ "skills": [
+  {
+   "skill_id": "annual.志徐氏.skill_1",
+   "name": "勠仇",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "AFTER_DAMAGE"
+    },
+    {
+     "event": "DAMAGE_CAUSING"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "AFTER_DAMAGE",
+      "optional": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.target"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "LIAOCHOU"
+       }
+      ]
+     },
+     {
+      "stage": "DAMAGE_CAUSING",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "LIAOCHOU_BONUS",
+       "args": []
+      },
+      "effects": [
+       {
+        "op": "LIAOCHOU_APPLY"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "AFTER_DAMAGE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "DAMAGE_CAUSING"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
   },
-  "skills": [
-    {"skill_id":"annual.志徐氏.skill_1","name":"勠仇","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"AFTER_DAMAGE"},{"event":"DAMAGE_CAUSING"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"AFTER_DAMAGE","optional":true,"when":{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},"effects":[{"op":"LIAOCHOU"}]},{"stage":"DAMAGE_CAUSING","optional":false,"persistent_rule":true,"when":{"op":"LIAOCHOU_BONUS","args":[]},"effects":[{"op":"LIAOCHOU_APPLY"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"AFTER_DAMAGE"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"DAMAGE_CAUSING"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"annual.志徐氏.skill_2","name":"誓诛","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PHASE_START_PREPARE"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"PHASE_START_PREPARE","optional":true,"persistent_rule":true,"when":{"op":"SHIZHU_READY","args":[]},"effects":[{"op":"SHIZHU"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_PREPARE"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+  {
+   "skill_id": "annual.志徐氏.skill_2",
+   "name": "誓诛",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_PREPARE"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "PHASE_START_PREPARE",
+      "optional": true,
+      "persistent_rule": true,
+      "when": {
+       "op": "SHIZHU_READY",
+       "args": []
+      },
+      "effects": [
+       {
+        "op": "SHIZHU"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_PREPARE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

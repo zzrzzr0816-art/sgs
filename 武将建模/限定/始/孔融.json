@@ -1,11 +1,346 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "限定/始/孔融",
-  "general_id": "limited.孔融",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"limited.孔融.skill_1","name":"礼让","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PHASE_START_DRAW"},{"event":"PHASE_END_DISCARD"},{"event":"TURN_START"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"PHASE_START_DRAW","optional":true,"when":{"op":"AND","args":[{"op":"NE","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"event.source"},{"ref":"world.turn_state.actor"}]},{"op":"LIVING","args":[{"ref":"event.source"}]},{"op":"EQ","args":[{"op":"MARK_COUNT","args":[{"ref":"owner"},"谦"]},0]}]},"effects":[{"op":"LIRANG_GRANT"}]},{"stage":"PHASE_END_DISCARD","optional":true,"when":{"op":"AND","args":[{"op":"NE","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"LIVING","args":[{"ref":"event.source"}]},{"op":"GE","args":[{"op":"MARK_COUNT","args":[{"ref":"owner"},"谦"]},1]}]},"effects":[{"op":"LIRANG_TAKE"}]},{"stage":"TURN_START","optional":false,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"GE","args":[{"op":"MARK_COUNT","args":[{"ref":"owner"},"谦"]},1]}]},"effects":[{"op":"LIRANG_SKIP"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_DRAW"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_END_DISCARD"},"ir_path":["listeners",1],"optional":true,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}},{"branch_id":"B02","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"TURN_START"},"ir_path":["listeners",2],"optional":false,"bindings":{"when":["listeners",2,"when"],"effects":["listeners",2,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"limited.孔融.skill_2","name":"名仕","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"TRIGGERED_MANDATORY","timing":[{"event":"AFTER_DAMAGE"}],"optional":false,"priority":0,"executable_ir":{"stage":"AFTER_DAMAGE","optional":false,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},{"op":"GE","args":[{"op":"MARK_COUNT","args":[{"ref":"owner"},"谦"]},1]}]},"effects":[{"op":"MINGSHI"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"AFTER_DAMAGE"},"ir_path":[],"optional":false,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "限定/始/孔融",
+ "general_id": "limited.孔融",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "limited.孔融.skill_1",
+   "name": "礼让",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_DRAW"
+    },
+    {
+     "event": "PHASE_END_DISCARD"
+    },
+    {
+     "event": "TURN_START"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "PHASE_START_DRAW",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "NE",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "world.turn_state.actor"
+          }
+         ]
+        },
+        {
+         "op": "LIVING",
+         "args": [
+          {
+           "ref": "event.source"
+          }
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "op": "MARK_COUNT",
+           "args": [
+            {
+             "ref": "owner"
+            },
+            "谦"
+           ]
+          },
+          0
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "LIRANG_GRANT"
+       }
+      ]
+     },
+     {
+      "stage": "PHASE_END_DISCARD",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "NE",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "LIVING",
+         "args": [
+          {
+           "ref": "event.source"
+          }
+         ]
+        },
+        {
+         "op": "GE",
+         "args": [
+          {
+           "op": "MARK_COUNT",
+           "args": [
+            {
+             "ref": "owner"
+            },
+            "谦"
+           ]
+          },
+          1
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "LIRANG_TAKE"
+       }
+      ]
+     },
+     {
+      "stage": "TURN_START",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "GE",
+         "args": [
+          {
+           "op": "MARK_COUNT",
+           "args": [
+            {
+             "ref": "owner"
+            },
+            "谦"
+           ]
+          },
+          1
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "LIRANG_SKIP"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_DRAW"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_END_DISCARD"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "TURN_START"
+     },
+     "ir_path": [
+      "listeners",
+      2
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       2,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       2,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  },
+  {
+   "skill_id": "limited.孔融.skill_2",
+   "name": "名仕",
+   "status": "EXECUTABLE",
+   "skill_class": "LOCKED",
+   "activation_type": "TRIGGERED_MANDATORY",
+   "timing": [
+    {
+     "event": "AFTER_DAMAGE"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "AFTER_DAMAGE",
+    "optional": false,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.target"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "GE",
+       "args": [
+        {
+         "op": "MARK_COUNT",
+         "args": [
+          {
+           "ref": "owner"
+          },
+          "谦"
+         ]
+        },
+        1
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "MINGSHI"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_DAMAGE"
+     },
+     "ir_path": [],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

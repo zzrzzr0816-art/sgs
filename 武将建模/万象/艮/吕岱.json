@@ -1,10 +1,149 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "万象/艮/吕岱",
-  "general_id": "myriad.吕岱",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"myriad.吕岱.skill_1","name":"勤国","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"AFTER_EQUIP"},{"event":"AFTER_EQUIP"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"AFTER_EQUIP","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"world.turn_state.actor"},{"ref":"owner"}]}]},"effects":[{"op":"QINGUO_SLASH"}]},{"stage":"AFTER_EQUIP","optional":false,"when":{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},"effects":[{"op":"QINGUO_HEAL"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"AFTER_EQUIP"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"AFTER_EQUIP"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "万象/艮/吕岱",
+ "general_id": "myriad.吕岱",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "myriad.吕岱.skill_1",
+   "name": "勤国",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "AFTER_EQUIP"
+    },
+    {
+     "event": "AFTER_EQUIP"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "AFTER_EQUIP",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.target"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "world.turn_state.actor"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "QINGUO_SLASH"
+       }
+      ]
+     },
+     {
+      "stage": "AFTER_EQUIP",
+      "optional": false,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.target"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "QINGUO_HEAL"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "AFTER_EQUIP"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_EQUIP"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

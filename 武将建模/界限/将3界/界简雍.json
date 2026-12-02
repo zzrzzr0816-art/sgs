@@ -1,11 +1,193 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "界限/将3界/界简雍",
-  "general_id": "boundary.界简雍",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"boundary.界简雍.skill_1","name":"巧说","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},{"event":"RULE_QUERY"}],"optional":true,"priority":0,"executable_ir":{"active":true,"target":{"other":true,"requires_hand":true},"effects":[{"op":"QIAOSHUO_JIE"}],"queries":[{"property":"hand_limit_exempt_categories","value":["锦囊牌"],"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"owner"},{"ref":"world.turn_state.actor"}]},{"op":"JIANYONG_EXEMPT"}]}}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW","SELECTED_TARGETS_LIVING"],"bindings":{"target":["target"],"effects":["effects"]},"usage_limit":{"count":null,"scope":null}},{"branch_id":"B01","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"hand_limit_exempt_categories"},"ir_path":["queries",0],"optional":false}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"boundary.界简雍.skill_2","name":"纵适","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PINDIAN_END"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"PINDIAN_END","optional":true,"persistent_rule":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"ZONGSHI"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PINDIAN_END"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "界限/将3界/界简雍",
+ "general_id": "boundary.界简雍",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "boundary.界简雍.skill_1",
+   "name": "巧说",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "RULE_QUERY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "active": true,
+    "target": {
+     "other": true,
+     "requires_hand": true
+    },
+    "effects": [
+     {
+      "op": "QIAOSHUO_JIE"
+     }
+    ],
+    "queries": [
+     {
+      "property": "hand_limit_exempt_categories",
+      "value": [
+       "锦囊牌"
+      ],
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "owner"
+          },
+          {
+           "ref": "world.turn_state.actor"
+          }
+         ]
+        },
+        {
+         "op": "JIANYONG_EXEMPT"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "SELECTED_TARGETS_LIVING"
+     ],
+     "bindings": {
+      "target": [
+       "target"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": null,
+      "scope": null
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "hand_limit_exempt_categories"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  },
+  {
+   "skill_id": "boundary.界简雍.skill_2",
+   "name": "纵适",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PINDIAN_END"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "PINDIAN_END",
+      "optional": true,
+      "persistent_rule": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "ZONGSHI"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PINDIAN_END"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

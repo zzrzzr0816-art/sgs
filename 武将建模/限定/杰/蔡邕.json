@@ -1,11 +1,316 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "限定/杰/蔡邕",
-  "general_id": "limited.蔡邕",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"limited.蔡邕.skill_1","name":"辟撰","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"RULE_QUERY"},{"event":"CARD_USE_END"},{"event":"AFTER_BECOME_TARGET"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"CARD_USE_END","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"event.payload.card_view.color"},"black"]},{"op":"GT","args":[4,{"op":"SHU_COUNT","args":[{"ref":"owner"}]}]}]},"effects":[{"op":"BIZHUAN"}]},{"stage":"AFTER_BECOME_TARGET","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},{"op":"NE","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"LIVING","args":[{"ref":"event.source"}]},{"op":"EQ","args":[{"ref":"event.payload.card_view.color"},"black"]},{"op":"GT","args":[4,{"op":"SHU_COUNT","args":[{"ref":"owner"}]}]}]},"effects":[{"op":"BIZHUAN"}]}],"queries":[{"property":"hand_limit","operation":"ADD","value":{"op":"SHU_COUNT","args":[{"ref":"owner"}]}}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"CARD_USE_END"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"AFTER_BECOME_TARGET"},"ir_path":["listeners",1],"optional":true,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}},{"branch_id":"B02","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"hand_limit"},"ir_path":["queries",0],"optional":false}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"limited.蔡邕.skill_2","name":"通博","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PHASE_END_DRAW"}],"optional":true,"priority":0,"executable_ir":{"stage":"PHASE_END_DRAW","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"GT","args":[{"op":"SHU_COUNT","args":[{"ref":"owner"}]},0]}]},"effects":[{"op":"TONGBO"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_END_DRAW"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "限定/杰/蔡邕",
+ "general_id": "limited.蔡邕",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "limited.蔡邕.skill_1",
+   "name": "辟撰",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "RULE_QUERY"
+    },
+    {
+     "event": "CARD_USE_END"
+    },
+    {
+     "event": "AFTER_BECOME_TARGET"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "CARD_USE_END",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.payload.card_view.color"
+          },
+          "black"
+         ]
+        },
+        {
+         "op": "GT",
+         "args": [
+          4,
+          {
+           "op": "SHU_COUNT",
+           "args": [
+            {
+             "ref": "owner"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "BIZHUAN"
+       }
+      ]
+     },
+     {
+      "stage": "AFTER_BECOME_TARGET",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.target"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "NE",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "LIVING",
+         "args": [
+          {
+           "ref": "event.source"
+          }
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.payload.card_view.color"
+          },
+          "black"
+         ]
+        },
+        {
+         "op": "GT",
+         "args": [
+          4,
+          {
+           "op": "SHU_COUNT",
+           "args": [
+            {
+             "ref": "owner"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "BIZHUAN"
+       }
+      ]
+     }
+    ],
+    "queries": [
+     {
+      "property": "hand_limit",
+      "operation": "ADD",
+      "value": {
+       "op": "SHU_COUNT",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "CARD_USE_END"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "AFTER_BECOME_TARGET"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "hand_limit"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  },
+  {
+   "skill_id": "limited.蔡邕.skill_2",
+   "name": "通博",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_END_DRAW"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "PHASE_END_DRAW",
+    "optional": true,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "GT",
+       "args": [
+        {
+         "op": "SHU_COUNT",
+         "args": [
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "TONGBO"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_END_DRAW"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

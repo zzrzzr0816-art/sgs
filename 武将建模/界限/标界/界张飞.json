@@ -1,11 +1,434 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "界限/标界/界张飞",
-  "general_id": "boundary.界张飞",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"boundary.界张飞.skill_1","name":"咆哮","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"RULE_QUERY"},{"event":"CARD_USE_CONFIRMED"}],"optional":false,"priority":0,"executable_ir":{"queries":[{"property":"slash_limit","operation":"SET","value":null},{"property":"slash_distance_unlimited","when":{"op":"MARK","args":[{"ref":"owner"},"used"]},"value":true}],"listeners":[{"stage":"CARD_USE_CONFIRMED","optional":false,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"IN","args":[{"ref":"event.payload.card_view.name"},["杀","火杀","雷杀"]]}]},"effects":[{"op":"PAOXIAO_MARK"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"CARD_USE_CONFIRMED"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"slash_limit"},"ir_path":["queries",0],"optional":false},{"branch_id":"B02","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"slash_distance_unlimited"},"ir_path":["queries",1],"optional":false}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_CARD","selector":{"names":["杀","火杀","雷杀"]},"mandatory":false,"ir_path":["listeners",0,"when","args",1],"event_actor_role":"SELF_SOURCE","resource_direction":"SELF_USE_OR_PLAY","conditions":["MATCH_SKILL_EVENT_AND_OWNER"]},{"role":"SKILL_PAYOFF_RESOURCE","selector":{"zones":["HAND"],"names":["杀","火杀","雷杀"]},"mandatory":false,"ir_path":["queries",0],"conditions":["LEGAL_SLASH_TARGET_EXISTS"]},{"role":"SKILL_PAYOFF_RESOURCE","selector":{"zones":["HAND"],"names":["杀","火杀","雷杀"]},"mandatory":false,"ir_path":["queries",1],"conditions":["LEGAL_SLASH_TARGET_EXISTS"]}]}},
-    {"skill_id":"boundary.界张飞.skill_2","name":"厉勇","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"SLASH_DODGED"},{"event":"TARGET_CONFIRMED"},{"event":"AFTER_DAMAGE"}],"optional":false,"priority":0,"executable_ir":{"listeners":[{"stage":"SLASH_DODGED","optional":false,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"LIYONG_ARM"}]},{"stage":"TARGET_CONFIRMED","optional":false,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"IN","args":[{"ref":"event.payload.card_view.name"},["杀","火杀","雷杀"]]},{"op":"MARK","args":[{"ref":"owner"},"armed"]}]},"effects":[{"op":"LIYONG_STRIKE"}]},{"stage":"AFTER_DAMAGE","optional":false,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"LIYONG_PENALTY"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"SLASH_DODGED"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"TARGET_CONFIRMED"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}},{"branch_id":"B02","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"AFTER_DAMAGE"},"ir_path":["listeners",2],"optional":false,"bindings":{"when":["listeners",2,"when"],"effects":["listeners",2,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_CARD","selector":{"names":["杀","火杀","雷杀"]},"mandatory":false,"ir_path":["listeners",1,"when","args",1],"event_actor_role":"SELF_SOURCE","resource_direction":"SELF_USE_OR_PLAY","conditions":["MATCH_SKILL_EVENT_AND_OWNER"]}]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "界限/标界/界张飞",
+ "general_id": "boundary.界张飞",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "boundary.界张飞.skill_1",
+   "name": "咆哮",
+   "status": "EXECUTABLE",
+   "skill_class": "LOCKED",
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "RULE_QUERY"
+    },
+    {
+     "event": "CARD_USE_CONFIRMED"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "executable_ir": {
+    "queries": [
+     {
+      "property": "slash_limit",
+      "operation": "SET",
+      "value": null
+     },
+     {
+      "property": "slash_distance_unlimited",
+      "when": {
+       "op": "MARK",
+       "args": [
+        {
+         "ref": "owner"
+        },
+        "used"
+       ]
+      },
+      "value": true
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "CARD_USE_CONFIRMED",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "IN",
+         "args": [
+          {
+           "ref": "event.payload.card_view.name"
+          },
+          [
+           "杀",
+           "火杀",
+           "雷杀"
+          ]
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "PAOXIAO_MARK"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CARD_USE_CONFIRMED"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "slash_limit"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "slash_distance_unlimited"
+     },
+     "ir_path": [
+      "queries",
+      1
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "TRIGGER_CARD",
+      "selector": {
+       "names": [
+        "杀",
+        "火杀",
+        "雷杀"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "listeners",
+       0,
+       "when",
+       "args",
+       1
+      ],
+      "event_actor_role": "SELF_SOURCE",
+      "resource_direction": "SELF_USE_OR_PLAY",
+      "conditions": [
+       "MATCH_SKILL_EVENT_AND_OWNER"
+      ]
+     },
+     {
+      "role": "SKILL_PAYOFF_RESOURCE",
+      "selector": {
+       "zones": [
+        "HAND"
+       ],
+       "names": [
+        "杀",
+        "火杀",
+        "雷杀"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "queries",
+       0
+      ],
+      "conditions": [
+       "LEGAL_SLASH_TARGET_EXISTS"
+      ]
+     },
+     {
+      "role": "SKILL_PAYOFF_RESOURCE",
+      "selector": {
+       "zones": [
+        "HAND"
+       ],
+       "names": [
+        "杀",
+        "火杀",
+        "雷杀"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "queries",
+       1
+      ],
+      "conditions": [
+       "LEGAL_SLASH_TARGET_EXISTS"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "boundary.界张飞.skill_2",
+   "name": "厉勇",
+   "status": "EXECUTABLE",
+   "skill_class": "LOCKED",
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "SLASH_DODGED"
+    },
+    {
+     "event": "TARGET_CONFIRMED"
+    },
+    {
+     "event": "AFTER_DAMAGE"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "SLASH_DODGED",
+      "optional": false,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "LIYONG_ARM"
+       }
+      ]
+     },
+     {
+      "stage": "TARGET_CONFIRMED",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "IN",
+         "args": [
+          {
+           "ref": "event.payload.card_view.name"
+          },
+          [
+           "杀",
+           "火杀",
+           "雷杀"
+          ]
+         ]
+        },
+        {
+         "op": "MARK",
+         "args": [
+          {
+           "ref": "owner"
+          },
+          "armed"
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "LIYONG_STRIKE"
+       }
+      ]
+     },
+     {
+      "stage": "AFTER_DAMAGE",
+      "optional": false,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "LIYONG_PENALTY"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "SLASH_DODGED"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "TARGET_CONFIRMED"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_DAMAGE"
+     },
+     "ir_path": [
+      "listeners",
+      2
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       2,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       2,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "TRIGGER_CARD",
+      "selector": {
+       "names": [
+        "杀",
+        "火杀",
+        "雷杀"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "listeners",
+       1,
+       "when",
+       "args",
+       1
+      ],
+      "event_actor_role": "SELF_SOURCE",
+      "resource_direction": "SELF_USE_OR_PLAY",
+      "conditions": [
+       "MATCH_SKILL_EVENT_AND_OWNER"
+      ]
+     }
+    ]
+   }
+  }
+ ]
 }

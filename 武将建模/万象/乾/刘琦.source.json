@@ -1,265 +1,265 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "万象/乾/刘琦",
-  "general_id": "myriad.刘琦",
-  "display_name": "刘琦",
-  "package": "万象",
-  "category": "乾",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "万象/乾/刘琦",
+ "general_id": "myriad.刘琦",
+ "display_name": "刘琦",
+ "package": "万象",
+ "category": "乾",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "万象",
+   "sub": "乾",
+   "name": "刘琦",
+   "hp": 3,
+   "max": 3,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "万象",
-      "sub": "乾",
-      "name": "刘琦",
-      "hp": 3,
-      "max": 3,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/万象/乾/刘琦.txt",
-    "sha256": "0f715b6a845c67d37e18d30113cefc69e64043ac3b7097eba6568f646663b315",
-    "raw_text": "刘琦\r\n\r\n【问计】 出牌阶段开始时，你可以令一名其他角色交给你一张牌。你于此阶段使用与该牌同名的牌不能被其他角色响应。\r\n【屯江】 结束阶段，若你于本回合出牌阶段内未使用牌指定过其他角色为目标，则你可以摸X张牌（X为场上存活的其他角色数）。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/万象/乾/刘琦.txt",
+  "sha256": "0f715b6a845c67d37e18d30113cefc69e64043ac3b7097eba6568f646663b315",
+  "raw_text": "刘琦\r\n\r\n【问计】 出牌阶段开始时，你可以令一名其他角色交给你一张牌。你于此阶段使用与该牌同名的牌不能被其他角色响应。\r\n【屯江】 结束阶段，若你于本回合出牌阶段内未使用牌指定过其他角色为目标，则你可以摸X张牌（X为场上存活的其他角色数）。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "myriad.刘琦.skill_1",
+   "name": "问计",
+   "source_text": "出牌阶段开始时，你可以令一名其他角色交给你一张牌。你于此阶段使用与该牌同名的牌不能被其他角色响应。",
+   "evidence": [
     {
-      "skill_id": "myriad.刘琦.skill_1",
-      "name": "问计",
-      "source_text": "出牌阶段开始时，你可以令一名其他角色交给你一张牌。你于此阶段使用与该牌同名的牌不能被其他角色响应。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/万象/乾/刘琦.txt",
-          "source_sha256": "0f715b6a845c67d37e18d30113cefc69e64043ac3b7097eba6568f646663b315",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "PHASE_START_PLAY",
-        "optional": true,
-        "when": {
-          "op": "AND",
-          "args": [
-            {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            {
-              "op": "WENJI_READY",
-              "args": [
-                {
-                  "ref": "owner"
-                }
-              ]
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "WENJI"
-          }
-        ],
-        "listeners": [
-          {
-            "stage": "CARD_USING",
-            "optional": false,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.source"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "WENJI_NAME",
-                  "args": [
-                    {
-                      "ref": "owner"
-                    },
-                    "myriad.liuqi.wenji",
-                    {
-                      "ref": "event.payload.card_view.name"
-                    }
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "WENJI_MARK"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "PHASE_START_PLAY"
-        },
-        {
-          "event": "CARD_USING"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "PHASE_START_PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "CARD_USING"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "myriad.刘琦.skill_2",
-      "name": "屯江",
-      "source_text": "结束阶段，若你于本回合出牌阶段内未使用牌指定过其他角色为目标，则你可以摸X张牌（X为场上存活的其他角色数）。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/万象/乾/刘琦.txt",
-          "source_sha256": "0f715b6a845c67d37e18d30113cefc69e64043ac3b7097eba6568f646663b315",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "PHASE_START_FINISH",
-        "optional": true,
-        "when": {
-          "op": "AND",
-          "args": [
-            {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            {
-              "op": "TUNJIANG_READY",
-              "args": [
-                {
-                  "ref": "owner"
-                },
-                "myriad.liuqi.tunjiang"
-              ]
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "TUNJIANG"
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "PHASE_START_FINISH"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "PHASE_START_FINISH"
-          },
-          "ir_path": [],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/万象/乾/刘琦.txt",
+     "source_sha256": "0f715b6a845c67d37e18d30113cefc69e64043ac3b7097eba6568f646663b315",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "PHASE_START_PLAY",
+    "optional": true,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "WENJI_READY",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "WENJI"
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "CARD_USING",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "WENJI_NAME",
+         "args": [
+          {
+           "ref": "owner"
+          },
+          "myriad.liuqi.wenji",
+          {
+           "ref": "event.payload.card_view.name"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "WENJI_MARK"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_PLAY"
+    },
+    {
+     "event": "CARD_USING"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CARD_USING"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "myriad.刘琦.skill_2",
+   "name": "屯江",
+   "source_text": "结束阶段，若你于本回合出牌阶段内未使用牌指定过其他角色为目标，则你可以摸X张牌（X为场上存活的其他角色数）。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/万象/乾/刘琦.txt",
+     "source_sha256": "0f715b6a845c67d37e18d30113cefc69e64043ac3b7097eba6568f646663b315",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "PHASE_START_FINISH",
+    "optional": true,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "TUNJIANG_READY",
+       "args": [
+        {
+         "ref": "owner"
+        },
+        "myriad.liuqi.tunjiang"
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "TUNJIANG"
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_FINISH"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_FINISH"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

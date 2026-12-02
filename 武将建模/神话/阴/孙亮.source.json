@@ -1,261 +1,261 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "神话/阴/孙亮",
-  "general_id": "myth.孙亮",
-  "display_name": "孙亮",
-  "package": "神话",
-  "category": "阴",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "神话/阴/孙亮",
+ "general_id": "myth.孙亮",
+ "display_name": "孙亮",
+ "package": "神话",
+ "category": "阴",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "神话",
+   "sub": "阴",
+   "name": "孙亮",
+   "hp": 3,
+   "max": 3,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "神话",
-      "sub": "阴",
-      "name": "孙亮",
-      "hp": 3,
-      "max": 3,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/神话/阴/孙亮.txt",
-    "sha256": "f1f147213ab3f242ea0d0e6b8fbee93baa9de2d35a93c9d7b306a5b81e81fa14",
-    "raw_text": "孙亮\r\n\r\n【溃诛】 弃牌阶段结束时，你可以选择一项：1.令至多X名角色各摸一张牌；2.对任意名体力值之和小于等于X的角色各造成一点伤害（X为你此阶段弃置的牌数）。\r\n【掣政】 锁定技，你的出牌阶段内，攻击范围内不包含你的其他角色不能成为你使用牌的目标。出牌阶段结束时，你摸等同于这些角色数的牌，并弃置其中一名角色一张牌。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/神话/阴/孙亮.txt",
+  "sha256": "f1f147213ab3f242ea0d0e6b8fbee93baa9de2d35a93c9d7b306a5b81e81fa14",
+  "raw_text": "孙亮\r\n\r\n【溃诛】 弃牌阶段结束时，你可以选择一项：1.令至多X名角色各摸一张牌；2.对任意名体力值之和小于等于X的角色各造成一点伤害（X为你此阶段弃置的牌数）。\r\n【掣政】 锁定技，你的出牌阶段内，攻击范围内不包含你的其他角色不能成为你使用牌的目标。出牌阶段结束时，你摸等同于这些角色数的牌，并弃置其中一名角色一张牌。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "myth.孙亮.skill_1",
+   "name": "溃诛",
+   "source_text": "弃牌阶段结束时，你可以选择一项：1.令至多X名角色各摸一张牌；2.对任意名体力值之和小于等于X的角色各造成一点伤害（X为你此阶段弃置的牌数）。",
+   "evidence": [
     {
-      "skill_id": "myth.孙亮.skill_1",
-      "name": "溃诛",
-      "source_text": "弃牌阶段结束时，你可以选择一项：1.令至多X名角色各摸一张牌；2.对任意名体力值之和小于等于X的角色各造成一点伤害（X为你此阶段弃置的牌数）。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/神话/阴/孙亮.txt",
-          "source_sha256": "f1f147213ab3f242ea0d0e6b8fbee93baa9de2d35a93c9d7b306a5b81e81fa14",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "PHASE_END_DISCARD",
-        "optional": true,
-        "when": {
-          "op": "AND",
-          "args": [
-            {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            {
-              "op": "GT",
-              "args": [
-                {
-                  "op": "COUNT",
-                  "args": [
-                    {
-                      "op": "DISCARD_PHASE_CARDS",
-                      "args": [
-                        {
-                          "ref": "owner"
-                        },
-                        null
-                      ]
-                    }
-                  ]
-                },
-                0
-              ]
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "KUIZHU"
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "PHASE_END_DISCARD"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "PHASE_END_DISCARD"
-          },
-          "ir_path": [],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "myth.孙亮.skill_2",
-      "name": "掣政",
-      "source_text": "锁定技，你的出牌阶段内，攻击范围内不包含你的其他角色不能成为你使用牌的目标。出牌阶段结束时，你摸等同于这些角色数的牌，并弃置其中一名角色一张牌。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/神话/阴/孙亮.txt",
-          "source_sha256": "f1f147213ab3f242ea0d0e6b8fbee93baa9de2d35a93c9d7b306a5b81e81fa14",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "queries": [
-          {
-            "property": "use_against_prohibited",
-            "value": {
-              "op": "CHIZHENG_PROHIBITED",
-              "args": [
-                {
-                  "ref": "owner"
-                }
-              ]
-            }
-          }
-        ],
-        "listeners": [
-          {
-            "stage": "PHASE_END_PLAY",
-            "optional": false,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.source"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "GT",
-                  "args": [
-                    {
-                      "op": "COUNT",
-                      "args": [
-                        {
-                          "op": "CHIZHENG_PROHIBITED",
-                          "args": [
-                            {
-                              "ref": "owner"
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    0
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "CHIZHENG_END"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "PASSIVE_MODIFIER",
-      "timing": [
-        {
-          "event": "RULE_QUERY"
-        },
-        {
-          "event": "PHASE_END_PLAY"
-        }
-      ],
-      "optional": false,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "PHASE_END_PLAY"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "use_against_prohibited"
-          },
-          "ir_path": [
-            "queries",
-            0
-          ],
-          "optional": false
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/神话/阴/孙亮.txt",
+     "source_sha256": "f1f147213ab3f242ea0d0e6b8fbee93baa9de2d35a93c9d7b306a5b81e81fa14",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "PHASE_END_DISCARD",
+    "optional": true,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "GT",
+       "args": [
+        {
+         "op": "COUNT",
+         "args": [
+          {
+           "op": "DISCARD_PHASE_CARDS",
+           "args": [
+            {
+             "ref": "owner"
+            },
+            null
+           ]
+          }
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "KUIZHU"
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_END_DISCARD"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_END_DISCARD"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "myth.孙亮.skill_2",
+   "name": "掣政",
+   "source_text": "锁定技，你的出牌阶段内，攻击范围内不包含你的其他角色不能成为你使用牌的目标。出牌阶段结束时，你摸等同于这些角色数的牌，并弃置其中一名角色一张牌。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/神话/阴/孙亮.txt",
+     "source_sha256": "f1f147213ab3f242ea0d0e6b8fbee93baa9de2d35a93c9d7b306a5b81e81fa14",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "queries": [
+     {
+      "property": "use_against_prohibited",
+      "value": {
+       "op": "CHIZHENG_PROHIBITED",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      }
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "PHASE_END_PLAY",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "GT",
+         "args": [
+          {
+           "op": "COUNT",
+           "args": [
+            {
+             "op": "CHIZHENG_PROHIBITED",
+             "args": [
+              {
+               "ref": "owner"
+              }
+             ]
+            }
+           ]
+          },
+          0
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "CHIZHENG_END"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "RULE_QUERY"
+    },
+    {
+     "event": "PHASE_END_PLAY"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "PHASE_END_PLAY"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "use_against_prohibited"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

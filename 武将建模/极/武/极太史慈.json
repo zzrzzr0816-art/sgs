@@ -1,11 +1,462 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "极/武/极太史慈",
-  "general_id": "ji.太史慈",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"ji.太史慈.skill_1","name":"绞锋","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PHASE_START_PLAY"},{"event":"RULE_QUERY"},{"event":"TARGET_SELECT_BEGIN"}],"optional":true,"priority":0,"executable_ir":{"stage":"PHASE_START_PLAY","optional":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"choice_target":{"other":true},"public_states":["extra_target","extra_turn"],"memory_modes":{"modes":["GAIN_WINE","EXTRA_TARGET"],"maximum":2},"effects":[{"op":"MEMORY_CHOOSE_MODES"},{"op":"MEMORY_GAIN_SLASH"},{"op":"MEMORY_OWNER_WINE"},{"op":"MEMORY_TARGET_WINE"},{"op":"MEMORY_SET_EXTRA"},{"op":"MEMORY_BOTH_TARGET_SLASH"}],"queries":[{"property":"slash_extra_target_count","operation":"ADD","value":{"op":"MEMORY_EXTRA_ACTIVE","args":[]}}],"listeners":[{"stage":"TARGET_SELECT_BEGIN","optional":false,"when":{"op":"MEMORY_APPLIES_EXTRA","args":[]},"effects":[{"op":"MEMORY_ADD_REQUIRED_TARGET"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_PLAY"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"choice_target":["choice_target"],"effects":["effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"TARGET_SELECT_BEGIN"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B02","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"slash_extra_target_count"},"ir_path":["queries",0],"optional":false}],"resolution_links":[{"ir_path":["effects",5],"flow":"REQUESTED_CARD_USE"}],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"SKILL_PAYOFF_RESOURCE","selector":{"zones":["HAND"],"names":["杀","火杀","雷杀"]},"mandatory":false,"ir_path":["queries",0],"conditions":["LEGAL_SLASH_TARGET_EXISTS"]},{"role":"SKILL_PAYOFF_RESOURCE","selector":{"names":["杀","火杀","雷杀","酒","决斗"]},"ir_path":[],"mandatory":false,"conditions":["BOTH_MODES_GIVE_TARGET_OPTIONAL_SLASH","FIXED_EXTRA_TARGET_NORMAL_VALIDATION","PER_TARGET_ROUND_SUPPORT","NEXT_DRAW_AND_NEXT_PLAY_CONSUMED_SEPARATELY","INHERITED_SKILL_REMAINS_EXECUTABLE"]}]}},
-    {"skill_id":"ji.太史慈.skill_2","name":"赍志","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"AFTER_DAMAGE"},{"event":"DRAW_MODIFY"},{"event":"PHASE_START_PLAY"},{"event":"DEATH_EFFECT"}],"optional":true,"priority":0,"executable_ir":{"stage":"AFTER_DAMAGE","optional":true,"when":{"op":"MEMORY_OWN_USE_DAMAGE","args":[]},"choice_target":{"other":false},"memory_next_phase":{"draw":2,"slash":2,"scope":"PER_TARGET_ROUND"},"effects":[{"op":"MEMORY_GRANT_NEXT_PHASE"}],"listeners":[{"stage":"DRAW_MODIFY","optional":false,"persistent_rule":true,"when":{"op":"MEMORY_NEXT_DRAW","args":[]},"effects":[{"op":"MEMORY_CONSUME_NEXT_DRAW"}]},{"stage":"PHASE_START_PLAY","optional":false,"persistent_rule":true,"when":{"op":"MEMORY_NEXT_PLAY","args":[]},"effects":[{"op":"MEMORY_CONSUME_NEXT_PLAY"}]},{"stage":"DEATH_EFFECT","optional":true,"persistent_rule":true,"continue_after_owner_death":true,"when":{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},"choice_target":{"other":true},"effects":[{"op":"MEMORY_PASS_SKILL"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"AFTER_DAMAGE"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"choice_target":["choice_target"],"effects":["effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"DRAW_MODIFY"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B02","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"PHASE_START_PLAY"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}},{"branch_id":"B03","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"DEATH_EFFECT"},"ir_path":["listeners",2],"optional":true,"bindings":{"when":["listeners",2,"when"],"choice_target":["listeners",2,"choice_target"],"effects":["listeners",2,"effects"]}}],"resolution_links":[{"ir_path":["listeners",2,"effects",0],"flow":"EXECUTABLE_SKILL_INHERITANCE"}],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"SKILL_PAYOFF_RESOURCE","selector":{"names":["杀","火杀","雷杀","酒","决斗"]},"ir_path":[],"mandatory":false,"conditions":["BOTH_MODES_GIVE_TARGET_OPTIONAL_SLASH","FIXED_EXTRA_TARGET_NORMAL_VALIDATION","PER_TARGET_ROUND_SUPPORT","NEXT_DRAW_AND_NEXT_PLAY_CONSUMED_SEPARATELY","INHERITED_SKILL_REMAINS_EXECUTABLE"]}]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "极/武/极太史慈",
+ "general_id": "ji.太史慈",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "ji.太史慈.skill_1",
+   "name": "绞锋",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_PLAY"
+    },
+    {
+     "event": "RULE_QUERY"
+    },
+    {
+     "event": "TARGET_SELECT_BEGIN"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "PHASE_START_PLAY",
+    "optional": true,
+    "when": {
+     "op": "EQ",
+     "args": [
+      {
+       "ref": "event.source"
+      },
+      {
+       "ref": "owner"
+      }
+     ]
+    },
+    "choice_target": {
+     "other": true
+    },
+    "public_states": [
+     "extra_target",
+     "extra_turn"
+    ],
+    "memory_modes": {
+     "modes": [
+      "GAIN_WINE",
+      "EXTRA_TARGET"
+     ],
+     "maximum": 2
+    },
+    "effects": [
+     {
+      "op": "MEMORY_CHOOSE_MODES"
+     },
+     {
+      "op": "MEMORY_GAIN_SLASH"
+     },
+     {
+      "op": "MEMORY_OWNER_WINE"
+     },
+     {
+      "op": "MEMORY_TARGET_WINE"
+     },
+     {
+      "op": "MEMORY_SET_EXTRA"
+     },
+     {
+      "op": "MEMORY_BOTH_TARGET_SLASH"
+     }
+    ],
+    "queries": [
+     {
+      "property": "slash_extra_target_count",
+      "operation": "ADD",
+      "value": {
+       "op": "MEMORY_EXTRA_ACTIVE",
+       "args": []
+      }
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "TARGET_SELECT_BEGIN",
+      "optional": false,
+      "when": {
+       "op": "MEMORY_APPLIES_EXTRA",
+       "args": []
+      },
+      "effects": [
+       {
+        "op": "MEMORY_ADD_REQUIRED_TARGET"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "choice_target": [
+       "choice_target"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "TARGET_SELECT_BEGIN"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "slash_extra_target_count"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": [
+    {
+     "ir_path": [
+      "effects",
+      5
+     ],
+     "flow": "REQUESTED_CARD_USE"
+    }
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "SKILL_PAYOFF_RESOURCE",
+      "selector": {
+       "zones": [
+        "HAND"
+       ],
+       "names": [
+        "杀",
+        "火杀",
+        "雷杀"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "queries",
+       0
+      ],
+      "conditions": [
+       "LEGAL_SLASH_TARGET_EXISTS"
+      ]
+     },
+     {
+      "role": "SKILL_PAYOFF_RESOURCE",
+      "selector": {
+       "names": [
+        "杀",
+        "火杀",
+        "雷杀",
+        "酒",
+        "决斗"
+       ]
+      },
+      "ir_path": [],
+      "mandatory": false,
+      "conditions": [
+       "BOTH_MODES_GIVE_TARGET_OPTIONAL_SLASH",
+       "FIXED_EXTRA_TARGET_NORMAL_VALIDATION",
+       "PER_TARGET_ROUND_SUPPORT",
+       "NEXT_DRAW_AND_NEXT_PLAY_CONSUMED_SEPARATELY",
+       "INHERITED_SKILL_REMAINS_EXECUTABLE"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "ji.太史慈.skill_2",
+   "name": "赍志",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "AFTER_DAMAGE"
+    },
+    {
+     "event": "DRAW_MODIFY"
+    },
+    {
+     "event": "PHASE_START_PLAY"
+    },
+    {
+     "event": "DEATH_EFFECT"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "AFTER_DAMAGE",
+    "optional": true,
+    "when": {
+     "op": "MEMORY_OWN_USE_DAMAGE",
+     "args": []
+    },
+    "choice_target": {
+     "other": false
+    },
+    "memory_next_phase": {
+     "draw": 2,
+     "slash": 2,
+     "scope": "PER_TARGET_ROUND"
+    },
+    "effects": [
+     {
+      "op": "MEMORY_GRANT_NEXT_PHASE"
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "DRAW_MODIFY",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "MEMORY_NEXT_DRAW",
+       "args": []
+      },
+      "effects": [
+       {
+        "op": "MEMORY_CONSUME_NEXT_DRAW"
+       }
+      ]
+     },
+     {
+      "stage": "PHASE_START_PLAY",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "MEMORY_NEXT_PLAY",
+       "args": []
+      },
+      "effects": [
+       {
+        "op": "MEMORY_CONSUME_NEXT_PLAY"
+       }
+      ]
+     },
+     {
+      "stage": "DEATH_EFFECT",
+      "optional": true,
+      "persistent_rule": true,
+      "continue_after_owner_death": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.target"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "choice_target": {
+       "other": true
+      },
+      "effects": [
+       {
+        "op": "MEMORY_PASS_SKILL"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "AFTER_DAMAGE"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "choice_target": [
+       "choice_target"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "DRAW_MODIFY"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "PHASE_START_PLAY"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B03",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "DEATH_EFFECT"
+     },
+     "ir_path": [
+      "listeners",
+      2
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       2,
+       "when"
+      ],
+      "choice_target": [
+       "listeners",
+       2,
+       "choice_target"
+      ],
+      "effects": [
+       "listeners",
+       2,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [
+    {
+     "ir_path": [
+      "listeners",
+      2,
+      "effects",
+      0
+     ],
+     "flow": "EXECUTABLE_SKILL_INHERITANCE"
+    }
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "SKILL_PAYOFF_RESOURCE",
+      "selector": {
+       "names": [
+        "杀",
+        "火杀",
+        "雷杀",
+        "酒",
+        "决斗"
+       ]
+      },
+      "ir_path": [],
+      "mandatory": false,
+      "conditions": [
+       "BOTH_MODES_GIVE_TARGET_OPTIONAL_SLASH",
+       "FIXED_EXTRA_TARGET_NORMAL_VALIDATION",
+       "PER_TARGET_ROUND_SUPPORT",
+       "NEXT_DRAW_AND_NEXT_PLAY_CONSUMED_SEPARATELY",
+       "INHERITED_SKILL_REMAINS_EXECUTABLE"
+      ]
+     }
+    ]
+   }
+  }
+ ]
 }

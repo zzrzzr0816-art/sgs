@@ -1,11 +1,267 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "界限/林界/界祝融",
-  "general_id": "boundary.界祝融",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"boundary.界祝融.skill_1","name":"巨象","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"RULE_QUERY"},{"event":"CARD_USE_END"}],"optional":false,"priority":0,"executable_ir":{"queries":[{"property":"card_effect_immune","value":["南蛮入侵"]}],"listeners":[{"stage":"CARD_USE_END","optional":false,"persistent_rule":true,"when":{"op":"AND","args":[{"op":"LIVING","args":[{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"event.payload.card_view.name"},"南蛮入侵"]},{"op":"NE","args":[{"ref":"event.source"},{"ref":"owner"}]}]},"effects":[{"op":"JUXIANG_GAIN"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"CARD_USE_END"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"card_effect_immune"},"ir_path":["queries",0],"optional":false}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_CARD","selector":{"names":["南蛮入侵"]},"mandatory":false,"ir_path":["listeners",0,"when","args",1],"event_actor_role":"EVENT_DEFINED","resource_direction":"EVENT_DEFINED","conditions":["MATCH_SKILL_EVENT_AND_OWNER"]},{"role":"TARGET_IMMUNITY","selector":{"names":["南蛮入侵"]},"ir_path":["queries",0],"mandatory":false,"conditions":["CARD_STILL_TARGETS_OWNER","EFFECT_ONLY_PREVENTED"]}]}},
-    {"skill_id":"boundary.界祝融.skill_2","name":"烈刃","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"TARGET_CONFIRMED"}],"optional":true,"priority":0,"executable_ir":{"stage":"TARGET_CONFIRMED","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"USED_CARD_IS_SLASH"},{"op":"GT","args":[{"op":"HAND_COUNT","args":[{"ref":"owner"}]},0]},{"op":"GT","args":[{"op":"HAND_COUNT","args":[{"ref":"event.target"}]},0]}]},"effects":[{"op":"LIEREN_CONTEST"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"TARGET_CONFIRMED"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "界限/林界/界祝融",
+ "general_id": "boundary.界祝融",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "gender": "female",
+  "faction": null,
+  "gender_evidence": "curated_roster"
+ },
+ "skills": [
+  {
+   "skill_id": "boundary.界祝融.skill_1",
+   "name": "巨象",
+   "status": "EXECUTABLE",
+   "skill_class": "LOCKED",
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "RULE_QUERY"
+    },
+    {
+     "event": "CARD_USE_END"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "executable_ir": {
+    "queries": [
+     {
+      "property": "card_effect_immune",
+      "value": [
+       "南蛮入侵"
+      ]
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "CARD_USE_END",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "LIVING",
+         "args": [
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.payload.card_view.name"
+          },
+          "南蛮入侵"
+         ]
+        },
+        {
+         "op": "NE",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "JUXIANG_GAIN"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CARD_USE_END"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "card_effect_immune"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "TRIGGER_CARD",
+      "selector": {
+       "names": [
+        "南蛮入侵"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "listeners",
+       0,
+       "when",
+       "args",
+       1
+      ],
+      "event_actor_role": "EVENT_DEFINED",
+      "resource_direction": "EVENT_DEFINED",
+      "conditions": [
+       "MATCH_SKILL_EVENT_AND_OWNER"
+      ]
+     },
+     {
+      "role": "TARGET_IMMUNITY",
+      "selector": {
+       "names": [
+        "南蛮入侵"
+       ]
+      },
+      "ir_path": [
+       "queries",
+       0
+      ],
+      "mandatory": false,
+      "conditions": [
+       "CARD_STILL_TARGETS_OWNER",
+       "EFFECT_ONLY_PREVENTED"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "boundary.界祝融.skill_2",
+   "name": "烈刃",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "TARGET_CONFIRMED"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "TARGET_CONFIRMED",
+    "optional": true,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "USED_CARD_IS_SLASH"
+      },
+      {
+       "op": "GT",
+       "args": [
+        {
+         "op": "HAND_COUNT",
+         "args": [
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        0
+       ]
+      },
+      {
+       "op": "GT",
+       "args": [
+        {
+         "op": "HAND_COUNT",
+         "args": [
+          {
+           "ref": "event.target"
+          }
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "LIEREN_CONTEST"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "TARGET_CONFIRMED"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

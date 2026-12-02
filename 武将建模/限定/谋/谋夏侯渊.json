@@ -1,11 +1,208 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "限定/谋/谋夏侯渊",
-  "general_id": "limited.谋夏侯渊",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"limited.谋夏侯渊.skill_1","name":"神速","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"TURN_START"},{"event":"CARD_USE_END"}],"optional":true,"priority":0,"executable_ir":{"stage":"TURN_START","optional":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"SHENSU"}],"listeners":[{"stage":"CARD_USE_END","optional":false,"persistent_rule":true,"when":{"op":"EQ","args":[{"ref":"event.payload.card_view.source_skill"},"limited.xiahouyuan.shensu"]},"effects":[{"op":"SHENSU_CONTINUE"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"TURN_START"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"CARD_USE_END"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"limited.谋夏侯渊.skill_2","name":"整辎","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"TURN_END"}],"optional":true,"priority":0,"executable_ir":{"stage":"TURN_END","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"GE","args":[{"op":"TURN_DAMAGE_DEALT","args":[{"ref":"owner"}]},{"op":"HP","args":[{"ref":"owner"}]}]}]},"effects":[{"op":"ZHENGZI"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"TURN_END"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "限定/谋/谋夏侯渊",
+ "general_id": "limited.谋夏侯渊",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "limited.谋夏侯渊.skill_1",
+   "name": "神速",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "TURN_START"
+    },
+    {
+     "event": "CARD_USE_END"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "TURN_START",
+    "optional": true,
+    "when": {
+     "op": "EQ",
+     "args": [
+      {
+       "ref": "event.source"
+      },
+      {
+       "ref": "owner"
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "SHENSU"
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "CARD_USE_END",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.payload.card_view.source_skill"
+        },
+        "limited.xiahouyuan.shensu"
+       ]
+      },
+      "effects": [
+       {
+        "op": "SHENSU_CONTINUE"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "TURN_START"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CARD_USE_END"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  },
+  {
+   "skill_id": "limited.谋夏侯渊.skill_2",
+   "name": "整辎",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "TURN_END"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "TURN_END",
+    "optional": true,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "GE",
+       "args": [
+        {
+         "op": "TURN_DAMAGE_DEALT",
+         "args": [
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "HP",
+         "args": [
+          {
+           "ref": "owner"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "ZHENGZI"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "TURN_END"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

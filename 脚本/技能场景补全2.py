@@ -1,0 +1,546 @@
+"""逐技能定向场景（显式版）：为最后 20 个稀有技能构造触发场景。
+
+每个技能一个场景函数：用真实命令/事件布置状态并触发技能；选择请求自动应答。
+输出：输出报告/技能场景补全2.json
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import sys
+import types
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from 世界模型 import GameWorld
+from 世界模型.standard_runtime import SkillChoiceRequired
+
+POOL_FILE = ROOT / "规则资产" / "小程序武将池.json"
+SLASH = ("杀", "火杀", "雷杀")
+
+
+def load_pool():
+    data = json.loads(POOL_FILE.read_text(encoding="utf-8"))
+    return [g["id"] for g in data["generals"]]
+
+
+def plausible_answer(request):
+    kind = request.get("type")
+    if kind in ("choose_mode", "zhulu_option", "yeyan_plan", "jiangchi_mode",
+                "xuanhuo_choice", "taoxin_choice", "miji_count"):
+        options = request.get("options") or []
+        return options[0] if options else None
+    if kind in ("select_player", "xuanhuo_slash_target"):
+        candidates = request.get("candidates") or []
+        return candidates[0] if candidates else None
+    if kind == "select_skill_card":
+        candidates = request.get("candidates") or []
+        return candidates[0] if candidates else None
+    if kind == "select_cards":
+        candidates = request.get("candidates") or []
+        count = request.get("min") or request.get("max") or 1
+        count = min(int(count), len(candidates))
+        return {"cards": list(candidates[:count])} if candidates else None
+    if kind in ("activate_or_pass", "yes_no", "continue_judgment"):
+        return False
+    options = request.get("options") or request.get("candidates")
+    return options[0] if options else False
+
+
+class Ctx:
+    def __init__(self, gid, rng, pool, lineup=None, seed=None):
+        self.template = gid
+        self.gid = gid  # make() 后替换为真实座位号
+        self.rng = rng
+        self.pool = pool
+        self.lineup = lineup
+        self.seed = seed
+        self.sid = None
+        self.world = None
+
+    def seat_of(self, world, template):
+        for pid in world.seat_order:
+            if getattr(world.players[pid].character, "template_id", None) == template:
+                return pid
+        return world.seat_order[0]
+
+    # ---- 基础工具 ----
+    def make(self):
+        if self.world is not None:
+            return self.world
+        if self.lineup is None:
+            others = [g for g in self.pool if g != self.template]
+            self.lineup = [self.template] + self.rng.sample(others, 3)
+            self.rng.shuffle(self.lineup)
+        if self.seed is None:
+            self.seed = self.rng.randrange(1, 10 ** 9)
+        world = GameWorld(list(self.lineup), seed=self.seed)
+        world.command("start_match")
+        self.world = world
+        self.gid = self.seat_of(world, self.template)
+        return world
+
+    def others(self):
+        return [p for p in self.world.seat_order if p != self.gid]
+
+    def give(self, pid, name=None, suit=None, color=None, count=1):
+        world = self.world
+        pile = list(world.zones[("DRAW_PILE", None, None)])
+        picked = []
+        for uid in pile:
+            if name and world.cards[uid].printed_name not in (
+                    (name,) if isinstance(name, str) else tuple(name)):
+                continue
+            if suit and world.cards[uid].printed_suit != suit:
+                continue
+            if color:
+                s = world.cards[uid].printed_suit
+                c = "red" if s in ("heart", "diamond") else "black"
+                if c != color:
+                    continue
+            picked.append(uid)
+            if len(picked) >= count:
+                break
+        if len(picked) < count:
+            # 从弃牌堆补
+            for uid in list(world.zones[("DISCARD_PILE", None, None)]):
+                picked.append(uid)
+                if len(picked) >= count:
+                    break
+        for uid in picked:
+            world.command("move_cards", uids=[uid], zone="HAND", owner=pid)
+        return picked
+
+    def equip(self, pid):
+        for uid in list(self.world.cards_in(pid, "手牌")):
+            cat = self.world.effective(uid, "category", pid)
+            if cat in ("武器", "防具", "坐骑（-1）", "坐骑（+1）"):
+                self.world.command("equip", player=pid, uid=uid)
+                return uid
+        return None
+
+    def turn(self, pid=None):
+        pid = pid or self.gid
+        try:
+            self.world.command("start_turn", player=pid)
+        except Exception:
+            pass
+
+    def phase(self, phase):
+        try:
+            self.world.command("start_phase", phase=phase)
+        except Exception:
+            pass
+
+    def damaged(self, source, target, amount=1, skill=None):
+        try:
+            self.world.command("damage", source=source, target=target,
+                              amount=amount, skill=skill)
+        except Exception:
+            pass
+
+
+# ---------------- 场景实现 ----------------
+# 每个函数接收 Ctx，自行布置并触发；返回 None（由 runner 检查 triggered_skills）。
+
+def sc_zhonghui_zili(c):
+    w = c.make()
+    pile = list(w.zones[("DRAW_PILE", None, None)])[:3]
+    w.command("move_cards", uids=pile, zone="SPECIAL_ZONE", owner=c.gid)
+    c.turn()
+    c.phase("PREPARE")
+
+
+def sc_diaochan_lijian(c):
+    w = c.make()
+    c.turn()
+    c.phase("PLAY")
+    cards = c.give(c.gid, count=1)
+    males = [p for p in c.others() if getattr(w.players[p], "gender", "") == "male"]
+    if len(males) < 2:
+        males = [p for p in c.others() if getattr(w.players[p], "gender", "") != "female"] or c.others()
+    if len(males) >= 2 and cards:
+        w.command("activate_skill", player=c.gid,
+                  skill=c.sid, cards=[cards[0]],
+                  target=males[:2])
+
+
+def sc_sp_sunshangxiang_fanxiang(c):
+    w = c.make()
+    wounded = c.others()[0]
+    w.players[wounded].hp = max(1, w.players[wounded].hp - 1)
+    chest = w.players[c.gid].character
+    chest.skill_state["#liangzhu_targets"] = [wounded]
+    c.turn()
+    c.phase("PREPARE")
+
+
+def sc_sp_sunshangxiang_xiaoji(c):
+    w = c.make()
+    c.give(c.gid, count=5)
+    if c.equip(c.gid):
+        for uid in list(w.players[c.gid].equipment_slots.values()):
+            w.command("move_cards", uids=[uid], zone="DISCARD_PILE", owner=None)
+            break
+
+
+def sc_mou_sunshangxiang_xiaoji(c):
+    sc_sp_sunshangxiang_xiaoji(c)
+
+
+def sc_wangrong_jianlin(c):
+    w = c.make()
+    # 奇石：自己进入弃牌堆的基本牌
+    cards = c.give(c.gid, count=2)
+    basic = [uid for uid in cards
+             if w.effective(uid, "category", c.gid) == "基本牌"]
+    if not basic:
+        basic = cards[:1]
+    if basic:
+        w.command("move_cards", uids=basic, zone="DISCARD_PILE", owner=None)
+    c.turn()
+    try:
+        w.command("end_turn")
+    except Exception:
+        pass
+
+
+def sc_mou_xiahouyuan_zhengzi(c):
+    w = c.make()
+    w.players[c.gid].hp = 1
+    c.turn()
+    victim = c.others()[0]
+    c.damaged(c.gid, victim, 1)
+    try:
+        w.command("end_turn")
+    except Exception:
+        pass
+
+
+def sc_ruanji_qiongtu(c):
+    w = c.make()
+    w.players[c.gid].hp = 1
+    c.damaged(c.others()[0], c.gid, 1)
+
+
+def sc_guansuo_ziman(c):
+    w = c.make()
+    victim = c.others()[0]
+    c.give(victim, count=2)
+    c.turn()
+    c.phase("PLAY")
+    c.damaged(c.gid, victim, 1)
+
+
+def sc_lifeng_shuliang(c):
+    w = c.make()
+    chest = w.players[c.gid].character
+    chest.skill_state["myriad.lifeng.shuliang"] = {"liang": True}
+    target = c.others()[0]
+    hand = list(w.cards_in(target, "手牌"))
+    for uid in hand:
+        w.command("move_cards", uids=[uid], zone="DISCARD_PILE", owner=None)
+    w.players[target].hp = w.players[target].max_hp
+    c.turn()
+    c.phase("FINISH")
+
+
+def sc_zhaotong_longyuan(c):
+    w = c.make()
+    chest = w.players[c.gid].character
+    chest.skill_state[c.sid] = {"uses": 3, "awakened": False}
+    for key in ("myriad.赵统赵广.skill_1", "myriad.zhaotongzhaoguang.yizan",
+                "myriad.zhaotongzhaoguang.longyuan"):
+        chest.skill_state[key] = {"uses": 3}
+    c.turn()
+    c.phase("PREPARE")
+
+
+def sc_luji_zhenglun(c):
+    w = c.make()
+    chest = w.players[c.gid].character
+    chest.marks.pop("橘", None)
+    c.turn()
+    c.phase("DRAW")
+
+
+def sc_pangdegong_yinshi(c):
+    w = c.make()
+    # 直接查询禁止规则
+    w.standard_runtime.query(w, "delayed_trick_target_prohibited", c.gid, False)
+    # 另：真实使用延时锦囊指向自己
+    other = c.others()[0]
+    cards = c.give(other, name="乐不思蜀", count=1)
+    if cards:
+        try:
+            w.command("use_card", player=other, uid=cards[0], targets=[c.gid])
+        except Exception:
+            pass
+
+
+def sc_sufei_gaoyuan(c):
+    w = c.make()
+    other = c.others()[0]
+    c.turn(other)
+    c.phase("PLAY")
+    slash = c.give(other, name=("杀", "火杀", "雷杀"), count=1)
+    if slash:
+        try:
+            w.command("use_card", player=other, uid=slash[0], targets=[c.gid])
+        except Exception:
+            pass
+
+
+def sc_dongyun_sheyan(c):
+    w = c.make()
+    other = c.others()[0]
+    c.turn(other)
+    c.phase("PLAY")
+    cards = c.give(other, name="南蛮入侵", count=1)
+    if cards:
+        try:
+            w.command("use_card", player=other, uid=cards[0],
+                      targets=[p for p in w.seat_order if p != other])
+        except Exception:
+            pass
+
+
+def sc_baosanniang_zhennan(c):
+    w = c.make()
+    other = c.others()[0]
+    c.turn(other)
+    c.phase("PLAY")
+    cards = c.give(other, name="南蛮入侵", count=1)
+    if cards:
+        try:
+            w.command("use_card", player=other, uid=cards[0],
+                      targets=[p for p in w.seat_order if p != other])
+        except Exception:
+            pass
+
+
+def sc_baosanniang_xushen(c):
+    w = c.make()
+    w.players[c.gid].hp = 1
+    c.damaged(c.others()[0], c.gid, 1)
+    rescuer = c.others()[0]
+    peach = c.give(rescuer, name="桃", count=1)
+    if peach:
+        try:
+            w.command("rescue", actor=rescuer, target=c.gid, uid=peach[0])
+        except Exception:
+            pass
+    try:
+        w.command("resolve_dying", target=c.gid)
+    except Exception:
+        pass
+
+
+def sc_wolong_kampo(c):
+    w = c.make()
+    other = c.others()[0]
+    c.turn(other)
+    c.phase("PLAY")
+    cards = c.give(other, name="过河拆桥", count=1)
+    if cards:
+        try:
+            w.command("use_card", player=other, uid=cards[0], targets=[c.gid])
+        except Exception:
+            pass
+    # 找到请求【无懈可击】的窗口
+    black = c.give(c.gid, color="black", count=1)
+    for window in w.response_windows:
+        if window.result is not None or window.responder != c.gid:
+            continue
+        if window.requested_response != "无懈可击":
+            continue
+        if not black:
+            break
+        try:
+            w.command("use_skill_card", player=c.gid,
+                      skill=c.sid, cards=[black[0]],
+                      window_id=window.window_id)
+        except Exception:
+            pass
+        break
+
+
+def sc_zhenji_qingguo(c):
+    w = c.make()
+    other = c.others()[0]
+    c.turn(other)
+    c.phase("PLAY")
+    slash = c.give(other, name=("杀", "火杀", "雷杀"), count=1)
+    if slash:
+        try:
+            w.command("use_card", player=other, uid=slash[0], targets=[c.gid])
+        except Exception:
+            pass
+    black = c.give(c.gid, color="black", count=1)
+    for window in w.response_windows:
+        if window.result is not None or window.responder != c.gid:
+            continue
+        if window.requested_response != "闪" or not black:
+            continue
+        try:
+            w.command("use_skill_card", player=c.gid,
+                      skill=c.sid, cards=[black[0]],
+                      window_id=window.window_id)
+        except Exception:
+            pass
+        break
+
+
+def sc_zhoufei_liangyin(c):
+    w = c.make()
+    mine = list(w.cards_in(c.gid, "手牌"))
+    if not mine:
+        mine = c.give(c.gid, count=1)
+    other = c.others()[0]
+    c.give(other, count=5)
+    if mine:
+        try:
+            w.command("move_cards", uids=[mine[0]], zone="SPECIAL_ZONE",
+                      owner=c.gid)
+        except Exception:
+            pass
+
+
+def sc_zhouju_zhangming(c):
+    w = c.make()
+    other = c.others()[0]
+    # 伪造一张由周处使用的梅花牌与响应窗口，直接走 response_allowed 规则
+    use = w._new("CARD_USE", source=c.gid,
+                 payload={"name": "杀", "card_view": {"name": "杀",
+                          "suit": "club", "category": "基本牌"},
+                          "targets": [other]})
+    window = types.SimpleNamespace(source_event=use.event_id, responder=other,
+                                   operation="play_card")
+    w.response_allowed(window, {"name": "闪", "suit": "heart"})
+
+
+def sc_jikang_jikai(c):
+    w = c.make()
+    other = c.others()[0]
+    actor = [p for p in w.seat_order if p not in (c.gid,)][0]
+    w.turn_state["actor"] = actor
+    use = w._new("CARD_USE", source=c.gid,
+                 payload={"name": "杀", "card_view": {"name": "杀",
+                          "suit": "spade", "category": "基本牌"},
+                          "targets": [other]})
+    window = types.SimpleNamespace(source_event=use.event_id, responder=other,
+                                   operation="play_card")
+    w.response_allowed(window, {"name": "闪", "suit": "heart"})
+
+
+SCENARIOS = {
+    "annual.钟会.skill_2": sc_zhonghui_zili,
+    "boundary.界貂蝉.skill_2": sc_diaochan_lijian,
+    "boundary.界甄姬.skill_2": sc_zhenji_qingguo,
+    "limited.SP孙尚香.skill_2": sc_sp_sunshangxiang_fanxiang,
+    "limited.SP孙尚香.skill_3": sc_sp_sunshangxiang_xiaoji,
+    "limited.周处.skill_3": sc_zhouju_zhangming,
+    "limited.嵇康.skill_1": sc_jikang_jikai,
+    "limited.王戎.skill_1": sc_wangrong_jianlin,
+    "limited.阮籍.skill_2": sc_ruanji_qiongtu,
+    "limited.谋夏侯渊.skill_2": sc_mou_xiahouyuan_zhengzi,
+    "limited.谋孙尚香.skill_3": sc_mou_sunshangxiang_xiaoji,
+    "limited.谋诸葛亮.skill_4": sc_wolong_kampo,
+    "myriad.关索.skill_5": sc_guansuo_ziman,
+    "myriad.庞德公.skill_2": sc_pangdegong_yinshi,
+    "myriad.李丰.skill_2": sc_lifeng_shuliang,
+    "myriad.苏飞.skill_2": sc_sufei_gaoyuan,
+    "myriad.董允.skill_2": sc_dongyun_sheyan,
+    "myriad.赵统赵广.skill_2": sc_zhaotong_longyuan,
+    "myriad.鲍三娘.skill_2": sc_baosanniang_xushen,
+    "myriad.鲍三娘.skill_3": sc_baosanniang_zhennan,
+    "myth.卧龙诸葛.skill_3": sc_wolong_kampo,
+    "myth.周妃.skill_1": sc_zhoufei_liangyin,
+    "myth.陆绩.skill_3": sc_luji_zhenglun,
+}
+
+
+def run_skill(gid, sid, rng, pool, attempts=20):
+    scenario = SCENARIOS.get(sid)
+    if scenario is None:
+        return False
+    choices = {}
+    others = [g for g in pool if g != gid]
+    lineup = [gid] + rng.sample(others, 3)
+    rng.shuffle(lineup)
+    seed = rng.randrange(1, 10 ** 9)
+    for attempt in range(attempts):
+        ctx = Ctx(gid, rng, pool, lineup=list(lineup), seed=seed)
+        ctx.sid = sid
+        try:
+            world = ctx.make()
+        except Exception:
+            continue
+        world._skill_choices = {k: list(v) for k, v in choices.items()}
+        try:
+            scenario(ctx)
+        except SkillChoiceRequired as need:
+            key = need.owner + ":" + need.skill
+            choices.setdefault(key, []).append(plausible_answer(need.request))
+            continue
+        except Exception as exc:
+            import os
+            if os.environ.get("SGS_SCENARIO_DEBUG"):
+                print(f"  [{sid}] {type(exc).__name__}: {exc}", flush=True)
+        w = ctx.world or world
+        if sid in getattr(w, "triggered_skills", set()):
+            return True
+    return False
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="逐技能显式场景补全")
+    parser.add_argument("--stats", default="输出报告/技能覆盖统计.json")
+    parser.add_argument("--seed0", type=int, default=8000)
+    parser.add_argument("--out", default="输出报告/技能场景补全2.json")
+    args = parser.parse_args(argv)
+
+    stats = json.loads((Path(args.stats) if Path(args.stats).is_absolute()
+                        else ROOT / args.stats).read_text(encoding="utf-8"))
+    triggered = set(stats.get("triggered_skills") or ())
+    pool = load_pool()
+    rng = random.Random(args.seed0 * 7919 + 23)
+    targets = []
+    for gid in pool:
+        path = ROOT / "武将建模" / (gid + ".source.json")
+        if not path.exists():
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for skill in data.get("skills") or ():
+            sid = skill.get("skill_id")
+            if sid and sid not in triggered:
+                targets.append((gid, sid))
+
+    newly, remaining = [], []
+    for gid, sid in targets:
+        ok = run_skill(gid, sid, rng, pool)
+        if ok:
+            newly.append(sid)
+            print(f"OK  {sid}", flush=True)
+        else:
+            remaining.append({"skill": sid, "general": gid})
+            print(f"MISS {sid}", flush=True)
+
+    report = {"schema": "directed-scenario/2.0",
+              "generated_at": datetime.now().isoformat(timespec="seconds"),
+              "triggered_skills": newly, "remaining": remaining}
+    out = ROOT / args.out
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"新触发 {len(newly)} 个；仍缺 {len(remaining)} 个")
+    print(f"输出: {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

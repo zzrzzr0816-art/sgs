@@ -1,417 +1,417 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "极/武/极祝融",
-  "general_id": "ji.祝融",
-  "display_name": "极祝融",
-  "package": "极",
-  "category": "武",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 4,
-    "max_hp": 4,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "极/武/极祝融",
+ "general_id": "ji.祝融",
+ "display_name": "极祝融",
+ "package": "极",
+ "category": "武",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "female",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "极",
+   "sub": "武",
+   "name": "极祝融",
+   "hp": 4,
+   "max": 4,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "极",
-      "sub": "武",
-      "name": "极祝融",
-      "hp": 4,
-      "max": 4,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/极/武/极祝融.txt",
-    "sha256": "f542e1858c7fba87f45df55a75d1e729186bba1415407d4f1b95095313f88e5d",
-    "raw_text": "极祝融\r\n\r\n【象威】 准备阶段，你可视为使用一张【南蛮入侵】，然后选择一项：1.本回合对未因此牌受到伤害的其他角色使用牌无次数限制；2.本回合你造成的下一次伤害+1（若没有角色受到此牌伤害，此选项无法选择）。\r\n【炎锋】 [奋武技]，出牌阶段，你可将一张牌当火【杀】使用。若此【杀】未造成伤害且仅指定唯一目标，你令目标选择一项：1.对你造成1点伤害；2.令你摸一张牌，然后本回合你对其使用的下一张【杀】无效。\r\n（技能标签：奋武技——牌面以此标记一类技能，未附该标签的单独总说明。）\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/极/武/极祝融.txt",
+  "sha256": "f542e1858c7fba87f45df55a75d1e729186bba1415407d4f1b95095313f88e5d",
+  "raw_text": "极祝融\r\n\r\n【象威】 准备阶段，你可视为使用一张【南蛮入侵】，然后选择一项：1.本回合对未因此牌受到伤害的其他角色使用牌无次数限制；2.本回合你造成的下一次伤害+1（若没有角色受到此牌伤害，此选项无法选择）。\r\n【炎锋】 [奋武技]，出牌阶段，你可将一张牌当火【杀】使用。若此【杀】未造成伤害且仅指定唯一目标，你令目标选择一项：1.对你造成1点伤害；2.令你摸一张牌，然后本回合你对其使用的下一张【杀】无效。\r\n（技能标签：奋武技——牌面以此标记一类技能，未附该标签的单独总说明。）\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "ji.祝融.skill_1",
+   "name": "象威",
+   "source_text": "准备阶段，你可视为使用一张【南蛮入侵】，然后选择一项：1.本回合对未因此牌受到伤害的其他角色使用牌无次数限制；2.本回合你造成的下一次伤害+1（若没有角色受到此牌伤害，此选项无法选择）。",
+   "evidence": [
     {
-      "skill_id": "ji.祝融.skill_1",
-      "name": "象威",
-      "source_text": "准备阶段，你可视为使用一张【南蛮入侵】，然后选择一项：1.本回合对未因此牌受到伤害的其他角色使用牌无次数限制；2.本回合你造成的下一次伤害+1（若没有角色受到此牌伤害，此选项无法选择）。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/极/武/极祝融.txt",
-          "source_sha256": "f542e1858c7fba87f45df55a75d1e729186bba1415407d4f1b95095313f88e5d",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "public_turn_marks": [
-          "next_damage_bonus"
-        ],
-        "assault_choice": {
-          "name": "南蛮入侵",
-          "modes": [
-            "QUOTA",
-            "DAMAGE"
-          ],
-          "bonus": 1,
-          "expires": "TURN_END"
-        },
-        "listeners": [
-          {
-            "stage": "PHASE_START_PREPARE",
-            "optional": true,
-            "when": {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "MARTIAL_USE_ASSAULT"
-              },
-              {
-                "op": "MARTIAL_ASSAULT_REWARD"
-              }
-            ]
-          },
-          {
-            "stage": "DAMAGE_CAUSING",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "RESERVE_NEXT_DAMAGE_BONUS",
-                "mark": "next_damage_bonus"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "PHASE_START_PREPARE"
-        },
-        {
-          "event": "DAMAGE_CAUSING"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "mechanism_candidates": [
-        "card_property",
-        "damage",
-        "response"
-      ],
-      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
-      "required_ir_fields": [
-        "activation",
-        "triggers",
-        "conditions",
-        "costs",
-        "targets",
-        "effects",
-        "usage_limits",
-        "duration",
-        "branches",
-        "choice_windows"
-      ],
-      "open_questions": [
-        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
-        "（技能标签：奋武技——牌面以此标记一类技能，未附该标签的单独总说明。）"
-      ],
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "PHASE_START_PREPARE"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "DAMAGE_CAUSING"
-          },
-          "ir_path": [
-            "listeners",
-            1
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              1,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              1,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": [
-        {
-          "ir_path": [
-            "listeners",
-            1,
-            "effects",
-            0
-          ],
-          "flow": "CONSUMABLE_DAMAGE_BONUS"
-        }
-      ]
-    },
-    {
-      "skill_id": "ji.祝融.skill_2",
-      "name": "炎锋",
-      "source_text": "[奋武技]，出牌阶段，你可将一张牌当火【杀】使用。若此【杀】未造成伤害且仅指定唯一目标，你令目标选择一项：1.对你造成1点伤害；2.令你摸一张牌，然后本回合你对其使用的下一张【杀】无效。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/极/武/极祝融.txt",
-          "source_sha256": "f542e1858c7fba87f45df55a75d1e729186bba1415407d4f1b95095313f88e5d",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "round_budget": {
-          "base": 1,
-          "damage_dealt": true,
-          "damage_received": true,
-          "maximum": 5
-        },
-        "martial_conversion": {
-          "name": "火杀",
-          "miss_modes": [
-            "DAMAGE",
-            "DRAW_NULLIFY"
-          ],
-          "damage": 1,
-          "draw": 1,
-          "expires": "TURN_END"
-        },
-        "conversion": {
-          "zones": [
-            "HAND",
-            "EQUIPMENT"
-          ],
-          "count": 1,
-          "outputs": [
-            "火杀"
-          ],
-          "active_phase": true,
-          "attribute_policy": {
-            "suit_policy": "NONE",
-            "rank_policy": "UNRESOLVED",
-            "color_policy": "MATERIAL_COLOR_AGREEMENT"
-          }
-        },
-        "listeners": [
-          {
-            "stage": "CARD_USE_END",
-            "optional": false,
-            "when": {
-              "op": "MARTIAL_OWN_MISSED_SINGLE_CONVERSION",
-              "args": []
-            },
-            "effects": [
-              {
-                "op": "MARTIAL_MISS_CHOICE"
-              },
-              {
-                "op": "MARTIAL_MISS_RESPONSE"
-              },
-              {
-                "op": "MARTIAL_MARK_NEXT_SLASH"
-              }
-            ]
-          },
-          {
-            "stage": "TARGET_EFFECT_BEGIN",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "MARTIAL_NEXT_SLASH_INVALID",
-              "args": []
-            },
-            "effects": [
-              {
-                "op": "MARTIAL_CONSUME_NEXT_SLASH"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "TRANSFORMATION",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        },
-        {
-          "event": "CARD_USE_END"
-        },
-        {
-          "event": "TARGET_EFFECT_BEGIN"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "mechanism_candidates": [
-        "damage",
-        "response"
-      ],
-      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
-      "required_ir_fields": [
-        "activation",
-        "triggers",
-        "conditions",
-        "costs",
-        "targets",
-        "effects",
-        "usage_limits",
-        "duration",
-        "branches",
-        "choice_windows"
-      ],
-      "open_questions": [
-        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
-        "（技能标签：奋武技——牌面以此标记一类技能，未附该标签的单独总说明。）"
-      ],
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRANSFORMATION",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [
-            "conversion"
-          ],
-          "optional": true,
-          "outputs": [
-            "火杀"
-          ],
-          "guards": [
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW",
-            "NORMAL_CARD_USE_VALIDATION"
-          ]
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "CARD_USE_END"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B02",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "TARGET_EFFECT_BEGIN"
-          },
-          "ir_path": [
-            "listeners",
-            1
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              1,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              1,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": [
-        {
-          "ir_path": [
-            "listeners",
-            0,
-            "effects",
-            1
-          ],
-          "flow": "CONVERSION_MISS_RETALIATION"
-        }
-      ]
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/极/武/极祝融.txt",
+     "source_sha256": "f542e1858c7fba87f45df55a75d1e729186bba1415407d4f1b95095313f88e5d",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "public_turn_marks": [
+     "next_damage_bonus"
+    ],
+    "assault_choice": {
+     "name": "南蛮入侵",
+     "modes": [
+      "QUOTA",
+      "DAMAGE"
+     ],
+     "bonus": 1,
+     "expires": "TURN_END"
+    },
+    "listeners": [
+     {
+      "stage": "PHASE_START_PREPARE",
+      "optional": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "MARTIAL_USE_ASSAULT"
+       },
+       {
+        "op": "MARTIAL_ASSAULT_REWARD"
+       }
+      ]
+     },
+     {
+      "stage": "DAMAGE_CAUSING",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "RESERVE_NEXT_DAMAGE_BONUS",
+        "mark": "next_damage_bonus"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_PREPARE"
+    },
+    {
+     "event": "DAMAGE_CAUSING"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "mechanism_candidates": [
+    "card_property",
+    "damage",
+    "response"
+   ],
+   "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+   "required_ir_fields": [
+    "activation",
+    "triggers",
+    "conditions",
+    "costs",
+    "targets",
+    "effects",
+    "usage_limits",
+    "duration",
+    "branches",
+    "choice_windows"
+   ],
+   "open_questions": [
+    "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
+    "（技能标签：奋武技——牌面以此标记一类技能，未附该标签的单独总说明。）"
+   ],
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_PREPARE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "DAMAGE_CAUSING"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [
+    {
+     "ir_path": [
+      "listeners",
+      1,
+      "effects",
+      0
+     ],
+     "flow": "CONSUMABLE_DAMAGE_BONUS"
+    }
+   ]
+  },
+  {
+   "skill_id": "ji.祝融.skill_2",
+   "name": "炎锋",
+   "source_text": "[奋武技]，出牌阶段，你可将一张牌当火【杀】使用。若此【杀】未造成伤害且仅指定唯一目标，你令目标选择一项：1.对你造成1点伤害；2.令你摸一张牌，然后本回合你对其使用的下一张【杀】无效。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/极/武/极祝融.txt",
+     "source_sha256": "f542e1858c7fba87f45df55a75d1e729186bba1415407d4f1b95095313f88e5d",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "round_budget": {
+     "base": 1,
+     "damage_dealt": true,
+     "damage_received": true,
+     "maximum": 5
+    },
+    "martial_conversion": {
+     "name": "火杀",
+     "miss_modes": [
+      "DAMAGE",
+      "DRAW_NULLIFY"
+     ],
+     "damage": 1,
+     "draw": 1,
+     "expires": "TURN_END"
+    },
+    "conversion": {
+     "zones": [
+      "HAND",
+      "EQUIPMENT"
+     ],
+     "count": 1,
+     "outputs": [
+      "火杀"
+     ],
+     "active_phase": true,
+     "attribute_policy": {
+      "suit_policy": "NONE",
+      "rank_policy": "UNRESOLVED",
+      "color_policy": "MATERIAL_COLOR_AGREEMENT"
+     }
+    },
+    "listeners": [
+     {
+      "stage": "CARD_USE_END",
+      "optional": false,
+      "when": {
+       "op": "MARTIAL_OWN_MISSED_SINGLE_CONVERSION",
+       "args": []
+      },
+      "effects": [
+       {
+        "op": "MARTIAL_MISS_CHOICE"
+       },
+       {
+        "op": "MARTIAL_MISS_RESPONSE"
+       },
+       {
+        "op": "MARTIAL_MARK_NEXT_SLASH"
+       }
+      ]
+     },
+     {
+      "stage": "TARGET_EFFECT_BEGIN",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "MARTIAL_NEXT_SLASH_INVALID",
+       "args": []
+      },
+      "effects": [
+       {
+        "op": "MARTIAL_CONSUME_NEXT_SLASH"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "TRANSFORMATION",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "CARD_USE_END"
+    },
+    {
+     "event": "TARGET_EFFECT_BEGIN"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "mechanism_candidates": [
+    "damage",
+    "response"
+   ],
+   "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+   "required_ir_fields": [
+    "activation",
+    "triggers",
+    "conditions",
+    "costs",
+    "targets",
+    "effects",
+    "usage_limits",
+    "duration",
+    "branches",
+    "choice_windows"
+   ],
+   "open_questions": [
+    "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
+    "（技能标签：奋武技——牌面以此标记一类技能，未附该标签的单独总说明。）"
+   ],
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRANSFORMATION",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [
+      "conversion"
+     ],
+     "optional": true,
+     "outputs": [
+      "火杀"
+     ],
+     "guards": [
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "NORMAL_CARD_USE_VALIDATION"
+     ]
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CARD_USE_END"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "TARGET_EFFECT_BEGIN"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [
+    {
+     "ir_path": [
+      "listeners",
+      0,
+      "effects",
+      1
+     ],
+     "flow": "CONVERSION_MISS_RETALIATION"
+    }
+   ]
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

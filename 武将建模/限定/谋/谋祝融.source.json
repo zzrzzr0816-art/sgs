@@ -1,399 +1,399 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "限定/谋/谋祝融",
-  "general_id": "limited.谋祝融",
-  "display_name": "谋祝融",
-  "package": "限定",
-  "category": "谋",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 4,
-    "max_hp": 4,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "限定/谋/谋祝融",
+ "general_id": "limited.谋祝融",
+ "display_name": "谋祝融",
+ "package": "限定",
+ "category": "谋",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "female",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "限定",
+   "sub": "谋",
+   "name": "谋祝融",
+   "hp": 4,
+   "max": 4,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "限定",
-      "sub": "谋",
-      "name": "谋祝融",
-      "hp": 4,
-      "max": 4,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/限定/谋/谋祝融.txt",
-    "sha256": "6839f2c430e67081ce2743770b017e4926d1c274ae2b8a14e445ba33a1785adf",
-    "raw_text": "谋祝融\r\n\r\n【烈刃】 当你使用【杀】指定一名其他角色为唯一目标后，你可以摸一张牌，然后与其拼点，若你赢，此【杀】结算结束后，你可对另一名其他角色造成1点伤害。\r\n【巨象】 锁定技，【南蛮入侵】对你无效；当其他角色使用的【南蛮入侵】结算结束后，你获得之。结束阶段，若你本回合未使用过【南蛮入侵】，你从游戏外（游戏外共有2张【南蛮入侵】）将一张【南蛮入侵】交给一名角色。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/限定/谋/谋祝融.txt",
+  "sha256": "6839f2c430e67081ce2743770b017e4926d1c274ae2b8a14e445ba33a1785adf",
+  "raw_text": "谋祝融\r\n\r\n【烈刃】 当你使用【杀】指定一名其他角色为唯一目标后，你可以摸一张牌，然后与其拼点，若你赢，此【杀】结算结束后，你可对另一名其他角色造成1点伤害。\r\n【巨象】 锁定技，【南蛮入侵】对你无效；当其他角色使用的【南蛮入侵】结算结束后，你获得之。结束阶段，若你本回合未使用过【南蛮入侵】，你从游戏外（游戏外共有2张【南蛮入侵】）将一张【南蛮入侵】交给一名角色。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "limited.谋祝融.skill_1",
+   "name": "烈刃",
+   "source_text": "当你使用【杀】指定一名其他角色为唯一目标后，你可以摸一张牌，然后与其拼点，若你赢，此【杀】结算结束后，你可对另一名其他角色造成1点伤害。",
+   "evidence": [
     {
-      "skill_id": "limited.谋祝融.skill_1",
-      "name": "烈刃",
-      "source_text": "当你使用【杀】指定一名其他角色为唯一目标后，你可以摸一张牌，然后与其拼点，若你赢，此【杀】结算结束后，你可对另一名其他角色造成1点伤害。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/限定/谋/谋祝融.txt",
-          "source_sha256": "6839f2c430e67081ce2743770b017e4926d1c274ae2b8a14e445ba33a1785adf",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "listeners": [
-          {
-            "stage": "TARGET_CONFIRMED",
-            "optional": true,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.source"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "IN",
-                  "args": [
-                    {
-                      "ref": "event.payload.card_view.name"
-                    },
-                    [
-                      "杀",
-                      "火杀",
-                      "雷杀"
-                    ]
-                  ]
-                },
-                {
-                  "op": "MOU_SINGLE_TARGET",
-                  "args": []
-                },
-                {
-                  "op": "NE",
-                  "args": [
-                    {
-                      "ref": "event.target"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "LIEYIN"
-              }
-            ]
-          },
-          {
-            "stage": "CARD_USE_END",
-            "optional": false,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.source"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "IN",
-                  "args": [
-                    {
-                      "ref": "event.payload.card_view.name"
-                    },
-                    [
-                      "杀",
-                      "火杀",
-                      "雷杀"
-                    ]
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "LIEYIN_DAMAGE"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "TARGET_CONFIRMED"
-        },
-        {
-          "event": "CARD_USE_END"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "TARGET_CONFIRMED"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "CARD_USE_END"
-          },
-          "ir_path": [
-            "listeners",
-            1
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              1,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              1,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "limited.谋祝融.skill_2",
-      "name": "巨象",
-      "source_text": "锁定技，【南蛮入侵】对你无效；当其他角色使用的【南蛮入侵】结算结束后，你获得之。结束阶段，若你本回合未使用过【南蛮入侵】，你从游戏外（游戏外共有2张【南蛮入侵】）将一张【南蛮入侵】交给一名角色。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/限定/谋/谋祝融.txt",
-          "source_sha256": "6839f2c430e67081ce2743770b017e4926d1c274ae2b8a14e445ba33a1785adf",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "queries": [
-          {
-            "property": "prohibited_names",
-            "value": [
-              "南蛮入侵"
-            ]
-          }
-        ],
-        "listeners": [
-          {
-            "stage": "CARD_USE_END",
-            "optional": false,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.payload.card_view.name"
-                    },
-                    "南蛮入侵"
-                  ]
-                },
-                {
-                  "op": "NE",
-                  "args": [
-                    {
-                      "ref": "event.source"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "JUXIANG_GAIN"
-              }
-            ]
-          },
-          {
-            "stage": "PHASE_START_FINISH",
-            "optional": false,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.source"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "NOT_USED_NAME_THIS_TURN",
-                  "args": [
-                    {
-                      "ref": "owner"
-                    },
-                    "南蛮入侵"
-                  ]
-                },
-                {
-                  "op": "JUXIANG_CARD_AVAILABLE",
-                  "args": [
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "JUXIANG_GIVE"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "PASSIVE_MODIFIER",
-      "timing": [
-        {
-          "event": "RULE_QUERY"
-        },
-        {
-          "event": "CARD_USE_END"
-        },
-        {
-          "event": "PHASE_START_FINISH"
-        }
-      ],
-      "optional": false,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "CARD_USE_END"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "PHASE_START_FINISH"
-          },
-          "ir_path": [
-            "listeners",
-            1
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              1,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              1,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B02",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "prohibited_names"
-          },
-          "ir_path": [
-            "queries",
-            0
-          ],
-          "optional": false
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/限定/谋/谋祝融.txt",
+     "source_sha256": "6839f2c430e67081ce2743770b017e4926d1c274ae2b8a14e445ba33a1785adf",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "TARGET_CONFIRMED",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "IN",
+         "args": [
+          {
+           "ref": "event.payload.card_view.name"
+          },
+          [
+           "杀",
+           "火杀",
+           "雷杀"
+          ]
+         ]
+        },
+        {
+         "op": "MOU_SINGLE_TARGET",
+         "args": []
+        },
+        {
+         "op": "NE",
+         "args": [
+          {
+           "ref": "event.target"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "LIEYIN"
+       }
+      ]
+     },
+     {
+      "stage": "CARD_USE_END",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "IN",
+         "args": [
+          {
+           "ref": "event.payload.card_view.name"
+          },
+          [
+           "杀",
+           "火杀",
+           "雷杀"
+          ]
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "LIEYIN_DAMAGE"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "TARGET_CONFIRMED"
+    },
+    {
+     "event": "CARD_USE_END"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "TARGET_CONFIRMED"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CARD_USE_END"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "limited.谋祝融.skill_2",
+   "name": "巨象",
+   "source_text": "锁定技，【南蛮入侵】对你无效；当其他角色使用的【南蛮入侵】结算结束后，你获得之。结束阶段，若你本回合未使用过【南蛮入侵】，你从游戏外（游戏外共有2张【南蛮入侵】）将一张【南蛮入侵】交给一名角色。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/限定/谋/谋祝融.txt",
+     "source_sha256": "6839f2c430e67081ce2743770b017e4926d1c274ae2b8a14e445ba33a1785adf",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "queries": [
+     {
+      "property": "prohibited_names",
+      "value": [
+       "南蛮入侵"
+      ]
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "CARD_USE_END",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.payload.card_view.name"
+          },
+          "南蛮入侵"
+         ]
+        },
+        {
+         "op": "NE",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "JUXIANG_GAIN"
+       }
+      ]
+     },
+     {
+      "stage": "PHASE_START_FINISH",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "NOT_USED_NAME_THIS_TURN",
+         "args": [
+          {
+           "ref": "owner"
+          },
+          "南蛮入侵"
+         ]
+        },
+        {
+         "op": "JUXIANG_CARD_AVAILABLE",
+         "args": [
+          {
+           "ref": "owner"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "JUXIANG_GIVE"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "RULE_QUERY"
+    },
+    {
+     "event": "CARD_USE_END"
+    },
+    {
+     "event": "PHASE_START_FINISH"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CARD_USE_END"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "PHASE_START_FINISH"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "prohibited_names"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

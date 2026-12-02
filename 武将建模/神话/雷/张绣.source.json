@@ -1,308 +1,308 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "神话/雷/张绣",
-  "general_id": "myth.张绣",
-  "display_name": "张绣",
-  "package": "神话",
-  "category": "雷",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 4,
-    "max_hp": 4,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "神话/雷/张绣",
+ "general_id": "myth.张绣",
+ "display_name": "张绣",
+ "package": "神话",
+ "category": "雷",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "神话",
+   "sub": "雷",
+   "name": "张绣",
+   "hp": 4,
+   "max": 4,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "神话",
-      "sub": "雷",
-      "name": "张绣",
-      "hp": 4,
-      "max": 4,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/神话/雷/张绣.txt",
-    "sha256": "6a578c89abd0c92510edf879d0da9a778dd6ad5557eb33989b4ee0fcdc212161",
-    "raw_text": "张绣\r\n\r\n【雄乱】 限定技，出牌阶段，你可以废除你的判定区和装备区，然后指定一名其他角色，直到回合结束，你对其使用牌无距离和次数限制，其不能使用和打出手牌。\r\n【从谏】 当你成为锦囊牌的目标时，若此牌的目标数大于1，则你可以交给一名其他目标角色一张牌，然后摸一张牌。若你给出的牌是装备牌，改为摸两张牌。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/神话/雷/张绣.txt",
+  "sha256": "6a578c89abd0c92510edf879d0da9a778dd6ad5557eb33989b4ee0fcdc212161",
+  "raw_text": "张绣\r\n\r\n【雄乱】 限定技，出牌阶段，你可以废除你的判定区和装备区，然后指定一名其他角色，直到回合结束，你对其使用牌无距离和次数限制，其不能使用和打出手牌。\r\n【从谏】 当你成为锦囊牌的目标时，若此牌的目标数大于1，则你可以交给一名其他目标角色一张牌，然后摸一张牌。若你给出的牌是装备牌，改为摸两张牌。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "myth.张绣.skill_1",
+   "name": "雄乱",
+   "source_text": "限定技，出牌阶段，你可以废除你的判定区和装备区，然后指定一名其他角色，直到回合结束，你对其使用牌无距离和次数限制，其不能使用和打出手牌。",
+   "evidence": [
     {
-      "skill_id": "myth.张绣.skill_1",
-      "name": "雄乱",
-      "source_text": "限定技，出牌阶段，你可以废除你的判定区和装备区，然后指定一名其他角色，直到回合结束，你对其使用牌无距离和次数限制，其不能使用和打出手牌。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/神话/雷/张绣.txt",
-          "source_sha256": "6a578c89abd0c92510edf879d0da9a778dd6ad5557eb33989b4ee0fcdc212161",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "active": true,
-        "limited": true,
-        "limit": 1,
-        "limit_scope": "MATCH",
-        "target": {
-          "other": true
-        },
-        "effects": [
-          {
-            "op": "XIONGLUAN"
-          }
-        ],
-        "queries": [
-          {
-            "property": "slash_distance_unlimited_against",
-            "value": {
-              "op": "XIONGLUAN_TARGET",
-              "args": [
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "when": {
-              "op": "XIONGLUAN_ACTIVE"
-            }
-          },
-          {
-            "property": "trick_distance_unlimited_against",
-            "value": {
-              "op": "XIONGLUAN_TARGET",
-              "args": [
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "when": {
-              "op": "XIONGLUAN_ACTIVE"
-            }
-          },
-          {
-            "property": "slash_limit",
-            "operation": "SET",
-            "value": null,
-            "when": {
-              "op": "XIONGLUAN_ACTIVE"
-            }
-          }
-        ]
-      },
-      "activation_type": "LIMITED",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        },
-        {
-          "event": "RULE_QUERY"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "LIMITED",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "guards": [
-            "OWNER_ALIVE",
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW",
-            "SELECTED_TARGETS_LIVING"
-          ],
-          "bindings": {
-            "target": [
-              "target"
-            ],
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 1,
-            "scope": "MATCH"
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "slash_distance_unlimited_against"
-          },
-          "ir_path": [
-            "queries",
-            0
-          ],
-          "optional": false
-        },
-        {
-          "branch_id": "B02",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "trick_distance_unlimited_against"
-          },
-          "ir_path": [
-            "queries",
-            1
-          ],
-          "optional": false
-        },
-        {
-          "branch_id": "B03",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "slash_limit"
-          },
-          "ir_path": [
-            "queries",
-            2
-          ],
-          "optional": false
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "myth.张绣.skill_2",
-      "name": "从谏",
-      "source_text": "当你成为锦囊牌的目标时，若此牌的目标数大于1，则你可以交给一名其他目标角色一张牌，然后摸一张牌。若你给出的牌是装备牌，改为摸两张牌。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/神话/雷/张绣.txt",
-          "source_sha256": "6a578c89abd0c92510edf879d0da9a778dd6ad5557eb33989b4ee0fcdc212161",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "AFTER_BECOME_TARGET",
-        "optional": true,
-        "when": {
-          "op": "AND",
-          "args": [
-            {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.target"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.payload.card_view.category"
-                },
-                "锦囊牌"
-              ]
-            },
-            {
-              "op": "GT",
-              "args": [
-                {
-                  "op": "COUNT",
-                  "args": [
-                    {
-                      "op": "USE_TARGETS"
-                    }
-                  ]
-                },
-                1
-              ]
-            },
-            {
-              "op": "LIVING",
-              "args": [
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            {
-              "op": "GT",
-              "args": [
-                {
-                  "op": "HAND_COUNT",
-                  "args": [
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                0
-              ]
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "CONGJIAN"
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "AFTER_BECOME_TARGET"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "AFTER_BECOME_TARGET"
-          },
-          "ir_path": [],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/神话/雷/张绣.txt",
+     "source_sha256": "6a578c89abd0c92510edf879d0da9a778dd6ad5557eb33989b4ee0fcdc212161",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "active": true,
+    "limited": true,
+    "limit": 1,
+    "limit_scope": "MATCH",
+    "target": {
+     "other": true
+    },
+    "effects": [
+     {
+      "op": "XIONGLUAN"
+     }
+    ],
+    "queries": [
+     {
+      "property": "slash_distance_unlimited_against",
+      "value": {
+       "op": "XIONGLUAN_TARGET",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "when": {
+       "op": "XIONGLUAN_ACTIVE"
+      }
+     },
+     {
+      "property": "trick_distance_unlimited_against",
+      "value": {
+       "op": "XIONGLUAN_TARGET",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "when": {
+       "op": "XIONGLUAN_ACTIVE"
+      }
+     },
+     {
+      "property": "slash_limit",
+      "operation": "SET",
+      "value": null,
+      "when": {
+       "op": "XIONGLUAN_ACTIVE"
+      }
+     }
+    ]
+   },
+   "activation_type": "LIMITED",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "RULE_QUERY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "LIMITED",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "SELECTED_TARGETS_LIVING"
+     ],
+     "bindings": {
+      "target": [
+       "target"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "MATCH"
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "slash_distance_unlimited_against"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "trick_distance_unlimited_against"
+     },
+     "ir_path": [
+      "queries",
+      1
+     ],
+     "optional": false
+    },
+    {
+     "branch_id": "B03",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "slash_limit"
+     },
+     "ir_path": [
+      "queries",
+      2
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "myth.张绣.skill_2",
+   "name": "从谏",
+   "source_text": "当你成为锦囊牌的目标时，若此牌的目标数大于1，则你可以交给一名其他目标角色一张牌，然后摸一张牌。若你给出的牌是装备牌，改为摸两张牌。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/神话/雷/张绣.txt",
+     "source_sha256": "6a578c89abd0c92510edf879d0da9a778dd6ad5557eb33989b4ee0fcdc212161",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "AFTER_BECOME_TARGET",
+    "optional": true,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.target"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.payload.card_view.category"
+        },
+        "锦囊牌"
+       ]
+      },
+      {
+       "op": "GT",
+       "args": [
+        {
+         "op": "COUNT",
+         "args": [
+          {
+           "op": "USE_TARGETS"
+          }
+         ]
+        },
+        1
+       ]
+      },
+      {
+       "op": "LIVING",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "GT",
+       "args": [
+        {
+         "op": "HAND_COUNT",
+         "args": [
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "CONGJIAN"
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "AFTER_BECOME_TARGET"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "AFTER_BECOME_TARGET"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

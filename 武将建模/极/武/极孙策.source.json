@@ -1,438 +1,438 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "极/武/极孙策",
-  "general_id": "ji.孙策",
-  "display_name": "极孙策",
-  "package": "极",
-  "category": "武",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 4,
-    "max_hp": 4,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "讨逆",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "极/武/极孙策",
+ "general_id": "ji.孙策",
+ "display_name": "极孙策",
+ "package": "极",
+ "category": "武",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "讨逆",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "极",
+   "sub": "武",
+   "name": "极孙策",
+   "hp": 4,
+   "max": 4,
+   "armor": 0,
+   "marks": "讨逆",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "极",
-      "sub": "武",
-      "name": "极孙策",
-      "hp": 4,
-      "max": 4,
-      "armor": 0,
-      "marks": "讨逆",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/极/武/极孙策.txt",
-    "sha256": "f6bd5d6d7ebf2286830bf88c3f1a48e3d2ecf161424fad711449e01dcd416c67",
-    "raw_text": "极孙策\r\n\r\n【讨逆】 出牌阶段开始时，你可以失去任意点体力并摸等量的牌，然后令至多X名其他角色获得“讨逆”标记（X为以此法失去的体力值）。若如此做，本回合你的手牌上限等于你的体力上限。\r\n【鼎业】 结束阶段，你回复X点体力。（X为本回合受到过伤害的其他角色数）\r\n【平江】 出牌阶段，你可以弃置一名角色的“讨逆”标记，视为对其使用【决斗】。每回合限一次，若你胜，你本回合使用的【决斗】需要响应的杀数量+1，伤害+1；若你败，此技能失效直至回合结束。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/极/武/极孙策.txt",
+  "sha256": "f6bd5d6d7ebf2286830bf88c3f1a48e3d2ecf161424fad711449e01dcd416c67",
+  "raw_text": "极孙策\r\n\r\n【讨逆】 出牌阶段开始时，你可以失去任意点体力并摸等量的牌，然后令至多X名其他角色获得“讨逆”标记（X为以此法失去的体力值）。若如此做，本回合你的手牌上限等于你的体力上限。\r\n【鼎业】 结束阶段，你回复X点体力。（X为本回合受到过伤害的其他角色数）\r\n【平江】 出牌阶段，你可以弃置一名角色的“讨逆”标记，视为对其使用【决斗】。每回合限一次，若你胜，你本回合使用的【决斗】需要响应的杀数量+1，伤害+1；若你败，此技能失效直至回合结束。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "ji.孙策.skill_1",
+   "name": "讨逆",
+   "source_text": "出牌阶段开始时，你可以失去任意点体力并摸等量的牌，然后令至多X名其他角色获得“讨逆”标记（X为以此法失去的体力值）。若如此做，本回合你的手牌上限等于你的体力上限。",
+   "evidence": [
     {
-      "skill_id": "ji.孙策.skill_1",
-      "name": "讨逆",
-      "source_text": "出牌阶段开始时，你可以失去任意点体力并摸等量的牌，然后令至多X名其他角色获得“讨逆”标记（X为以此法失去的体力值）。若如此做，本回合你的手牌上限等于你的体力上限。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/极/武/极孙策.txt",
-          "source_sha256": "f6bd5d6d7ebf2286830bf88c3f1a48e3d2ecf161424fad711449e01dcd416c67",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "PHASE_START_PLAY",
-        "optional": true,
-        "when": {
-          "op": "EQ",
-          "args": [
-            {
-              "ref": "event.source"
-            },
-            {
-              "ref": "owner"
-            }
-          ]
-        },
-        "quantity_domain": {
-          "type": "INTEGER",
-          "min": 1,
-          "max": null,
-          "policy_candidates": "UP_TO_CURRENT_HP_NOT_LEGALITY_CAP"
-        },
-        "effects": [
-          {
-            "op": "GROWTH_CHOOSE_HP"
-          },
-          {
-            "op": "LOSE_HP",
-            "target": {
-              "ref": "owner"
-            },
-            "amount": {
-              "ref": "args.amount"
-            }
-          },
-          {
-            "op": "DRAW",
-            "player": {
-              "ref": "owner"
-            },
-            "count": {
-              "ref": "args.amount"
-            }
-          },
-          {
-            "op": "GROWTH_DISTRIBUTE_MARK",
-            "mark": "讨逆"
-          },
-          {
-            "op": "MODIFIER",
-            "property": "hand_limit",
-            "operation": "SET",
-            "value": {
-              "op": "GROWTH_MAX_HP",
-              "args": []
-            },
-            "expires": "TURN_END",
-            "player": {
-              "ref": "owner"
-            }
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "PHASE_START_PLAY"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "mechanism_candidates": [
-        "card_move",
-        "hp"
-      ],
-      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
-      "required_ir_fields": [
-        "activation",
-        "triggers",
-        "conditions",
-        "costs",
-        "targets",
-        "effects",
-        "usage_limits",
-        "duration",
-        "branches",
-        "choice_windows"
-      ],
-      "open_questions": [
-        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
-      ],
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "PHASE_START_PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "ji.孙策.skill_2",
-      "name": "鼎业",
-      "source_text": "结束阶段，你回复X点体力。（X为本回合受到过伤害的其他角色数）",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/极/武/极孙策.txt",
-          "source_sha256": "f6bd5d6d7ebf2286830bf88c3f1a48e3d2ecf161424fad711449e01dcd416c67",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "PHASE_START_FINISH",
-        "optional": false,
-        "when": {
-          "op": "EQ",
-          "args": [
-            {
-              "ref": "event.source"
-            },
-            {
-              "ref": "owner"
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "RECOVER",
-            "target": {
-              "ref": "owner"
-            },
-            "amount": {
-              "op": "GROWTH_DAMAGED_OTHER_COUNT",
-              "args": []
-            }
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_MANDATORY",
-      "timing": [
-        {
-          "event": "PHASE_START_FINISH"
-        }
-      ],
-      "optional": false,
-      "priority": 0,
-      "mechanism_candidates": [
-        "damage",
-        "hp"
-      ],
-      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
-      "required_ir_fields": [
-        "activation",
-        "triggers",
-        "conditions",
-        "costs",
-        "targets",
-        "effects",
-        "usage_limits",
-        "duration",
-        "branches",
-        "choice_windows"
-      ],
-      "open_questions": [
-        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
-      ],
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "PHASE_START_FINISH"
-          },
-          "ir_path": [],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "ji.孙策.skill_3",
-      "name": "平江",
-      "source_text": "出牌阶段，你可以弃置一名角色的“讨逆”标记，视为对其使用【决斗】。每回合限一次，若你胜，你本回合使用的【决斗】需要响应的杀数量+1，伤害+1；若你败，此技能失效直至回合结束。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/极/武/极孙策.txt",
-          "source_sha256": "f6bd5d6d7ebf2286830bf88c3f1a48e3d2ecf161424fad711449e01dcd416c67",
-          "line_start": 5
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "active": true,
-        "limit": 1,
-        "limit_scope": "TURN",
-        "target": {
-          "other": true
-        },
-        "enabled_when": {
-          "op": "GROWTH_NOT_BLOCKED",
-          "args": [
-            "TURN"
-          ]
-        },
-        "public_states": [
-          "blocked_turn"
-        ],
-        "marked_duel": {
-          "mark": "讨逆",
-          "name": "决斗",
-          "response_bonus": 1,
-          "damage_bonus": 1,
-          "expires": "TURN_END"
-        },
-        "condition": {
-          "op": "GROWTH_NOT_BLOCKED",
-          "args": [
-            "TURN"
-          ]
-        },
-        "effects": [
-          {
-            "op": "GROWTH_SPEND_MARK"
-          },
-          {
-            "op": "GROWTH_USE_VIRTUAL",
-            "name": "决斗",
-            "self_target": false
-          },
-          {
-            "op": "GROWTH_DUEL_OUTCOME"
-          }
-        ],
-        "listeners": [
-          {
-            "stage": "DAMAGE_CAUSING",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "GROWTH_OWN_UPGRADED_DUEL_DAMAGE",
-              "args": []
-            },
-            "effects": [
-              {
-                "op": "EVENT_ADD",
-                "field": "amount",
-                "value": {
-                  "op": "GROWTH_DUEL_DAMAGE_BONUS",
-                  "args": []
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "ACTIVE",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        },
-        {
-          "event": "DAMAGE_CAUSING"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "mechanism_candidates": [
-        "card_property",
-        "card_move",
-        "damage",
-        "response"
-      ],
-      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
-      "required_ir_fields": [
-        "activation",
-        "triggers",
-        "conditions",
-        "costs",
-        "targets",
-        "effects",
-        "usage_limits",
-        "duration",
-        "branches",
-        "choice_windows"
-      ],
-      "open_questions": [
-        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
-      ],
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "ACTIVE",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "guards": [
-            "OWNER_ALIVE",
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW",
-            "SELECTED_TARGETS_LIVING"
-          ],
-          "bindings": {
-            "condition": [
-              "condition"
-            ],
-            "target": [
-              "target"
-            ],
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 1,
-            "scope": "TURN"
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "DAMAGE_CAUSING"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": [
-        {
-          "ir_path": [
-            "effects",
-            1
-          ],
-          "flow": "REQUESTED_CARD_USE"
-        }
-      ]
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/极/武/极孙策.txt",
+     "source_sha256": "f6bd5d6d7ebf2286830bf88c3f1a48e3d2ecf161424fad711449e01dcd416c67",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "PHASE_START_PLAY",
+    "optional": true,
+    "when": {
+     "op": "EQ",
+     "args": [
+      {
+       "ref": "event.source"
+      },
+      {
+       "ref": "owner"
+      }
+     ]
+    },
+    "quantity_domain": {
+     "type": "INTEGER",
+     "min": 1,
+     "max": null,
+     "policy_candidates": "UP_TO_CURRENT_HP_NOT_LEGALITY_CAP"
+    },
+    "effects": [
+     {
+      "op": "GROWTH_CHOOSE_HP"
+     },
+     {
+      "op": "LOSE_HP",
+      "target": {
+       "ref": "owner"
+      },
+      "amount": {
+       "ref": "args.amount"
+      }
+     },
+     {
+      "op": "DRAW",
+      "player": {
+       "ref": "owner"
+      },
+      "count": {
+       "ref": "args.amount"
+      }
+     },
+     {
+      "op": "GROWTH_DISTRIBUTE_MARK",
+      "mark": "讨逆"
+     },
+     {
+      "op": "MODIFIER",
+      "property": "hand_limit",
+      "operation": "SET",
+      "value": {
+       "op": "GROWTH_MAX_HP",
+       "args": []
+      },
+      "expires": "TURN_END",
+      "player": {
+       "ref": "owner"
+      }
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "mechanism_candidates": [
+    "card_move",
+    "hp"
+   ],
+   "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+   "required_ir_fields": [
+    "activation",
+    "triggers",
+    "conditions",
+    "costs",
+    "targets",
+    "effects",
+    "usage_limits",
+    "duration",
+    "branches",
+    "choice_windows"
+   ],
+   "open_questions": [
+    "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+   ],
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "ji.孙策.skill_2",
+   "name": "鼎业",
+   "source_text": "结束阶段，你回复X点体力。（X为本回合受到过伤害的其他角色数）",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/极/武/极孙策.txt",
+     "source_sha256": "f6bd5d6d7ebf2286830bf88c3f1a48e3d2ecf161424fad711449e01dcd416c67",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "PHASE_START_FINISH",
+    "optional": false,
+    "when": {
+     "op": "EQ",
+     "args": [
+      {
+       "ref": "event.source"
+      },
+      {
+       "ref": "owner"
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "RECOVER",
+      "target": {
+       "ref": "owner"
+      },
+      "amount": {
+       "op": "GROWTH_DAMAGED_OTHER_COUNT",
+       "args": []
+      }
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_MANDATORY",
+   "timing": [
+    {
+     "event": "PHASE_START_FINISH"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "mechanism_candidates": [
+    "damage",
+    "hp"
+   ],
+   "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+   "required_ir_fields": [
+    "activation",
+    "triggers",
+    "conditions",
+    "costs",
+    "targets",
+    "effects",
+    "usage_limits",
+    "duration",
+    "branches",
+    "choice_windows"
+   ],
+   "open_questions": [
+    "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+   ],
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "PHASE_START_FINISH"
+     },
+     "ir_path": [],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "ji.孙策.skill_3",
+   "name": "平江",
+   "source_text": "出牌阶段，你可以弃置一名角色的“讨逆”标记，视为对其使用【决斗】。每回合限一次，若你胜，你本回合使用的【决斗】需要响应的杀数量+1，伤害+1；若你败，此技能失效直至回合结束。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/极/武/极孙策.txt",
+     "source_sha256": "f6bd5d6d7ebf2286830bf88c3f1a48e3d2ecf161424fad711449e01dcd416c67",
+     "line_start": 5
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "active": true,
+    "limit": 1,
+    "limit_scope": "TURN",
+    "target": {
+     "other": true
+    },
+    "enabled_when": {
+     "op": "GROWTH_NOT_BLOCKED",
+     "args": [
+      "TURN"
+     ]
+    },
+    "public_states": [
+     "blocked_turn"
+    ],
+    "marked_duel": {
+     "mark": "讨逆",
+     "name": "决斗",
+     "response_bonus": 1,
+     "damage_bonus": 1,
+     "expires": "TURN_END"
+    },
+    "condition": {
+     "op": "GROWTH_NOT_BLOCKED",
+     "args": [
+      "TURN"
+     ]
+    },
+    "effects": [
+     {
+      "op": "GROWTH_SPEND_MARK"
+     },
+     {
+      "op": "GROWTH_USE_VIRTUAL",
+      "name": "决斗",
+      "self_target": false
+     },
+     {
+      "op": "GROWTH_DUEL_OUTCOME"
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "DAMAGE_CAUSING",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "GROWTH_OWN_UPGRADED_DUEL_DAMAGE",
+       "args": []
+      },
+      "effects": [
+       {
+        "op": "EVENT_ADD",
+        "field": "amount",
+        "value": {
+         "op": "GROWTH_DUEL_DAMAGE_BONUS",
+         "args": []
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "DAMAGE_CAUSING"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "mechanism_candidates": [
+    "card_property",
+    "card_move",
+    "damage",
+    "response"
+   ],
+   "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+   "required_ir_fields": [
+    "activation",
+    "triggers",
+    "conditions",
+    "costs",
+    "targets",
+    "effects",
+    "usage_limits",
+    "duration",
+    "branches",
+    "choice_windows"
+   ],
+   "open_questions": [
+    "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+   ],
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "SELECTED_TARGETS_LIVING"
+     ],
+     "bindings": {
+      "condition": [
+       "condition"
+      ],
+      "target": [
+       "target"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "TURN"
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "DAMAGE_CAUSING"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [
+    {
+     "ir_path": [
+      "effects",
+      1
+     ],
+     "flow": "REQUESTED_CARD_USE"
+    }
+   ]
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

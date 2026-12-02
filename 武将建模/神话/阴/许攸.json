@@ -1,12 +1,243 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "神话/阴/许攸",
-  "general_id": "myth.许攸",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"myth.许攸.skill_1","name":"成略","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},{"event":"RULE_QUERY"}],"optional":true,"priority":0,"executable_ir":{"active":true,"limit":1,"limit_scope":"PHASE","effects":[{"op":"CHENGLUE"}],"queries":[{"property":"slash_distance_unlimited_suits","value":{"op":"CHENGLUE_SUITS"}},{"property":"slash_limit_unlimited_suits","value":{"op":"CHENGLUE_SUITS"}}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW"],"bindings":{"effects":["effects"]},"usage_limit":{"count":1,"scope":"PHASE"}},{"branch_id":"B01","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"slash_distance_unlimited_suits"},"ir_path":["queries",0],"optional":false},{"branch_id":"B02","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"slash_limit_unlimited_suits"},"ir_path":["queries",1],"optional":false}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"myth.许攸.skill_2","name":"恃才","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"CARD_USE_END"}],"optional":true,"priority":0,"executable_ir":{"stage":"CARD_USE_END","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"SHICAI_NEW"},{"op":"LIVING","args":[{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"event.payload.card_view.is_virtual"},null]}]},"effects":[{"op":"SHICAI"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"CARD_USE_END"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"myth.许攸.skill_3","name":"寸目","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"RULE_QUERY"}],"optional":false,"priority":0,"executable_ir":{"queries":[{"property":"draw_edge","value":"BOTTOM"}]},"event_branches":[{"branch_id":"B00","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"draw_edge"},"ir_path":["queries",0],"optional":false}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "神话/阴/许攸",
+ "general_id": "myth.许攸",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "myth.许攸.skill_1",
+   "name": "成略",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "RULE_QUERY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "active": true,
+    "limit": 1,
+    "limit_scope": "PHASE",
+    "effects": [
+     {
+      "op": "CHENGLUE"
+     }
+    ],
+    "queries": [
+     {
+      "property": "slash_distance_unlimited_suits",
+      "value": {
+       "op": "CHENGLUE_SUITS"
+      }
+     },
+     {
+      "property": "slash_limit_unlimited_suits",
+      "value": {
+       "op": "CHENGLUE_SUITS"
+      }
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW"
+     ],
+     "bindings": {
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "PHASE"
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "slash_distance_unlimited_suits"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "slash_limit_unlimited_suits"
+     },
+     "ir_path": [
+      "queries",
+      1
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  },
+  {
+   "skill_id": "myth.许攸.skill_2",
+   "name": "恃才",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "CARD_USE_END"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "CARD_USE_END",
+    "optional": true,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "SHICAI_NEW"
+      },
+      {
+       "op": "LIVING",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.payload.card_view.is_virtual"
+        },
+        null
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "SHICAI"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "CARD_USE_END"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  },
+  {
+   "skill_id": "myth.许攸.skill_3",
+   "name": "寸目",
+   "status": "EXECUTABLE",
+   "skill_class": "LOCKED",
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "RULE_QUERY"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "executable_ir": {
+    "queries": [
+     {
+      "property": "draw_edge",
+      "value": "BOTTOM"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "draw_edge"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

@@ -1,13 +1,356 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "万象/巽/曹婴",
-  "general_id": "myriad.曹婴",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"myriad.曹婴.skill_1","name":"凌人","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"TARGET_CONFIRMED"},{"event":"TURN_START"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"TARGET_CONFIRMED","optional":true,"limit":1,"limit_scope":"PHASE","when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"XUN_LINGREN_READY","args":[{"ref":"owner"}]},{"op":"NE","args":[{"ref":"event.target"},{"ref":"owner"}]},{"op":"LIVING","args":[{"ref":"event.target"}]}]},"effects":[{"op":"XUN_LINGREN"}]},{"stage":"TURN_START","optional":false,"persistent_rule":true,"when":{"op":"XUN_LINGREN_RELEASE_READY","args":[{"ref":"owner"}]},"effects":[{"op":"XUN_LINGREN_RELEASE"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"TARGET_CONFIRMED"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]},"usage_limit":{"count":1,"scope":"PHASE","increment":"ON_ACCEPTED_ACTIVATION"}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"TURN_START"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"myriad.曹婴.skill_2","name":"伏间","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"TRIGGERED_MANDATORY","timing":[{"event":"PHASE_START_FINISH"}],"optional":false,"priority":0,"executable_ir":{"stage":"PHASE_START_FINISH","optional":false,"when":{"op":"XUN_FUJIAN_READY","args":[{"ref":"owner"}]},"effects":[{"op":"XUN_FUJIAN"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"PHASE_START_FINISH"},"ir_path":[],"optional":false,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"myriad.曹婴.skill_3","name":"奸雄","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"AFTER_DAMAGE"}],"optional":true,"priority":0,"executable_ir":{"stage":"AFTER_DAMAGE","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},{"op":"GT","args":[{"op":"OBTAINABLE_DAMAGE_CARD_COUNT","args":[]},0]}]},"effects":[{"op":"GAIN_DAMAGE_SUBCARDS"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"AFTER_DAMAGE"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"myriad.曹婴.skill_4","name":"行殇","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"DEATH_CARD_DISPOSITION"}],"optional":true,"priority":0,"executable_ir":{"stage":"DEATH_CARD_DISPOSITION","optional":true,"when":{"op":"XUN_XINGSHANG_READY","args":[{"ref":"owner"}]},"effects":[{"op":"XUN_XINGSHANG"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"DEATH_CARD_DISPOSITION"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "万象/巽/曹婴",
+ "general_id": "myriad.曹婴",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "gender": "female",
+  "faction": null,
+  "gender_evidence": "curated_roster"
+ },
+ "skills": [
+  {
+   "skill_id": "myriad.曹婴.skill_1",
+   "name": "凌人",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "TARGET_CONFIRMED"
+    },
+    {
+     "event": "TURN_START"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "TARGET_CONFIRMED",
+      "optional": true,
+      "limit": 1,
+      "limit_scope": "PHASE",
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "XUN_LINGREN_READY",
+         "args": [
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "NE",
+         "args": [
+          {
+           "ref": "event.target"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "LIVING",
+         "args": [
+          {
+           "ref": "event.target"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "XUN_LINGREN"
+       }
+      ]
+     },
+     {
+      "stage": "TURN_START",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "XUN_LINGREN_RELEASE_READY",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "XUN_LINGREN_RELEASE"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "TARGET_CONFIRMED"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "PHASE",
+      "increment": "ON_ACCEPTED_ACTIVATION"
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "TURN_START"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  },
+  {
+   "skill_id": "myriad.曹婴.skill_2",
+   "name": "伏间",
+   "status": "EXECUTABLE",
+   "skill_class": "LOCKED",
+   "activation_type": "TRIGGERED_MANDATORY",
+   "timing": [
+    {
+     "event": "PHASE_START_FINISH"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "PHASE_START_FINISH",
+    "optional": false,
+    "when": {
+     "op": "XUN_FUJIAN_READY",
+     "args": [
+      {
+       "ref": "owner"
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "XUN_FUJIAN"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "PHASE_START_FINISH"
+     },
+     "ir_path": [],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  },
+  {
+   "skill_id": "myriad.曹婴.skill_3",
+   "name": "奸雄",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "AFTER_DAMAGE"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "AFTER_DAMAGE",
+    "optional": true,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.target"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "GT",
+       "args": [
+        {
+         "op": "OBTAINABLE_DAMAGE_CARD_COUNT",
+         "args": []
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "GAIN_DAMAGE_SUBCARDS"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "AFTER_DAMAGE"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  },
+  {
+   "skill_id": "myriad.曹婴.skill_4",
+   "name": "行殇",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "DEATH_CARD_DISPOSITION"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "DEATH_CARD_DISPOSITION",
+    "optional": true,
+    "when": {
+     "op": "XUN_XINGSHANG_READY",
+     "args": [
+      {
+       "ref": "owner"
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "XUN_XINGSHANG"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "DEATH_CARD_DISPOSITION"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

@@ -1,12 +1,245 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "神话/火/卧龙诸葛",
-  "general_id": "myth.卧龙诸葛",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"myth.卧龙诸葛.skill_1","name":"八阵","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"RULE_QUERY"}],"optional":false,"priority":0,"executable_ir":{"queries":[{"property":"virtual_armor","value":"八卦阵","when":{"op":"NO_EQUIPMENT_SLOT","args":[{"ref":"owner"},"armor"]}}]},"event_branches":[{"branch_id":"B00","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"virtual_armor"},"ir_path":["queries",0],"optional":false}],"resolution_links":[],"rule_notes":["仅在防具栏为空时视为装备【八卦阵】，由通用防具查询返回虚拟防具名。","已有实体防具时不叠加；【青釭剑】无视防具优先于虚拟防具。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"myth.卧龙诸葛.skill_2","name":"火计","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRANSFORMATION","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"}],"optional":true,"priority":0,"executable_ir":{"conversion":{"zones":["HAND"],"count":1,"color":"red","outputs":["火攻"],"active_outputs":["火攻"],"category":"锦囊牌","attribute_policy":{"suit_policy":"NONE","rank_policy":"UNRESOLVED","color_policy":"MATERIAL_COLOR_AGREEMENT"}}},"event_branches":[{"branch_id":"B00","activation_type":"TRANSFORMATION","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":["conversion"],"optional":true,"outputs":["火攻"],"guards":["OWNER_TURN","UNBLOCKED_PLAY_WINDOW","NORMAL_CARD_USE_VALIDATION"]}],"resolution_links":[],"rule_notes":["红色手牌当【火攻】使用，转化牌无花色、点数未裁定。","仅出牌阶段主动使用，不提供响应窗口分支。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"CONVERSION_MATERIAL","selector":{"zones":["HAND"],"count":1,"color":"red"},"mandatory":true,"ir_path":["conversion"],"outputs":["火攻"]}]}},
-    {"skill_id":"myth.卧龙诸葛.skill_3","name":"看破","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRANSFORMATION","timing":[{"event":"RESPONSE_WINDOW_OPEN","responses":["无懈可击"]}],"optional":true,"priority":0,"executable_ir":{"conversion":{"zones":["HAND"],"count":1,"color":"black","outputs":["无懈可击"],"use_only":true,"category":"锦囊牌","attribute_policy":{"suit_policy":"NONE","rank_policy":"UNRESOLVED","color_policy":"MATERIAL_COLOR_AGREEMENT"}}},"event_branches":[{"branch_id":"B00","activation_type":"TRANSFORMATION","timing":{"event":"RESPONSE_WINDOW_OPEN","responses":["无懈可击"]},"ir_path":["conversion"],"optional":true,"outputs":["无懈可击"],"guards":["IS_WINDOW_RESPONDER","REQUESTED_RESPONSE_MATCHES"]}],"resolution_links":[],"rule_notes":["黑色手牌当【无懈可击】使用，只在需要无懈可击的响应窗口出现。","转化牌无花色、点数未裁定，材料颜色须一致为黑色。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"CONVERSION_MATERIAL","selector":{"zones":["HAND"],"count":1,"color":"black"},"mandatory":true,"ir_path":["conversion"],"outputs":["无懈可击"]}]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "神话/火/卧龙诸葛",
+ "general_id": "myth.卧龙诸葛",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "myth.卧龙诸葛.skill_1",
+   "name": "八阵",
+   "status": "EXECUTABLE",
+   "skill_class": "LOCKED",
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "RULE_QUERY"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "executable_ir": {
+    "queries": [
+     {
+      "property": "virtual_armor",
+      "value": "八卦阵",
+      "when": {
+       "op": "NO_EQUIPMENT_SLOT",
+       "args": [
+        {
+         "ref": "owner"
+        },
+        "armor"
+       ]
+      }
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "virtual_armor"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": [],
+   "rule_notes": [
+    "仅在防具栏为空时视为装备【八卦阵】，由通用防具查询返回虚拟防具名。",
+    "已有实体防具时不叠加；【青釭剑】无视防具优先于虚拟防具。"
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  },
+  {
+   "skill_id": "myth.卧龙诸葛.skill_2",
+   "name": "火计",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRANSFORMATION",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "conversion": {
+     "zones": [
+      "HAND"
+     ],
+     "count": 1,
+     "color": "red",
+     "outputs": [
+      "火攻"
+     ],
+     "active_outputs": [
+      "火攻"
+     ],
+     "category": "锦囊牌",
+     "attribute_policy": {
+      "suit_policy": "NONE",
+      "rank_policy": "UNRESOLVED",
+      "color_policy": "MATERIAL_COLOR_AGREEMENT"
+     }
+    }
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRANSFORMATION",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [
+      "conversion"
+     ],
+     "optional": true,
+     "outputs": [
+      "火攻"
+     ],
+     "guards": [
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "NORMAL_CARD_USE_VALIDATION"
+     ]
+    }
+   ],
+   "resolution_links": [],
+   "rule_notes": [
+    "红色手牌当【火攻】使用，转化牌无花色、点数未裁定。",
+    "仅出牌阶段主动使用，不提供响应窗口分支。"
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "CONVERSION_MATERIAL",
+      "selector": {
+       "zones": [
+        "HAND"
+       ],
+       "count": 1,
+       "color": "red"
+      },
+      "mandatory": true,
+      "ir_path": [
+       "conversion"
+      ],
+      "outputs": [
+       "火攻"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "myth.卧龙诸葛.skill_3",
+   "name": "看破",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRANSFORMATION",
+   "timing": [
+    {
+     "event": "RESPONSE_WINDOW_OPEN",
+     "responses": [
+      "无懈可击"
+     ]
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "conversion": {
+     "zones": [
+      "HAND"
+     ],
+     "count": 1,
+     "color": "black",
+     "outputs": [
+      "无懈可击"
+     ],
+     "use_only": true,
+     "category": "锦囊牌",
+     "attribute_policy": {
+      "suit_policy": "NONE",
+      "rank_policy": "UNRESOLVED",
+      "color_policy": "MATERIAL_COLOR_AGREEMENT"
+     }
+    }
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRANSFORMATION",
+     "timing": {
+      "event": "RESPONSE_WINDOW_OPEN",
+      "responses": [
+       "无懈可击"
+      ]
+     },
+     "ir_path": [
+      "conversion"
+     ],
+     "optional": true,
+     "outputs": [
+      "无懈可击"
+     ],
+     "guards": [
+      "IS_WINDOW_RESPONDER",
+      "REQUESTED_RESPONSE_MATCHES"
+     ]
+    }
+   ],
+   "resolution_links": [],
+   "rule_notes": [
+    "黑色手牌当【无懈可击】使用，只在需要无懈可击的响应窗口出现。",
+    "转化牌无花色、点数未裁定，材料颜色须一致为黑色。"
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "CONVERSION_MATERIAL",
+      "selector": {
+       "zones": [
+        "HAND"
+       ],
+       "count": 1,
+       "color": "black"
+      },
+      "mandatory": true,
+      "ir_path": [
+       "conversion"
+      ],
+      "outputs": [
+       "无懈可击"
+      ]
+     }
+    ]
+   }
+  }
+ ]
 }

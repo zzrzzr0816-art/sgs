@@ -1,516 +1,516 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "神话/神/神孙策",
-  "general_id": "myth.神孙策",
-  "display_name": "神孙策",
-  "package": "神话",
-  "category": "神",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 1,
-    "max_hp": 6,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "平定",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "神话/神/神孙策",
+ "general_id": "myth.神孙策",
+ "display_name": "神孙策",
+ "package": "神话",
+ "category": "神",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 1,
+  "max_hp": 6,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "平定",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "神话",
+   "sub": "神",
+   "name": "神孙策",
+   "hp": 1,
+   "max": 6,
+   "armor": 0,
+   "marks": "平定",
+   "note": "开局1血上限6"
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "神话",
-      "sub": "神",
-      "name": "神孙策",
-      "hp": 1,
-      "max": 6,
-      "armor": 0,
-      "marks": "平定",
-      "note": "开局1血上限6"
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/神话/神/神孙策.txt",
-    "sha256": "9dab7dd258412765f32a9450ab61ccc5b946e0f3de2d4a71a0f80f22c2c0273b",
-    "raw_text": "神孙策\r\n\r\n【英霸】 出牌阶段限一次，你可以选择一名体力值上限大于1的其他角色，令其减少1点体力值上限并获得“平定”标记，然后你减少1点体力值上限。你对拥有“平定”标记的角色使用牌没有距离限制。\r\n【覆海】 锁定技，拥有“平定”标记的角色不能响应你对其使用的牌。你使用牌指定有“平定”标记的角色为目标时，你摸一张牌（每回合你至多以此法获得两张牌）。拥有“平定”标记的角色死亡时，你增加X点体力值上限并摸X张牌（X为其拥有的“平定”标记数）。\r\n【冯河】 冯[píng]河，锁定技，你的手牌数上限等于已损失体力值。当你受到其他角色造成的伤害时，若你有手牌且体力上限大于1，则防止本次伤害，然后减少1点体力值上限并将1张手牌交给一名其他角色，然后若你拥有技能“英霸”，令伤害来源获得1个“平定”标记。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/神话/神/神孙策.txt",
+  "sha256": "9dab7dd258412765f32a9450ab61ccc5b946e0f3de2d4a71a0f80f22c2c0273b",
+  "raw_text": "神孙策\r\n\r\n【英霸】 出牌阶段限一次，你可以选择一名体力值上限大于1的其他角色，令其减少1点体力值上限并获得“平定”标记，然后你减少1点体力值上限。你对拥有“平定”标记的角色使用牌没有距离限制。\r\n【覆海】 锁定技，拥有“平定”标记的角色不能响应你对其使用的牌。你使用牌指定有“平定”标记的角色为目标时，你摸一张牌（每回合你至多以此法获得两张牌）。拥有“平定”标记的角色死亡时，你增加X点体力值上限并摸X张牌（X为其拥有的“平定”标记数）。\r\n【冯河】 冯[píng]河，锁定技，你的手牌数上限等于已损失体力值。当你受到其他角色造成的伤害时，若你有手牌且体力上限大于1，则防止本次伤害，然后减少1点体力值上限并将1张手牌交给一名其他角色，然后若你拥有技能“英霸”，令伤害来源获得1个“平定”标记。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "myth.神孙策.skill_1",
+   "name": "英霸",
+   "source_text": "出牌阶段限一次，你可以选择一名体力值上限大于1的其他角色，令其减少1点体力值上限并获得“平定”标记，然后你减少1点体力值上限。你对拥有“平定”标记的角色使用牌没有距离限制。",
+   "evidence": [
     {
-      "skill_id": "myth.神孙策.skill_1",
-      "name": "英霸",
-      "source_text": "出牌阶段限一次，你可以选择一名体力值上限大于1的其他角色，令其减少1点体力值上限并获得“平定”标记，然后你减少1点体力值上限。你对拥有“平定”标记的角色使用牌没有距离限制。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/神话/神/神孙策.txt",
-          "source_sha256": "9dab7dd258412765f32a9450ab61ccc5b946e0f3de2d4a71a0f80f22c2c0273b",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "active": true,
-        "limit": 1,
-        "limit_scope": "PHASE",
-        "target": {
-          "other": true
-        },
-        "effects": [
-          {
-            "op": "YINGBA",
-            "resource": "平定"
-          }
-        ],
-        "queries": [
-          {
-            "property": "slash_distance_unlimited_against",
-            "value": {
-              "op": "MARKED_LIVING",
-              "args": [
-                "平定"
-              ]
-            }
-          },
-          {
-            "property": "trick_distance_unlimited_against",
-            "value": {
-              "op": "MARKED_LIVING",
-              "args": [
-                "平定"
-              ]
-            }
-          }
-        ]
-      },
-      "activation_type": "ACTIVE",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        },
-        {
-          "event": "RULE_QUERY"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "ACTIVE",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "guards": [
-            "OWNER_ALIVE",
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW",
-            "SELECTED_TARGETS_LIVING"
-          ],
-          "bindings": {
-            "target": [
-              "target"
-            ],
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 1,
-            "scope": "PHASE"
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "slash_distance_unlimited_against"
-          },
-          "ir_path": [
-            "queries",
-            0
-          ],
-          "optional": false
-        },
-        {
-          "branch_id": "B02",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "trick_distance_unlimited_against"
-          },
-          "ir_path": [
-            "queries",
-            1
-          ],
-          "optional": false
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "myth.神孙策.skill_2",
-      "name": "覆海",
-      "source_text": "锁定技，拥有“平定”标记的角色不能响应你对其使用的牌。你使用牌指定有“平定”标记的角色为目标时，你摸一张牌（每回合你至多以此法获得两张牌）。拥有“平定”标记的角色死亡时，你增加X点体力值上限并摸X张牌（X为其拥有的“平定”标记数）。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/神话/神/神孙策.txt",
-          "source_sha256": "9dab7dd258412765f32a9450ab61ccc5b946e0f3de2d4a71a0f80f22c2c0273b",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "blocked_opponent_responses": {
-          "responder_resource": "平定",
-          "names": [
-            "闪",
-            "杀",
-            "无懈可击"
-          ],
-          "operation": "ANY"
-        },
-        "listeners": [
-          {
-            "stage": "TARGET_CONFIRMED",
-            "optional": false,
-            "limit": 2,
-            "limit_scope": "TURN",
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.source"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "GT",
-                  "args": [
-                    {
-                      "op": "MARK_COUNT",
-                      "args": [
-                        {
-                          "ref": "event.target"
-                        },
-                        "平定"
-                      ]
-                    },
-                    0
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "DRAW",
-                "player": {
-                  "ref": "owner"
-                },
-                "count": 1
-              }
-            ]
-          },
-          {
-            "stage": "DEATH_EFFECT",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "LIVING",
-                  "args": [
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "GT",
-                  "args": [
-                    {
-                      "op": "MARK_COUNT",
-                      "args": [
-                        {
-                          "ref": "event.target"
-                        },
-                        "平定"
-                      ]
-                    },
-                    0
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "FUHAI_DEATH",
-                "resource": "平定"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "PASSIVE_MODIFIER",
-      "timing": [
-        {
-          "event": "RULE_QUERY",
-          "property": "response_permission"
-        },
-        {
-          "event": "TARGET_CONFIRMED"
-        },
-        {
-          "event": "DEATH_EFFECT"
-        }
-      ],
-      "optional": false,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "TARGET_CONFIRMED"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 2,
-            "scope": "TURN",
-            "increment": "ON_ACCEPTED_ACTIVATION"
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "DEATH_EFFECT"
-          },
-          "ir_path": [
-            "listeners",
-            1
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              1,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              1,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B02",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "response_permission"
-          },
-          "ir_path": [
-            "blocked_opponent_responses"
-          ],
-          "optional": false
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "myth.神孙策.skill_3",
-      "name": "冯河",
-      "source_text": "冯[píng]河，锁定技，你的手牌数上限等于已损失体力值。当你受到其他角色造成的伤害时，若你有手牌且体力上限大于1，则防止本次伤害，然后减少1点体力值上限并将1张手牌交给一名其他角色，然后若你拥有技能“英霸”，令伤害来源获得1个“平定”标记。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/神话/神/神孙策.txt",
-          "source_sha256": "9dab7dd258412765f32a9450ab61ccc5b946e0f3de2d4a71a0f80f22c2c0273b",
-          "line_start": 5
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "queries": [
-          {
-            "property": "hand_limit",
-            "value": {
-              "op": "LOST_HP",
-              "args": [
-                {
-                  "ref": "owner"
-                }
-              ]
-            }
-          }
-        ],
-        "listeners": [
-          {
-            "stage": "DAMAGE_RECEIVING",
-            "optional": false,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.target"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "NE",
-                  "args": [
-                    {
-                      "ref": "event.source"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "LIVING",
-                  "args": [
-                    {
-                      "ref": "event.source"
-                    }
-                  ]
-                },
-                {
-                  "op": "GT",
-                  "args": [
-                    {
-                      "op": "HAND_COUNT",
-                      "args": [
-                        {
-                          "ref": "owner"
-                        }
-                      ]
-                    },
-                    0
-                  ]
-                },
-                {
-                  "op": "GT",
-                  "args": [
-                    {
-                      "op": "MAX_HP",
-                      "args": [
-                        {
-                          "ref": "owner"
-                        }
-                      ]
-                    },
-                    1
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "FENGHE",
-                "resource": "平定",
-                "yingba_skill": "myth.神孙策.skill_1"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "PASSIVE_MODIFIER",
-      "timing": [
-        {
-          "event": "RULE_QUERY"
-        },
-        {
-          "event": "DAMAGE_RECEIVING"
-        }
-      ],
-      "optional": false,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "DAMAGE_RECEIVING"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "hand_limit"
-          },
-          "ir_path": [
-            "queries",
-            0
-          ],
-          "optional": false
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/神话/神/神孙策.txt",
+     "source_sha256": "9dab7dd258412765f32a9450ab61ccc5b946e0f3de2d4a71a0f80f22c2c0273b",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "active": true,
+    "limit": 1,
+    "limit_scope": "PHASE",
+    "target": {
+     "other": true
+    },
+    "effects": [
+     {
+      "op": "YINGBA",
+      "resource": "平定"
+     }
+    ],
+    "queries": [
+     {
+      "property": "slash_distance_unlimited_against",
+      "value": {
+       "op": "MARKED_LIVING",
+       "args": [
+        "平定"
+       ]
+      }
+     },
+     {
+      "property": "trick_distance_unlimited_against",
+      "value": {
+       "op": "MARKED_LIVING",
+       "args": [
+        "平定"
+       ]
+      }
+     }
+    ]
+   },
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "RULE_QUERY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "SELECTED_TARGETS_LIVING"
+     ],
+     "bindings": {
+      "target": [
+       "target"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "PHASE"
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "slash_distance_unlimited_against"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "trick_distance_unlimited_against"
+     },
+     "ir_path": [
+      "queries",
+      1
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "myth.神孙策.skill_2",
+   "name": "覆海",
+   "source_text": "锁定技，拥有“平定”标记的角色不能响应你对其使用的牌。你使用牌指定有“平定”标记的角色为目标时，你摸一张牌（每回合你至多以此法获得两张牌）。拥有“平定”标记的角色死亡时，你增加X点体力值上限并摸X张牌（X为其拥有的“平定”标记数）。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/神话/神/神孙策.txt",
+     "source_sha256": "9dab7dd258412765f32a9450ab61ccc5b946e0f3de2d4a71a0f80f22c2c0273b",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "blocked_opponent_responses": {
+     "responder_resource": "平定",
+     "names": [
+      "闪",
+      "杀",
+      "无懈可击"
+     ],
+     "operation": "ANY"
+    },
+    "listeners": [
+     {
+      "stage": "TARGET_CONFIRMED",
+      "optional": false,
+      "limit": 2,
+      "limit_scope": "TURN",
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "GT",
+         "args": [
+          {
+           "op": "MARK_COUNT",
+           "args": [
+            {
+             "ref": "event.target"
+            },
+            "平定"
+           ]
+          },
+          0
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "DRAW",
+        "player": {
+         "ref": "owner"
+        },
+        "count": 1
+       }
+      ]
+     },
+     {
+      "stage": "DEATH_EFFECT",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "LIVING",
+         "args": [
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "GT",
+         "args": [
+          {
+           "op": "MARK_COUNT",
+           "args": [
+            {
+             "ref": "event.target"
+            },
+            "平定"
+           ]
+          },
+          0
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "FUHAI_DEATH",
+        "resource": "平定"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "RULE_QUERY",
+     "property": "response_permission"
+    },
+    {
+     "event": "TARGET_CONFIRMED"
+    },
+    {
+     "event": "DEATH_EFFECT"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "TARGET_CONFIRMED"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 2,
+      "scope": "TURN",
+      "increment": "ON_ACCEPTED_ACTIVATION"
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "DEATH_EFFECT"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "response_permission"
+     },
+     "ir_path": [
+      "blocked_opponent_responses"
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "myth.神孙策.skill_3",
+   "name": "冯河",
+   "source_text": "冯[píng]河，锁定技，你的手牌数上限等于已损失体力值。当你受到其他角色造成的伤害时，若你有手牌且体力上限大于1，则防止本次伤害，然后减少1点体力值上限并将1张手牌交给一名其他角色，然后若你拥有技能“英霸”，令伤害来源获得1个“平定”标记。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/神话/神/神孙策.txt",
+     "source_sha256": "9dab7dd258412765f32a9450ab61ccc5b946e0f3de2d4a71a0f80f22c2c0273b",
+     "line_start": 5
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "queries": [
+     {
+      "property": "hand_limit",
+      "value": {
+       "op": "LOST_HP",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      }
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "DAMAGE_RECEIVING",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.target"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "NE",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "LIVING",
+         "args": [
+          {
+           "ref": "event.source"
+          }
+         ]
+        },
+        {
+         "op": "GT",
+         "args": [
+          {
+           "op": "HAND_COUNT",
+           "args": [
+            {
+             "ref": "owner"
+            }
+           ]
+          },
+          0
+         ]
+        },
+        {
+         "op": "GT",
+         "args": [
+          {
+           "op": "MAX_HP",
+           "args": [
+            {
+             "ref": "owner"
+            }
+           ]
+          },
+          1
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "FENGHE",
+        "resource": "平定",
+        "yingba_skill": "myth.神孙策.skill_1"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "RULE_QUERY"
+    },
+    {
+     "event": "DAMAGE_RECEIVING"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "DAMAGE_RECEIVING"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "hand_limit"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

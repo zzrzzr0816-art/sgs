@@ -1,11 +1,223 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "神话/阴/孙亮",
-  "general_id": "myth.孙亮",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"myth.孙亮.skill_1","name":"溃诛","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PHASE_END_DISCARD"}],"optional":true,"priority":0,"executable_ir":{"stage":"PHASE_END_DISCARD","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"GT","args":[{"op":"COUNT","args":[{"op":"DISCARD_PHASE_CARDS","args":[{"ref":"owner"},null]}]},0]}]},"effects":[{"op":"KUIZHU"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_END_DISCARD"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"myth.孙亮.skill_2","name":"掣政","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"RULE_QUERY"},{"event":"PHASE_END_PLAY"}],"optional":false,"priority":0,"executable_ir":{"queries":[{"property":"use_against_prohibited","value":{"op":"CHIZHENG_PROHIBITED","args":[{"ref":"owner"}]}}],"listeners":[{"stage":"PHASE_END_PLAY","optional":false,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"GT","args":[{"op":"COUNT","args":[{"op":"CHIZHENG_PROHIBITED","args":[{"ref":"owner"}]}]},0]}]},"effects":[{"op":"CHIZHENG_END"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"PHASE_END_PLAY"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"use_against_prohibited"},"ir_path":["queries",0],"optional":false}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "神话/阴/孙亮",
+ "general_id": "myth.孙亮",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "myth.孙亮.skill_1",
+   "name": "溃诛",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_END_DISCARD"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "PHASE_END_DISCARD",
+    "optional": true,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "GT",
+       "args": [
+        {
+         "op": "COUNT",
+         "args": [
+          {
+           "op": "DISCARD_PHASE_CARDS",
+           "args": [
+            {
+             "ref": "owner"
+            },
+            null
+           ]
+          }
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "KUIZHU"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_END_DISCARD"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  },
+  {
+   "skill_id": "myth.孙亮.skill_2",
+   "name": "掣政",
+   "status": "EXECUTABLE",
+   "skill_class": "LOCKED",
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "RULE_QUERY"
+    },
+    {
+     "event": "PHASE_END_PLAY"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "executable_ir": {
+    "queries": [
+     {
+      "property": "use_against_prohibited",
+      "value": {
+       "op": "CHIZHENG_PROHIBITED",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      }
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "PHASE_END_PLAY",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "GT",
+         "args": [
+          {
+           "op": "COUNT",
+           "args": [
+            {
+             "op": "CHIZHENG_PROHIBITED",
+             "args": [
+              {
+               "ref": "owner"
+              }
+             ]
+            }
+           ]
+          },
+          0
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "CHIZHENG_END"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "PHASE_END_PLAY"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "use_against_prohibited"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

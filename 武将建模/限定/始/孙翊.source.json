@@ -1,289 +1,289 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "限定/始/孙翊",
-  "general_id": "limited.孙翊",
-  "display_name": "孙翊",
-  "package": "限定",
-  "category": "始",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 4,
-    "max_hp": 4,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "厉",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "限定/始/孙翊",
+ "general_id": "limited.孙翊",
+ "display_name": "孙翊",
+ "package": "限定",
+ "category": "始",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "厉",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "限定",
+   "sub": "始",
+   "name": "孙翊",
+   "hp": 4,
+   "max": 4,
+   "armor": 0,
+   "marks": "厉",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "限定",
-      "sub": "始",
-      "name": "孙翊",
-      "hp": 4,
-      "max": 4,
-      "armor": 0,
-      "marks": "厉",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/限定/始/孙翊.txt",
-    "sha256": "ea70ed961c20ab3f4c3b2eb1ac127ac13add39cfb7d8290b9da98892aaedec18",
-    "raw_text": "孙翊\r\n\r\n【躁厉】 锁定技，出牌阶段，你只能使用或打出本回合获得的手牌。你使用或打出手牌时，若你拥有的\"厉\"标记数量小于4，则你获得一个\"厉\"标记。回合开始时，若你有\"厉\"标记，则你移去所有\"厉\"标记并弃置任意张牌（若没有可弃置的牌则跳过），然后摸X张牌（X为你弃置的\"厉\"标记数与弃置牌数量之和）。若你移除的\"厉\"标记数大于2，你流失一点体力。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/限定/始/孙翊.txt",
+  "sha256": "ea70ed961c20ab3f4c3b2eb1ac127ac13add39cfb7d8290b9da98892aaedec18",
+  "raw_text": "孙翊\r\n\r\n【躁厉】 锁定技，出牌阶段，你只能使用或打出本回合获得的手牌。你使用或打出手牌时，若你拥有的\"厉\"标记数量小于4，则你获得一个\"厉\"标记。回合开始时，若你有\"厉\"标记，则你移去所有\"厉\"标记并弃置任意张牌（若没有可弃置的牌则跳过），然后摸X张牌（X为你弃置的\"厉\"标记数与弃置牌数量之和）。若你移除的\"厉\"标记数大于2，你流失一点体力。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "limited.孙翊.skill_1",
+   "name": "躁厉",
+   "source_text": "锁定技，出牌阶段，你只能使用或打出本回合获得的手牌。你使用或打出手牌时，若你拥有的\"厉\"标记数量小于4，则你获得一个\"厉\"标记。回合开始时，若你有\"厉\"标记，则你移去所有\"厉\"标记并弃置任意张牌（若没有可弃置的牌则跳过），然后摸X张牌（X为你弃置的\"厉\"标记数与弃置牌数量之和）。若你移除的\"厉\"标记数大于2，你流失一点体力。",
+   "evidence": [
     {
-      "skill_id": "limited.孙翊.skill_1",
-      "name": "躁厉",
-      "source_text": "锁定技，出牌阶段，你只能使用或打出本回合获得的手牌。你使用或打出手牌时，若你拥有的\"厉\"标记数量小于4，则你获得一个\"厉\"标记。回合开始时，若你有\"厉\"标记，则你移去所有\"厉\"标记并弃置任意张牌（若没有可弃置的牌则跳过），然后摸X张牌（X为你弃置的\"厉\"标记数与弃置牌数量之和）。若你移除的\"厉\"标记数大于2，你流失一点体力。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/限定/始/孙翊.txt",
-          "source_sha256": "ea70ed961c20ab3f4c3b2eb1ac127ac13add39cfb7d8290b9da98892aaedec18",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "queries": [
-          {
-            "property": "use_requires_turn_gained",
-            "value": true
-          }
-        ],
-        "listeners": [
-          {
-            "stage": "CARD_USE_DECLARE",
-            "optional": false,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.source"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "ALL_SUBCARDS_IN_HAND",
-                  "args": [
-                    {
-                      "ref": "event.payload.subcards"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "ZAOLI_MARK"
-              }
-            ]
-          },
-          {
-            "stage": "PLAY_DECLARE",
-            "optional": false,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.source"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "ALL_SUBCARDS_IN_HAND",
-                  "args": [
-                    {
-                      "ref": "event.payload.subcards"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "ZAOLI_MARK"
-              }
-            ]
-          },
-          {
-            "stage": "TURN_START",
-            "optional": false,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.source"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "GE",
-                  "args": [
-                    {
-                      "op": "MARK_COUNT",
-                      "args": [
-                        {
-                          "ref": "owner"
-                        },
-                        "厉"
-                      ]
-                    },
-                    1
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "ZAOLI_TURN"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "PASSIVE_MODIFIER",
-      "timing": [
-        {
-          "event": "RULE_QUERY"
-        },
-        {
-          "event": "CARD_USE_DECLARE"
-        },
-        {
-          "event": "PLAY_DECLARE"
-        },
-        {
-          "event": "TURN_START"
-        }
-      ],
-      "optional": false,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "CARD_USE_DECLARE"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "PLAY_DECLARE"
-          },
-          "ir_path": [
-            "listeners",
-            1
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              1,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              1,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B02",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "TURN_START"
-          },
-          "ir_path": [
-            "listeners",
-            2
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              2,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              2,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B03",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "use_requires_turn_gained"
-          },
-          "ir_path": [
-            "queries",
-            0
-          ],
-          "optional": false
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/限定/始/孙翊.txt",
+     "source_sha256": "ea70ed961c20ab3f4c3b2eb1ac127ac13add39cfb7d8290b9da98892aaedec18",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "queries": [
+     {
+      "property": "use_requires_turn_gained",
+      "value": true
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "CARD_USE_DECLARE",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "ALL_SUBCARDS_IN_HAND",
+         "args": [
+          {
+           "ref": "event.payload.subcards"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "ZAOLI_MARK"
+       }
+      ]
+     },
+     {
+      "stage": "PLAY_DECLARE",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "ALL_SUBCARDS_IN_HAND",
+         "args": [
+          {
+           "ref": "event.payload.subcards"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "ZAOLI_MARK"
+       }
+      ]
+     },
+     {
+      "stage": "TURN_START",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "GE",
+         "args": [
+          {
+           "op": "MARK_COUNT",
+           "args": [
+            {
+             "ref": "owner"
+            },
+            "厉"
+           ]
+          },
+          1
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "ZAOLI_TURN"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "RULE_QUERY"
+    },
+    {
+     "event": "CARD_USE_DECLARE"
+    },
+    {
+     "event": "PLAY_DECLARE"
+    },
+    {
+     "event": "TURN_START"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CARD_USE_DECLARE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "PLAY_DECLARE"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "TURN_START"
+     },
+     "ir_path": [
+      "listeners",
+      2
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       2,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       2,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B03",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "use_requires_turn_gained"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

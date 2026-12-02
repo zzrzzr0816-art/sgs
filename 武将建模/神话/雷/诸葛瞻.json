@@ -1,11 +1,215 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "神话/雷/诸葛瞻",
-  "general_id": "myth.诸葛瞻",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"myth.诸葛瞻.skill_1","name":"罪论","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PHASE_START_FINISH"}],"optional":true,"priority":0,"executable_ir":{"stage":"PHASE_START_FINISH","optional":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"ZUILUN","count":3}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_FINISH"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"myth.诸葛瞻.skill_2","name":"父荫","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"TRIGGERED_MANDATORY","timing":[{"event":"AFTER_BECOME_TARGET"}],"optional":false,"priority":0,"executable_ir":{"stage":"AFTER_BECOME_TARGET","optional":false,"limit":1,"limit_scope":"TURN","when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},{"op":"IN","args":[{"ref":"event.payload.card_view.name"},["杀","火杀","雷杀","决斗"]]},{"op":"LIVING","args":[{"ref":"event.source"}]},{"op":"GE","args":[{"op":"HAND_COUNT","args":[{"ref":"event.source"}]},{"op":"HAND_COUNT","args":[{"ref":"owner"}]}]}]},"effects":[{"op":"TARGET_FLAG","field":"effect_nullified","value":true}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"AFTER_BECOME_TARGET"},"ir_path":[],"optional":false,"bindings":{"when":["when"],"effects":["effects"]},"usage_limit":{"count":1,"scope":"TURN","increment":"ON_ACCEPTED_ACTIVATION"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_CARD","selector":{"names":["杀","火杀","雷杀","决斗"]},"mandatory":false,"ir_path":["when","args",1],"event_actor_role":"SELF_TARGET","resource_direction":"INCOMING_EVENT_CARD","conditions":["MATCH_SKILL_EVENT_AND_OWNER"]}]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "神话/雷/诸葛瞻",
+ "general_id": "myth.诸葛瞻",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "myth.诸葛瞻.skill_1",
+   "name": "罪论",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_FINISH"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "PHASE_START_FINISH",
+    "optional": true,
+    "when": {
+     "op": "EQ",
+     "args": [
+      {
+       "ref": "event.source"
+      },
+      {
+       "ref": "owner"
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "ZUILUN",
+      "count": 3
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_FINISH"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  },
+  {
+   "skill_id": "myth.诸葛瞻.skill_2",
+   "name": "父荫",
+   "status": "EXECUTABLE",
+   "skill_class": "LOCKED",
+   "activation_type": "TRIGGERED_MANDATORY",
+   "timing": [
+    {
+     "event": "AFTER_BECOME_TARGET"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "AFTER_BECOME_TARGET",
+    "optional": false,
+    "limit": 1,
+    "limit_scope": "TURN",
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.target"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "IN",
+       "args": [
+        {
+         "ref": "event.payload.card_view.name"
+        },
+        [
+         "杀",
+         "火杀",
+         "雷杀",
+         "决斗"
+        ]
+       ]
+      },
+      {
+       "op": "LIVING",
+       "args": [
+        {
+         "ref": "event.source"
+        }
+       ]
+      },
+      {
+       "op": "GE",
+       "args": [
+        {
+         "op": "HAND_COUNT",
+         "args": [
+          {
+           "ref": "event.source"
+          }
+         ]
+        },
+        {
+         "op": "HAND_COUNT",
+         "args": [
+          {
+           "ref": "owner"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "TARGET_FLAG",
+      "field": "effect_nullified",
+      "value": true
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_BECOME_TARGET"
+     },
+     "ir_path": [],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "TURN",
+      "increment": "ON_ACCEPTED_ACTIVATION"
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "TRIGGER_CARD",
+      "selector": {
+       "names": [
+        "杀",
+        "火杀",
+        "雷杀",
+        "决斗"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "when",
+       "args",
+       1
+      ],
+      "event_actor_role": "SELF_TARGET",
+      "resource_direction": "INCOMING_EVENT_CARD",
+      "conditions": [
+       "MATCH_SKILL_EVENT_AND_OWNER"
+      ]
+     }
+    ]
+   }
+  }
+ ]
 }

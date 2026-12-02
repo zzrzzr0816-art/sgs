@@ -1,11 +1,402 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "极/权/极司马懿",
-  "general_id": "ji.极司马懿",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"ji.极司马懿.skill_1","name":"隐忍","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"TURN_START"},{"event":"AFTER_DAMAGE"},{"event":"DEATH_EFFECT"},{"event":"PHASE_START_PLAY"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"TURN_START","optional":true,"when":{"op":"EQ","args":[{"ref":"world.turn_state.actor"},{"ref":"owner"}]},"effects":[{"op":"YINREN"}]},{"stage":"AFTER_DAMAGE","optional":true,"persistent_rule":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},{"op":"GE","args":[{"op":"YINREN_LEVEL"},1]}]},"effects":[{"op":"YINREN_JIANXIONG"}]},{"stage":"DEATH_EFFECT","optional":true,"persistent_rule":true,"when":{"op":"GE","args":[{"op":"YINREN_LEVEL"},2]},"effects":[{"op":"YINREN_XINGSHANG"}]},{"stage":"PHASE_START_PLAY","optional":true,"persistent_rule":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"GE","args":[{"op":"YINREN_LEVEL"},3]}]},"effects":[{"op":"YINREN_MINGJIAN"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"TURN_START"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"AFTER_DAMAGE"},"ir_path":["listeners",1],"optional":true,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}},{"branch_id":"B02","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"DEATH_EFFECT"},"ir_path":["listeners",2],"optional":true,"bindings":{"when":["listeners",2,"when"],"effects":["listeners",2,"effects"]}},{"branch_id":"B03","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_PLAY"},"ir_path":["listeners",3],"optional":true,"bindings":{"when":["listeners",3,"when"],"effects":["listeners",3,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"ji.极司马懿.skill_2","name":"夺权","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PHASE_START_FINISH"},{"event":"TARGET_CONFIRMED"},{"event":"AFTER_CARD_MOVE"}],"optional":true,"priority":0,"executable_ir":{"stage":"PHASE_START_FINISH","optional":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"DUOQUAN"}],"listeners":[{"stage":"TARGET_CONFIRMED","optional":false,"persistent_rule":true,"when":{"op":"DUOQUAN_MATCH","args":[]},"effects":[{"op":"DUOQUAN_NULLIFY"}]},{"stage":"AFTER_CARD_MOVE","optional":false,"persistent_rule":true,"when":{"op":"EQ","args":[1,1]},"effects":[{"op":"DUOQUAN_GAIN"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_FINISH"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"TARGET_CONFIRMED"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B02","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"AFTER_CARD_MOVE"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "极/权/极司马懿",
+ "general_id": "ji.极司马懿",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "ji.极司马懿.skill_1",
+   "name": "隐忍",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "TURN_START"
+    },
+    {
+     "event": "AFTER_DAMAGE"
+    },
+    {
+     "event": "DEATH_EFFECT"
+    },
+    {
+     "event": "PHASE_START_PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "TURN_START",
+      "optional": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "world.turn_state.actor"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "YINREN"
+       }
+      ]
+     },
+     {
+      "stage": "AFTER_DAMAGE",
+      "optional": true,
+      "persistent_rule": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.target"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "GE",
+         "args": [
+          {
+           "op": "YINREN_LEVEL"
+          },
+          1
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "YINREN_JIANXIONG"
+       }
+      ]
+     },
+     {
+      "stage": "DEATH_EFFECT",
+      "optional": true,
+      "persistent_rule": true,
+      "when": {
+       "op": "GE",
+       "args": [
+        {
+         "op": "YINREN_LEVEL"
+        },
+        2
+       ]
+      },
+      "effects": [
+       {
+        "op": "YINREN_XINGSHANG"
+       }
+      ]
+     },
+     {
+      "stage": "PHASE_START_PLAY",
+      "optional": true,
+      "persistent_rule": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "GE",
+         "args": [
+          {
+           "op": "YINREN_LEVEL"
+          },
+          3
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "YINREN_MINGJIAN"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "TURN_START"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "AFTER_DAMAGE"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "DEATH_EFFECT"
+     },
+     "ir_path": [
+      "listeners",
+      2
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       2,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       2,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B03",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_PLAY"
+     },
+     "ir_path": [
+      "listeners",
+      3
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       3,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       3,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  },
+  {
+   "skill_id": "ji.极司马懿.skill_2",
+   "name": "夺权",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_FINISH"
+    },
+    {
+     "event": "TARGET_CONFIRMED"
+    },
+    {
+     "event": "AFTER_CARD_MOVE"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "PHASE_START_FINISH",
+    "optional": true,
+    "when": {
+     "op": "EQ",
+     "args": [
+      {
+       "ref": "event.source"
+      },
+      {
+       "ref": "owner"
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "DUOQUAN"
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "TARGET_CONFIRMED",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "DUOQUAN_MATCH",
+       "args": []
+      },
+      "effects": [
+       {
+        "op": "DUOQUAN_NULLIFY"
+       }
+      ]
+     },
+     {
+      "stage": "AFTER_CARD_MOVE",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        1,
+        1
+       ]
+      },
+      "effects": [
+       {
+        "op": "DUOQUAN_GAIN"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_FINISH"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "TARGET_CONFIRMED"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_CARD_MOVE"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

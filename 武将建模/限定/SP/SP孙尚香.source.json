@@ -1,306 +1,306 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "限定/SP/SP孙尚香",
-  "general_id": "limited.SP孙尚香",
-  "display_name": "SP孙尚香",
-  "package": "限定",
-  "category": "SP",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "限定/SP/SP孙尚香",
+ "general_id": "limited.SP孙尚香",
+ "display_name": "SP孙尚香",
+ "package": "限定",
+ "category": "SP",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "female",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "限定",
+   "sub": "SP",
+   "name": "SP孙尚香",
+   "hp": 3,
+   "max": 3,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "限定",
-      "sub": "SP",
-      "name": "SP孙尚香",
-      "hp": 3,
-      "max": 3,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/限定/SP/SP孙尚香.txt",
-    "sha256": "08c80aaafe0b661859f42e97a76acb17b9cbb6cada0cf719b0825fb5e9257708",
-    "raw_text": "SP孙尚香\r\n\r\n【良助】 当一名角色于其出牌阶段内回复体力后，你可以选择一项：1.摸一张牌；2.令该角色摸两张牌。\r\n【返乡】 觉醒技，准备阶段，若存在已受伤且你发动过\"良助\"令其摸牌的角色，则你加1点体力上限，然后回复1点体力，失去\"良助\"并获得\"[枭姬]\"。\r\n【枭姬】 当你失去装备区里的一张牌时，你可以摸两张牌。\r\n（注：[枭姬]为【返乡】觉醒后获得的技能，描述取自单独技能截图。）\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/限定/SP/SP孙尚香.txt",
+  "sha256": "08c80aaafe0b661859f42e97a76acb17b9cbb6cada0cf719b0825fb5e9257708",
+  "raw_text": "SP孙尚香\r\n\r\n【良助】 当一名角色于其出牌阶段内回复体力后，你可以选择一项：1.摸一张牌；2.令该角色摸两张牌。\r\n【返乡】 觉醒技，准备阶段，若存在已受伤且你发动过\"良助\"令其摸牌的角色，则你加1点体力上限，然后回复1点体力，失去\"良助\"并获得\"[枭姬]\"。\r\n【枭姬】 当你失去装备区里的一张牌时，你可以摸两张牌。\r\n（注：[枭姬]为【返乡】觉醒后获得的技能，描述取自单独技能截图。）\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "limited.SP孙尚香.skill_1",
+   "name": "良助",
+   "source_text": "当一名角色于其出牌阶段内回复体力后，你可以选择一项：1.摸一张牌；2.令该角色摸两张牌。",
+   "evidence": [
     {
-      "skill_id": "limited.SP孙尚香.skill_1",
-      "name": "良助",
-      "source_text": "当一名角色于其出牌阶段内回复体力后，你可以选择一项：1.摸一张牌；2.令该角色摸两张牌。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/限定/SP/SP孙尚香.txt",
-          "source_sha256": "08c80aaafe0b661859f42e97a76acb17b9cbb6cada0cf719b0825fb5e9257708",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "AFTER_RECOVER",
-        "optional": true,
-        "when": {
-          "op": "AND",
-          "args": [
-            {
-              "op": "GT",
-              "args": [
-                {
-                  "ref": "event.payload.actual_amount"
-                },
-                0
-              ]
-            },
-            {
-              "op": "LIVING",
-              "args": [
-                {
-                  "ref": "event.target"
-                }
-              ]
-            },
-            {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "world.turn_state.actor"
-                },
-                {
-                  "ref": "event.target"
-                }
-              ]
-            },
-            {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "world.phase_state.phase"
-                },
-                "PLAY"
-              ]
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "LIANGZHU"
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "AFTER_RECOVER"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "AFTER_RECOVER"
-          },
-          "ir_path": [],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "limited.SP孙尚香.skill_2",
-      "name": "返乡",
-      "source_text": "觉醒技，准备阶段，若存在已受伤且你发动过\"良助\"令其摸牌的角色，则你加1点体力上限，然后回复1点体力，失去\"良助\"并获得\"[枭姬]\"。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/限定/SP/SP孙尚香.txt",
-          "source_sha256": "08c80aaafe0b661859f42e97a76acb17b9cbb6cada0cf719b0825fb5e9257708",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "PHASE_START_PREPARE",
-        "optional": false,
-        "limit": 1,
-        "limit_scope": "MATCH",
-        "when": {
-          "op": "AND",
-          "args": [
-            {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            {
-              "op": "LIANGZHU_WOUNDED_TARGET",
-              "args": [
-                {
-                  "ref": "owner"
-                }
-              ]
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "FANXIANG",
-            "skill": "limited.SP孙尚香.skill_3",
-            "lose": "limited.SP孙尚香.skill_1"
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_MANDATORY",
-      "timing": [
-        {
-          "event": "PHASE_START_PREPARE"
-        }
-      ],
-      "optional": false,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "PHASE_START_PREPARE"
-          },
-          "ir_path": [],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 1,
-            "scope": "MATCH",
-            "increment": "ON_ACCEPTED_ACTIVATION"
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "limited.SP孙尚香.skill_3",
-      "name": "枭姬",
-      "source_text": "当你失去装备区里的一张牌时，你可以摸两张牌。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/限定/SP/SP孙尚香.txt",
-          "source_sha256": "08c80aaafe0b661859f42e97a76acb17b9cbb6cada0cf719b0825fb5e9257708",
-          "line_start": 5
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "AFTER_CARD_MOVE",
-        "optional": true,
-        "when": {
-          "op": "GT",
-          "args": [
-            {
-              "op": "LOST_EQUIPMENT_COUNT",
-              "args": [
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            0
-          ]
-        },
-        "repeat": {
-          "op": "LOST_EQUIPMENT_COUNT",
-          "args": [
-            {
-              "ref": "owner"
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "DRAW",
-            "player": {
-              "ref": "owner"
-            },
-            "count": 2
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "AFTER_CARD_MOVE"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "AFTER_CARD_MOVE"
-          },
-          "ir_path": [],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "repeat": [
-              "repeat"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": [],
-      "granted_only": true
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/限定/SP/SP孙尚香.txt",
+     "source_sha256": "08c80aaafe0b661859f42e97a76acb17b9cbb6cada0cf719b0825fb5e9257708",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "AFTER_RECOVER",
+    "optional": true,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "GT",
+       "args": [
+        {
+         "ref": "event.payload.actual_amount"
+        },
+        0
+       ]
+      },
+      {
+       "op": "LIVING",
+       "args": [
+        {
+         "ref": "event.target"
+        }
+       ]
+      },
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "world.turn_state.actor"
+        },
+        {
+         "ref": "event.target"
+        }
+       ]
+      },
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "world.phase_state.phase"
+        },
+        "PLAY"
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "LIANGZHU"
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "AFTER_RECOVER"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "AFTER_RECOVER"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "limited.SP孙尚香.skill_2",
+   "name": "返乡",
+   "source_text": "觉醒技，准备阶段，若存在已受伤且你发动过\"良助\"令其摸牌的角色，则你加1点体力上限，然后回复1点体力，失去\"良助\"并获得\"[枭姬]\"。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/限定/SP/SP孙尚香.txt",
+     "source_sha256": "08c80aaafe0b661859f42e97a76acb17b9cbb6cada0cf719b0825fb5e9257708",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "PHASE_START_PREPARE",
+    "optional": false,
+    "limit": 1,
+    "limit_scope": "MATCH",
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "LIANGZHU_WOUNDED_TARGET",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "FANXIANG",
+      "skill": "limited.SP孙尚香.skill_3",
+      "lose": "limited.SP孙尚香.skill_1"
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_MANDATORY",
+   "timing": [
+    {
+     "event": "PHASE_START_PREPARE"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "PHASE_START_PREPARE"
+     },
+     "ir_path": [],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "MATCH",
+      "increment": "ON_ACCEPTED_ACTIVATION"
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "limited.SP孙尚香.skill_3",
+   "name": "枭姬",
+   "source_text": "当你失去装备区里的一张牌时，你可以摸两张牌。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/限定/SP/SP孙尚香.txt",
+     "source_sha256": "08c80aaafe0b661859f42e97a76acb17b9cbb6cada0cf719b0825fb5e9257708",
+     "line_start": 5
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "AFTER_CARD_MOVE",
+    "optional": true,
+    "when": {
+     "op": "GT",
+     "args": [
+      {
+       "op": "LOST_EQUIPMENT_COUNT",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      0
+     ]
+    },
+    "repeat": {
+     "op": "LOST_EQUIPMENT_COUNT",
+     "args": [
+      {
+       "ref": "owner"
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "DRAW",
+      "player": {
+       "ref": "owner"
+      },
+      "count": 2
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "AFTER_CARD_MOVE"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "AFTER_CARD_MOVE"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "repeat": [
+       "repeat"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "granted_only": true
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

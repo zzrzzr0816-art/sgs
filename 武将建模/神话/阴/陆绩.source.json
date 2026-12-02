@@ -1,410 +1,410 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "神话/阴/陆绩",
-  "general_id": "myth.陆绩",
-  "display_name": "陆绩",
-  "package": "神话",
-  "category": "阴",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "怀橘",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "神话/阴/陆绩",
+ "general_id": "myth.陆绩",
+ "display_name": "陆绩",
+ "package": "神话",
+ "category": "阴",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "怀橘",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "神话",
+   "sub": "阴",
+   "name": "陆绩",
+   "hp": 3,
+   "max": 3,
+   "armor": 0,
+   "marks": "怀橘",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "神话",
-      "sub": "阴",
-      "name": "陆绩",
-      "hp": 3,
-      "max": 3,
-      "armor": 0,
-      "marks": "怀橘",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/神话/阴/陆绩.txt",
-    "sha256": "44e0b4459ed8847289b5162f146f6911c22a9b07013e14a8160c5394dd5a2fc1",
-    "raw_text": "陆绩\r\n\r\n【怀橘】 锁定技，游戏开始时，你获得3个“橘”标记。（有“橘”的角色受到伤害时，你防止此伤害，然后移去其一个“橘”；你令有“橘”的角色摸牌阶段额外摸一张牌）\r\n【遗礼】 出牌阶段开始时，若你拥有技能“怀橘”，你可以失去1点体力或移去一个“橘”，然后令一名其他角色获得一个“橘”。\r\n【整论】 若你没有“橘”，且你拥有技能“怀橘”，你可以跳过摸牌阶段然后获得一个“橘”。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/神话/阴/陆绩.txt",
+  "sha256": "44e0b4459ed8847289b5162f146f6911c22a9b07013e14a8160c5394dd5a2fc1",
+  "raw_text": "陆绩\r\n\r\n【怀橘】 锁定技，游戏开始时，你获得3个“橘”标记。（有“橘”的角色受到伤害时，你防止此伤害，然后移去其一个“橘”；你令有“橘”的角色摸牌阶段额外摸一张牌）\r\n【遗礼】 出牌阶段开始时，若你拥有技能“怀橘”，你可以失去1点体力或移去一个“橘”，然后令一名其他角色获得一个“橘”。\r\n【整论】 若你没有“橘”，且你拥有技能“怀橘”，你可以跳过摸牌阶段然后获得一个“橘”。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "myth.陆绩.skill_1",
+   "name": "怀橘",
+   "source_text": "锁定技，游戏开始时，你获得3个“橘”标记。（有“橘”的角色受到伤害时，你防止此伤害，然后移去其一个“橘”；你令有“橘”的角色摸牌阶段额外摸一张牌）",
+   "evidence": [
     {
-      "skill_id": "myth.陆绩.skill_1",
-      "name": "怀橘",
-      "source_text": "锁定技，游戏开始时，你获得3个“橘”标记。（有“橘”的角色受到伤害时，你防止此伤害，然后移去其一个“橘”；你令有“橘”的角色摸牌阶段额外摸一张牌）",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/神话/阴/陆绩.txt",
-          "source_sha256": "44e0b4459ed8847289b5162f146f6911c22a9b07013e14a8160c5394dd5a2fc1",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "listeners": [
-          {
-            "stage": "MATCH_START",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "LIVING",
-              "args": [
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "HUAJU_START",
-                "resource": "橘",
-                "value": 3
-              }
-            ]
-          },
-          {
-            "stage": "DAMAGE_RECEIVING",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "GT",
-              "args": [
-                {
-                  "op": "MARK_COUNT",
-                  "args": [
-                    {
-                      "ref": "event.target"
-                    },
-                    "橘"
-                  ]
-                },
-                0
-              ]
-            },
-            "effects": [
-              {
-                "op": "HUAJU_PREVENT",
-                "resource": "橘"
-              }
-            ]
-          },
-          {
-            "stage": "DRAW_MODIFY",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "GT",
-                  "args": [
-                    {
-                      "op": "MARK_COUNT",
-                      "args": [
-                        {
-                          "ref": "event.target"
-                        },
-                        "橘"
-                      ]
-                    },
-                    0
-                  ]
-                },
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.payload.reason"
-                    },
-                    "phase_draw"
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "HUAJU_DRAW_BONUS",
-                "resource": "橘"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "PASSIVE_MODIFIER",
-      "timing": [
-        {
-          "event": "MATCH_START"
-        },
-        {
-          "event": "DAMAGE_RECEIVING"
-        },
-        {
-          "event": "DRAW_MODIFY"
-        }
-      ],
-      "optional": false,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "MATCH_START"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "DAMAGE_RECEIVING"
-          },
-          "ir_path": [
-            "listeners",
-            1
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              1,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              1,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B02",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "DRAW_MODIFY"
-          },
-          "ir_path": [
-            "listeners",
-            2
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              2,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              2,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "myth.陆绩.skill_2",
-      "name": "遗礼",
-      "source_text": "出牌阶段开始时，若你拥有技能“怀橘”，你可以失去1点体力或移去一个“橘”，然后令一名其他角色获得一个“橘”。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/神话/阴/陆绩.txt",
-          "source_sha256": "44e0b4459ed8847289b5162f146f6911c22a9b07013e14a8160c5394dd5a2fc1",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "PHASE_START_PLAY",
-        "optional": true,
-        "when": {
-          "op": "AND",
-          "args": [
-            {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            {
-              "op": "HAS_SKILL_NAMED",
-              "args": [
-                {
-                  "ref": "owner"
-                },
-                "myth.陆绩.skill_1"
-              ]
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "YILI",
-            "resource": "橘"
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "PHASE_START_PLAY"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "PHASE_START_PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "myth.陆绩.skill_3",
-      "name": "整论",
-      "source_text": "若你没有“橘”，且你拥有技能“怀橘”，你可以跳过摸牌阶段然后获得一个“橘”。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/神话/阴/陆绩.txt",
-          "source_sha256": "44e0b4459ed8847289b5162f146f6911c22a9b07013e14a8160c5394dd5a2fc1",
-          "line_start": 5
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "PHASE_START_DRAW",
-        "optional": true,
-        "when": {
-          "op": "AND",
-          "args": [
-            {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            {
-              "op": "EQ",
-              "args": [
-                {
-                  "op": "MARK_COUNT",
-                  "args": [
-                    {
-                      "ref": "owner"
-                    },
-                    "橘"
-                  ]
-                },
-                0
-              ]
-            },
-            {
-              "op": "HAS_SKILL_NAMED",
-              "args": [
-                {
-                  "ref": "owner"
-                },
-                "myth.陆绩.skill_1"
-              ]
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "ZHENGLUN",
-            "resource": "橘"
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "PHASE_START_DRAW"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "PHASE_START_DRAW"
-          },
-          "ir_path": [],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/神话/阴/陆绩.txt",
+     "source_sha256": "44e0b4459ed8847289b5162f146f6911c22a9b07013e14a8160c5394dd5a2fc1",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "MATCH_START",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "LIVING",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "HUAJU_START",
+        "resource": "橘",
+        "value": 3
+       }
+      ]
+     },
+     {
+      "stage": "DAMAGE_RECEIVING",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "GT",
+       "args": [
+        {
+         "op": "MARK_COUNT",
+         "args": [
+          {
+           "ref": "event.target"
+          },
+          "橘"
+         ]
+        },
+        0
+       ]
+      },
+      "effects": [
+       {
+        "op": "HUAJU_PREVENT",
+        "resource": "橘"
+       }
+      ]
+     },
+     {
+      "stage": "DRAW_MODIFY",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "GT",
+         "args": [
+          {
+           "op": "MARK_COUNT",
+           "args": [
+            {
+             "ref": "event.target"
+            },
+            "橘"
+           ]
+          },
+          0
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.payload.reason"
+          },
+          "phase_draw"
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "HUAJU_DRAW_BONUS",
+        "resource": "橘"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "MATCH_START"
+    },
+    {
+     "event": "DAMAGE_RECEIVING"
+    },
+    {
+     "event": "DRAW_MODIFY"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "MATCH_START"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "DAMAGE_RECEIVING"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "DRAW_MODIFY"
+     },
+     "ir_path": [
+      "listeners",
+      2
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       2,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       2,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "myth.陆绩.skill_2",
+   "name": "遗礼",
+   "source_text": "出牌阶段开始时，若你拥有技能“怀橘”，你可以失去1点体力或移去一个“橘”，然后令一名其他角色获得一个“橘”。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/神话/阴/陆绩.txt",
+     "source_sha256": "44e0b4459ed8847289b5162f146f6911c22a9b07013e14a8160c5394dd5a2fc1",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "PHASE_START_PLAY",
+    "optional": true,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "HAS_SKILL_NAMED",
+       "args": [
+        {
+         "ref": "owner"
+        },
+        "myth.陆绩.skill_1"
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "YILI",
+      "resource": "橘"
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "myth.陆绩.skill_3",
+   "name": "整论",
+   "source_text": "若你没有“橘”，且你拥有技能“怀橘”，你可以跳过摸牌阶段然后获得一个“橘”。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/神话/阴/陆绩.txt",
+     "source_sha256": "44e0b4459ed8847289b5162f146f6911c22a9b07013e14a8160c5394dd5a2fc1",
+     "line_start": 5
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "PHASE_START_DRAW",
+    "optional": true,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "op": "MARK_COUNT",
+         "args": [
+          {
+           "ref": "owner"
+          },
+          "橘"
+         ]
+        },
+        0
+       ]
+      },
+      {
+       "op": "HAS_SKILL_NAMED",
+       "args": [
+        {
+         "ref": "owner"
+        },
+        "myth.陆绩.skill_1"
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "ZHENGLUN",
+      "resource": "橘"
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_DRAW"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_DRAW"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

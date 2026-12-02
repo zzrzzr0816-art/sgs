@@ -1,11 +1,250 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "一将/将5/刘谌",
-  "general_id": "annual.刘谌",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"annual.刘谌.skill_1","name":"战绝","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},{"event":"AFTER_DAMAGE"},{"event":"CARD_USE_END"}],"optional":true,"priority":0,"executable_ir":{"active":true,"requires_hand":true,"condition":{"op":"ZHANJUE_READY","args":[]},"effects":[{"op":"ZHANJUE"}],"listeners":[{"stage":"AFTER_DAMAGE","optional":false,"persistent_rule":true,"when":{"op":"EQ","args":[1,1]},"effects":[{"op":"ZHANJUE_MARK_DAMAGED"}]},{"stage":"CARD_USE_END","optional":false,"persistent_rule":true,"when":{"op":"EQ","args":[1,1]},"effects":[{"op":"ZHANJUE_AFTER"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW"],"bindings":{"condition":["condition"],"requires_hand":["requires_hand"],"effects":["effects"]},"usage_limit":{"count":null,"scope":null}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"AFTER_DAMAGE"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B02","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"CARD_USE_END"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"ACTIVE_PRECONDITION","selector":{"zones":["HAND"],"min":1},"mandatory":true,"ir_path":["requires_hand"]}]}},
-    {"skill_id":"annual.刘谌.skill_2","name":"勤王","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"RESPONSE_WINDOW_OPEN"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"RESPONSE_WINDOW_OPEN","optional":true,"persistent_rule":true,"when":{"op":"QINWANG_WINDOW","args":[]},"effects":[{"op":"QINWANG"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"RESPONSE_WINDOW_OPEN"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "一将/将5/刘谌",
+ "general_id": "annual.刘谌",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "annual.刘谌.skill_1",
+   "name": "战绝",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "AFTER_DAMAGE"
+    },
+    {
+     "event": "CARD_USE_END"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "active": true,
+    "requires_hand": true,
+    "condition": {
+     "op": "ZHANJUE_READY",
+     "args": []
+    },
+    "effects": [
+     {
+      "op": "ZHANJUE"
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "AFTER_DAMAGE",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        1,
+        1
+       ]
+      },
+      "effects": [
+       {
+        "op": "ZHANJUE_MARK_DAMAGED"
+       }
+      ]
+     },
+     {
+      "stage": "CARD_USE_END",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        1,
+        1
+       ]
+      },
+      "effects": [
+       {
+        "op": "ZHANJUE_AFTER"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW"
+     ],
+     "bindings": {
+      "condition": [
+       "condition"
+      ],
+      "requires_hand": [
+       "requires_hand"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": null,
+      "scope": null
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_DAMAGE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CARD_USE_END"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "ACTIVE_PRECONDITION",
+      "selector": {
+       "zones": [
+        "HAND"
+       ],
+       "min": 1
+      },
+      "mandatory": true,
+      "ir_path": [
+       "requires_hand"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "annual.刘谌.skill_2",
+   "name": "勤王",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "RESPONSE_WINDOW_OPEN"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "RESPONSE_WINDOW_OPEN",
+      "optional": true,
+      "persistent_rule": true,
+      "when": {
+       "op": "QINWANG_WINDOW",
+       "args": []
+      },
+      "effects": [
+       {
+        "op": "QINWANG"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "RESPONSE_WINDOW_OPEN"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

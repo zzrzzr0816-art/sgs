@@ -1,233 +1,233 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "一将/将3/简雍",
-  "general_id": "annual.简雍",
-  "display_name": "简雍",
-  "package": "一将",
-  "category": "将3",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "一将/将3/简雍",
+ "general_id": "annual.简雍",
+ "display_name": "简雍",
+ "package": "一将",
+ "category": "将3",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "一将",
+   "sub": "将3",
+   "name": "简雍",
+   "hp": 3,
+   "max": 3,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "一将",
-      "sub": "将3",
-      "name": "简雍",
-      "hp": 3,
-      "max": 3,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/一将/将3/简雍.txt",
-    "sha256": "dd090b27acaebd9aac55403fe3f32ac5bf2a2ab5f1fb08c8b02ecee77748b6ef",
-    "raw_text": "简雍\n\n【巧说】 出牌阶段限一次，你可以与一名角色拼点：若你赢，本阶段你使用下一张基本牌或普通锦囊牌可以多选择或少选择一个目标（无距离限制）；若你没赢，本阶段你不能使用锦囊牌。\n【纵适】 当你拼点后，若你赢，你可以随机获得一张锦囊牌；若你没赢，你可以获得你拼点的牌。\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/一将/将3/简雍.txt",
+  "sha256": "dd090b27acaebd9aac55403fe3f32ac5bf2a2ab5f1fb08c8b02ecee77748b6ef",
+  "raw_text": "简雍\n\n【巧说】 出牌阶段限一次，你可以与一名角色拼点：若你赢，本阶段你使用下一张基本牌或普通锦囊牌可以多选择或少选择一个目标（无距离限制）；若你没赢，本阶段你不能使用锦囊牌。\n【纵适】 当你拼点后，若你赢，你可以随机获得一张锦囊牌；若你没赢，你可以获得你拼点的牌。\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "annual.简雍.skill_1",
+   "name": "巧说",
+   "source_text": "出牌阶段限一次，你可以与一名角色拼点：若你赢，本阶段你使用下一张基本牌或普通锦囊牌可以多选择或少选择一个目标（无距离限制）；若你没赢，本阶段你不能使用锦囊牌。",
+   "evidence": [
     {
-      "skill_id": "annual.简雍.skill_1",
-      "name": "巧说",
-      "source_text": "出牌阶段限一次，你可以与一名角色拼点：若你赢，本阶段你使用下一张基本牌或普通锦囊牌可以多选择或少选择一个目标（无距离限制）；若你没赢，本阶段你不能使用锦囊牌。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/一将/将3/简雍.txt",
-          "source_sha256": "dd090b27acaebd9aac55403fe3f32ac5bf2a2ab5f1fb08c8b02ecee77748b6ef",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "active": true,
-        "limit": 1,
-        "limit_scope": "PHASE",
-        "target": {
-          "other": true,
-          "requires_hand": true
-        },
-        "effects": [
-          {
-            "op": "QIAOSHUO"
-          }
-        ],
-        "listeners": [
-          {
-            "stage": "CARD_USE_DECLARE",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "QIAOSHUO_LOST",
-              "args": []
-            },
-            "effects": [
-              {
-                "op": "QIAOSHUO_PROHIBIT"
-              }
-            ]
-          }
-        ]
-      },
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "ACTIVE",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "guards": [
-            "OWNER_ALIVE",
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW",
-            "SELECTED_TARGETS_LIVING"
-          ],
-          "bindings": {
-            "target": [
-              "target"
-            ],
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 1,
-            "scope": "PHASE"
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "CARD_USE_DECLARE"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": [],
-      "activation_type": "ACTIVE",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        },
-        {
-          "event": "CARD_USE_DECLARE"
-        }
-      ],
-      "optional": true,
-      "priority": 0
-    },
-    {
-      "skill_id": "annual.简雍.skill_2",
-      "name": "纵适",
-      "source_text": "当你拼点后，若你赢，你可以随机获得一张锦囊牌；若你没赢，你可以获得你拼点的牌。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/一将/将3/简雍.txt",
-          "source_sha256": "dd090b27acaebd9aac55403fe3f32ac5bf2a2ab5f1fb08c8b02ecee77748b6ef",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "listeners": [
-          {
-            "stage": "PINDIAN_END",
-            "optional": true,
-            "persistent_rule": true,
-            "when": {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "ZONGSHI"
-              }
-            ]
-          }
-        ]
-      },
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "PINDIAN_END"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": [],
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "PINDIAN_END"
-        }
-      ],
-      "optional": true,
-      "priority": 0
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/一将/将3/简雍.txt",
+     "source_sha256": "dd090b27acaebd9aac55403fe3f32ac5bf2a2ab5f1fb08c8b02ecee77748b6ef",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "active": true,
+    "limit": 1,
+    "limit_scope": "PHASE",
+    "target": {
+     "other": true,
+     "requires_hand": true
+    },
+    "effects": [
+     {
+      "op": "QIAOSHUO"
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "CARD_USE_DECLARE",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "QIAOSHUO_LOST",
+       "args": []
+      },
+      "effects": [
+       {
+        "op": "QIAOSHUO_PROHIBIT"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "SELECTED_TARGETS_LIVING"
+     ],
+     "bindings": {
+      "target": [
+       "target"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "PHASE"
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CARD_USE_DECLARE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "CARD_USE_DECLARE"
+    }
+   ],
+   "optional": true,
+   "priority": 0
+  },
+  {
+   "skill_id": "annual.简雍.skill_2",
+   "name": "纵适",
+   "source_text": "当你拼点后，若你赢，你可以随机获得一张锦囊牌；若你没赢，你可以获得你拼点的牌。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/一将/将3/简雍.txt",
+     "source_sha256": "dd090b27acaebd9aac55403fe3f32ac5bf2a2ab5f1fb08c8b02ecee77748b6ef",
+     "line_start": 3
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "PINDIAN_END",
+      "optional": true,
+      "persistent_rule": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "ZONGSHI"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PINDIAN_END"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PINDIAN_END"
+    }
+   ],
+   "optional": true,
+   "priority": 0
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

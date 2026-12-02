@@ -1,366 +1,366 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "极/智/极郭嘉",
-  "general_id": "ji.郭嘉",
-  "display_name": "极郭嘉",
-  "package": "极",
-  "category": "智",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "极/智/极郭嘉",
+ "general_id": "ji.郭嘉",
+ "display_name": "极郭嘉",
+ "package": "极",
+ "category": "智",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "极",
+   "sub": "智",
+   "name": "极郭嘉",
+   "hp": 3,
+   "max": 3,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "极",
-      "sub": "智",
-      "name": "极郭嘉",
-      "hp": 3,
-      "max": 3,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/极/智/极郭嘉.txt",
-    "sha256": "8e87858f17df1eeaf61ab813116612a6ba2805e9fdda855b7d484dfab0ad43ff",
-    "raw_text": "极郭嘉\r\n\r\n【算略】 每回合限一次，你可以消耗1点谋略值，将一张牌当作你本回合使用的上一张基本牌或普通锦囊牌使用。\r\n【定策】 游戏开始时，你获得3点[谋略值]。任意角色回合结束后，你获得X点谋略值（X为你本回合使用的牌的类型数）。\r\n（注：本武将技能涉及牌面未单独给出总说明的机制资源——谋略值。）\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/极/智/极郭嘉.txt",
+  "sha256": "8e87858f17df1eeaf61ab813116612a6ba2805e9fdda855b7d484dfab0ad43ff",
+  "raw_text": "极郭嘉\r\n\r\n【算略】 每回合限一次，你可以消耗1点谋略值，将一张牌当作你本回合使用的上一张基本牌或普通锦囊牌使用。\r\n【定策】 游戏开始时，你获得3点[谋略值]。任意角色回合结束后，你获得X点谋略值（X为你本回合使用的牌的类型数）。\r\n（注：本武将技能涉及牌面未单独给出总说明的机制资源——谋略值。）\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "ji.郭嘉.skill_1",
+   "name": "算略",
+   "source_text": "每回合限一次，你可以消耗1点谋略值，将一张牌当作你本回合使用的上一张基本牌或普通锦囊牌使用。",
+   "evidence": [
     {
-      "skill_id": "ji.郭嘉.skill_1",
-      "name": "算略",
-      "source_text": "每回合限一次，你可以消耗1点谋略值，将一张牌当作你本回合使用的上一张基本牌或普通锦囊牌使用。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/极/智/极郭嘉.txt",
-          "source_sha256": "8e87858f17df1eeaf61ab813116612a6ba2805e9fdda855b7d484dfab0ad43ff",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "conversion": {
-          "zones": [
-            "HAND",
-            "EQUIPMENT"
-          ],
-          "count": 1,
-          "outputs": [
-            "雷杀",
-            "火杀",
-            "酒",
-            "桃",
-            "闪",
-            "杀",
-            "铁索连环",
-            "火攻",
-            "借刀杀人",
-            "无懈可击",
-            "桃园结义",
-            "万箭齐发",
-            "南蛮入侵",
-            "决斗",
-            "无中生有",
-            "五谷丰登",
-            "过河拆桥",
-            "顺手牵羊"
-          ],
-          "turn_limit": 1,
-          "use_only": true,
-          "history": {
-            "kind": "LAST_CARD",
-            "scope": "TURN",
-            "resource": "谋略值",
-            "cost": 1
-          },
-          "attribute_policy": {
-            "suit_policy": "NONE",
-            "rank_policy": "UNRESOLVED",
-            "color_policy": "MATERIAL_COLOR_AGREEMENT"
-          }
-        }
-      },
-      "activation_type": "TRANSFORMATION",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        },
-        {
-          "event": "RESPONSE_WINDOW_OPEN",
-          "responses": [
-            "闪",
-            "无懈可击"
-          ]
-        },
-        {
-          "event": "DYING_RESPONSE",
-          "responses": [
-            "桃",
-            "酒"
-          ]
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "mechanism_candidates": [
-        "card_property",
-        "response"
-      ],
-      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
-      "required_ir_fields": [
-        "activation",
-        "triggers",
-        "conditions",
-        "costs",
-        "targets",
-        "effects",
-        "usage_limits",
-        "duration",
-        "branches",
-        "choice_windows"
-      ],
-      "open_questions": [
-        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
-        "（注：本武将技能涉及牌面未单独给出总说明的机制资源——谋略值。）"
-      ],
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRANSFORMATION",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [
-            "conversion"
-          ],
-          "optional": true,
-          "outputs": [
-            "雷杀",
-            "火杀",
-            "酒",
-            "桃",
-            "杀",
-            "铁索连环",
-            "火攻",
-            "借刀杀人",
-            "桃园结义",
-            "万箭齐发",
-            "南蛮入侵",
-            "决斗",
-            "无中生有",
-            "五谷丰登",
-            "过河拆桥",
-            "顺手牵羊"
-          ],
-          "guards": [
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW",
-            "NORMAL_CARD_USE_VALIDATION"
-          ]
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRANSFORMATION",
-          "timing": {
-            "event": "RESPONSE_WINDOW_OPEN",
-            "responses": [
-              "闪",
-              "无懈可击"
-            ]
-          },
-          "ir_path": [
-            "conversion"
-          ],
-          "optional": true,
-          "outputs": [
-            "闪",
-            "无懈可击"
-          ],
-          "guards": [
-            "IS_WINDOW_RESPONDER",
-            "REQUESTED_RESPONSE_MATCHES"
-          ]
-        },
-        {
-          "branch_id": "B02",
-          "activation_type": "TRANSFORMATION",
-          "timing": {
-            "event": "DYING_RESPONSE",
-            "responses": [
-              "桃",
-              "酒"
-            ]
-          },
-          "ir_path": [
-            "conversion"
-          ],
-          "optional": true,
-          "outputs": [
-            "桃",
-            "酒"
-          ],
-          "guards": [
-            "ACTIVE_DYING_STACK",
-            "NORMAL_RESCUE_VALIDATION"
-          ]
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "ji.郭嘉.skill_2",
-      "name": "定策",
-      "source_text": "游戏开始时，你获得3点[谋略值]。任意角色回合结束后，你获得X点谋略值（X为你本回合使用的牌的类型数）。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/极/智/极郭嘉.txt",
-          "source_sha256": "8e87858f17df1eeaf61ab813116612a6ba2805e9fdda855b7d484dfab0ad43ff",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "listeners": [
-          {
-            "stage": "MATCH_START",
-            "when": true,
-            "optional": false,
-            "effects": [
-              {
-                "op": "RESOURCE_ADD",
-                "player": {
-                  "ref": "owner"
-                },
-                "resource": "谋略值",
-                "value": 3
-              }
-            ]
-          },
-          {
-            "stage": "TURN_END",
-            "when": true,
-            "optional": false,
-            "effects": [
-              {
-                "op": "RESOURCE_ADD",
-                "player": {
-                  "ref": "owner"
-                },
-                "resource": "谋略值",
-                "value": {
-                  "op": "USED_CATEGORY_COUNT",
-                  "args": []
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "PASSIVE_MODIFIER",
-      "timing": [
-        {
-          "event": "MATCH_START"
-        },
-        {
-          "event": "TURN_END"
-        }
-      ],
-      "optional": false,
-      "priority": 0,
-      "mechanism_candidates": [
-        "card_move",
-        "response"
-      ],
-      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
-      "required_ir_fields": [
-        "activation",
-        "triggers",
-        "conditions",
-        "costs",
-        "targets",
-        "effects",
-        "usage_limits",
-        "duration",
-        "branches",
-        "choice_windows"
-      ],
-      "open_questions": [
-        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
-        "（注：本武将技能涉及牌面未单独给出总说明的机制资源——谋略值。）"
-      ],
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "MATCH_START"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "TURN_END"
-          },
-          "ir_path": [
-            "listeners",
-            1
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              1,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              1,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/极/智/极郭嘉.txt",
+     "source_sha256": "8e87858f17df1eeaf61ab813116612a6ba2805e9fdda855b7d484dfab0ad43ff",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "conversion": {
+     "zones": [
+      "HAND",
+      "EQUIPMENT"
+     ],
+     "count": 1,
+     "outputs": [
+      "雷杀",
+      "火杀",
+      "酒",
+      "桃",
+      "闪",
+      "杀",
+      "铁索连环",
+      "火攻",
+      "借刀杀人",
+      "无懈可击",
+      "桃园结义",
+      "万箭齐发",
+      "南蛮入侵",
+      "决斗",
+      "无中生有",
+      "五谷丰登",
+      "过河拆桥",
+      "顺手牵羊"
+     ],
+     "turn_limit": 1,
+     "use_only": true,
+     "history": {
+      "kind": "LAST_CARD",
+      "scope": "TURN",
+      "resource": "谋略值",
+      "cost": 1
+     },
+     "attribute_policy": {
+      "suit_policy": "NONE",
+      "rank_policy": "UNRESOLVED",
+      "color_policy": "MATERIAL_COLOR_AGREEMENT"
+     }
+    }
+   },
+   "activation_type": "TRANSFORMATION",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "RESPONSE_WINDOW_OPEN",
+     "responses": [
+      "闪",
+      "无懈可击"
+     ]
+    },
+    {
+     "event": "DYING_RESPONSE",
+     "responses": [
+      "桃",
+      "酒"
+     ]
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "mechanism_candidates": [
+    "card_property",
+    "response"
+   ],
+   "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+   "required_ir_fields": [
+    "activation",
+    "triggers",
+    "conditions",
+    "costs",
+    "targets",
+    "effects",
+    "usage_limits",
+    "duration",
+    "branches",
+    "choice_windows"
+   ],
+   "open_questions": [
+    "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
+    "（注：本武将技能涉及牌面未单独给出总说明的机制资源——谋略值。）"
+   ],
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRANSFORMATION",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [
+      "conversion"
+     ],
+     "optional": true,
+     "outputs": [
+      "雷杀",
+      "火杀",
+      "酒",
+      "桃",
+      "杀",
+      "铁索连环",
+      "火攻",
+      "借刀杀人",
+      "桃园结义",
+      "万箭齐发",
+      "南蛮入侵",
+      "决斗",
+      "无中生有",
+      "五谷丰登",
+      "过河拆桥",
+      "顺手牵羊"
+     ],
+     "guards": [
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "NORMAL_CARD_USE_VALIDATION"
+     ]
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRANSFORMATION",
+     "timing": {
+      "event": "RESPONSE_WINDOW_OPEN",
+      "responses": [
+       "闪",
+       "无懈可击"
+      ]
+     },
+     "ir_path": [
+      "conversion"
+     ],
+     "optional": true,
+     "outputs": [
+      "闪",
+      "无懈可击"
+     ],
+     "guards": [
+      "IS_WINDOW_RESPONDER",
+      "REQUESTED_RESPONSE_MATCHES"
+     ]
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRANSFORMATION",
+     "timing": {
+      "event": "DYING_RESPONSE",
+      "responses": [
+       "桃",
+       "酒"
+      ]
+     },
+     "ir_path": [
+      "conversion"
+     ],
+     "optional": true,
+     "outputs": [
+      "桃",
+      "酒"
+     ],
+     "guards": [
+      "ACTIVE_DYING_STACK",
+      "NORMAL_RESCUE_VALIDATION"
+     ]
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "ji.郭嘉.skill_2",
+   "name": "定策",
+   "source_text": "游戏开始时，你获得3点[谋略值]。任意角色回合结束后，你获得X点谋略值（X为你本回合使用的牌的类型数）。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/极/智/极郭嘉.txt",
+     "source_sha256": "8e87858f17df1eeaf61ab813116612a6ba2805e9fdda855b7d484dfab0ad43ff",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "MATCH_START",
+      "when": true,
+      "optional": false,
+      "effects": [
+       {
+        "op": "RESOURCE_ADD",
+        "player": {
+         "ref": "owner"
+        },
+        "resource": "谋略值",
+        "value": 3
+       }
+      ]
+     },
+     {
+      "stage": "TURN_END",
+      "when": true,
+      "optional": false,
+      "effects": [
+       {
+        "op": "RESOURCE_ADD",
+        "player": {
+         "ref": "owner"
+        },
+        "resource": "谋略值",
+        "value": {
+         "op": "USED_CATEGORY_COUNT",
+         "args": []
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "MATCH_START"
+    },
+    {
+     "event": "TURN_END"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "mechanism_candidates": [
+    "card_move",
+    "response"
+   ],
+   "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+   "required_ir_fields": [
+    "activation",
+    "triggers",
+    "conditions",
+    "costs",
+    "targets",
+    "effects",
+    "usage_limits",
+    "duration",
+    "branches",
+    "choice_windows"
+   ],
+   "open_questions": [
+    "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
+    "（注：本武将技能涉及牌面未单独给出总说明的机制资源——谋略值。）"
+   ],
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "MATCH_START"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "TURN_END"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

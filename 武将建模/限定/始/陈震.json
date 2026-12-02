@@ -1,10 +1,125 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "限定/始/陈震",
-  "general_id": "limited.陈震",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"limited.陈震.skill_1","name":"歃盟","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"}],"optional":true,"priority":0,"executable_ir":{"active":true,"limit":1,"limit_scope":"PHASE","cards":{"zones":["HAND"],"min":2,"max":2,"same_color":true},"target":{"other":true},"costs":[{"op":"DISCARD_SELECTED"}],"effects":[{"op":"DRAW","player":{"ref":"args.target"},"count":2},{"op":"DRAW","player":{"ref":"owner"},"count":3}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW","SELECTED_TARGETS_LIVING"],"bindings":{"cards":["cards"],"costs":["costs"],"target":["target"],"effects":["effects"]},"usage_limit":{"count":1,"scope":"PHASE"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"ACTIVE_SELECTION","selector":{"zones":["HAND"],"min":2,"max":2},"mandatory":true,"ir_path":["cards"]}]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "限定/始/陈震",
+ "general_id": "limited.陈震",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "limited.陈震.skill_1",
+   "name": "歃盟",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "active": true,
+    "limit": 1,
+    "limit_scope": "PHASE",
+    "cards": {
+     "zones": [
+      "HAND"
+     ],
+     "min": 2,
+     "max": 2,
+     "same_color": true
+    },
+    "target": {
+     "other": true
+    },
+    "costs": [
+     {
+      "op": "DISCARD_SELECTED"
+     }
+    ],
+    "effects": [
+     {
+      "op": "DRAW",
+      "player": {
+       "ref": "args.target"
+      },
+      "count": 2
+     },
+     {
+      "op": "DRAW",
+      "player": {
+       "ref": "owner"
+      },
+      "count": 3
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "SELECTED_TARGETS_LIVING"
+     ],
+     "bindings": {
+      "cards": [
+       "cards"
+      ],
+      "costs": [
+       "costs"
+      ],
+      "target": [
+       "target"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "PHASE"
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "ACTIVE_SELECTION",
+      "selector": {
+       "zones": [
+        "HAND"
+       ],
+       "min": 2,
+       "max": 2
+      },
+      "mandatory": true,
+      "ir_path": [
+       "cards"
+      ]
+     }
+    ]
+   }
+  }
+ ]
 }

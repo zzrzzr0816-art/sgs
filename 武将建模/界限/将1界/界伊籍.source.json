@@ -1,225 +1,225 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "界限/将1界/界伊籍",
-  "general_id": "boundary.界伊籍",
-  "display_name": "界伊籍",
-  "package": "界限",
-  "category": "将1界",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "界限/将1界/界伊籍",
+ "general_id": "boundary.界伊籍",
+ "display_name": "界伊籍",
+ "package": "界限",
+ "category": "将1界",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "界限",
+   "sub": "将1界",
+   "name": "界伊籍",
+   "hp": 3,
+   "max": 3,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "界限",
-      "sub": "将1界",
-      "name": "界伊籍",
-      "hp": 3,
-      "max": 3,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/界限/将1界/界伊籍.txt",
-    "sha256": "e7a6a5175abf3ffb7179224d1ecac1bf84f98b5ae1bf7da3aeb2882f458dcd2f",
-    "raw_text": "界伊籍\r\n\r\n【机捷】 出牌阶段限一次，你可以观看牌堆底的一张牌，然后交给任意角色。\r\n【急援】 当一名角色进入濒死状态或你交给一名其他角色牌时，你可以令其摸一张牌。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/界限/将1界/界伊籍.txt",
+  "sha256": "e7a6a5175abf3ffb7179224d1ecac1bf84f98b5ae1bf7da3aeb2882f458dcd2f",
+  "raw_text": "界伊籍\r\n\r\n【机捷】 出牌阶段限一次，你可以观看牌堆底的一张牌，然后交给任意角色。\r\n【急援】 当一名角色进入濒死状态或你交给一名其他角色牌时，你可以令其摸一张牌。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "boundary.界伊籍.skill_1",
+   "name": "机捷",
+   "source_text": "出牌阶段限一次，你可以观看牌堆底的一张牌，然后交给任意角色。",
+   "evidence": [
     {
-      "skill_id": "boundary.界伊籍.skill_1",
-      "name": "机捷",
-      "source_text": "出牌阶段限一次，你可以观看牌堆底的一张牌，然后交给任意角色。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/界限/将1界/界伊籍.txt",
-          "source_sha256": "e7a6a5175abf3ffb7179224d1ecac1bf84f98b5ae1bf7da3aeb2882f458dcd2f",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "active": true,
-        "limit": 1,
-        "limit_scope": "PHASE",
-        "effects": [
-          {
-            "op": "JIJIE"
-          }
-        ]
-      },
-      "activation_type": "ACTIVE",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "ACTIVE",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "guards": [
-            "OWNER_ALIVE",
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW"
-          ],
-          "bindings": {
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 1,
-            "scope": "PHASE"
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "boundary.界伊籍.skill_2",
-      "name": "急援",
-      "source_text": "当一名角色进入濒死状态或你交给一名其他角色牌时，你可以令其摸一张牌。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/界限/将1界/界伊籍.txt",
-          "source_sha256": "e7a6a5175abf3ffb7179224d1ecac1bf84f98b5ae1bf7da3aeb2882f458dcd2f",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "listeners": [
-          {
-            "stage": "DYING_ENTER",
-            "optional": true,
-            "when": {
-              "op": "LIVING",
-              "args": [
-                {
-                  "ref": "event.target"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "DRAW",
-                "player": {
-                  "ref": "event.target"
-                },
-                "count": 1
-              }
-            ]
-          },
-          {
-            "stage": "AFTER_CARD_MOVE",
-            "optional": true,
-            "when": {
-              "op": "JIYUAN_GIVE"
-            },
-            "effects": [
-              {
-                "op": "DRAW",
-                "player": {
-                  "op": "JIYUAN_RECIPIENT"
-                },
-                "count": 1
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "DYING_ENTER"
-        },
-        {
-          "event": "AFTER_CARD_MOVE"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "DYING_ENTER"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "AFTER_CARD_MOVE"
-          },
-          "ir_path": [
-            "listeners",
-            1
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              1,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              1,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/界限/将1界/界伊籍.txt",
+     "source_sha256": "e7a6a5175abf3ffb7179224d1ecac1bf84f98b5ae1bf7da3aeb2882f458dcd2f",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "active": true,
+    "limit": 1,
+    "limit_scope": "PHASE",
+    "effects": [
+     {
+      "op": "JIJIE"
+     }
+    ]
+   },
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW"
+     ],
+     "bindings": {
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "PHASE"
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "boundary.界伊籍.skill_2",
+   "name": "急援",
+   "source_text": "当一名角色进入濒死状态或你交给一名其他角色牌时，你可以令其摸一张牌。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/界限/将1界/界伊籍.txt",
+     "source_sha256": "e7a6a5175abf3ffb7179224d1ecac1bf84f98b5ae1bf7da3aeb2882f458dcd2f",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "DYING_ENTER",
+      "optional": true,
+      "when": {
+       "op": "LIVING",
+       "args": [
+        {
+         "ref": "event.target"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "DRAW",
+        "player": {
+         "ref": "event.target"
+        },
+        "count": 1
+       }
+      ]
+     },
+     {
+      "stage": "AFTER_CARD_MOVE",
+      "optional": true,
+      "when": {
+       "op": "JIYUAN_GIVE"
+      },
+      "effects": [
+       {
+        "op": "DRAW",
+        "player": {
+         "op": "JIYUAN_RECIPIENT"
+        },
+        "count": 1
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "DYING_ENTER"
+    },
+    {
+     "event": "AFTER_CARD_MOVE"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "DYING_ENTER"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "AFTER_CARD_MOVE"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

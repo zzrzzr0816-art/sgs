@@ -1,11 +1,430 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "限定/谋/谋祝融",
-  "general_id": "limited.谋祝融",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"limited.谋祝融.skill_1","name":"烈刃","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"TARGET_CONFIRMED"},{"event":"CARD_USE_END"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"TARGET_CONFIRMED","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"IN","args":[{"ref":"event.payload.card_view.name"},["杀","火杀","雷杀"]]},{"op":"MOU_SINGLE_TARGET","args":[]},{"op":"NE","args":[{"ref":"event.target"},{"ref":"owner"}]}]},"effects":[{"op":"LIEYIN"}]},{"stage":"CARD_USE_END","optional":false,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"IN","args":[{"ref":"event.payload.card_view.name"},["杀","火杀","雷杀"]]}]},"effects":[{"op":"LIEYIN_DAMAGE"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"TARGET_CONFIRMED"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"CARD_USE_END"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_CARD","selector":{"names":["杀","火杀","雷杀"]},"mandatory":false,"ir_path":["listeners",0,"when","args",1],"event_actor_role":"SELF_SOURCE","resource_direction":"SELF_USE_OR_PLAY","conditions":["MATCH_SKILL_EVENT_AND_OWNER"]},{"role":"TRIGGER_CARD","selector":{"names":["杀","火杀","雷杀"]},"mandatory":false,"ir_path":["listeners",1,"when","args",1],"event_actor_role":"SELF_SOURCE","resource_direction":"SELF_USE_OR_PLAY","conditions":["MATCH_SKILL_EVENT_AND_OWNER"]}]}},
-    {"skill_id":"limited.谋祝融.skill_2","name":"巨象","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"RULE_QUERY"},{"event":"CARD_USE_END"},{"event":"PHASE_START_FINISH"}],"optional":false,"priority":0,"executable_ir":{"queries":[{"property":"prohibited_names","value":["南蛮入侵"]}],"listeners":[{"stage":"CARD_USE_END","optional":false,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.payload.card_view.name"},"南蛮入侵"]},{"op":"NE","args":[{"ref":"event.source"},{"ref":"owner"}]}]},"effects":[{"op":"JUXIANG_GAIN"}]},{"stage":"PHASE_START_FINISH","optional":false,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"NOT_USED_NAME_THIS_TURN","args":[{"ref":"owner"},"南蛮入侵"]},{"op":"JUXIANG_CARD_AVAILABLE","args":[{"ref":"owner"}]}]},"effects":[{"op":"JUXIANG_GIVE"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"CARD_USE_END"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"PHASE_START_FINISH"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}},{"branch_id":"B02","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"prohibited_names"},"ir_path":["queries",0],"optional":false}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_CARD","selector":{"names":["南蛮入侵"]},"mandatory":false,"ir_path":["listeners",0,"when","args",0],"event_actor_role":"EVENT_DEFINED","resource_direction":"EVENT_DEFINED","conditions":["MATCH_SKILL_EVENT_AND_OWNER"]}]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "限定/谋/谋祝融",
+ "general_id": "limited.谋祝融",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "gender": "female",
+  "faction": null,
+  "gender_evidence": "curated_roster"
+ },
+ "skills": [
+  {
+   "skill_id": "limited.谋祝融.skill_1",
+   "name": "烈刃",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "TARGET_CONFIRMED"
+    },
+    {
+     "event": "CARD_USE_END"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "TARGET_CONFIRMED",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "IN",
+         "args": [
+          {
+           "ref": "event.payload.card_view.name"
+          },
+          [
+           "杀",
+           "火杀",
+           "雷杀"
+          ]
+         ]
+        },
+        {
+         "op": "MOU_SINGLE_TARGET",
+         "args": []
+        },
+        {
+         "op": "NE",
+         "args": [
+          {
+           "ref": "event.target"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "LIEYIN"
+       }
+      ]
+     },
+     {
+      "stage": "CARD_USE_END",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "IN",
+         "args": [
+          {
+           "ref": "event.payload.card_view.name"
+          },
+          [
+           "杀",
+           "火杀",
+           "雷杀"
+          ]
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "LIEYIN_DAMAGE"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "TARGET_CONFIRMED"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CARD_USE_END"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "TRIGGER_CARD",
+      "selector": {
+       "names": [
+        "杀",
+        "火杀",
+        "雷杀"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "listeners",
+       0,
+       "when",
+       "args",
+       1
+      ],
+      "event_actor_role": "SELF_SOURCE",
+      "resource_direction": "SELF_USE_OR_PLAY",
+      "conditions": [
+       "MATCH_SKILL_EVENT_AND_OWNER"
+      ]
+     },
+     {
+      "role": "TRIGGER_CARD",
+      "selector": {
+       "names": [
+        "杀",
+        "火杀",
+        "雷杀"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "listeners",
+       1,
+       "when",
+       "args",
+       1
+      ],
+      "event_actor_role": "SELF_SOURCE",
+      "resource_direction": "SELF_USE_OR_PLAY",
+      "conditions": [
+       "MATCH_SKILL_EVENT_AND_OWNER"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "limited.谋祝融.skill_2",
+   "name": "巨象",
+   "status": "EXECUTABLE",
+   "skill_class": "LOCKED",
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "RULE_QUERY"
+    },
+    {
+     "event": "CARD_USE_END"
+    },
+    {
+     "event": "PHASE_START_FINISH"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "executable_ir": {
+    "queries": [
+     {
+      "property": "prohibited_names",
+      "value": [
+       "南蛮入侵"
+      ]
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "CARD_USE_END",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.payload.card_view.name"
+          },
+          "南蛮入侵"
+         ]
+        },
+        {
+         "op": "NE",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "JUXIANG_GAIN"
+       }
+      ]
+     },
+     {
+      "stage": "PHASE_START_FINISH",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "NOT_USED_NAME_THIS_TURN",
+         "args": [
+          {
+           "ref": "owner"
+          },
+          "南蛮入侵"
+         ]
+        },
+        {
+         "op": "JUXIANG_CARD_AVAILABLE",
+         "args": [
+          {
+           "ref": "owner"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "JUXIANG_GIVE"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CARD_USE_END"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "PHASE_START_FINISH"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "prohibited_names"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "TRIGGER_CARD",
+      "selector": {
+       "names": [
+        "南蛮入侵"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "listeners",
+       0,
+       "when",
+       "args",
+       0
+      ],
+      "event_actor_role": "EVENT_DEFINED",
+      "resource_direction": "EVENT_DEFINED",
+      "conditions": [
+       "MATCH_SKILL_EVENT_AND_OWNER"
+      ]
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -1,11 +1,229 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "神话/火/荀彧",
-  "general_id": "myth.荀彧",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"myth.荀彧.skill_1","name":"驱虎","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"}],"optional":true,"priority":0,"executable_ir":{"active":true,"limit":1,"limit_scope":"PHASE","requires_hand":true,"target":{"other":true,"count":1,"requires_hand":true},"contest":{"participants":"OWNER_AND_TARGETS","target_max":1,"target_hp_greater":true},"effects":[{"op":"CONTEST_RESOLVE"},{"op":"QUHU_RESULT"}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW","SELECTED_TARGETS_LIVING"],"bindings":{"target":["target"],"requires_hand":["requires_hand"],"effects":["effects"]},"usage_limit":{"count":1,"scope":"PHASE"}}],"resolution_links":[{"ir_path":["effects",0],"flow":"COMMITTED_CONTEST"}],"rule_notes":["目标必须体力值大于荀彧且双方均有手牌，否则不是合法目标。","赢：由拼点角色对其攻击范围内荀彧选择的一名角色造成1点伤害，伤害来源是该拼点角色。","没赢（含点数相同）：该拼点角色对荀彧造成1点伤害。","源文写“你选择的一名角色”而未写“另一名”，因此其攻击范围内包含该拼点角色自己；该分支只扩大可选集合，不改变结算。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"ACTIVE_PRECONDITION","selector":{"zones":["HAND"],"min":1},"mandatory":true,"ir_path":["requires_hand"]},{"role":"ACTIVE_SELECTION","selector":{"zones":["HAND"],"count":1,"owner":"EACH_PARTICIPANT"},"ir_path":["contest"],"mandatory":false,"conditions":["PRIVATE_COMMIT_BEFORE_SIMULTANEOUS_REVEAL","UNIQUE_HIGHEST_OR_NO_WINNER","TWO_OR_MORE_ALL_HAVE_HAND_CARDS"]}]}},
-    {"skill_id":"myth.荀彧.skill_2","name":"节命","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"AFTER_DAMAGE"}],"optional":true,"priority":0,"executable_ir":{"stage":"AFTER_DAMAGE","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},{"op":"GT","args":[{"ref":"event.payload.final_amount"},0]}]},"choice_target":{"living":true},"effects":[{"op":"JIEMING_DRAW_TO","target":{"ref":"args.target"},"maximum":5}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"AFTER_DAMAGE"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"choice_target":["choice_target"],"effects":["effects"]}}],"resolution_links":[],"rule_notes":["每次受到伤害后触发一次；一次受到多点伤害仍只触发一次。","X为该角色体力上限，且最多为5；手牌已达X张时不摸牌。","目标可以是自己也可以是其他角色，可以放弃发动。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "神话/火/荀彧",
+ "general_id": "myth.荀彧",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "myth.荀彧.skill_1",
+   "name": "驱虎",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "active": true,
+    "limit": 1,
+    "limit_scope": "PHASE",
+    "requires_hand": true,
+    "target": {
+     "other": true,
+     "count": 1,
+     "requires_hand": true
+    },
+    "contest": {
+     "participants": "OWNER_AND_TARGETS",
+     "target_max": 1,
+     "target_hp_greater": true
+    },
+    "effects": [
+     {
+      "op": "CONTEST_RESOLVE"
+     },
+     {
+      "op": "QUHU_RESULT"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "SELECTED_TARGETS_LIVING"
+     ],
+     "bindings": {
+      "target": [
+       "target"
+      ],
+      "requires_hand": [
+       "requires_hand"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "PHASE"
+     }
+    }
+   ],
+   "resolution_links": [
+    {
+     "ir_path": [
+      "effects",
+      0
+     ],
+     "flow": "COMMITTED_CONTEST"
+    }
+   ],
+   "rule_notes": [
+    "目标必须体力值大于荀彧且双方均有手牌，否则不是合法目标。",
+    "赢：由拼点角色对其攻击范围内荀彧选择的一名角色造成1点伤害，伤害来源是该拼点角色。",
+    "没赢（含点数相同）：该拼点角色对荀彧造成1点伤害。",
+    "源文写“你选择的一名角色”而未写“另一名”，因此其攻击范围内包含该拼点角色自己；该分支只扩大可选集合，不改变结算。"
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "ACTIVE_PRECONDITION",
+      "selector": {
+       "zones": [
+        "HAND"
+       ],
+       "min": 1
+      },
+      "mandatory": true,
+      "ir_path": [
+       "requires_hand"
+      ]
+     },
+     {
+      "role": "ACTIVE_SELECTION",
+      "selector": {
+       "zones": [
+        "HAND"
+       ],
+       "count": 1,
+       "owner": "EACH_PARTICIPANT"
+      },
+      "ir_path": [
+       "contest"
+      ],
+      "mandatory": false,
+      "conditions": [
+       "PRIVATE_COMMIT_BEFORE_SIMULTANEOUS_REVEAL",
+       "UNIQUE_HIGHEST_OR_NO_WINNER",
+       "TWO_OR_MORE_ALL_HAVE_HAND_CARDS"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "myth.荀彧.skill_2",
+   "name": "节命",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "AFTER_DAMAGE"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "AFTER_DAMAGE",
+    "optional": true,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.target"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "GT",
+       "args": [
+        {
+         "ref": "event.payload.final_amount"
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "choice_target": {
+     "living": true
+    },
+    "effects": [
+     {
+      "op": "JIEMING_DRAW_TO",
+      "target": {
+       "ref": "args.target"
+      },
+      "maximum": 5
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "AFTER_DAMAGE"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "choice_target": [
+       "choice_target"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "rule_notes": [
+    "每次受到伤害后触发一次；一次受到多点伤害仍只触发一次。",
+    "X为该角色体力上限，且最多为5；手牌已达X张时不摸牌。",
+    "目标可以是自己也可以是其他角色，可以放弃发动。"
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

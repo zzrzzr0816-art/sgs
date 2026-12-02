@@ -1,11 +1,338 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "界限/标界/界赵云",
-  "general_id": "boundary.界赵云",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"boundary.界赵云.skill_1","name":"龙胆","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRANSFORMATION","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},{"event":"RESPONSE_WINDOW_OPEN","responses":["杀","闪"]}],"optional":true,"priority":0,"executable_ir":{"conversion":{"zones":["HAND","EQUIPMENT"],"count":1,"name_map":{"杀":"闪","火杀":"闪","雷杀":"闪","闪":"杀"},"outputs":["杀","闪"],"quota_exempt":true,"attribute_policy":{"suit_policy":"NONE","rank_policy":"UNRESOLVED","color_policy":"MATERIAL_COLOR_AGREEMENT"}}},"event_branches":[{"branch_id":"B00","activation_type":"TRANSFORMATION","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":["conversion"],"optional":true,"outputs":["杀"],"guards":["OWNER_TURN","UNBLOCKED_PLAY_WINDOW","NORMAL_CARD_USE_VALIDATION"]},{"branch_id":"B01","activation_type":"TRANSFORMATION","timing":{"event":"RESPONSE_WINDOW_OPEN","responses":["杀","闪"]},"ir_path":["conversion"],"optional":true,"outputs":["杀","闪"],"guards":["IS_WINDOW_RESPONDER","REQUESTED_RESPONSE_MATCHES"]}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"CONVERSION_MATERIAL","selector":{"zones":["HAND","EQUIPMENT"],"count":1,"names":["杀","火杀","雷杀","闪"]},"mandatory":true,"ir_path":["conversion"],"outputs":["杀","闪"]},{"role":"EQUIPMENT_SYNERGY","selector":{"names":["诸葛连弩"]},"mandatory":false,"ir_path":["conversion"],"conditions":["CAN_EQUIP","LEGAL_TARGET_AFTER_EQUIP","CHECK_REPLACED_EQUIPMENT_EFFECTS","MULTIPLE_LEGAL_SLASHES","SLASH_QUOTA_IS_BOTTLENECK"],"benefit":"SLASH_QUOTA_UNBOUNDED"}]}},
-    {"skill_id":"boundary.界赵云.skill_2","name":"涯角","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"CARD_USE_DECLARE"},{"event":"PLAY_DECLARE"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"CARD_USE_DECLARE","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"NE","args":[{"ref":"world.turn_state.actor"},{"ref":"owner"}]},{"op":"ALL_SUBCARDS_IN_HAND","args":[{"ref":"event.payload.subcards"},{"ref":"owner"}]}]},"effects":[{"op":"DRAW","player":{"ref":"owner"},"count":1}]},{"stage":"PLAY_DECLARE","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"NE","args":[{"ref":"world.turn_state.actor"},{"ref":"owner"}]},{"op":"ALL_SUBCARDS_IN_HAND","args":[{"ref":"event.payload.subcards"},{"ref":"owner"}]}]},"effects":[{"op":"DRAW","player":{"ref":"owner"},"count":1}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"CARD_USE_DECLARE"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PLAY_DECLARE"},"ir_path":["listeners",1],"optional":true,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "界限/标界/界赵云",
+ "general_id": "boundary.界赵云",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "boundary.界赵云.skill_1",
+   "name": "龙胆",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRANSFORMATION",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "RESPONSE_WINDOW_OPEN",
+     "responses": [
+      "杀",
+      "闪"
+     ]
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "conversion": {
+     "zones": [
+      "HAND",
+      "EQUIPMENT"
+     ],
+     "count": 1,
+     "name_map": {
+      "杀": "闪",
+      "火杀": "闪",
+      "雷杀": "闪",
+      "闪": "杀"
+     },
+     "outputs": [
+      "杀",
+      "闪"
+     ],
+     "quota_exempt": true,
+     "attribute_policy": {
+      "suit_policy": "NONE",
+      "rank_policy": "UNRESOLVED",
+      "color_policy": "MATERIAL_COLOR_AGREEMENT"
+     }
+    }
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRANSFORMATION",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [
+      "conversion"
+     ],
+     "optional": true,
+     "outputs": [
+      "杀"
+     ],
+     "guards": [
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "NORMAL_CARD_USE_VALIDATION"
+     ]
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRANSFORMATION",
+     "timing": {
+      "event": "RESPONSE_WINDOW_OPEN",
+      "responses": [
+       "杀",
+       "闪"
+      ]
+     },
+     "ir_path": [
+      "conversion"
+     ],
+     "optional": true,
+     "outputs": [
+      "杀",
+      "闪"
+     ],
+     "guards": [
+      "IS_WINDOW_RESPONDER",
+      "REQUESTED_RESPONSE_MATCHES"
+     ]
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "CONVERSION_MATERIAL",
+      "selector": {
+       "zones": [
+        "HAND",
+        "EQUIPMENT"
+       ],
+       "count": 1,
+       "names": [
+        "杀",
+        "火杀",
+        "雷杀",
+        "闪"
+       ]
+      },
+      "mandatory": true,
+      "ir_path": [
+       "conversion"
+      ],
+      "outputs": [
+       "杀",
+       "闪"
+      ]
+     },
+     {
+      "role": "EQUIPMENT_SYNERGY",
+      "selector": {
+       "names": [
+        "诸葛连弩"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "conversion"
+      ],
+      "conditions": [
+       "CAN_EQUIP",
+       "LEGAL_TARGET_AFTER_EQUIP",
+       "CHECK_REPLACED_EQUIPMENT_EFFECTS",
+       "MULTIPLE_LEGAL_SLASHES",
+       "SLASH_QUOTA_IS_BOTTLENECK"
+      ],
+      "benefit": "SLASH_QUOTA_UNBOUNDED"
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "boundary.界赵云.skill_2",
+   "name": "涯角",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "CARD_USE_DECLARE"
+    },
+    {
+     "event": "PLAY_DECLARE"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "CARD_USE_DECLARE",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "NE",
+         "args": [
+          {
+           "ref": "world.turn_state.actor"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "ALL_SUBCARDS_IN_HAND",
+         "args": [
+          {
+           "ref": "event.payload.subcards"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "DRAW",
+        "player": {
+         "ref": "owner"
+        },
+        "count": 1
+       }
+      ]
+     },
+     {
+      "stage": "PLAY_DECLARE",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "NE",
+         "args": [
+          {
+           "ref": "world.turn_state.actor"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "ALL_SUBCARDS_IN_HAND",
+         "args": [
+          {
+           "ref": "event.payload.subcards"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "DRAW",
+        "player": {
+         "ref": "owner"
+        },
+        "count": 1
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "CARD_USE_DECLARE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PLAY_DECLARE"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

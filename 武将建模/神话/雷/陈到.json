@@ -1,10 +1,246 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "神话/雷/陈到",
-  "general_id": "myth.陈到",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"myth.陈到.skill_1","name":"往烈","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"RULE_QUERY"},{"event":"CARD_USE_CONFIRMED"},{"event":"CARD_USE_CONFIRMED"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"CARD_USE_CONFIRMED","optional":false,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"world.phase_state.phase"},"PLAY"]},{"op":"EQ","args":[{"ref":"event.event_type"},"CARD_USE"]}]},"effects":[{"op":"WANGLIE_COUNT"}]},{"stage":"CARD_USE_CONFIRMED","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"world.phase_state.phase"},"PLAY"]},{"op":"EQ","args":[{"ref":"event.event_type"},"CARD_USE"]}]},"effects":[{"op":"WANGLIE_SEAL"}]}],"queries":[{"property":"slash_distance_unlimited","when":{"op":"FIRST_CARD_OF_PLAY"},"value":true},{"property":"trick_distance_unlimited","when":{"op":"FIRST_CARD_OF_PLAY"},"value":true}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"CARD_USE_CONFIRMED"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"CARD_USE_CONFIRMED"},"ir_path":["listeners",1],"optional":true,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}},{"branch_id":"B02","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"slash_distance_unlimited"},"ir_path":["queries",0],"optional":false},{"branch_id":"B03","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"trick_distance_unlimited"},"ir_path":["queries",1],"optional":false}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"SKILL_PAYOFF_RESOURCE","selector":{"zones":["HAND"],"names":["杀","火杀","雷杀"]},"mandatory":false,"ir_path":["queries",0],"conditions":["LEGAL_SLASH_TARGET_EXISTS"]}]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "神话/雷/陈到",
+ "general_id": "myth.陈到",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "myth.陈到.skill_1",
+   "name": "往烈",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "RULE_QUERY"
+    },
+    {
+     "event": "CARD_USE_CONFIRMED"
+    },
+    {
+     "event": "CARD_USE_CONFIRMED"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "CARD_USE_CONFIRMED",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "world.phase_state.phase"
+          },
+          "PLAY"
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.event_type"
+          },
+          "CARD_USE"
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "WANGLIE_COUNT"
+       }
+      ]
+     },
+     {
+      "stage": "CARD_USE_CONFIRMED",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "world.phase_state.phase"
+          },
+          "PLAY"
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.event_type"
+          },
+          "CARD_USE"
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "WANGLIE_SEAL"
+       }
+      ]
+     }
+    ],
+    "queries": [
+     {
+      "property": "slash_distance_unlimited",
+      "when": {
+       "op": "FIRST_CARD_OF_PLAY"
+      },
+      "value": true
+     },
+     {
+      "property": "trick_distance_unlimited",
+      "when": {
+       "op": "FIRST_CARD_OF_PLAY"
+      },
+      "value": true
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CARD_USE_CONFIRMED"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "CARD_USE_CONFIRMED"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "slash_distance_unlimited"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    },
+    {
+     "branch_id": "B03",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "trick_distance_unlimited"
+     },
+     "ir_path": [
+      "queries",
+      1
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "SKILL_PAYOFF_RESOURCE",
+      "selector": {
+       "zones": [
+        "HAND"
+       ],
+       "names": [
+        "杀",
+        "火杀",
+        "雷杀"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "queries",
+       0
+      ],
+      "conditions": [
+       "LEGAL_SLASH_TARGET_EXISTS"
+      ]
+     }
+    ]
+   }
+  }
+ ]
 }

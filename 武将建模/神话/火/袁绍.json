@@ -1,10 +1,102 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "神话/火/袁绍",
-  "general_id": "myth.袁绍",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"myth.袁绍.skill_1","name":"乱击","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRANSFORMATION","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"}],"optional":true,"priority":0,"executable_ir":{"conversion":{"zones":["HAND"],"count":2,"suit_match":true,"outputs":["万箭齐发"],"active_outputs":["万箭齐发"],"category":"锦囊牌","attribute_policy":{"suit_policy":"NONE","rank_policy":"UNRESOLVED","color_policy":"MATERIAL_COLOR_AGREEMENT"}}},"event_branches":[{"branch_id":"B00","activation_type":"TRANSFORMATION","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":["conversion"],"optional":true,"outputs":["万箭齐发"],"guards":["OWNER_TURN","UNBLOCKED_PLAY_WINDOW","NORMAL_CARD_USE_VALIDATION"]}],"resolution_links":[],"rule_notes":["两张手牌花色必须相同，材料不在同一花色时不产生合法动作。","转化出的【万箭齐发】无花色、点数未裁定；按正常锦囊验证目标与无懈响应。","仅出牌阶段主动使用，不提供响应窗口分支。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"CONVERSION_MATERIAL","selector":{"zones":["HAND"],"count":2},"mandatory":true,"ir_path":["conversion"],"outputs":["万箭齐发"]}]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "神话/火/袁绍",
+ "general_id": "myth.袁绍",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "myth.袁绍.skill_1",
+   "name": "乱击",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRANSFORMATION",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "conversion": {
+     "zones": [
+      "HAND"
+     ],
+     "count": 2,
+     "suit_match": true,
+     "outputs": [
+      "万箭齐发"
+     ],
+     "active_outputs": [
+      "万箭齐发"
+     ],
+     "category": "锦囊牌",
+     "attribute_policy": {
+      "suit_policy": "NONE",
+      "rank_policy": "UNRESOLVED",
+      "color_policy": "MATERIAL_COLOR_AGREEMENT"
+     }
+    }
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRANSFORMATION",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [
+      "conversion"
+     ],
+     "optional": true,
+     "outputs": [
+      "万箭齐发"
+     ],
+     "guards": [
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "NORMAL_CARD_USE_VALIDATION"
+     ]
+    }
+   ],
+   "resolution_links": [],
+   "rule_notes": [
+    "两张手牌花色必须相同，材料不在同一花色时不产生合法动作。",
+    "转化出的【万箭齐发】无花色、点数未裁定；按正常锦囊验证目标与无懈响应。",
+    "仅出牌阶段主动使用，不提供响应窗口分支。"
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "CONVERSION_MATERIAL",
+      "selector": {
+       "zones": [
+        "HAND"
+       ],
+       "count": 2
+      },
+      "mandatory": true,
+      "ir_path": [
+       "conversion"
+      ],
+      "outputs": [
+       "万箭齐发"
+      ]
+     }
+    ]
+   }
+  }
+ ]
 }

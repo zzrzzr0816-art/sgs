@@ -1,221 +1,221 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "限定/始/王粲",
-  "general_id": "limited.王粲",
-  "display_name": "王粲",
-  "package": "限定",
-  "category": "始",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "檄",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "限定/始/王粲",
+ "general_id": "limited.王粲",
+ "display_name": "王粲",
+ "package": "限定",
+ "category": "始",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "檄",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "限定",
+   "sub": "始",
+   "name": "王粲",
+   "hp": 3,
+   "max": 3,
+   "armor": 0,
+   "marks": "檄",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "限定",
-      "sub": "始",
-      "name": "王粲",
-      "hp": 3,
-      "max": 3,
-      "armor": 0,
-      "marks": "檄",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/限定/始/王粲.txt",
-    "sha256": "63beda150e30cbc071cef6e97c94a78cdfdc137cc57836f24539e1d7f4f82f2d",
-    "raw_text": "王粲\r\n\r\n【七哀】 出牌阶段，你可以令一名角色观看牌堆顶或你手中随机的两张牌并选择其中一张牌获得之。然后若本回合选择过同类型的牌，你令其回复1点体力并摸一张牌，然后此技能失效直到本回合结束。\r\n【善檄】 出牌阶段开始时，你可以令一名其他角色获得或失去\"檄\"标记。拥有\"檄\"的角色，其每次回复体力后，若未处于濒死状态，其需弃置两张牌，否则流失1点体力。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/限定/始/王粲.txt",
+  "sha256": "63beda150e30cbc071cef6e97c94a78cdfdc137cc57836f24539e1d7f4f82f2d",
+  "raw_text": "王粲\r\n\r\n【七哀】 出牌阶段，你可以令一名角色观看牌堆顶或你手中随机的两张牌并选择其中一张牌获得之。然后若本回合选择过同类型的牌，你令其回复1点体力并摸一张牌，然后此技能失效直到本回合结束。\r\n【善檄】 出牌阶段开始时，你可以令一名其他角色获得或失去\"檄\"标记。拥有\"檄\"的角色，其每次回复体力后，若未处于濒死状态，其需弃置两张牌，否则流失1点体力。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "limited.王粲.skill_1",
+   "name": "七哀",
+   "source_text": "出牌阶段，你可以令一名角色观看牌堆顶或你手中随机的两张牌并选择其中一张牌获得之。然后若本回合选择过同类型的牌，你令其回复1点体力并摸一张牌，然后此技能失效直到本回合结束。",
+   "evidence": [
     {
-      "skill_id": "limited.王粲.skill_1",
-      "name": "七哀",
-      "source_text": "出牌阶段，你可以令一名角色观看牌堆顶或你手中随机的两张牌并选择其中一张牌获得之。然后若本回合选择过同类型的牌，你令其回复1点体力并摸一张牌，然后此技能失效直到本回合结束。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/限定/始/王粲.txt",
-          "source_sha256": "63beda150e30cbc071cef6e97c94a78cdfdc137cc57836f24539e1d7f4f82f2d",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "active": true,
-        "effects": [
-          {
-            "op": "QIAI"
-          }
-        ]
-      },
-      "activation_type": "ACTIVE",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "ACTIVE",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "guards": [
-            "OWNER_ALIVE",
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW"
-          ],
-          "bindings": {
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": null,
-            "scope": null
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "limited.王粲.skill_2",
-      "name": "善檄",
-      "source_text": "出牌阶段开始时，你可以令一名其他角色获得或失去\"檄\"标记。拥有\"檄\"的角色，其每次回复体力后，若未处于濒死状态，其需弃置两张牌，否则流失1点体力。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/限定/始/王粲.txt",
-          "source_sha256": "63beda150e30cbc071cef6e97c94a78cdfdc137cc57836f24539e1d7f4f82f2d",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "PHASE_START_PLAY",
-        "optional": true,
-        "when": {
-          "op": "EQ",
-          "args": [
-            {
-              "ref": "event.source"
-            },
-            {
-              "ref": "owner"
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "SHANXI"
-          }
-        ],
-        "listeners": [
-          {
-            "stage": "AFTER_RECOVER",
-            "optional": false,
-            "when": {
-              "op": "GT",
-              "args": [
-                {
-                  "op": "MARK_COUNT",
-                  "args": [
-                    {
-                      "ref": "event.target"
-                    },
-                    "檄"
-                  ]
-                },
-                0
-              ]
-            },
-            "effects": [
-              {
-                "op": "SHANXI_RECOVER"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "PHASE_START_PLAY"
-        },
-        {
-          "event": "AFTER_RECOVER"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "PHASE_START_PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "AFTER_RECOVER"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/限定/始/王粲.txt",
+     "source_sha256": "63beda150e30cbc071cef6e97c94a78cdfdc137cc57836f24539e1d7f4f82f2d",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "active": true,
+    "effects": [
+     {
+      "op": "QIAI"
+     }
+    ]
+   },
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW"
+     ],
+     "bindings": {
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": null,
+      "scope": null
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "limited.王粲.skill_2",
+   "name": "善檄",
+   "source_text": "出牌阶段开始时，你可以令一名其他角色获得或失去\"檄\"标记。拥有\"檄\"的角色，其每次回复体力后，若未处于濒死状态，其需弃置两张牌，否则流失1点体力。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/限定/始/王粲.txt",
+     "source_sha256": "63beda150e30cbc071cef6e97c94a78cdfdc137cc57836f24539e1d7f4f82f2d",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "PHASE_START_PLAY",
+    "optional": true,
+    "when": {
+     "op": "EQ",
+     "args": [
+      {
+       "ref": "event.source"
+      },
+      {
+       "ref": "owner"
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "SHANXI"
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "AFTER_RECOVER",
+      "optional": false,
+      "when": {
+       "op": "GT",
+       "args": [
+        {
+         "op": "MARK_COUNT",
+         "args": [
+          {
+           "ref": "event.target"
+          },
+          "檄"
+         ]
+        },
+        0
+       ]
+      },
+      "effects": [
+       {
+        "op": "SHANXI_RECOVER"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_PLAY"
+    },
+    {
+     "event": "AFTER_RECOVER"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_RECOVER"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

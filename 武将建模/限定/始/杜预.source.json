@@ -1,324 +1,324 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "限定/始/杜预",
-  "general_id": "limited.杜预",
-  "display_name": "杜预",
-  "package": "限定",
-  "category": "始",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 4,
-    "max_hp": 4,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "武库",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "限定/始/杜预",
+ "general_id": "limited.杜预",
+ "display_name": "杜预",
+ "package": "限定",
+ "category": "始",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "武库",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "限定",
+   "sub": "始",
+   "name": "杜预",
+   "hp": 4,
+   "max": 4,
+   "armor": 0,
+   "marks": "武库",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "限定",
-      "sub": "始",
-      "name": "杜预",
-      "hp": 4,
-      "max": 4,
-      "armor": 0,
-      "marks": "武库",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/限定/始/杜预.txt",
-    "sha256": "91ad5f0c3b5c9acbaaff51b1b1bf1c60db8d5e77c0a77307c5ab8f8f81cd8b80",
-    "raw_text": "杜预\r\n\r\n【武库】 锁定技，当一名角色使用装备时，你获得一个\"武库\"标记。(\"武库\"数量至多为3)\r\n【三陈】 觉醒技，结束阶段，若你已有3个\"武库\"，你增加一点体力上限，回复一点体力，然后获得技能\"[灭吴]\"。\r\n【灭吴】 每回合限一次，你可以弃置1个\"武库\"标记，将一张牌当做任意一张基本牌、锦囊牌、延时锦囊牌使用或打出。若如此做，你摸一张牌。\r\n（注：[灭吴]为【三陈】觉醒后获得的技能，描述取自单独技能截图。）\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/限定/始/杜预.txt",
+  "sha256": "91ad5f0c3b5c9acbaaff51b1b1bf1c60db8d5e77c0a77307c5ab8f8f81cd8b80",
+  "raw_text": "杜预\r\n\r\n【武库】 锁定技，当一名角色使用装备时，你获得一个\"武库\"标记。(\"武库\"数量至多为3)\r\n【三陈】 觉醒技，结束阶段，若你已有3个\"武库\"，你增加一点体力上限，回复一点体力，然后获得技能\"[灭吴]\"。\r\n【灭吴】 每回合限一次，你可以弃置1个\"武库\"标记，将一张牌当做任意一张基本牌、锦囊牌、延时锦囊牌使用或打出。若如此做，你摸一张牌。\r\n（注：[灭吴]为【三陈】觉醒后获得的技能，描述取自单独技能截图。）\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "limited.杜预.skill_1",
+   "name": "武库",
+   "source_text": "锁定技，当一名角色使用装备时，你获得一个\"武库\"标记。(\"武库\"数量至多为3)",
+   "evidence": [
     {
-      "skill_id": "limited.杜预.skill_1",
-      "name": "武库",
-      "source_text": "锁定技，当一名角色使用装备时，你获得一个\"武库\"标记。(\"武库\"数量至多为3)",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/限定/始/杜预.txt",
-          "source_sha256": "91ad5f0c3b5c9acbaaff51b1b1bf1c60db8d5e77c0a77307c5ab8f8f81cd8b80",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "listeners": [
-          {
-            "stage": "CARD_USE_DECLARE",
-            "optional": false,
-            "when": {
-              "op": "IN",
-              "args": [
-                {
-                  "ref": "event.payload.card_view.category"
-                },
-                [
-                  "武器",
-                  "防具",
-                  "坐骑（-1）",
-                  "坐骑（+1）"
-                ]
-              ]
-            },
-            "effects": [
-              {
-                "op": "WUKU_MARK"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "PASSIVE_MODIFIER",
-      "timing": [
-        {
-          "event": "CARD_USE_DECLARE"
-        }
-      ],
-      "optional": false,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "CARD_USE_DECLARE"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "limited.杜预.skill_2",
-      "name": "三陈",
-      "source_text": "觉醒技，结束阶段，若你已有3个\"武库\"，你增加一点体力上限，回复一点体力，然后获得技能\"[灭吴]\"。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/限定/始/杜预.txt",
-          "source_sha256": "91ad5f0c3b5c9acbaaff51b1b1bf1c60db8d5e77c0a77307c5ab8f8f81cd8b80",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "PHASE_START_FINISH",
-        "optional": false,
-        "limit": 1,
-        "limit_scope": "MATCH",
-        "when": {
-          "op": "AND",
-          "args": [
-            {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            {
-              "op": "EQ",
-              "args": [
-                {
-                  "op": "MARK_COUNT",
-                  "args": [
-                    {
-                      "ref": "owner"
-                    },
-                    "武库"
-                  ]
-                },
-                3
-              ]
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "SANCHEN",
-            "skill": "limited.杜预.skill_3"
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_MANDATORY",
-      "timing": [
-        {
-          "event": "PHASE_START_FINISH"
-        }
-      ],
-      "optional": false,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "PHASE_START_FINISH"
-          },
-          "ir_path": [],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 1,
-            "scope": "MATCH",
-            "increment": "ON_ACCEPTED_ACTIVATION"
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "limited.杜预.skill_3",
-      "name": "灭吴",
-      "source_text": "每回合限一次，你可以弃置1个\"武库\"标记，将一张牌当做任意一张基本牌、锦囊牌、延时锦囊牌使用或打出。若如此做，你摸一张牌。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/限定/始/杜预.txt",
-          "source_sha256": "91ad5f0c3b5c9acbaaff51b1b1bf1c60db8d5e77c0a77307c5ab8f8f81cd8b80",
-          "line_start": 5
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "active": true,
-        "limit": 1,
-        "limit_scope": "TURN",
-        "effects": [
-          {
-            "op": "MIEWU"
-          }
-        ],
-        "listeners": [
-          {
-            "stage": "CARD_USE_END",
-            "optional": false,
-            "when": {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.payload.card_view.source_skill"
-                },
-                {
-                  "ref": "skill_id"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "MIEWU_FLUSH"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "ACTIVE",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        },
-        {
-          "event": "CARD_USE_END"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "ACTIVE",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "guards": [
-            "OWNER_ALIVE",
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW"
-          ],
-          "bindings": {
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 1,
-            "scope": "TURN"
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "CARD_USE_END"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": [],
-      "granted_only": true
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/限定/始/杜预.txt",
+     "source_sha256": "91ad5f0c3b5c9acbaaff51b1b1bf1c60db8d5e77c0a77307c5ab8f8f81cd8b80",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "CARD_USE_DECLARE",
+      "optional": false,
+      "when": {
+       "op": "IN",
+       "args": [
+        {
+         "ref": "event.payload.card_view.category"
+        },
+        [
+         "武器",
+         "防具",
+         "坐骑（-1）",
+         "坐骑（+1）"
+        ]
+       ]
+      },
+      "effects": [
+       {
+        "op": "WUKU_MARK"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "CARD_USE_DECLARE"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CARD_USE_DECLARE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "limited.杜预.skill_2",
+   "name": "三陈",
+   "source_text": "觉醒技，结束阶段，若你已有3个\"武库\"，你增加一点体力上限，回复一点体力，然后获得技能\"[灭吴]\"。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/限定/始/杜预.txt",
+     "source_sha256": "91ad5f0c3b5c9acbaaff51b1b1bf1c60db8d5e77c0a77307c5ab8f8f81cd8b80",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "PHASE_START_FINISH",
+    "optional": false,
+    "limit": 1,
+    "limit_scope": "MATCH",
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "op": "MARK_COUNT",
+         "args": [
+          {
+           "ref": "owner"
+          },
+          "武库"
+         ]
+        },
+        3
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "SANCHEN",
+      "skill": "limited.杜预.skill_3"
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_MANDATORY",
+   "timing": [
+    {
+     "event": "PHASE_START_FINISH"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "PHASE_START_FINISH"
+     },
+     "ir_path": [],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "MATCH",
+      "increment": "ON_ACCEPTED_ACTIVATION"
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "limited.杜预.skill_3",
+   "name": "灭吴",
+   "source_text": "每回合限一次，你可以弃置1个\"武库\"标记，将一张牌当做任意一张基本牌、锦囊牌、延时锦囊牌使用或打出。若如此做，你摸一张牌。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/限定/始/杜预.txt",
+     "source_sha256": "91ad5f0c3b5c9acbaaff51b1b1bf1c60db8d5e77c0a77307c5ab8f8f81cd8b80",
+     "line_start": 5
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "active": true,
+    "limit": 1,
+    "limit_scope": "TURN",
+    "effects": [
+     {
+      "op": "MIEWU"
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "CARD_USE_END",
+      "optional": false,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.payload.card_view.source_skill"
+        },
+        {
+         "ref": "skill_id"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "MIEWU_FLUSH"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "CARD_USE_END"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW"
+     ],
+     "bindings": {
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "TURN"
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CARD_USE_END"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "granted_only": true
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

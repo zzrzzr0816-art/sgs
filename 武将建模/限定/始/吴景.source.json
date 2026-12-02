@@ -1,366 +1,366 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "限定/始/吴景",
-  "general_id": "limited.吴景",
-  "display_name": "吴景",
-  "package": "限定",
-  "category": "始",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 4,
-    "max_hp": 4,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "限定/始/吴景",
+ "general_id": "limited.吴景",
+ "display_name": "吴景",
+ "package": "限定",
+ "category": "始",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "限定",
+   "sub": "始",
+   "name": "吴景",
+   "hp": 4,
+   "max": 4,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "限定",
-      "sub": "始",
-      "name": "吴景",
-      "hp": 4,
-      "max": 4,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/限定/始/吴景.txt",
-    "sha256": "c6693fdcd92b88c001c2551afce53502d5c81e5a3b33883fadff47200fa90cde",
-    "raw_text": "吴景\r\n\r\n【合击】 若一名角色使用红色【杀】或【决斗】，仅指定了唯一一名其他角色为目标，在此牌结算结束后，你可对同目标使用一张无次数和距离限制的【杀】或【决斗】。若此次你使用的牌为非转化牌，在使用此牌时，你随机获得一张红色牌。\r\n【流兵】 锁定技，你于出牌阶段内使用的第一张非虚拟【杀】的花色视为方块。其他角色于其出牌阶段内使用的非转化黑色【杀】若未造成伤害，结算结束后，你获得之。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/限定/始/吴景.txt",
+  "sha256": "c6693fdcd92b88c001c2551afce53502d5c81e5a3b33883fadff47200fa90cde",
+  "raw_text": "吴景\r\n\r\n【合击】 若一名角色使用红色【杀】或【决斗】，仅指定了唯一一名其他角色为目标，在此牌结算结束后，你可对同目标使用一张无次数和距离限制的【杀】或【决斗】。若此次你使用的牌为非转化牌，在使用此牌时，你随机获得一张红色牌。\r\n【流兵】 锁定技，你于出牌阶段内使用的第一张非虚拟【杀】的花色视为方块。其他角色于其出牌阶段内使用的非转化黑色【杀】若未造成伤害，结算结束后，你获得之。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "limited.吴景.skill_1",
+   "name": "合击",
+   "source_text": "若一名角色使用红色【杀】或【决斗】，仅指定了唯一一名其他角色为目标，在此牌结算结束后，你可对同目标使用一张无次数和距离限制的【杀】或【决斗】。若此次你使用的牌为非转化牌，在使用此牌时，你随机获得一张红色牌。",
+   "evidence": [
     {
-      "skill_id": "limited.吴景.skill_1",
-      "name": "合击",
-      "source_text": "若一名角色使用红色【杀】或【决斗】，仅指定了唯一一名其他角色为目标，在此牌结算结束后，你可对同目标使用一张无次数和距离限制的【杀】或【决斗】。若此次你使用的牌为非转化牌，在使用此牌时，你随机获得一张红色牌。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/限定/始/吴景.txt",
-          "source_sha256": "c6693fdcd92b88c001c2551afce53502d5c81e5a3b33883fadff47200fa90cde",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "listeners": [
-          {
-            "stage": "CARD_USE_END",
-            "optional": true,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "IN",
-                  "args": [
-                    {
-                      "ref": "event.payload.card_view.name"
-                    },
-                    [
-                      "杀",
-                      "火杀",
-                      "决斗"
-                    ]
-                  ]
-                },
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.payload.card_view.color"
-                    },
-                    "red"
-                  ]
-                },
-                {
-                  "op": "HEJI_SINGLE_TARGET",
-                  "args": [
-                    {
-                      "ref": "event.payload.targets"
-                    }
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "HEJI"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "CARD_USE_END"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "CARD_USE_END"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "limited.吴景.skill_2",
-      "name": "流兵",
-      "source_text": "锁定技，你于出牌阶段内使用的第一张非虚拟【杀】的花色视为方块。其他角色于其出牌阶段内使用的非转化黑色【杀】若未造成伤害，结算结束后，你获得之。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/限定/始/吴景.txt",
-          "source_sha256": "c6693fdcd92b88c001c2551afce53502d5c81e5a3b33883fadff47200fa90cde",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "listeners": [
-          {
-            "stage": "CARD_USE_DECLARE",
-            "optional": false,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.source"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "world.turn_state.actor"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "world.phase_state.phase"
-                    },
-                    "PLAY"
-                  ]
-                },
-                {
-                  "op": "IN",
-                  "args": [
-                    {
-                      "ref": "event.payload.name"
-                    },
-                    [
-                      "杀",
-                      "火杀",
-                      "雷杀"
-                    ]
-                  ]
-                },
-                {
-                  "op": "IS_PHYSICAL_USE",
-                  "args": [
-                    {
-                      "ref": "event.card"
-                    }
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "LIUBING_SUIT"
-              }
-            ]
-          },
-          {
-            "stage": "CARD_USE_END",
-            "optional": false,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "NE",
-                  "args": [
-                    {
-                      "ref": "event.source"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "world.turn_state.actor"
-                    },
-                    {
-                      "ref": "event.source"
-                    }
-                  ]
-                },
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "world.phase_state.phase"
-                    },
-                    "PLAY"
-                  ]
-                },
-                {
-                  "op": "IN",
-                  "args": [
-                    {
-                      "ref": "event.payload.card_view.name"
-                    },
-                    [
-                      "杀",
-                      "火杀",
-                      "雷杀"
-                    ]
-                  ]
-                },
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.payload.card_view.color"
-                    },
-                    "black"
-                  ]
-                },
-                {
-                  "op": "IS_PHYSICAL_USE",
-                  "args": [
-                    {
-                      "ref": "event.card"
-                    }
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "LIUBING_GAIN"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "PASSIVE_MODIFIER",
-      "timing": [
-        {
-          "event": "CARD_USE_DECLARE"
-        },
-        {
-          "event": "CARD_USE_END"
-        }
-      ],
-      "optional": false,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "CARD_USE_DECLARE"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "CARD_USE_END"
-          },
-          "ir_path": [
-            "listeners",
-            1
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              1,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              1,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/限定/始/吴景.txt",
+     "source_sha256": "c6693fdcd92b88c001c2551afce53502d5c81e5a3b33883fadff47200fa90cde",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "CARD_USE_END",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "IN",
+         "args": [
+          {
+           "ref": "event.payload.card_view.name"
+          },
+          [
+           "杀",
+           "火杀",
+           "决斗"
+          ]
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.payload.card_view.color"
+          },
+          "red"
+         ]
+        },
+        {
+         "op": "HEJI_SINGLE_TARGET",
+         "args": [
+          {
+           "ref": "event.payload.targets"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "HEJI"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "CARD_USE_END"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "CARD_USE_END"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "limited.吴景.skill_2",
+   "name": "流兵",
+   "source_text": "锁定技，你于出牌阶段内使用的第一张非虚拟【杀】的花色视为方块。其他角色于其出牌阶段内使用的非转化黑色【杀】若未造成伤害，结算结束后，你获得之。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/限定/始/吴景.txt",
+     "source_sha256": "c6693fdcd92b88c001c2551afce53502d5c81e5a3b33883fadff47200fa90cde",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "CARD_USE_DECLARE",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "world.turn_state.actor"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "world.phase_state.phase"
+          },
+          "PLAY"
+         ]
+        },
+        {
+         "op": "IN",
+         "args": [
+          {
+           "ref": "event.payload.name"
+          },
+          [
+           "杀",
+           "火杀",
+           "雷杀"
+          ]
+         ]
+        },
+        {
+         "op": "IS_PHYSICAL_USE",
+         "args": [
+          {
+           "ref": "event.card"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "LIUBING_SUIT"
+       }
+      ]
+     },
+     {
+      "stage": "CARD_USE_END",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "NE",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "world.turn_state.actor"
+          },
+          {
+           "ref": "event.source"
+          }
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "world.phase_state.phase"
+          },
+          "PLAY"
+         ]
+        },
+        {
+         "op": "IN",
+         "args": [
+          {
+           "ref": "event.payload.card_view.name"
+          },
+          [
+           "杀",
+           "火杀",
+           "雷杀"
+          ]
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.payload.card_view.color"
+          },
+          "black"
+         ]
+        },
+        {
+         "op": "IS_PHYSICAL_USE",
+         "args": [
+          {
+           "ref": "event.card"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "LIUBING_GAIN"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "CARD_USE_DECLARE"
+    },
+    {
+     "event": "CARD_USE_END"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CARD_USE_DECLARE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CARD_USE_END"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

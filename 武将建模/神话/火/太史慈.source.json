@@ -1,213 +1,213 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "神话/火/太史慈",
-  "general_id": "myth.太史慈",
-  "display_name": "太史慈",
-  "package": "神话",
-  "category": "火",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 4,
-    "max_hp": 4,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "神话/火/太史慈",
+ "general_id": "myth.太史慈",
+ "display_name": "太史慈",
+ "package": "神话",
+ "category": "火",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "神话",
+   "sub": "火",
+   "name": "太史慈",
+   "hp": 4,
+   "max": 4,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "神话",
-      "sub": "火",
-      "name": "太史慈",
-      "hp": 4,
-      "max": 4,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/神话/火/太史慈.txt",
-    "sha256": "e1e4c5038240e0b7074466d6db4126c8114748c33dddeb9623160a2175946992",
-    "raw_text": "太史慈\r\n\r\n【天义】 出牌阶段限一次，你可以与一名角色拼点。若你赢，直到此阶段结束，你可以多使用一张【杀】、使用【杀】无距离限制且可以多选择一个目标；若你没赢，本回合你不能使用【杀】。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/神话/火/太史慈.txt",
+  "sha256": "e1e4c5038240e0b7074466d6db4126c8114748c33dddeb9623160a2175946992",
+  "raw_text": "太史慈\r\n\r\n【天义】 出牌阶段限一次，你可以与一名角色拼点。若你赢，直到此阶段结束，你可以多使用一张【杀】、使用【杀】无距离限制且可以多选择一个目标；若你没赢，本回合你不能使用【杀】。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "myth.太史慈.skill_1",
+   "name": "天义",
+   "source_text": "出牌阶段限一次，你可以与一名角色拼点。若你赢，直到此阶段结束，你可以多使用一张【杀】、使用【杀】无距离限制且可以多选择一个目标；若你没赢，本回合你不能使用【杀】。",
+   "evidence": [
     {
-      "skill_id": "myth.太史慈.skill_1",
-      "name": "天义",
-      "source_text": "出牌阶段限一次，你可以与一名角色拼点。若你赢，直到此阶段结束，你可以多使用一张【杀】、使用【杀】无距离限制且可以多选择一个目标；若你没赢，本回合你不能使用【杀】。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/神话/火/太史慈.txt",
-          "source_sha256": "e1e4c5038240e0b7074466d6db4126c8114748c33dddeb9623160a2175946992",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "active": true,
-        "limit": 1,
-        "limit_scope": "PHASE",
-        "requires_hand": true,
-        "target": {
-          "other": true,
-          "count": 1,
-          "requires_hand": true
-        },
-        "contest": {
-          "participants": "OWNER_AND_TARGETS",
-          "target_max": 1
-        },
-        "queries": [
-          {
-            "property": "slash_limit",
-            "operation": "ADD",
-            "value": 1,
-            "when": {
-              "op": "TIANYI_WON"
-            }
-          },
-          {
-            "property": "slash_distance_unlimited",
-            "value": true,
-            "when": {
-              "op": "TIANYI_WON"
-            }
-          },
-          {
-            "property": "slash_extra_target_count",
-            "operation": "ADD",
-            "value": 1,
-            "when": {
-              "op": "TIANYI_WON"
-            }
-          }
-        ],
-        "effects": [
-          {
-            "op": "CONTEST_RESOLVE"
-          },
-          {
-            "op": "TIANYI_RESULT"
-          }
-        ]
-      },
-      "activation_type": "ACTIVE",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        },
-        {
-          "event": "RULE_QUERY"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "ACTIVE",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "guards": [
-            "OWNER_ALIVE",
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW",
-            "SELECTED_TARGETS_LIVING"
-          ],
-          "bindings": {
-            "target": [
-              "target"
-            ],
-            "requires_hand": [
-              "requires_hand"
-            ],
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 1,
-            "scope": "PHASE"
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "slash_limit"
-          },
-          "ir_path": [
-            "queries",
-            0
-          ],
-          "optional": false
-        },
-        {
-          "branch_id": "B02",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "slash_distance_unlimited"
-          },
-          "ir_path": [
-            "queries",
-            1
-          ],
-          "optional": false
-        },
-        {
-          "branch_id": "B03",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "slash_extra_target_count"
-          },
-          "ir_path": [
-            "queries",
-            2
-          ],
-          "optional": false
-        }
-      ],
-      "resolution_links": [
-        {
-          "ir_path": [
-            "effects",
-            0
-          ],
-          "flow": "COMMITTED_CONTEST"
-        }
-      ],
-      "rule_notes": [
-        "拼点双方各以一张手牌暗置后同时亮出，点数大者赢；点数相同视为发起者没赢。",
-        "赢的分支只作用于本次出牌阶段：可多使用一张【杀】、使用【杀】无距离限制、使用【杀】可多选择一个目标。",
-        "没赢（含点数相同）时本回合不能使用【杀】，火杀与雷杀同样受限；但打出【杀】响应【南蛮入侵】【决斗】不受限制。",
-        "拼点牌结算后进入弃牌堆。"
-      ],
-      "rule_notes_binding": {
-        "program_sha256": "5a9b548a1850134f33acf93eff528c50efc15c1828875b2a5ed52d8a924911fe",
-        "notes_sha256": "1cdb3c2b310f6682452e0f81272b2ce4bb76cb0ba31810b133252cdf5ca05a08"
-      }
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/神话/火/太史慈.txt",
+     "source_sha256": "e1e4c5038240e0b7074466d6db4126c8114748c33dddeb9623160a2175946992",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "active": true,
+    "limit": 1,
+    "limit_scope": "PHASE",
+    "requires_hand": true,
+    "target": {
+     "other": true,
+     "count": 1,
+     "requires_hand": true
+    },
+    "contest": {
+     "participants": "OWNER_AND_TARGETS",
+     "target_max": 1
+    },
+    "queries": [
+     {
+      "property": "slash_limit",
+      "operation": "ADD",
+      "value": 1,
+      "when": {
+       "op": "TIANYI_WON"
+      }
+     },
+     {
+      "property": "slash_distance_unlimited",
+      "value": true,
+      "when": {
+       "op": "TIANYI_WON"
+      }
+     },
+     {
+      "property": "slash_extra_target_count",
+      "operation": "ADD",
+      "value": 1,
+      "when": {
+       "op": "TIANYI_WON"
+      }
+     }
+    ],
+    "effects": [
+     {
+      "op": "CONTEST_RESOLVE"
+     },
+     {
+      "op": "TIANYI_RESULT"
+     }
+    ]
+   },
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "RULE_QUERY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "SELECTED_TARGETS_LIVING"
+     ],
+     "bindings": {
+      "target": [
+       "target"
+      ],
+      "requires_hand": [
+       "requires_hand"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "PHASE"
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "slash_limit"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "slash_distance_unlimited"
+     },
+     "ir_path": [
+      "queries",
+      1
+     ],
+     "optional": false
+    },
+    {
+     "branch_id": "B03",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "slash_extra_target_count"
+     },
+     "ir_path": [
+      "queries",
+      2
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": [
+    {
+     "ir_path": [
+      "effects",
+      0
+     ],
+     "flow": "COMMITTED_CONTEST"
+    }
+   ],
+   "rule_notes": [
+    "拼点双方各以一张手牌暗置后同时亮出，点数大者赢；点数相同视为发起者没赢。",
+    "赢的分支只作用于本次出牌阶段：可多使用一张【杀】、使用【杀】无距离限制、使用【杀】可多选择一个目标。",
+    "没赢（含点数相同）时本回合不能使用【杀】，火杀与雷杀同样受限；但打出【杀】响应【南蛮入侵】【决斗】不受限制。",
+    "拼点牌结算后进入弃牌堆。"
+   ],
+   "rule_notes_binding": {
+    "program_sha256": "5a9b548a1850134f33acf93eff528c50efc15c1828875b2a5ed52d8a924911fe",
+    "notes_sha256": "1cdb3c2b310f6682452e0f81272b2ce4bb76cb0ba31810b133252cdf5ca05a08"
+   }
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

@@ -1,11 +1,256 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "极/武/极马超",
-  "general_id": "ji.马超",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"ji.马超.skill_1","name":"弃袍","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"TARGET_CONFIRMED"}],"optional":true,"priority":0,"executable_ir":{"stage":"TARGET_CONFIRMED","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"IN","args":[{"ref":"event.payload.card_view.name"},["杀","火杀","雷杀"]]}]},"effects":[{"op":"DISCARD_EQUIPMENT_OR_SUPPRESS_RESPONSE","zones":["EQUIPMENT"],"disable_class":"NON_LOCKED","expires":"TURN_END"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"TARGET_CONFIRMED"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[{"ir_path":["effects",0],"flow":"TARGET_RESPONSE_SUPPRESSION"}],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_CARD","selector":{"names":["杀","火杀","雷杀"]},"mandatory":false,"ir_path":["when","args",1],"event_actor_role":"SELF_SOURCE","resource_direction":"SELF_USE_OR_PLAY","conditions":["MATCH_SKILL_EVENT_AND_OWNER"]}]}},
-    {"skill_id":"ji.马超.skill_2","name":"追袭","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PHASE_START_FINISH"},{"event":"RULE_QUERY"}],"optional":true,"priority":0,"executable_ir":{"distance_rules":[{"target_no_mount":true,"value":1}],"stage":"PHASE_START_FINISH","optional":true,"choice_target":{"other":true},"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"ALL_OTHER_LIVING_IN_ATTACK_RANGE","args":[]}]},"effects":[{"op":"USE_DECLARED_VIRTUAL_CARD","name":"杀","target":{"ref":"args.target"},"authorized_stage":"PHASE_START_FINISH","ignore_limit":false}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_FINISH"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"choice_target":["choice_target"],"effects":["effects"]}},{"branch_id":"B01","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"distance"},"ir_path":["distance_rules",0],"optional":false}],"resolution_links":[{"ir_path":["effects",0],"flow":"VIRTUAL_CARD_CHOICE"}],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TARGET_CONDITION","selector":{"equipment_slots":["offensive_mount","defensive_mount"],"requires_empty":true},"mandatory":false,"ir_path":["distance_rules"],"conditions":["ONLY_WHILE_SOURCE_SKILL_ENABLED"]}]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "极/武/极马超",
+ "general_id": "ji.马超",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "ji.马超.skill_1",
+   "name": "弃袍",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "TARGET_CONFIRMED"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "TARGET_CONFIRMED",
+    "optional": true,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "IN",
+       "args": [
+        {
+         "ref": "event.payload.card_view.name"
+        },
+        [
+         "杀",
+         "火杀",
+         "雷杀"
+        ]
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "DISCARD_EQUIPMENT_OR_SUPPRESS_RESPONSE",
+      "zones": [
+       "EQUIPMENT"
+      ],
+      "disable_class": "NON_LOCKED",
+      "expires": "TURN_END"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "TARGET_CONFIRMED"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [
+    {
+     "ir_path": [
+      "effects",
+      0
+     ],
+     "flow": "TARGET_RESPONSE_SUPPRESSION"
+    }
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "TRIGGER_CARD",
+      "selector": {
+       "names": [
+        "杀",
+        "火杀",
+        "雷杀"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "when",
+       "args",
+       1
+      ],
+      "event_actor_role": "SELF_SOURCE",
+      "resource_direction": "SELF_USE_OR_PLAY",
+      "conditions": [
+       "MATCH_SKILL_EVENT_AND_OWNER"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "ji.马超.skill_2",
+   "name": "追袭",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_FINISH"
+    },
+    {
+     "event": "RULE_QUERY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "distance_rules": [
+     {
+      "target_no_mount": true,
+      "value": 1
+     }
+    ],
+    "stage": "PHASE_START_FINISH",
+    "optional": true,
+    "choice_target": {
+     "other": true
+    },
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "ALL_OTHER_LIVING_IN_ATTACK_RANGE",
+       "args": []
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "USE_DECLARED_VIRTUAL_CARD",
+      "name": "杀",
+      "target": {
+       "ref": "args.target"
+      },
+      "authorized_stage": "PHASE_START_FINISH",
+      "ignore_limit": false
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_FINISH"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "choice_target": [
+       "choice_target"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "distance"
+     },
+     "ir_path": [
+      "distance_rules",
+      0
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": [
+    {
+     "ir_path": [
+      "effects",
+      0
+     ],
+     "flow": "VIRTUAL_CARD_CHOICE"
+    }
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "TARGET_CONDITION",
+      "selector": {
+       "equipment_slots": [
+        "offensive_mount",
+        "defensive_mount"
+       ],
+       "requires_empty": true
+      },
+      "mandatory": false,
+      "ir_path": [
+       "distance_rules"
+      ],
+      "conditions": [
+       "ONLY_WHILE_SOURCE_SKILL_ENABLED"
+      ]
+     }
+    ]
+   }
+  }
+ ]
 }

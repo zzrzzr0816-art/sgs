@@ -1,229 +1,229 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "志/立/志徐氏",
-  "general_id": "annual.志徐氏",
-  "display_name": "志徐氏",
-  "package": "志",
-  "category": "立",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "志/立/志徐氏",
+ "general_id": "annual.志徐氏",
+ "display_name": "志徐氏",
+ "package": "志",
+ "category": "立",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "female",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "志",
+   "sub": "立",
+   "name": "志徐氏",
+   "hp": 3,
+   "max": 3,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "志",
-      "sub": "立",
-      "name": "志徐氏",
-      "hp": 3,
-      "max": 3,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/志/立/志徐氏.txt",
-    "sha256": "61988d62da5428810428dd281c172a96767da960257c099a21e8d0544417d396",
-    "raw_text": "志徐氏\n\n【勠仇】 每轮每项限一次，当你受到伤害后，你可以选择一项：1.你与至多X名其他角色进入“连环状态”；2.你与处于“连环状态”的其他角色各摸X+1张牌；3.你使用的下一张【杀】额外结算X次（不可叠加）（X为你本轮发动此技能的次数且包含本次）。\n【誓诛】 [成器]（2），准备阶段，若你已受伤，或你进入濒死状态时，你回复1点体力，然后选择未执行过的一项：1.“勠仇”增加“出牌阶段限一次”时机；2.本局游戏你使用的【杀】可以额外指定一个目标。进学：你累计造成3点伤害。\n（技能标签：成器/进学——志系列成长机制；[成器](2)为阶段标记，“进学”为其解锁条件，该机制的通用结算规则牌面未在本武将处单独总说明。）\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/志/立/志徐氏.txt",
+  "sha256": "61988d62da5428810428dd281c172a96767da960257c099a21e8d0544417d396",
+  "raw_text": "志徐氏\n\n【勠仇】 每轮每项限一次，当你受到伤害后，你可以选择一项：1.你与至多X名其他角色进入“连环状态”；2.你与处于“连环状态”的其他角色各摸X+1张牌；3.你使用的下一张【杀】额外结算X次（不可叠加）（X为你本轮发动此技能的次数且包含本次）。\n【誓诛】 [成器]（2），准备阶段，若你已受伤，或你进入濒死状态时，你回复1点体力，然后选择未执行过的一项：1.“勠仇”增加“出牌阶段限一次”时机；2.本局游戏你使用的【杀】可以额外指定一个目标。进学：你累计造成3点伤害。\n（技能标签：成器/进学——志系列成长机制；[成器](2)为阶段标记，“进学”为其解锁条件，该机制的通用结算规则牌面未在本武将处单独总说明。）\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "annual.志徐氏.skill_1",
+   "name": "勠仇",
+   "source_text": "每轮每项限一次，当你受到伤害后，你可以选择一项：1.你与至多X名其他角色进入“连环状态”；2.你与处于“连环状态”的其他角色各摸X+1张牌；3.你使用的下一张【杀】额外结算X次（不可叠加）（X为你本轮发动此技能的次数且包含本次）。",
+   "evidence": [
     {
-      "skill_id": "annual.志徐氏.skill_1",
-      "name": "勠仇",
-      "source_text": "每轮每项限一次，当你受到伤害后，你可以选择一项：1.你与至多X名其他角色进入“连环状态”；2.你与处于“连环状态”的其他角色各摸X+1张牌；3.你使用的下一张【杀】额外结算X次（不可叠加）（X为你本轮发动此技能的次数且包含本次）。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/志/立/志徐氏.txt",
-          "source_sha256": "61988d62da5428810428dd281c172a96767da960257c099a21e8d0544417d396",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "listeners": [
-          {
-            "stage": "AFTER_DAMAGE",
-            "optional": true,
-            "when": {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.target"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "LIAOCHOU"
-              }
-            ]
-          },
-          {
-            "stage": "DAMAGE_CAUSING",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "LIAOCHOU_BONUS",
-              "args": []
-            },
-            "effects": [
-              {
-                "op": "LIAOCHOU_APPLY"
-              }
-            ]
-          }
-        ]
-      },
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "AFTER_DAMAGE"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "DAMAGE_CAUSING"
-          },
-          "ir_path": [
-            "listeners",
-            1
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              1,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              1,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": [],
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "AFTER_DAMAGE"
-        },
-        {
-          "event": "DAMAGE_CAUSING"
-        }
-      ],
-      "optional": true,
-      "priority": 0
-    },
-    {
-      "skill_id": "annual.志徐氏.skill_2",
-      "name": "誓诛",
-      "source_text": "[成器]（2），准备阶段，若你已受伤，或你进入濒死状态时，你回复1点体力，然后选择未执行过的一项：1.“勠仇”增加“出牌阶段限一次”时机；2.本局游戏你使用的【杀】可以额外指定一个目标。进学：你累计造成3点伤害。\n（技能标签：成器/进学——志系列成长机制；[成器](2)为阶段标记，“进学”为其解锁条件，该机制的通用结算规则牌面未在本武将处单独总说明。）",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/志/立/志徐氏.txt",
-          "source_sha256": "61988d62da5428810428dd281c172a96767da960257c099a21e8d0544417d396",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "listeners": [
-          {
-            "stage": "PHASE_START_PREPARE",
-            "optional": true,
-            "persistent_rule": true,
-            "when": {
-              "op": "SHIZHU_READY",
-              "args": []
-            },
-            "effects": [
-              {
-                "op": "SHIZHU"
-              }
-            ]
-          }
-        ]
-      },
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "PHASE_START_PREPARE"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": [],
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "PHASE_START_PREPARE"
-        }
-      ],
-      "optional": true,
-      "priority": 0
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/志/立/志徐氏.txt",
+     "source_sha256": "61988d62da5428810428dd281c172a96767da960257c099a21e8d0544417d396",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "AFTER_DAMAGE",
+      "optional": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.target"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "LIAOCHOU"
+       }
+      ]
+     },
+     {
+      "stage": "DAMAGE_CAUSING",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "LIAOCHOU_BONUS",
+       "args": []
+      },
+      "effects": [
+       {
+        "op": "LIAOCHOU_APPLY"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "AFTER_DAMAGE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "DAMAGE_CAUSING"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "AFTER_DAMAGE"
+    },
+    {
+     "event": "DAMAGE_CAUSING"
+    }
+   ],
+   "optional": true,
+   "priority": 0
+  },
+  {
+   "skill_id": "annual.志徐氏.skill_2",
+   "name": "誓诛",
+   "source_text": "[成器]（2），准备阶段，若你已受伤，或你进入濒死状态时，你回复1点体力，然后选择未执行过的一项：1.“勠仇”增加“出牌阶段限一次”时机；2.本局游戏你使用的【杀】可以额外指定一个目标。进学：你累计造成3点伤害。\n（技能标签：成器/进学——志系列成长机制；[成器](2)为阶段标记，“进学”为其解锁条件，该机制的通用结算规则牌面未在本武将处单独总说明。）",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/志/立/志徐氏.txt",
+     "source_sha256": "61988d62da5428810428dd281c172a96767da960257c099a21e8d0544417d396",
+     "line_start": 3
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "PHASE_START_PREPARE",
+      "optional": true,
+      "persistent_rule": true,
+      "when": {
+       "op": "SHIZHU_READY",
+       "args": []
+      },
+      "effects": [
+       {
+        "op": "SHIZHU"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_PREPARE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_PREPARE"
+    }
+   ],
+   "optional": true,
+   "priority": 0
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

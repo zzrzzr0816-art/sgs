@@ -1,440 +1,440 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "极/权/极司马懿",
-  "general_id": "ji.极司马懿",
-  "display_name": "极司马懿",
-  "package": "极",
-  "category": "权",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "极/权/极司马懿",
+ "general_id": "ji.极司马懿",
+ "display_name": "极司马懿",
+ "package": "极",
+ "category": "权",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "极",
+   "sub": "权",
+   "name": "极司马懿",
+   "hp": 3,
+   "max": 3,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "极",
-      "sub": "权",
-      "name": "极司马懿",
-      "hp": 3,
-      "max": 3,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/极/权/极司马懿.txt",
-    "sha256": "307dabfcfb7eb247dc58d9daf187cd1ab0a883a182865ebd72c22559a16788fb",
-    "raw_text": "极司马懿\n\n【隐忍】 回合开始时，你可以跳过本回合的出牌阶段和弃牌阶段。若如此做，你依次获得以下一个技能：“[奸雄]”、“[行殇]”、“[明鉴]”。\n【夺权】 结束阶段，你可以观看一名角色的手牌并选择一种牌的类型，该角色使用下一张牌时，若此牌与你选择的类型相同，则你令其无效，然后当此牌进入弃牌堆时，你可以使用之。\n（注：【隐忍】可依次获得的 [奸雄]、[行殇]、[明鉴] 三个技能，牌面未在本武将处附其具体描述。）\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/极/权/极司马懿.txt",
+  "sha256": "307dabfcfb7eb247dc58d9daf187cd1ab0a883a182865ebd72c22559a16788fb",
+  "raw_text": "极司马懿\n\n【隐忍】 回合开始时，你可以跳过本回合的出牌阶段和弃牌阶段。若如此做，你依次获得以下一个技能：“[奸雄]”、“[行殇]”、“[明鉴]”。\n【夺权】 结束阶段，你可以观看一名角色的手牌并选择一种牌的类型，该角色使用下一张牌时，若此牌与你选择的类型相同，则你令其无效，然后当此牌进入弃牌堆时，你可以使用之。\n（注：【隐忍】可依次获得的 [奸雄]、[行殇]、[明鉴] 三个技能，牌面未在本武将处附其具体描述。）\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "ji.极司马懿.skill_1",
+   "name": "隐忍",
+   "source_text": "回合开始时，你可以跳过本回合的出牌阶段和弃牌阶段。若如此做，你依次获得以下一个技能：“[奸雄]”、“[行殇]”、“[明鉴]”。",
+   "evidence": [
     {
-      "skill_id": "ji.极司马懿.skill_1",
-      "name": "隐忍",
-      "source_text": "回合开始时，你可以跳过本回合的出牌阶段和弃牌阶段。若如此做，你依次获得以下一个技能：“[奸雄]”、“[行殇]”、“[明鉴]”。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/极/权/极司马懿.txt",
-          "source_sha256": "307dabfcfb7eb247dc58d9daf187cd1ab0a883a182865ebd72c22559a16788fb",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "listeners": [
-          {
-            "stage": "TURN_START",
-            "optional": true,
-            "when": {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "world.turn_state.actor"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "YINREN"
-              }
-            ]
-          },
-          {
-            "stage": "AFTER_DAMAGE",
-            "optional": true,
-            "persistent_rule": true,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.target"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "GE",
-                  "args": [
-                    {
-                      "op": "YINREN_LEVEL"
-                    },
-                    1
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "YINREN_JIANXIONG"
-              }
-            ]
-          },
-          {
-            "stage": "DEATH_EFFECT",
-            "optional": true,
-            "persistent_rule": true,
-            "when": {
-              "op": "GE",
-              "args": [
-                {
-                  "op": "YINREN_LEVEL"
-                },
-                2
-              ]
-            },
-            "effects": [
-              {
-                "op": "YINREN_XINGSHANG"
-              }
-            ]
-          },
-          {
-            "stage": "PHASE_START_PLAY",
-            "optional": true,
-            "persistent_rule": true,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.source"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "GE",
-                  "args": [
-                    {
-                      "op": "YINREN_LEVEL"
-                    },
-                    3
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "YINREN_MINGJIAN"
-              }
-            ]
-          }
-        ]
-      },
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "TURN_START"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "AFTER_DAMAGE"
-          },
-          "ir_path": [
-            "listeners",
-            1
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              1,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              1,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B02",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "DEATH_EFFECT"
-          },
-          "ir_path": [
-            "listeners",
-            2
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              2,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              2,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B03",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "PHASE_START_PLAY"
-          },
-          "ir_path": [
-            "listeners",
-            3
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              3,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              3,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": [],
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "TURN_START"
-        },
-        {
-          "event": "AFTER_DAMAGE"
-        },
-        {
-          "event": "DEATH_EFFECT"
-        },
-        {
-          "event": "PHASE_START_PLAY"
-        }
-      ],
-      "optional": true,
-      "priority": 0
-    },
-    {
-      "skill_id": "ji.极司马懿.skill_2",
-      "name": "夺权",
-      "source_text": "结束阶段，你可以观看一名角色的手牌并选择一种牌的类型，该角色使用下一张牌时，若此牌与你选择的类型相同，则你令其无效，然后当此牌进入弃牌堆时，你可以使用之。\n（注：【隐忍】可依次获得的 [奸雄]、[行殇]、[明鉴] 三个技能，牌面未在本武将处附其具体描述。）",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/极/权/极司马懿.txt",
-          "source_sha256": "307dabfcfb7eb247dc58d9daf187cd1ab0a883a182865ebd72c22559a16788fb",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "PHASE_START_FINISH",
-        "optional": true,
-        "when": {
-          "op": "EQ",
-          "args": [
-            {
-              "ref": "event.source"
-            },
-            {
-              "ref": "owner"
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "DUOQUAN"
-          }
-        ],
-        "listeners": [
-          {
-            "stage": "TARGET_CONFIRMED",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "DUOQUAN_MATCH",
-              "args": []
-            },
-            "effects": [
-              {
-                "op": "DUOQUAN_NULLIFY"
-              }
-            ]
-          },
-          {
-            "stage": "AFTER_CARD_MOVE",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "EQ",
-              "args": [
-                1,
-                1
-              ]
-            },
-            "effects": [
-              {
-                "op": "DUOQUAN_GAIN"
-              }
-            ]
-          }
-        ]
-      },
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "PHASE_START_FINISH"
-          },
-          "ir_path": [],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "TARGET_CONFIRMED"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B02",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "AFTER_CARD_MOVE"
-          },
-          "ir_path": [
-            "listeners",
-            1
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              1,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              1,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": [],
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "PHASE_START_FINISH"
-        },
-        {
-          "event": "TARGET_CONFIRMED"
-        },
-        {
-          "event": "AFTER_CARD_MOVE"
-        }
-      ],
-      "optional": true,
-      "priority": 0
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/极/权/极司马懿.txt",
+     "source_sha256": "307dabfcfb7eb247dc58d9daf187cd1ab0a883a182865ebd72c22559a16788fb",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "TURN_START",
+      "optional": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "world.turn_state.actor"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "YINREN"
+       }
+      ]
+     },
+     {
+      "stage": "AFTER_DAMAGE",
+      "optional": true,
+      "persistent_rule": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.target"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "GE",
+         "args": [
+          {
+           "op": "YINREN_LEVEL"
+          },
+          1
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "YINREN_JIANXIONG"
+       }
+      ]
+     },
+     {
+      "stage": "DEATH_EFFECT",
+      "optional": true,
+      "persistent_rule": true,
+      "when": {
+       "op": "GE",
+       "args": [
+        {
+         "op": "YINREN_LEVEL"
+        },
+        2
+       ]
+      },
+      "effects": [
+       {
+        "op": "YINREN_XINGSHANG"
+       }
+      ]
+     },
+     {
+      "stage": "PHASE_START_PLAY",
+      "optional": true,
+      "persistent_rule": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "GE",
+         "args": [
+          {
+           "op": "YINREN_LEVEL"
+          },
+          3
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "YINREN_MINGJIAN"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "TURN_START"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "AFTER_DAMAGE"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "DEATH_EFFECT"
+     },
+     "ir_path": [
+      "listeners",
+      2
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       2,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       2,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B03",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_PLAY"
+     },
+     "ir_path": [
+      "listeners",
+      3
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       3,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       3,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "TURN_START"
+    },
+    {
+     "event": "AFTER_DAMAGE"
+    },
+    {
+     "event": "DEATH_EFFECT"
+    },
+    {
+     "event": "PHASE_START_PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0
+  },
+  {
+   "skill_id": "ji.极司马懿.skill_2",
+   "name": "夺权",
+   "source_text": "结束阶段，你可以观看一名角色的手牌并选择一种牌的类型，该角色使用下一张牌时，若此牌与你选择的类型相同，则你令其无效，然后当此牌进入弃牌堆时，你可以使用之。\n（注：【隐忍】可依次获得的 [奸雄]、[行殇]、[明鉴] 三个技能，牌面未在本武将处附其具体描述。）",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/极/权/极司马懿.txt",
+     "source_sha256": "307dabfcfb7eb247dc58d9daf187cd1ab0a883a182865ebd72c22559a16788fb",
+     "line_start": 3
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "PHASE_START_FINISH",
+    "optional": true,
+    "when": {
+     "op": "EQ",
+     "args": [
+      {
+       "ref": "event.source"
+      },
+      {
+       "ref": "owner"
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "DUOQUAN"
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "TARGET_CONFIRMED",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "DUOQUAN_MATCH",
+       "args": []
+      },
+      "effects": [
+       {
+        "op": "DUOQUAN_NULLIFY"
+       }
+      ]
+     },
+     {
+      "stage": "AFTER_CARD_MOVE",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        1,
+        1
+       ]
+      },
+      "effects": [
+       {
+        "op": "DUOQUAN_GAIN"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_FINISH"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "TARGET_CONFIRMED"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_CARD_MOVE"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_FINISH"
+    },
+    {
+     "event": "TARGET_CONFIRMED"
+    },
+    {
+     "event": "AFTER_CARD_MOVE"
+    }
+   ],
+   "optional": true,
+   "priority": 0
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

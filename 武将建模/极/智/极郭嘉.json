@@ -1,11 +1,352 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "极/智/极郭嘉",
-  "general_id": "ji.郭嘉",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"ji.郭嘉.skill_1","name":"算略","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRANSFORMATION","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},{"event":"RESPONSE_WINDOW_OPEN","responses":["闪","无懈可击"]},{"event":"DYING_RESPONSE","responses":["桃","酒"]}],"optional":true,"priority":0,"executable_ir":{"conversion":{"zones":["HAND","EQUIPMENT"],"count":1,"outputs":["雷杀","火杀","酒","桃","闪","杀","铁索连环","火攻","借刀杀人","无懈可击","桃园结义","万箭齐发","南蛮入侵","决斗","无中生有","五谷丰登","过河拆桥","顺手牵羊"],"turn_limit":1,"use_only":true,"history":{"kind":"LAST_CARD","scope":"TURN","resource":"谋略值","cost":1},"attribute_policy":{"suit_policy":"NONE","rank_policy":"UNRESOLVED","color_policy":"MATERIAL_COLOR_AGREEMENT"}}},"event_branches":[{"branch_id":"B00","activation_type":"TRANSFORMATION","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":["conversion"],"optional":true,"outputs":["雷杀","火杀","酒","桃","杀","铁索连环","火攻","借刀杀人","桃园结义","万箭齐发","南蛮入侵","决斗","无中生有","五谷丰登","过河拆桥","顺手牵羊"],"guards":["OWNER_TURN","UNBLOCKED_PLAY_WINDOW","NORMAL_CARD_USE_VALIDATION"]},{"branch_id":"B01","activation_type":"TRANSFORMATION","timing":{"event":"RESPONSE_WINDOW_OPEN","responses":["闪","无懈可击"]},"ir_path":["conversion"],"optional":true,"outputs":["闪","无懈可击"],"guards":["IS_WINDOW_RESPONDER","REQUESTED_RESPONSE_MATCHES"]},{"branch_id":"B02","activation_type":"TRANSFORMATION","timing":{"event":"DYING_RESPONSE","responses":["桃","酒"]},"ir_path":["conversion"],"optional":true,"outputs":["桃","酒"],"guards":["ACTIVE_DYING_STACK","NORMAL_RESCUE_VALIDATION"]}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"CONVERSION_MATERIAL","selector":{"zones":["HAND","EQUIPMENT"],"count":1},"mandatory":true,"ir_path":["conversion"],"outputs":["雷杀","火杀","酒","桃","闪","杀","铁索连环","火攻","借刀杀人","无懈可击","桃园结义","万箭齐发","南蛮入侵","决斗","无中生有","五谷丰登","过河拆桥","顺手牵羊"],"conditions":["CHECK_LIVE_HISTORY_AND_MATERIAL_RANK","USE_ONLY_NOT_PLAY","ONE_TURN_QUOTA_WITH_IR_RESET"],"history":{"kind":"LAST_CARD","scope":"TURN","resource":"谋略值","cost":1}},{"role":"EQUIPMENT_SYNERGY","selector":{"names":["诸葛连弩"]},"mandatory":false,"ir_path":["conversion"],"conditions":["CAN_EQUIP","LEGAL_TARGET_AFTER_EQUIP","CHECK_REPLACED_EQUIPMENT_EFFECTS","MULTIPLE_LEGAL_SLASHES","SLASH_QUOTA_IS_BOTTLENECK"],"benefit":"SLASH_QUOTA_UNBOUNDED"}]}},
-    {"skill_id":"ji.郭嘉.skill_2","name":"定策","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"MATCH_START"},{"event":"TURN_END"}],"optional":false,"priority":0,"executable_ir":{"listeners":[{"stage":"MATCH_START","when":true,"optional":false,"effects":[{"op":"RESOURCE_ADD","player":{"ref":"owner"},"resource":"谋略值","value":3}]},{"stage":"TURN_END","when":true,"optional":false,"effects":[{"op":"RESOURCE_ADD","player":{"ref":"owner"},"resource":"谋略值","value":{"op":"USED_CATEGORY_COUNT","args":[]}}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"MATCH_START"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"TURN_END"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "极/智/极郭嘉",
+ "general_id": "ji.郭嘉",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "ji.郭嘉.skill_1",
+   "name": "算略",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRANSFORMATION",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "RESPONSE_WINDOW_OPEN",
+     "responses": [
+      "闪",
+      "无懈可击"
+     ]
+    },
+    {
+     "event": "DYING_RESPONSE",
+     "responses": [
+      "桃",
+      "酒"
+     ]
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "conversion": {
+     "zones": [
+      "HAND",
+      "EQUIPMENT"
+     ],
+     "count": 1,
+     "outputs": [
+      "雷杀",
+      "火杀",
+      "酒",
+      "桃",
+      "闪",
+      "杀",
+      "铁索连环",
+      "火攻",
+      "借刀杀人",
+      "无懈可击",
+      "桃园结义",
+      "万箭齐发",
+      "南蛮入侵",
+      "决斗",
+      "无中生有",
+      "五谷丰登",
+      "过河拆桥",
+      "顺手牵羊"
+     ],
+     "turn_limit": 1,
+     "use_only": true,
+     "history": {
+      "kind": "LAST_CARD",
+      "scope": "TURN",
+      "resource": "谋略值",
+      "cost": 1
+     },
+     "attribute_policy": {
+      "suit_policy": "NONE",
+      "rank_policy": "UNRESOLVED",
+      "color_policy": "MATERIAL_COLOR_AGREEMENT"
+     }
+    }
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRANSFORMATION",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [
+      "conversion"
+     ],
+     "optional": true,
+     "outputs": [
+      "雷杀",
+      "火杀",
+      "酒",
+      "桃",
+      "杀",
+      "铁索连环",
+      "火攻",
+      "借刀杀人",
+      "桃园结义",
+      "万箭齐发",
+      "南蛮入侵",
+      "决斗",
+      "无中生有",
+      "五谷丰登",
+      "过河拆桥",
+      "顺手牵羊"
+     ],
+     "guards": [
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "NORMAL_CARD_USE_VALIDATION"
+     ]
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRANSFORMATION",
+     "timing": {
+      "event": "RESPONSE_WINDOW_OPEN",
+      "responses": [
+       "闪",
+       "无懈可击"
+      ]
+     },
+     "ir_path": [
+      "conversion"
+     ],
+     "optional": true,
+     "outputs": [
+      "闪",
+      "无懈可击"
+     ],
+     "guards": [
+      "IS_WINDOW_RESPONDER",
+      "REQUESTED_RESPONSE_MATCHES"
+     ]
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRANSFORMATION",
+     "timing": {
+      "event": "DYING_RESPONSE",
+      "responses": [
+       "桃",
+       "酒"
+      ]
+     },
+     "ir_path": [
+      "conversion"
+     ],
+     "optional": true,
+     "outputs": [
+      "桃",
+      "酒"
+     ],
+     "guards": [
+      "ACTIVE_DYING_STACK",
+      "NORMAL_RESCUE_VALIDATION"
+     ]
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "CONVERSION_MATERIAL",
+      "selector": {
+       "zones": [
+        "HAND",
+        "EQUIPMENT"
+       ],
+       "count": 1
+      },
+      "mandatory": true,
+      "ir_path": [
+       "conversion"
+      ],
+      "outputs": [
+       "雷杀",
+       "火杀",
+       "酒",
+       "桃",
+       "闪",
+       "杀",
+       "铁索连环",
+       "火攻",
+       "借刀杀人",
+       "无懈可击",
+       "桃园结义",
+       "万箭齐发",
+       "南蛮入侵",
+       "决斗",
+       "无中生有",
+       "五谷丰登",
+       "过河拆桥",
+       "顺手牵羊"
+      ],
+      "conditions": [
+       "CHECK_LIVE_HISTORY_AND_MATERIAL_RANK",
+       "USE_ONLY_NOT_PLAY",
+       "ONE_TURN_QUOTA_WITH_IR_RESET"
+      ],
+      "history": {
+       "kind": "LAST_CARD",
+       "scope": "TURN",
+       "resource": "谋略值",
+       "cost": 1
+      }
+     },
+     {
+      "role": "EQUIPMENT_SYNERGY",
+      "selector": {
+       "names": [
+        "诸葛连弩"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "conversion"
+      ],
+      "conditions": [
+       "CAN_EQUIP",
+       "LEGAL_TARGET_AFTER_EQUIP",
+       "CHECK_REPLACED_EQUIPMENT_EFFECTS",
+       "MULTIPLE_LEGAL_SLASHES",
+       "SLASH_QUOTA_IS_BOTTLENECK"
+      ],
+      "benefit": "SLASH_QUOTA_UNBOUNDED"
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "ji.郭嘉.skill_2",
+   "name": "定策",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "MATCH_START"
+    },
+    {
+     "event": "TURN_END"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "MATCH_START",
+      "when": true,
+      "optional": false,
+      "effects": [
+       {
+        "op": "RESOURCE_ADD",
+        "player": {
+         "ref": "owner"
+        },
+        "resource": "谋略值",
+        "value": 3
+       }
+      ]
+     },
+     {
+      "stage": "TURN_END",
+      "when": true,
+      "optional": false,
+      "effects": [
+       {
+        "op": "RESOURCE_ADD",
+        "player": {
+         "ref": "owner"
+        },
+        "resource": "谋略值",
+        "value": {
+         "op": "USED_CATEGORY_COUNT",
+         "args": []
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "MATCH_START"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "TURN_END"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

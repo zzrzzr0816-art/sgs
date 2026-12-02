@@ -1,11 +1,384 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "界限/风界/界张角",
-  "general_id": "boundary.界张角",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"boundary.界张角.skill_1","name":"雷击","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"CARD_USING"},{"event":"CARD_PLAYING"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"CARD_USING","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"event.payload.card_view.name"},"闪"]}]},"choice_target":{"living":true,"other":true},"effects":[{"op":"JIE_LEIJI"}]},{"stage":"CARD_PLAYING","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"event.payload.card_view.name"},"闪"]}]},"choice_target":{"living":true,"other":true},"effects":[{"op":"JIE_LEIJI"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"CARD_USING"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"choice_target":["listeners",0,"choice_target"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"CARD_PLAYING"},"ir_path":["listeners",1],"optional":true,"bindings":{"when":["listeners",1,"when"],"choice_target":["listeners",1,"choice_target"],"effects":["listeners",1,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_CARD","selector":{"names":["闪"]},"mandatory":false,"ir_path":["listeners",0,"when","args",1],"event_actor_role":"SELF_SOURCE","resource_direction":"SELF_USE_OR_PLAY","conditions":["MATCH_SKILL_EVENT_AND_OWNER"]},{"role":"EQUIPMENT_SYNERGY","selector":{"names":["八卦阵"]},"mandatory":false,"ir_path":["listeners",0,"when","args",1],"conditions":["OWN_DODGE_RESPONSE_WINDOW","ARMOR_NOT_IGNORED","RED_FINAL_JUDGMENT"],"benefit":"VIRTUAL_DODGE_CAN_TRIGGER_SKILL"},{"role":"TRIGGER_CARD","selector":{"names":["闪"]},"mandatory":false,"ir_path":["listeners",1,"when","args",1],"event_actor_role":"SELF_SOURCE","resource_direction":"SELF_USE_OR_PLAY","conditions":["MATCH_SKILL_EVENT_AND_OWNER"]},{"role":"EQUIPMENT_SYNERGY","selector":{"names":["八卦阵"]},"mandatory":false,"ir_path":["listeners",1,"when","args",1],"conditions":["OWN_DODGE_RESPONSE_WINDOW","ARMOR_NOT_IGNORED","RED_FINAL_JUDGMENT"],"benefit":"VIRTUAL_DODGE_CAN_TRIGGER_SKILL"}]}},
-    {"skill_id":"boundary.界张角.skill_2","name":"鬼道","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"JUDGMENT_REPLACE"}],"optional":true,"priority":0,"executable_ir":{"stage":"JUDGMENT_REPLACE","optional":true,"when":{"op":"GT","args":[{"op":"OWN_CARD_COUNT","args":[{"ref":"owner"}]},0]},"choice_cards":{"zones":["HAND","EQUIPMENT"],"min":1,"max":1,"color":"black"},"effects":[{"op":"REPLACE_JUDGMENT_WITH_PLAYED_CARD","old_destination":"HAND"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"JUDGMENT_REPLACE"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"choice_cards":["choice_cards"],"effects":["effects"]}}],"resolution_links":[{"ir_path":["effects",0],"flow":"CARD_REPLACEMENT"}],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_SELECTION","selector":{"zones":["HAND","EQUIPMENT"],"min":1,"max":1,"color":"black"},"mandatory":true,"ir_path":["choice_cards"]},{"role":"JUDGMENT_REPLACEMENT","selector":{"zones":["HAND","EQUIPMENT"],"color":"black"},"mandatory":false,"ir_path":["effects",0],"conditions":["FINAL_JUDGMENT_CONDITION_MATCH"]}]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "界限/风界/界张角",
+ "general_id": "boundary.界张角",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "boundary.界张角.skill_1",
+   "name": "雷击",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "CARD_USING"
+    },
+    {
+     "event": "CARD_PLAYING"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "CARD_USING",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.payload.card_view.name"
+          },
+          "闪"
+         ]
+        }
+       ]
+      },
+      "choice_target": {
+       "living": true,
+       "other": true
+      },
+      "effects": [
+       {
+        "op": "JIE_LEIJI"
+       }
+      ]
+     },
+     {
+      "stage": "CARD_PLAYING",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.payload.card_view.name"
+          },
+          "闪"
+         ]
+        }
+       ]
+      },
+      "choice_target": {
+       "living": true,
+       "other": true
+      },
+      "effects": [
+       {
+        "op": "JIE_LEIJI"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "CARD_USING"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "choice_target": [
+       "listeners",
+       0,
+       "choice_target"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "CARD_PLAYING"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "choice_target": [
+       "listeners",
+       1,
+       "choice_target"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "TRIGGER_CARD",
+      "selector": {
+       "names": [
+        "闪"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "listeners",
+       0,
+       "when",
+       "args",
+       1
+      ],
+      "event_actor_role": "SELF_SOURCE",
+      "resource_direction": "SELF_USE_OR_PLAY",
+      "conditions": [
+       "MATCH_SKILL_EVENT_AND_OWNER"
+      ]
+     },
+     {
+      "role": "EQUIPMENT_SYNERGY",
+      "selector": {
+       "names": [
+        "八卦阵"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "listeners",
+       0,
+       "when",
+       "args",
+       1
+      ],
+      "conditions": [
+       "OWN_DODGE_RESPONSE_WINDOW",
+       "ARMOR_NOT_IGNORED",
+       "RED_FINAL_JUDGMENT"
+      ],
+      "benefit": "VIRTUAL_DODGE_CAN_TRIGGER_SKILL"
+     },
+     {
+      "role": "TRIGGER_CARD",
+      "selector": {
+       "names": [
+        "闪"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "listeners",
+       1,
+       "when",
+       "args",
+       1
+      ],
+      "event_actor_role": "SELF_SOURCE",
+      "resource_direction": "SELF_USE_OR_PLAY",
+      "conditions": [
+       "MATCH_SKILL_EVENT_AND_OWNER"
+      ]
+     },
+     {
+      "role": "EQUIPMENT_SYNERGY",
+      "selector": {
+       "names": [
+        "八卦阵"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "listeners",
+       1,
+       "when",
+       "args",
+       1
+      ],
+      "conditions": [
+       "OWN_DODGE_RESPONSE_WINDOW",
+       "ARMOR_NOT_IGNORED",
+       "RED_FINAL_JUDGMENT"
+      ],
+      "benefit": "VIRTUAL_DODGE_CAN_TRIGGER_SKILL"
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "boundary.界张角.skill_2",
+   "name": "鬼道",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "JUDGMENT_REPLACE"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "JUDGMENT_REPLACE",
+    "optional": true,
+    "when": {
+     "op": "GT",
+     "args": [
+      {
+       "op": "OWN_CARD_COUNT",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      0
+     ]
+    },
+    "choice_cards": {
+     "zones": [
+      "HAND",
+      "EQUIPMENT"
+     ],
+     "min": 1,
+     "max": 1,
+     "color": "black"
+    },
+    "effects": [
+     {
+      "op": "REPLACE_JUDGMENT_WITH_PLAYED_CARD",
+      "old_destination": "HAND"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "JUDGMENT_REPLACE"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "choice_cards": [
+       "choice_cards"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [
+    {
+     "ir_path": [
+      "effects",
+      0
+     ],
+     "flow": "CARD_REPLACEMENT"
+    }
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "TRIGGER_SELECTION",
+      "selector": {
+       "zones": [
+        "HAND",
+        "EQUIPMENT"
+       ],
+       "min": 1,
+       "max": 1,
+       "color": "black"
+      },
+      "mandatory": true,
+      "ir_path": [
+       "choice_cards"
+      ]
+     },
+     {
+      "role": "JUDGMENT_REPLACEMENT",
+      "selector": {
+       "zones": [
+        "HAND",
+        "EQUIPMENT"
+       ],
+       "color": "black"
+      },
+      "mandatory": false,
+      "ir_path": [
+       "effects",
+       0
+      ],
+      "conditions": [
+       "FINAL_JUDGMENT_CONDITION_MATCH"
+      ]
+     }
+    ]
+   }
+  }
+ ]
 }

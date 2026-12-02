@@ -1,10 +1,246 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "界限/火界/界颜良文丑",
-  "general_id": "boundary.界颜良文丑",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"boundary.界颜良文丑.skill_1","name":"双雄","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRANSFORMATION","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},{"event":"PHASE_START_DRAW"},{"event":"AFTER_RESPONSE"},{"event":"AFTER_DAMAGE"}],"optional":true,"priority":0,"executable_ir":{"stage":"PHASE_START_DRAW","optional":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"effects":[{"op":"SHUANGXIONG_REPLACE","reveal":2}],"conversion":{"zones":["HAND"],"count":1,"outputs":["决斗"],"active_outputs":["决斗"],"category":"锦囊牌","active_phase":true,"attribute_policy":{"suit_policy":"NONE","rank_policy":"UNRESOLVED","color_policy":"MATERIAL_COLOR_AGREEMENT"}},"dynamic_conversion":{"kind":"DIFFERENT_COLOR_FROM_RECORDED"},"listeners":[{"stage":"AFTER_RESPONSE","optional":false,"when":{"op":"AND","args":[{"op":"LIVING","args":[{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"event.payload.name"},"杀"]}]},"effects":[{"op":"SHUANGXIONG_COLLECT"}]},{"stage":"AFTER_DAMAGE","optional":true,"when":{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},"effects":[{"op":"SHUANGXIONG_GAIN"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRANSFORMATION","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":["conversion"],"optional":true,"outputs":["决斗"],"guards":["OWNER_TURN","UNBLOCKED_PLAY_WINDOW","NORMAL_CARD_USE_VALIDATION"]},{"branch_id":"B01","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_DRAW"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}},{"branch_id":"B02","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"AFTER_RESPONSE"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B03","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"AFTER_DAMAGE"},"ir_path":["listeners",1],"optional":true,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"CONVERSION_MATERIAL","selector":{"zones":["HAND"],"count":1},"mandatory":true,"ir_path":["conversion"],"outputs":["决斗"]}]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "界限/火界/界颜良文丑",
+ "general_id": "boundary.界颜良文丑",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "boundary.界颜良文丑.skill_1",
+   "name": "双雄",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRANSFORMATION",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "PHASE_START_DRAW"
+    },
+    {
+     "event": "AFTER_RESPONSE"
+    },
+    {
+     "event": "AFTER_DAMAGE"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "PHASE_START_DRAW",
+    "optional": true,
+    "when": {
+     "op": "EQ",
+     "args": [
+      {
+       "ref": "event.source"
+      },
+      {
+       "ref": "owner"
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "SHUANGXIONG_REPLACE",
+      "reveal": 2
+     }
+    ],
+    "conversion": {
+     "zones": [
+      "HAND"
+     ],
+     "count": 1,
+     "outputs": [
+      "决斗"
+     ],
+     "active_outputs": [
+      "决斗"
+     ],
+     "category": "锦囊牌",
+     "active_phase": true,
+     "attribute_policy": {
+      "suit_policy": "NONE",
+      "rank_policy": "UNRESOLVED",
+      "color_policy": "MATERIAL_COLOR_AGREEMENT"
+     }
+    },
+    "dynamic_conversion": {
+     "kind": "DIFFERENT_COLOR_FROM_RECORDED"
+    },
+    "listeners": [
+     {
+      "stage": "AFTER_RESPONSE",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "LIVING",
+         "args": [
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.payload.name"
+          },
+          "杀"
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "SHUANGXIONG_COLLECT"
+       }
+      ]
+     },
+     {
+      "stage": "AFTER_DAMAGE",
+      "optional": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.target"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "SHUANGXIONG_GAIN"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRANSFORMATION",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [
+      "conversion"
+     ],
+     "optional": true,
+     "outputs": [
+      "决斗"
+     ],
+     "guards": [
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "NORMAL_CARD_USE_VALIDATION"
+     ]
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_DRAW"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_RESPONSE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B03",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "AFTER_DAMAGE"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "CONVERSION_MATERIAL",
+      "selector": {
+       "zones": [
+        "HAND"
+       ],
+       "count": 1
+      },
+      "mandatory": true,
+      "ir_path": [
+       "conversion"
+      ],
+      "outputs": [
+       "决斗"
+      ]
+     }
+    ]
+   }
+  }
+ ]
 }

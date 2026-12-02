@@ -1,11 +1,173 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "神话/阴/王平",
-  "general_id": "myth.王平",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"myth.王平.skill_1","name":"飞军","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"}],"optional":true,"priority":0,"executable_ir":{"active":true,"limit":1,"limit_scope":"PHASE","cards":{"zones":["HAND","EQUIPMENT"],"min":1,"max":1},"effects":[{"op":"FEIJUN"}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW"],"bindings":{"cards":["cards"],"effects":["effects"]},"usage_limit":{"count":1,"scope":"PHASE"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"ACTIVE_SELECTION","selector":{"zones":["HAND","EQUIPMENT"],"min":1,"max":1},"mandatory":true,"ir_path":["cards"]}]}},
-    {"skill_id":"myth.王平.skill_2","name":"兵略","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"TRIGGERED_MANDATORY","timing":[{"event":"SKILL_END"}],"optional":false,"priority":0,"executable_ir":{"stage":"SKILL_END","optional":false,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"event.payload.skill_id"},"myth.王平.skill_1"]}]},"effects":[{"op":"BINGLUE"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"SKILL_END"},"ir_path":[],"optional":false,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "神话/阴/王平",
+ "general_id": "myth.王平",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "myth.王平.skill_1",
+   "name": "飞军",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "active": true,
+    "limit": 1,
+    "limit_scope": "PHASE",
+    "cards": {
+     "zones": [
+      "HAND",
+      "EQUIPMENT"
+     ],
+     "min": 1,
+     "max": 1
+    },
+    "effects": [
+     {
+      "op": "FEIJUN"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW"
+     ],
+     "bindings": {
+      "cards": [
+       "cards"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "PHASE"
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "ACTIVE_SELECTION",
+      "selector": {
+       "zones": [
+        "HAND",
+        "EQUIPMENT"
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "mandatory": true,
+      "ir_path": [
+       "cards"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "myth.王平.skill_2",
+   "name": "兵略",
+   "status": "EXECUTABLE",
+   "skill_class": "LOCKED",
+   "activation_type": "TRIGGERED_MANDATORY",
+   "timing": [
+    {
+     "event": "SKILL_END"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "SKILL_END",
+    "optional": false,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.payload.skill_id"
+        },
+        "myth.王平.skill_1"
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "BINGLUE"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "SKILL_END"
+     },
+     "ir_path": [],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

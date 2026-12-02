@@ -1,365 +1,365 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "万象/坤/星甘宁",
-  "general_id": "myriad.星甘宁",
-  "display_name": "星甘宁",
-  "package": "万象",
-  "category": "坤",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 4,
-    "max_hp": 4,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "铃",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "万象/坤/星甘宁",
+ "general_id": "myriad.星甘宁",
+ "display_name": "星甘宁",
+ "package": "万象",
+ "category": "坤",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "铃",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "万象",
+   "sub": "坤",
+   "name": "星甘宁",
+   "hp": 4,
+   "max": 4,
+   "armor": 0,
+   "marks": "铃",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "万象",
-      "sub": "坤",
-      "name": "星甘宁",
-      "hp": 4,
-      "max": 4,
-      "armor": 0,
-      "marks": "铃",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/万象/坤/星甘宁.txt",
-    "sha256": "4b4cf048697934aaace35af83a3a80d375dcc3e37372d66578e1b54c115ce284",
-    "raw_text": "星甘宁\r\n\r\n【锦帆】 游戏开始时或弃牌阶段开始时，你可以将任意张手牌置于武将牌上，称为“铃”（每种花色的“铃”至多各一张）。当你需要使用或打出手牌时，你可以将“铃”视为你的牌使用或打出，且无次数和距离限制；当你的“铃”离开你的武将牌上时，你从牌堆中获得一张同花色的牌。\r\n【射却】 一名其他角色的准备阶段，你可对其使用一张无视距离和防具的【杀】。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/万象/坤/星甘宁.txt",
+  "sha256": "4b4cf048697934aaace35af83a3a80d375dcc3e37372d66578e1b54c115ce284",
+  "raw_text": "星甘宁\r\n\r\n【锦帆】 游戏开始时或弃牌阶段开始时，你可以将任意张手牌置于武将牌上，称为“铃”（每种花色的“铃”至多各一张）。当你需要使用或打出手牌时，你可以将“铃”视为你的牌使用或打出，且无次数和距离限制；当你的“铃”离开你的武将牌上时，你从牌堆中获得一张同花色的牌。\r\n【射却】 一名其他角色的准备阶段，你可对其使用一张无视距离和防具的【杀】。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "myriad.星甘宁.skill_1",
+   "name": "锦帆",
+   "source_text": "游戏开始时或弃牌阶段开始时，你可以将任意张手牌置于武将牌上，称为“铃”（每种花色的“铃”至多各一张）。当你需要使用或打出手牌时，你可以将“铃”视为你的牌使用或打出，且无次数和距离限制；当你的“铃”离开你的武将牌上时，你从牌堆中获得一张同花色的牌。",
+   "evidence": [
     {
-      "skill_id": "myriad.星甘宁.skill_1",
-      "name": "锦帆",
-      "source_text": "游戏开始时或弃牌阶段开始时，你可以将任意张手牌置于武将牌上，称为“铃”（每种花色的“铃”至多各一张）。当你需要使用或打出手牌时，你可以将“铃”视为你的牌使用或打出，且无次数和距离限制；当你的“铃”离开你的武将牌上时，你从牌堆中获得一张同花色的牌。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/万象/坤/星甘宁.txt",
-          "source_sha256": "4b4cf048697934aaace35af83a3a80d375dcc3e37372d66578e1b54c115ce284",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "listeners": [
-          {
-            "stage": "MATCH_START",
-            "optional": true,
-            "when": {
-              "op": "JINFAN_PLACE_READY",
-              "args": [
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "JINFAN_PLACE"
-              }
-            ]
-          },
-          {
-            "stage": "PHASE_START_DISCARD",
-            "optional": true,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.source"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "JINFAN_PLACE_READY",
-                  "args": [
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "JINFAN_PLACE"
-              }
-            ]
-          },
-          {
-            "stage": "PHASE_START_PLAY",
-            "optional": true,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.source"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "JINFAN_USE_READY",
-                  "args": [
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "JINFAN_USE"
-              }
-            ]
-          },
-          {
-            "stage": "AFTER_CARD_MOVE",
-            "optional": false,
-            "when": {
-              "op": "JINFAN_LEAVE_READY",
-              "args": [
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "JINFAN_LEAVE_GAIN"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "MATCH_START"
-        },
-        {
-          "event": "PHASE_START_DISCARD"
-        },
-        {
-          "event": "PHASE_START_PLAY"
-        },
-        {
-          "event": "AFTER_CARD_MOVE"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "MATCH_START"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "PHASE_START_DISCARD"
-          },
-          "ir_path": [
-            "listeners",
-            1
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              1,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              1,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B02",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "PHASE_START_PLAY"
-          },
-          "ir_path": [
-            "listeners",
-            2
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              2,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              2,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B03",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "AFTER_CARD_MOVE"
-          },
-          "ir_path": [
-            "listeners",
-            3
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              3,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              3,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "myriad.星甘宁.skill_2",
-      "name": "射却",
-      "source_text": "一名其他角色的准备阶段，你可对其使用一张无视距离和防具的【杀】。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/万象/坤/星甘宁.txt",
-          "source_sha256": "4b4cf048697934aaace35af83a3a80d375dcc3e37372d66578e1b54c115ce284",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "PHASE_START_PREPARE",
-        "optional": true,
-        "when": {
-          "op": "AND",
-          "args": [
-            {
-              "op": "NE",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            {
-              "op": "LIVING",
-              "args": [
-                {
-                  "ref": "event.source"
-                }
-              ]
-            },
-            {
-              "op": "HAS_SLASH_IN_HAND",
-              "args": [
-                {
-                  "ref": "owner"
-                }
-              ]
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "SHEQUE"
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "PHASE_START_PREPARE"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "PHASE_START_PREPARE"
-          },
-          "ir_path": [],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/万象/坤/星甘宁.txt",
+     "source_sha256": "4b4cf048697934aaace35af83a3a80d375dcc3e37372d66578e1b54c115ce284",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "MATCH_START",
+      "optional": true,
+      "when": {
+       "op": "JINFAN_PLACE_READY",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "JINFAN_PLACE"
+       }
+      ]
+     },
+     {
+      "stage": "PHASE_START_DISCARD",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "JINFAN_PLACE_READY",
+         "args": [
+          {
+           "ref": "owner"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "JINFAN_PLACE"
+       }
+      ]
+     },
+     {
+      "stage": "PHASE_START_PLAY",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "JINFAN_USE_READY",
+         "args": [
+          {
+           "ref": "owner"
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "JINFAN_USE"
+       }
+      ]
+     },
+     {
+      "stage": "AFTER_CARD_MOVE",
+      "optional": false,
+      "when": {
+       "op": "JINFAN_LEAVE_READY",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "JINFAN_LEAVE_GAIN"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "MATCH_START"
+    },
+    {
+     "event": "PHASE_START_DISCARD"
+    },
+    {
+     "event": "PHASE_START_PLAY"
+    },
+    {
+     "event": "AFTER_CARD_MOVE"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "MATCH_START"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_DISCARD"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_PLAY"
+     },
+     "ir_path": [
+      "listeners",
+      2
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       2,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       2,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B03",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_CARD_MOVE"
+     },
+     "ir_path": [
+      "listeners",
+      3
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       3,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       3,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "myriad.星甘宁.skill_2",
+   "name": "射却",
+   "source_text": "一名其他角色的准备阶段，你可对其使用一张无视距离和防具的【杀】。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/万象/坤/星甘宁.txt",
+     "source_sha256": "4b4cf048697934aaace35af83a3a80d375dcc3e37372d66578e1b54c115ce284",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "PHASE_START_PREPARE",
+    "optional": true,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "NE",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "LIVING",
+       "args": [
+        {
+         "ref": "event.source"
+        }
+       ]
+      },
+      {
+       "op": "HAS_SLASH_IN_HAND",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "SHEQUE"
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_PREPARE"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_PREPARE"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

@@ -1,284 +1,284 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "界限/风界/界魏延",
-  "general_id": "boundary.界魏延",
-  "display_name": "界魏延",
-  "package": "界限",
-  "category": "风界",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 4,
-    "max_hp": 4,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "界限/风界/界魏延",
+ "general_id": "boundary.界魏延",
+ "display_name": "界魏延",
+ "package": "界限",
+ "category": "风界",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "界限",
+   "sub": "风界",
+   "name": "界魏延",
+   "hp": 4,
+   "max": 4,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "界限",
-      "sub": "风界",
-      "name": "界魏延",
-      "hp": 4,
-      "max": 4,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/界限/风界/界魏延.txt",
-    "sha256": "75af5b893cad9932bdce2a2debf92722ead5ad59c8652fa441b7b348e4b81cae",
-    "raw_text": "界魏延\r\n\r\n【狂骨】 锁定技，当你对距离1以内的一名角色造成1点伤害后，你回复1点体力并摸1张牌。\r\n【奇谋】 限定技，出牌阶段，你可以失去任意点体力，然后直到回合结束，你计算与其他角色的距离-X，且你可以多使用X张【杀】（X为你失去的体力值）。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/界限/风界/界魏延.txt",
+  "sha256": "75af5b893cad9932bdce2a2debf92722ead5ad59c8652fa441b7b348e4b81cae",
+  "raw_text": "界魏延\r\n\r\n【狂骨】 锁定技，当你对距离1以内的一名角色造成1点伤害后，你回复1点体力并摸1张牌。\r\n【奇谋】 限定技，出牌阶段，你可以失去任意点体力，然后直到回合结束，你计算与其他角色的距离-X，且你可以多使用X张【杀】（X为你失去的体力值）。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "boundary.界魏延.skill_1",
+   "name": "狂骨",
+   "source_text": "锁定技，当你对距离1以内的一名角色造成1点伤害后，你回复1点体力并摸1张牌。",
+   "evidence": [
     {
-      "skill_id": "boundary.界魏延.skill_1",
-      "name": "狂骨",
-      "source_text": "锁定技，当你对距离1以内的一名角色造成1点伤害后，你回复1点体力并摸1张牌。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/界限/风界/界魏延.txt",
-          "source_sha256": "75af5b893cad9932bdce2a2debf92722ead5ad59c8652fa441b7b348e4b81cae",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "AFTER_DAMAGE",
-        "optional": false,
-        "when": {
-          "op": "AND",
-          "args": [
-            {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            {
-              "op": "DISTANCE_LE",
-              "args": [
-                {
-                  "ref": "owner"
-                },
-                {
-                  "ref": "event.target"
-                },
-                1
-              ]
-            },
-            {
-              "op": "GT",
-              "args": [
-                {
-                  "ref": "event.payload.final_amount"
-                },
-                0
-              ]
-            }
-          ]
-        },
-        "repeat": {
-          "ref": "event.payload.final_amount"
-        },
-        "effects": [
-          {
-            "op": "RECOVER",
-            "target": {
-              "ref": "owner"
-            },
-            "amount": 1
-          },
-          {
-            "op": "DRAW",
-            "player": {
-              "ref": "owner"
-            },
-            "count": 1
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_MANDATORY",
-      "timing": [
-        {
-          "event": "AFTER_DAMAGE"
-        }
-      ],
-      "optional": false,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "AFTER_DAMAGE"
-          },
-          "ir_path": [],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "repeat": [
-              "repeat"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "boundary.界魏延.skill_2",
-      "name": "奇谋",
-      "source_text": "限定技，出牌阶段，你可以失去任意点体力，然后直到回合结束，你计算与其他角色的距离-X，且你可以多使用X张【杀】（X为你失去的体力值）。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/界限/风界/界魏延.txt",
-          "source_sha256": "75af5b893cad9932bdce2a2debf92722ead5ad59c8652fa441b7b348e4b81cae",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "active": true,
-        "limited": true,
-        "limit": 1,
-        "limit_scope": "MATCH",
-        "when": {
-          "op": "GT",
-          "args": [
-            {
-              "op": "HP",
-              "args": [
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            1
-          ]
-        },
-        "effects": [
-          {
-            "op": "QIMOU"
-          }
-        ],
-        "queries": [
-          {
-            "property": "distance",
-            "operation": "ADD",
-            "value": {
-              "op": "QIMOU_DISTANCE",
-              "args": [
-                {
-                  "ref": "owner"
-                }
-              ]
-            }
-          },
-          {
-            "property": "slash_limit",
-            "operation": "ADD",
-            "value": {
-              "op": "MARK",
-              "args": [
-                {
-                  "ref": "owner"
-                },
-                "qimou"
-              ]
-            }
-          }
-        ]
-      },
-      "activation_type": "LIMITED",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        },
-        {
-          "event": "RULE_QUERY"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "LIMITED",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "guards": [
-            "OWNER_ALIVE",
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW"
-          ],
-          "bindings": {
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 1,
-            "scope": "MATCH"
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "distance"
-          },
-          "ir_path": [
-            "queries",
-            0
-          ],
-          "optional": false
-        },
-        {
-          "branch_id": "B02",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "slash_limit"
-          },
-          "ir_path": [
-            "queries",
-            1
-          ],
-          "optional": false
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/界限/风界/界魏延.txt",
+     "source_sha256": "75af5b893cad9932bdce2a2debf92722ead5ad59c8652fa441b7b348e4b81cae",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "AFTER_DAMAGE",
+    "optional": false,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "DISTANCE_LE",
+       "args": [
+        {
+         "ref": "owner"
+        },
+        {
+         "ref": "event.target"
+        },
+        1
+       ]
+      },
+      {
+       "op": "GT",
+       "args": [
+        {
+         "ref": "event.payload.final_amount"
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "repeat": {
+     "ref": "event.payload.final_amount"
+    },
+    "effects": [
+     {
+      "op": "RECOVER",
+      "target": {
+       "ref": "owner"
+      },
+      "amount": 1
+     },
+     {
+      "op": "DRAW",
+      "player": {
+       "ref": "owner"
+      },
+      "count": 1
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_MANDATORY",
+   "timing": [
+    {
+     "event": "AFTER_DAMAGE"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_DAMAGE"
+     },
+     "ir_path": [],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "repeat": [
+       "repeat"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "boundary.界魏延.skill_2",
+   "name": "奇谋",
+   "source_text": "限定技，出牌阶段，你可以失去任意点体力，然后直到回合结束，你计算与其他角色的距离-X，且你可以多使用X张【杀】（X为你失去的体力值）。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/界限/风界/界魏延.txt",
+     "source_sha256": "75af5b893cad9932bdce2a2debf92722ead5ad59c8652fa441b7b348e4b81cae",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "active": true,
+    "limited": true,
+    "limit": 1,
+    "limit_scope": "MATCH",
+    "when": {
+     "op": "GT",
+     "args": [
+      {
+       "op": "HP",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      1
+     ]
+    },
+    "effects": [
+     {
+      "op": "QIMOU"
+     }
+    ],
+    "queries": [
+     {
+      "property": "distance",
+      "operation": "ADD",
+      "value": {
+       "op": "QIMOU_DISTANCE",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      }
+     },
+     {
+      "property": "slash_limit",
+      "operation": "ADD",
+      "value": {
+       "op": "MARK",
+       "args": [
+        {
+         "ref": "owner"
+        },
+        "qimou"
+       ]
+      }
+     }
+    ]
+   },
+   "activation_type": "LIMITED",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "RULE_QUERY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "LIMITED",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW"
+     ],
+     "bindings": {
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "MATCH"
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "distance"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "slash_limit"
+     },
+     "ir_path": [
+      "queries",
+      1
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

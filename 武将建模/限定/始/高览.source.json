@@ -1,287 +1,287 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "限定/始/高览",
-  "general_id": "limited.高览",
-  "display_name": "高览",
-  "package": "限定",
-  "category": "始",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 4,
-    "max_hp": 4,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "限定/始/高览",
+ "general_id": "limited.高览",
+ "display_name": "高览",
+ "package": "限定",
+ "category": "始",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "限定",
+   "sub": "始",
+   "name": "高览",
+   "hp": 4,
+   "max": 4,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "限定",
-      "sub": "始",
-      "name": "高览",
-      "hp": 4,
-      "max": 4,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/限定/始/高览.txt",
-    "sha256": "6557e66a261841661e36469e3981d71ad8a75df76588bdde6695e785578fc9e5",
-    "raw_text": "高览\r\n\r\n【峻攻】 出牌阶段，你可以选择一项：1.弃置X+1张牌；2.流失X+1点体力。（X为你本回合已发动\"峻攻\"的次数）若如此做，视为对一名其他角色使用一张无次数和距离限制的【杀】。若此【杀】造成伤害，则此技能失效，直到回合结束。\r\n【等力】 当你使用【杀】指定其他角色为目标时或当你成为其他角色使用的【杀】的目标时，若你与其体力值相等，则你可以摸一张牌。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/限定/始/高览.txt",
+  "sha256": "6557e66a261841661e36469e3981d71ad8a75df76588bdde6695e785578fc9e5",
+  "raw_text": "高览\r\n\r\n【峻攻】 出牌阶段，你可以选择一项：1.弃置X+1张牌；2.流失X+1点体力。（X为你本回合已发动\"峻攻\"的次数）若如此做，视为对一名其他角色使用一张无次数和距离限制的【杀】。若此【杀】造成伤害，则此技能失效，直到回合结束。\r\n【等力】 当你使用【杀】指定其他角色为目标时或当你成为其他角色使用的【杀】的目标时，若你与其体力值相等，则你可以摸一张牌。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "limited.高览.skill_1",
+   "name": "峻攻",
+   "source_text": "出牌阶段，你可以选择一项：1.弃置X+1张牌；2.流失X+1点体力。（X为你本回合已发动\"峻攻\"的次数）若如此做，视为对一名其他角色使用一张无次数和距离限制的【杀】。若此【杀】造成伤害，则此技能失效，直到回合结束。",
+   "evidence": [
     {
-      "skill_id": "limited.高览.skill_1",
-      "name": "峻攻",
-      "source_text": "出牌阶段，你可以选择一项：1.弃置X+1张牌；2.流失X+1点体力。（X为你本回合已发动\"峻攻\"的次数）若如此做，视为对一名其他角色使用一张无次数和距离限制的【杀】。若此【杀】造成伤害，则此技能失效，直到回合结束。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/限定/始/高览.txt",
-          "source_sha256": "6557e66a261841661e36469e3981d71ad8a75df76588bdde6695e785578fc9e5",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "active": true,
-        "effects": [
-          {
-            "op": "JUNGONG"
-          }
-        ],
-        "listeners": [
-          {
-            "stage": "AFTER_DAMAGE",
-            "optional": false,
-            "when": {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "JUNGONG_HIT"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "ACTIVE",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        },
-        {
-          "event": "AFTER_DAMAGE"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "ACTIVE",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "guards": [
-            "OWNER_ALIVE",
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW"
-          ],
-          "bindings": {
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": null,
-            "scope": null
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "AFTER_DAMAGE"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "limited.高览.skill_2",
-      "name": "等力",
-      "source_text": "当你使用【杀】指定其他角色为目标时或当你成为其他角色使用的【杀】的目标时，若你与其体力值相等，则你可以摸一张牌。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/限定/始/高览.txt",
-          "source_sha256": "6557e66a261841661e36469e3981d71ad8a75df76588bdde6695e785578fc9e5",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "TARGET_CONFIRMED",
-        "optional": true,
-        "when": {
-          "op": "AND",
-          "args": [
-            {
-              "op": "IN",
-              "args": [
-                {
-                  "ref": "event.payload.card_view.name"
-                },
-                [
-                  "杀",
-                  "火杀",
-                  "雷杀"
-                ]
-              ]
-            },
-            {
-              "op": "EQ",
-              "args": [
-                {
-                  "op": "HP",
-                  "args": [
-                    {
-                      "ref": "event.source"
-                    }
-                  ]
-                },
-                {
-                  "op": "HP",
-                  "args": [
-                    {
-                      "ref": "event.target"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "op": "NE",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "event.target"
-                }
-              ]
-            },
-            {
-              "op": "OR",
-              "args": [
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.source"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.target"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "DRAW",
-            "player": {
-              "ref": "owner"
-            },
-            "count": 1
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "TARGET_CONFIRMED"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "TARGET_CONFIRMED"
-          },
-          "ir_path": [],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/限定/始/高览.txt",
+     "source_sha256": "6557e66a261841661e36469e3981d71ad8a75df76588bdde6695e785578fc9e5",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "active": true,
+    "effects": [
+     {
+      "op": "JUNGONG"
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "AFTER_DAMAGE",
+      "optional": false,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "JUNGONG_HIT"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "AFTER_DAMAGE"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW"
+     ],
+     "bindings": {
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": null,
+      "scope": null
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_DAMAGE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "limited.高览.skill_2",
+   "name": "等力",
+   "source_text": "当你使用【杀】指定其他角色为目标时或当你成为其他角色使用的【杀】的目标时，若你与其体力值相等，则你可以摸一张牌。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/限定/始/高览.txt",
+     "source_sha256": "6557e66a261841661e36469e3981d71ad8a75df76588bdde6695e785578fc9e5",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "TARGET_CONFIRMED",
+    "optional": true,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "IN",
+       "args": [
+        {
+         "ref": "event.payload.card_view.name"
+        },
+        [
+         "杀",
+         "火杀",
+         "雷杀"
+        ]
+       ]
+      },
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "op": "HP",
+         "args": [
+          {
+           "ref": "event.source"
+          }
+         ]
+        },
+        {
+         "op": "HP",
+         "args": [
+          {
+           "ref": "event.target"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "op": "NE",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "event.target"
+        }
+       ]
+      },
+      {
+       "op": "OR",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.target"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "DRAW",
+      "player": {
+       "ref": "owner"
+      },
+      "count": 1
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "TARGET_CONFIRMED"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "TARGET_CONFIRMED"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

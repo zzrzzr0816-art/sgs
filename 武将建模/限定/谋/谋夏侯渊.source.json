@@ -1,246 +1,246 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "限定/谋/谋夏侯渊",
-  "general_id": "limited.谋夏侯渊",
-  "display_name": "谋夏侯渊",
-  "package": "限定",
-  "category": "谋",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 4,
-    "max_hp": 4,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "限定/谋/谋夏侯渊",
+ "general_id": "limited.谋夏侯渊",
+ "display_name": "谋夏侯渊",
+ "package": "限定",
+ "category": "谋",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "限定",
+   "sub": "谋",
+   "name": "谋夏侯渊",
+   "hp": 4,
+   "max": 4,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "限定",
-      "sub": "谋",
-      "name": "谋夏侯渊",
-      "hp": 4,
-      "max": 4,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/限定/谋/谋夏侯渊.txt",
-    "sha256": "8e440dbd93405cf1a5c51c355b736ca37919f2d29716434895c8540ab79ccc7f",
-    "raw_text": "谋夏侯渊\r\n\r\n【神速】 回合开始时，你可选择任意项：1.跳过判定阶段和摸牌阶段；2.跳过摸牌阶段和出牌阶段；3.跳过出牌阶段和弃牌阶段。你每以此法选择一项，便视为使用一张无距离限制的【杀】。若你跳过了出牌阶段，对应的【杀】不可响应。若你选择跳过的阶段有所重复，你翻面。\r\n【整辎】 回合结束时，若你本回合造成的伤害大于等于X点（X为你的体力值），你可以回复1点体力并复原武将牌。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/限定/谋/谋夏侯渊.txt",
+  "sha256": "8e440dbd93405cf1a5c51c355b736ca37919f2d29716434895c8540ab79ccc7f",
+  "raw_text": "谋夏侯渊\r\n\r\n【神速】 回合开始时，你可选择任意项：1.跳过判定阶段和摸牌阶段；2.跳过摸牌阶段和出牌阶段；3.跳过出牌阶段和弃牌阶段。你每以此法选择一项，便视为使用一张无距离限制的【杀】。若你跳过了出牌阶段，对应的【杀】不可响应。若你选择跳过的阶段有所重复，你翻面。\r\n【整辎】 回合结束时，若你本回合造成的伤害大于等于X点（X为你的体力值），你可以回复1点体力并复原武将牌。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "limited.谋夏侯渊.skill_1",
+   "name": "神速",
+   "source_text": "回合开始时，你可选择任意项：1.跳过判定阶段和摸牌阶段；2.跳过摸牌阶段和出牌阶段；3.跳过出牌阶段和弃牌阶段。你每以此法选择一项，便视为使用一张无距离限制的【杀】。若你跳过了出牌阶段，对应的【杀】不可响应。若你选择跳过的阶段有所重复，你翻面。",
+   "evidence": [
     {
-      "skill_id": "limited.谋夏侯渊.skill_1",
-      "name": "神速",
-      "source_text": "回合开始时，你可选择任意项：1.跳过判定阶段和摸牌阶段；2.跳过摸牌阶段和出牌阶段；3.跳过出牌阶段和弃牌阶段。你每以此法选择一项，便视为使用一张无距离限制的【杀】。若你跳过了出牌阶段，对应的【杀】不可响应。若你选择跳过的阶段有所重复，你翻面。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/限定/谋/谋夏侯渊.txt",
-          "source_sha256": "8e440dbd93405cf1a5c51c355b736ca37919f2d29716434895c8540ab79ccc7f",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "TURN_START",
-        "optional": true,
-        "when": {
-          "op": "EQ",
-          "args": [
-            {
-              "ref": "event.source"
-            },
-            {
-              "ref": "owner"
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "SHENSU"
-          }
-        ],
-        "listeners": [
-          {
-            "stage": "CARD_USE_END",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.payload.card_view.source_skill"
-                },
-                "limited.xiahouyuan.shensu"
-              ]
-            },
-            "effects": [
-              {
-                "op": "SHENSU_CONTINUE"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "TURN_START"
-        },
-        {
-          "event": "CARD_USE_END"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "TURN_START"
-          },
-          "ir_path": [],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "CARD_USE_END"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "limited.谋夏侯渊.skill_2",
-      "name": "整辎",
-      "source_text": "回合结束时，若你本回合造成的伤害大于等于X点（X为你的体力值），你可以回复1点体力并复原武将牌。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/限定/谋/谋夏侯渊.txt",
-          "source_sha256": "8e440dbd93405cf1a5c51c355b736ca37919f2d29716434895c8540ab79ccc7f",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "TURN_END",
-        "optional": true,
-        "when": {
-          "op": "AND",
-          "args": [
-            {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            {
-              "op": "GE",
-              "args": [
-                {
-                  "op": "TURN_DAMAGE_DEALT",
-                  "args": [
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "HP",
-                  "args": [
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "ZHENGZI"
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "TURN_END"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "TURN_END"
-          },
-          "ir_path": [],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/限定/谋/谋夏侯渊.txt",
+     "source_sha256": "8e440dbd93405cf1a5c51c355b736ca37919f2d29716434895c8540ab79ccc7f",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "TURN_START",
+    "optional": true,
+    "when": {
+     "op": "EQ",
+     "args": [
+      {
+       "ref": "event.source"
+      },
+      {
+       "ref": "owner"
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "SHENSU"
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "CARD_USE_END",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.payload.card_view.source_skill"
+        },
+        "limited.xiahouyuan.shensu"
+       ]
+      },
+      "effects": [
+       {
+        "op": "SHENSU_CONTINUE"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "TURN_START"
+    },
+    {
+     "event": "CARD_USE_END"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "TURN_START"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CARD_USE_END"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "limited.谋夏侯渊.skill_2",
+   "name": "整辎",
+   "source_text": "回合结束时，若你本回合造成的伤害大于等于X点（X为你的体力值），你可以回复1点体力并复原武将牌。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/限定/谋/谋夏侯渊.txt",
+     "source_sha256": "8e440dbd93405cf1a5c51c355b736ca37919f2d29716434895c8540ab79ccc7f",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "TURN_END",
+    "optional": true,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "GE",
+       "args": [
+        {
+         "op": "TURN_DAMAGE_DEALT",
+         "args": [
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "HP",
+         "args": [
+          {
+           "ref": "owner"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "ZHENGZI"
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "TURN_END"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "TURN_END"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

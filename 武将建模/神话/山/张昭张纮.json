@@ -1,11 +1,242 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "神话/山/张昭张纮",
-  "general_id": "myth.张昭张纮",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"myth.张昭张纮.skill_1","name":"直谏","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"}],"optional":true,"priority":0,"executable_ir":{"active":true,"cards":{"zones":["HAND"],"min":1,"max":1,"categories":["武器","防具","坐骑（-1）","坐骑（+1）"]},"target":{"other":true},"effects":[{"op":"ZHIJIAN_PLACE","target":{"ref":"args.target"}},{"op":"DRAW","player":{"ref":"owner"},"count":2}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW","SELECTED_TARGETS_LIVING"],"bindings":{"cards":["cards"],"target":["target"],"effects":["effects"]},"usage_limit":{"count":null,"scope":null}}],"resolution_links":[],"rule_notes":["材料必须是自己手牌中的装备牌，不能使用装备区里的牌。","目标对应装备栏必须为空；源文未写“不得替换原装备”，按“置入装备区”的字面含义实现为不替换，因此已有同类装备的角色不是合法目标。","置入后立即摸两张牌；置入过程按装备进入流程触发相关时机。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"ACTIVE_SELECTION","selector":{"zones":["HAND"],"min":1,"max":1,"categories":["武器","防具","坐骑（-1）","坐骑（+1）"]},"mandatory":true,"ir_path":["cards"]},{"role":"SKILL_MATERIAL","selector":{"categories":["武器","防具","坐骑（-1）","坐骑（+1）"],"zones":["HAND"]},"ir_path":["effects"],"mandatory":false,"conditions":["OWN_HAND_EQUIPMENT_ONLY","RECIPIENT_SLOT_MUST_BE_EMPTY","NEVER_REPLACES_EXISTING_EQUIPMENT"]}]}},
-    {"skill_id":"myth.张昭张纮.skill_2","name":"固政","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PHASE_END_DISCARD"}],"optional":true,"priority":0,"executable_ir":{"stage":"PHASE_END_DISCARD","optional":true,"when":{"op":"AND","args":[{"op":"NE","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"GT","args":[{"op":"COUNT","args":[{"op":"DISCARD_PHASE_CARDS","args":[{"ref":"event.source"},null]}]},0]}]},"effects":[{"op":"GUZHENG_RETURN"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_END_DISCARD"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"rule_notes":["只在该角色弃牌阶段结束时触发，且该阶段必须真的弃置过牌。","返还的必须是该阶段弃置的手牌；其余该阶段弃置的牌（含装备）归张昭张纮。","可以放弃发动；放弃时所有弃置牌保持原状。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "神话/山/张昭张纮",
+ "general_id": "myth.张昭张纮",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "myth.张昭张纮.skill_1",
+   "name": "直谏",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "active": true,
+    "cards": {
+     "zones": [
+      "HAND"
+     ],
+     "min": 1,
+     "max": 1,
+     "categories": [
+      "武器",
+      "防具",
+      "坐骑（-1）",
+      "坐骑（+1）"
+     ]
+    },
+    "target": {
+     "other": true
+    },
+    "effects": [
+     {
+      "op": "ZHIJIAN_PLACE",
+      "target": {
+       "ref": "args.target"
+      }
+     },
+     {
+      "op": "DRAW",
+      "player": {
+       "ref": "owner"
+      },
+      "count": 2
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "SELECTED_TARGETS_LIVING"
+     ],
+     "bindings": {
+      "cards": [
+       "cards"
+      ],
+      "target": [
+       "target"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": null,
+      "scope": null
+     }
+    }
+   ],
+   "resolution_links": [],
+   "rule_notes": [
+    "材料必须是自己手牌中的装备牌，不能使用装备区里的牌。",
+    "目标对应装备栏必须为空；源文未写“不得替换原装备”，按“置入装备区”的字面含义实现为不替换，因此已有同类装备的角色不是合法目标。",
+    "置入后立即摸两张牌；置入过程按装备进入流程触发相关时机。"
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "ACTIVE_SELECTION",
+      "selector": {
+       "zones": [
+        "HAND"
+       ],
+       "min": 1,
+       "max": 1,
+       "categories": [
+        "武器",
+        "防具",
+        "坐骑（-1）",
+        "坐骑（+1）"
+       ]
+      },
+      "mandatory": true,
+      "ir_path": [
+       "cards"
+      ]
+     },
+     {
+      "role": "SKILL_MATERIAL",
+      "selector": {
+       "categories": [
+        "武器",
+        "防具",
+        "坐骑（-1）",
+        "坐骑（+1）"
+       ],
+       "zones": [
+        "HAND"
+       ]
+      },
+      "ir_path": [
+       "effects"
+      ],
+      "mandatory": false,
+      "conditions": [
+       "OWN_HAND_EQUIPMENT_ONLY",
+       "RECIPIENT_SLOT_MUST_BE_EMPTY",
+       "NEVER_REPLACES_EXISTING_EQUIPMENT"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "myth.张昭张纮.skill_2",
+   "name": "固政",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_END_DISCARD"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "PHASE_END_DISCARD",
+    "optional": true,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "NE",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "GT",
+       "args": [
+        {
+         "op": "COUNT",
+         "args": [
+          {
+           "op": "DISCARD_PHASE_CARDS",
+           "args": [
+            {
+             "ref": "event.source"
+            },
+            null
+           ]
+          }
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "GUZHENG_RETURN"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_END_DISCARD"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "rule_notes": [
+    "只在该角色弃牌阶段结束时触发，且该阶段必须真的弃置过牌。",
+    "返还的必须是该阶段弃置的手牌；其余该阶段弃置的牌（含装备）归张昭张纮。",
+    "可以放弃发动；放弃时所有弃置牌保持原状。"
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

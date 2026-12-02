@@ -1,11 +1,281 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "极/权/极曹丕",
-  "general_id": "ji.曹丕",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"ji.曹丕.skill_1","name":"朝威","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"}],"optional":true,"priority":0,"executable_ir":{"active":true,"limit":1,"limit_scope":"PHASE","requires_hand":true,"target":{"other":true,"min":1,"max":3,"requires_hand":true},"zhulu":{"selection":"TARGETS","min":1,"max":3},"effects":[{"op":"DRAW","player":{"ref":"owner"},"count":1},{"op":"ZHULU_CONTEST","participants":"OWNER_AND_TARGETS"},{"op":"ZHULU_WINNER_SLASH_CHARGE","count":3},{"op":"ZHULU_PUNISH_NONWINNERS","amount":1},{"op":"ZHULU_CLEANUP"}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW","SELECTED_TARGETS_LIVING"],"bindings":{"target":["target"],"requires_hand":["requires_hand"],"effects":["effects"]},"usage_limit":{"count":1,"scope":"PHASE"}}],"resolution_links":[{"ir_path":["effects",1],"flow":"COMMITTED_CONTEST"},{"ir_path":["effects",3],"flow":"SEATED_EFFECT_LOOP"}],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"ACTIVE_PRECONDITION","selector":{"zones":["HAND"],"min":1},"mandatory":true,"ir_path":["requires_hand"]},{"role":"PINDIAN_MATERIAL","selector":{"owner":"EACH_PARTICIPANT","zones":["HAND"],"count":1},"ir_path":["effects",1],"mandatory":false,"resource_direction":"EACH_PARTICIPANT_SUBMITS_OWN_HAND_CARD","conditions":["LEGAL_PINDIAN_PARTICIPANT","UNIQUE_MAX_EFFECTIVE_RANK_WINS","TWO_OR_MORE_PARTICIPANTS"]}]}},
-    {"skill_id":"ji.曹丕.skill_2","name":"恩赦","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PINDIAN_MODIFY"},{"event":"DAMAGE_CAUSING"}],"optional":true,"priority":0,"executable_ir":{"initial_state":{"enshe_obtained_from":[]},"listeners":[{"stage":"PINDIAN_MODIFY","optional":false,"when":{"op":"ZHULU_OWNER_PARTICIPANT"},"effects":[{"op":"ENSHE_RANK_BONUS"}]},{"stage":"DAMAGE_CAUSING","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"ENSHE_AVAILABLE"}]},"effects":[{"op":"ENSHE_PREVENT_GAIN"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"PINDIAN_MODIFY"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"DAMAGE_CAUSING"},"ir_path":["listeners",1],"optional":true,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "极/权/极曹丕",
+ "general_id": "ji.曹丕",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "ji.曹丕.skill_1",
+   "name": "朝威",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "active": true,
+    "limit": 1,
+    "limit_scope": "PHASE",
+    "requires_hand": true,
+    "target": {
+     "other": true,
+     "min": 1,
+     "max": 3,
+     "requires_hand": true
+    },
+    "zhulu": {
+     "selection": "TARGETS",
+     "min": 1,
+     "max": 3
+    },
+    "effects": [
+     {
+      "op": "DRAW",
+      "player": {
+       "ref": "owner"
+      },
+      "count": 1
+     },
+     {
+      "op": "ZHULU_CONTEST",
+      "participants": "OWNER_AND_TARGETS"
+     },
+     {
+      "op": "ZHULU_WINNER_SLASH_CHARGE",
+      "count": 3
+     },
+     {
+      "op": "ZHULU_PUNISH_NONWINNERS",
+      "amount": 1
+     },
+     {
+      "op": "ZHULU_CLEANUP"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "SELECTED_TARGETS_LIVING"
+     ],
+     "bindings": {
+      "target": [
+       "target"
+      ],
+      "requires_hand": [
+       "requires_hand"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "PHASE"
+     }
+    }
+   ],
+   "resolution_links": [
+    {
+     "ir_path": [
+      "effects",
+      1
+     ],
+     "flow": "COMMITTED_CONTEST"
+    },
+    {
+     "ir_path": [
+      "effects",
+      3
+     ],
+     "flow": "SEATED_EFFECT_LOOP"
+    }
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "ACTIVE_PRECONDITION",
+      "selector": {
+       "zones": [
+        "HAND"
+       ],
+       "min": 1
+      },
+      "mandatory": true,
+      "ir_path": [
+       "requires_hand"
+      ]
+     },
+     {
+      "role": "PINDIAN_MATERIAL",
+      "selector": {
+       "owner": "EACH_PARTICIPANT",
+       "zones": [
+        "HAND"
+       ],
+       "count": 1
+      },
+      "ir_path": [
+       "effects",
+       1
+      ],
+      "mandatory": false,
+      "resource_direction": "EACH_PARTICIPANT_SUBMITS_OWN_HAND_CARD",
+      "conditions": [
+       "LEGAL_PINDIAN_PARTICIPANT",
+       "UNIQUE_MAX_EFFECTIVE_RANK_WINS",
+       "TWO_OR_MORE_PARTICIPANTS"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "ji.曹丕.skill_2",
+   "name": "恩赦",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PINDIAN_MODIFY"
+    },
+    {
+     "event": "DAMAGE_CAUSING"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "initial_state": {
+     "enshe_obtained_from": []
+    },
+    "listeners": [
+     {
+      "stage": "PINDIAN_MODIFY",
+      "optional": false,
+      "when": {
+       "op": "ZHULU_OWNER_PARTICIPANT"
+      },
+      "effects": [
+       {
+        "op": "ENSHE_RANK_BONUS"
+       }
+      ]
+     },
+     {
+      "stage": "DAMAGE_CAUSING",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "ENSHE_AVAILABLE"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "ENSHE_PREVENT_GAIN"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "PINDIAN_MODIFY"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "DAMAGE_CAUSING"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

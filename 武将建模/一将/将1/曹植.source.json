@@ -1,211 +1,211 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "一将/将1/曹植",
-  "general_id": "annual.曹植",
-  "display_name": "曹植",
-  "package": "一将",
-  "category": "将1",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "一将/将1/曹植",
+ "general_id": "annual.曹植",
+ "display_name": "曹植",
+ "package": "一将",
+ "category": "将1",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "一将",
+   "sub": "将1",
+   "name": "曹植",
+   "hp": 3,
+   "max": 3,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "一将",
-      "sub": "将1",
-      "name": "曹植",
-      "hp": 3,
-      "max": 3,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/一将/将1/曹植.txt",
-    "sha256": "5bc407d04e516a6d26e4a4b50d6362b9739c34ec037630d8abe69fbcb09b14b9",
-    "raw_text": "曹植\r\n\r\n【落英】 当其他角色的梅花牌因弃置或判定而进入弃牌堆时，你可以获得之；你以此法获得的梅花牌不计入手牌数。\r\n【酒诗】 当你需要使用【酒】时，你可以弃置一张梅花手牌，视为使用一张【酒】。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/一将/将1/曹植.txt",
+  "sha256": "5bc407d04e516a6d26e4a4b50d6362b9739c34ec037630d8abe69fbcb09b14b9",
+  "raw_text": "曹植\r\n\r\n【落英】 当其他角色的梅花牌因弃置或判定而进入弃牌堆时，你可以获得之；你以此法获得的梅花牌不计入手牌数。\r\n【酒诗】 当你需要使用【酒】时，你可以弃置一张梅花手牌，视为使用一张【酒】。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "annual.曹植.skill_1",
+   "name": "落英",
+   "source_text": "当其他角色的梅花牌因弃置或判定而进入弃牌堆时，你可以获得之；你以此法获得的梅花牌不计入手牌数。",
+   "evidence": [
     {
-      "skill_id": "annual.曹植.skill_1",
-      "name": "落英",
-      "source_text": "当其他角色的梅花牌因弃置或判定而进入弃牌堆时，你可以获得之；你以此法获得的梅花牌不计入手牌数。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/一将/将1/曹植.txt",
-          "source_sha256": "5bc407d04e516a6d26e4a4b50d6362b9739c34ec037630d8abe69fbcb09b14b9",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "listeners": [
-          {
-            "stage": "AFTER_CARD_MOVE",
-            "optional": true,
-            "when": {
-              "op": "LUOYING_READY",
-              "args": [
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "LUOYING"
-              }
-            ]
-          }
-        ],
-        "queries": [
-          {
-            "property": "hand_limit_exempt_cards",
-            "value": {
-              "op": "LUOYING_EXEMPT",
-              "args": [
-                {
-                  "ref": "owner"
-                },
-                "annual.caozhi.luoying"
-              ]
-            }
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "RULE_QUERY"
-        },
-        {
-          "event": "AFTER_CARD_MOVE"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "AFTER_CARD_MOVE"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "hand_limit_exempt_cards"
-          },
-          "ir_path": [
-            "queries",
-            0
-          ],
-          "optional": false
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "annual.曹植.skill_2",
-      "name": "酒诗",
-      "source_text": "当你需要使用【酒】时，你可以弃置一张梅花手牌，视为使用一张【酒】。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/一将/将1/曹植.txt",
-          "source_sha256": "5bc407d04e516a6d26e4a4b50d6362b9739c34ec037630d8abe69fbcb09b14b9",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "conversion": {
-          "zones": [
-            "HAND"
-          ],
-          "count": 1,
-          "suit": "club",
-          "outputs": [
-            "酒"
-          ],
-          "attribute_policy": {
-            "suit_policy": "NONE",
-            "rank_policy": "UNRESOLVED",
-            "color_policy": "MATERIAL_COLOR_AGREEMENT"
-          }
-        }
-      },
-      "activation_type": "TRANSFORMATION",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRANSFORMATION",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [
-            "conversion"
-          ],
-          "optional": true,
-          "outputs": [
-            "酒"
-          ],
-          "guards": [
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW",
-            "NORMAL_CARD_USE_VALIDATION"
-          ]
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/一将/将1/曹植.txt",
+     "source_sha256": "5bc407d04e516a6d26e4a4b50d6362b9739c34ec037630d8abe69fbcb09b14b9",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "AFTER_CARD_MOVE",
+      "optional": true,
+      "when": {
+       "op": "LUOYING_READY",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "LUOYING"
+       }
+      ]
+     }
+    ],
+    "queries": [
+     {
+      "property": "hand_limit_exempt_cards",
+      "value": {
+       "op": "LUOYING_EXEMPT",
+       "args": [
+        {
+         "ref": "owner"
+        },
+        "annual.caozhi.luoying"
+       ]
+      }
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "RULE_QUERY"
+    },
+    {
+     "event": "AFTER_CARD_MOVE"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "AFTER_CARD_MOVE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "hand_limit_exempt_cards"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "annual.曹植.skill_2",
+   "name": "酒诗",
+   "source_text": "当你需要使用【酒】时，你可以弃置一张梅花手牌，视为使用一张【酒】。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/一将/将1/曹植.txt",
+     "source_sha256": "5bc407d04e516a6d26e4a4b50d6362b9739c34ec037630d8abe69fbcb09b14b9",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "conversion": {
+     "zones": [
+      "HAND"
+     ],
+     "count": 1,
+     "suit": "club",
+     "outputs": [
+      "酒"
+     ],
+     "attribute_policy": {
+      "suit_policy": "NONE",
+      "rank_policy": "UNRESOLVED",
+      "color_policy": "MATERIAL_COLOR_AGREEMENT"
+     }
+    }
+   },
+   "activation_type": "TRANSFORMATION",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRANSFORMATION",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [
+      "conversion"
+     ],
+     "optional": true,
+     "outputs": [
+      "酒"
+     ],
+     "guards": [
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "NORMAL_CARD_USE_VALIDATION"
+     ]
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

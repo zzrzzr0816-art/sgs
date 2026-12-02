@@ -1,11 +1,285 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "限定/谋/谋夏侯氏",
-  "general_id": "limited.谋夏侯氏",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"limited.谋夏侯氏.skill_1","name":"燕语","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},{"event":"PHASE_END_PLAY"}],"optional":true,"priority":0,"executable_ir":{"active":true,"limit":2,"limit_scope":"PHASE","cards":{"zones":["HAND"],"min":1,"max":1,"names":["杀","火杀","雷杀"]},"costs":[{"op":"DISCARD_SELECTED"}],"effects":[{"op":"DRAW","player":{"ref":"owner"},"count":1},{"op":"COUNTER_ADD","counter":"yanyu","scope":"PHASE","value":1}],"listeners":[{"stage":"PHASE_END_PLAY","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"GT","args":[{"op":"YANYU_COUNT","args":[{"ref":"owner"},"limited.xiahoushi.yanyu"]},0]}]},"effects":[{"op":"YANYU_END"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW"],"bindings":{"cards":["cards"],"costs":["costs"],"effects":["effects"]},"usage_limit":{"count":2,"scope":"PHASE"}},{"branch_id":"B01","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_END_PLAY"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"ACTIVE_SELECTION","selector":{"zones":["HAND"],"min":1,"max":1,"names":["杀","火杀","雷杀"]},"mandatory":true,"ir_path":["cards"]}]}},
-    {"skill_id":"limited.谋夏侯氏.skill_2","name":"樵拾","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_MANDATORY","timing":[{"event":"AFTER_DAMAGE"}],"optional":false,"priority":0,"executable_ir":{"stage":"AFTER_DAMAGE","optional":false,"limit":1,"limit_scope":"TURN","when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},{"op":"NE","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"LIVING","args":[{"ref":"event.source"}]}]},"effects":[{"op":"QIAOSHI"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"AFTER_DAMAGE"},"ir_path":[],"optional":false,"bindings":{"when":["when"],"effects":["effects"]},"usage_limit":{"count":1,"scope":"TURN","increment":"ON_ACCEPTED_ACTIVATION"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "限定/谋/谋夏侯氏",
+ "general_id": "limited.谋夏侯氏",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "female",
+  "faction": null,
+  "gender_evidence": "curated_roster"
+ },
+ "skills": [
+  {
+   "skill_id": "limited.谋夏侯氏.skill_1",
+   "name": "燕语",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "PHASE_END_PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "active": true,
+    "limit": 2,
+    "limit_scope": "PHASE",
+    "cards": {
+     "zones": [
+      "HAND"
+     ],
+     "min": 1,
+     "max": 1,
+     "names": [
+      "杀",
+      "火杀",
+      "雷杀"
+     ]
+    },
+    "costs": [
+     {
+      "op": "DISCARD_SELECTED"
+     }
+    ],
+    "effects": [
+     {
+      "op": "DRAW",
+      "player": {
+       "ref": "owner"
+      },
+      "count": 1
+     },
+     {
+      "op": "COUNTER_ADD",
+      "counter": "yanyu",
+      "scope": "PHASE",
+      "value": 1
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "PHASE_END_PLAY",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "GT",
+         "args": [
+          {
+           "op": "YANYU_COUNT",
+           "args": [
+            {
+             "ref": "owner"
+            },
+            "limited.xiahoushi.yanyu"
+           ]
+          },
+          0
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "YANYU_END"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW"
+     ],
+     "bindings": {
+      "cards": [
+       "cards"
+      ],
+      "costs": [
+       "costs"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 2,
+      "scope": "PHASE"
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_END_PLAY"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "ACTIVE_SELECTION",
+      "selector": {
+       "zones": [
+        "HAND"
+       ],
+       "min": 1,
+       "max": 1,
+       "names": [
+        "杀",
+        "火杀",
+        "雷杀"
+       ]
+      },
+      "mandatory": true,
+      "ir_path": [
+       "cards"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "limited.谋夏侯氏.skill_2",
+   "name": "樵拾",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_MANDATORY",
+   "timing": [
+    {
+     "event": "AFTER_DAMAGE"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "AFTER_DAMAGE",
+    "optional": false,
+    "limit": 1,
+    "limit_scope": "TURN",
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.target"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "NE",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "LIVING",
+       "args": [
+        {
+         "ref": "event.source"
+        }
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "QIAOSHI"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_DAMAGE"
+     },
+     "ir_path": [],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "TURN",
+      "increment": "ON_ACCEPTED_ACTIVATION"
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

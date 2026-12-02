@@ -1,360 +1,360 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "极/权/极何太后",
-  "general_id": "ji.何太后",
-  "display_name": "极何太后",
-  "package": "极",
-  "category": "权",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "覆胤",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "极/权/极何太后",
+ "general_id": "ji.何太后",
+ "display_name": "极何太后",
+ "package": "极",
+ "category": "权",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "覆胤",
+  "gender": "female",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "极",
+   "sub": "权",
+   "name": "极何太后",
+   "hp": 3,
+   "max": 3,
+   "armor": 0,
+   "marks": "覆胤",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "极",
-      "sub": "权",
-      "name": "极何太后",
-      "hp": 3,
-      "max": 3,
-      "armor": 0,
-      "marks": "覆胤",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/极/权/极何太后.txt",
-    "sha256": "1300644543e561c5b14da2f53d7c1b3dd3ce78d3806aaa64b1f46c43867be0b7",
-    "raw_text": "极何太后\n\n【覆胤】 游戏开始时，你可令一名其他角色获得“覆胤”标记。拥有“覆胤”标记的角色跳过其每回合的首个摸牌阶段。你的摸牌阶段，多摸三张牌，若场上有“覆胤”标记，你从这些牌中交给拥有此标记的角色X张牌（X为其本轮摸牌阶段基础摸牌数）。\n【强忌】 每回合限两次，一名其他角色于其回合外获得手牌后，你可猜测其手牌中牌最多的一种花色，若你猜对，对其造成1点伤害。\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/极/权/极何太后.txt",
+  "sha256": "1300644543e561c5b14da2f53d7c1b3dd3ce78d3806aaa64b1f46c43867be0b7",
+  "raw_text": "极何太后\n\n【覆胤】 游戏开始时，你可令一名其他角色获得“覆胤”标记。拥有“覆胤”标记的角色跳过其每回合的首个摸牌阶段。你的摸牌阶段，多摸三张牌，若场上有“覆胤”标记，你从这些牌中交给拥有此标记的角色X张牌（X为其本轮摸牌阶段基础摸牌数）。\n【强忌】 每回合限两次，一名其他角色于其回合外获得手牌后，你可猜测其手牌中牌最多的一种花色，若你猜对，对其造成1点伤害。\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "ji.何太后.skill_1",
+   "name": "覆胤",
+   "source_text": "游戏开始时，你可令一名其他角色获得“覆胤”标记。拥有“覆胤”标记的角色跳过其每回合的首个摸牌阶段。你的摸牌阶段，多摸三张牌，若场上有“覆胤”标记，你从这些牌中交给拥有此标记的角色X张牌（X为其本轮摸牌阶段基础摸牌数）。",
+   "evidence": [
     {
-      "skill_id": "ji.何太后.skill_1",
-      "name": "覆胤",
-      "source_text": "游戏开始时，你可令一名其他角色获得“覆胤”标记。拥有“覆胤”标记的角色跳过其每回合的首个摸牌阶段。你的摸牌阶段，多摸三张牌，若场上有“覆胤”标记，你从这些牌中交给拥有此标记的角色X张牌（X为其本轮摸牌阶段基础摸牌数）。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/极/权/极何太后.txt",
-          "source_sha256": "c660aa780f0c9ca959ef8c1428f0c27e479af1085762cbb27555f517a19a3f94",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "listeners": [
-          {
-            "stage": "MATCH_START",
-            "optional": true,
-            "when": true,
-            "choice_target": {
-              "other": true
-            },
-            "effects": [
-              {
-                "op": "SUPPORT_SET_RECIPIENT",
-                "mark": "覆胤"
-              }
-            ]
-          },
-          {
-            "stage": "PHASE_START_DRAW",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "SUPPORT_FIRST_MARKED_DRAW",
-              "args": [
-                "覆胤"
-              ]
-            },
-            "effects": [
-              {
-                "op": "SUPPORT_SKIP_CURRENT_DRAW"
-              }
-            ]
-          },
-          {
-            "stage": "DRAW_MODIFY",
-            "optional": false,
-            "when": {
-              "op": "SUPPORT_OWNER_PHASE_DRAW",
-              "args": []
-            },
-            "effects": [
-              {
-                "op": "EVENT_ADD",
-                "field": "count",
-                "value": 3
-              }
-            ]
-          },
-          {
-            "stage": "DRAW_END",
-            "optional": false,
-            "when": {
-              "op": "SUPPORT_OWNER_PHASE_DRAW",
-              "args": []
-            },
-            "effects": [
-              {
-                "op": "SUPPORT_GIVE_NEW_DRAWN",
-                "mark": "覆胤",
-                "count_from": "RECIPIENT_BASE_DRAW"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "MATCH_START"
-        },
-        {
-          "event": "PHASE_START_DRAW"
-        },
-        {
-          "event": "DRAW_MODIFY"
-        },
-        {
-          "event": "DRAW_END"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "mechanism_candidates": [
-        "card_move"
-      ],
-      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
-      "required_ir_fields": [
-        "activation",
-        "triggers",
-        "conditions",
-        "costs",
-        "targets",
-        "effects",
-        "usage_limits",
-        "duration",
-        "branches",
-        "choice_windows"
-      ],
-      "open_questions": [
-        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
-      ],
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "MATCH_START"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "choice_target": [
-              "listeners",
-              0,
-              "choice_target"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "PHASE_START_DRAW"
-          },
-          "ir_path": [
-            "listeners",
-            1
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              1,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              1,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B02",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "DRAW_MODIFY"
-          },
-          "ir_path": [
-            "listeners",
-            2
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              2,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              2,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B03",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "DRAW_END"
-          },
-          "ir_path": [
-            "listeners",
-            3
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              3,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              3,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": [
-        {
-          "ir_path": [
-            "listeners",
-            3,
-            "effects",
-            0
-          ],
-          "flow": "NEW_DRAW_TRANSFER"
-        }
-      ]
-    },
-    {
-      "skill_id": "ji.何太后.skill_2",
-      "name": "强忌",
-      "source_text": "每回合限两次，一名其他角色于其回合外获得手牌后，你可猜测其手牌中牌最多的一种花色，若你猜对，对其造成1点伤害。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/极/权/极何太后.txt",
-          "source_sha256": "c660aa780f0c9ca959ef8c1428f0c27e479af1085762cbb27555f517a19a3f94",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "AFTER_CARD_MOVE",
-        "optional": true,
-        "limit": 2,
-        "limit_scope": "TURN",
-        "when": {
-          "op": "SUPPORT_OUTSIDE_TURN_GAIN_OTHER",
-          "args": []
-        },
-        "effects": [
-          {
-            "op": "SUPPORT_GUESS_MAX_SUIT",
-            "damage": 1
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "AFTER_CARD_MOVE"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "mechanism_candidates": [
-        "card_property",
-        "card_move",
-        "damage"
-      ],
-      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
-      "required_ir_fields": [
-        "activation",
-        "triggers",
-        "conditions",
-        "costs",
-        "targets",
-        "effects",
-        "usage_limits",
-        "duration",
-        "branches",
-        "choice_windows"
-      ],
-      "open_questions": [
-        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
-      ],
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "AFTER_CARD_MOVE"
-          },
-          "ir_path": [],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 2,
-            "scope": "TURN",
-            "increment": "ON_ACCEPTED_ACTIVATION"
-          }
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/极/权/极何太后.txt",
+     "source_sha256": "c660aa780f0c9ca959ef8c1428f0c27e479af1085762cbb27555f517a19a3f94",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "MATCH_START",
+      "optional": true,
+      "when": true,
+      "choice_target": {
+       "other": true
+      },
+      "effects": [
+       {
+        "op": "SUPPORT_SET_RECIPIENT",
+        "mark": "覆胤"
+       }
+      ]
+     },
+     {
+      "stage": "PHASE_START_DRAW",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "SUPPORT_FIRST_MARKED_DRAW",
+       "args": [
+        "覆胤"
+       ]
+      },
+      "effects": [
+       {
+        "op": "SUPPORT_SKIP_CURRENT_DRAW"
+       }
+      ]
+     },
+     {
+      "stage": "DRAW_MODIFY",
+      "optional": false,
+      "when": {
+       "op": "SUPPORT_OWNER_PHASE_DRAW",
+       "args": []
+      },
+      "effects": [
+       {
+        "op": "EVENT_ADD",
+        "field": "count",
+        "value": 3
+       }
+      ]
+     },
+     {
+      "stage": "DRAW_END",
+      "optional": false,
+      "when": {
+       "op": "SUPPORT_OWNER_PHASE_DRAW",
+       "args": []
+      },
+      "effects": [
+       {
+        "op": "SUPPORT_GIVE_NEW_DRAWN",
+        "mark": "覆胤",
+        "count_from": "RECIPIENT_BASE_DRAW"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "MATCH_START"
+    },
+    {
+     "event": "PHASE_START_DRAW"
+    },
+    {
+     "event": "DRAW_MODIFY"
+    },
+    {
+     "event": "DRAW_END"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "mechanism_candidates": [
+    "card_move"
+   ],
+   "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+   "required_ir_fields": [
+    "activation",
+    "triggers",
+    "conditions",
+    "costs",
+    "targets",
+    "effects",
+    "usage_limits",
+    "duration",
+    "branches",
+    "choice_windows"
+   ],
+   "open_questions": [
+    "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+   ],
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "MATCH_START"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "choice_target": [
+       "listeners",
+       0,
+       "choice_target"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "PHASE_START_DRAW"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "DRAW_MODIFY"
+     },
+     "ir_path": [
+      "listeners",
+      2
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       2,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       2,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B03",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "DRAW_END"
+     },
+     "ir_path": [
+      "listeners",
+      3
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       3,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       3,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [
+    {
+     "ir_path": [
+      "listeners",
+      3,
+      "effects",
+      0
+     ],
+     "flow": "NEW_DRAW_TRANSFER"
+    }
+   ]
+  },
+  {
+   "skill_id": "ji.何太后.skill_2",
+   "name": "强忌",
+   "source_text": "每回合限两次，一名其他角色于其回合外获得手牌后，你可猜测其手牌中牌最多的一种花色，若你猜对，对其造成1点伤害。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/极/权/极何太后.txt",
+     "source_sha256": "c660aa780f0c9ca959ef8c1428f0c27e479af1085762cbb27555f517a19a3f94",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "AFTER_CARD_MOVE",
+    "optional": true,
+    "limit": 2,
+    "limit_scope": "TURN",
+    "when": {
+     "op": "SUPPORT_OUTSIDE_TURN_GAIN_OTHER",
+     "args": []
+    },
+    "effects": [
+     {
+      "op": "SUPPORT_GUESS_MAX_SUIT",
+      "damage": 1
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "AFTER_CARD_MOVE"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "mechanism_candidates": [
+    "card_property",
+    "card_move",
+    "damage"
+   ],
+   "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+   "required_ir_fields": [
+    "activation",
+    "triggers",
+    "conditions",
+    "costs",
+    "targets",
+    "effects",
+    "usage_limits",
+    "duration",
+    "branches",
+    "choice_windows"
+   ],
+   "open_questions": [
+    "须在目标平台回放核验时机、成本及效果，再编写执行器与回归"
+   ],
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "AFTER_CARD_MOVE"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 2,
+      "scope": "TURN",
+      "increment": "ON_ACCEPTED_ACTIVATION"
+     }
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

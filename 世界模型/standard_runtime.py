@@ -222,6 +222,20 @@ for _program in PROGRAMS.values():
         _program['conversion'].setdefault('attribute_policy',dict(DEFAULT_TRANSFORMATION))
 
 
+TRIGGERED_GLOBAL = set()
+
+
+def mark_triggered(world, sid):
+    """记录技能参与（世界级 + 进程级，后者供测试覆盖收集）。"""
+    if not sid:
+        return
+    try:
+        world.triggered_skills.add(sid)
+    except AttributeError:
+        world.triggered_skills = {sid}
+    TRIGGERED_GLOBAL.add(sid)
+
+
 class StandardRuntime:
     def __init__(self):
         self.installed = {}  # (owner, skill_id) -> source-linked rule data
@@ -426,10 +440,7 @@ class StandardRuntime:
                 if q.get('when') and not self.eval(q['when'],{'world':w,'owner':owner,'args':{},'event':None,'skill_id':sid}):continue
                 if q.get('if_no_weapon') and 'weapon' in w.players[owner].equipment_slots: continue
                 old=value
-                try:
-                    w.triggered_skills.add(sid)
-                except AttributeError:
-                    w.triggered_skills={sid}
+                mark_triggered(w, sid)
                 qvalue=self.eval(q['value'],{'world':w,'owner':owner,'skill_id':sid,'args':{},'event':None})
                 value=(None if value is None else value+qvalue) if q.get('operation')=='ADD' else qvalue
                 if provenance is not None:
@@ -445,10 +456,7 @@ class StandardRuntime:
                 if rule.get('when') and not self.eval(rule['when'],
                         {'world':w,'owner':owner,'target':target,'skill_id':sid,'args':{},'event':None}):continue
                 value=rule['value']
-                try:
-                    w.triggered_skills.add(sid)
-                except AttributeError:
-                    w.triggered_skills={sid}
+                mark_triggered(w, sid)
         return value
 
     def incoming_distance(self,w,source,target,value):
@@ -476,17 +484,13 @@ class StandardRuntime:
             if pid!=owner or not self.enabled(w,pid,sid): continue
             for rule in data['program'].get('card_properties',[]):
                 if rule['property']==property and value==rule['from']:
-                    try: w.triggered_skills.add(sid)
-                    except AttributeError: w.triggered_skills={sid}
+                    mark_triggered(w, sid)
                     value=rule['to']
         return value
 
     def effects(self,w,effects,ctx,sid):
         try:
-            triggered = getattr(w, 'triggered_skills', None)
-            if triggered is None:
-                triggered = w.triggered_skills = set()
-            triggered.add(sid)
+            mark_triggered(w, sid)
         except Exception:
             pass
         ctx=dict(ctx,skill_id=sid)

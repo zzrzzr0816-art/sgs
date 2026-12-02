@@ -1,226 +1,226 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "限定/始/张昌蒲",
-  "general_id": "limited.张昌蒲",
-  "display_name": "张昌蒲",
-  "package": "限定",
-  "category": "始",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "限定/始/张昌蒲",
+ "general_id": "limited.张昌蒲",
+ "display_name": "张昌蒲",
+ "package": "限定",
+ "category": "始",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "female",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "限定",
+   "sub": "始",
+   "name": "张昌蒲",
+   "hp": 3,
+   "max": 3,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "限定",
-      "sub": "始",
-      "name": "张昌蒲",
-      "hp": 3,
-      "max": 3,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/限定/始/张昌蒲.txt",
-    "sha256": "0d944d11b24d02ac8c1084371235c642905a5f27bebb1147b8d07919df085b7d",
-    "raw_text": "张昌蒲\r\n\r\n【抵诽】 锁定技，每回合限一次，当你受到伤害后，你摸一张牌并弃置零到两张手牌，然后展示所有手牌，若造成伤害的牌无花色或你的手牌中没有与对你造成伤害的牌花色相同的牌，你回复1点体力。\r\n【严教】 出牌阶段限一次，你可以将某种花色的所有手牌交给一名其他角色，然后对其造成1点伤害。你的下回合开始时，你摸X张牌。（X为你以此法给出的牌的数量）\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/限定/始/张昌蒲.txt",
+  "sha256": "0d944d11b24d02ac8c1084371235c642905a5f27bebb1147b8d07919df085b7d",
+  "raw_text": "张昌蒲\r\n\r\n【抵诽】 锁定技，每回合限一次，当你受到伤害后，你摸一张牌并弃置零到两张手牌，然后展示所有手牌，若造成伤害的牌无花色或你的手牌中没有与对你造成伤害的牌花色相同的牌，你回复1点体力。\r\n【严教】 出牌阶段限一次，你可以将某种花色的所有手牌交给一名其他角色，然后对其造成1点伤害。你的下回合开始时，你摸X张牌。（X为你以此法给出的牌的数量）\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "limited.张昌蒲.skill_1",
+   "name": "抵诽",
+   "source_text": "锁定技，每回合限一次，当你受到伤害后，你摸一张牌并弃置零到两张手牌，然后展示所有手牌，若造成伤害的牌无花色或你的手牌中没有与对你造成伤害的牌花色相同的牌，你回复1点体力。",
+   "evidence": [
     {
-      "skill_id": "limited.张昌蒲.skill_1",
-      "name": "抵诽",
-      "source_text": "锁定技，每回合限一次，当你受到伤害后，你摸一张牌并弃置零到两张手牌，然后展示所有手牌，若造成伤害的牌无花色或你的手牌中没有与对你造成伤害的牌花色相同的牌，你回复1点体力。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/限定/始/张昌蒲.txt",
-          "source_sha256": "0d944d11b24d02ac8c1084371235c642905a5f27bebb1147b8d07919df085b7d",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "AFTER_DAMAGE",
-        "optional": false,
-        "limit": 1,
-        "limit_scope": "TURN",
-        "when": {
-          "op": "EQ",
-          "args": [
-            {
-              "ref": "event.target"
-            },
-            {
-              "ref": "owner"
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "DIFEI"
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_MANDATORY",
-      "timing": [
-        {
-          "event": "AFTER_DAMAGE"
-        }
-      ],
-      "optional": false,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "AFTER_DAMAGE"
-          },
-          "ir_path": [],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 1,
-            "scope": "TURN",
-            "increment": "ON_ACCEPTED_ACTIVATION"
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "limited.张昌蒲.skill_2",
-      "name": "严教",
-      "source_text": "出牌阶段限一次，你可以将某种花色的所有手牌交给一名其他角色，然后对其造成1点伤害。你的下回合开始时，你摸X张牌。（X为你以此法给出的牌的数量）",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/限定/始/张昌蒲.txt",
-          "source_sha256": "0d944d11b24d02ac8c1084371235c642905a5f27bebb1147b8d07919df085b7d",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "active": true,
-        "limit": 1,
-        "limit_scope": "PHASE",
-        "effects": [
-          {
-            "op": "YANJIAO"
-          }
-        ],
-        "listeners": [
-          {
-            "stage": "TURN_START",
-            "optional": false,
-            "when": {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "YANJIAO_TURN"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "ACTIVE",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        },
-        {
-          "event": "TURN_START"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "ACTIVE",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "guards": [
-            "OWNER_ALIVE",
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW"
-          ],
-          "bindings": {
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 1,
-            "scope": "PHASE"
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "TURN_START"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/限定/始/张昌蒲.txt",
+     "source_sha256": "0d944d11b24d02ac8c1084371235c642905a5f27bebb1147b8d07919df085b7d",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "AFTER_DAMAGE",
+    "optional": false,
+    "limit": 1,
+    "limit_scope": "TURN",
+    "when": {
+     "op": "EQ",
+     "args": [
+      {
+       "ref": "event.target"
+      },
+      {
+       "ref": "owner"
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "DIFEI"
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_MANDATORY",
+   "timing": [
+    {
+     "event": "AFTER_DAMAGE"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_DAMAGE"
+     },
+     "ir_path": [],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "TURN",
+      "increment": "ON_ACCEPTED_ACTIVATION"
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "limited.张昌蒲.skill_2",
+   "name": "严教",
+   "source_text": "出牌阶段限一次，你可以将某种花色的所有手牌交给一名其他角色，然后对其造成1点伤害。你的下回合开始时，你摸X张牌。（X为你以此法给出的牌的数量）",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/限定/始/张昌蒲.txt",
+     "source_sha256": "0d944d11b24d02ac8c1084371235c642905a5f27bebb1147b8d07919df085b7d",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "active": true,
+    "limit": 1,
+    "limit_scope": "PHASE",
+    "effects": [
+     {
+      "op": "YANJIAO"
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "TURN_START",
+      "optional": false,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "YANJIAO_TURN"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "TURN_START"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW"
+     ],
+     "bindings": {
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "PHASE"
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "TURN_START"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

@@ -1,10 +1,350 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "万象/艮/朱灵",
-  "general_id": "myriad.朱灵",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"myriad.朱灵.skill_1","name":"战意","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},{"event":"RULE_QUERY"},{"event":"DAMAGE_CAUSING"},{"event":"TARGET_CONFIRMED"},{"event":"TARGET_CONFIRMED"}],"optional":true,"priority":0,"executable_ir":{"active":true,"cards":{"zones":["HAND","EQUIPMENT"],"min":1,"max":1},"effects":[{"op":"ZHANYI"}],"queries":[{"property":"trick_distance_unlimited","value":true,"when":{"op":"ZHANYI_TRICK","args":[]}}],"listeners":[{"stage":"DAMAGE_CAUSING","optional":false,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"event.payload.card_view.category"},"基本牌"]},{"op":"ZHANYI_MODE_BASIC","args":[]}]},"effects":[{"op":"EVENT_ADD","field":"amount","value":1}]},{"stage":"TARGET_CONFIRMED","optional":false,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"IN","args":[{"ref":"event.payload.card_view.name"},["杀","火杀","雷杀"]]},{"op":"ZHANYI_EQUIP_MODE","args":[]}]},"effects":[{"op":"ZHANYI_EQUIP"}]},{"stage":"TARGET_CONFIRMED","optional":false,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"event.payload.card_view.category"},"锦囊牌"]},{"op":"ZHANYI_TRICK","args":[]}]},"effects":[{"op":"ZHANYI_NORESPONSE"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW"],"bindings":{"cards":["cards"],"effects":["effects"]},"usage_limit":{"count":null,"scope":null}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"DAMAGE_CAUSING"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B02","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"TARGET_CONFIRMED"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}},{"branch_id":"B03","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"TARGET_CONFIRMED"},"ir_path":["listeners",2],"optional":false,"bindings":{"when":["listeners",2,"when"],"effects":["listeners",2,"effects"]}},{"branch_id":"B04","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"trick_distance_unlimited"},"ir_path":["queries",0],"optional":false}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"ACTIVE_SELECTION","selector":{"zones":["HAND","EQUIPMENT"],"min":1,"max":1},"mandatory":true,"ir_path":["cards"]},{"role":"TRIGGER_CARD","selector":{"names":["杀","火杀","雷杀"]},"mandatory":false,"ir_path":["listeners",1,"when","args",1],"event_actor_role":"SELF_SOURCE","resource_direction":"SELF_USE_OR_PLAY","conditions":["MATCH_SKILL_EVENT_AND_OWNER"]}]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "万象/艮/朱灵",
+ "general_id": "myriad.朱灵",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "myriad.朱灵.skill_1",
+   "name": "战意",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "RULE_QUERY"
+    },
+    {
+     "event": "DAMAGE_CAUSING"
+    },
+    {
+     "event": "TARGET_CONFIRMED"
+    },
+    {
+     "event": "TARGET_CONFIRMED"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "active": true,
+    "cards": {
+     "zones": [
+      "HAND",
+      "EQUIPMENT"
+     ],
+     "min": 1,
+     "max": 1
+    },
+    "effects": [
+     {
+      "op": "ZHANYI"
+     }
+    ],
+    "queries": [
+     {
+      "property": "trick_distance_unlimited",
+      "value": true,
+      "when": {
+       "op": "ZHANYI_TRICK",
+       "args": []
+      }
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "DAMAGE_CAUSING",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.payload.card_view.category"
+          },
+          "基本牌"
+         ]
+        },
+        {
+         "op": "ZHANYI_MODE_BASIC",
+         "args": []
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "EVENT_ADD",
+        "field": "amount",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "stage": "TARGET_CONFIRMED",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "IN",
+         "args": [
+          {
+           "ref": "event.payload.card_view.name"
+          },
+          [
+           "杀",
+           "火杀",
+           "雷杀"
+          ]
+         ]
+        },
+        {
+         "op": "ZHANYI_EQUIP_MODE",
+         "args": []
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "ZHANYI_EQUIP"
+       }
+      ]
+     },
+     {
+      "stage": "TARGET_CONFIRMED",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.payload.card_view.category"
+          },
+          "锦囊牌"
+         ]
+        },
+        {
+         "op": "ZHANYI_TRICK",
+         "args": []
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "ZHANYI_NORESPONSE"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW"
+     ],
+     "bindings": {
+      "cards": [
+       "cards"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": null,
+      "scope": null
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "DAMAGE_CAUSING"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "TARGET_CONFIRMED"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B03",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "TARGET_CONFIRMED"
+     },
+     "ir_path": [
+      "listeners",
+      2
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       2,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       2,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B04",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "trick_distance_unlimited"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "ACTIVE_SELECTION",
+      "selector": {
+       "zones": [
+        "HAND",
+        "EQUIPMENT"
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "mandatory": true,
+      "ir_path": [
+       "cards"
+      ]
+     },
+     {
+      "role": "TRIGGER_CARD",
+      "selector": {
+       "names": [
+        "杀",
+        "火杀",
+        "雷杀"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "listeners",
+       1,
+       "when",
+       "args",
+       1
+      ],
+      "event_actor_role": "SELF_SOURCE",
+      "resource_direction": "SELF_USE_OR_PLAY",
+      "conditions": [
+       "MATCH_SKILL_EVENT_AND_OWNER"
+      ]
+     }
+    ]
+   }
+  }
+ ]
 }

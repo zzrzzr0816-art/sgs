@@ -1,10 +1,291 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "界限/风界/界夏侯渊",
-  "general_id": "boundary.界夏侯渊",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"boundary.界夏侯渊.skill_1","name":"神速","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PHASE_START_JUDGE"},{"event":"PHASE_START_PLAY"},{"event":"PHASE_START_DISCARD"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"PHASE_START_JUDGE","optional":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"choice_target":{"living":true,"other":true},"effects":[{"op":"USE_DECLARED_VIRTUAL_CARD","name":"杀","target":{"ref":"args.target"},"authorized_stage":"PHASE_START_JUDGE","ignore_limit":false,"ignore_distance":true,"ignore_armor":true},{"op":"SKIP_CURRENT_PHASE","player":{"ref":"owner"}},{"op":"SKIP_PHASE","player":{"ref":"owner"},"phase":"DRAW"}]},{"stage":"PHASE_START_PLAY","optional":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"choice_target":{"living":true,"other":true},"effects":[{"op":"USE_DECLARED_VIRTUAL_CARD","name":"杀","target":{"ref":"args.target"},"authorized_stage":"PHASE_START_PLAY","ignore_limit":false,"ignore_distance":true,"ignore_armor":true},{"op":"SKIP_CURRENT_PHASE","player":{"ref":"owner"}}]},{"stage":"PHASE_START_DISCARD","optional":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"choice_target":{"living":true,"other":true},"effects":[{"op":"USE_DECLARED_VIRTUAL_CARD","name":"杀","target":{"ref":"args.target"},"authorized_stage":"PHASE_START_DISCARD","ignore_limit":false,"ignore_distance":true,"ignore_armor":true},{"op":"LOSE_HP","target":{"ref":"owner"},"amount":1},{"op":"SKIP_CURRENT_PHASE","player":{"ref":"owner"}}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_JUDGE"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"choice_target":["listeners",0,"choice_target"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_PLAY"},"ir_path":["listeners",1],"optional":true,"bindings":{"when":["listeners",1,"when"],"choice_target":["listeners",1,"choice_target"],"effects":["listeners",1,"effects"]}},{"branch_id":"B02","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_DISCARD"},"ir_path":["listeners",2],"optional":true,"bindings":{"when":["listeners",2,"when"],"choice_target":["listeners",2,"choice_target"],"effects":["listeners",2,"effects"]}}],"resolution_links":[{"ir_path":["listeners",0,"effects",0],"flow":"VIRTUAL_CARD_CHOICE"},{"ir_path":["listeners",1,"effects",0],"flow":"VIRTUAL_CARD_CHOICE"},{"ir_path":["listeners",2,"effects",0],"flow":"VIRTUAL_CARD_CHOICE"}],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "界限/风界/界夏侯渊",
+ "general_id": "boundary.界夏侯渊",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "boundary.界夏侯渊.skill_1",
+   "name": "神速",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_JUDGE"
+    },
+    {
+     "event": "PHASE_START_PLAY"
+    },
+    {
+     "event": "PHASE_START_DISCARD"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "PHASE_START_JUDGE",
+      "optional": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "choice_target": {
+       "living": true,
+       "other": true
+      },
+      "effects": [
+       {
+        "op": "USE_DECLARED_VIRTUAL_CARD",
+        "name": "杀",
+        "target": {
+         "ref": "args.target"
+        },
+        "authorized_stage": "PHASE_START_JUDGE",
+        "ignore_limit": false,
+        "ignore_distance": true,
+        "ignore_armor": true
+       },
+       {
+        "op": "SKIP_CURRENT_PHASE",
+        "player": {
+         "ref": "owner"
+        }
+       },
+       {
+        "op": "SKIP_PHASE",
+        "player": {
+         "ref": "owner"
+        },
+        "phase": "DRAW"
+       }
+      ]
+     },
+     {
+      "stage": "PHASE_START_PLAY",
+      "optional": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "choice_target": {
+       "living": true,
+       "other": true
+      },
+      "effects": [
+       {
+        "op": "USE_DECLARED_VIRTUAL_CARD",
+        "name": "杀",
+        "target": {
+         "ref": "args.target"
+        },
+        "authorized_stage": "PHASE_START_PLAY",
+        "ignore_limit": false,
+        "ignore_distance": true,
+        "ignore_armor": true
+       },
+       {
+        "op": "SKIP_CURRENT_PHASE",
+        "player": {
+         "ref": "owner"
+        }
+       }
+      ]
+     },
+     {
+      "stage": "PHASE_START_DISCARD",
+      "optional": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "choice_target": {
+       "living": true,
+       "other": true
+      },
+      "effects": [
+       {
+        "op": "USE_DECLARED_VIRTUAL_CARD",
+        "name": "杀",
+        "target": {
+         "ref": "args.target"
+        },
+        "authorized_stage": "PHASE_START_DISCARD",
+        "ignore_limit": false,
+        "ignore_distance": true,
+        "ignore_armor": true
+       },
+       {
+        "op": "LOSE_HP",
+        "target": {
+         "ref": "owner"
+        },
+        "amount": 1
+       },
+       {
+        "op": "SKIP_CURRENT_PHASE",
+        "player": {
+         "ref": "owner"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_JUDGE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "choice_target": [
+       "listeners",
+       0,
+       "choice_target"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_PLAY"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "choice_target": [
+       "listeners",
+       1,
+       "choice_target"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_DISCARD"
+     },
+     "ir_path": [
+      "listeners",
+      2
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       2,
+       "when"
+      ],
+      "choice_target": [
+       "listeners",
+       2,
+       "choice_target"
+      ],
+      "effects": [
+       "listeners",
+       2,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [
+    {
+     "ir_path": [
+      "listeners",
+      0,
+      "effects",
+      0
+     ],
+     "flow": "VIRTUAL_CARD_CHOICE"
+    },
+    {
+     "ir_path": [
+      "listeners",
+      1,
+      "effects",
+      0
+     ],
+     "flow": "VIRTUAL_CARD_CHOICE"
+    },
+    {
+     "ir_path": [
+      "listeners",
+      2,
+      "effects",
+      0
+     ],
+     "flow": "VIRTUAL_CARD_CHOICE"
+    }
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

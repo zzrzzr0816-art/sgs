@@ -1,11 +1,265 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "神话/山/刘禅",
-  "general_id": "myth.刘禅",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"myth.刘禅.skill_1","name":"享乐","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"TRIGGERED_MANDATORY","timing":[{"event":"AFTER_BECOME_TARGET"}],"optional":false,"priority":0,"executable_ir":{"stage":"AFTER_BECOME_TARGET","optional":false,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},{"op":"IN","args":[{"ref":"event.payload.card_view.name"},["杀","火杀","雷杀"]]}]},"effects":[{"op":"XIANGLE_DEMAND"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"AFTER_BECOME_TARGET"},"ir_path":[],"optional":false,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"rule_notes":["锁定技，无发动选择；由【杀】的使用者决定是否弃置一张基本牌。","使用者没有基本牌手牌时不能弃置，此【杀】直接对刘禅无效。","无效只作用于刘禅这一个目标：【杀】本身仍被使用并结算，其他目标不受影响。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_CARD","selector":{"names":["杀","火杀","雷杀"]},"mandatory":false,"ir_path":["when","args",1],"event_actor_role":"SELF_TARGET","resource_direction":"INCOMING_EVENT_CARD","conditions":["MATCH_SKILL_EVENT_AND_OWNER"]}]}},
-    {"skill_id":"myth.刘禅.skill_2","name":"放权","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},{"event":"TURN_END"}],"optional":true,"priority":0,"executable_ir":{"active":true,"effects":[{"op":"FANGQUAN_SKIP"}],"listeners":[{"stage":"TURN_END","optional":true,"when":{"op":"FANGQUAN_ARMED"},"choice_cards":{"zones":["HAND"],"min":1,"max":1},"choice_target":{"living":true,"other":true},"effects":[{"op":"DISCARD_SELECTED"},{"op":"FANGQUAN_GRANT","target":{"ref":"args.target"}}]}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW"],"bindings":{"effects":["effects"]},"usage_limit":{"count":null,"scope":null}},{"branch_id":"B01","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"TURN_END"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"choice_cards":["listeners",0,"choice_cards"],"choice_target":["listeners",0,"choice_target"],"effects":["listeners",0,"effects"]}}],"resolution_links":[],"rule_notes":["出牌阶段主动发动，发动后当前出牌阶段立即结束，不能再使用牌或发动其他主动技。","额外回合在本回合结束后立即进行，不增加正常回合计数。","弃牌与指定角色都在回合结束时决定；此时若已无手牌则无法完成该分支。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_SELECTION","selector":{"zones":["HAND"],"min":1,"max":1},"mandatory":true,"ir_path":["listeners",0,"choice_cards"]}]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "神话/山/刘禅",
+ "general_id": "myth.刘禅",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "myth.刘禅.skill_1",
+   "name": "享乐",
+   "status": "EXECUTABLE",
+   "skill_class": "LOCKED",
+   "activation_type": "TRIGGERED_MANDATORY",
+   "timing": [
+    {
+     "event": "AFTER_BECOME_TARGET"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "AFTER_BECOME_TARGET",
+    "optional": false,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.target"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "IN",
+       "args": [
+        {
+         "ref": "event.payload.card_view.name"
+        },
+        [
+         "杀",
+         "火杀",
+         "雷杀"
+        ]
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "XIANGLE_DEMAND"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_BECOME_TARGET"
+     },
+     "ir_path": [],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "rule_notes": [
+    "锁定技，无发动选择；由【杀】的使用者决定是否弃置一张基本牌。",
+    "使用者没有基本牌手牌时不能弃置，此【杀】直接对刘禅无效。",
+    "无效只作用于刘禅这一个目标：【杀】本身仍被使用并结算，其他目标不受影响。"
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "TRIGGER_CARD",
+      "selector": {
+       "names": [
+        "杀",
+        "火杀",
+        "雷杀"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "when",
+       "args",
+       1
+      ],
+      "event_actor_role": "SELF_TARGET",
+      "resource_direction": "INCOMING_EVENT_CARD",
+      "conditions": [
+       "MATCH_SKILL_EVENT_AND_OWNER"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "myth.刘禅.skill_2",
+   "name": "放权",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "TURN_END"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "active": true,
+    "effects": [
+     {
+      "op": "FANGQUAN_SKIP"
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "TURN_END",
+      "optional": true,
+      "when": {
+       "op": "FANGQUAN_ARMED"
+      },
+      "choice_cards": {
+       "zones": [
+        "HAND"
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "choice_target": {
+       "living": true,
+       "other": true
+      },
+      "effects": [
+       {
+        "op": "DISCARD_SELECTED"
+       },
+       {
+        "op": "FANGQUAN_GRANT",
+        "target": {
+         "ref": "args.target"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW"
+     ],
+     "bindings": {
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": null,
+      "scope": null
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "TURN_END"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "choice_cards": [
+       "listeners",
+       0,
+       "choice_cards"
+      ],
+      "choice_target": [
+       "listeners",
+       0,
+       "choice_target"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "rule_notes": [
+    "出牌阶段主动发动，发动后当前出牌阶段立即结束，不能再使用牌或发动其他主动技。",
+    "额外回合在本回合结束后立即进行，不增加正常回合计数。",
+    "弃牌与指定角色都在回合结束时决定；此时若已无手牌则无法完成该分支。"
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "TRIGGER_SELECTION",
+      "selector": {
+       "zones": [
+        "HAND"
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "mandatory": true,
+      "ir_path": [
+       "listeners",
+       0,
+       "choice_cards"
+      ]
+     }
+    ]
+   }
+  }
+ ]
 }

@@ -1,243 +1,243 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "界限/将2界/界廖化",
-  "general_id": "boundary.界廖化",
-  "display_name": "界廖化",
-  "package": "界限",
-  "category": "将2界",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 4,
-    "max_hp": 4,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "界限/将2界/界廖化",
+ "general_id": "boundary.界廖化",
+ "display_name": "界廖化",
+ "package": "界限",
+ "category": "将2界",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "界限",
+   "sub": "将2界",
+   "name": "界廖化",
+   "hp": 4,
+   "max": 4,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "界限",
-      "sub": "将2界",
-      "name": "界廖化",
-      "hp": 4,
-      "max": 4,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/界限/将2界/界廖化.txt",
-    "sha256": "942f2c613825a53962b515a60306e4d003c5d36ac8bf41aeb86298eaf012471a",
-    "raw_text": "界廖化\n\n【当先】 锁定技，回合开始时，你从弃牌堆获得一张【杀】并执行一个额外的出牌阶段。\n【伏枥】 限定技，当你处于濒死状态时，你可以将体力回复至X点（X为场上存活的其他角色数）。然后若你的体力值为全场唯一最高，你无法使用或打出手牌直至你的下个回合结束。\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/界限/将2界/界廖化.txt",
+  "sha256": "942f2c613825a53962b515a60306e4d003c5d36ac8bf41aeb86298eaf012471a",
+  "raw_text": "界廖化\n\n【当先】 锁定技，回合开始时，你从弃牌堆获得一张【杀】并执行一个额外的出牌阶段。\n【伏枥】 限定技，当你处于濒死状态时，你可以将体力回复至X点（X为场上存活的其他角色数）。然后若你的体力值为全场唯一最高，你无法使用或打出手牌直至你的下个回合结束。\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "boundary.界廖化.skill_1",
+   "name": "当先",
+   "source_text": "锁定技，回合开始时，你从弃牌堆获得一张【杀】并执行一个额外的出牌阶段。",
+   "evidence": [
     {
-      "skill_id": "boundary.界廖化.skill_1",
-      "name": "当先",
-      "source_text": "锁定技，回合开始时，你从弃牌堆获得一张【杀】并执行一个额外的出牌阶段。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/界限/将2界/界廖化.txt",
-          "source_sha256": "942f2c613825a53962b515a60306e4d003c5d36ac8bf41aeb86298eaf012471a",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "listeners": [
-          {
-            "stage": "TURN_START",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "world.turn_state.actor"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "DANGXIAN"
-              }
-            ]
-          },
-          {
-            "stage": "PHASE_END",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "EQ",
-              "args": [
-                1,
-                1
-              ]
-            },
-            "effects": [
-              {
-                "op": "DANGXIAN_RESET"
-              }
-            ]
-          }
-        ]
-      },
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "TURN_START"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "PHASE_END"
-          },
-          "ir_path": [
-            "listeners",
-            1
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              1,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              1,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": [],
-      "activation_type": "PASSIVE_MODIFIER",
-      "timing": [
-        {
-          "event": "TURN_START"
-        },
-        {
-          "event": "PHASE_END"
-        }
-      ],
-      "optional": false,
-      "priority": 0
-    },
-    {
-      "skill_id": "boundary.界廖化.skill_2",
-      "name": "伏枥",
-      "source_text": "限定技，当你处于濒死状态时，你可以将体力回复至X点（X为场上存活的其他角色数）。然后若你的体力值为全场唯一最高，你无法使用或打出手牌直至你的下个回合结束。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/界限/将2界/界廖化.txt",
-          "source_sha256": "942f2c613825a53962b515a60306e4d003c5d36ac8bf41aeb86298eaf012471a",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "limited": true,
-        "limit": 1,
-        "limit_scope": "MATCH",
-        "listeners": [
-          {
-            "stage": "DYING_ENTER",
-            "optional": true,
-            "persistent_rule": true,
-            "when": {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.target"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "FULI"
-              }
-            ]
-          }
-        ]
-      },
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "DYING_ENTER"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": [],
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "DYING_ENTER"
-        }
-      ],
-      "optional": true,
-      "priority": 0
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/界限/将2界/界廖化.txt",
+     "source_sha256": "942f2c613825a53962b515a60306e4d003c5d36ac8bf41aeb86298eaf012471a",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "TURN_START",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "world.turn_state.actor"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "DANGXIAN"
+       }
+      ]
+     },
+     {
+      "stage": "PHASE_END",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        1,
+        1
+       ]
+      },
+      "effects": [
+       {
+        "op": "DANGXIAN_RESET"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "TURN_START"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "PHASE_END"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "TURN_START"
+    },
+    {
+     "event": "PHASE_END"
+    }
+   ],
+   "optional": false,
+   "priority": 0
+  },
+  {
+   "skill_id": "boundary.界廖化.skill_2",
+   "name": "伏枥",
+   "source_text": "限定技，当你处于濒死状态时，你可以将体力回复至X点（X为场上存活的其他角色数）。然后若你的体力值为全场唯一最高，你无法使用或打出手牌直至你的下个回合结束。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/界限/将2界/界廖化.txt",
+     "source_sha256": "942f2c613825a53962b515a60306e4d003c5d36ac8bf41aeb86298eaf012471a",
+     "line_start": 3
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "limited": true,
+    "limit": 1,
+    "limit_scope": "MATCH",
+    "listeners": [
+     {
+      "stage": "DYING_ENTER",
+      "optional": true,
+      "persistent_rule": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.target"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "FULI"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "DYING_ENTER"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "DYING_ENTER"
+    }
+   ],
+   "optional": true,
+   "priority": 0
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

@@ -1,291 +1,291 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "极/权/极曹操",
-  "general_id": "ji.曹操",
-  "display_name": "极曹操",
-  "package": "极",
-  "category": "权",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 4,
-    "max_hp": 4,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "极/权/极曹操",
+ "general_id": "ji.曹操",
+ "display_name": "极曹操",
+ "package": "极",
+ "category": "权",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "极",
+   "sub": "权",
+   "name": "极曹操",
+   "hp": 4,
+   "max": 4,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "极",
-      "sub": "权",
-      "name": "极曹操",
-      "hp": 4,
-      "max": 4,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/极/权/极曹操.txt",
-    "sha256": "5c2cf213751e3dfc4b150043201a4f077d18527bbf45dd55bf9729c2245fb2b1",
-    "raw_text": "极曹操\r\n\r\n【煮酒】 出牌阶段限一次，你可以与一名角色交换一张手牌，若交换的牌颜色：相同，你回复1点体力；不同，你对其造成1点伤害。\r\n【得鹿】 出牌阶段限一次，你可以与至多四名体力值不大于你的角色进行一次[逐鹿]，胜者依次获得败者区域内的随机一张牌。此次你拼点的牌点数+X（X为参与拼点的角色数）。\r\n（机制：逐鹿——本模式的多人拼点玩法，技能文本中称“逐鹿牌/拼点牌”，牌面未在各武将处附其完整通用规则。）\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/极/权/极曹操.txt",
+  "sha256": "5c2cf213751e3dfc4b150043201a4f077d18527bbf45dd55bf9729c2245fb2b1",
+  "raw_text": "极曹操\r\n\r\n【煮酒】 出牌阶段限一次，你可以与一名角色交换一张手牌，若交换的牌颜色：相同，你回复1点体力；不同，你对其造成1点伤害。\r\n【得鹿】 出牌阶段限一次，你可以与至多四名体力值不大于你的角色进行一次[逐鹿]，胜者依次获得败者区域内的随机一张牌。此次你拼点的牌点数+X（X为参与拼点的角色数）。\r\n（机制：逐鹿——本模式的多人拼点玩法，技能文本中称“逐鹿牌/拼点牌”，牌面未在各武将处附其完整通用规则。）\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "ji.曹操.skill_1",
+   "name": "煮酒",
+   "source_text": "出牌阶段限一次，你可以与一名角色交换一张手牌，若交换的牌颜色：相同，你回复1点体力；不同，你对其造成1点伤害。",
+   "evidence": [
     {
-      "skill_id": "ji.曹操.skill_1",
-      "name": "煮酒",
-      "source_text": "出牌阶段限一次，你可以与一名角色交换一张手牌，若交换的牌颜色：相同，你回复1点体力；不同，你对其造成1点伤害。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/极/权/极曹操.txt",
-          "source_sha256": "5c2cf213751e3dfc4b150043201a4f077d18527bbf45dd55bf9729c2245fb2b1",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "active": true,
-        "limit": 1,
-        "limit_scope": "PHASE",
-        "requires_hand": true,
-        "target": {
-          "other": true,
-          "requires_hand": true
-        },
-        "hand_exchange": {
-          "zones": [
-            "HAND"
-          ],
-          "count": 1,
-          "simultaneous": true
-        },
-        "effects": [
-          {
-            "op": "CONTEST_CHOOSE_EXCHANGE"
-          },
-          {
-            "op": "CONTEST_COMMIT_EXCHANGE"
-          },
-          {
-            "op": "CONTEST_FINISH_EXCHANGE_MOVE",
-            "index": 0
-          },
-          {
-            "op": "CONTEST_FINISH_EXCHANGE_MOVE",
-            "index": 1
-          },
-          {
-            "op": "CONTEST_EXCHANGE_REWARD",
-            "recover": 1,
-            "damage": 1
-          }
-        ]
-      },
-      "activation_type": "ACTIVE",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "mechanism_candidates": [
-        "card_property",
-        "damage",
-        "hp"
-      ],
-      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
-      "required_ir_fields": [
-        "activation",
-        "triggers",
-        "conditions",
-        "costs",
-        "targets",
-        "effects",
-        "usage_limits",
-        "duration",
-        "branches",
-        "choice_windows"
-      ],
-      "open_questions": [
-        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
-        "（机制：逐鹿——本模式的多人拼点玩法，技能文本中称“逐鹿牌/拼点牌”，牌面未在各武将处附其完整通用规则。）"
-      ],
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "ACTIVE",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "guards": [
-            "OWNER_ALIVE",
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW",
-            "SELECTED_TARGETS_LIVING"
-          ],
-          "bindings": {
-            "target": [
-              "target"
-            ],
-            "requires_hand": [
-              "requires_hand"
-            ],
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 1,
-            "scope": "PHASE"
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "ji.曹操.skill_2",
-      "name": "得鹿",
-      "source_text": "出牌阶段限一次，你可以与至多四名体力值不大于你的角色进行一次[逐鹿]，胜者依次获得败者区域内的随机一张牌。此次你拼点的牌点数+X（X为参与拼点的角色数）。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/极/权/极曹操.txt",
-          "source_sha256": "5c2cf213751e3dfc4b150043201a4f077d18527bbf45dd55bf9729c2245fb2b1",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "active": true,
-        "limit": 1,
-        "limit_scope": "PHASE",
-        "requires_hand": true,
-        "target": {
-          "other": true,
-          "min": 1,
-          "max": 4,
-          "requires_hand": true
-        },
-        "contest": {
-          "participants": "OWNER_AND_TARGETS",
-          "target_max": 4,
-          "target_hp_not_greater": true,
-          "owner_rank_bonus": "PARTICIPANT_COUNT"
-        },
-        "effects": [
-          {
-            "op": "CONTEST_RESOLVE"
-          },
-          {
-            "op": "CONTEST_RANDOM_LOOT",
-            "zones": [
-              "HAND",
-              "EQUIPMENT",
-              "JUDGE"
-            ]
-          }
-        ]
-      },
-      "activation_type": "ACTIVE",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "mechanism_candidates": [
-        "card_property",
-        "pindian",
-        "card_move",
-        "hp"
-      ],
-      "candidate_note": "Lexical discovery only; not executable conditions/effects.",
-      "required_ir_fields": [
-        "activation",
-        "triggers",
-        "conditions",
-        "costs",
-        "targets",
-        "effects",
-        "usage_limits",
-        "duration",
-        "branches",
-        "choice_windows"
-      ],
-      "open_questions": [
-        "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
-        "（机制：逐鹿——本模式的多人拼点玩法，技能文本中称“逐鹿牌/拼点牌”，牌面未在各武将处附其完整通用规则。）"
-      ],
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "ACTIVE",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "guards": [
-            "OWNER_ALIVE",
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW",
-            "SELECTED_TARGETS_LIVING"
-          ],
-          "bindings": {
-            "target": [
-              "target"
-            ],
-            "requires_hand": [
-              "requires_hand"
-            ],
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 1,
-            "scope": "PHASE"
-          }
-        }
-      ],
-      "resolution_links": [
-        {
-          "ir_path": [
-            "effects",
-            0
-          ],
-          "flow": "COMMITTED_CONTEST"
-        },
-        {
-          "ir_path": [
-            "effects",
-            1
-          ],
-          "flow": "SEATED_EFFECT_LOOP"
-        }
-      ]
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/极/权/极曹操.txt",
+     "source_sha256": "5c2cf213751e3dfc4b150043201a4f077d18527bbf45dd55bf9729c2245fb2b1",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "active": true,
+    "limit": 1,
+    "limit_scope": "PHASE",
+    "requires_hand": true,
+    "target": {
+     "other": true,
+     "requires_hand": true
+    },
+    "hand_exchange": {
+     "zones": [
+      "HAND"
+     ],
+     "count": 1,
+     "simultaneous": true
+    },
+    "effects": [
+     {
+      "op": "CONTEST_CHOOSE_EXCHANGE"
+     },
+     {
+      "op": "CONTEST_COMMIT_EXCHANGE"
+     },
+     {
+      "op": "CONTEST_FINISH_EXCHANGE_MOVE",
+      "index": 0
+     },
+     {
+      "op": "CONTEST_FINISH_EXCHANGE_MOVE",
+      "index": 1
+     },
+     {
+      "op": "CONTEST_EXCHANGE_REWARD",
+      "recover": 1,
+      "damage": 1
+     }
+    ]
+   },
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "mechanism_candidates": [
+    "card_property",
+    "damage",
+    "hp"
+   ],
+   "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+   "required_ir_fields": [
+    "activation",
+    "triggers",
+    "conditions",
+    "costs",
+    "targets",
+    "effects",
+    "usage_limits",
+    "duration",
+    "branches",
+    "choice_windows"
+   ],
+   "open_questions": [
+    "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
+    "（机制：逐鹿——本模式的多人拼点玩法，技能文本中称“逐鹿牌/拼点牌”，牌面未在各武将处附其完整通用规则。）"
+   ],
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "SELECTED_TARGETS_LIVING"
+     ],
+     "bindings": {
+      "target": [
+       "target"
+      ],
+      "requires_hand": [
+       "requires_hand"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "PHASE"
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "ji.曹操.skill_2",
+   "name": "得鹿",
+   "source_text": "出牌阶段限一次，你可以与至多四名体力值不大于你的角色进行一次[逐鹿]，胜者依次获得败者区域内的随机一张牌。此次你拼点的牌点数+X（X为参与拼点的角色数）。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/极/权/极曹操.txt",
+     "source_sha256": "5c2cf213751e3dfc4b150043201a4f077d18527bbf45dd55bf9729c2245fb2b1",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "active": true,
+    "limit": 1,
+    "limit_scope": "PHASE",
+    "requires_hand": true,
+    "target": {
+     "other": true,
+     "min": 1,
+     "max": 4,
+     "requires_hand": true
+    },
+    "contest": {
+     "participants": "OWNER_AND_TARGETS",
+     "target_max": 4,
+     "target_hp_not_greater": true,
+     "owner_rank_bonus": "PARTICIPANT_COUNT"
+    },
+    "effects": [
+     {
+      "op": "CONTEST_RESOLVE"
+     },
+     {
+      "op": "CONTEST_RANDOM_LOOT",
+      "zones": [
+       "HAND",
+       "EQUIPMENT",
+       "JUDGE"
+      ]
+     }
+    ]
+   },
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "mechanism_candidates": [
+    "card_property",
+    "pindian",
+    "card_move",
+    "hp"
+   ],
+   "candidate_note": "Lexical discovery only; not executable conditions/effects.",
+   "required_ir_fields": [
+    "activation",
+    "triggers",
+    "conditions",
+    "costs",
+    "targets",
+    "effects",
+    "usage_limits",
+    "duration",
+    "branches",
+    "choice_windows"
+   ],
+   "open_questions": [
+    "须在目标平台回放核验时机、成本及效果，再编写执行器与回归",
+    "（机制：逐鹿——本模式的多人拼点玩法，技能文本中称“逐鹿牌/拼点牌”，牌面未在各武将处附其完整通用规则。）"
+   ],
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "SELECTED_TARGETS_LIVING"
+     ],
+     "bindings": {
+      "target": [
+       "target"
+      ],
+      "requires_hand": [
+       "requires_hand"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "PHASE"
+     }
+    }
+   ],
+   "resolution_links": [
+    {
+     "ir_path": [
+      "effects",
+      0
+     ],
+     "flow": "COMMITTED_CONTEST"
+    },
+    {
+     "ir_path": [
+      "effects",
+      1
+     ],
+     "flow": "SEATED_EFFECT_LOOP"
+    }
+   ]
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

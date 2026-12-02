@@ -1,11 +1,210 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "限定/SP/SP关羽",
-  "general_id": "limited.SP关羽",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"limited.SP关羽.skill_1","name":"武圣","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRANSFORMATION","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},{"event":"RESPONSE_WINDOW_OPEN","responses":["杀"]}],"optional":true,"priority":0,"executable_ir":{"conversion":{"zones":["HAND","EQUIPMENT"],"count":1,"color":"red","outputs":["杀"],"attribute_policy":{"suit_policy":"NONE","rank_policy":"UNRESOLVED","color_policy":"MATERIAL_COLOR_AGREEMENT"}}},"event_branches":[{"branch_id":"B00","activation_type":"TRANSFORMATION","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":["conversion"],"optional":true,"outputs":["杀"],"guards":["OWNER_TURN","UNBLOCKED_PLAY_WINDOW","NORMAL_CARD_USE_VALIDATION"]},{"branch_id":"B01","activation_type":"TRANSFORMATION","timing":{"event":"RESPONSE_WINDOW_OPEN","responses":["杀"]},"ir_path":["conversion"],"optional":true,"outputs":["杀"],"guards":["IS_WINDOW_RESPONDER","REQUESTED_RESPONSE_MATCHES"]}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"CONVERSION_MATERIAL","selector":{"zones":["HAND","EQUIPMENT"],"count":1,"color":"red"},"mandatory":true,"ir_path":["conversion"],"outputs":["杀"]},{"role":"EQUIPMENT_SYNERGY","selector":{"names":["诸葛连弩"]},"mandatory":false,"ir_path":["conversion"],"conditions":["CAN_EQUIP","LEGAL_TARGET_AFTER_EQUIP","CHECK_REPLACED_EQUIPMENT_EFFECTS","MULTIPLE_LEGAL_SLASHES","SLASH_QUOTA_IS_BOTTLENECK"],"benefit":"SLASH_QUOTA_UNBOUNDED"}]}},
-    {"skill_id":"limited.SP关羽.skill_2","name":"怒斩","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"RULE_QUERY"}],"optional":false,"priority":0,"executable_ir":{"queries":[{"property":"slash_limit_unlimited_categories","value":["锦囊牌"]},{"property":"slash_material_damage_bonus","value":[["装备牌",1]]}]},"event_branches":[{"branch_id":"B00","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"slash_limit_unlimited_categories"},"ir_path":["queries",0],"optional":false},{"branch_id":"B01","activation_type":"PASSIVE_MODIFIER","timing":{"event":"RULE_QUERY","property":"slash_material_damage_bonus"},"ir_path":["queries",1],"optional":false}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "限定/SP/SP关羽",
+ "general_id": "limited.SP关羽",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "limited.SP关羽.skill_1",
+   "name": "武圣",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRANSFORMATION",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "RESPONSE_WINDOW_OPEN",
+     "responses": [
+      "杀"
+     ]
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "conversion": {
+     "zones": [
+      "HAND",
+      "EQUIPMENT"
+     ],
+     "count": 1,
+     "color": "red",
+     "outputs": [
+      "杀"
+     ],
+     "attribute_policy": {
+      "suit_policy": "NONE",
+      "rank_policy": "UNRESOLVED",
+      "color_policy": "MATERIAL_COLOR_AGREEMENT"
+     }
+    }
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRANSFORMATION",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [
+      "conversion"
+     ],
+     "optional": true,
+     "outputs": [
+      "杀"
+     ],
+     "guards": [
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "NORMAL_CARD_USE_VALIDATION"
+     ]
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRANSFORMATION",
+     "timing": {
+      "event": "RESPONSE_WINDOW_OPEN",
+      "responses": [
+       "杀"
+      ]
+     },
+     "ir_path": [
+      "conversion"
+     ],
+     "optional": true,
+     "outputs": [
+      "杀"
+     ],
+     "guards": [
+      "IS_WINDOW_RESPONDER",
+      "REQUESTED_RESPONSE_MATCHES"
+     ]
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "CONVERSION_MATERIAL",
+      "selector": {
+       "zones": [
+        "HAND",
+        "EQUIPMENT"
+       ],
+       "count": 1,
+       "color": "red"
+      },
+      "mandatory": true,
+      "ir_path": [
+       "conversion"
+      ],
+      "outputs": [
+       "杀"
+      ]
+     },
+     {
+      "role": "EQUIPMENT_SYNERGY",
+      "selector": {
+       "names": [
+        "诸葛连弩"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "conversion"
+      ],
+      "conditions": [
+       "CAN_EQUIP",
+       "LEGAL_TARGET_AFTER_EQUIP",
+       "CHECK_REPLACED_EQUIPMENT_EFFECTS",
+       "MULTIPLE_LEGAL_SLASHES",
+       "SLASH_QUOTA_IS_BOTTLENECK"
+      ],
+      "benefit": "SLASH_QUOTA_UNBOUNDED"
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "limited.SP关羽.skill_2",
+   "name": "怒斩",
+   "status": "EXECUTABLE",
+   "skill_class": "LOCKED",
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "RULE_QUERY"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "executable_ir": {
+    "queries": [
+     {
+      "property": "slash_limit_unlimited_categories",
+      "value": [
+       "锦囊牌"
+      ]
+     },
+     {
+      "property": "slash_material_damage_bonus",
+      "value": [
+       [
+        "装备牌",
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "slash_limit_unlimited_categories"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "slash_material_damage_bonus"
+     },
+     "ir_path": [
+      "queries",
+      1
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

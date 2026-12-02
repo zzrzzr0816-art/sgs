@@ -1,440 +1,440 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "极/武/极许褚",
-  "general_id": "ji.许褚",
-  "display_name": "极许褚",
-  "package": "极",
-  "category": "武",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 4,
-    "max_hp": 4,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "极/武/极许褚",
+ "general_id": "ji.许褚",
+ "display_name": "极许褚",
+ "package": "极",
+ "category": "武",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "极",
+   "sub": "武",
+   "name": "极许褚",
+   "hp": 4,
+   "max": 4,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "极",
-      "sub": "武",
-      "name": "极许褚",
-      "hp": 4,
-      "max": 4,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/极/武/极许褚.txt",
-    "sha256": "f54c2dcd0fb6036768809889e98e155cb389b139b546b25f86978c37de4264ad",
-    "raw_text": "极许褚\r\n\r\n【虎侯】 与你进行【决斗】的角色无法打出【杀】。你可以将装备牌当做【杀】使用或打出，以你为伤害来源的【杀】和【决斗】伤害+X（X为此次你以此法使用或打出的装备牌数量）。\r\n【武卫】 结束阶段，你可以选择一名角色，直至你的下回合开始，当其成为伤害牌的目标后（以此法使用的【决斗】除外），若其体力值不大于你，你令此牌对其无效。此牌结算结束后，其使用者视为对你使用一张【决斗】。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/极/武/极许褚.txt",
+  "sha256": "f54c2dcd0fb6036768809889e98e155cb389b139b546b25f86978c37de4264ad",
+  "raw_text": "极许褚\r\n\r\n【虎侯】 与你进行【决斗】的角色无法打出【杀】。你可以将装备牌当做【杀】使用或打出，以你为伤害来源的【杀】和【决斗】伤害+X（X为此次你以此法使用或打出的装备牌数量）。\r\n【武卫】 结束阶段，你可以选择一名角色，直至你的下回合开始，当其成为伤害牌的目标后（以此法使用的【决斗】除外），若其体力值不大于你，你令此牌对其无效。此牌结算结束后，其使用者视为对你使用一张【决斗】。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "ji.许褚.skill_1",
+   "name": "虎侯",
+   "source_text": "与你进行【决斗】的角色无法打出【杀】。你可以将装备牌当做【杀】使用或打出，以你为伤害来源的【杀】和【决斗】伤害+X（X为此次你以此法使用或打出的装备牌数量）。",
+   "evidence": [
     {
-      "skill_id": "ji.许褚.skill_1",
-      "name": "虎侯",
-      "source_text": "与你进行【决斗】的角色无法打出【杀】。你可以将装备牌当做【杀】使用或打出，以你为伤害来源的【杀】和【决斗】伤害+X（X为此次你以此法使用或打出的装备牌数量）。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/极/武/极许褚.txt",
-          "source_sha256": "f54c2dcd0fb6036768809889e98e155cb389b139b546b25f86978c37de4264ad",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "conversion": {
-          "zones": [
-            "HAND",
-            "EQUIPMENT"
-          ],
-          "count": 1,
-          "categories": [
-            "武器",
-            "防具",
-            "坐骑（-1）",
-            "坐骑（+1）"
-          ],
-          "outputs": [
-            "杀"
-          ],
-          "attribute_policy": {
-            "suit_policy": "NONE",
-            "rank_policy": "UNRESOLVED",
-            "color_policy": "MATERIAL_COLOR_AGREEMENT"
-          }
-        },
-        "blocked_opponent_responses": {
-          "use_names": [
-            "决斗"
-          ],
-          "names": [
-            "杀",
-            "火杀",
-            "雷杀"
-          ],
-          "operation": "play_card"
-        },
-        "equipment_damage": {
-          "names": [
-            "杀",
-            "火杀",
-            "雷杀",
-            "决斗"
-          ],
-          "per_material": 1,
-          "duel_materials": "ACTUAL_CONVERTED_RESPONSES_IN_THIS_USE"
-        },
-        "stage": "DAMAGE_CAUSING",
-        "optional": false,
-        "when": {
-          "op": "GUARD_EQUIPMENT_DAMAGE",
-          "args": []
-        },
-        "effects": [
-          {
-            "op": "EVENT_ADD",
-            "field": "amount",
-            "value": {
-              "op": "GUARD_EQUIPMENT_BONUS",
-              "args": []
-            }
-          }
-        ]
-      },
-      "activation_type": "TRANSFORMATION",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        },
-        {
-          "event": "RESPONSE_WINDOW_OPEN",
-          "responses": [
-            "杀"
-          ]
-        },
-        {
-          "event": "DAMAGE_CAUSING"
-        },
-        {
-          "event": "RULE_QUERY",
-          "property": "response_permission"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRANSFORMATION",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [
-            "conversion"
-          ],
-          "optional": true,
-          "outputs": [
-            "杀"
-          ],
-          "guards": [
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW",
-            "NORMAL_CARD_USE_VALIDATION"
-          ]
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRANSFORMATION",
-          "timing": {
-            "event": "RESPONSE_WINDOW_OPEN",
-            "responses": [
-              "杀"
-            ]
-          },
-          "ir_path": [
-            "conversion"
-          ],
-          "optional": true,
-          "outputs": [
-            "杀"
-          ],
-          "guards": [
-            "IS_WINDOW_RESPONDER",
-            "REQUESTED_RESPONSE_MATCHES"
-          ]
-        },
-        {
-          "branch_id": "B02",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "DAMAGE_CAUSING"
-          },
-          "ir_path": [],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B03",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "response_permission"
-          },
-          "ir_path": [
-            "blocked_opponent_responses"
-          ],
-          "optional": false
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "ji.许褚.skill_2",
-      "name": "武卫",
-      "source_text": "结束阶段，你可以选择一名角色，直至你的下回合开始，当其成为伤害牌的目标后（以此法使用的【决斗】除外），若其体力值不大于你，你令此牌对其无效。此牌结算结束后，其使用者视为对你使用一张【决斗】。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/极/武/极许褚.txt",
-          "source_sha256": "f54c2dcd0fb6036768809889e98e155cb389b139b546b25f86978c37de4264ad",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "PHASE_START_FINISH",
-        "optional": true,
-        "when": {
-          "op": "EQ",
-          "args": [
-            {
-              "ref": "event.source"
-            },
-            {
-              "ref": "owner"
-            }
-          ]
-        },
-        "choice_target": {
-          "other": false
-        },
-        "public_states": [
-          "protected"
-        ],
-        "guard_protection": {
-          "expiry": "NEXT_OWNER_TURN_START",
-          "hp_condition": "TARGET_NOT_GREATER_THAN_OWNER",
-          "name": "决斗"
-        },
-        "effects": [
-          {
-            "op": "GUARD_PROTECT"
-          }
-        ],
-        "listeners": [
-          {
-            "stage": "TURN_START",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "GUARD_EXPIRE"
-              }
-            ]
-          },
-          {
-            "stage": "AFTER_BECOME_TARGET",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "GUARD_PROTECTED_DAMAGE_CARD",
-              "args": []
-            },
-            "effects": [
-              {
-                "op": "TARGET_FLAG",
-                "field": "effect_nullified",
-                "value": true
-              },
-              {
-                "op": "GUARD_QUEUE_PROTECTION_DUEL"
-              }
-            ]
-          },
-          {
-            "stage": "CARD_USE_END",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "GUARD_QUEUED_USE",
-              "args": []
-            },
-            "effects": [
-              {
-                "op": "GUARD_FLUSH_RETALIATION"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "PHASE_START_FINISH"
-        },
-        {
-          "event": "TURN_START"
-        },
-        {
-          "event": "AFTER_BECOME_TARGET"
-        },
-        {
-          "event": "CARD_USE_END"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "PHASE_START_FINISH"
-          },
-          "ir_path": [],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "choice_target": [
-              "choice_target"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "TURN_START"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B02",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "AFTER_BECOME_TARGET"
-          },
-          "ir_path": [
-            "listeners",
-            1
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              1,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              1,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B03",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "CARD_USE_END"
-          },
-          "ir_path": [
-            "listeners",
-            2
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              2,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              2,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": [
-        {
-          "ir_path": [
-            "listeners",
-            2,
-            "effects",
-            0
-          ],
-          "flow": "AFTER_CARD_END_RETALIATION"
-        }
-      ]
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/极/武/极许褚.txt",
+     "source_sha256": "f54c2dcd0fb6036768809889e98e155cb389b139b546b25f86978c37de4264ad",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "conversion": {
+     "zones": [
+      "HAND",
+      "EQUIPMENT"
+     ],
+     "count": 1,
+     "categories": [
+      "武器",
+      "防具",
+      "坐骑（-1）",
+      "坐骑（+1）"
+     ],
+     "outputs": [
+      "杀"
+     ],
+     "attribute_policy": {
+      "suit_policy": "NONE",
+      "rank_policy": "UNRESOLVED",
+      "color_policy": "MATERIAL_COLOR_AGREEMENT"
+     }
+    },
+    "blocked_opponent_responses": {
+     "use_names": [
+      "决斗"
+     ],
+     "names": [
+      "杀",
+      "火杀",
+      "雷杀"
+     ],
+     "operation": "play_card"
+    },
+    "equipment_damage": {
+     "names": [
+      "杀",
+      "火杀",
+      "雷杀",
+      "决斗"
+     ],
+     "per_material": 1,
+     "duel_materials": "ACTUAL_CONVERTED_RESPONSES_IN_THIS_USE"
+    },
+    "stage": "DAMAGE_CAUSING",
+    "optional": false,
+    "when": {
+     "op": "GUARD_EQUIPMENT_DAMAGE",
+     "args": []
+    },
+    "effects": [
+     {
+      "op": "EVENT_ADD",
+      "field": "amount",
+      "value": {
+       "op": "GUARD_EQUIPMENT_BONUS",
+       "args": []
+      }
+     }
+    ]
+   },
+   "activation_type": "TRANSFORMATION",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "RESPONSE_WINDOW_OPEN",
+     "responses": [
+      "杀"
+     ]
+    },
+    {
+     "event": "DAMAGE_CAUSING"
+    },
+    {
+     "event": "RULE_QUERY",
+     "property": "response_permission"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRANSFORMATION",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [
+      "conversion"
+     ],
+     "optional": true,
+     "outputs": [
+      "杀"
+     ],
+     "guards": [
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "NORMAL_CARD_USE_VALIDATION"
+     ]
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRANSFORMATION",
+     "timing": {
+      "event": "RESPONSE_WINDOW_OPEN",
+      "responses": [
+       "杀"
+      ]
+     },
+     "ir_path": [
+      "conversion"
+     ],
+     "optional": true,
+     "outputs": [
+      "杀"
+     ],
+     "guards": [
+      "IS_WINDOW_RESPONDER",
+      "REQUESTED_RESPONSE_MATCHES"
+     ]
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "DAMAGE_CAUSING"
+     },
+     "ir_path": [],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B03",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "response_permission"
+     },
+     "ir_path": [
+      "blocked_opponent_responses"
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "ji.许褚.skill_2",
+   "name": "武卫",
+   "source_text": "结束阶段，你可以选择一名角色，直至你的下回合开始，当其成为伤害牌的目标后（以此法使用的【决斗】除外），若其体力值不大于你，你令此牌对其无效。此牌结算结束后，其使用者视为对你使用一张【决斗】。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/极/武/极许褚.txt",
+     "source_sha256": "f54c2dcd0fb6036768809889e98e155cb389b139b546b25f86978c37de4264ad",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "PHASE_START_FINISH",
+    "optional": true,
+    "when": {
+     "op": "EQ",
+     "args": [
+      {
+       "ref": "event.source"
+      },
+      {
+       "ref": "owner"
+      }
+     ]
+    },
+    "choice_target": {
+     "other": false
+    },
+    "public_states": [
+     "protected"
+    ],
+    "guard_protection": {
+     "expiry": "NEXT_OWNER_TURN_START",
+     "hp_condition": "TARGET_NOT_GREATER_THAN_OWNER",
+     "name": "决斗"
+    },
+    "effects": [
+     {
+      "op": "GUARD_PROTECT"
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "TURN_START",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "GUARD_EXPIRE"
+       }
+      ]
+     },
+     {
+      "stage": "AFTER_BECOME_TARGET",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "GUARD_PROTECTED_DAMAGE_CARD",
+       "args": []
+      },
+      "effects": [
+       {
+        "op": "TARGET_FLAG",
+        "field": "effect_nullified",
+        "value": true
+       },
+       {
+        "op": "GUARD_QUEUE_PROTECTION_DUEL"
+       }
+      ]
+     },
+     {
+      "stage": "CARD_USE_END",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "GUARD_QUEUED_USE",
+       "args": []
+      },
+      "effects": [
+       {
+        "op": "GUARD_FLUSH_RETALIATION"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_FINISH"
+    },
+    {
+     "event": "TURN_START"
+    },
+    {
+     "event": "AFTER_BECOME_TARGET"
+    },
+    {
+     "event": "CARD_USE_END"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_FINISH"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "choice_target": [
+       "choice_target"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "TURN_START"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_BECOME_TARGET"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B03",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CARD_USE_END"
+     },
+     "ir_path": [
+      "listeners",
+      2
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       2,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       2,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [
+    {
+     "ir_path": [
+      "listeners",
+      2,
+      "effects",
+      0
+     ],
+     "flow": "AFTER_CARD_END_RETALIATION"
+    }
+   ]
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

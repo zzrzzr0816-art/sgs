@@ -1,12 +1,581 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "极/武/极赵云",
-  "general_id": "ji.赵云",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"ji.赵云.skill_1","name":"龙翊","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"CARD_USING"},{"event":"CARD_PLAYING"}],"optional":true,"priority":0,"executable_ir":{"round_budget":{"base":1,"damage_dealt":true,"damage_received":true,"maximum":5},"reveal_grant":{"minimum":0,"maximum":"CEIL_LIVING_HALF","suit":"DIFFERENT_FROM_USED_OR_PLAYED_CARD"},"listeners":[{"stage":"CARD_USING","optional":true,"continue_after_owner_death":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"ROUND_SKILL_AVAILABLE","args":[]}]},"effects":[{"op":"ZHAO_CHARGE"},{"op":"ZHAO_CHOOSE_COUNT"},{"op":"ZHAO_REVEAL"},{"op":"ZHAO_GIVE_REVEALED"},{"op":"ZHAO_CLEANUP_REVEALED"}]},{"stage":"CARD_PLAYING","optional":true,"continue_after_owner_death":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"ROUND_SKILL_AVAILABLE","args":[]}]},"effects":[{"op":"ZHAO_CHARGE"},{"op":"ZHAO_CHOOSE_COUNT"},{"op":"ZHAO_REVEAL"},{"op":"ZHAO_GIVE_REVEALED"},{"op":"ZHAO_CLEANUP_REVEALED"}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"CARD_USING"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"CARD_PLAYING"},"ir_path":["listeners",1],"optional":true,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_CARD","selector":{"zones":["HAND","EQUIPMENT"],"suit":"COMPARE_EFFECTIVE_USED_OR_PLAYED_SUIT"},"ir_path":["reveal_grant"],"mandatory":false,"conditions":["USE_OR_PLAY_OWNER_CARD","ZERO_TO_CEIL_LIVING_HALF","ALL_REVEALED_SUITS_DIFFER_FROM_EVENT_SUIT","SHARED_DAMAGE_EARNED_ROUND_QUOTA"]}]}},
-    {"skill_id":"ji.赵云.skill_2","name":"踏澜","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"PASSIVE_MODIFIER","timing":[{"event":"AFTER_CARD_MOVE"},{"event":"CARD_USE_END"},{"event":"CARD_USING"},{"event":"TARGET_CONFIRMED"}],"optional":false,"priority":0,"executable_ir":{"provenance_quota":{"from":["DRAW_PILE"],"through_temporary_zones":["PROCESSING","TABLE"],"to":["HAND"],"phase":"OWNER_PLAY","duration":"PERMANENT","requires_enabled":true},"public_turn_marks":["next_slash_no_response"],"listeners":[{"stage":"AFTER_CARD_MOVE","optional":false,"when":{"op":"ZHAO_OWN_PLAY_GAIN_FROM_DECK","args":[]},"effects":[{"op":"ZHAO_TAG_GAINED"}]},{"stage":"CARD_USE_END","optional":false,"when":{"op":"ZHAO_FIRST_WEAPON_IN_PHASE","args":[]},"effects":[{"op":"ZHAO_ARM_NO_RESPONSE"}]},{"stage":"CARD_USING","optional":false,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"IN","args":[{"ref":"event.payload.name"},["杀","火杀","雷杀"]]}]},"effects":[{"op":"ZHAO_CONSUME_NO_RESPONSE"}]},{"stage":"TARGET_CONFIRMED","optional":false,"when":{"op":"ZHAO_PARENT_NO_RESPONSE","args":[]},"effects":[{"op":"TARGET_FLAG","field":"no_response","value":true}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"AFTER_CARD_MOVE"},"ir_path":["listeners",0],"optional":false,"bindings":{"when":["listeners",0,"when"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"CARD_USE_END"},"ir_path":["listeners",1],"optional":false,"bindings":{"when":["listeners",1,"when"],"effects":["listeners",1,"effects"]}},{"branch_id":"B02","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"CARD_USING"},"ir_path":["listeners",2],"optional":false,"bindings":{"when":["listeners",2,"when"],"effects":["listeners",2,"effects"]}},{"branch_id":"B03","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"TARGET_CONFIRMED"},"ir_path":["listeners",3],"optional":false,"bindings":{"when":["listeners",3,"when"],"effects":["listeners",3,"effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"GAIN_CARD","selector":{"zones":["DRAW_PILE"],"destination":"HAND"},"ir_path":["provenance_quota"],"mandatory":false,"conditions":["ACTUAL_UID_GAIN_DURING_OWN_PLAY","UNLIMITED_AND_DOES_NOT_COUNT","PERSISTENT_WHILE_SKILL_ENABLED"]}]}},
-    {"skill_id":"ji.赵云.skill_3","name":"绝涯","status":"EXECUTABLE","skill_class":"LIMITED","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"DYING_ENTER"}],"optional":true,"priority":0,"executable_ir":{"limited":true,"limit":1,"limit_scope":"MATCH","stage":"DYING_ENTER","optional":true,"when":{"op":"EQ","args":[{"ref":"event.target"},{"ref":"owner"}]},"rescue_sequence":{"all_hand_order":"ANY_PERMUTATION","recover_to":1,"source_zones":["HAND","EQUIPMENT"],"extra_turn":1},"effects":[{"op":"ZHAO_RECORD_DYING_SOURCE"},{"op":"ZHAO_HAND_TO_TOP"},{"op":"ZHAO_RECOVER_TO_ONE"},{"op":"ZHAO_GAIN_DYING_SOURCE_CARD"},{"op":"ZHAO_QUEUE_EXTRA_TURN"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"DYING_ENTER"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]},"usage_limit":{"count":1,"scope":"MATCH","increment":"ON_ACCEPTED_ACTIVATION"}}],"resolution_links":[{"ir_path":["effects",1],"flow":"DYING_ORDER_EXTRA_TURN"},{"ir_path":["effects",4],"flow":"DYING_ORDER_EXTRA_TURN"}],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRANSFER_RESOURCE","selector":{"zones":["HAND"],"count":"ALL","order":"ANY_PERMUTATION"},"ir_path":["rescue_sequence"],"mandatory":false,"conditions":["MATCH_ONCE_DYING","EMPTY_HAND_ALLOWED","REAL_ANCESTOR_DAMAGE_OR_LOSS_SOURCE","OPPONENT_HAND_OPAQUE","EXTRA_TURN_AFTER_CURRENT_NO_NORMAL_ROUND_INCREMENT"]}]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "极/武/极赵云",
+ "general_id": "ji.赵云",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "ji.赵云.skill_1",
+   "name": "龙翊",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "CARD_USING"
+    },
+    {
+     "event": "CARD_PLAYING"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "round_budget": {
+     "base": 1,
+     "damage_dealt": true,
+     "damage_received": true,
+     "maximum": 5
+    },
+    "reveal_grant": {
+     "minimum": 0,
+     "maximum": "CEIL_LIVING_HALF",
+     "suit": "DIFFERENT_FROM_USED_OR_PLAYED_CARD"
+    },
+    "listeners": [
+     {
+      "stage": "CARD_USING",
+      "optional": true,
+      "continue_after_owner_death": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "ROUND_SKILL_AVAILABLE",
+         "args": []
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "ZHAO_CHARGE"
+       },
+       {
+        "op": "ZHAO_CHOOSE_COUNT"
+       },
+       {
+        "op": "ZHAO_REVEAL"
+       },
+       {
+        "op": "ZHAO_GIVE_REVEALED"
+       },
+       {
+        "op": "ZHAO_CLEANUP_REVEALED"
+       }
+      ]
+     },
+     {
+      "stage": "CARD_PLAYING",
+      "optional": true,
+      "continue_after_owner_death": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "ROUND_SKILL_AVAILABLE",
+         "args": []
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "ZHAO_CHARGE"
+       },
+       {
+        "op": "ZHAO_CHOOSE_COUNT"
+       },
+       {
+        "op": "ZHAO_REVEAL"
+       },
+       {
+        "op": "ZHAO_GIVE_REVEALED"
+       },
+       {
+        "op": "ZHAO_CLEANUP_REVEALED"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "CARD_USING"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "CARD_PLAYING"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "TRIGGER_CARD",
+      "selector": {
+       "zones": [
+        "HAND",
+        "EQUIPMENT"
+       ],
+       "suit": "COMPARE_EFFECTIVE_USED_OR_PLAYED_SUIT"
+      },
+      "ir_path": [
+       "reveal_grant"
+      ],
+      "mandatory": false,
+      "conditions": [
+       "USE_OR_PLAY_OWNER_CARD",
+       "ZERO_TO_CEIL_LIVING_HALF",
+       "ALL_REVEALED_SUITS_DIFFER_FROM_EVENT_SUIT",
+       "SHARED_DAMAGE_EARNED_ROUND_QUOTA"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "ji.赵云.skill_2",
+   "name": "踏澜",
+   "status": "EXECUTABLE",
+   "skill_class": "LOCKED",
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "AFTER_CARD_MOVE"
+    },
+    {
+     "event": "CARD_USE_END"
+    },
+    {
+     "event": "CARD_USING"
+    },
+    {
+     "event": "TARGET_CONFIRMED"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "executable_ir": {
+    "provenance_quota": {
+     "from": [
+      "DRAW_PILE"
+     ],
+     "through_temporary_zones": [
+      "PROCESSING",
+      "TABLE"
+     ],
+     "to": [
+      "HAND"
+     ],
+     "phase": "OWNER_PLAY",
+     "duration": "PERMANENT",
+     "requires_enabled": true
+    },
+    "public_turn_marks": [
+     "next_slash_no_response"
+    ],
+    "listeners": [
+     {
+      "stage": "AFTER_CARD_MOVE",
+      "optional": false,
+      "when": {
+       "op": "ZHAO_OWN_PLAY_GAIN_FROM_DECK",
+       "args": []
+      },
+      "effects": [
+       {
+        "op": "ZHAO_TAG_GAINED"
+       }
+      ]
+     },
+     {
+      "stage": "CARD_USE_END",
+      "optional": false,
+      "when": {
+       "op": "ZHAO_FIRST_WEAPON_IN_PHASE",
+       "args": []
+      },
+      "effects": [
+       {
+        "op": "ZHAO_ARM_NO_RESPONSE"
+       }
+      ]
+     },
+     {
+      "stage": "CARD_USING",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "IN",
+         "args": [
+          {
+           "ref": "event.payload.name"
+          },
+          [
+           "杀",
+           "火杀",
+           "雷杀"
+          ]
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "ZHAO_CONSUME_NO_RESPONSE"
+       }
+      ]
+     },
+     {
+      "stage": "TARGET_CONFIRMED",
+      "optional": false,
+      "when": {
+       "op": "ZHAO_PARENT_NO_RESPONSE",
+       "args": []
+      },
+      "effects": [
+       {
+        "op": "TARGET_FLAG",
+        "field": "no_response",
+        "value": true
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_CARD_MOVE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CARD_USE_END"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CARD_USING"
+     },
+     "ir_path": [
+      "listeners",
+      2
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       2,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       2,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B03",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "TARGET_CONFIRMED"
+     },
+     "ir_path": [
+      "listeners",
+      3
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       3,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       3,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "GAIN_CARD",
+      "selector": {
+       "zones": [
+        "DRAW_PILE"
+       ],
+       "destination": "HAND"
+      },
+      "ir_path": [
+       "provenance_quota"
+      ],
+      "mandatory": false,
+      "conditions": [
+       "ACTUAL_UID_GAIN_DURING_OWN_PLAY",
+       "UNLIMITED_AND_DOES_NOT_COUNT",
+       "PERSISTENT_WHILE_SKILL_ENABLED"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "ji.赵云.skill_3",
+   "name": "绝涯",
+   "status": "EXECUTABLE",
+   "skill_class": "LIMITED",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "DYING_ENTER"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "limited": true,
+    "limit": 1,
+    "limit_scope": "MATCH",
+    "stage": "DYING_ENTER",
+    "optional": true,
+    "when": {
+     "op": "EQ",
+     "args": [
+      {
+       "ref": "event.target"
+      },
+      {
+       "ref": "owner"
+      }
+     ]
+    },
+    "rescue_sequence": {
+     "all_hand_order": "ANY_PERMUTATION",
+     "recover_to": 1,
+     "source_zones": [
+      "HAND",
+      "EQUIPMENT"
+     ],
+     "extra_turn": 1
+    },
+    "effects": [
+     {
+      "op": "ZHAO_RECORD_DYING_SOURCE"
+     },
+     {
+      "op": "ZHAO_HAND_TO_TOP"
+     },
+     {
+      "op": "ZHAO_RECOVER_TO_ONE"
+     },
+     {
+      "op": "ZHAO_GAIN_DYING_SOURCE_CARD"
+     },
+     {
+      "op": "ZHAO_QUEUE_EXTRA_TURN"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "DYING_ENTER"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "MATCH",
+      "increment": "ON_ACCEPTED_ACTIVATION"
+     }
+    }
+   ],
+   "resolution_links": [
+    {
+     "ir_path": [
+      "effects",
+      1
+     ],
+     "flow": "DYING_ORDER_EXTRA_TURN"
+    },
+    {
+     "ir_path": [
+      "effects",
+      4
+     ],
+     "flow": "DYING_ORDER_EXTRA_TURN"
+    }
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "TRANSFER_RESOURCE",
+      "selector": {
+       "zones": [
+        "HAND"
+       ],
+       "count": "ALL",
+       "order": "ANY_PERMUTATION"
+      },
+      "ir_path": [
+       "rescue_sequence"
+      ],
+      "mandatory": false,
+      "conditions": [
+       "MATCH_ONCE_DYING",
+       "EMPTY_HAND_ALLOWED",
+       "REAL_ANCESTOR_DAMAGE_OR_LOSS_SOURCE",
+       "OPPONENT_HAND_OPAQUE",
+       "EXTRA_TURN_AFTER_CURRENT_NO_NORMAL_ROUND_INCREMENT"
+      ]
+     }
+    ]
+   }
+  }
+ ]
 }

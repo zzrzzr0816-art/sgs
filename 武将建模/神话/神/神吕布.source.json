@@ -1,442 +1,442 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "神话/神/神吕布",
-  "general_id": "myth.神吕布",
-  "display_name": "神吕布",
-  "package": "神话",
-  "category": "神",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 5,
-    "max_hp": 5,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "暴怒(开局2枚)",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "神话/神/神吕布",
+ "general_id": "myth.神吕布",
+ "display_name": "神吕布",
+ "package": "神话",
+ "category": "神",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 5,
+  "max_hp": 5,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "暴怒(开局2枚)",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "神话",
+   "sub": "神",
+   "name": "神吕布",
+   "hp": 5,
+   "max": 5,
+   "armor": 0,
+   "marks": "暴怒(开局2枚)",
+   "note": "5体力"
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "神话",
-      "sub": "神",
-      "name": "神吕布",
-      "hp": 5,
-      "max": 5,
-      "armor": 0,
-      "marks": "暴怒(开局2枚)",
-      "note": "5体力"
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/神话/神/神吕布.txt",
-    "sha256": "99d675d12d645bc7cefae743a4080c0df0afcbe5bdf8cffb645cb2ef0ed77be6",
-    "raw_text": "神吕布\r\n\r\n【狂暴】 锁定技，游戏开始时，你获得2枚“暴怒”标记；当你造成或受到1点伤害后，你获得1枚“暴怒”标记。\r\n【无谋】 锁定技，当你使用普通锦囊牌时，你弃1枚“暴怒”标记或失去1点体力。\r\n【无双】 锁定技，你使用的【杀】需两张【闪】才能抵消；与你进行【决斗】的角色每次需打出两张【杀】。\r\n【神愤】 出牌阶段限一次，你可以弃6枚“暴怒”标记，然后对所有其他角色各造成1点伤害，这些角色依次弃置装备区里的所有牌，再依次弃置四张手牌，最后你[翻面]。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/神话/神/神吕布.txt",
+  "sha256": "99d675d12d645bc7cefae743a4080c0df0afcbe5bdf8cffb645cb2ef0ed77be6",
+  "raw_text": "神吕布\r\n\r\n【狂暴】 锁定技，游戏开始时，你获得2枚“暴怒”标记；当你造成或受到1点伤害后，你获得1枚“暴怒”标记。\r\n【无谋】 锁定技，当你使用普通锦囊牌时，你弃1枚“暴怒”标记或失去1点体力。\r\n【无双】 锁定技，你使用的【杀】需两张【闪】才能抵消；与你进行【决斗】的角色每次需打出两张【杀】。\r\n【神愤】 出牌阶段限一次，你可以弃6枚“暴怒”标记，然后对所有其他角色各造成1点伤害，这些角色依次弃置装备区里的所有牌，再依次弃置四张手牌，最后你[翻面]。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "myth.神吕布.skill_1",
+   "name": "狂暴",
+   "source_text": "锁定技，游戏开始时，你获得2枚“暴怒”标记；当你造成或受到1点伤害后，你获得1枚“暴怒”标记。",
+   "evidence": [
     {
-      "skill_id": "myth.神吕布.skill_1",
-      "name": "狂暴",
-      "source_text": "锁定技，游戏开始时，你获得2枚“暴怒”标记；当你造成或受到1点伤害后，你获得1枚“暴怒”标记。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/神话/神/神吕布.txt",
-          "source_sha256": "99d675d12d645bc7cefae743a4080c0df0afcbe5bdf8cffb645cb2ef0ed77be6",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "listeners": [
-          {
-            "stage": "MATCH_START",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "LIVING",
-              "args": [
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "BAONU_START",
-                "resource": "暴怒",
-                "value": 2
-              }
-            ]
-          },
-          {
-            "stage": "AFTER_DAMAGE",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "LIVING",
-                  "args": [
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "OR",
-                  "args": [
-                    {
-                      "op": "EQ",
-                      "args": [
-                        {
-                          "ref": "event.source"
-                        },
-                        {
-                          "ref": "owner"
-                        }
-                      ]
-                    },
-                    {
-                      "op": "EQ",
-                      "args": [
-                        {
-                          "ref": "event.target"
-                        },
-                        {
-                          "ref": "owner"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "op": "GT",
-                  "args": [
-                    {
-                      "ref": "event.payload.final_amount"
-                    },
-                    0
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "BAONU_GAIN",
-                "resource": "暴怒"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "PASSIVE_MODIFIER",
-      "timing": [
-        {
-          "event": "MATCH_START"
-        },
-        {
-          "event": "AFTER_DAMAGE"
-        }
-      ],
-      "optional": false,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "MATCH_START"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "AFTER_DAMAGE"
-          },
-          "ir_path": [
-            "listeners",
-            1
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              1,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              1,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "myth.神吕布.skill_2",
-      "name": "无谋",
-      "source_text": "锁定技，当你使用普通锦囊牌时，你弃1枚“暴怒”标记或失去1点体力。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/神话/神/神吕布.txt",
-          "source_sha256": "99d675d12d645bc7cefae743a4080c0df0afcbe5bdf8cffb645cb2ef0ed77be6",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "CARD_USING",
-        "optional": false,
-        "when": {
-          "op": "AND",
-          "args": [
-            {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.payload.card_view.category"
-                },
-                "锦囊牌"
-              ]
-            },
-            {
-              "op": "NOT_IN",
-              "args": [
-                {
-                  "ref": "event.payload.card_view.name"
-                },
-                [
-                  "乐不思蜀",
-                  "兵粮寸断",
-                  "闪电"
-                ]
-              ]
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "WUMOU",
-            "resource": "暴怒"
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_MANDATORY",
-      "timing": [
-        {
-          "event": "CARD_USING"
-        }
-      ],
-      "optional": false,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "CARD_USING"
-          },
-          "ir_path": [],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "myth.神吕布.skill_3",
-      "name": "无双",
-      "source_text": "锁定技，你使用的【杀】需两张【闪】才能抵消；与你进行【决斗】的角色每次需打出两张【杀】。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/神话/神/神吕布.txt",
-          "source_sha256": "99d675d12d645bc7cefae743a4080c0df0afcbe5bdf8cffb645cb2ef0ed77be6",
-          "line_start": 5
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "queries": [
-          {
-            "property": "slash_response_count",
-            "value": 2
-          },
-          {
-            "property": "duel_response_count",
-            "value": 2
-          }
-        ]
-      },
-      "activation_type": "PASSIVE_MODIFIER",
-      "timing": [
-        {
-          "event": "RULE_QUERY"
-        }
-      ],
-      "optional": false,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "slash_response_count"
-          },
-          "ir_path": [
-            "queries",
-            0
-          ],
-          "optional": false
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "duel_response_count"
-          },
-          "ir_path": [
-            "queries",
-            1
-          ],
-          "optional": false
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "myth.神吕布.skill_4",
-      "name": "神愤",
-      "source_text": "出牌阶段限一次，你可以弃6枚“暴怒”标记，然后对所有其他角色各造成1点伤害，这些角色依次弃置装备区里的所有牌，再依次弃置四张手牌，最后你[翻面]。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/神话/神/神吕布.txt",
-          "source_sha256": "99d675d12d645bc7cefae743a4080c0df0afcbe5bdf8cffb645cb2ef0ed77be6",
-          "line_start": 6
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "active": true,
-        "limit": 1,
-        "limit_scope": "PHASE",
-        "condition": {
-          "op": "GE",
-          "args": [
-            {
-              "op": "RESOURCE",
-              "args": [
-                {
-                  "ref": "owner"
-                },
-                "暴怒"
-              ]
-            },
-            6
-          ]
-        },
-        "effects": [
-          {
-            "op": "SHENFEN",
-            "resource": "暴怒",
-            "cost": 6,
-            "hand_discard": 4
-          }
-        ]
-      },
-      "activation_type": "ACTIVE",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "ACTIVE",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "guards": [
-            "OWNER_ALIVE",
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW"
-          ],
-          "bindings": {
-            "condition": [
-              "condition"
-            ],
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 1,
-            "scope": "PHASE"
-          }
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/神话/神/神吕布.txt",
+     "source_sha256": "99d675d12d645bc7cefae743a4080c0df0afcbe5bdf8cffb645cb2ef0ed77be6",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "MATCH_START",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "LIVING",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "BAONU_START",
+        "resource": "暴怒",
+        "value": 2
+       }
+      ]
+     },
+     {
+      "stage": "AFTER_DAMAGE",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "LIVING",
+         "args": [
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "OR",
+         "args": [
+          {
+           "op": "EQ",
+           "args": [
+            {
+             "ref": "event.source"
+            },
+            {
+             "ref": "owner"
+            }
+           ]
+          },
+          {
+           "op": "EQ",
+           "args": [
+            {
+             "ref": "event.target"
+            },
+            {
+             "ref": "owner"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "op": "GT",
+         "args": [
+          {
+           "ref": "event.payload.final_amount"
+          },
+          0
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "BAONU_GAIN",
+        "resource": "暴怒"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "MATCH_START"
+    },
+    {
+     "event": "AFTER_DAMAGE"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "MATCH_START"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_DAMAGE"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "myth.神吕布.skill_2",
+   "name": "无谋",
+   "source_text": "锁定技，当你使用普通锦囊牌时，你弃1枚“暴怒”标记或失去1点体力。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/神话/神/神吕布.txt",
+     "source_sha256": "99d675d12d645bc7cefae743a4080c0df0afcbe5bdf8cffb645cb2ef0ed77be6",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "CARD_USING",
+    "optional": false,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.payload.card_view.category"
+        },
+        "锦囊牌"
+       ]
+      },
+      {
+       "op": "NOT_IN",
+       "args": [
+        {
+         "ref": "event.payload.card_view.name"
+        },
+        [
+         "乐不思蜀",
+         "兵粮寸断",
+         "闪电"
+        ]
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "WUMOU",
+      "resource": "暴怒"
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_MANDATORY",
+   "timing": [
+    {
+     "event": "CARD_USING"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "CARD_USING"
+     },
+     "ir_path": [],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "myth.神吕布.skill_3",
+   "name": "无双",
+   "source_text": "锁定技，你使用的【杀】需两张【闪】才能抵消；与你进行【决斗】的角色每次需打出两张【杀】。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/神话/神/神吕布.txt",
+     "source_sha256": "99d675d12d645bc7cefae743a4080c0df0afcbe5bdf8cffb645cb2ef0ed77be6",
+     "line_start": 5
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "queries": [
+     {
+      "property": "slash_response_count",
+      "value": 2
+     },
+     {
+      "property": "duel_response_count",
+      "value": 2
+     }
+    ]
+   },
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "RULE_QUERY"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "slash_response_count"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "duel_response_count"
+     },
+     "ir_path": [
+      "queries",
+      1
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "myth.神吕布.skill_4",
+   "name": "神愤",
+   "source_text": "出牌阶段限一次，你可以弃6枚“暴怒”标记，然后对所有其他角色各造成1点伤害，这些角色依次弃置装备区里的所有牌，再依次弃置四张手牌，最后你[翻面]。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/神话/神/神吕布.txt",
+     "source_sha256": "99d675d12d645bc7cefae743a4080c0df0afcbe5bdf8cffb645cb2ef0ed77be6",
+     "line_start": 6
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "active": true,
+    "limit": 1,
+    "limit_scope": "PHASE",
+    "condition": {
+     "op": "GE",
+     "args": [
+      {
+       "op": "RESOURCE",
+       "args": [
+        {
+         "ref": "owner"
+        },
+        "暴怒"
+       ]
+      },
+      6
+     ]
+    },
+    "effects": [
+     {
+      "op": "SHENFEN",
+      "resource": "暴怒",
+      "cost": 6,
+      "hand_discard": 4
+     }
+    ]
+   },
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW"
+     ],
+     "bindings": {
+      "condition": [
+       "condition"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "PHASE"
+     }
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

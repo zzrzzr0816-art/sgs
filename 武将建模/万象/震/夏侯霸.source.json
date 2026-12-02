@@ -1,531 +1,531 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "万象/震/夏侯霸",
-  "general_id": "myriad.夏侯霸",
-  "display_name": "夏侯霸",
-  "package": "万象",
-  "category": "震",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 4,
-    "max_hp": 4,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "万象/震/夏侯霸",
+ "general_id": "myriad.夏侯霸",
+ "display_name": "夏侯霸",
+ "package": "万象",
+ "category": "震",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "万象",
+   "sub": "震",
+   "name": "夏侯霸",
+   "hp": 4,
+   "max": 4,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "万象",
-      "sub": "震",
-      "name": "夏侯霸",
-      "hp": 4,
-      "max": 4,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/万象/震/夏侯霸.txt",
-    "sha256": "4d1bbe9251f1be005876d030d21c27f333065774650a77c3de8627dce2c0844a",
-    "raw_text": "夏侯霸\n\n【豹变】 锁定技，若你的体力值：为4，你拥有技能“[困奋]”；不大于3，你拥有技能“[挑衅]”；不大于2，你拥有技能“[咆哮]”；为1，你拥有技能“[神速]”。\n【困奋】 结束阶段，你可以失去1点体力，然后摸两张牌。\n【挑衅】 出牌阶段限一次，你可以选择一名其他角色，然后除非该角色对你使用一张【杀】（须可指定你为杀的合法目标），否则你弃置其一张牌。\n【咆哮】 锁定技，你使用【杀】无次数限制。你的出牌阶段使用过【杀】后，你于此阶段使用【杀】无距离限制。\n【神速】 你可以做出如下选择：1.跳过判定阶段和摸牌阶段。2.跳过出牌阶段。你每选择一项，便视为使用一张无视距离和防具的【杀】。\n（注：[困奋]、[挑衅]、[咆哮]、[神速]为【豹变】依体力值变化而拥有的技能，描述取自各技能浮窗截图。）\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/万象/震/夏侯霸.txt",
+  "sha256": "4d1bbe9251f1be005876d030d21c27f333065774650a77c3de8627dce2c0844a",
+  "raw_text": "夏侯霸\n\n【豹变】 锁定技，若你的体力值：为4，你拥有技能“[困奋]”；不大于3，你拥有技能“[挑衅]”；不大于2，你拥有技能“[咆哮]”；为1，你拥有技能“[神速]”。\n【困奋】 结束阶段，你可以失去1点体力，然后摸两张牌。\n【挑衅】 出牌阶段限一次，你可以选择一名其他角色，然后除非该角色对你使用一张【杀】（须可指定你为杀的合法目标），否则你弃置其一张牌。\n【咆哮】 锁定技，你使用【杀】无次数限制。你的出牌阶段使用过【杀】后，你于此阶段使用【杀】无距离限制。\n【神速】 你可以做出如下选择：1.跳过判定阶段和摸牌阶段。2.跳过出牌阶段。你每选择一项，便视为使用一张无视距离和防具的【杀】。\n（注：[困奋]、[挑衅]、[咆哮]、[神速]为【豹变】依体力值变化而拥有的技能，描述取自各技能浮窗截图。）\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "myriad.夏侯霸.skill_1",
+   "name": "豹变",
+   "source_text": "锁定技，若你的体力值：为4，你拥有技能“[困奋]”；不大于3，你拥有技能“[挑衅]”；不大于2，你拥有技能“[咆哮]”；为1，你拥有技能“[神速]”。",
+   "evidence": [
     {
-      "skill_id": "myriad.夏侯霸.skill_1",
-      "name": "豹变",
-      "source_text": "锁定技，若你的体力值：为4，你拥有技能“[困奋]”；不大于3，你拥有技能“[挑衅]”；不大于2，你拥有技能“[咆哮]”；为1，你拥有技能“[神速]”。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/万象/震/夏侯霸.txt",
-          "source_sha256": "4d1bbe9251f1be005876d030d21c27f333065774650a77c3de8627dce2c0844a",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "listeners": [
-          {
-            "stage": "MATCH_START",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "EQ",
-              "args": [
-                1,
-                1
-              ]
-            },
-            "effects": [
-              {
-                "op": "BAOBIAN_SYNC"
-              }
-            ]
-          },
-          {
-            "stage": "HP_CHANGE",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.target"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "BAOBIAN_SYNC"
-              }
-            ]
-          },
-          {
-            "stage": "MAX_HP_CHANGED",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.target"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "BAOBIAN_SYNC"
-              }
-            ]
-          }
-        ]
-      },
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "MATCH_START"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "HP_CHANGE"
-          },
-          "ir_path": [
-            "listeners",
-            1
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              1,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              1,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B02",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "MAX_HP_CHANGED"
-          },
-          "ir_path": [
-            "listeners",
-            2
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              2,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              2,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": [],
-      "activation_type": "PASSIVE_MODIFIER",
-      "timing": [
-        {
-          "event": "MATCH_START"
-        },
-        {
-          "event": "HP_CHANGE"
-        },
-        {
-          "event": "MAX_HP_CHANGED"
-        }
-      ],
-      "optional": false,
-      "priority": 0
-    },
-    {
-      "skill_id": "myriad.夏侯霸.skill_2",
-      "name": "困奋",
-      "source_text": "结束阶段，你可以失去1点体力，然后摸两张牌。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/万象/震/夏侯霸.txt",
-          "source_sha256": "4d1bbe9251f1be005876d030d21c27f333065774650a77c3de8627dce2c0844a",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "PHASE_START_FINISH",
-        "optional": true,
-        "when": {
-          "op": "EQ",
-          "args": [
-            {
-              "ref": "event.source"
-            },
-            {
-              "ref": "owner"
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "KUNFEN"
-          }
-        ]
-      },
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "PHASE_START_FINISH"
-          },
-          "ir_path": [],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": [],
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "PHASE_START_FINISH"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "granted_only": true
-    },
-    {
-      "skill_id": "myriad.夏侯霸.skill_3",
-      "name": "挑衅",
-      "source_text": "出牌阶段限一次，你可以选择一名其他角色，然后除非该角色对你使用一张【杀】（须可指定你为杀的合法目标），否则你弃置其一张牌。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/万象/震/夏侯霸.txt",
-          "source_sha256": "4d1bbe9251f1be005876d030d21c27f333065774650a77c3de8627dce2c0844a",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "active": true,
-        "limit": 1,
-        "limit_scope": "PHASE",
-        "target": {
-          "other": true
-        },
-        "effects": [
-          {
-            "op": "TIAOXIN"
-          }
-        ]
-      },
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "ACTIVE",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "guards": [
-            "OWNER_ALIVE",
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW",
-            "SELECTED_TARGETS_LIVING"
-          ],
-          "bindings": {
-            "target": [
-              "target"
-            ],
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 1,
-            "scope": "PHASE"
-          }
-        }
-      ],
-      "resolution_links": [],
-      "activation_type": "ACTIVE",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "granted_only": true
-    },
-    {
-      "skill_id": "myriad.夏侯霸.skill_4",
-      "name": "咆哮",
-      "source_text": "锁定技，你使用【杀】无次数限制。你的出牌阶段使用过【杀】后，你于此阶段使用【杀】无距离限制。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/万象/震/夏侯霸.txt",
-          "source_sha256": "4d1bbe9251f1be005876d030d21c27f333065774650a77c3de8627dce2c0844a",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "queries": [
-          {
-            "property": "slash_limit",
-            "operation": "SET",
-            "value": null
-          },
-          {
-            "property": "slash_distance_unlimited",
-            "value": true
-          }
-        ]
-      },
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "slash_limit"
-          },
-          "ir_path": [
-            "queries",
-            0
-          ],
-          "optional": false
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "slash_distance_unlimited"
-          },
-          "ir_path": [
-            "queries",
-            1
-          ],
-          "optional": false
-        }
-      ],
-      "resolution_links": [],
-      "activation_type": "PASSIVE_MODIFIER",
-      "timing": [
-        {
-          "event": "RULE_QUERY"
-        }
-      ],
-      "optional": false,
-      "priority": 0,
-      "granted_only": true
-    },
-    {
-      "skill_id": "myriad.夏侯霸.skill_5",
-      "name": "神速",
-      "source_text": "你可以做出如下选择：1.跳过判定阶段和摸牌阶段。2.跳过出牌阶段。你每选择一项，便视为使用一张无视距离和防具的【杀】。\n（注：[困奋]、[挑衅]、[咆哮]、[神速]为【豹变】依体力值变化而拥有的技能，描述取自各技能浮窗截图。）",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/万象/震/夏侯霸.txt",
-          "source_sha256": "4d1bbe9251f1be005876d030d21c27f333065774650a77c3de8627dce2c0844a",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "listeners": [
-          {
-            "stage": "PHASE_START_JUDGE",
-            "optional": true,
-            "when": {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "SHENSU_STAGE1"
-              }
-            ]
-          },
-          {
-            "stage": "PHASE_START_PLAY",
-            "optional": true,
-            "when": {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "SHENSU_STAGE2"
-              }
-            ]
-          }
-        ]
-      },
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "PHASE_START_JUDGE"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "PHASE_START_PLAY"
-          },
-          "ir_path": [
-            "listeners",
-            1
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              1,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              1,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": [],
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "PHASE_START_JUDGE"
-        },
-        {
-          "event": "PHASE_START_PLAY"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "granted_only": true
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/万象/震/夏侯霸.txt",
+     "source_sha256": "4d1bbe9251f1be005876d030d21c27f333065774650a77c3de8627dce2c0844a",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "MATCH_START",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        1,
+        1
+       ]
+      },
+      "effects": [
+       {
+        "op": "BAOBIAN_SYNC"
+       }
+      ]
+     },
+     {
+      "stage": "HP_CHANGE",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.target"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "BAOBIAN_SYNC"
+       }
+      ]
+     },
+     {
+      "stage": "MAX_HP_CHANGED",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.target"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "BAOBIAN_SYNC"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "MATCH_START"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "HP_CHANGE"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "MAX_HP_CHANGED"
+     },
+     "ir_path": [
+      "listeners",
+      2
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       2,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       2,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "MATCH_START"
+    },
+    {
+     "event": "HP_CHANGE"
+    },
+    {
+     "event": "MAX_HP_CHANGED"
+    }
+   ],
+   "optional": false,
+   "priority": 0
+  },
+  {
+   "skill_id": "myriad.夏侯霸.skill_2",
+   "name": "困奋",
+   "source_text": "结束阶段，你可以失去1点体力，然后摸两张牌。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/万象/震/夏侯霸.txt",
+     "source_sha256": "4d1bbe9251f1be005876d030d21c27f333065774650a77c3de8627dce2c0844a",
+     "line_start": 3
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "PHASE_START_FINISH",
+    "optional": true,
+    "when": {
+     "op": "EQ",
+     "args": [
+      {
+       "ref": "event.source"
+      },
+      {
+       "ref": "owner"
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "KUNFEN"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_FINISH"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_FINISH"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "granted_only": true
+  },
+  {
+   "skill_id": "myriad.夏侯霸.skill_3",
+   "name": "挑衅",
+   "source_text": "出牌阶段限一次，你可以选择一名其他角色，然后除非该角色对你使用一张【杀】（须可指定你为杀的合法目标），否则你弃置其一张牌。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/万象/震/夏侯霸.txt",
+     "source_sha256": "4d1bbe9251f1be005876d030d21c27f333065774650a77c3de8627dce2c0844a",
+     "line_start": 3
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "active": true,
+    "limit": 1,
+    "limit_scope": "PHASE",
+    "target": {
+     "other": true
+    },
+    "effects": [
+     {
+      "op": "TIAOXIN"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "SELECTED_TARGETS_LIVING"
+     ],
+     "bindings": {
+      "target": [
+       "target"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "PHASE"
+     }
+    }
+   ],
+   "resolution_links": [],
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "granted_only": true
+  },
+  {
+   "skill_id": "myriad.夏侯霸.skill_4",
+   "name": "咆哮",
+   "source_text": "锁定技，你使用【杀】无次数限制。你的出牌阶段使用过【杀】后，你于此阶段使用【杀】无距离限制。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/万象/震/夏侯霸.txt",
+     "source_sha256": "4d1bbe9251f1be005876d030d21c27f333065774650a77c3de8627dce2c0844a",
+     "line_start": 3
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "queries": [
+     {
+      "property": "slash_limit",
+      "operation": "SET",
+      "value": null
+     },
+     {
+      "property": "slash_distance_unlimited",
+      "value": true
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "slash_limit"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "slash_distance_unlimited"
+     },
+     "ir_path": [
+      "queries",
+      1
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": [],
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "RULE_QUERY"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "granted_only": true
+  },
+  {
+   "skill_id": "myriad.夏侯霸.skill_5",
+   "name": "神速",
+   "source_text": "你可以做出如下选择：1.跳过判定阶段和摸牌阶段。2.跳过出牌阶段。你每选择一项，便视为使用一张无视距离和防具的【杀】。\n（注：[困奋]、[挑衅]、[咆哮]、[神速]为【豹变】依体力值变化而拥有的技能，描述取自各技能浮窗截图。）",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/万象/震/夏侯霸.txt",
+     "source_sha256": "4d1bbe9251f1be005876d030d21c27f333065774650a77c3de8627dce2c0844a",
+     "line_start": 3
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "PHASE_START_JUDGE",
+      "optional": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "SHENSU_STAGE1"
+       }
+      ]
+     },
+     {
+      "stage": "PHASE_START_PLAY",
+      "optional": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "SHENSU_STAGE2"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_JUDGE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_PLAY"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_JUDGE"
+    },
+    {
+     "event": "PHASE_START_PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "granted_only": true
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

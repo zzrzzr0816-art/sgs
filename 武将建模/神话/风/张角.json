@@ -1,11 +1,562 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "神话/风/张角",
-  "general_id": "myth.张角",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"myth.张角.skill_1","name":"雷击","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"CARD_USING"},{"event":"CARD_PLAYING"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"CARD_USING","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"event.payload.card_view.name"},"闪"]}]},"choice_target":{"living":true,"other":false},"effects":[{"op":"JUDGE_BRANCH","player":{"ref":"args.target"},"branches":[{"condition":{"op":"EQ","args":[{"ref":"judgment.suit"},"spade"]},"effects":[{"op":"DAMAGE","source":{"ref":"owner"},"target":{"ref":"args.target"},"amount":2,"nature":"THUNDER"}]}]}]},{"stage":"CARD_PLAYING","optional":true,"when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"EQ","args":[{"ref":"event.payload.card_view.name"},"闪"]}]},"choice_target":{"living":true,"other":false},"effects":[{"op":"JUDGE_BRANCH","player":{"ref":"args.target"},"branches":[{"condition":{"op":"EQ","args":[{"ref":"judgment.suit"},"spade"]},"effects":[{"op":"DAMAGE","source":{"ref":"owner"},"target":{"ref":"args.target"},"amount":2,"nature":"THUNDER"}]}]}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"CARD_USING"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"choice_target":["listeners",0,"choice_target"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"CARD_PLAYING"},"ir_path":["listeners",1],"optional":true,"bindings":{"when":["listeners",1,"when"],"choice_target":["listeners",1,"choice_target"],"effects":["listeners",1,"effects"]}}],"resolution_links":[{"ir_path":["listeners",0,"effects",0],"flow":"JUDGMENT_BRANCH"},{"ir_path":["listeners",1,"effects",0],"flow":"JUDGMENT_BRANCH"}],"rule_notes":["在 CARD_USING/CARD_PLAYING 节点，自己使用或打出闪才触发；八卦阵成功产生的虚拟闪也满足条件。","发动雷击不需要弃牌；选择一名存活角色判定，黑桃才造成2点雷电伤害，并非必定命中。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_CARD","selector":{"names":["闪"]},"mandatory":false,"ir_path":["listeners",0,"when","args",1],"event_actor_role":"SELF_SOURCE","resource_direction":"SELF_USE_OR_PLAY","conditions":["MATCH_SKILL_EVENT_AND_OWNER"]},{"role":"EQUIPMENT_SYNERGY","selector":{"names":["八卦阵"]},"mandatory":false,"ir_path":["listeners",0,"when","args",1],"conditions":["OWN_DODGE_RESPONSE_WINDOW","ARMOR_NOT_IGNORED","RED_FINAL_JUDGMENT"],"benefit":"VIRTUAL_DODGE_CAN_TRIGGER_SKILL"},{"role":"TRIGGER_CARD","selector":{"names":["闪"]},"mandatory":false,"ir_path":["listeners",1,"when","args",1],"event_actor_role":"SELF_SOURCE","resource_direction":"SELF_USE_OR_PLAY","conditions":["MATCH_SKILL_EVENT_AND_OWNER"]},{"role":"EQUIPMENT_SYNERGY","selector":{"names":["八卦阵"]},"mandatory":false,"ir_path":["listeners",1,"when","args",1],"conditions":["OWN_DODGE_RESPONSE_WINDOW","ARMOR_NOT_IGNORED","RED_FINAL_JUDGMENT"],"benefit":"VIRTUAL_DODGE_CAN_TRIGGER_SKILL"},{"role":"JUDGMENT_SUPPORT","selector":{"attribute_conditions":[{"op":"EQ","args":[{"ref":"judgment.suit"},"spade"]}]},"mandatory":false,"ir_path":["listeners",0,"effects",0],"requires":"JUDGMENT_REPLACEMENT_PERMISSION"},{"role":"JUDGMENT_SUPPORT","selector":{"attribute_conditions":[{"op":"EQ","args":[{"ref":"judgment.suit"},"spade"]}]},"mandatory":false,"ir_path":["listeners",1,"effects",0],"requires":"JUDGMENT_REPLACEMENT_PERMISSION"}]}},
-    {"skill_id":"myth.张角.skill_2","name":"鬼道","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"JUDGMENT_REPLACE"}],"optional":true,"priority":0,"executable_ir":{"stage":"JUDGMENT_REPLACE","optional":true,"when":{"op":"GT","args":[{"op":"OWN_CARD_COUNT","args":[{"ref":"owner"}]},0]},"choice_cards":{"zones":["HAND","EQUIPMENT"],"min":1,"max":1,"color":"black"},"effects":[{"op":"REPLACE_JUDGMENT_WITH_PLAYED_CARD","old_destination":"HAND"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"JUDGMENT_REPLACE"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"choice_cards":["choice_cards"],"effects":["effects"]}}],"resolution_links":[{"ir_path":["effects",0],"flow":"CARD_REPLACEMENT"}],"rule_notes":["判定替换节点选择1张黑色手牌或装备牌打出；替换后获得原判定牌，不是弃置原判定牌。","黑色材料可以不是黑桃；改变为黑桃与是否发动鬼道是不同条件。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_SELECTION","selector":{"zones":["HAND","EQUIPMENT"],"min":1,"max":1,"color":"black"},"mandatory":true,"ir_path":["choice_cards"]},{"role":"JUDGMENT_REPLACEMENT","selector":{"zones":["HAND","EQUIPMENT"],"color":"black"},"mandatory":false,"ir_path":["effects",0],"conditions":["FINAL_JUDGMENT_CONDITION_MATCH"]},{"role":"OWN_SKILL_JUDGMENT_SYNERGY","selector":{"zones":["HAND","EQUIPMENT"],"color":"black"},"ir_path":["effects",0],"desired_judgment_conditions":[[{"op":"EQ","args":[{"ref":"judgment.suit"},"spade"]}],[{"op":"EQ","args":[{"ref":"judgment.suit"},"spade"]}]],"attribute_context":"JUDGED_PLAYER_FINAL_ATTRIBUTES","conditions":["REPLACEMENT_PERMISSION","MATERIAL_LEGAL","FINAL_CONDITION_MATCH"],"mandatory":false}]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "神话/风/张角",
+ "general_id": "myth.张角",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "myth.张角.skill_1",
+   "name": "雷击",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "CARD_USING"
+    },
+    {
+     "event": "CARD_PLAYING"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "CARD_USING",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.payload.card_view.name"
+          },
+          "闪"
+         ]
+        }
+       ]
+      },
+      "choice_target": {
+       "living": true,
+       "other": false
+      },
+      "effects": [
+       {
+        "op": "JUDGE_BRANCH",
+        "player": {
+         "ref": "args.target"
+        },
+        "branches": [
+         {
+          "condition": {
+           "op": "EQ",
+           "args": [
+            {
+             "ref": "judgment.suit"
+            },
+            "spade"
+           ]
+          },
+          "effects": [
+           {
+            "op": "DAMAGE",
+            "source": {
+             "ref": "owner"
+            },
+            "target": {
+             "ref": "args.target"
+            },
+            "amount": 2,
+            "nature": "THUNDER"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "stage": "CARD_PLAYING",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.payload.card_view.name"
+          },
+          "闪"
+         ]
+        }
+       ]
+      },
+      "choice_target": {
+       "living": true,
+       "other": false
+      },
+      "effects": [
+       {
+        "op": "JUDGE_BRANCH",
+        "player": {
+         "ref": "args.target"
+        },
+        "branches": [
+         {
+          "condition": {
+           "op": "EQ",
+           "args": [
+            {
+             "ref": "judgment.suit"
+            },
+            "spade"
+           ]
+          },
+          "effects": [
+           {
+            "op": "DAMAGE",
+            "source": {
+             "ref": "owner"
+            },
+            "target": {
+             "ref": "args.target"
+            },
+            "amount": 2,
+            "nature": "THUNDER"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "CARD_USING"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "choice_target": [
+       "listeners",
+       0,
+       "choice_target"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "CARD_PLAYING"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "choice_target": [
+       "listeners",
+       1,
+       "choice_target"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [
+    {
+     "ir_path": [
+      "listeners",
+      0,
+      "effects",
+      0
+     ],
+     "flow": "JUDGMENT_BRANCH"
+    },
+    {
+     "ir_path": [
+      "listeners",
+      1,
+      "effects",
+      0
+     ],
+     "flow": "JUDGMENT_BRANCH"
+    }
+   ],
+   "rule_notes": [
+    "在 CARD_USING/CARD_PLAYING 节点，自己使用或打出闪才触发；八卦阵成功产生的虚拟闪也满足条件。",
+    "发动雷击不需要弃牌；选择一名存活角色判定，黑桃才造成2点雷电伤害，并非必定命中。"
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "TRIGGER_CARD",
+      "selector": {
+       "names": [
+        "闪"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "listeners",
+       0,
+       "when",
+       "args",
+       1
+      ],
+      "event_actor_role": "SELF_SOURCE",
+      "resource_direction": "SELF_USE_OR_PLAY",
+      "conditions": [
+       "MATCH_SKILL_EVENT_AND_OWNER"
+      ]
+     },
+     {
+      "role": "EQUIPMENT_SYNERGY",
+      "selector": {
+       "names": [
+        "八卦阵"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "listeners",
+       0,
+       "when",
+       "args",
+       1
+      ],
+      "conditions": [
+       "OWN_DODGE_RESPONSE_WINDOW",
+       "ARMOR_NOT_IGNORED",
+       "RED_FINAL_JUDGMENT"
+      ],
+      "benefit": "VIRTUAL_DODGE_CAN_TRIGGER_SKILL"
+     },
+     {
+      "role": "TRIGGER_CARD",
+      "selector": {
+       "names": [
+        "闪"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "listeners",
+       1,
+       "when",
+       "args",
+       1
+      ],
+      "event_actor_role": "SELF_SOURCE",
+      "resource_direction": "SELF_USE_OR_PLAY",
+      "conditions": [
+       "MATCH_SKILL_EVENT_AND_OWNER"
+      ]
+     },
+     {
+      "role": "EQUIPMENT_SYNERGY",
+      "selector": {
+       "names": [
+        "八卦阵"
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "listeners",
+       1,
+       "when",
+       "args",
+       1
+      ],
+      "conditions": [
+       "OWN_DODGE_RESPONSE_WINDOW",
+       "ARMOR_NOT_IGNORED",
+       "RED_FINAL_JUDGMENT"
+      ],
+      "benefit": "VIRTUAL_DODGE_CAN_TRIGGER_SKILL"
+     },
+     {
+      "role": "JUDGMENT_SUPPORT",
+      "selector": {
+       "attribute_conditions": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "judgment.suit"
+          },
+          "spade"
+         ]
+        }
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "listeners",
+       0,
+       "effects",
+       0
+      ],
+      "requires": "JUDGMENT_REPLACEMENT_PERMISSION"
+     },
+     {
+      "role": "JUDGMENT_SUPPORT",
+      "selector": {
+       "attribute_conditions": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "judgment.suit"
+          },
+          "spade"
+         ]
+        }
+       ]
+      },
+      "mandatory": false,
+      "ir_path": [
+       "listeners",
+       1,
+       "effects",
+       0
+      ],
+      "requires": "JUDGMENT_REPLACEMENT_PERMISSION"
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "myth.张角.skill_2",
+   "name": "鬼道",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "JUDGMENT_REPLACE"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "JUDGMENT_REPLACE",
+    "optional": true,
+    "when": {
+     "op": "GT",
+     "args": [
+      {
+       "op": "OWN_CARD_COUNT",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      0
+     ]
+    },
+    "choice_cards": {
+     "zones": [
+      "HAND",
+      "EQUIPMENT"
+     ],
+     "min": 1,
+     "max": 1,
+     "color": "black"
+    },
+    "effects": [
+     {
+      "op": "REPLACE_JUDGMENT_WITH_PLAYED_CARD",
+      "old_destination": "HAND"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "JUDGMENT_REPLACE"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "choice_cards": [
+       "choice_cards"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [
+    {
+     "ir_path": [
+      "effects",
+      0
+     ],
+     "flow": "CARD_REPLACEMENT"
+    }
+   ],
+   "rule_notes": [
+    "判定替换节点选择1张黑色手牌或装备牌打出；替换后获得原判定牌，不是弃置原判定牌。",
+    "黑色材料可以不是黑桃；改变为黑桃与是否发动鬼道是不同条件。"
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "TRIGGER_SELECTION",
+      "selector": {
+       "zones": [
+        "HAND",
+        "EQUIPMENT"
+       ],
+       "min": 1,
+       "max": 1,
+       "color": "black"
+      },
+      "mandatory": true,
+      "ir_path": [
+       "choice_cards"
+      ]
+     },
+     {
+      "role": "JUDGMENT_REPLACEMENT",
+      "selector": {
+       "zones": [
+        "HAND",
+        "EQUIPMENT"
+       ],
+       "color": "black"
+      },
+      "mandatory": false,
+      "ir_path": [
+       "effects",
+       0
+      ],
+      "conditions": [
+       "FINAL_JUDGMENT_CONDITION_MATCH"
+      ]
+     },
+     {
+      "role": "OWN_SKILL_JUDGMENT_SYNERGY",
+      "selector": {
+       "zones": [
+        "HAND",
+        "EQUIPMENT"
+       ],
+       "color": "black"
+      },
+      "ir_path": [
+       "effects",
+       0
+      ],
+      "desired_judgment_conditions": [
+       [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "judgment.suit"
+          },
+          "spade"
+         ]
+        }
+       ],
+       [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "judgment.suit"
+          },
+          "spade"
+         ]
+        }
+       ]
+      ],
+      "attribute_context": "JUDGED_PLAYER_FINAL_ATTRIBUTES",
+      "conditions": [
+       "REPLACEMENT_PERMISSION",
+       "MATERIAL_LEGAL",
+       "FINAL_CONDITION_MATCH"
+      ],
+      "mandatory": false
+     }
+    ]
+   }
+  }
+ ]
 }

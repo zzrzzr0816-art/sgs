@@ -1,242 +1,242 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "万象/艮/司马昭",
-  "general_id": "myriad.司马昭",
-  "display_name": "司马昭",
-  "package": "万象",
-  "category": "艮",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "望",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "万象/艮/司马昭",
+ "general_id": "myriad.司马昭",
+ "display_name": "司马昭",
+ "package": "万象",
+ "category": "艮",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "望",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "万象",
+   "sub": "艮",
+   "name": "司马昭",
+   "hp": 3,
+   "max": 3,
+   "armor": 0,
+   "marks": "望",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "万象",
-      "sub": "艮",
-      "name": "司马昭",
-      "hp": 3,
-      "max": 3,
-      "armor": 0,
-      "marks": "望",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/万象/艮/司马昭.txt",
-    "sha256": "216d35faf173a36b50d4f6b79e76a349fe3fa0c6c23abb8e4a9b6a6c1c53c1db",
-    "raw_text": "司马昭\n\n【怠攻】 每回合限一次，当你受到伤害时，你可展示所有手牌令伤害来源选择一项：1.交给你一张你手牌中没有的花色的牌；2.防止此伤害。\n【昭心】 出牌阶段限一次，你可以将任意张牌置于你的武将牌上，称为“望”（其总数不能超过3），然后摸等量的牌。你和你攻击范围内角色的摸牌阶段结束后，其可以获得一张“望”，然后你可以对其造成1点伤害。\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/万象/艮/司马昭.txt",
+  "sha256": "216d35faf173a36b50d4f6b79e76a349fe3fa0c6c23abb8e4a9b6a6c1c53c1db",
+  "raw_text": "司马昭\n\n【怠攻】 每回合限一次，当你受到伤害时，你可展示所有手牌令伤害来源选择一项：1.交给你一张你手牌中没有的花色的牌；2.防止此伤害。\n【昭心】 出牌阶段限一次，你可以将任意张牌置于你的武将牌上，称为“望”（其总数不能超过3），然后摸等量的牌。你和你攻击范围内角色的摸牌阶段结束后，其可以获得一张“望”，然后你可以对其造成1点伤害。\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "myriad.司马昭.skill_1",
+   "name": "怠攻",
+   "source_text": "每回合限一次，当你受到伤害时，你可展示所有手牌令伤害来源选择一项：1.交给你一张你手牌中没有的花色的牌；2.防止此伤害。",
+   "evidence": [
     {
-      "skill_id": "myriad.司马昭.skill_1",
-      "name": "怠攻",
-      "source_text": "每回合限一次，当你受到伤害时，你可展示所有手牌令伤害来源选择一项：1.交给你一张你手牌中没有的花色的牌；2.防止此伤害。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/万象/艮/司马昭.txt",
-          "source_sha256": "216d35faf173a36b50d4f6b79e76a349fe3fa0c6c23abb8e4a9b6a6c1c53c1db",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "listeners": [
-          {
-            "stage": "DAMAGE_RECEIVING",
-            "optional": true,
-            "limit": 1,
-            "limit_scope": "TURN",
-            "when": {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.target"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "DAIGONG"
-              }
-            ]
-          }
-        ]
-      },
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "DAMAGE_RECEIVING"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 1,
-            "scope": "TURN",
-            "increment": "ON_ACCEPTED_ACTIVATION"
-          }
-        }
-      ],
-      "resolution_links": [],
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "DAMAGE_RECEIVING"
-        }
-      ],
-      "optional": true,
-      "priority": 0
-    },
-    {
-      "skill_id": "myriad.司马昭.skill_2",
-      "name": "昭心",
-      "source_text": "出牌阶段限一次，你可以将任意张牌置于你的武将牌上，称为“望”（其总数不能超过3），然后摸等量的牌。你和你攻击范围内角色的摸牌阶段结束后，其可以获得一张“望”，然后你可以对其造成1点伤害。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/万象/艮/司马昭.txt",
-          "source_sha256": "216d35faf173a36b50d4f6b79e76a349fe3fa0c6c23abb8e4a9b6a6c1c53c1db",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "active": true,
-        "limit": 1,
-        "limit_scope": "PHASE",
-        "cards": {
-          "zones": [
-            "HAND",
-            "EQUIPMENT"
-          ],
-          "min": 1,
-          "max": "AVAILABLE"
-        },
-        "effects": [
-          {
-            "op": "ZHAOXIN_PLACE"
-          }
-        ],
-        "listeners": [
-          {
-            "stage": "DRAW_END",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "ZHAOXIN_TRIGGER",
-              "args": []
-            },
-            "effects": [
-              {
-                "op": "ZHAOXIN_GAIN"
-              }
-            ]
-          }
-        ]
-      },
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "ACTIVE",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "guards": [
-            "OWNER_ALIVE",
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW"
-          ],
-          "bindings": {
-            "cards": [
-              "cards"
-            ],
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 1,
-            "scope": "PHASE"
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "DRAW_END"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": [],
-      "activation_type": "ACTIVE",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        },
-        {
-          "event": "DRAW_END"
-        }
-      ],
-      "optional": true,
-      "priority": 0
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/万象/艮/司马昭.txt",
+     "source_sha256": "216d35faf173a36b50d4f6b79e76a349fe3fa0c6c23abb8e4a9b6a6c1c53c1db",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "DAMAGE_RECEIVING",
+      "optional": true,
+      "limit": 1,
+      "limit_scope": "TURN",
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.target"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "DAIGONG"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "DAMAGE_RECEIVING"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "TURN",
+      "increment": "ON_ACCEPTED_ACTIVATION"
+     }
+    }
+   ],
+   "resolution_links": [],
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "DAMAGE_RECEIVING"
+    }
+   ],
+   "optional": true,
+   "priority": 0
+  },
+  {
+   "skill_id": "myriad.司马昭.skill_2",
+   "name": "昭心",
+   "source_text": "出牌阶段限一次，你可以将任意张牌置于你的武将牌上，称为“望”（其总数不能超过3），然后摸等量的牌。你和你攻击范围内角色的摸牌阶段结束后，其可以获得一张“望”，然后你可以对其造成1点伤害。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/万象/艮/司马昭.txt",
+     "source_sha256": "216d35faf173a36b50d4f6b79e76a349fe3fa0c6c23abb8e4a9b6a6c1c53c1db",
+     "line_start": 3
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "active": true,
+    "limit": 1,
+    "limit_scope": "PHASE",
+    "cards": {
+     "zones": [
+      "HAND",
+      "EQUIPMENT"
+     ],
+     "min": 1,
+     "max": "AVAILABLE"
+    },
+    "effects": [
+     {
+      "op": "ZHAOXIN_PLACE"
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "DRAW_END",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "ZHAOXIN_TRIGGER",
+       "args": []
+      },
+      "effects": [
+       {
+        "op": "ZHAOXIN_GAIN"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW"
+     ],
+     "bindings": {
+      "cards": [
+       "cards"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "PHASE"
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "DRAW_END"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "DRAW_END"
+    }
+   ],
+   "optional": true,
+   "priority": 0
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

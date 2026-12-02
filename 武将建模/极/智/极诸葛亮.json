@@ -1,11 +1,298 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "极/智/极诸葛亮",
-  "general_id": "ji.诸葛亮",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"ji.诸葛亮.skill_1","name":"三顾","status":"EXECUTABLE","skill_class":"LOCKED","activation_type":"TRIGGERED_MANDATORY","timing":[{"event":"AFTER_BECOME_TARGET"}],"optional":false,"priority":0,"executable_ir":{"stage":"AFTER_BECOME_TARGET","optional":false,"when":{"op":"SUPPORT_TARGET_MULTIPLE","args":[3]},"effects":[{"op":"RESOURCE_ADD","player":{"ref":"owner"},"resource":"谋略值","value":3},{"op":"SUPPORT_REORDER_TOP","count":3}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"AFTER_BECOME_TARGET"},"ir_path":[],"optional":false,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[{"ir_path":["effects",1],"flow":"PRIVATE_DECK_ORDER"}],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"DECK_ORDER_SUPPORT","selector":{"zones":["DRAW_PILE"],"count":3},"ir_path":["effects",1],"conditions":["PRIVATE_VIEW_ONLY","PARTITION_AND_PERMUTE_ACTUAL_VIEWED_UIDS"],"mandatory":false}]}},
-    {"skill_id":"ji.诸葛亮.skill_2","name":"演势","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"ACTIVE","timing":[{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},{"event":"CARD_USING"}],"optional":true,"priority":0,"executable_ir":{"active":true,"limit":1,"limit_scope":"PHASE","effects":[{"op":"SUPPORT_DRAW_EDGE","initial":true,"count":1}],"listeners":[{"stage":"CARD_USING","optional":true,"when":{"op":"SUPPORT_USED_EDGE_DRAWN","args":[]},"choice_cards":{"zones":["HAND","EQUIPMENT"],"min":1,"max":1},"effects":[{"op":"DISCARD_SELECTED"},{"op":"SUPPORT_DRAW_EDGE","initial":false,"count":1}]}]},"event_branches":[{"branch_id":"B00","activation_type":"ACTIVE","timing":{"event":"PHASE_ACTIVE_WINDOW","phase":"PLAY"},"ir_path":[],"optional":true,"guards":["OWNER_ALIVE","OWNER_TURN","UNBLOCKED_PLAY_WINDOW"],"bindings":{"effects":["effects"]},"usage_limit":{"count":1,"scope":"PHASE"}},{"branch_id":"B01","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"CARD_USING"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"choice_cards":["listeners",0,"choice_cards"],"effects":["listeners",0,"effects"]}}],"resolution_links":[{"ir_path":["effects",0],"flow":"DECK_EDGE_DRAW"},{"ir_path":["listeners",0,"effects",1],"flow":"DECK_EDGE_DRAW"}],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[{"role":"TRIGGER_SELECTION","selector":{"zones":["HAND","EQUIPMENT"],"min":1,"max":1},"mandatory":true,"ir_path":["listeners",0,"choice_cards"]},{"role":"TRIGGER_CARD","selector":{"zones":["DRAW_PILE"]},"ir_path":["effects",0],"conditions":["USE_EXACT_EDGE_DRAWN_UID_SAME_PHASE","DISCARD_ONE_TO_CONTINUE","ALTERNATE_DECK_EDGE"],"mandatory":false},{"role":"TRIGGER_CARD","selector":{"zones":["DRAW_PILE"]},"ir_path":["listeners",0,"effects",1],"conditions":["USE_EXACT_EDGE_DRAWN_UID_SAME_PHASE","DISCARD_ONE_TO_CONTINUE","ALTERNATE_DECK_EDGE"],"mandatory":false}]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "极/智/极诸葛亮",
+ "general_id": "ji.诸葛亮",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "ji.诸葛亮.skill_1",
+   "name": "三顾",
+   "status": "EXECUTABLE",
+   "skill_class": "LOCKED",
+   "activation_type": "TRIGGERED_MANDATORY",
+   "timing": [
+    {
+     "event": "AFTER_BECOME_TARGET"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "AFTER_BECOME_TARGET",
+    "optional": false,
+    "when": {
+     "op": "SUPPORT_TARGET_MULTIPLE",
+     "args": [
+      3
+     ]
+    },
+    "effects": [
+     {
+      "op": "RESOURCE_ADD",
+      "player": {
+       "ref": "owner"
+      },
+      "resource": "谋略值",
+      "value": 3
+     },
+     {
+      "op": "SUPPORT_REORDER_TOP",
+      "count": 3
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_BECOME_TARGET"
+     },
+     "ir_path": [],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [
+    {
+     "ir_path": [
+      "effects",
+      1
+     ],
+     "flow": "PRIVATE_DECK_ORDER"
+    }
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "DECK_ORDER_SUPPORT",
+      "selector": {
+       "zones": [
+        "DRAW_PILE"
+       ],
+       "count": 3
+      },
+      "ir_path": [
+       "effects",
+       1
+      ],
+      "conditions": [
+       "PRIVATE_VIEW_ONLY",
+       "PARTITION_AND_PERMUTE_ACTUAL_VIEWED_UIDS"
+      ],
+      "mandatory": false
+     }
+    ]
+   }
+  },
+  {
+   "skill_id": "ji.诸葛亮.skill_2",
+   "name": "演势",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "CARD_USING"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "active": true,
+    "limit": 1,
+    "limit_scope": "PHASE",
+    "effects": [
+     {
+      "op": "SUPPORT_DRAW_EDGE",
+      "initial": true,
+      "count": 1
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "CARD_USING",
+      "optional": true,
+      "when": {
+       "op": "SUPPORT_USED_EDGE_DRAWN",
+       "args": []
+      },
+      "choice_cards": {
+       "zones": [
+        "HAND",
+        "EQUIPMENT"
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "effects": [
+       {
+        "op": "DISCARD_SELECTED"
+       },
+       {
+        "op": "SUPPORT_DRAW_EDGE",
+        "initial": false,
+        "count": 1
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW"
+     ],
+     "bindings": {
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "PHASE"
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "CARD_USING"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "choice_cards": [
+       "listeners",
+       0,
+       "choice_cards"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [
+    {
+     "ir_path": [
+      "effects",
+      0
+     ],
+     "flow": "DECK_EDGE_DRAW"
+    },
+    {
+     "ir_path": [
+      "listeners",
+      0,
+      "effects",
+      1
+     ],
+     "flow": "DECK_EDGE_DRAW"
+    }
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": [
+     {
+      "role": "TRIGGER_SELECTION",
+      "selector": {
+       "zones": [
+        "HAND",
+        "EQUIPMENT"
+       ],
+       "min": 1,
+       "max": 1
+      },
+      "mandatory": true,
+      "ir_path": [
+       "listeners",
+       0,
+       "choice_cards"
+      ]
+     },
+     {
+      "role": "TRIGGER_CARD",
+      "selector": {
+       "zones": [
+        "DRAW_PILE"
+       ]
+      },
+      "ir_path": [
+       "effects",
+       0
+      ],
+      "conditions": [
+       "USE_EXACT_EDGE_DRAWN_UID_SAME_PHASE",
+       "DISCARD_ONE_TO_CONTINUE",
+       "ALTERNATE_DECK_EDGE"
+      ],
+      "mandatory": false
+     },
+     {
+      "role": "TRIGGER_CARD",
+      "selector": {
+       "zones": [
+        "DRAW_PILE"
+       ]
+      },
+      "ir_path": [
+       "listeners",
+       0,
+       "effects",
+       1
+      ],
+      "conditions": [
+       "USE_EXACT_EDGE_DRAWN_UID_SAME_PHASE",
+       "DISCARD_ONE_TO_CONTINUE",
+       "ALTERNATE_DECK_EDGE"
+      ],
+      "mandatory": false
+     }
+    ]
+   }
+  }
+ ]
 }

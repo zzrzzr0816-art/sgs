@@ -1,178 +1,178 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "界限/火界/界袁绍",
-  "general_id": "boundary.界袁绍",
-  "display_name": "界袁绍",
-  "package": "界限",
-  "category": "火界",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 4,
-    "max_hp": 4,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "界限/火界/界袁绍",
+ "general_id": "boundary.界袁绍",
+ "display_name": "界袁绍",
+ "package": "界限",
+ "category": "火界",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "界限",
+   "sub": "火界",
+   "name": "界袁绍",
+   "hp": 4,
+   "max": 4,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "界限",
-      "sub": "火界",
-      "name": "界袁绍",
-      "hp": 4,
-      "max": 4,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/界限/火界/界袁绍.txt",
-    "sha256": "248affaffd8a0d23ad36e6d329fe0cc8add4609c7f9dfce03d5e41fcce07f858",
-    "raw_text": "界袁绍\r\n\r\n【乱击】 出牌阶段，你可以将两张手牌当【万箭齐发】使用（不能使用本阶段发动此技能时已用过的花色）；其他角色响应你使用的【万箭齐发】打出闪时，你与其各摸一张牌。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/界限/火界/界袁绍.txt",
+  "sha256": "248affaffd8a0d23ad36e6d329fe0cc8add4609c7f9dfce03d5e41fcce07f858",
+  "raw_text": "界袁绍\r\n\r\n【乱击】 出牌阶段，你可以将两张手牌当【万箭齐发】使用（不能使用本阶段发动此技能时已用过的花色）；其他角色响应你使用的【万箭齐发】打出闪时，你与其各摸一张牌。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "boundary.界袁绍.skill_1",
+   "name": "乱击",
+   "source_text": "出牌阶段，你可以将两张手牌当【万箭齐发】使用（不能使用本阶段发动此技能时已用过的花色）；其他角色响应你使用的【万箭齐发】打出闪时，你与其各摸一张牌。",
+   "evidence": [
     {
-      "skill_id": "boundary.界袁绍.skill_1",
-      "name": "乱击",
-      "source_text": "出牌阶段，你可以将两张手牌当【万箭齐发】使用（不能使用本阶段发动此技能时已用过的花色）；其他角色响应你使用的【万箭齐发】打出闪时，你与其各摸一张牌。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/界限/火界/界袁绍.txt",
-          "source_sha256": "248affaffd8a0d23ad36e6d329fe0cc8add4609c7f9dfce03d5e41fcce07f858",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "conversion": {
-          "zones": [
-            "HAND"
-          ],
-          "count": 2,
-          "suit_match": true,
-          "outputs": [
-            "万箭齐发"
-          ],
-          "active_outputs": [
-            "万箭齐发"
-          ],
-          "category": "锦囊牌",
-          "attribute_policy": {
-            "suit_policy": "NONE",
-            "rank_policy": "UNRESOLVED",
-            "color_policy": "MATERIAL_COLOR_AGREEMENT"
-          }
-        },
-        "dynamic_conversion": {
-          "kind": "UNUSED_SUIT_THIS_PHASE"
-        },
-        "listeners": [
-          {
-            "stage": "AFTER_RESPONSE",
-            "optional": false,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "LIVING",
-                  "args": [
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.payload.name"
-                    },
-                    "闪"
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "LUANJI_RESPONSE"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "TRANSFORMATION",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        },
-        {
-          "event": "AFTER_RESPONSE"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRANSFORMATION",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [
-            "conversion"
-          ],
-          "optional": true,
-          "outputs": [
-            "万箭齐发"
-          ],
-          "guards": [
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW",
-            "NORMAL_CARD_USE_VALIDATION"
-          ]
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "AFTER_RESPONSE"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/界限/火界/界袁绍.txt",
+     "source_sha256": "248affaffd8a0d23ad36e6d329fe0cc8add4609c7f9dfce03d5e41fcce07f858",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "conversion": {
+     "zones": [
+      "HAND"
+     ],
+     "count": 2,
+     "suit_match": true,
+     "outputs": [
+      "万箭齐发"
+     ],
+     "active_outputs": [
+      "万箭齐发"
+     ],
+     "category": "锦囊牌",
+     "attribute_policy": {
+      "suit_policy": "NONE",
+      "rank_policy": "UNRESOLVED",
+      "color_policy": "MATERIAL_COLOR_AGREEMENT"
+     }
+    },
+    "dynamic_conversion": {
+     "kind": "UNUSED_SUIT_THIS_PHASE"
+    },
+    "listeners": [
+     {
+      "stage": "AFTER_RESPONSE",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "LIVING",
+         "args": [
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.payload.name"
+          },
+          "闪"
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "LUANJI_RESPONSE"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "TRANSFORMATION",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "AFTER_RESPONSE"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRANSFORMATION",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [
+      "conversion"
+     ],
+     "optional": true,
+     "outputs": [
+      "万箭齐发"
+     ],
+     "guards": [
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "NORMAL_CARD_USE_VALIDATION"
+     ]
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_RESPONSE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

@@ -1,286 +1,286 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "限定/谋/谋韩当",
-  "general_id": "limited.谋韩当",
-  "display_name": "谋韩当",
-  "package": "限定",
-  "category": "谋",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 4,
-    "max_hp": 4,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "限定/谋/谋韩当",
+ "general_id": "limited.谋韩当",
+ "display_name": "谋韩当",
+ "package": "限定",
+ "category": "谋",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "限定",
+   "sub": "谋",
+   "name": "谋韩当",
+   "hp": 4,
+   "max": 4,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "限定",
-      "sub": "谋",
-      "name": "谋韩当",
-      "hp": 4,
-      "max": 4,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/限定/谋/谋韩当.txt",
-    "sha256": "7eef9fea8ba18073023a5f439918291cf9d8d805dab4f57621d12c33ae9eaf30",
-    "raw_text": "谋韩当\r\n\r\n【弓骑】 你的攻击范围+4。出牌阶段开始时，你摸一张牌，然后可以弃置一张牌，若如此做，此阶段你使用的牌其他角色只能使用或打出与你弃置牌颜色相同的手牌或虚拟牌响应。\r\n【解烦】 出牌阶段限一次，你可指定一名角色，并选择一项：1.攻击范围内含有其的角色依次弃置一张牌；2.其摸此时攻击范围内有其的角色数的牌；3.背水：此技能失效直至你造成伤害。\r\n（机制说明·背水：一种特殊的选项，在执行代价后，可同时发动其他所有选项的效果。）\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/限定/谋/谋韩当.txt",
+  "sha256": "7eef9fea8ba18073023a5f439918291cf9d8d805dab4f57621d12c33ae9eaf30",
+  "raw_text": "谋韩当\r\n\r\n【弓骑】 你的攻击范围+4。出牌阶段开始时，你摸一张牌，然后可以弃置一张牌，若如此做，此阶段你使用的牌其他角色只能使用或打出与你弃置牌颜色相同的手牌或虚拟牌响应。\r\n【解烦】 出牌阶段限一次，你可指定一名角色，并选择一项：1.攻击范围内含有其的角色依次弃置一张牌；2.其摸此时攻击范围内有其的角色数的牌；3.背水：此技能失效直至你造成伤害。\r\n（机制说明·背水：一种特殊的选项，在执行代价后，可同时发动其他所有选项的效果。）\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "limited.谋韩当.skill_1",
+   "name": "弓骑",
+   "source_text": "你的攻击范围+4。出牌阶段开始时，你摸一张牌，然后可以弃置一张牌，若如此做，此阶段你使用的牌其他角色只能使用或打出与你弃置牌颜色相同的手牌或虚拟牌响应。",
+   "evidence": [
     {
-      "skill_id": "limited.谋韩当.skill_1",
-      "name": "弓骑",
-      "source_text": "你的攻击范围+4。出牌阶段开始时，你摸一张牌，然后可以弃置一张牌，若如此做，此阶段你使用的牌其他角色只能使用或打出与你弃置牌颜色相同的手牌或虚拟牌响应。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/限定/谋/谋韩当.txt",
-          "source_sha256": "7eef9fea8ba18073023a5f439918291cf9d8d805dab4f57621d12c33ae9eaf30",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "queries": [
-          {
-            "property": "attack_range",
-            "operation": "ADD",
-            "value": 4
-          }
-        ],
-        "stage": "PHASE_START_PLAY",
-        "optional": true,
-        "when": {
-          "op": "EQ",
-          "args": [
-            {
-              "ref": "event.source"
-            },
-            {
-              "ref": "owner"
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "GONGQI_DISCARD"
-          }
-        ],
-        "blocked_opponent_responses": {
-          "owner_when": {
-            "op": "GONGQI_ACTIVE",
-            "args": [
-              {
-                "ref": "owner"
-              },
-              "limited.handang.gongqi"
-            ]
-          },
-          "responder_hand_color": {
-            "op": "GONGQI_COLOR",
-            "args": [
-              {
-                "ref": "owner"
-              },
-              "limited.handang.gongqi"
-            ]
-          },
-          "operation": "ANY"
-        }
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "PHASE_START_PLAY"
-        },
-        {
-          "event": "RULE_QUERY",
-          "property": "response_permission"
-        },
-        {
-          "event": "RULE_QUERY"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "PHASE_START_PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "response_permission"
-          },
-          "ir_path": [
-            "blocked_opponent_responses"
-          ],
-          "optional": false
-        },
-        {
-          "branch_id": "B02",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "attack_range"
-          },
-          "ir_path": [
-            "queries",
-            0
-          ],
-          "optional": false
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "limited.谋韩当.skill_2",
-      "name": "解烦",
-      "source_text": "出牌阶段限一次，你可指定一名角色，并选择一项：1.攻击范围内含有其的角色依次弃置一张牌；2.其摸此时攻击范围内有其的角色数的牌；3.背水：此技能失效直至你造成伤害。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/限定/谋/谋韩当.txt",
-          "source_sha256": "7eef9fea8ba18073023a5f439918291cf9d8d805dab4f57621d12c33ae9eaf30",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "active": true,
-        "limit": 1,
-        "limit_scope": "PHASE",
-        "target": {
-          "other": false
-        },
-        "effects": [
-          {
-            "op": "JIEFAN"
-          }
-        ],
-        "listeners": [
-          {
-            "stage": "AFTER_DAMAGE",
-            "optional": false,
-            "when": {
-              "op": "EQ",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "JIEFAN_RESTORE"
-              }
-            ]
-          }
-        ]
-      },
-      "activation_type": "ACTIVE",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        },
-        {
-          "event": "AFTER_DAMAGE"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "ACTIVE",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "guards": [
-            "OWNER_ALIVE",
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW",
-            "SELECTED_TARGETS_LIVING"
-          ],
-          "bindings": {
-            "target": [
-              "target"
-            ],
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 1,
-            "scope": "PHASE"
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "AFTER_DAMAGE"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/限定/谋/谋韩当.txt",
+     "source_sha256": "7eef9fea8ba18073023a5f439918291cf9d8d805dab4f57621d12c33ae9eaf30",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "queries": [
+     {
+      "property": "attack_range",
+      "operation": "ADD",
+      "value": 4
+     }
+    ],
+    "stage": "PHASE_START_PLAY",
+    "optional": true,
+    "when": {
+     "op": "EQ",
+     "args": [
+      {
+       "ref": "event.source"
+      },
+      {
+       "ref": "owner"
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "GONGQI_DISCARD"
+     }
+    ],
+    "blocked_opponent_responses": {
+     "owner_when": {
+      "op": "GONGQI_ACTIVE",
+      "args": [
+       {
+        "ref": "owner"
+       },
+       "limited.handang.gongqi"
+      ]
+     },
+     "responder_hand_color": {
+      "op": "GONGQI_COLOR",
+      "args": [
+       {
+        "ref": "owner"
+       },
+       "limited.handang.gongqi"
+      ]
+     },
+     "operation": "ANY"
+    }
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_PLAY"
+    },
+    {
+     "event": "RULE_QUERY",
+     "property": "response_permission"
+    },
+    {
+     "event": "RULE_QUERY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "response_permission"
+     },
+     "ir_path": [
+      "blocked_opponent_responses"
+     ],
+     "optional": false
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "attack_range"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "limited.谋韩当.skill_2",
+   "name": "解烦",
+   "source_text": "出牌阶段限一次，你可指定一名角色，并选择一项：1.攻击范围内含有其的角色依次弃置一张牌；2.其摸此时攻击范围内有其的角色数的牌；3.背水：此技能失效直至你造成伤害。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/限定/谋/谋韩当.txt",
+     "source_sha256": "7eef9fea8ba18073023a5f439918291cf9d8d805dab4f57621d12c33ae9eaf30",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "active": true,
+    "limit": 1,
+    "limit_scope": "PHASE",
+    "target": {
+     "other": false
+    },
+    "effects": [
+     {
+      "op": "JIEFAN"
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "AFTER_DAMAGE",
+      "optional": false,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "JIEFAN_RESTORE"
+       }
+      ]
+     }
+    ]
+   },
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "AFTER_DAMAGE"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "SELECTED_TARGETS_LIVING"
+     ],
+     "bindings": {
+      "target": [
+       "target"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "PHASE"
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_DAMAGE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

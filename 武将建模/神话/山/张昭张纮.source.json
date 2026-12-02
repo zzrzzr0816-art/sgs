@@ -1,244 +1,244 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "神话/山/张昭张纮",
-  "general_id": "myth.张昭张纮",
-  "display_name": "张昭张纮",
-  "package": "神话",
-  "category": "山",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "神话/山/张昭张纮",
+ "general_id": "myth.张昭张纮",
+ "display_name": "张昭张纮",
+ "package": "神话",
+ "category": "山",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "神话",
+   "sub": "山",
+   "name": "张昭张纮",
+   "hp": 3,
+   "max": 3,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "神话",
-      "sub": "山",
-      "name": "张昭张纮",
-      "hp": 3,
-      "max": 3,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/神话/山/张昭张纮.txt",
-    "sha256": "e686613c9027b280b280f1f86f7630da70865ed4bf012e4a9143956767470419",
-    "raw_text": "张昭张纮\r\n\r\n【直谏】 出牌阶段，你可以将手牌中的一张装备牌置于一名其他角色的装备区里，然后摸两张牌。\r\n【固政】 其他角色的弃牌阶段结束时，你可以令该角色获得其此阶段弃置的一张手牌，然后你获得其余此阶段弃置的牌。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/神话/山/张昭张纮.txt",
+  "sha256": "e686613c9027b280b280f1f86f7630da70865ed4bf012e4a9143956767470419",
+  "raw_text": "张昭张纮\r\n\r\n【直谏】 出牌阶段，你可以将手牌中的一张装备牌置于一名其他角色的装备区里，然后摸两张牌。\r\n【固政】 其他角色的弃牌阶段结束时，你可以令该角色获得其此阶段弃置的一张手牌，然后你获得其余此阶段弃置的牌。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "myth.张昭张纮.skill_1",
+   "name": "直谏",
+   "source_text": "出牌阶段，你可以将手牌中的一张装备牌置于一名其他角色的装备区里，然后摸两张牌。",
+   "evidence": [
     {
-      "skill_id": "myth.张昭张纮.skill_1",
-      "name": "直谏",
-      "source_text": "出牌阶段，你可以将手牌中的一张装备牌置于一名其他角色的装备区里，然后摸两张牌。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/神话/山/张昭张纮.txt",
-          "source_sha256": "e686613c9027b280b280f1f86f7630da70865ed4bf012e4a9143956767470419",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "active": true,
-        "cards": {
-          "zones": [
-            "HAND"
-          ],
-          "min": 1,
-          "max": 1,
-          "categories": [
-            "武器",
-            "防具",
-            "坐骑（-1）",
-            "坐骑（+1）"
-          ]
-        },
-        "target": {
-          "other": true
-        },
-        "effects": [
-          {
-            "op": "ZHIJIAN_PLACE",
-            "target": {
-              "ref": "args.target"
-            }
-          },
-          {
-            "op": "DRAW",
-            "player": {
-              "ref": "owner"
-            },
-            "count": 2
-          }
-        ]
-      },
-      "activation_type": "ACTIVE",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "ACTIVE",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "guards": [
-            "OWNER_ALIVE",
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW",
-            "SELECTED_TARGETS_LIVING"
-          ],
-          "bindings": {
-            "cards": [
-              "cards"
-            ],
-            "target": [
-              "target"
-            ],
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": null,
-            "scope": null
-          }
-        }
-      ],
-      "resolution_links": [],
-      "rule_notes": [
-        "材料必须是自己手牌中的装备牌，不能使用装备区里的牌。",
-        "目标对应装备栏必须为空；源文未写“不得替换原装备”，按“置入装备区”的字面含义实现为不替换，因此已有同类装备的角色不是合法目标。",
-        "置入后立即摸两张牌；置入过程按装备进入流程触发相关时机。"
-      ],
-      "rule_notes_binding": {
-        "program_sha256": "eafb028aae52a928df87eb35de917863f7cad2e29187d2cc55c95b298d7da84c",
-        "notes_sha256": "5817b35a4588a1e59c3f09994dc71987aa95e8d24734b92d27f2cd0fa94744ab"
-      }
-    },
-    {
-      "skill_id": "myth.张昭张纮.skill_2",
-      "name": "固政",
-      "source_text": "其他角色的弃牌阶段结束时，你可以令该角色获得其此阶段弃置的一张手牌，然后你获得其余此阶段弃置的牌。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/神话/山/张昭张纮.txt",
-          "source_sha256": "e686613c9027b280b280f1f86f7630da70865ed4bf012e4a9143956767470419",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "stage": "PHASE_END_DISCARD",
-        "optional": true,
-        "when": {
-          "op": "AND",
-          "args": [
-            {
-              "op": "NE",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "owner"
-                }
-              ]
-            },
-            {
-              "op": "GT",
-              "args": [
-                {
-                  "op": "COUNT",
-                  "args": [
-                    {
-                      "op": "DISCARD_PHASE_CARDS",
-                      "args": [
-                        {
-                          "ref": "event.source"
-                        },
-                        null
-                      ]
-                    }
-                  ]
-                },
-                0
-              ]
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "GUZHENG_RETURN"
-          }
-        ]
-      },
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "PHASE_END_DISCARD"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "PHASE_END_DISCARD"
-          },
-          "ir_path": [],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "when"
-            ],
-            "effects": [
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": [],
-      "rule_notes": [
-        "只在该角色弃牌阶段结束时触发，且该阶段必须真的弃置过牌。",
-        "返还的必须是该阶段弃置的手牌；其余该阶段弃置的牌（含装备）归张昭张纮。",
-        "可以放弃发动；放弃时所有弃置牌保持原状。"
-      ],
-      "rule_notes_binding": {
-        "program_sha256": "d9097d35386c5135728ad378363ff3fd1af8b8aacff9a79005c72158650c6c24",
-        "notes_sha256": "c748c2e97e06638a2756298b90c880d3987cae400353a87688bff91fc5d7dfc1"
-      }
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/神话/山/张昭张纮.txt",
+     "source_sha256": "e686613c9027b280b280f1f86f7630da70865ed4bf012e4a9143956767470419",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "active": true,
+    "cards": {
+     "zones": [
+      "HAND"
+     ],
+     "min": 1,
+     "max": 1,
+     "categories": [
+      "武器",
+      "防具",
+      "坐骑（-1）",
+      "坐骑（+1）"
+     ]
+    },
+    "target": {
+     "other": true
+    },
+    "effects": [
+     {
+      "op": "ZHIJIAN_PLACE",
+      "target": {
+       "ref": "args.target"
+      }
+     },
+     {
+      "op": "DRAW",
+      "player": {
+       "ref": "owner"
+      },
+      "count": 2
+     }
+    ]
+   },
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "SELECTED_TARGETS_LIVING"
+     ],
+     "bindings": {
+      "cards": [
+       "cards"
+      ],
+      "target": [
+       "target"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": null,
+      "scope": null
+     }
+    }
+   ],
+   "resolution_links": [],
+   "rule_notes": [
+    "材料必须是自己手牌中的装备牌，不能使用装备区里的牌。",
+    "目标对应装备栏必须为空；源文未写“不得替换原装备”，按“置入装备区”的字面含义实现为不替换，因此已有同类装备的角色不是合法目标。",
+    "置入后立即摸两张牌；置入过程按装备进入流程触发相关时机。"
+   ],
+   "rule_notes_binding": {
+    "program_sha256": "eafb028aae52a928df87eb35de917863f7cad2e29187d2cc55c95b298d7da84c",
+    "notes_sha256": "5817b35a4588a1e59c3f09994dc71987aa95e8d24734b92d27f2cd0fa94744ab"
+   }
+  },
+  {
+   "skill_id": "myth.张昭张纮.skill_2",
+   "name": "固政",
+   "source_text": "其他角色的弃牌阶段结束时，你可以令该角色获得其此阶段弃置的一张手牌，然后你获得其余此阶段弃置的牌。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/神话/山/张昭张纮.txt",
+     "source_sha256": "e686613c9027b280b280f1f86f7630da70865ed4bf012e4a9143956767470419",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "stage": "PHASE_END_DISCARD",
+    "optional": true,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "NE",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "GT",
+       "args": [
+        {
+         "op": "COUNT",
+         "args": [
+          {
+           "op": "DISCARD_PHASE_CARDS",
+           "args": [
+            {
+             "ref": "event.source"
+            },
+            null
+           ]
+          }
+         ]
+        },
+        0
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "GUZHENG_RETURN"
+     }
+    ]
+   },
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_END_DISCARD"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_END_DISCARD"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "rule_notes": [
+    "只在该角色弃牌阶段结束时触发，且该阶段必须真的弃置过牌。",
+    "返还的必须是该阶段弃置的手牌；其余该阶段弃置的牌（含装备）归张昭张纮。",
+    "可以放弃发动；放弃时所有弃置牌保持原状。"
+   ],
+   "rule_notes_binding": {
+    "program_sha256": "d9097d35386c5135728ad378363ff3fd1af8b8aacff9a79005c72158650c6c24",
+    "notes_sha256": "c748c2e97e06638a2756298b90c880d3987cae400353a87688bff91fc5d7dfc1"
+   }
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

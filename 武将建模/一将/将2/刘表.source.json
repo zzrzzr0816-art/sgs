@@ -1,308 +1,308 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "一将/将2/刘表",
-  "general_id": "annual.刘表",
-  "display_name": "刘表",
-  "package": "一将",
-  "category": "将2",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "一将/将2/刘表",
+ "general_id": "annual.刘表",
+ "display_name": "刘表",
+ "package": "一将",
+ "category": "将2",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "一将",
+   "sub": "将2",
+   "name": "刘表",
+   "hp": 3,
+   "max": 3,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "一将",
-      "sub": "将2",
-      "name": "刘表",
-      "hp": 3,
-      "max": 3,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/一将/将2/刘表.txt",
-    "sha256": "5b55e4d32240c54b6077c9b4560b93815bb72677df117d30c934f34ff672118f",
-    "raw_text": "刘表\n\n【自守】 摸牌阶段，你可以多摸三张牌。若如此做，本回合你使用牌不能选择其他角色为目标。\n【宗室】 锁定技，你的手牌上限+X。准备阶段，若你的手牌数大于你的体力值，则你本回合出杀次数+X（X为场上存活的其他角色数）。\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/一将/将2/刘表.txt",
+  "sha256": "5b55e4d32240c54b6077c9b4560b93815bb72677df117d30c934f34ff672118f",
+  "raw_text": "刘表\n\n【自守】 摸牌阶段，你可以多摸三张牌。若如此做，本回合你使用牌不能选择其他角色为目标。\n【宗室】 锁定技，你的手牌上限+X。准备阶段，若你的手牌数大于你的体力值，则你本回合出杀次数+X（X为场上存活的其他角色数）。\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "annual.刘表.skill_1",
+   "name": "自守",
+   "source_text": "摸牌阶段，你可以多摸三张牌。若如此做，本回合你使用牌不能选择其他角色为目标。",
+   "evidence": [
     {
-      "skill_id": "annual.刘表.skill_1",
-      "name": "自守",
-      "source_text": "摸牌阶段，你可以多摸三张牌。若如此做，本回合你使用牌不能选择其他角色为目标。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/一将/将2/刘表.txt",
-          "source_sha256": "5b55e4d32240c54b6077c9b4560b93815bb72677df117d30c934f34ff672118f",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "listeners": [
-          {
-            "stage": "DRAW_MODIFY",
-            "optional": true,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.target"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.payload.reason"
-                    },
-                    "phase_draw"
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "ZISHOU_ACTIVATE"
-              },
-              {
-                "op": "EVENT_ADD",
-                "field": "count",
-                "value": 3
-              }
-            ]
-          }
-        ],
-        "queries": [
-          {
-            "property": "use_against_prohibited",
-            "value": {
-              "op": "ZISHOU_TARGETS"
-            }
-          }
-        ]
-      },
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "DRAW_MODIFY"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "use_against_prohibited"
-          },
-          "ir_path": [
-            "queries",
-            0
-          ],
-          "optional": false
-        }
-      ],
-      "resolution_links": [],
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "RULE_QUERY"
-        },
-        {
-          "event": "DRAW_MODIFY"
-        }
-      ],
-      "optional": true,
-      "priority": 0
-    },
-    {
-      "skill_id": "annual.刘表.skill_2",
-      "name": "宗室",
-      "source_text": "锁定技，你的手牌上限+X。准备阶段，若你的手牌数大于你的体力值，则你本回合出杀次数+X（X为场上存活的其他角色数）。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/一将/将2/刘表.txt",
-          "source_sha256": "5b55e4d32240c54b6077c9b4560b93815bb72677df117d30c934f34ff672118f",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "queries": [
-          {
-            "property": "hand_limit",
-            "operation": "ADD",
-            "value": {
-              "op": "ZONGSHI_HAND_BONUS"
-            }
-          },
-          {
-            "property": "slash_limit",
-            "operation": "ADD",
-            "value": {
-              "op": "ZONGSHI_SLASH_BONUS"
-            }
-          }
-        ],
-        "listeners": [
-          {
-            "stage": "PHASE_START_PREPARE",
-            "optional": false,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "event.source"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "GT",
-                  "args": [
-                    {
-                      "op": "HAND_COUNT",
-                      "args": [
-                        {
-                          "ref": "owner"
-                        }
-                      ]
-                    },
-                    {
-                      "op": "HP",
-                      "args": [
-                        {
-                          "ref": "owner"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "ZONGSHI_MARK"
-              }
-            ]
-          }
-        ]
-      },
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "PHASE_START_PREPARE"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "hand_limit"
-          },
-          "ir_path": [
-            "queries",
-            0
-          ],
-          "optional": false
-        },
-        {
-          "branch_id": "B02",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "slash_limit"
-          },
-          "ir_path": [
-            "queries",
-            1
-          ],
-          "optional": false
-        }
-      ],
-      "resolution_links": [],
-      "activation_type": "PASSIVE_MODIFIER",
-      "timing": [
-        {
-          "event": "RULE_QUERY"
-        },
-        {
-          "event": "PHASE_START_PREPARE"
-        }
-      ],
-      "optional": false,
-      "priority": 0
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/一将/将2/刘表.txt",
+     "source_sha256": "5b55e4d32240c54b6077c9b4560b93815bb72677df117d30c934f34ff672118f",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "DRAW_MODIFY",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.target"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.payload.reason"
+          },
+          "phase_draw"
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "ZISHOU_ACTIVATE"
+       },
+       {
+        "op": "EVENT_ADD",
+        "field": "count",
+        "value": 3
+       }
+      ]
+     }
+    ],
+    "queries": [
+     {
+      "property": "use_against_prohibited",
+      "value": {
+       "op": "ZISHOU_TARGETS"
+      }
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "DRAW_MODIFY"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "use_against_prohibited"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": [],
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "RULE_QUERY"
+    },
+    {
+     "event": "DRAW_MODIFY"
+    }
+   ],
+   "optional": true,
+   "priority": 0
+  },
+  {
+   "skill_id": "annual.刘表.skill_2",
+   "name": "宗室",
+   "source_text": "锁定技，你的手牌上限+X。准备阶段，若你的手牌数大于你的体力值，则你本回合出杀次数+X（X为场上存活的其他角色数）。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/一将/将2/刘表.txt",
+     "source_sha256": "5b55e4d32240c54b6077c9b4560b93815bb72677df117d30c934f34ff672118f",
+     "line_start": 3
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "queries": [
+     {
+      "property": "hand_limit",
+      "operation": "ADD",
+      "value": {
+       "op": "ZONGSHI_HAND_BONUS"
+      }
+     },
+     {
+      "property": "slash_limit",
+      "operation": "ADD",
+      "value": {
+       "op": "ZONGSHI_SLASH_BONUS"
+      }
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "PHASE_START_PREPARE",
+      "optional": false,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "GT",
+         "args": [
+          {
+           "op": "HAND_COUNT",
+           "args": [
+            {
+             "ref": "owner"
+            }
+           ]
+          },
+          {
+           "op": "HP",
+           "args": [
+            {
+             "ref": "owner"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "ZONGSHI_MARK"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "PHASE_START_PREPARE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "hand_limit"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    },
+    {
+     "branch_id": "B02",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "slash_limit"
+     },
+     "ir_path": [
+      "queries",
+      1
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": [],
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "RULE_QUERY"
+    },
+    {
+     "event": "PHASE_START_PREPARE"
+    }
+   ],
+   "optional": false,
+   "priority": 0
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

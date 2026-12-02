@@ -1,252 +1,252 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "一将/将4/蔡夫人",
-  "general_id": "annual.蔡夫人",
-  "display_name": "蔡夫人",
-  "package": "一将",
-  "category": "将4",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
+ "schema_version": "character-template/1.0",
+ "template_id": "一将/将4/蔡夫人",
+ "general_id": "annual.蔡夫人",
+ "display_name": "蔡夫人",
+ "package": "一将",
+ "category": "将4",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "female",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "一将",
+   "sub": "将4",
+   "name": "蔡夫人",
+   "hp": 3,
+   "max": 3,
+   "armor": 0,
+   "marks": "",
+   "note": ""
   },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "一将",
-      "sub": "将4",
-      "name": "蔡夫人",
-      "hp": 3,
-      "max": 3,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/一将/将4/蔡夫人.txt",
-    "sha256": "c056c5ceaf777c34bc73e05470158a37dd4a3e927a7889740a428a36e5c483a5",
-    "raw_text": "蔡夫人\n\n【窃听】 其他角色的回合结束后，若其没有于此回合内对另一名角色造成过伤害，则你可以选择一项：1.随机获得其一张手牌；2.将其装备区里的一张牌置入你的装备区；3.摸一张牌。\n【献州】 限定技，出牌阶段，你可以将装备区里的所有牌交给一名其他角色，然后该角色选择一项：1.令你回复X点体力；2.对其攻击范围内的至多X名角色各造成1点伤害。（X为你以此法交给该角色的牌的数量）\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/一将/将4/蔡夫人.txt",
+  "sha256": "c056c5ceaf777c34bc73e05470158a37dd4a3e927a7889740a428a36e5c483a5",
+  "raw_text": "蔡夫人\n\n【窃听】 其他角色的回合结束后，若其没有于此回合内对另一名角色造成过伤害，则你可以选择一项：1.随机获得其一张手牌；2.将其装备区里的一张牌置入你的装备区；3.摸一张牌。\n【献州】 限定技，出牌阶段，你可以将装备区里的所有牌交给一名其他角色，然后该角色选择一项：1.令你回复X点体力；2.对其攻击范围内的至多X名角色各造成1点伤害。（X为你以此法交给该角色的牌的数量）\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "annual.蔡夫人.skill_1",
+   "name": "窃听",
+   "source_text": "其他角色的回合结束后，若其没有于此回合内对另一名角色造成过伤害，则你可以选择一项：1.随机获得其一张手牌；2.将其装备区里的一张牌置入你的装备区；3.摸一张牌。",
+   "evidence": [
     {
-      "skill_id": "annual.蔡夫人.skill_1",
-      "name": "窃听",
-      "source_text": "其他角色的回合结束后，若其没有于此回合内对另一名角色造成过伤害，则你可以选择一项：1.随机获得其一张手牌；2.将其装备区里的一张牌置入你的装备区；3.摸一张牌。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/一将/将4/蔡夫人.txt",
-          "source_sha256": "c056c5ceaf777c34bc73e05470158a37dd4a3e927a7889740a428a36e5c483a5",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "listeners": [
-          {
-            "stage": "AFTER_DAMAGE",
-            "optional": false,
-            "persistent_rule": true,
-            "when": {
-              "op": "NE",
-              "args": [
-                {
-                  "ref": "event.source"
-                },
-                {
-                  "ref": "event.target"
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "QIETING_BASE_MARK"
-              }
-            ]
-          },
-          {
-            "stage": "TURN_END",
-            "optional": true,
-            "persistent_rule": true,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "NE",
-                  "args": [
-                    {
-                      "ref": "event.source"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "NE",
-                  "args": [
-                    {
-                      "ref": "event.source"
-                    },
-                    null
-                  ]
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "QIETING_BASE"
-              }
-            ]
-          }
-        ]
-      },
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "TRIGGERED_MANDATORY",
-          "timing": {
-            "event": "AFTER_DAMAGE"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": false,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "TURN_END"
-          },
-          "ir_path": [
-            "listeners",
-            1
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              1,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              1,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": [],
-      "activation_type": "TRIGGERED_OPTIONAL",
-      "timing": [
-        {
-          "event": "AFTER_DAMAGE"
-        },
-        {
-          "event": "TURN_END"
-        }
-      ],
-      "optional": true,
-      "priority": 0
-    },
-    {
-      "skill_id": "annual.蔡夫人.skill_2",
-      "name": "献州",
-      "source_text": "限定技，出牌阶段，你可以将装备区里的所有牌交给一名其他角色，然后该角色选择一项：1.令你回复X点体力；2.对其攻击范围内的至多X名角色各造成1点伤害。（X为你以此法交给该角色的牌的数量）",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/一将/将4/蔡夫人.txt",
-          "source_sha256": "c056c5ceaf777c34bc73e05470158a37dd4a3e927a7889740a428a36e5c483a5",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "active": true,
-        "limited": true,
-        "limit": 1,
-        "limit_scope": "MATCH",
-        "target": {
-          "other": true
-        },
-        "effects": [
-          {
-            "op": "XIANZHOU_BASE"
-          }
-        ]
-      },
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "LIMITED",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "guards": [
-            "OWNER_ALIVE",
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW",
-            "SELECTED_TARGETS_LIVING"
-          ],
-          "bindings": {
-            "target": [
-              "target"
-            ],
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 1,
-            "scope": "MATCH"
-          }
-        }
-      ],
-      "resolution_links": [],
-      "activation_type": "LIMITED",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        }
-      ],
-      "optional": true,
-      "priority": 0
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/一将/将4/蔡夫人.txt",
+     "source_sha256": "c056c5ceaf777c34bc73e05470158a37dd4a3e927a7889740a428a36e5c483a5",
+     "line_start": 3
     }
-  ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "AFTER_DAMAGE",
+      "optional": false,
+      "persistent_rule": true,
+      "when": {
+       "op": "NE",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "event.target"
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "QIETING_BASE_MARK"
+       }
+      ]
+     },
+     {
+      "stage": "TURN_END",
+      "optional": true,
+      "persistent_rule": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "NE",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "NE",
+         "args": [
+          {
+           "ref": "event.source"
+          },
+          null
+         ]
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "QIETING_BASE"
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "AFTER_DAMAGE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "TURN_END"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "AFTER_DAMAGE"
+    },
+    {
+     "event": "TURN_END"
+    }
+   ],
+   "optional": true,
+   "priority": 0
+  },
+  {
+   "skill_id": "annual.蔡夫人.skill_2",
+   "name": "献州",
+   "source_text": "限定技，出牌阶段，你可以将装备区里的所有牌交给一名其他角色，然后该角色选择一项：1.令你回复X点体力；2.对其攻击范围内的至多X名角色各造成1点伤害。（X为你以此法交给该角色的牌的数量）",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/一将/将4/蔡夫人.txt",
+     "source_sha256": "c056c5ceaf777c34bc73e05470158a37dd4a3e927a7889740a428a36e5c483a5",
+     "line_start": 3
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "active": true,
+    "limited": true,
+    "limit": 1,
+    "limit_scope": "MATCH",
+    "target": {
+     "other": true
+    },
+    "effects": [
+     {
+      "op": "XIANZHOU_BASE"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "LIMITED",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "SELECTED_TARGETS_LIVING"
+     ],
+     "bindings": {
+      "target": [
+       "target"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "MATCH"
+     }
+    }
+   ],
+   "resolution_links": [],
+   "activation_type": "LIMITED",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

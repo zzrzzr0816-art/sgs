@@ -1,330 +1,330 @@
 {
-  "schema_version": "character-template/1.0",
-  "template_id": "万象/巽/庞德公",
-  "general_id": "myriad.庞德公",
-  "display_name": "庞德公",
-  "package": "万象",
-  "category": "巽",
-  "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
-  "revision": "user_text_20261005",
-  "phase_profile": {
-    "schema_version": "phase-profile/1.0",
-    "profile_id": "hidden_world.only_draw_play_discard",
-    "phases": [
-      "DRAW",
-      "PLAY",
-      "DISCARD"
-    ],
-    "declared_by_skill": "myriad.庞德公.skill_2",
-    "evidence": "武将原始信息/万象/巽/庞德公.txt 隐世：你只有摸牌，出牌和弃牌阶段"
-  },
-  "execution_status": "EXECUTABLE",
-  "base_state": {
-    "initial_hp": 3,
-    "max_hp": 3,
-    "initial_armor": 0,
-    "armor_rule_note": 0,
-    "marks_source": "",
-    "gender": null,
-    "gender_evidence": null,
-    "faction": null
-  },
-  "hp_source": {
-    "path": "体力数据",
-    "record": {
-      "series": "万象",
-      "sub": "巽",
-      "name": "庞德公",
-      "hp": 3,
-      "max": 3,
-      "armor": 0,
-      "marks": "",
-      "note": ""
-    },
-    "evidence": "user_supplied"
-  },
-  "source": {
-    "path": "武将原始信息/万象/巽/庞德公.txt",
-    "sha256": "99f67c4951e559161cee3cdbcd0424911554b55321c77c781937fdeec2f2a0e5",
-    "raw_text": "庞德公\r\n\r\n【评才】 出牌阶段限一次，你可以选择1项执行：卧龙：对1名角色造成1点火焰伤害；凤雏：让至多3名角色进入铁索连环状态；水镜：移动场上一张装备牌；玄剑：令1名角色摸1张牌并回复1体力。出牌阶段结束时，你可以执行本局游戏未执行过的一项。\r\n【隐世】 锁定技，你只有摸牌，出牌和弃牌阶段；你不能被选择为延时锦囊牌的目标。\r\n",
-    "evidence_status": "user_supplied"
-  },
-  "skills": [
-    {
-      "skill_id": "myriad.庞德公.skill_1",
-      "name": "评才",
-      "source_text": "出牌阶段限一次，你可以选择1项执行：卧龙：对1名角色造成1点火焰伤害；凤雏：让至多3名角色进入铁索连环状态；水镜：移动场上一张装备牌；玄剑：令1名角色摸1张牌并回复1体力。出牌阶段结束时，你可以执行本局游戏未执行过的一项。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/万象/巽/庞德公.txt",
-          "source_sha256": "99f67c4951e559161cee3cdbcd0424911554b55321c77c781937fdeec2f2a0e5",
-          "line_start": 3
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "active": true,
-        "limit": 1,
-        "limit_scope": "PHASE",
-        "target": {
-          "min": 0,
-          "max": 3
-        },
-        "mode_choice": {
-          "state_key": "used_modes",
-          "modes": [
-            {
-              "mode": "卧龙",
-              "targets": {
-                "min": 1,
-                "max": 1
-              }
-            },
-            {
-              "mode": "凤雏",
-              "targets": {
-                "min": 1,
-                "max": 3
-              }
-            },
-            {
-              "mode": "水镜",
-              "targets": {
-                "min": 0,
-                "max": 0
-              },
-              "equipment_move": true
-            },
-            {
-              "mode": "玄剑",
-              "targets": {
-                "min": 1,
-                "max": 1
-              }
-            }
-          ]
-        },
-        "mode_effects": {
-          "卧龙": [
-            {
-              "op": "DAMAGE",
-              "source": {
-                "ref": "owner"
-              },
-              "target": {
-                "op": "TARGET_AT",
-                "args": [
-                  0
-                ]
-              },
-              "amount": 1,
-              "nature": "FIRE"
-            }
-          ],
-          "凤雏": [
-            {
-              "op": "CHAIN_TARGETS",
-              "targets": {
-                "ref": "args.targets"
-              }
-            }
-          ],
-          "水镜": [
-            {
-              "op": "MOVE_EQUIPMENT",
-              "equipment": {
-                "ref": "args.equipment"
-              },
-              "destination": {
-                "ref": "args.destination"
-              }
-            }
-          ],
-          "玄剑": [
-            {
-              "op": "DRAW",
-              "player": {
-                "op": "TARGET_AT",
-                "args": [
-                  0
-                ]
-              },
-              "count": 1
-            },
-            {
-              "op": "RECOVER",
-              "target": {
-                "op": "TARGET_AT",
-                "args": [
-                  0
-                ]
-              },
-              "amount": 1
-            }
-          ]
-        },
-        "effects": [
-          {
-            "op": "EXECUTE_DECLARED_MODE"
-          }
-        ],
-        "listeners": [
-          {
-            "stage": "PHASE_END_PLAY",
-            "optional": true,
-            "when": {
-              "op": "AND",
-              "args": [
-                {
-                  "op": "EQ",
-                  "args": [
-                    {
-                      "ref": "world.turn_state.actor"
-                    },
-                    {
-                      "ref": "owner"
-                    }
-                  ]
-                },
-                {
-                  "op": "MODE_UNUSED_EXISTS",
-                  "args": []
-                }
-              ]
-            },
-            "effects": [
-              {
-                "op": "EXECUTE_DECLARED_MODE"
-              }
-            ]
-          }
-        ],
-        "initial_state": {
-          "used_modes": []
-        }
-      },
-      "activation_type": "ACTIVE",
-      "timing": [
-        {
-          "event": "PHASE_ACTIVE_WINDOW",
-          "phase": "PLAY"
-        },
-        {
-          "event": "PHASE_END_PLAY"
-        }
-      ],
-      "optional": true,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "ACTIVE",
-          "timing": {
-            "event": "PHASE_ACTIVE_WINDOW",
-            "phase": "PLAY"
-          },
-          "ir_path": [],
-          "optional": true,
-          "guards": [
-            "OWNER_ALIVE",
-            "OWNER_TURN",
-            "UNBLOCKED_PLAY_WINDOW",
-            "SELECTED_TARGETS_LIVING"
-          ],
-          "bindings": {
-            "target": [
-              "target"
-            ],
-            "effects": [
-              "effects"
-            ]
-          },
-          "usage_limit": {
-            "count": 1,
-            "scope": "PHASE"
-          }
-        },
-        {
-          "branch_id": "B01",
-          "activation_type": "TRIGGERED_OPTIONAL",
-          "timing": {
-            "event": "PHASE_END_PLAY"
-          },
-          "ir_path": [
-            "listeners",
-            0
-          ],
-          "optional": true,
-          "bindings": {
-            "when": [
-              "listeners",
-              0,
-              "when"
-            ],
-            "effects": [
-              "listeners",
-              0,
-              "effects"
-            ]
-          }
-        }
-      ],
-      "resolution_links": []
-    },
-    {
-      "skill_id": "myriad.庞德公.skill_2",
-      "name": "隐世",
-      "source_text": "锁定技，你只有摸牌，出牌和弃牌阶段；你不能被选择为延时锦囊牌的目标。",
-      "evidence": [
-        {
-          "source_type": "user_supplied_text",
-          "source_ref": "武将原始信息/万象/巽/庞德公.txt",
-          "source_sha256": "99f67c4951e559161cee3cdbcd0424911554b55321c77c781937fdeec2f2a0e5",
-          "line_start": 4
-        }
-      ],
-      "status": "EXECUTABLE",
-      "executable_ir": {
-        "kernel_constraints": {
-          "delayed_trick_target_prohibited": true
-        },
-        "queries": [
-          {
-            "property": "delayed_trick_target_prohibited",
-            "value": true
-          }
-        ]
-      },
-      "activation_type": "PASSIVE_MODIFIER",
-      "timing": [
-        {
-          "event": "RULE_QUERY"
-        }
-      ],
-      "optional": false,
-      "priority": 0,
-      "event_branches": [
-        {
-          "branch_id": "B00",
-          "activation_type": "PASSIVE_MODIFIER",
-          "timing": {
-            "event": "RULE_QUERY",
-            "property": "delayed_trick_target_prohibited"
-          },
-          "ir_path": [
-            "queries",
-            0
-          ],
-          "optional": false
-        }
-      ],
-      "resolution_links": []
-    }
+ "schema_version": "character-template/1.0",
+ "template_id": "万象/巽/庞德公",
+ "general_id": "myriad.庞德公",
+ "display_name": "庞德公",
+ "package": "万象",
+ "category": "巽",
+ "rules_profile": "wechat_miniprogram.2v2.user_confirmed_20261005",
+ "revision": "user_text_20261005",
+ "phase_profile": {
+  "schema_version": "phase-profile/1.0",
+  "profile_id": "hidden_world.only_draw_play_discard",
+  "phases": [
+   "DRAW",
+   "PLAY",
+   "DISCARD"
   ],
-  "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
-  "strategy_reference": {
-    "path": "三国杀351武将_2v2配合与AI决策手册.md",
-    "use": "reference_only_not_rule"
+  "declared_by_skill": "myriad.庞德公.skill_2",
+  "evidence": "武将原始信息/万象/巽/庞德公.txt 隐世：你只有摸牌，出牌和弃牌阶段"
+ },
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "armor_rule_note": 0,
+  "marks_source": "",
+  "gender": "male",
+  "gender_evidence": null,
+  "faction": null
+ },
+ "hp_source": {
+  "path": "体力数据",
+  "record": {
+   "series": "万象",
+   "sub": "巽",
+   "name": "庞德公",
+   "hp": 3,
+   "max": 3,
+   "armor": 0,
+   "marks": "",
+   "note": ""
+  },
+  "evidence": "user_supplied"
+ },
+ "source": {
+  "path": "武将原始信息/万象/巽/庞德公.txt",
+  "sha256": "99f67c4951e559161cee3cdbcd0424911554b55321c77c781937fdeec2f2a0e5",
+  "raw_text": "庞德公\r\n\r\n【评才】 出牌阶段限一次，你可以选择1项执行：卧龙：对1名角色造成1点火焰伤害；凤雏：让至多3名角色进入铁索连环状态；水镜：移动场上一张装备牌；玄剑：令1名角色摸1张牌并回复1体力。出牌阶段结束时，你可以执行本局游戏未执行过的一项。\r\n【隐世】 锁定技，你只有摸牌，出牌和弃牌阶段；你不能被选择为延时锦囊牌的目标。\r\n",
+  "evidence_status": "user_supplied"
+ },
+ "skills": [
+  {
+   "skill_id": "myriad.庞德公.skill_1",
+   "name": "评才",
+   "source_text": "出牌阶段限一次，你可以选择1项执行：卧龙：对1名角色造成1点火焰伤害；凤雏：让至多3名角色进入铁索连环状态；水镜：移动场上一张装备牌；玄剑：令1名角色摸1张牌并回复1体力。出牌阶段结束时，你可以执行本局游戏未执行过的一项。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/万象/巽/庞德公.txt",
+     "source_sha256": "99f67c4951e559161cee3cdbcd0424911554b55321c77c781937fdeec2f2a0e5",
+     "line_start": 3
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "active": true,
+    "limit": 1,
+    "limit_scope": "PHASE",
+    "target": {
+     "min": 0,
+     "max": 3
+    },
+    "mode_choice": {
+     "state_key": "used_modes",
+     "modes": [
+      {
+       "mode": "卧龙",
+       "targets": {
+        "min": 1,
+        "max": 1
+       }
+      },
+      {
+       "mode": "凤雏",
+       "targets": {
+        "min": 1,
+        "max": 3
+       }
+      },
+      {
+       "mode": "水镜",
+       "targets": {
+        "min": 0,
+        "max": 0
+       },
+       "equipment_move": true
+      },
+      {
+       "mode": "玄剑",
+       "targets": {
+        "min": 1,
+        "max": 1
+       }
+      }
+     ]
+    },
+    "mode_effects": {
+     "卧龙": [
+      {
+       "op": "DAMAGE",
+       "source": {
+        "ref": "owner"
+       },
+       "target": {
+        "op": "TARGET_AT",
+        "args": [
+         0
+        ]
+       },
+       "amount": 1,
+       "nature": "FIRE"
+      }
+     ],
+     "凤雏": [
+      {
+       "op": "CHAIN_TARGETS",
+       "targets": {
+        "ref": "args.targets"
+       }
+      }
+     ],
+     "水镜": [
+      {
+       "op": "MOVE_EQUIPMENT",
+       "equipment": {
+        "ref": "args.equipment"
+       },
+       "destination": {
+        "ref": "args.destination"
+       }
+      }
+     ],
+     "玄剑": [
+      {
+       "op": "DRAW",
+       "player": {
+        "op": "TARGET_AT",
+        "args": [
+         0
+        ]
+       },
+       "count": 1
+      },
+      {
+       "op": "RECOVER",
+       "target": {
+        "op": "TARGET_AT",
+        "args": [
+         0
+        ]
+       },
+       "amount": 1
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "EXECUTE_DECLARED_MODE"
+     }
+    ],
+    "listeners": [
+     {
+      "stage": "PHASE_END_PLAY",
+      "optional": true,
+      "when": {
+       "op": "AND",
+       "args": [
+        {
+         "op": "EQ",
+         "args": [
+          {
+           "ref": "world.turn_state.actor"
+          },
+          {
+           "ref": "owner"
+          }
+         ]
+        },
+        {
+         "op": "MODE_UNUSED_EXISTS",
+         "args": []
+        }
+       ]
+      },
+      "effects": [
+       {
+        "op": "EXECUTE_DECLARED_MODE"
+       }
+      ]
+     }
+    ],
+    "initial_state": {
+     "used_modes": []
+    }
+   },
+   "activation_type": "ACTIVE",
+   "timing": [
+    {
+     "event": "PHASE_ACTIVE_WINDOW",
+     "phase": "PLAY"
+    },
+    {
+     "event": "PHASE_END_PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "ACTIVE",
+     "timing": {
+      "event": "PHASE_ACTIVE_WINDOW",
+      "phase": "PLAY"
+     },
+     "ir_path": [],
+     "optional": true,
+     "guards": [
+      "OWNER_ALIVE",
+      "OWNER_TURN",
+      "UNBLOCKED_PLAY_WINDOW",
+      "SELECTED_TARGETS_LIVING"
+     ],
+     "bindings": {
+      "target": [
+       "target"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "PHASE"
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_END_PLAY"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": []
+  },
+  {
+   "skill_id": "myriad.庞德公.skill_2",
+   "name": "隐世",
+   "source_text": "锁定技，你只有摸牌，出牌和弃牌阶段；你不能被选择为延时锦囊牌的目标。",
+   "evidence": [
+    {
+     "source_type": "user_supplied_text",
+     "source_ref": "武将原始信息/万象/巽/庞德公.txt",
+     "source_sha256": "99f67c4951e559161cee3cdbcd0424911554b55321c77c781937fdeec2f2a0e5",
+     "line_start": 4
+    }
+   ],
+   "status": "EXECUTABLE",
+   "executable_ir": {
+    "kernel_constraints": {
+     "delayed_trick_target_prohibited": true
+    },
+    "queries": [
+     {
+      "property": "delayed_trick_target_prohibited",
+      "value": true
+     }
+    ]
+   },
+   "activation_type": "PASSIVE_MODIFIER",
+   "timing": [
+    {
+     "event": "RULE_QUERY"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "PASSIVE_MODIFIER",
+     "timing": {
+      "event": "RULE_QUERY",
+      "property": "delayed_trick_target_prohibited"
+     },
+     "ir_path": [
+      "queries",
+      0
+     ],
+     "optional": false
+    }
+   ],
+   "resolution_links": []
   }
+ ],
+ "plugin_contract": "Only event primitives and scoped modifiers; no policy scores or direct result mutation.",
+ "strategy_reference": {
+  "path": "三国杀351武将_2v2配合与AI决策手册.md",
+  "use": "reference_only_not_rule"
+ }
 }

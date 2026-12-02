@@ -1,10 +1,212 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "神话/风/夏侯渊",
-  "general_id": "myth.夏侯渊",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":4,"max_hp":4,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"myth.夏侯渊.skill_1","name":"神速","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"PHASE_START_JUDGE"},{"event":"PHASE_START_PLAY"}],"optional":true,"priority":0,"executable_ir":{"listeners":[{"stage":"PHASE_START_JUDGE","optional":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"choice_target":{"living":true,"other":true},"effects":[{"op":"USE_DECLARED_VIRTUAL_CARD","name":"杀","target":{"ref":"args.target"},"authorized_stage":"PHASE_START_JUDGE","ignore_limit":false,"ignore_distance":true,"ignore_armor":true},{"op":"SKIP_CURRENT_PHASE","player":{"ref":"owner"}},{"op":"SKIP_PHASE","player":{"ref":"owner"},"phase":"DRAW"}]},{"stage":"PHASE_START_PLAY","optional":true,"when":{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},"choice_target":{"living":true,"other":true},"effects":[{"op":"USE_DECLARED_VIRTUAL_CARD","name":"杀","target":{"ref":"args.target"},"authorized_stage":"PHASE_START_PLAY","ignore_limit":false,"ignore_distance":true,"ignore_armor":true},{"op":"SKIP_CURRENT_PHASE","player":{"ref":"owner"}}]}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_JUDGE"},"ir_path":["listeners",0],"optional":true,"bindings":{"when":["listeners",0,"when"],"choice_target":["listeners",0,"choice_target"],"effects":["listeners",0,"effects"]}},{"branch_id":"B01","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"PHASE_START_PLAY"},"ir_path":["listeners",1],"optional":true,"bindings":{"when":["listeners",1,"when"],"choice_target":["listeners",1,"choice_target"],"effects":["listeners",1,"effects"]}}],"resolution_links":[{"ir_path":["listeners",0,"effects",0],"flow":"VIRTUAL_CARD_CHOICE"},{"ir_path":["listeners",1,"effects",0],"flow":"VIRTUAL_CARD_CHOICE"}],"rule_notes":["两项为两个独立时机：判定阶段开始选第一项，出牌阶段开始选第二项；可只选一项。","先视为使用一张【杀】，再跳过对应阶段；因此【杀】的响应与结算完成后才进入跳过。","第一项在判定阶段开始时取消本次判定结算，并把摸牌阶段加入跳过队列。","第二项把当前出牌阶段置空，随后由正常阶段推进进入弃牌阶段。","视为使用的【杀】无视距离与防具，但仍受正常【杀】次数限制与目标合法性约束。"],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "神话/风/夏侯渊",
+ "general_id": "myth.夏侯渊",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 4,
+  "max_hp": 4,
+  "initial_armor": 0,
+  "gender": "male",
+  "faction": null,
+  "gender_evidence": "default_male"
+ },
+ "skills": [
+  {
+   "skill_id": "myth.夏侯渊.skill_1",
+   "name": "神速",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "PHASE_START_JUDGE"
+    },
+    {
+     "event": "PHASE_START_PLAY"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "listeners": [
+     {
+      "stage": "PHASE_START_JUDGE",
+      "optional": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "choice_target": {
+       "living": true,
+       "other": true
+      },
+      "effects": [
+       {
+        "op": "USE_DECLARED_VIRTUAL_CARD",
+        "name": "杀",
+        "target": {
+         "ref": "args.target"
+        },
+        "authorized_stage": "PHASE_START_JUDGE",
+        "ignore_limit": false,
+        "ignore_distance": true,
+        "ignore_armor": true
+       },
+       {
+        "op": "SKIP_CURRENT_PHASE",
+        "player": {
+         "ref": "owner"
+        }
+       },
+       {
+        "op": "SKIP_PHASE",
+        "player": {
+         "ref": "owner"
+        },
+        "phase": "DRAW"
+       }
+      ]
+     },
+     {
+      "stage": "PHASE_START_PLAY",
+      "optional": true,
+      "when": {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      "choice_target": {
+       "living": true,
+       "other": true
+      },
+      "effects": [
+       {
+        "op": "USE_DECLARED_VIRTUAL_CARD",
+        "name": "杀",
+        "target": {
+         "ref": "args.target"
+        },
+        "authorized_stage": "PHASE_START_PLAY",
+        "ignore_limit": false,
+        "ignore_distance": true,
+        "ignore_armor": true
+       },
+       {
+        "op": "SKIP_CURRENT_PHASE",
+        "player": {
+         "ref": "owner"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_JUDGE"
+     },
+     "ir_path": [
+      "listeners",
+      0
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       0,
+       "when"
+      ],
+      "choice_target": [
+       "listeners",
+       0,
+       "choice_target"
+      ],
+      "effects": [
+       "listeners",
+       0,
+       "effects"
+      ]
+     }
+    },
+    {
+     "branch_id": "B01",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "PHASE_START_PLAY"
+     },
+     "ir_path": [
+      "listeners",
+      1
+     ],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "listeners",
+       1,
+       "when"
+      ],
+      "choice_target": [
+       "listeners",
+       1,
+       "choice_target"
+      ],
+      "effects": [
+       "listeners",
+       1,
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [
+    {
+     "ir_path": [
+      "listeners",
+      0,
+      "effects",
+      0
+     ],
+     "flow": "VIRTUAL_CARD_CHOICE"
+    },
+    {
+     "ir_path": [
+      "listeners",
+      1,
+      "effects",
+      0
+     ],
+     "flow": "VIRTUAL_CARD_CHOICE"
+    }
+   ],
+   "rule_notes": [
+    "两项为两个独立时机：判定阶段开始选第一项，出牌阶段开始选第二项；可只选一项。",
+    "先视为使用一张【杀】，再跳过对应阶段；因此【杀】的响应与结算完成后才进入跳过。",
+    "第一项在判定阶段开始时取消本次判定结算，并把摸牌阶段加入跳过队列。",
+    "第二项把当前出牌阶段置空，随后由正常阶段推进进入弃牌阶段。",
+    "视为使用的【杀】无视距离与防具，但仍受正常【杀】次数限制与目标合法性约束。"
+   ],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }

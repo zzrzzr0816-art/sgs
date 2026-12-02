@@ -1,12 +1,265 @@
 {
-  "schema_version": "runtime-character/1.0",
-  "template_id": "限定/SP/SP孙尚香",
-  "general_id": "limited.SP孙尚香",
-  "execution_status": "EXECUTABLE",
-  "base_state": {"initial_hp":3,"max_hp":3,"initial_armor":0,"gender":null,"faction":null},
-  "skills": [
-    {"skill_id":"limited.SP孙尚香.skill_1","name":"良助","status":"EXECUTABLE","skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"AFTER_RECOVER"}],"optional":true,"priority":0,"executable_ir":{"stage":"AFTER_RECOVER","optional":true,"when":{"op":"AND","args":[{"op":"GT","args":[{"ref":"event.payload.actual_amount"},0]},{"op":"LIVING","args":[{"ref":"event.target"}]},{"op":"EQ","args":[{"ref":"world.turn_state.actor"},{"ref":"event.target"}]},{"op":"EQ","args":[{"ref":"world.phase_state.phase"},"PLAY"]}]},"effects":[{"op":"LIANGZHU"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"AFTER_RECOVER"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"effects":["effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"limited.SP孙尚香.skill_2","name":"返乡","status":"EXECUTABLE","skill_class":"AWAKEN","activation_type":"TRIGGERED_MANDATORY","timing":[{"event":"PHASE_START_PREPARE"}],"optional":false,"priority":0,"executable_ir":{"stage":"PHASE_START_PREPARE","optional":false,"limit":1,"limit_scope":"MATCH","when":{"op":"AND","args":[{"op":"EQ","args":[{"ref":"event.source"},{"ref":"owner"}]},{"op":"LIANGZHU_WOUNDED_TARGET","args":[{"ref":"owner"}]}]},"effects":[{"op":"FANXIANG","skill":"limited.SP孙尚香.skill_3","lose":"limited.SP孙尚香.skill_1"}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_MANDATORY","timing":{"event":"PHASE_START_PREPARE"},"ir_path":[],"optional":false,"bindings":{"when":["when"],"effects":["effects"]},"usage_limit":{"count":1,"scope":"MATCH","increment":"ON_ACCEPTED_ACTIVATION"}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}},
-    {"skill_id":"limited.SP孙尚香.skill_3","name":"枭姬","status":"EXECUTABLE","granted_only":true,"skill_class":"NORMAL","activation_type":"TRIGGERED_OPTIONAL","timing":[{"event":"AFTER_CARD_MOVE"}],"optional":true,"priority":0,"executable_ir":{"stage":"AFTER_CARD_MOVE","optional":true,"when":{"op":"GT","args":[{"op":"LOST_EQUIPMENT_COUNT","args":[{"ref":"owner"}]},0]},"repeat":{"op":"LOST_EQUIPMENT_COUNT","args":[{"ref":"owner"}]},"effects":[{"op":"DRAW","player":{"ref":"owner"},"count":2}]},"event_branches":[{"branch_id":"B00","activation_type":"TRIGGERED_OPTIONAL","timing":{"event":"AFTER_CARD_MOVE"},"ir_path":[],"optional":true,"bindings":{"when":["when"],"repeat":["repeat"],"effects":["effects"]}}],"resolution_links":[],"card_needs":{"schema_version":"card-needs/1.0","semantics":"DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND","requirements":[]}}
-  ]
+ "schema_version": "runtime-character/1.0",
+ "template_id": "限定/SP/SP孙尚香",
+ "general_id": "limited.SP孙尚香",
+ "execution_status": "EXECUTABLE",
+ "base_state": {
+  "initial_hp": 3,
+  "max_hp": 3,
+  "initial_armor": 0,
+  "gender": "female",
+  "faction": null,
+  "gender_evidence": "curated_roster"
+ },
+ "skills": [
+  {
+   "skill_id": "limited.SP孙尚香.skill_1",
+   "name": "良助",
+   "status": "EXECUTABLE",
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "AFTER_RECOVER"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "AFTER_RECOVER",
+    "optional": true,
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "GT",
+       "args": [
+        {
+         "ref": "event.payload.actual_amount"
+        },
+        0
+       ]
+      },
+      {
+       "op": "LIVING",
+       "args": [
+        {
+         "ref": "event.target"
+        }
+       ]
+      },
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "world.turn_state.actor"
+        },
+        {
+         "ref": "event.target"
+        }
+       ]
+      },
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "world.phase_state.phase"
+        },
+        "PLAY"
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "LIANGZHU"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "AFTER_RECOVER"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  },
+  {
+   "skill_id": "limited.SP孙尚香.skill_2",
+   "name": "返乡",
+   "status": "EXECUTABLE",
+   "skill_class": "AWAKEN",
+   "activation_type": "TRIGGERED_MANDATORY",
+   "timing": [
+    {
+     "event": "PHASE_START_PREPARE"
+    }
+   ],
+   "optional": false,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "PHASE_START_PREPARE",
+    "optional": false,
+    "limit": 1,
+    "limit_scope": "MATCH",
+    "when": {
+     "op": "AND",
+     "args": [
+      {
+       "op": "EQ",
+       "args": [
+        {
+         "ref": "event.source"
+        },
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      {
+       "op": "LIANGZHU_WOUNDED_TARGET",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "FANXIANG",
+      "skill": "limited.SP孙尚香.skill_3",
+      "lose": "limited.SP孙尚香.skill_1"
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_MANDATORY",
+     "timing": {
+      "event": "PHASE_START_PREPARE"
+     },
+     "ir_path": [],
+     "optional": false,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "effects": [
+       "effects"
+      ]
+     },
+     "usage_limit": {
+      "count": 1,
+      "scope": "MATCH",
+      "increment": "ON_ACCEPTED_ACTIVATION"
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  },
+  {
+   "skill_id": "limited.SP孙尚香.skill_3",
+   "name": "枭姬",
+   "status": "EXECUTABLE",
+   "granted_only": true,
+   "skill_class": "NORMAL",
+   "activation_type": "TRIGGERED_OPTIONAL",
+   "timing": [
+    {
+     "event": "AFTER_CARD_MOVE"
+    }
+   ],
+   "optional": true,
+   "priority": 0,
+   "executable_ir": {
+    "stage": "AFTER_CARD_MOVE",
+    "optional": true,
+    "when": {
+     "op": "GT",
+     "args": [
+      {
+       "op": "LOST_EQUIPMENT_COUNT",
+       "args": [
+        {
+         "ref": "owner"
+        }
+       ]
+      },
+      0
+     ]
+    },
+    "repeat": {
+     "op": "LOST_EQUIPMENT_COUNT",
+     "args": [
+      {
+       "ref": "owner"
+      }
+     ]
+    },
+    "effects": [
+     {
+      "op": "DRAW",
+      "player": {
+       "ref": "owner"
+      },
+      "count": 2
+     }
+    ]
+   },
+   "event_branches": [
+    {
+     "branch_id": "B00",
+     "activation_type": "TRIGGERED_OPTIONAL",
+     "timing": {
+      "event": "AFTER_CARD_MOVE"
+     },
+     "ir_path": [],
+     "optional": true,
+     "bindings": {
+      "when": [
+       "when"
+      ],
+      "repeat": [
+       "repeat"
+      ],
+      "effects": [
+       "effects"
+      ]
+     }
+    }
+   ],
+   "resolution_links": [],
+   "card_needs": {
+    "schema_version": "card-needs/1.0",
+    "semantics": "DECISION_SUPPORT_NOT_LEGALITY_OR_GIFT_COMMAND",
+    "requirements": []
+   }
+  }
+ ]
 }
