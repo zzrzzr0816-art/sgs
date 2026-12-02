@@ -79,3 +79,16 @@ def test_actor_transition_splits_turns_and_detects_skips():
     skipped = snapshot['skipped_phases']
     assert skipped and skipped[0]['from'] == 'JUDGE'
     assert 'DRAW' in skipped[0]['missing']
+
+def test_engine_derived_fast_phases_complete_a_turn():
+    audit = BindingAudit()
+    audit.observe(actor=1, phase='PLAY',
+                  engine_phases=('PREPARE', 'JUDGE', 'DRAW'))
+    for phase in ('PLAY', 'DISCARD', 'FINISH'):
+        audit.observe(actor=1, phase=phase,
+                      engine_phases=('PREPARE', 'JUDGE', 'DRAW'))
+    snapshot = audit.snapshot()
+    row = snapshot['turns']['1']
+    assert row['complete'] is True
+    assert row['missing'] == []
+    assert row['engine_phases'] == ['PREPARE', 'JUDGE', 'DRAW']

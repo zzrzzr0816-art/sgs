@@ -43,7 +43,8 @@ class BindingAudit:
 
     def observe(self, *, turn=None, phase=None, world_bound=False,
                 constraints_ok=True, stage=None, target_hints=0,
-                reconcile_pending=0, shadow=False, reason='', actor=None):
+                reconcile_pending=0, shadow=False, reason='', actor=None,
+                engine_phases=()):
         """喂入一帧摘要；turn/phase 为 None 表示当前帧不可判定（保留缺口）。"""
         self.frames += 1
         if world_bound and constraints_ok:
@@ -81,7 +82,12 @@ class BindingAudit:
             self._finish_turn(self.last_turn, stage)
             self.last_phase = None
         row = self.turns.setdefault(turn_no, {'phases': [], 'stage': stage,
+                                              'engine_phases': [],
                                               'started_at': round(time.time(), 3)})
+        for derived in engine_phases or ():
+            derived_phase = _norm_phase(derived)
+            if derived_phase and derived_phase not in row['engine_phases']:
+                row['engine_phases'].append(derived_phase)
         if phase_no not in row['phases']:
             row['phases'].append(phase_no)
         if self.last_phase and phase_no != self.last_phase:
@@ -113,12 +119,15 @@ class BindingAudit:
         turns = {}
         for turn_no, row in self.turns.items():
             phases = list(row['phases'])
-            complete = phases == list(PHASE_ORDER)
+            engine = list(row.get('engine_phases') or [])
+            complete = set(phases) | set(engine) == set(PHASE_ORDER)
             turns[str(turn_no)] = {
                 'phases': phases,
+                'engine_phases': engine,
                 'complete': complete,
                 'missing': [phase for phase in PHASE_ORDER
-                            if phase not in phases]}
+                            if phase not in phases
+                            and phase not in engine]}
         complete = sum(1 for row in turns.values() if row['complete'])
         return {
             'schema': _SCHEMA,

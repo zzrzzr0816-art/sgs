@@ -140,6 +140,9 @@ class WorldSession:
         self._decision_key = None
         self._build_failure = None
         self.observations = ObservationLedger(session_id=self.session_id)
+        self.engine_phase_info = None
+        self._engine_phase_actor = None
+        self._engine_phase_turn = None
 
     def _seat_number_of_world_player(self, player):
         """世界玩家 id（P1..P4）→ 座位号。
@@ -210,6 +213,27 @@ class WorldSession:
                                    {'phase': phase, 'round': turn,
                                     'player': world_player}, 0.8)],
                 status=FACT_CONFIRMED, confidence=0.8)
+        head_actor = actor_seat
+        # 引擎驱动瞬时阶段：换人行动后，规则上必然经过 PREPARE/JUDGE/DRAW
+        # （这些阶段在 2v2 客户端里瞬时结算、无可见横幅）。以引擎规则事实
+        # 记录并标记 derived，后续用摸牌数/判定/技能结果交叉确认。
+        if head_actor is not None and phase:
+            if getattr(self, '_engine_phase_actor', None) != head_actor:
+                self._engine_phase_actor = head_actor
+                self._engine_phase_turn = turn
+                self.engine_phase_info = {
+                    'actor': head_actor, 'turn': turn,
+                    'phases': ['PREPARE', 'JUDGE', 'DRAW']}
+                for derived_phase in ('PREPARE', 'JUDGE', 'DRAW'):
+                    ledger.record(
+                        'phase_start', actor_seat=head_actor,
+                        card={'phase': derived_phase},
+                        evidence=[Evidence('ENGINE_TRACE',
+                                           {'derived': True,
+                                            'rule': 'turn_start_fast_phases',
+                                            'actor': head_actor,
+                                            'turn': turn}, 0.7)],
+                        status=FACT_CONFIRMED, confidence=0.7)
         for row in frame.get('target_hints') or ():
             if not isinstance(row, Mapping):
                 continue

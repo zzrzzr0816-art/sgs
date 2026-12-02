@@ -428,9 +428,15 @@ class ScreenWorker:
             1 for issue in reconcile
             if str((issue or {}).get('status')) == 'RECONCILE_PENDING')
         shadow = os.environ.get('SGS_ENGINE', '0') not in ('0', '', None)
+        engine_phases = ()
+        engine_info = getattr(self.world_session, 'engine_phase_info', None)
+        if engine_info and (audit_actor is None
+                            or engine_info.get('actor') == audit_actor):
+            engine_phases = tuple(engine_info.get('phases') or ())
+        frame['engine_phase_info'] = engine_info
         self.binding_audit.observe(
             turn=timing.get('audit_turn'), phase=timing.get('current_phase'),
-            actor=audit_actor,
+            actor=audit_actor, engine_phases=engine_phases,
             world_bound=world is not None,
             constraints_ok=constraints.get('status') != 'CONFLICT',
             stage=frame.get('stage'),
@@ -744,6 +750,13 @@ class ScreenWorker:
                 fields['hand']=[{'name':card['name'],'suit':card['suit'],'rank':card['rank']}
                                 for card in source if card.get('name')
                                 and card.get('suit') and card.get('rank') is not None]
+            world=self.world_session.world
+            if ('max_hp' not in fields and world is not None
+                    and pid in getattr(world,'players',{})):
+                try:
+                    fields['max_hp']=int(world.players[pid].max_hp)
+                except (TypeError, ValueError, AttributeError):
+                    pass
             if not fields:
                 continue
             rows.append(Observation(session_id=stable_frame.session_id,
