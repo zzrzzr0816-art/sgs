@@ -68,17 +68,24 @@ def test_opponent_hand_counts_become_fuzzy_and_consume_on_decrease():
 
 def test_zone_and_deck_count_reconciliation():
     session = _session()
-    session.world = SimpleNamespace(zones={('DRAW_PILE', None, None):
-                                           list(range(40))})
+    session.world = SimpleNamespace(
+        zones={('DRAW_PILE', None, None): list(range(40))}, commands=[])
     frame = _frame(zone_counts={'DISCARD_PILE': {'engine': 3, 'screen': 5}},
                    deck_count=38)
     session.observe_frame(frame)
-    issues = session.observations.reconcile_issues
-    zones = {issue['zone']: issue for issue in issues}
+    zones = {issue['zone']: issue
+             for issue in session.observations.reconcile_issues}
     assert zones['DISCARD_PILE']['status'] == 'RECONCILE_PENDING'
     assert zones['DISCARD_PILE']['delta'] == 2
-    assert zones['DRAW_PILE']['status'] == 'RECONCILE_PENDING'
-    assert zones['DRAW_PILE']['delta'] == -2
+    summary = session.report()['observations']
+    assert summary['deck_delta'] == 0
+    assert len(session.world.zones[('DRAW_PILE', None, None)]) == 40
+    # 屏幕牌堆减少 8 张：校准引擎张数，多出的进偏移池，不产生待对账。
+    session.observe_frame(_frame(deck_count=30))
+    summary = session.report()['observations']
+    assert summary['deck_delta'] == 0
+    assert len(session.world.zones[('DRAW_PILE', None, None)]) == 32
+    assert len(session.world.zones[('DRAW_OFFSET', None, None)]) == 8
 
 
 def test_report_exposes_observation_summary():

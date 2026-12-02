@@ -144,6 +144,9 @@ class WorldSession:
         self.engine_phase_info = None
         self._engine_phase_actor = None
         self._engine_phase_turn = None
+        self._deck_offset = None
+        self._last_deck_issue = None
+        self._draw_offset_cards = []
 
     def _seat_number_of_world_player(self, player):
         """世界玩家 id（P1..P4）→ 座位号。
@@ -464,9 +467,39 @@ class WorldSession:
             except Exception:
                 engine = None
             if engine is not None:
-                ledger.reconcile_zone(
-                    'DRAW_PILE', engine_count=engine, screen_count=deck_count,
-                    evidence={'source': EVIDENCE_ZONE_COUNT})
+                # 实机 2v2 的牌堆构成与标准模型牌堆可能不同：第一次同时
+                # 看到屏幕/引擎数量时标定一个偏移量，之后按偏移后的差值
+                # 对账（偏移量本身来自实机，不假设牌堆构成）。
+                if self._deck_offset is None:
+                    self._deck_offset = engine - deck_count
+                target = deck_count + self._deck_offset
+                # 牌堆“数量”是公开信息、牌序未知：按屏幕数量校准引擎牌堆张数
+                # （多出的牌暂存到偏移池，缺口从偏移池补回），不改变任何已
+                # 知牌面/区域，只让数量与屏幕一致。
+                delta = engine - target
+                draw_zone = ('DRAW_PILE', None, None)
+                offset_zone = ('DRAW_OFFSET', None, None)
+                parked = world.zones.setdefault(offset_zone, [])
+                if delta > 0:
+                    pool = world.zones.get(draw_zone) or []
+                    moved = pool[-delta:]
+                    if moved:
+                        world.zones[draw_zone] = pool[:-delta]
+                        parked.extend(moved)
+                elif delta < 0 and parked:
+                    need = min(-delta, len(parked))
+                    restored = parked[:need]
+                    del parked[:need]
+                    world.zones.setdefault(draw_zone, []).extend(restored)
+                engine_now = len(world.zones.get(draw_zone) or [])
+                self._last_deck_issue = ledger.reconcile_zone(
+                    'DRAW_PILE', engine_count=engine_now,
+                    screen_count=target,
+                    evidence={'source': EVIDENCE_ZONE_COUNT,
+                              'raw_engine': engine,
+                              'screen': deck_count,
+                              'offset': self._deck_offset,
+                              'pooled': len(world.zones.get(offset_zone) or [])})
         result = ledger.to_dict()
         result['timing'] = {'actor_seat': actor_seat, 'phase': phase,
                             'turn': turn,
@@ -784,6 +817,10 @@ class WorldSession:
             return None
 
         zones = {key: [] for key in world.zones}
+        offset_zone = ('DRAW_OFFSET', None, None)
+        offset_uids = list(world.zones.get(offset_zone, []))
+        used.update(offset_uids)
+        zones.setdefault(offset_zone, []).extend(offset_uids)
 
         def put(zone, pid, uid):
             zones[(zone, pid, None)].append(uid)
@@ -881,6 +918,10 @@ class WorldSession:
         all_uids = sorted(world.cards)
         used = set()
         zones = {key: [] for key in world.zones}
+        offset_zone = ('DRAW_OFFSET', None, None)
+        offset_uids = list(world.zones.get(offset_zone, []))
+        used.update(offset_uids)
+        zones.setdefault(offset_zone, []).extend(offset_uids)
         blocked_fields = self._blocked_fields()
 
         def put(zone, pid, uid):
@@ -1499,7 +1540,7 @@ class WorldSession:
             'status': self.status,
             'reason': self.reason,
             'revision': self.revision,
-            'world_revision': len(self.world.commands) if self.world is not None else 0,
+            'world_revision': len(getattr(self.world, 'commands', ())) if self.world is not None else 0,
             'own_seat': self.own_seat,
             'own_seat_number': self.own_seat_number,
             'seat_source': 'DRAFT' if self.own_seat_number else 'RELATIVE_TURN_ORDER',
@@ -1550,6 +1591,10 @@ class WorldSession:
             'unknown_hand_cards': sum(card.count for card in fuzzy
                                       if card.zone == 'HAND'),
             'reconcile_pending': len(ledger.reconcile_issues),
+            'deck_screen': (self._last_deck_issue or {}).get('screen_count'),
+            'deck_engine': (self._last_deck_issue or {}).get('engine_count'),
+            'deck_delta': (self._last_deck_issue or {}).get('delta'),
+            'deck_offset': self._deck_offset,
             'use_facts': sum(1 for fact in ledger.facts
                              if fact.kind == 'use_card'),
             'skill_facts': sum(1 for fact in ledger.facts

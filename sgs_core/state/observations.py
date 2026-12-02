@@ -304,6 +304,7 @@ class ObservationLedger:
         self.facts: list[ObservationFact] = []
         self.fuzzy: dict[str, FuzzyCard] = {}
         self.reconcile_issues: list[dict] = []
+        self._reconcile_last: dict = {}
 
     # ---- 事实 ----
     def record(self, kind: str, *, actor_seat=None, target_seats=(),
@@ -497,8 +498,17 @@ class ObservationLedger:
                  'screen_count': int(screen_count), 'delta': delta,
                  'evidence': dict(evidence or {}),
                  'at': round(time.time(), 3)}
-        if delta != 0:
-            self.reconcile_issues.append(issue)
+        if delta == 0:
+            self._reconcile_last.pop(zone, None)
+            return issue
+        # 同一区域连续同一差值的失配只保留一条（持续待对账），
+        # 差值变化时才追加，避免逐帧把同一问题记成几十条。
+        previous = self._reconcile_last.get(zone)
+        if previous is not None and previous.get('delta') == delta:
+            previous.update(issue)
+            return issue
+        self._reconcile_last[zone] = issue
+        self.reconcile_issues.append(issue)
         return issue
 
     # ---- 序列化 ----

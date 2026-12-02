@@ -106,7 +106,8 @@ def evaluate(latest, *, thresholds=None):
                          for key in ('facts', 'confirmed', 'fuzzy_cards',
                                      'unknown_hand_cards',
                                      'use_facts', 'skill_facts',
-                                     'targeted_facts')},
+                                     'targeted_facts', 'deck_screen',
+                                     'deck_engine', 'deck_delta')},
     }
     gates = {
         'bound_ratio': bound_ratio >= float(limits['min_bound_ratio']),
@@ -309,6 +310,10 @@ def evaluate_window(rows, *, window=120, thresholds=None):
     if used >= int(limits.get('min_target_facts', 10)):
         gates['target_ratio'] = metrics['target_ratio'] >= float(
             limits['min_target_ratio'])
+    deck_screen = metrics['observations'].get('deck_screen')
+    deck_delta = metrics['observations'].get('deck_delta')
+    if deck_screen is not None and deck_delta is not None:
+        gates['deck_reconciled'] = int(deck_delta) == 0
     report['gates'] = gates
     report['passed'] = all(gates.values())
     report['window'] = int(window)
