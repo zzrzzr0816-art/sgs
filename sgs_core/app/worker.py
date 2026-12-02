@@ -41,6 +41,7 @@ from sgs_core.common.card_inventory import build as build_card_inventory
 from sgs_core.state.situation import ROLE_PID, PHASE_ZH, SituationLog
 from sgs_core.state.binding_audit import BindingAudit
 from sgs_core.vision.target_line import read_target_lines
+from sgs_core.vision.target_line import read_target_rings
 from sgs_core.vision.target_line import read_target_signals
 from sgs_core.vision.target_line_temporal import TemporalTargetLineDetector
 from sgs_core.vision.header_info import read_deck_count
@@ -499,6 +500,43 @@ class ScreenWorker:
         state['thread'] = thread
         thread.start()
         return dict(state['result'])
+
+    def _ui_text_scan_async(self, image, max_age=2.0):
+        """全窗口 UI 文本扫描（后台线程）。
+
+        单次 431x788 全窗 OCR 实测 50ms~1.3s；同步执行时它一个人就把帧率压到
+        1fps 以下（实机 ``world_prep`` 的 p90 就是它）。这里改成后台线程刷新，
+        主循环每帧只用“最近一次完成的结果”，超过 ``max_age`` 视为过期返回
+        None：宁可暂时没有可点候选，也不拿陈旧坐标去点击。
+        """
+        state = getattr(self, '_ui_text_scan_state', None)
+        if state is None:
+            state = {'thread': None, 'result': None, 'at': 0.0, 'started_at': 0.0}
+            self._ui_text_scan_state = state
+        thread = state.get('thread')
+        busy = thread is not None and thread.is_alive()
+        if not busy:
+            snapshot = image.copy()
+            state['started_at'] = time.monotonic()
+
+            def run():
+                try:
+                    full = recognize_regions(
+                        snapshot, {'ui_full': {'rect': [0, 0, 431, 788]}})
+                    state['result'] = full.get('ui_full') or {}
+                    state['at'] = time.monotonic()
+                except Exception as error:
+                    state['error'] = f'{type(error).__name__}: {error}'
+
+            thread = threading.Thread(target=run, daemon=True)
+            state['thread'] = thread
+            thread.start()
+        result = state.get('result')
+        if result is None:
+            return None
+        if time.monotonic() - float(state.get('at') or 0.0) > max_age:
+            return None
+        return result
 
     def _deck_count_async(self, image):
         """后台线程读牌堆数字：单次 OCR 约 0.2~0.6s，不能阻塞帧循环。"""
@@ -1691,8 +1729,9 @@ class ScreenWorker:
                                       'source': 'RAPID_OCR'})
                     source = 'RAPID_OCR'
                 if not items:
-                    full = recognize_regions(image, {'ui_full': {'rect': [0, 0, 431, 788]}})
-                    row = full.get('ui_full') or {}
+                    # 全窗口 OCR 单次 50ms~1.3s（实机 p90 就是它），同步执行会把
+                    # 帧率压到 1fps：改成后台线程刷新，主循环只用最近一次结果。
+                    row = self._ui_text_scan_async(image) or {}
                     for line in row.get('lines') or ():
                         words = [dict(word) for word in (line.get('words') or ())
                                  if str(word.get('text') or '').strip()]
@@ -1739,6 +1778,7 @@ class ScreenWorker:
                                                       'source': 'UI_TEXT_SCAN'})
             except Exception as error:
                 frame['ui_scan_error'] = f'{type(error).__name__}: {error}'
+        mark('ui_scan')
         hsv_all=cv2.cvtColor(image,cv2.COLOR_BGR2HSV)
         now=time.monotonic()
         patch=hsv_all[734:761,156:275]
@@ -1967,6 +2007,7 @@ class ScreenWorker:
                     row['judge_zone']=[{'name':panel['title'],'source':'DELAYED_CARD_PANEL'}]
                 else:
                     frame['judge_zone_panel_unmapped']=seat_role
+            mark('world_prep')
             player_map=SCREEN_PLAYERS
             observed=self._observed_players(frame, player_map)
             # Clue ledger: resolve each card's destination across frames so a
@@ -1988,6 +2029,7 @@ class ScreenWorker:
                     frame['hand_complete_source']='CARD_FLOW_VERIFIED'
             except Exception as error:
                 frame['card_flow_error']=str(error)
+            mark('card_flow')
             stable_snapshot=None
             try:
                 stable_frame=self._stable_frame(image,frame,monotonic_ns,window_id)
@@ -1999,6 +2041,7 @@ class ScreenWorker:
                 frame['card_constraints']=[dict(row) for row in stable_snapshot.card_constraints]
             except Exception as error:
                 frame['stable_state_error']=str(error)
+            mark('stable_layer')
             frame['events']=[]
             frame['world_session']={'status':'WAITING_IDENTITY','reason':'尚未进入对局'}
             events=()
@@ -2008,6 +2051,7 @@ class ScreenWorker:
                     frame['events']=[to_dict(event) for event in events]
                 except Exception as error:
                     frame['events_error']=f'{type(error).__name__}: {error}'
+            mark('events')
             # World-model constraints: verify recognition against the formal world
             # and the golden deck before it is allowed to drive input. The layer
             # only degrades/reports; it never writes a value it did not confirm.
@@ -2028,6 +2072,7 @@ class ScreenWorker:
                                        'status':'UNAVAILABLE','reason':frame['constraint_error'],
                                        'verdicts':[],'conflicts':[],
                                        'degradations':[],'blocked_fields':{}}
+            mark('constraints')
             self._prev_stable_snapshot=stable_snapshot
             self.constraint_report=constraint_report
             if constraint_report is not None:
@@ -2128,6 +2173,7 @@ class ScreenWorker:
                 frame['state_sync']=self.sync.ingest(raw)
             except Exception as error:
                 frame['state_sync_error']=str(error)
+        mark('state_sync')
         public_context = frame['stage'] in ('PLAY','CARD_PICK','MULLIGAN',
                                             'SKILL_PROMPT','DISCARD_SELECTION','DEAD_SPECTATING',
                                             'SELECT_TARGET','SELECT_CARD','PROMPT_PANEL')
@@ -2136,6 +2182,7 @@ class ScreenWorker:
         frame['public_cards'] = self.public_reader.read(image, gray, frame['hand']+frame['equipped_previews'], PROFILE) if (
             self.public_reader is not None and
             (public_context or (frame['stage']=='UNKNOWN' and visible_table))) else []
+        mark('public_cards')
         stage=frame['stage']
         new_room=stage=='HUMAN_ROOM' and self.previous_stage!='HUMAN_ROOM'
         new_draft=stage=='SELECT_GENERAL' and self.previous_stage not in (
@@ -2176,7 +2223,9 @@ class ScreenWorker:
                         self._target_detector_stage = stage_key
                     frame['target_lines'] = self.target_line_detector.detect(image)
                     try:
-                        frame['target_rings'] = read_target_signals(image)['rings']
+                        # 只算头像描边：完整 read_target_signals 会把整条指向线
+                        # 检测（~70ms）在这里重跑一遍。
+                        frame['target_rings'] = read_target_rings(image)
                     except Exception:
                         frame['target_rings'] = []
                 else:
@@ -2185,6 +2234,11 @@ class ScreenWorker:
             except Exception:
                 frame['target_lines'] = []
                 frame['target_rings'] = []
+            # 供 subrequest 等下游复用，避免它们自己再跑一遍检测。
+            frame['target_signals'] = {
+                'lines': list(frame.get('target_lines') or ()),
+                'rings': list(frame.get('target_rings') or ())}
+            mark('target_lines')
             # 指向线 → 目标提示事实（只证明“指向某个座位”，不猜使用者/牌名）。
             try:
                 from sgs_core.state.observations import target_line_observations
@@ -2205,6 +2259,7 @@ class ScreenWorker:
                 frame['subrequest']=build_subrequest(frame,image)
             except Exception as error:
                 frame['subrequest_error']=f'{type(error).__name__}: {error}'
+            mark('subrequest')
             try:
                 frame['situation']=self.situation.observe(
                     frame,stable_snapshot,
@@ -2228,6 +2283,7 @@ class ScreenWorker:
                 frame['card_inventory']=build_card_inventory(self.card_flow,frame)
             except Exception as error:
                 frame['card_inventory_error']=str(error)
+            mark('situation')
         # 技能按钮：手牌上方技能条的可见技能名 → 点击坐标（供算法动作固定点击）
         try:
             from sgs_core.vision.skill_buttons import read_skill_buttons
@@ -2253,6 +2309,7 @@ class ScreenWorker:
                 frame['skill_catalog_error'] = f'{type(error).__name__}: {error}'
         except Exception as error:
             frame['skill_buttons_error'] = f'{type(error).__name__}: {error}'
+        mark('skill_buttons')
         # 转化技关系（龙胆：杀当闪…）：以 SELF 武将模板为权威，技能横幅辅助过滤
         try:
             from sgs_core.vision.board import conversion_fields
@@ -2343,6 +2400,7 @@ class ScreenWorker:
             frame['plan']=self.pilot.plan(frame)
             plan_source='UI_PILOT'
         frame['plan_source']=plan_source
+        mark('decision')
         gaps=stable_snapshot.critical_gaps if stable_snapshot is not None else ()
         # 身份类的缺口（某座位 general 未确认）不阻止基础出牌点击；会改变
         # “能不能点/点哪里”的手牌/装备/阶段/回合缺口才阻断。
@@ -2403,10 +2461,12 @@ class ScreenWorker:
             self._hand_visual_prev = current_visual
         except Exception:
             pass
+        mark('hand_visual')
         try:
             self._update_canonical(frame)
         except Exception as error:
             frame['canonical_error'] = f'{type(error).__name__}: {error}'
+        mark('canonical')
         try:
             world = self.world_session.world
             if world is not None:
@@ -2419,10 +2479,12 @@ class ScreenWorker:
                 frame['world_zone_counts'] = zones
         except Exception as error:
             frame['world_zone_counts_error'] = f'{type(error).__name__}: {error}'
+        mark('zone_counts')
         try:
             frame['observations'] = self.world_session.observe_frame(frame)
         except Exception as error:
             frame['observations_error'] = f'{type(error).__name__}: {error}'
+        mark('observations')
         try:
             # 绑定审计每帧都对完整世界做逐回合比对（约 50~150ms），
             # 只用于验收诊断：live 时降到 0.35s 一次，其余帧复用上次快照。

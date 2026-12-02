@@ -142,19 +142,25 @@ def _target_options(frame):
 
 
 def _visual_targets(frame, image=None):
-    """目标线/头像高亮 → 已选目标座位（没有证据返回空）。"""
+    """目标线/头像高亮 → 已选目标座位（没有证据返回空）。
+
+    worker 每帧已经把指向线/头像描边算进 ``frame['target_signals']``；这里优先
+    复用，避免在 subrequest 里再跑一遍完整检测（实机 ~70ms/帧）。
+    """
     seats = _seat_numbers(frame)
     board = frame.get('board') or {}
     found = []
     for role in frame.get('selected_targets') or ():
         if role in seats:
             found.append(seats[role])
-    if image is not None:
+    signals = frame.get('target_signals')
+    if not isinstance(signals, dict) and image is not None:
         try:
             from sgs_core.vision.target_line import read_target_signals
             signals = read_target_signals(image)
         except Exception:
             signals = {'lines': [], 'rings': []}
+    if isinstance(signals, dict):
         centers = {}
         for role, row in board.items():
             point = (row or {}).get('target')

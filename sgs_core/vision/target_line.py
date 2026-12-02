@@ -374,6 +374,17 @@ def read_target_lines(image, *, include_rings=True):
     return signals['lines'] + signals['rings']
 
 
+def read_target_rings(image):
+    """只读头像描边（目标/响应高亮），不重算整条指向线。
+
+    worker 每帧已经用 ``TargetLineDetector`` 算过 lines；再为了 rings 跑一遍
+    完整的 ``read_target_signals`` 等于白烧 70ms，所以单独暴露这个入口。
+    """
+    if image is None or getattr(image, 'ndim', 0) != 3:
+        return []
+    return _portrait_rings(image)
+
+
 def read_target_signals(image, *, include_rings=True):
     if image is None or image.ndim != 3:
         return {'lines': [], 'rings': []}
