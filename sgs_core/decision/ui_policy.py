@@ -1528,7 +1528,7 @@ class UiPilot:
         if confirm and confirm.get('enabled') is False:
             confirm = None
         cancel = _pick_button(frame, CANCEL_LABELS)
-        end = labels.get('结束') or labels.get('结束出牌') or labels.get('弃牌')
+        end = labels.get('结束') or labels.get('结束出牌') or labels.get('弃牌') or labels.get('出牌')
         if stage == 'SELECT_GENERAL':
             draft = frame.get('draft') or {}
             if not self.general_seen_at:
@@ -1980,6 +1980,12 @@ class UiPilot:
         result = world_result if isinstance(world_result, dict) else {}
         action = result.get('canonical_action') if isinstance(result.get('canonical_action'), dict) else result
         action_type = str(action.get('type') or result.get('action_type') or '').upper()
+        # 世界模型/agent 使用更细的动作名；映射到界面可执行的规范动作。
+        action_type = {'END_PLAY_PHASE': 'END_PHASE',
+                       'ACTIVATE_SKILL': 'USE_SKILL',
+                       'USE_SKILL_CARD': 'USE_SKILL',
+                       'USE_EQUIPMENT': 'USE_CARD',
+                       'RESPOND_EQUIPMENT': 'RESPOND'}.get(action_type, action_type)
         params = action.get('parameters') if isinstance(action.get('parameters'), dict) else {}
         hand = [c for c in frame.get('hand') or () if isinstance(c, dict)]
         board = frame.get('board') or {}
@@ -2008,7 +2014,7 @@ class UiPilot:
             return plan
 
         if action_type in ('END_PHASE', 'END_TURN'):
-            end = labels.get('结束') or labels.get('结束出牌') or labels.get('弃牌')
+            end = labels.get('结束') or labels.get('结束出牌') or labels.get('弃牌') or labels.get('出牌')
             if end is None:
                 return _wait('世界动作：结束出牌，但画面未识别到结束按钮', ['control:end'])
             return click(end, '世界动作：结束出牌阶段', 'END_PHASE', 'END_PHASE', 1)
