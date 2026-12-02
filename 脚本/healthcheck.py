@@ -185,6 +185,29 @@ def check_replay(frames=180):
     record('replay', ok, ok_line.strip()[:110] or text.strip()[-110:])
 
 
+def check_skill_coverage():
+    """累计技能触发覆盖门禁：701/701 技能至少触发一次。"""
+    path = ROOT / "输出报告" / "技能覆盖统计.json"
+    if not path.exists():
+        record("skill_coverage", False, "缺少 输出报告/技能覆盖统计.json")
+        return
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as error:
+        record("skill_coverage", False, f"读取失败: {error}")
+        return
+    skills = data.get("skills") or {}
+    generals = data.get("generals") or {}
+    known = int(skills.get("known", 0) or 0)
+    triggered = int(skills.get("triggered", 0) or 0)
+    covered_generals = int(generals.get("covered", 0) or 0)
+    ok = known > 0 and triggered >= known and covered_generals >= int(
+        generals.get("known", 0) or 0)
+    record("skill_coverage", ok,
+           f"技能 {triggered}/{known}，武将 {covered_generals}/"
+           f"{generals.get('known', 0)}，缺 {skills.get('missing_count', 0)}")
+
+
 def check_assets():
     """规则资产（Phase 1）必须存在且通过校验。"""
     try:
@@ -400,6 +423,7 @@ def main():
     check_mini_pool()
     check_mini_models()
     check_official_adjustments()
+    check_skill_coverage()
     check_soak(args.frames)
     check_replay(max(60, args.frames * 2))
     check_hygiene()

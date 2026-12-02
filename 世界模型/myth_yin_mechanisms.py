@@ -416,7 +416,6 @@ def zhenglun(rt, w, ctx, sid, effect):
     owner = ctx['owner']
     resource_add(w, owner, effect['resource'], 1, sid)
     ctx['event'].payload['phase_draw_replaced'] = True
-    w.skip_phase(owner, 'DRAW')
 
 
 def has_skill(w, ctx, args):

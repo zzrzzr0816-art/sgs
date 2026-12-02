@@ -83,9 +83,22 @@ class Ctx:
             self.seed = self.rng.randrange(1, 10 ** 9)
         world = GameWorld(list(self.lineup), seed=self.seed,
                           card_rules=True)
+        target = self.seat_of(world, self.template)
+        # 隔离干扰：除目标技能外，禁用其他角色与目标其他技能，
+        # 避免随机技能打断定向场景（场景只验证目标技能的触发）。
+        for pid in world.seat_order:
+            disabled = []
+            for (owner, sid) in world.standard_runtime.installed:
+                if owner != pid:
+                    continue
+                if pid != target:
+                    disabled.append(sid)
+                elif self.sid is not None and sid != self.sid:
+                    disabled.append(sid)
+            world.players[pid].character.disabled_skills += disabled
         world.command("start_match")
         self.world = world
-        self.gid = self.seat_of(world, self.template)
+        self.gid = target
         return world
 
     def others(self):
@@ -101,6 +114,17 @@ class Ctx:
             import os
             if os.environ.get("SGS_SCENARIO_DEBUG"):
                 print(f"  [ctx] {type(_exc).__name__}: {_exc}", flush=True)
+
+    def enable(self, sid):
+        try:
+            self.world.players[self.gid].character.disabled_skills = [
+                x for x in self.world.players[self.gid].character.disabled_skills
+                if x != sid]
+        except Exception:
+            pass
+
+    def command(self, name, **kwargs):
+        return self._guard(lambda: self.world.command(name, **kwargs))
 
     def _guard(self, fn):
         try:
@@ -262,14 +286,8 @@ def sc_wangrong_jianlin(c):
                 break
     if basic:
         w.move_cards([basic], Zone.DISCARD_PILE, reason="use_cleanup")
-    try:
-        w.command("end_phase")
-    except Exception:
-        pass
-    try:
-        w.command("end_turn")
-    except Exception:
-        pass
+    c.command("end_phase")
+    c.command("end_turn")
 
 
 def sc_mou_xiahouyuan_zhengzi(c):
@@ -279,14 +297,8 @@ def sc_mou_xiahouyuan_zhengzi(c):
     c.phases(["PREPARE", "JUDGE", "DRAW", "PLAY"])
     victim = c.others()[0]
     c.damaged(c.gid, victim, 1)
-    try:
-        w.command("end_phase")
-    except Exception:
-        pass
-    try:
-        w.command("end_turn")
-    except Exception:
-        pass
+    c.command("end_phase")
+    c.command("end_turn")
 
 
 def sc_ruanji_qiongtu(c):
@@ -373,6 +385,7 @@ def sc_luji_zhenglun(c):
     except Exception:
         pass
     from 世界模型.core import Zone
+    c.enable("myth.陆绩.skill_1")
     orange = [uid for uid in w.cards_in_zones(c.gid, ["HAND"])
               if w.cards[uid].printed_name == "橘"]
     for uid in orange:
@@ -401,32 +414,32 @@ def sc_sufei_gaoyuan(c):
     others = c.others()
     slash_user = others[0]
     mark_holder = others[1]
-    w.players[c.gid].character.skill_state["myriad.苏飞.skill_2"] = {
+    w.players[c.gid].character.skill_state["myriad.sufei.zhengjian"] = {
         "target": mark_holder}
     c.give(c.gid, count=2)
     c.turn(slash_user)
     c.phase("PLAY")
     slash = c.give(slash_user, name=("杀", "火杀", "雷杀"), count=1)
     if slash:
-        try:
-            w.command("use_card", player=slash_user, uid=slash[0],
-                      targets=[c.gid])
-        except Exception:
-            pass
+        c.command("use_card", player=slash_user, uid=slash[0],
+                  targets=[c.gid])
 
 
 def sc_dongyun_sheyan(c):
     w = c.make()
     other = c.others()[0]
-    c.turn(other)
-    c.phase("PLAY")
-    cards = c.give(other, name="南蛮入侵", count=1)
-    if cards:
-        try:
-            w.command("use_card", player=other, uid=cards[0],
-                      targets=[p for p in w.seat_order if p != other])
-        except Exception:
-            pass
+    target = c.gid
+    view = {"name": "南蛮入侵", "category": "锦囊牌",
+            "targets": [target], "suit": "spade", "rank": 7}
+    use = w._new("CARD_USE", source=other,
+                 payload={"name": "南蛮入侵", "card_view": view,
+                          "targets": [target]})
+    w.pending_uses[use.event_id] = {
+        "event": use.event_id, "name": "南蛮入侵", "source": other,
+        "target": target, "remaining_targets": [], "window": None}
+    t = w._new("TARGET", other, target,
+               {"use_id": use.event_id, "card_view": view})
+    w._stage(t, "BECOME_TARGET_CONFIRMING")
 
 
 def sc_baosanniang_zhennan(c):
@@ -436,11 +449,7 @@ def sc_baosanniang_zhennan(c):
     c.phase("PLAY")
     cards = c.give(other, name="南蛮入侵", count=1)
     if cards:
-        try:
-            w.command("use_card", player=other, uid=cards[0],
-                      targets=[p for p in w.seat_order if p != other])
-        except Exception:
-            pass
+        c.command("use_card", player=other, uid=cards[0], targets=[])
 
 
 def sc_baosanniang_xushen(c):
@@ -454,10 +463,7 @@ def sc_baosanniang_xushen(c):
             w.command("rescue", actor=rescuer, target=c.gid, uid=peach[0])
         except Exception:
             pass
-    try:
-        w.command("resolve_dying", target=c.gid)
-    except Exception:
-        pass
+    c.command("resolve_dying", target=c.gid)
 
 
 def sc_wolong_kampo(c):
@@ -465,12 +471,9 @@ def sc_wolong_kampo(c):
     other = c.others()[0]
     c.turn(other)
     c.phase("PLAY")
-    cards = c.give(other, name="过河拆桥", count=1)
+    cards = c.give(other, name="南蛮入侵", count=1)
     if cards:
-        try:
-            w.command("use_card", player=other, uid=cards[0], targets=[c.gid])
-        except Exception:
-            pass
+        c.command("use_card", player=other, uid=cards[0], targets=[])
     # 找到请求【无懈可击】的窗口
     black = c.give(c.gid, color="black", count=1)
     for window in w.response_windows:
@@ -480,12 +483,9 @@ def sc_wolong_kampo(c):
             continue
         if not black:
             break
-        try:
-            w.command("use_skill_card", player=c.gid,
-                      skill=c.sid, cards=[black[0]],
-                      window_id=window.window_id)
-        except Exception:
-            pass
+        c.command("use_skill_card", player=c.gid,
+                  skill=c.sid, cards=[black[0]],
+                  window_id=window.window_id)
         break
 
 
@@ -506,29 +506,36 @@ def sc_zhenji_qingguo(c):
             continue
         if window.requested_response != "闪" or not black:
             continue
-        try:
-            w.command("use_skill_card", player=c.gid,
-                      skill=c.sid, cards=[black[0]],
-                      window_id=window.window_id)
-        except Exception:
-            pass
+        c.command("use_skill_card", player=c.gid,
+                  skill=c.sid, cards=[black[0]],
+                  window_id=window.window_id)
         break
 
 
 def sc_zhoufei_liangyin(c):
     w = c.make()
-    mine = list(w.cards_in(c.gid, "手牌"))
-    if not mine:
-        mine = c.give(c.gid, count=1)
+    from 世界模型.core import Zone
+    # 自己只留 1 张手牌，其他人保证手牌更多
+    for pid in w.seat_order:
+        hand = list(w.cards_in_zones(pid, ["HAND"]))
+        if pid == c.gid:
+            keep = hand[:1]
+            rest = hand[1:]
+        else:
+            rest = []
+            keep = hand
+        if rest:
+            w.move_cards(rest, Zone.DISCARD_PILE, reason="test")
+    if not w.cards_in_zones(c.gid, ["HAND"]):
+        c.give(c.gid, count=1)
     other = c.others()[0]
-    c.give(other, count=5)
+    while len(w.cards_in_zones(other, ["HAND"])) <= len(
+            w.cards_in_zones(c.gid, ["HAND"])):
+        c.give(other, count=2)
+    mine = list(w.cards_in_zones(c.gid, ["HAND"]))
     if mine:
-        from 世界模型.core import Zone
-        try:
-            w.move_cards([mine[0]], Zone.SPECIAL_ZONE, owner=c.gid,
-                         reason="liangyin")
-        except Exception:
-            pass
+        w.move_cards([mine[0]], Zone.SPECIAL_ZONE, owner=c.gid,
+                     reason="liangyin")
 
 
 def sc_zhouju_zhangming(c):

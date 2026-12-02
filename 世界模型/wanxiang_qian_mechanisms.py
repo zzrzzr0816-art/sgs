@@ -627,6 +627,21 @@ def zhennan(rt, w, ctx, sid, effect):
     w.damage(owner, target, 1, skill=sid)
 
 
+def _zhennan_ready(w, ctx, args):
+    event = ctx.get('event')
+    if event is None:
+        return False
+    use = None
+    if event.payload.get('use_id'):
+        use = next((item for item in w.events
+                    if item.event_id == event.payload.get('use_id')), None)
+    view = ((use.payload.get('card_view') if use else None)
+            or event.payload.get('card_view') or {})
+    targets = ((use.payload.get('targets') if use else None)
+               or event.payload.get('targets') or [])
+    return view.get('category') == '锦囊牌' and len(targets) > 1
+
+
 def zhennan_ready(w, owner):
     event = None
     return True
@@ -751,9 +766,7 @@ EXPRESSIONS = {
         for p in w.players),
     'SHANGJIAN_READY': lambda w, ctx, args: (
         0 < shangjian_lost(w, args[0]) <= w.players[args[0]].hp),
-    'ZHENNAN_READY': lambda w, ctx, args: (
-        (ctx['event'].payload.get('card_view') or {}).get('category') == '锦囊牌'
-        and len(ctx['event'].payload.get('targets') or []) > 1),
+    'ZHENNAN_READY': lambda w, ctx, args: _zhennan_ready(w, ctx, args),
     'JIMENG_READY': lambda w, ctx, args: jimeng_ready(w, args[0]),
     'SHUAIYAN_READY': lambda w, ctx, args: shuaiyan_ready(w, args[0]),
     'SHULIANG_READY': lambda w, ctx, args: bool(

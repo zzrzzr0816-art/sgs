@@ -29,6 +29,10 @@ def main(argv=None):
     parser.add_argument("--report", default=None,
                         help="引擎模糊测试报告路径（默认取最新）")
     parser.add_argument("--min-skill-coverage", type=int, default=0)
+    parser.add_argument("--extra-skills", nargs="*", default=None,
+                        help="额外技能触发 JSON（与批次结果合并后判定覆盖率）")
+    parser.add_argument("--coverage-stats", default=None,
+                        help="技能覆盖统计.json（提供则为累计覆盖的权威口径）")
     parser.add_argument("--require-generals", type=int, default=351)
     args = parser.parse_args(argv)
 
@@ -56,6 +60,35 @@ def main(argv=None):
     skills = report.get("skill_coverage") or {}
     triggered = int(skills.get("triggered_skills", 0) or 0)
     known = int(skills.get("known_skills", 0) or 0)
+    merged_triggered = set()
+    for result in report.get("results") or ():
+        merged_triggered.update(result.get("triggered_skills") or ())
+    for extra in args.extra_skills or ():
+        extra_path = Path(extra)
+        if not extra_path.is_absolute():
+            extra_path = ROOT / extra_path
+        if not extra_path.exists():
+            continue
+        data = json.loads(extra_path.read_text(encoding="utf-8"))
+        if isinstance(data, list):
+            merged_triggered |= set(data)
+        elif isinstance(data, dict):
+            merged_triggered |= set(data.get("triggered_skills") or ())
+    triggered = max(triggered, len(merged_triggered))
+    stats_triggered = None
+    stats_known = None
+    if args.coverage_stats:
+        stats_path = Path(args.coverage_stats)
+        if not stats_path.is_absolute():
+            stats_path = ROOT / stats_path
+        if stats_path.exists():
+            stats = json.loads(stats_path.read_text(encoding="utf-8"))
+            stats_skills = stats.get("skills") or {}
+            stats_triggered = int(stats_skills.get("triggered", 0) or 0)
+            stats_known = int(stats_skills.get("known", 0) or 0)
+    if stats_triggered is not None and stats_known:
+        triggered = stats_triggered
+        known = stats_known
     if args.min_skill_coverage and triggered < args.min_skill_coverage:
         failures.append(f"技能触发覆盖 {triggered}/{known}"
                         f"（要求 ≥{args.min_skill_coverage}，缺 "

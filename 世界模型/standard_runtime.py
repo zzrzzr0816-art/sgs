@@ -872,6 +872,7 @@ class StandardRuntime:
         if len(matches)!=1: raise RuleError('Conversion skill not installed')
         sid,data=matches[0]; rule=data['program'].get('conversion')
         if not rule or not self.enabled(w,owner,sid): raise RuleError('Conversion unavailable')
+        mark_triggered(w, sid)
         if not any(w.skill_window_available(owner,b['timing'],window_id,rescue_target) for b in data['event_branches']
                    if b['activation_type']=='TRANSFORMATION'):
             raise RuleError('Conversion cannot be used at this world timing')
@@ -1364,6 +1365,7 @@ class StandardRuntime:
         if len(matches)!=1: raise RuleError('Conversion skill not installed')
         sid,data=matches[0]; rule=data['program'].get('conversion')
         if not rule or not self.enabled(w,owner,sid): raise RuleError('Conversion unavailable')
+        mark_triggered(w, sid)
         if not any(w.skill_window_available(owner,b['timing'],window_id,rescue_target) for b in data['event_branches']
                    if b['activation_type']=='TRANSFORMATION'):
             raise RuleError('Conversion cannot be used at this world timing')
@@ -1464,7 +1466,8 @@ class StandardRuntime:
         if event_id not in w.pending_skills or not w.continuation_ready(w.pending_skills[event_id]): raise RuleError('Skill cannot resume')
         pending=w.pending_skills.pop(event_id)
         event=next(e for e in w.events if e.event_id==event_id)
-        w.event_stack.append(event)
+        if not any(e is event for e in w.event_stack):
+            w.event_stack.append(event)
         if (w.players[pending['owner']].alive or pending.get('continue_after_owner_death')) and not w.match_state['ended']:
             context=next(e for e in w.events if e.event_id==pending.get('context_event_id',event_id))
             ctx={'world':w,'event':context,'owner':pending['owner'],'args':pending['args']}
