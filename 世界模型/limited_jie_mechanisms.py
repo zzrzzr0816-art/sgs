@@ -565,6 +565,11 @@ def jiaozhao(rt, w, ctx, sid, effect):
         uid = state['uid']
         if w.locate(uid)[0] in ('HAND', 'EQUIPMENT'):
             name = state.get('name')
+            if name in ('闪', '无懈可击'):
+                # 这类牌只能在响应窗口使用，不能在出牌阶段主动使用。
+                state['uid'] = None
+                w.players[owner].character.skill_state[sid] = state
+                return
             category = state.get('category') or _category(name)
             options = []
             for group in target_sets(w, owner, name, [uid]):
@@ -598,8 +603,10 @@ def jiaozhao(rt, w, ctx, sid, effect):
                     payload={'cards': [uid], 'visible_to': list(w.players)})
     w._stage(reveal, 'CARD_REVEALED')
     w._end(reveal)
+    names = [n for n in TAOLUAN_NAMES
+             if n != '闪' or getattr(w, 'card_rules', False)]
     answer = choose(w, ctx, sid, 'choose_mode',
-                    options=[{'name': n, 'category': _category(n)} for n in TAOLUAN_NAMES])
+                    options=[{'name': n, 'category': _category(n)} for n in names])
     name = answer.get('name') if isinstance(answer, dict) else None
     if name not in TAOLUAN_NAMES:
         raise RuleError('矫诏 requires a declared card name')

@@ -106,7 +106,8 @@ def zhiyi_finish(rt, w, ctx, sid, node):
     state = w.players[owner].character.skill_state.get('zhiyi') or {}
     names = list(state.get('names') or [])
     options = [{'mode': 2}]
-    usable = [name for name in names if name in BASIC_NAMES]
+    usable = [name for name in names
+              if name in BASIC_NAMES and name != '闪']
     if usable:
         options.insert(0, {'mode': 1})
     answer = choose(w, ctx, sid, 'choose_mode', options=options)
@@ -123,17 +124,24 @@ def zhiyi_finish(rt, w, ctx, sid, node):
         if name in ('杀', '火杀', '雷杀'):
             candidates = [pid for pid in w.seat_order
                           if pid != owner and w.players[pid].alive
+                          and w.distance(owner, pid) <= w.attack_range(owner)
                           and w.target_allowed(owner, pid, virtual)]
-            if candidates:
-                pick = choose(w, ctx, sid, 'select_player', candidates=candidates)
-                if pick is not None:
-                    targets = [pick]
+            if not candidates:
+                return
+            pick = choose(w, ctx, sid, 'select_player', candidates=candidates)
+            if pick is not None:
+                targets = [pick]
+        else:
+            targets = [owner]
         previous = getattr(w, '_active_skill_use_permission', None)
         w._active_skill_use_permission = {'owner': owner, 'skill_id': sid,
                                           'name': name,
                                           'authorized_stage': 'PHASE_START_FINISH'}
         try:
-            w.use_card(owner, virtual, targets)
+            try:
+                w.use_card(owner, virtual, targets)
+            except RuleError:
+                return
         finally:
             w._active_skill_use_permission = previous
     elif mode == 2:

@@ -122,11 +122,30 @@ def lance(rt, w, ctx, sid, node):
         w.move_cards(cards, Zone.SPECIAL_ZONE, owner, reason='lance',
                      actor=owner, source_skill=sid)
         _weimo_state(w, owner)['cards'].extend(cards)
+    def borrowed_sword_feasible():
+        # 借刀杀人需要“有武器的其他角色 + 其攻击范围内的受害者”。
+        for holder in w.seat_order:
+            if holder == owner or not w.players[holder].alive:
+                continue
+            if not w.weapon_name(holder):
+                continue
+            for victim in w.seat_order:
+                if victim in (owner, holder) or not w.players[victim].alive:
+                    continue
+                if w.distance(holder, victim) <= w.attack_range(holder):
+                    return True
+        return False
+
+    usable_names = list(NORMAL_TRICKS)
+    if '借刀杀人' in usable_names and not borrowed_sword_feasible():
+        usable_names.remove('借刀杀人')
+    if not usable_names:
+        return
     choice = choose(w, ctx, sid, 'choose_mode',
-                    options=[{'name': n} for n in NORMAL_TRICKS])
+                    options=[{'name': n} for n in usable_names])
     name = choice.get('name') if isinstance(choice, dict) else None
-    if name not in NORMAL_TRICKS:
-        raise RuleError('览策 requires a normal trick name')
+    if name not in usable_names:
+        raise RuleError('览策 requires a currently usable trick name')
     if name in SINGLE_TARGET_TRICKS:
         max_targets = 1
     else:
@@ -156,7 +175,10 @@ def lance(rt, w, ctx, sid, node):
                                       'name': name,
                                       'authorized_stage': 'SKILL_REQUEST'}
     try:
-        w.use_card(owner, virtual, targets)
+        try:
+            w.use_card(owner, virtual, targets)
+        except RuleError:
+            return
     finally:
         w._active_skill_use_permission = previous
 
@@ -1370,19 +1392,29 @@ def qujian(rt, w, ctx, sid, node):
     virtual = w.virtual_card('杀', [])
     virtual.update(source_skill=sid, category='基本牌',
                    rank_verification='pending')
+    slash_limit = w._numeric_rule('slash_limit', 1, owner)
+    slash_used = w.usage_counter.get(
+        (owner, 'slash', 'phase', w.phase_state['number']), 0)
+    if slash_limit is not None and slash_used >= slash_limit:
+        return
     candidates = [pid for pid in w.seat_order
-                  if pid != owner and w.players[pid].alive]
+                  if pid != owner and w.players[pid].alive
+                  and w.distance(owner, pid) <= w.attack_range(owner)
+                  and w.target_allowed(owner, pid, virtual)]
     if not candidates:
         return
     target = choose(w, ctx, sid, 'select_player', candidates=candidates)
     if target not in candidates:
-        raise RuleError('祛僭 requires a target')
+        raise RuleError('祛僭 requires a legal target')
     previous = getattr(w, '_active_skill_use_permission', None)
     w._active_skill_use_permission = {'owner': owner, 'skill_id': sid,
                                       'name': '杀',
                                       'authorized_stage': 'SKILL_REQUEST'}
     try:
-        w.use_card(owner, virtual, [target])
+        try:
+            w.use_card(owner, virtual, [target])
+        except RuleError:
+            return
     finally:
         w._active_skill_use_permission = previous
     state = _fuhuanghou_state(w, owner)

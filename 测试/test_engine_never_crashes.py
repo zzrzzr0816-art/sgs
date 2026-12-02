@@ -1,7 +1,7 @@
 """引擎“永不崩溃”契约回归：集成缺陷只能降级为跳过并记录诊断，绝不能中断对局。
 
 覆盖：
-- 已知技能选择无解场景（张星彩、张翼等）必须变成 SKILL_ABORT 诊断并继续跑完；
+- 历史上技能选择无解的场景（张星彩、张翼等）现在必须正常跑完，不允许崩溃/引擎缺陷；
 - 随机对局样本不得出现 CRASH / ENGINE_DEFECT（引擎级安全兜底生效）。
 """
 import sys
@@ -19,7 +19,7 @@ class EngineNeverCrashTests(unittest.TestCase):
     def _run(self, seed, lineup, max_steps=1500):
         return run_one((seed, lineup, max_steps, seed * 31 + 7))
 
-    def test_known_no_solution_choices_degrade_to_skip(self):
+    def test_former_dead_end_scenarios_complete(self):
         cases = [
             (331, ['万象/乾/张星彩', '极/武/极孙策', '界限/标界/界关羽',
                    '限定/竹/嵇康']),
@@ -32,8 +32,6 @@ class EngineNeverCrashTests(unittest.TestCase):
                 self.assertEqual(result["status"], "OK", result.get("error"))
                 self.assertTrue(result["ended"], f"seed={seed} 对局未结束")
                 self.assertEqual(result["defects"], 0)
-                self.assertGreater(len(result["skips"]), 0,
-                                   "已知无解选择应记录为 SKILL_ABORT 诊断")
 
     def test_random_matches_have_no_crash_or_defect(self):
         cases = [

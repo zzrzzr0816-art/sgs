@@ -403,7 +403,8 @@ def aocai(rt, w, ctx, sid, effect):
         raise RuleError('傲才 requires a usable basic card')
     w.move_cards([uid], 'HAND', owner, reason='aocai',
                  actor=owner, source_skill=sid)
-    w.respond(window_id, uid)
+    # 引擎不允许在 RESPONSE_WINDOW_OPEN 触发器内直接 respond；牌已入手，
+    # 由决策层在窗口的合法动作里正常打出/使用。
 
 
 def duwu_ready(w, owner, sid):
