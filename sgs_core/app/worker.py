@@ -1270,8 +1270,19 @@ class ScreenWorker:
                     frame['controls'].append({'id':'mode_card_5p','label_zh':'五人身份',
                                               'center':[215,525],'source':'MODE_CARD'})
                 if '2V2' in mode_text and not any(c.get('id')=='mode_card_2v2' for c in frame['controls']):
+                    center=[215,700]
+                    try:
+                        from sgs_core.vision.rapid_text import read_texts
+                        crop=image[600:788,0:431]
+                        for row in read_texts(crop):
+                            if '2V2' in str(row.get('text') or ''):
+                                cx,cy=row.get('center') or (215,100)
+                                center=[int(cx),int(cy)+600]
+                                break
+                    except Exception:
+                        pass
                     frame['controls'].append({'id':'mode_card_2v2','label_zh':'好友房2V2',
-                                              'center':[215,700],'source':'MODE_CARD'})
+                                              'center':center,'source':'MODE_CARD'})
             lobby_text=str(texts.get('lobby_bar') or '')
             room_hint=('好友房' in lobby_text or '好友房' in joined)
             if (room_hint and '开始游戏' not in joined
@@ -1293,6 +1304,14 @@ class ScreenWorker:
                                               'center':[214,711],'source':'LOCAL_OCR_FALLBACK'})
                 room_list=str(texts.get('room_list') or '')
                 title=str(texts.get('room_title') or '')
+                wrong_mode=bool(title) and '2V2' not in title and any(
+                    word in title for word in ('身份', '军争', '自建'))
+                frame['room_title_text']=title
+                frame['room_mode_wrong']=wrong_mode
+                if wrong_mode:
+                    if not any(c.get('id')=='leave_room' for c in frame['controls']):
+                        frame['controls'].append({'id':'leave_room','label_zh':'返回模式选择',
+                                                  'center':[20,62],'source':'ROOM_BACK_GUESS'})
                 required=4 if '2V2' in title else 5
                 # 就位人数 = “准备”字样数量 + 房主/自己（OCR 可能把 已/准 读成 己/淮）
                 filled=len(re.findall(r'[备俻]', room_list))
@@ -1510,7 +1529,7 @@ class ScreenWorker:
         nav_controls = {'open_friend_room', 'open_friend_room_text',
                         'open_friend_room_fixed', 'mode_card_2v2',
                         'mode_card_5p', 'human_start', 'return_room',
-                        'fill_room'}
+                        'fill_room', 'leave_room'}
         for control in frame['controls']:
             if control.get('id') in nav_controls:
                 # 大厅/房间导航按钮在亮色背景上，不能用战斗控件的亮度阈值判定；

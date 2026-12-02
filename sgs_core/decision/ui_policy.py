@@ -1502,6 +1502,13 @@ class UiPilot:
                         'center': [52, 597], 'source': 'LOBBY_FIXED'}
             return click(room, '大厅：进入好友房', 'OPEN_ROOM', 'OPEN_ROOM', 1)
         if stage == 'HUMAN_ROOM':
+            # 只打 2V2：进错模式房间时先返回，不能为了开局去填 5 人房。
+            if frame.get('room_mode_wrong'):
+                leave = controls.get('leave_room')
+                if leave:
+                    return click(leave, '房间不是 2V2 模式，返回模式选择',
+                                 'LEAVE_ROOM', 'LEAVE_ROOM', 1)
+                return _wait('房间不是 2V2 模式，等待返回按钮', ['control:leave_room'])
             filled = frame.get('room_slots_filled')
             required = frame.get('room_slots_required') or 5
             fill = controls.get('fill_room')
