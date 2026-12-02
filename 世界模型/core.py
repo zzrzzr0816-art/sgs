@@ -1980,6 +1980,11 @@ class GameWorld(CardRulesMixin):
                 # “你的回合外，其他角色不能响应你使用的牌”。
                 if use.source != owner or window.responder == owner:
                     continue
+                try:
+                    from .standard_runtime import mark_triggered
+                    mark_triggered(self, sid)
+                except Exception:
+                    pass
                 return False
             if rule.get('responder_hand_color'):
                 # “其他角色只能以某颜色的手牌或虚拟牌响应你此阶段使用的牌”。
@@ -1988,7 +1993,13 @@ class GameWorld(CardRulesMixin):
                     {'world':self,'owner':owner,'skill_id':sid,'args':{},'event':None})
                 if not required: continue
                 if rule.get('operation') not in (None,'ANY',window.operation): continue
-                if view.get('color')!=required: return False
+                if view.get('color')!=required:
+                    try:
+                        from .standard_runtime import mark_triggered
+                        mark_triggered(self, sid)
+                    except Exception:
+                        pass
+                    return False
                 continue
             if (use.payload.get('name') in rule['use_names'] and owner in [use.source]+use.payload.get('targets',[]) and
                 window.operation==rule['operation'] and view.get('name') in rule['names']):return False

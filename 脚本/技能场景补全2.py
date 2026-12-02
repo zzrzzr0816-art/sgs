@@ -94,8 +94,18 @@ class Ctx:
         try:
             self.world.command("acquire_skill", player=self.gid,
                                template_id=self.template, skill_id=sid)
+        except SkillChoiceRequired:
+            raise
         except Exception:
             pass
+
+    def _guard(self, fn):
+        try:
+            return fn()
+        except SkillChoiceRequired:
+            raise
+        except Exception:
+            return None
 
     def give(self, pid, name=None, suit=None, color=None, count=1):
         world = self.world
@@ -137,19 +147,40 @@ class Ctx:
         pid = pid or self.gid
         try:
             self.world.command("start_turn", player=pid)
+        except SkillChoiceRequired:
+            raise
         except Exception:
             pass
 
     def phase(self, phase):
         try:
             self.world.command("start_phase", phase=phase)
+        except SkillChoiceRequired:
+            raise
         except Exception:
             pass
+
+    def phases(self, names):
+        for name in names:
+            try:
+                self.world.command("start_phase", phase=name)
+            except SkillChoiceRequired:
+                raise
+            except Exception:
+                continue
+            try:
+                self.world.command("end_phase")
+            except SkillChoiceRequired:
+                raise
+            except Exception:
+                pass
 
     def damaged(self, source, target, amount=1, skill=None):
         try:
             self.world.command("damage", source=source, target=target,
                               amount=amount, skill=skill)
+        except SkillChoiceRequired:
+            raise
         except Exception:
             pass
 
@@ -159,8 +190,10 @@ class Ctx:
 
 def sc_zhonghui_zili(c):
     w = c.make()
+    from 世界模型.core import Zone
     pile = list(w.zones[("DRAW_PILE", None, None)])[:3]
-    w.command("move_cards", uids=pile, zone="SPECIAL_ZONE", owner=c.gid)
+    w.move_cards(pile, Zone.SPECIAL_ZONE, owner=c.gid, reason="quan")
+    w.players[c.gid].character.skill_state["quan"] = {"cards": list(pile)}
     c.turn()
     c.phase("PREPARE")
 
@@ -204,15 +237,20 @@ def sc_mou_sunshangxiang_xiaoji(c):
 
 def sc_wangrong_jianlin(c):
     w = c.make()
-    # 奇石：自己进入弃牌堆的基本牌
-    cards = c.give(c.gid, count=2)
-    basic = [uid for uid in cards
-             if w.effective(uid, "category", c.gid) == "基本牌"]
-    if not basic:
-        basic = cards[:1]
-    if basic:
-        w.command("move_cards", uids=basic, zone="DISCARD_PILE", owner=None)
     c.turn()
+    c.phases(["PREPARE", "JUDGE", "DRAW", "PLAY"])
+    victim = c.others()[0]
+    slash = c.give(c.gid, name=("杀", "火杀", "雷杀"), count=1)
+    if slash:
+        try:
+            w.command("use_card", player=c.gid, uid=slash[0],
+                      targets=[victim])
+        except Exception:
+            pass
+    try:
+        w.command("end_phase")
+    except Exception:
+        pass
     try:
         w.command("end_turn")
     except Exception:
@@ -223,8 +261,13 @@ def sc_mou_xiahouyuan_zhengzi(c):
     w = c.make()
     w.players[c.gid].hp = 1
     c.turn()
+    c.phases(["PREPARE", "JUDGE", "DRAW", "PLAY"])
     victim = c.others()[0]
     c.damaged(c.gid, victim, 1)
+    try:
+        w.command("end_phase")
+    except Exception:
+        pass
     try:
         w.command("end_turn")
     except Exception:
@@ -286,11 +329,11 @@ def sc_lifeng_shuliang(c):
     w = c.make()
     chest = w.players[c.gid].character
     chest.skill_state["myriad.lifeng.shuliang"] = {"liang": True}
-    target = c.others()[0]
-    hand = list(w.cards_in(target, "手牌"))
-    for uid in hand:
-        w.command("move_cards", uids=[uid], zone="DISCARD_PILE", owner=None)
-    w.players[target].hp = w.players[target].max_hp
+    from 世界模型.core import Zone
+    hand = list(w.cards_in_zones(c.gid, ["HAND"]))
+    if hand:
+        w.move_cards(hand, Zone.DISCARD_PILE, reason="test")
+    w.players[c.gid].hp = w.players[c.gid].max_hp
     c.turn()
     c.phase("FINISH")
 
@@ -309,9 +352,19 @@ def sc_zhaotong_longyuan(c):
 def sc_luji_zhenglun(c):
     w = c.make()
     chest = w.players[c.gid].character
-    chest.marks.pop("橘", None)
+    chest.marks["橘"] = 0
+    try:
+        chest.skill_state.setdefault("myth.陆绩.skill_1", {})
+    except Exception:
+        pass
+    from 世界模型.core import Zone
+    orange = [uid for uid in w.cards_in_zones(c.gid, ["HAND"])
+              if w.cards[uid].printed_name == "橘"]
+    for uid in orange:
+        w.move_cards([uid], Zone.DISCARD_PILE, reason="test")
+    chest.marks["橘"] = 0
     c.turn()
-    c.phase("DRAW")
+    c.phases(["PREPARE", "JUDGE", "DRAW"])
 
 
 def sc_pangdegong_yinshi(c):
@@ -449,15 +502,17 @@ def sc_zhoufei_liangyin(c):
     other = c.others()[0]
     c.give(other, count=5)
     if mine:
+        from 世界模型.core import Zone
         try:
-            w.command("move_cards", uids=[mine[0]], zone="SPECIAL_ZONE",
-                      owner=c.gid)
+            w.move_cards([mine[0]], Zone.SPECIAL_ZONE, owner=c.gid,
+                         reason="liangyin")
         except Exception:
             pass
 
 
 def sc_zhouju_zhangming(c):
     w = c.make()
+    c.acquire(c.sid)
     other = c.others()[0]
     # 伪造一张由周处使用的梅花牌与响应窗口，直接走 response_allowed 规则
     use = w._new("CARD_USE", source=c.gid,
@@ -510,12 +565,18 @@ SCENARIOS = {
 }
 
 
-def run_skill(gid, sid, rng, pool, attempts=12):
+SAFE_OPPONENTS = ["标/主/刘备", "标/虎/张飞", "标/虎/赵云", "标/华/大乔",
+                   "标/名/华佗", "标/华/小乔", "标/主/孙权"]
+
+
+def run_skill(gid, sid, rng, pool, attempts=30):
     scenario = SCENARIOS.get(sid)
     if scenario is None:
         return False
-    others = [g for g in pool if g != gid]
-    for trial in range(3):
+    others = [g for g in SAFE_OPPONENTS if g != gid and g in pool]
+    if len(others) < 3:
+        others = [g for g in pool if g != gid]
+    for trial in range(2):
         lineup = [gid] + rng.sample(others, 3)
         rng.shuffle(lineup)
         seed = rng.randrange(1, 10 ** 9)
@@ -543,10 +604,17 @@ def _try_scenario(gid, sid, scenario, rng, pool, lineup, seed, attempts):
         except Exception as exc:
             import os
             if os.environ.get("SGS_SCENARIO_DEBUG"):
-                print(f"  [{sid}] {type(exc).__name__}: {exc}", flush=True)
+                print(f"  [{sid}] attempt={attempt} {type(exc).__name__}: {exc}", flush=True)
         w = ctx.world or world
-        if sid in getattr(w, "triggered_skills", set()):
+        trig = getattr(w, "triggered_skills", set())
+        if sid in trig:
             return True
+        import os
+        if os.environ.get("SGS_SCENARIO_DEBUG") and attempt == 0:
+            print(f"  [{sid}] attempt0 no-trigger phase={w.phase_state.get('phase')} "
+                  f"turn={w.turn_state.get('actor')} trig={sorted(trig)[:6]} "
+                  f"events={[(e.event_type, e.stage) for e in w.events[-8:]]}",
+                  flush=True)
     return False
 
 
@@ -583,11 +651,23 @@ def main(argv=None):
             remaining.append({"skill": sid, "general": gid})
             print(f"MISS {sid}", flush=True)
 
-    report = {"schema": "directed-scenario/2.0",
-              "generated_at": datetime.now().isoformat(timespec="seconds"),
-              "triggered_skills": newly, "remaining": remaining}
     out = ROOT / args.out
     out.parent.mkdir(parents=True, exist_ok=True)
+    merged = set(newly)
+    prev_remaining = []
+    if out.exists():
+        try:
+            previous = json.loads(out.read_text(encoding="utf-8"))
+            merged |= set(previous.get("triggered_skills") or ())
+            prev_remaining = list(previous.get("remaining") or ())
+        except Exception:
+            pass
+    report = {"schema": "directed-scenario/2.0",
+              "generated_at": datetime.now().isoformat(timespec="seconds"),
+              "triggered_skills": sorted(merged),
+              "remaining": [r for r in prev_remaining
+                            if r.get("skill") not in merged]
+                           or [r for r in remaining if r["skill"] not in merged]}
     out.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"新触发 {len(newly)} 个；仍缺 {len(remaining)} 个")
     print(f"输出: {out}")
