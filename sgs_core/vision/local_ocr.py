@@ -6,10 +6,13 @@ The in-process WinRT engine is ~30x faster than spawning PowerShell per call
 frame rate usable. The PowerShell helper stays as a fallback.
 """
 import asyncio
+import copy
+import hashlib
 import json
 from pathlib import Path
 import subprocess
 import tempfile
+import threading
 
 import cv2
 import numpy as np
@@ -17,6 +20,33 @@ import numpy as np
 ROOT=PROJECT_ROOT
 _ENGINE=[None]
 _OCR_FAILED=[False]
+# OCR 结果是“像素 → 文字”的纯函数：同一块区域像素没变就没必要再跑一次引擎。
+# read_prompt_evidence 每帧都会读提示区，未变化时这一步原本要白烧 ~40ms。
+_RESULT_CACHE={}
+_RESULT_CACHE_LOCK=threading.Lock()
+_RESULT_CACHE_MAX=96
+
+
+def _region_digest(crop):
+    return hashlib.sha256(np.ascontiguousarray(crop).tobytes()).digest()
+
+
+def _cache_get(key, digest):
+    with _RESULT_CACHE_LOCK:
+        row=_RESULT_CACHE.get((key,digest))
+    return copy.deepcopy(row) if row is not None else None
+
+
+def _cache_put(key, digest, row):
+    with _RESULT_CACHE_LOCK:
+        if len(_RESULT_CACHE)>=_RESULT_CACHE_MAX:
+            _RESULT_CACHE.pop(next(iter(_RESULT_CACHE)))
+        _RESULT_CACHE[(key,digest)]=copy.deepcopy(row)
+
+
+def clear_cache():
+    with _RESULT_CACHE_LOCK:
+        _RESULT_CACHE.clear()
 
 
 def _engine():
@@ -120,13 +150,35 @@ def _powershell_regions(image,regions,prepared):
 
 def recognize_regions(image,regions):
     prepared={}
+    digests={}
     for key,spec in regions.items():
         x1,y1,x2,y2=spec['rect'];crop=image[y1:y2,x1:x2]
         if crop.size==0:raise ValueError('empty_ocr_region')
         prepared[key]=_prepare(crop,spec)
+        digests[key]=(tuple(int(value) for value in spec['rect']),
+                      _region_digest(prepared[key][0]))
+    result={}
+    missing={}
+    for key in regions:
+        cached=_cache_get(key,digests[key])
+        if cached is not None:
+            result[key]=cached
+        else:
+            missing[key]=regions[key]
+    if not missing:
+        return result
+    rows=_recognize_prepared(image,missing,prepared)
+    for key,row in rows.items():
+        _cache_put(key,digests[key],row)
+        result[key]=row
+    return result
+
+
+def _recognize_prepared(image,regions,prepared):
     if _engine() is not None:
         try:
-            rows=_winsdk_regions({key:crop for key,(crop,scale) in prepared.items()})
+            rows=_winsdk_regions({key:crop for key,(crop,scale) in prepared.items()
+                                  if key in regions})
             result={}
             for key,row in rows.items():
                 spec=regions[key];scale=prepared[key][1];x1,y1=spec['rect'][:2]

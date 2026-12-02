@@ -538,6 +538,65 @@ class ScreenWorker:
             return None
         return result
 
+    def _target_scan_loop(self):
+        """常驻线程：永远只处理“最新一帧”，检测慢了就丢中间帧而不是排队。"""
+        while True:
+            with self._target_lock:
+                payload = self._target_pending
+                self._target_pending = None
+            if payload is None:
+                time.sleep(0.004)
+                continue
+            image, stage = payload
+            try:
+                if self._target_last_stage != stage:
+                    self.target_line_detector.reset()
+                    self._target_last_stage = stage
+                lines = self.target_line_detector.detect(image)
+                rings = read_target_rings(image)
+                with self._target_result_lock:
+                    self._target_result = {'lines': list(lines or ()),
+                                           'rings': list(rings or ()),
+                                           'at': time.monotonic(), 'stage': stage}
+            except Exception as error:
+                self._target_error = f'{type(error).__name__}: {error}'
+
+    def _ensure_target_thread(self):
+        if getattr(self, '_target_thread', None) is not None and self._target_thread.is_alive():
+            return
+        self._target_lock = threading.Lock()
+        self._target_result_lock = threading.Lock()
+        self._target_pending = None
+        self._target_result = None
+        self._target_last_stage = None
+        self._target_error = None
+        self._target_thread = threading.Thread(target=self._target_scan_loop, daemon=True)
+        self._target_thread.start()
+
+    def _target_signals_async(self, image, stage_key, max_age=0.5):
+        """指向线/头像描边检测放到后台线程，主循环只用最近一次完成的结果。
+
+        检测本体（背景差分 + 连通域/霍夫）实测 40ms+，是单帧剩下的最大头。
+        正确性约束：
+        * 结果必须来自**同一阶段**（阶段变了就当作没有证据）；
+        * 结果超过 ``max_age`` 视为过期 → 返回空（宁可 WAIT，不拿陈旧指向线猜目标）；
+        * 检测器只被这一个常驻线程访问；阶段切换时的 reset 也在该线程里做；
+        * 永远只处理最新一帧，检测跟不上时丢掉中间帧，不排队、不累积延迟。
+        """
+        self._ensure_target_thread()
+        with self._target_lock:
+            self._target_pending = (image.copy(), stage_key)
+        with self._target_result_lock:
+            result = self._target_result
+        if not isinstance(result, dict):
+            return {'lines': [], 'rings': []}
+        if result.get('stage') != stage_key:
+            return {'lines': [], 'rings': []}
+        if time.monotonic() - float(result.get('at') or 0.0) > max_age:
+            return {'lines': [], 'rings': []}
+        return {'lines': list(result.get('lines') or ()),
+                'rings': list(result.get('rings') or ())}
+
     def _deck_count_async(self, image):
         """后台线程读牌堆数字：单次 OCR 约 0.2~0.6s，不能阻塞帧循环。"""
         state = getattr(self, '_deck_ocr_state', None)
@@ -2217,17 +2276,11 @@ class ScreenWorker:
                 if public_context:
                     # 高帧率时序检测：背景差分只保留瞬态指向线，抗 UI 直边；
                     # 阶段切换时重置背景，避免把整屏变化当成指向线。
-                    stage_key = frame.get('stage')
-                    if self._target_detector_stage != stage_key:
-                        self.target_line_detector.reset()
-                        self._target_detector_stage = stage_key
-                    frame['target_lines'] = self.target_line_detector.detect(image)
-                    try:
-                        # 只算头像描边：完整 read_target_signals 会把整条指向线
-                        # 检测（~70ms）在这里重跑一遍。
-                        frame['target_rings'] = read_target_rings(image)
-                    except Exception:
-                        frame['target_rings'] = []
+                    # 检测本体 40ms+ 放到后台线程：主循环只取最近一次结果，
+                    # 超过 max_age 或阶段已变就当作“没有证据”（不猜目标）。
+                    signals = self._target_signals_async(image, frame.get('stage'))
+                    frame['target_lines'] = signals['lines']
+                    frame['target_rings'] = signals['rings']
                 else:
                     frame['target_lines'] = []
                     frame['target_rings'] = []
