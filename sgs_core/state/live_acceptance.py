@@ -22,6 +22,7 @@ DEFAULT_THRESHOLDS = {
     'max_reconcile': 10,
     'require_no_shadow': True,
     'require_world_ready': True,
+    'min_ready_ratio': 0.75,
 }
 
 
@@ -45,11 +46,19 @@ def evaluate(latest, *, thresholds=None):
     bound_ratio = float(binding.get('bound_ratio_steady')
                         or raw_bound_ratio)
     turns = binding.get('turns') or {}
-    # 只统计“引擎时间线已生效”的回合：会话中途启动时，最早的回合天然
-    # 没有 PREPARE/JUDGE/DRAW 引擎事实，不能拿它拉低完整性。
-    effective = {key: row for key, row in turns.items()
-                 if row.get('complete') or row.get('engine_phases')
-                 or row.get('engine_previous')}
+    # 只统计“世界绑定后开始”的回合：会话中途启动时，绑定前最早的几个
+    # 回合没有规则时间线，不能拿它们拉低完整性。
+    first_bound = binding.get('first_bound_frame')
+    effective = {}
+    for key, row in turns.items():
+        started = row.get('started_at_frame')
+        if (first_bound is not None and isinstance(started, int)
+                and started < int(first_bound)):
+            continue
+        if not (row.get('complete') or row.get('engine_phases')
+                or row.get('engine_previous')):
+            continue
+        effective[key] = row
     total = len(effective)
     complete = sum(1 for row in effective.values() if row.get('complete'))
     # 阶段覆盖只统计“已完整回合”：当前进行中的回合天然缺后续阶段，
@@ -117,3 +126,47 @@ def load_session(session_dir):
 
 def evaluate_session(session_dir, *, thresholds=None):
     return evaluate(load_session(session_dir), thresholds=thresholds)
+
+
+def evaluate_window(rows, *, window=120, thresholds=None):
+    """用最近 window 帧的观测行评估“稳态”闭环指标。
+
+    会话会在多局之间反复经过“选将/身份确认/绑定中”，累计口径会被这些
+    过渡帧拉低；验收应看稳定对局窗口：最近 N 帧里世界 READY 的比例、
+    窗口内绑定率增量，再叠加累计回合完整性。
+    """
+    rows = [row for row in (rows or ()) if isinstance(row, dict)]
+    rows = rows[-int(window):] if rows else []
+    limits = dict(DEFAULT_THRESHOLDS)
+    limits.update(thresholds or {})
+    latest = rows[-1] if rows else {}
+    report = evaluate(latest, thresholds=thresholds)
+    metrics = report['metrics']
+    gates = report['gates']
+    metrics['window_frames'] = len(rows)
+    ready = 0
+    for row in rows:
+        status = str((row.get('world_session') or {}).get('status') or '')
+        if status in ('READY', 'PARTIAL'):
+            ready += 1
+    ready_ratio = ready / len(rows) if rows else 0.0
+    metrics['window_ready_ratio'] = round(ready_ratio, 4)
+    # 窗口内绑定率增量（扣除两局之间未绑定的过渡帧仍会体现出来）。
+    window_bound_ratio = None
+    if len(rows) >= 2:
+        first = (rows[0].get('binding_audit') or {})
+        last = (rows[-1].get('binding_audit') or {})
+        frames_delta = int(last.get('frames') or 0) - int(first.get('frames') or 0)
+        bound_delta = (int(last.get('bound_frames') or 0)
+                       - int(first.get('bound_frames') or 0))
+        if frames_delta > 0:
+            window_bound_ratio = bound_delta / frames_delta
+    if window_bound_ratio is not None:
+        metrics['window_bound_ratio'] = round(window_bound_ratio, 4)
+        gates['window_bound_ratio'] = window_bound_ratio >= float(
+            limits['min_bound_ratio'])
+    gates['window_ready'] = ready_ratio >= float(limits['min_ready_ratio'])
+    report['gates'] = gates
+    report['passed'] = all(gates.values())
+    report['window'] = int(window)
+    return report

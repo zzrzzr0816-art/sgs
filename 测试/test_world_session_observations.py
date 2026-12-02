@@ -111,3 +111,20 @@ def test_hand_counts_reconcile_against_engine_hands():
     assert issues['HAND1']['delta'] == 1   # LEFT P1: screen 2, engine 1
     assert issues['HAND4']['delta'] == -2  # TOP P4: screen 3, engine 5
     assert issues['HAND_SELF']['delta'] == -1  # 屏 3 vs 引擎 4
+
+def test_seat_numbers_set_turn_cycle_immediately():
+    session = _session()
+    session.cycle = None
+    ok = session.apply_seat_numbers(
+        {'SELF': 2, 'RIGHT': 3, 'TOP': 4, 'LEFT': 1})
+    assert ok is True
+    assert session.own_seat_number == 2
+    assert session.cycle == ['SELF', 'RIGHT', 'TOP', 'LEFT']
+
+
+def test_seat_numbers_reject_incomplete_or_duplicate():
+    session = _session()
+    session.cycle = ['SELF', 'RIGHT', 'TOP', 'LEFT']
+    assert session.apply_seat_numbers(
+        {'SELF': 2, 'RIGHT': 2, 'TOP': 4, 'LEFT': 1}) is False
+    assert session.cycle == ['SELF', 'RIGHT', 'TOP', 'LEFT']

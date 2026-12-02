@@ -1,13 +1,15 @@
 """实机闭环验收指标测试。"""
 import json
 
-from sgs_core.state.live_acceptance import evaluate, evaluate_session
+from sgs_core.state.live_acceptance import (evaluate, evaluate_session,
+                                            evaluate_window)
 
 
 def _latest(**updates):
     latest = {
         'binding_audit': {
             'frames': 100, 'bound_frames': 95, 'bound_ratio': 0.95,
+            'first_bound_frame': 0,
             'turns_total': 3, 'turns_complete': 2,
             'target_hints': 12, 'reconcile_pending': 0,
             'skipped_phases': [],
@@ -83,3 +85,20 @@ def test_evaluate_session_reads_latest_json(tmp_path):
         json.dumps(_latest()), encoding='utf-8')
     report = evaluate_session(tmp_path)
     assert report['passed'] is True
+
+def test_windowed_metrics_use_recent_ready_frames():
+    rows = []
+    for index in range(10):
+        rows.append({
+            'world_session': {'status': 'READY' if index >= 2 else 'WAITING_TURN_ORDER',
+                              'observations': {'reconcile_pending': 0}},
+            'binding_audit': {'frames': index + 1,
+                              'bound_frames': max(0, index - 1)},
+        })
+    rows[-1]['binding_audit']['first_bound_frame'] = 0
+    rows[-1]['binding_audit'].update(_latest()['binding_audit'])
+    rows[-1]['binding_audit']['frames'] = 10
+    rows[-1]['binding_audit']['bound_frames'] = 8
+    report = evaluate_window(rows, window=10)
+    assert report['metrics']['window_ready_ratio'] == 0.8
+    assert report['gates']['window_ready'] is True

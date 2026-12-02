@@ -359,7 +359,7 @@ class WorldSession:
 
     # ---- per-frame update ----------------------------------------------
     def update(self, snapshot, events=(), own_seat=None, flow=None,
-               constraints=None):
+               constraints=None, seat_numbers=None):
         """Advance the mirror by one stable snapshot.
 
         ``constraints`` is the optional ``screen-world-constraints/1.0`` report
@@ -374,6 +374,8 @@ class WorldSession:
         self.constraints = constraints
         if own_seat in (1, 2, 3, 4):
             self.own_seat_number = own_seat
+        if seat_numbers:
+            self.apply_seat_numbers(seat_numbers)
         self.unresolved = []
         self.mismatches = []
         self.retained = []
@@ -461,6 +463,31 @@ class WorldSession:
         return self.report()
 
     # ---- identity and turn order ---------------------------------------
+    def apply_seat_numbers(self, seat_numbers):
+        """用画面上的“N号位”标签直接确定行动顺序环，免等观测到换人。
+
+        四个角色的座位号必须完整且互异；按座位号升序（从自己开始）即行动
+        顺序。识别标签抖动/缺失时整体忽略，保持原有的观测推导结果。
+        """
+        if not isinstance(seat_numbers, Mapping):
+            return False
+        numbers = {}
+        for role, seat in seat_numbers.items():
+            try:
+                value = int(seat)
+            except (TypeError, ValueError):
+                continue
+            if 1 <= value <= 4:
+                numbers[role] = value
+        if len(numbers) != 4 or len(set(numbers.values())) != 4:
+            return False
+        own = numbers.get('SELF') or self.own_seat_number
+        if own not in (1, 2, 3, 4):
+            return False
+        self.own_seat_number = own
+        self.cycle = sorted(numbers, key=lambda role: (numbers[role] - own) % 4)
+        return True
+
     def _track_order(self, snapshot):
         turn = snapshot.context.get('turn') or {}
         if turn.get('status') != 'CONFIRMED' or not turn.get('value'):

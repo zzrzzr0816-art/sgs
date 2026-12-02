@@ -1725,9 +1725,16 @@ class ScreenWorker:
                     frame['constraint_report']=constraint_report
             if stable_snapshot is not None:
                 try:
+                    seat_numbers={}
+                    for role,label in (frame.get('seat_labels') or {}).items():
+                        if isinstance(label,dict) and label.get('seat'):
+                            seat_numbers[role]=label['seat']
+                    if frame.get('own_seat'):
+                        seat_numbers.setdefault('SELF',frame['own_seat'])
                     frame['world_session']=self.world_session.update(
                         stable_snapshot,events,own_seat=self.own_seat,
-                        flow=self.card_flow,constraints=constraint_report)
+                        flow=self.card_flow,constraints=constraint_report,
+                        seat_numbers=seat_numbers or None)
                 except Exception as error:
                     frame['world_session_error']=str(error)
             synced={}

@@ -101,6 +101,7 @@ class BindingAudit:
             self.last_phase = None
         row = self.turns.setdefault(turn_no, {'phases': [], 'stage': stage,
                                               'engine_phases': [],
+                                              'started_at_frame': self.frames,
                                               'started_at': round(time.time(), 3)})
         for derived in engine_phases or ():
             derived_phase = _norm_phase(derived)
@@ -142,6 +143,7 @@ class BindingAudit:
             turns[str(turn_no)] = {
                 'phases': phases,
                 'engine_phases': engine,
+                'started_at_frame': row.get('started_at_frame'),
                 'complete': complete,
                 'missing': [phase for phase in PHASE_ORDER
                             if phase not in phases

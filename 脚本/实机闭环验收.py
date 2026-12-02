@@ -18,7 +18,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from sgs_core.state.live_acceptance import (DEFAULT_THRESHOLDS,
-                                            evaluate_session)
+                                            evaluate_session,
+                                            evaluate_window)
 
 SESSIONS = ROOT / '对局记录'
 
@@ -42,6 +43,7 @@ def main():
                         default=DEFAULT_THRESHOLDS['max_skipped'])
     parser.add_argument('--max-reconcile', type=int,
                         default=DEFAULT_THRESHOLDS['max_reconcile'])
+    parser.add_argument('--window', type=int, default=120)
     parser.add_argument('--json', action='store_true')
     args = parser.parse_args()
     session = Path(args.session) if args.session else _latest_session()
@@ -49,16 +51,32 @@ def main():
                   'min_turn_ratio': args.min_turn_ratio,
                   'max_skipped': args.max_skipped,
                   'max_reconcile': args.max_reconcile}
-    report = evaluate_session(session, thresholds=thresholds)
+    observations_path = Path(session) / 'observations.jsonl'
+    rows = []
+    if observations_path.exists():
+        for line in observations_path.read_text(encoding='utf-8').splitlines()[-400:]:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue
+    if rows:
+        report = evaluate_window(rows, window=args.window,
+                                 thresholds=thresholds)
+    else:
+        report = evaluate_session(session, thresholds=thresholds)
     report['session'] = str(session)
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=1))
     else:
         print(f'会话: {session.name}')
         metrics = report['metrics']
-        print(f"  世界绑定率: {metrics['bound_ratio']:.1%} "
-              f"({metrics['bound_frames']}/{metrics['frames']} 帧, "
-              f"状态 {metrics['world_status']})")
+        print(f"  世界绑定率: 累计 {metrics['bound_ratio']:.1%}"
+              f"（稳态窗口 {metrics.get('window_ready_ratio', 0):.1%} READY，"
+              f"{metrics.get('window_frames', 0)} 帧），"
+              f"状态 {metrics['world_status']}")
         print(f"  回合完整性: {metrics['turns_complete']}/"
               f"{metrics['turns_total']} "
               f"({metrics['turn_complete_ratio']:.1%})，"
