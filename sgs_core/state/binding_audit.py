@@ -1,0 +1,130 @@
+"""世界绑定与阶段完整性审计（实机 2v2 验收用）。
+
+记录每帧的“世界是否绑定/约束是否可信/阶段与回合/目标提示/对账待办”，
+并检测**阶段跳过**（同一回合内 PREPARE→JUDGE→DRAW→PLAY→DISCARD→FINISH
+的顺序不允许跳段）。输出可序列化快照，供 latest.json 与验收脚本使用。
+
+设计上只读帧摘要，不做识别，也不改引擎；worker 每帧喂一次即可。
+"""
+from __future__ import annotations
+
+import time
+
+PHASE_ORDER = ('PREPARE', 'JUDGE', 'DRAW', 'PLAY', 'DISCARD', 'FINISH')
+_SCHEMA = 'sgs-binding-audit/1'
+
+
+def _norm_phase(value):
+    if not value:
+        return None
+    text = str(value).upper()
+    for phase in PHASE_ORDER:
+        if phase in text:
+            return phase
+    return None
+
+
+class BindingAudit:
+    def __init__(self):
+        self.frames = 0
+        self.bound_frames = 0
+        self.started_at = time.time()
+        self.turns: dict[int, dict] = {}
+        self.skipped: list[dict] = []
+        self.target_hints = 0
+        self.target_hints_frames = 0
+        self.reconcile_pending = 0
+        self.shadow_seen = False
+        self.last_turn = None
+        self.last_phase = None
+        self.last_reason = ''
+
+    def observe(self, *, turn=None, phase=None, world_bound=False,
+                constraints_ok=True, stage=None, target_hints=0,
+                reconcile_pending=0, shadow=False, reason=''):
+        """喂入一帧摘要；turn/phase 为 None 表示当前帧不可判定（保留缺口）。"""
+        self.frames += 1
+        if world_bound and constraints_ok:
+            self.bound_frames += 1
+        if shadow:
+            self.shadow_seen = True
+        hints = int(target_hints or 0)
+        if hints:
+            self.target_hints += hints
+            self.target_hints_frames += 1
+        self.reconcile_pending += int(reconcile_pending or 0)
+        if reason:
+            self.last_reason = str(reason)
+        try:
+            turn_no = None if turn is None else str(turn)
+        except (TypeError, ValueError):
+            turn_no = None
+        phase_no = _norm_phase(phase)
+        if phase_no is None:
+            return
+        if turn_no is None:
+            # 回合未知时用上一帧回合延续，避免把同一回合拆成多段。
+            turn_no = self.last_turn if self.last_turn is not None else '1'
+        if self.last_turn is not None and turn_no != self.last_turn:
+            self._finish_turn(self.last_turn, stage)
+            self.last_phase = None
+        row = self.turns.setdefault(turn_no, {'phases': [], 'stage': stage,
+                                              'started_at': round(time.time(), 3)})
+        if phase_no not in row['phases']:
+            row['phases'].append(phase_no)
+        if self.last_phase and phase_no != self.last_phase:
+            prev = PHASE_ORDER.index(self.last_phase)
+            current = PHASE_ORDER.index(phase_no)
+            if current > prev + 1:
+                missing = list(PHASE_ORDER[prev + 1:current])
+                self.skipped.append({'turn': turn_no, 'from': self.last_phase,
+                                     'to': phase_no, 'missing': missing,
+                                     'stage': stage,
+                                     'at': round(time.time(), 3)})
+        self.last_turn = turn_no
+        self.last_phase = phase_no
+
+    def _finish_turn(self, turn_no, stage=None):
+        row = self.turns.get(turn_no)
+        if not row:
+            return
+        row['complete'] = row['phases'] == list(PHASE_ORDER)
+        row['missing'] = [phase for phase in PHASE_ORDER
+                          if phase not in row['phases']]
+        row['finished_at'] = round(time.time(), 3)
+
+    def finish(self):
+        if self.last_turn is not None:
+            self._finish_turn(self.last_turn)
+
+    def snapshot(self):
+        turns = {}
+        for turn_no, row in self.turns.items():
+            phases = list(row['phases'])
+            complete = phases == list(PHASE_ORDER)
+            turns[str(turn_no)] = {
+                'phases': phases,
+                'complete': complete,
+                'missing': [phase for phase in PHASE_ORDER
+                            if phase not in phases]}
+        complete = sum(1 for row in turns.values() if row['complete'])
+        return {
+            'schema': _SCHEMA,
+            'frames': self.frames,
+            'bound_frames': self.bound_frames,
+            'bound_ratio': round(self.bound_frames / self.frames, 4)
+            if self.frames else 0.0,
+            'turns': turns,
+            'turns_complete': complete,
+            'turns_total': len(self.turns),
+            'skipped_phases': list(self.skipped[-20:]),
+            'target_hints': self.target_hints,
+            'target_hint_frames': self.target_hints_frames,
+            'reconcile_pending': self.reconcile_pending,
+            'shadow_seen': self.shadow_seen,
+            'last_reason': self.last_reason,
+            'elapsed_s': round(time.time() - self.started_at, 1),
+        }
+
+    def to_dict(self):
+        return self.snapshot()

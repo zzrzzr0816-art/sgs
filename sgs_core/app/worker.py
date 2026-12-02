@@ -37,6 +37,7 @@ from sgs_core.state.world_session import WorldSession
 from sgs_core.state.card_flow import CardFlowLedger
 from sgs_core.common.card_inventory import build as build_card_inventory
 from sgs_core.state.situation import ROLE_PID, PHASE_ZH, SituationLog
+from sgs_core.state.binding_audit import BindingAudit
 from sgs_core.vision.target_line import read_target_lines
 try:  # constraint layer is optional: never let its absence break capture
     from sgs_core.state.world_constraints import evaluate as evaluate_constraints
@@ -137,6 +138,7 @@ class ScreenWorker:
         self.template_backend=TemplateBackend()
         self.public_reader=PublicCardReader() if read_public_cards else None
         self.timeline=MatchTimeline()
+        self.binding_audit=BindingAudit()
         self.previous_stage=None
         self.own_seat=None
         self.own_general=None
@@ -367,6 +369,31 @@ class ScreenWorker:
         inferred = (frame.get('situation') or {}).get('equipment') or {}
         if inferred:
             frame['situation_equipment'] = inferred
+
+    def _observe_binding_audit(self, frame):
+        """每帧喂一次绑定/阶段完整性审计（只读摘要，不改变决策）。"""
+        situation = frame.get('situation') or {}
+        timing = situation.get('timing') or {}
+        world = self.world_session.world
+        constraints = getattr(self, 'constraint_report', None) or {}
+        reconcile = frame.get('reconcile_issues') or ()
+        reconcile_pending = sum(
+            1 for issue in reconcile
+            if str((issue or {}).get('status')) == 'RECONCILE_PENDING')
+        turn = None
+        if timing.get('round') is not None:
+            turn = f"{timing.get('round')}:{timing.get('current_turn_player')}"
+        shadow = os.environ.get('SGS_ENGINE', '0') not in ('0', '', None)
+        self.binding_audit.observe(
+            turn=turn, phase=timing.get('current_phase'),
+            world_bound=world is not None,
+            constraints_ok=constraints.get('status') != 'CONFLICT',
+            stage=frame.get('stage'),
+            target_hints=len(frame.get('target_hints') or ()),
+            reconcile_pending=reconcile_pending,
+            shadow=shadow,
+            reason=(frame.get('world_session') or {}).get('reason') or '')
+        frame['binding_audit'] = self.binding_audit.snapshot()
 
     def _seat_anchor_map(self, frame):
         """角色座位号 → 屏幕头像锚点（用于指向线端点归属）。
@@ -1844,6 +1871,10 @@ class ScreenWorker:
             self._update_canonical(frame)
         except Exception as error:
             frame['canonical_error'] = f'{type(error).__name__}: {error}'
+        try:
+            self._observe_binding_audit(frame)
+        except Exception as error:
+            frame['binding_audit_error'] = f'{type(error).__name__}: {error}'
         frame['confirmed_material_uses']=self.pilot.confirmed_uses
         frame['click_executed']=False;frame['model_api_calls']=0
         self.last_frame=frame
