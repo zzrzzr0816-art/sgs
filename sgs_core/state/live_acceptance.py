@@ -34,7 +34,7 @@ DEFAULT_THRESHOLDS = {
 
 def _turn_coverage(turn):
     phases = set(turn.get('phases') or ())
-    engine = set(turn.get('engine_phases') or ())
+    engine = set(turn.get('engine_phases') or turn.get('engine') or ())
     covered = phases | engine
     known = [phase for phase in PHASES if phase in covered]
     return len(known) / float(len(PHASES))
