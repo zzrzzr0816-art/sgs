@@ -712,3 +712,64 @@ def read_hand(gray, profile_path, *, expected_count=None):
     if len(_HAND_CACHE)>64:_HAND_CACHE.clear()
     _HAND_CACHE[key]=result
     return [dict(card) for card in result]
+
+@lru_cache(maxsize=1)
+def card_name_catalog():
+    """全部中文牌名（来自规则资产 cards.json 的 name_zh）。"""
+    from sgs_core.paths import PROJECT_ROOT
+    import json
+    path = PROJECT_ROOT / '规则资产' / 'cards.json'
+    names = set()
+    try:
+        data = json.loads(path.read_text(encoding='utf-8'))
+        for item in (data.get('items') or {}).values():
+            name = str(item.get('name_zh') or '').strip()
+            if 1 <= len(name) <= 5:
+                names.add(name)
+    except Exception:
+        pass
+    return sorted(names)
+
+
+def recognize_card_name_ocr(image, card):
+    """模板匹配失败的手牌：用 RapidOCR 读牌名（竖排/UI 字体），唯一匹配才返回。"""
+    if image is None or not isinstance(card, dict):
+        return None
+    try:
+        import cv2
+        from sgs_core.vision.rapid_text import read_texts
+    except Exception:
+        return None
+    left = int(card.get('left') or 0)
+    top = int(card.get('top') or 0)
+    width = int(card.get('visible_width') or 48)
+    try:
+        crop = image[max(0, top):top + 100, max(0, left):left + width + 18]
+        if crop.size == 0:
+            return None
+        texts = []
+        variants = [crop, cv2.rotate(crop, cv2.ROTATE_90_CLOCKWISE),
+                    cv2.rotate(crop, cv2.ROTATE_90_COUNTERCLOCKWISE)]
+        for sample in variants:
+            big = cv2.resize(sample, None, fx=4.0, fy=4.0,
+                             interpolation=cv2.INTER_CUBIC)
+            for row in read_texts(big):
+                texts.append((str(row.get('text') or ''),
+                              float(row.get('score') or 0)))
+    except Exception:
+        return None
+    names = card_name_catalog()
+    best = None
+    for text, score in texts:
+        compact = ''.join(text.split())
+        if not compact or score < 0.4:
+            continue
+        matches = [name for name in names
+                   if name == compact or (len(name) >= 2 and name in compact)]
+        if not matches:
+            continue
+        name = max(matches, key=len)
+        weight = score + 0.01 * len(name)
+        if best is None or weight > best[0]:
+            best = (weight, name, score)
+    return best[1] if best else None

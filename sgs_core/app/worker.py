@@ -15,7 +15,9 @@ import cv2
 import numpy as np
 
 from 决策引擎.offline_guard import no_network
-from sgs_core.common.cards import read_hand,atlas,rank_atlas,is_equipped_preview
+from sgs_core.common.cards import (read_hand, atlas, rank_atlas,
+                                    is_equipped_preview,
+                                    recognize_card_name_ocr)
 from sgs_core.vision.board import read_board
 from sgs_core.vision.portrait_names import PortraitReader, read_self_name
 from sgs_core.vision.portrait_status import PortraitStatusReader, read_judgment_panel, read_conversion_prompt
@@ -1028,6 +1030,18 @@ class ScreenWorker:
                                  'status': 'RECOGNIZED',
                                  'identity_status': 'TEMPORAL_VOTE',
                                  'temporal_vote': count})
+            # 模板/时序投票都失败的单张手牌：用 RapidOCR 读牌名兜底（唯一匹配才采信）。
+            for card in cards:
+                if card.get('status') == 'RECOGNIZED':
+                    continue
+                try:
+                    ocr_name = recognize_card_name_ocr(image, card)
+                except Exception:
+                    ocr_name = None
+                if ocr_name:
+                    card.update({'name': ocr_name, 'status': 'RECOGNIZED',
+                                 'identity_status': 'NAME_OCR',
+                                 'name_source': 'CARD_NAME_OCR'})
             if cards:
                 combat=True;frame['hand']=cards
                 recognized = sum(1 for card in cards if card.get('status') == 'RECOGNIZED')

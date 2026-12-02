@@ -144,6 +144,7 @@ class WorldSession:
         self.engine_phase_info = None
         self._engine_phase_actor = None
         self._engine_phase_turn = None
+        self.ignored_gaps = []
         self._deck_offset = None
         self._last_deck_issue = None
         self._draw_offset_cards = []
@@ -1469,11 +1470,32 @@ class WorldSession:
                     'conflicts': list(constraints.get('conflicts') or ())[:4],
                     'revision': self.revision}
         snapshot = self.snapshot
-        critical_gaps = getattr(snapshot, 'critical_gaps', None) or ()
-        if critical_gaps:
+        critical_gaps = list(getattr(snapshot, 'critical_gaps', None) or ())
+        # 对手的隐藏信息（手牌数/装备未知等）不影响“我方合法动作”的判定，
+        # 只影响对局推演精度；真正会阻塞决策的是自己的字段与回合/阶段/窗口。
+        own_pid = self.seat_map.get(self.own_seat)
+        def _blocking_gap(gap):
+            text = str(gap)
+            if text in ('turn', 'phase', 'window'):
+                return True
+            if text.startswith('SELF.') or text.startswith('own.'):
+                return True
+            if own_pid and text.startswith(f'{own_pid}.'):
+                return True
+            # 对手“手牌数”是隐藏信息，未知只降低推演精度，不影响我方合法动作；
+            # 其它字段（血量/存活/装备/武将）缺失仍然阻塞，保持安全契约。
+            if text.endswith('.hand_count'):
+                return False
+            return True
+        blocking_gaps = [gap for gap in critical_gaps if _blocking_gap(gap)]
+        self.ignored_gaps = [gap for gap in critical_gaps
+                             if not _blocking_gap(gap)]
+        if blocking_gaps:
             return {'status': 'UNCONFIRMED_FIELDS',
-                    'reason': '关键字段未确认：' + '、'.join(critical_gaps[:4]),
-                    'fields': list(critical_gaps), 'revision': self.revision}
+                    'reason': '关键字段未确认：' + '、'.join(blocking_gaps[:4]),
+                    'fields': list(blocking_gaps),
+                    'ignored_fields': list(self.ignored_gaps[:8]),
+                    'revision': self.revision}
         context = getattr(snapshot, 'context', None) or {}
         turn = context.get('turn') or {}
         if turn.get('status') != 'CONFIRMED' or turn.get('value') != self.own_seat:

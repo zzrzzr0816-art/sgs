@@ -25,7 +25,7 @@ from sgs_core.decision.skills import FALLBACK_ACTIVE
 FRAME_WIDTH, FRAME_HEIGHT = 431, 788
 # Screen-seat id (stable snapshot P1..P4) -> screen seat role.
 ROLE_BY_SCREEN_ID = {'P1': 'TOP', 'P2': 'LEFT', 'P3': 'SELF', 'P4': 'RIGHT'}
-TARGET_ROLES = ('TOP', 'LEFT', 'RIGHT')
+TARGET_ROLES = ('TOP', 'LEFT', 'RIGHT', 'SELF')
 # Confirm buttons include skill wording; coordinates always come from controls.
 CONFIRM_LABELS = ('确定', '出牌', '发动', '确定发动', '发动技能', '使用', '确认')
 CANCEL_LABELS = ('取消', '不发动', '放弃', '取消发动')
@@ -1942,6 +1942,9 @@ class UiPilot:
         inverse = {}
         for screen_id, pid in seat_map.items():
             role = ROLE_BY_SCREEN_ID.get(screen_id)
+            if role is None:
+                role = ROLE_BY_SCREEN_ID.get(pid)
+                pid = seat_map.get(pid, pid)
             if role and pid:
                 inverse[pid] = role
         if len(targets) == 1:
@@ -2043,6 +2046,11 @@ class UiPilot:
                 return pending_plan
         name = str(result.get('action_label') or params.get('printed_name')
                    or params.get('name') or params.get('card_name') or action.get('card_name') or '')
+        if action_type == 'DISCARD':
+            # action_label 对 DISCARD 只是动作名，不是具体手牌；按“所有已确认
+            # 手牌选最左一张”处理，避免把 'DISCARD' 当牌名去匹配。
+            name = str(params.get('printed_name') or params.get('name')
+                       or params.get('card_name') or '')
         target_role = action.get('target_role') or result.get('target_role') \
             or self._world_target_role(frame, params.get('targets'))
         if not name and action_type != 'DISCARD':
@@ -2077,8 +2085,12 @@ class UiPilot:
         target = None
         if target_role:
             row = board.get(target_role) or {}
-            if row.get('relationship') != 'ENEMY':
-                return _wait(f'目标 {target_role} 关系未确认为敌方，禁止点击', ['target:' + target_role])
+            relationship = row.get('relationship')
+            if relationship not in ('ENEMY', 'SELF'):
+                # 世界合法动作可能指向自己（桃、装备、无中）；队友目标
+                # 仍保守等待（避免误点），未知关系绝不猜。
+                return _wait(f'目标 {target_role} 关系未确认，禁止点击',
+                             ['target:' + target_role])
             if _clean_point(row.get('target')) is None:
                 return _wait(f'目标 {target_role} 没有已确认的座位锚点，禁止点击', ['target:' + target_role])
             target = target_role
