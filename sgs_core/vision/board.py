@@ -4,6 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import cv2
+import hashlib
 import numpy as np
 
 
@@ -88,7 +89,35 @@ def _dot_templates():
         return {key:dots[key] for key in ('filled','empty')}
 
 
-def _read_life(gray,x,base):
+_LIFE_CACHE = {}
+_LIFE_CACHE_MAX = 64
+
+
+def _life_digest(gray, x, base):
+    """血量槽区域的像素摘要：同像素必然得到同结果，可安全缓存。"""
+    crop = gray[max(0, base - 95):base + 8, max(0, x - 9):x + 13]
+    if crop.size == 0:
+        return None
+    return hashlib.sha256(np.ascontiguousarray(crop).tobytes()).digest()
+
+
+def _read_life(gray, x, base):
+    # 血量圆点匹配是 read_board 的主要成本（每帧数百次 matchTemplate）；
+    # 血量没变时像素也基本没变，直接复用上次结果。
+    digest = _life_digest(gray, x, base)
+    if digest is not None:
+        cached = _LIFE_CACHE.get((int(x), int(base), digest))
+        if cached is not None:
+            return cached
+    value = _read_life_uncached(gray, x, base)
+    if digest is not None:
+        if len(_LIFE_CACHE) >= _LIFE_CACHE_MAX:
+            _LIFE_CACHE.pop(next(iter(_LIFE_CACHE)))
+        _LIFE_CACHE[(int(x), int(base), digest)] = value
+    return value
+
+
+def _read_life_uncached(gray, x, base):
     # Each slot has the same shape, including unfilled dark slots. Fit one
     # vertical column and require a contiguous run from the bottom.
     templates=_dot_templates()
