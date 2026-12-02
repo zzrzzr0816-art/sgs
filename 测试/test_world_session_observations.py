@@ -143,12 +143,12 @@ def test_public_log_skill_banner_and_rescue_prompt_facts():
     session.observe_frame(frame)
     facts = session.observations.facts
     use = next(fact for fact in facts if fact.kind == 'use_card')
-    assert use.actor_seat == 1 and use.target_seats == (4,)
+    assert use.actor_seat == 2 and use.target_seats == (1,)
     assert use.card == {'name': '杀'} and use.status == 'CONFIRMED'
     skills = [fact.skill for fact in facts if fact.kind == 'skill']
     assert '武圣' in skills and '马术' in skills
     rescue = [fact for fact in facts if fact.kind == 'respond']
-    assert rescue and rescue[0].target_seats == (1,)
+    assert rescue and rescue[0].target_seats == (2,)
     summary = session.report()['observations']
     assert summary['use_facts'] == 1 and summary['skill_facts'] >= 2
     assert summary['targeted_facts'] >= 1
@@ -173,7 +173,7 @@ def test_target_hint_links_to_settled_use_fact():
     session.observe_frame(frame)
     use = next(fact for fact in session.observations.facts
                if fact.kind == 'use_card')
-    assert use.actor_seat == 1
+    assert use.actor_seat == 2
     assert use.target_seats == (4,)
     summary = session.report()['observations']
     assert summary['targeted_facts'] >= 1

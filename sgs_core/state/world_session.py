@@ -160,12 +160,29 @@ class WorldSession:
                 return seat
         return None
 
-    def _seat_of_role(self, role):
-        """屏幕角色（SELF/LEFT/TOP/RIGHT）→ 座位号；不是已知角色返回 None。"""
+    def _seat_of_role(self, role, frame=None):
+        """屏幕角色（SELF/LEFT/TOP/RIGHT）→ 座位号；不是已知角色返回 None。
+
+        seat_map 是“世界玩家 → 世界玩家”的内部映射，不含屏幕角色键，所以
+        这里用画面座位标签，缺失时按自己座位的相对偏移换算（与 reconciler
+        的 ROLE_OFFSET 一致）。
+        """
         if not role:
             return None
-        player = self.seat_map.get(role)
-        return self._seat_number_of_world_player(player)
+        labels = (frame or {}).get('seat_labels') if frame else None
+        if isinstance(labels, Mapping):
+            seat = (labels.get(role) or {}).get('seat')
+            try:
+                seat = int(seat)
+            except (TypeError, ValueError):
+                seat = None
+            if seat in (1, 2, 3, 4):
+                return seat
+        offsets = {'SELF': 0, 'RIGHT': 1, 'TOP': 2, 'LEFT': 3}
+        own = self.own_seat_number
+        if own in (1, 2, 3, 4) and role in offsets:
+            return (own - 1 + offsets[role]) % 4 + 1
+        return None
 
     def observe_frame(self, frame):
         """把一帧识别事实汇入观测账本（指向线/阶段/模糊手牌/数量对账）。
@@ -272,18 +289,22 @@ class WorldSession:
         board = frame.get('board') or {}
         # 公共日志里的“谁对谁用什么牌/技能” → use_card/skill 事实。
         own_pid = self.seat_map.get('SELF')
+        settled_total = settled_skipped = use_recorded = 0
         for row in situation.get('settled_actions') or ():
+            settled_total += 1
             if not isinstance(row, Mapping):
                 continue
             card_name = row.get('card')
-            actor_seat = self._seat_of_role(row.get('actor'))
+            actor_seat = self._seat_of_role(row.get('actor'), frame)
             if not card_name or actor_seat is None:
+                settled_skipped += 1
                 continue
             targets = []
-            target_seat = self._seat_of_role(row.get('target'))
+            target_seat = self._seat_of_role(row.get('target'), frame)
             if target_seat is not None:
                 targets.append(target_seat)
             before = len(ledger.facts)
+            use_recorded += 1
             fact = ledger.record(
                 'use_card', actor_seat=actor_seat,
                 target_seats=tuple(targets), card={'name': str(card_name)},
@@ -302,7 +323,7 @@ class WorldSession:
             if event.get('status') not in (None, 'CONFIRMED'):
                 continue
             skill = event.get('skill')
-            actor_seat = self._seat_of_role(event.get('actor'))
+            actor_seat = self._seat_of_role(event.get('actor'), frame)
             if not skill or actor_seat is None:
                 continue
             ledger.record(
@@ -313,7 +334,7 @@ class WorldSession:
                                     'sequence': event.get('sequence')}, 0.7)])
         banner = frame.get('skill_banner') or {}
         if isinstance(banner, Mapping):
-            actor_seat = self._seat_of_role(banner.get('role'))
+            actor_seat = self._seat_of_role(banner.get('role'), frame)
             if actor_seat is not None:
                 for item in banner.get('skills') or ():
                     name = item.get('name') if isinstance(item, Mapping) else item
@@ -353,7 +374,7 @@ class WorldSession:
                     if not isinstance(row, Mapping):
                         continue
                     if row.get('general_name') == name:
-                        target_seat = self._seat_of_role(role)
+                        target_seat = self._seat_of_role(role, frame)
                         break
                 if target_seat is not None:
                     ledger.record(
@@ -449,6 +470,10 @@ class WorldSession:
         result = ledger.to_dict()
         result['timing'] = {'actor_seat': actor_seat, 'phase': phase,
                             'turn': turn,
+                            'settled_total': settled_total,
+                            'settled_skipped': settled_skipped,
+                            'use_recorded': use_recorded,
+                            'seat_map_keys': list(self.seat_map),
                             'situation_keys': sorted(situation.keys())
                             if isinstance(situation, Mapping) else [],
                             'context_keys': sorted(context.keys())
