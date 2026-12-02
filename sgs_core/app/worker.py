@@ -368,6 +368,36 @@ class ScreenWorker:
         if inferred:
             frame['situation_equipment'] = inferred
 
+    def _seat_anchor_map(self, frame):
+        """角色座位号 → 屏幕头像锚点（用于指向线端点归属）。
+
+        任意 1–4 号位都可作为主位：seat 从 seat_labels 取；缺失时按 own_seat
+        与屏幕相对位置换算，不写死固定角色。
+        """
+        anchors = {}
+        offsets = {'SELF': 0, 'RIGHT': 1, 'TOP': 2, 'LEFT': 3}
+        labels = frame.get('seat_labels') or {}
+        own = frame.get('own_seat') or getattr(
+            self.world_session, 'own_seat_number', None)
+        for role, row in (frame.get('board') or {}).items():
+            if not isinstance(row, dict):
+                continue
+            target = row.get('target')
+            if not target:
+                continue
+            seat = None
+            label = labels.get(role) if isinstance(labels, dict) else None
+            if isinstance(label, dict) and label.get('seat'):
+                try:
+                    seat = int(label['seat'])
+                except (TypeError, ValueError):
+                    seat = None
+            if seat is None and own and role in offsets:
+                seat = (int(own) - 1 + offsets[role]) % 4 + 1
+            if seat is not None:
+                anchors[int(seat)] = tuple(target)
+        return anchors
+
     def _seat_names(self):
         """选将/开局已确认的武将名，按屏幕座位给出，供日志在头像名字
         短暂读不到时兜底。世界会话里是 P1..P4 键，这里换回屏幕座位。"""
@@ -1597,6 +1627,15 @@ class ScreenWorker:
                 frame['target_lines']=read_target_lines(image) if public_context else []
             except Exception:
                 frame['target_lines']=[]
+            # 指向线 → 目标提示事实（只证明“指向某个座位”，不猜使用者/牌名）。
+            try:
+                from sgs_core.state.observations import target_line_observations
+                anchors=self._seat_anchor_map(frame)
+                frame['target_hints']=[fact.to_dict() for fact in
+                    target_line_observations(frame['target_lines'], anchors)]
+            except Exception as error:
+                frame['target_hints']=[]
+                frame['target_hints_error']=f'{type(error).__name__}: {error}'
             # 操作窗口：引擎当前在等什么输入（选牌/响应/技能支付/目标/按钮）。
             # 纯函数、只读已确认字段；无证据时 kind=NONE，不猜。
             try:
@@ -1919,6 +1958,8 @@ class ScreenWorker:
             frame['plan_mapping_error']=f'{type(error).__name__}: {error}'
             return None
         if not plan or plan.get('kind')!='CLICK':
+            frame['plan_mapping_reason']=getattr(
+                self.pilot,'last_world_mapping_reason',None)
             return None
         plan.setdefault('source','WORLD_ACTION_UI')
         return plan
