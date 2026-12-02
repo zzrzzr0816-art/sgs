@@ -423,6 +423,36 @@ class PortraitReader:
         return observations
 
 
+def extract_self_strip(image):
+    """提取 SELF 名牌条（青色竖条）的 ink 图；用于自己武将确认后的自动入库。"""
+    if image is None:
+        return None
+    bar = _self_bar(image)
+    if not bar:
+        return None
+    left, right, top, bottom = bar
+    ink = _ink(image)
+    x0, x1 = max(0, left - 1), min(ink.shape[1], right + 1)
+    y0, y1 = max(0, top - 2), min(ink.shape[0], bottom + 2)
+    strip = ink[y0:y1, x0:x1]
+    if strip.size == 0 or strip.shape[0] < 16 or strip.shape[1] < 6:
+        return None
+    return {'strip': strip, 'bar': tuple(bar)}
+
+
+def remove_template(name, path=None):
+    """删除一条模板（自动入库校验失败时回滚用），返回剩余条数。"""
+    path = Path(path) if path else PROFILE_DIR / 'portrait_name_strips.npz'
+    if not path.exists():
+        return 0
+    with np.load(path, allow_pickle=False) as data:
+        bank = {key: data[key] for key in data.files}
+    bank.pop(str(name), None)
+    np.savez_compressed(path, **bank)
+    _strips.cache_clear()
+    return len(bank)
+
+
 def extract_strip(image, role):
     """从一帧里提取某座位名牌条（竖排文字）的 ink 图，用于扩充模板库。
 

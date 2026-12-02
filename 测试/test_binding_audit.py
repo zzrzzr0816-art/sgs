@@ -92,3 +92,13 @@ def test_engine_derived_fast_phases_complete_a_turn():
     assert row['complete'] is True
     assert row['missing'] == []
     assert row['engine_phases'] == ['PREPARE', 'JUDGE', 'DRAW']
+
+def test_engine_previous_phases_complete_last_turn_on_actor_change():
+    audit = BindingAudit()
+    audit.observe(actor=1, phase='PLAY',
+                  engine_phases=('PREPARE', 'JUDGE', 'DRAW'))
+    audit.observe(actor=2, phase='PREPARE',
+                  engine_previous=('DISCARD', 'FINISH'))
+    snapshot = audit.snapshot()
+    assert snapshot['turns']['1']['complete'] is True
+    assert snapshot['turns']['1']['missing'] == []

@@ -1,0 +1,119 @@
+"""实机 2v2 闭环验收指标（读会话目录，不启动游戏）。
+
+验收口径与目标一致：
+* 世界绑定率（binding_audit.bound_ratio）；
+* 阶段完整性：回合的 phases ∪ engine_phases 覆盖六个阶段（engine 瞬时阶段由
+  规则驱动，识别确认其余阶段）；
+* 跳阶段证据、对账待办、影子进程、世界最终状态；
+* 目标提示（指向线）与观测事实数量，用于观察“谁对谁”识别是否在工作。
+
+输出 metrics + gates；CLI 退出码 0=通过。
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+PHASES = ('PREPARE', 'JUDGE', 'DRAW', 'PLAY', 'DISCARD', 'FINISH')
+DEFAULT_THRESHOLDS = {
+    'min_bound_ratio': 0.85,
+    'min_turn_ratio': 0.60,
+    'max_skipped': 0,
+    'max_reconcile': 10,
+    'require_no_shadow': True,
+    'require_world_ready': True,
+}
+
+
+def _turn_coverage(turn):
+    phases = set(turn.get('phases') or ())
+    engine = set(turn.get('engine_phases') or ())
+    covered = phases | engine
+    known = [phase for phase in PHASES if phase in covered]
+    return len(known) / float(len(PHASES))
+
+
+def evaluate(latest, *, thresholds=None):
+    latest = latest if isinstance(latest, dict) else {}
+    limits = dict(DEFAULT_THRESHOLDS)
+    limits.update(thresholds or {})
+    binding = latest.get('binding_audit') or {}
+    frames = int(binding.get('frames') or 0)
+    bound = int(binding.get('bound_frames') or 0)
+    raw_bound_ratio = float(binding.get('bound_ratio') or
+                            (bound / frames if frames else 0.0))
+    bound_ratio = float(binding.get('bound_ratio_steady')
+                        or raw_bound_ratio)
+    turns = binding.get('turns') or {}
+    # 只统计“引擎时间线已生效”的回合：会话中途启动时，最早的回合天然
+    # 没有 PREPARE/JUDGE/DRAW 引擎事实，不能拿它拉低完整性。
+    effective = {key: row for key, row in turns.items()
+                 if row.get('complete') or row.get('engine_phases')
+                 or row.get('engine_previous')}
+    total = len(effective)
+    complete = sum(1 for row in effective.values() if row.get('complete'))
+    # 阶段覆盖只统计“已完整回合”：当前进行中的回合天然缺后续阶段，
+    # 不能用它把整局验收判失败。
+    completed_rows = [row for row in effective.values() if row.get('complete')]
+    coverages = [_turn_coverage(row) for row in completed_rows]
+    phase_coverage = (sum(coverages) / len(coverages)) if coverages else 0.0
+    turn_ratio = (complete / total) if total else 0.0
+    # 只有“仍未完整且不是当前进行中回合”的跳阶段才算真实漏识别：
+    # 当前回合天然还没结束；后来由引擎补齐的回合也不算。
+    current_key = None
+    for key, row in turns.items():
+        if not row.get('complete'):
+            current_key = key
+    skipped = [row for row in (binding.get('skipped_phases') or ())
+               if str(row.get('turn')) in effective
+               and not turns.get(str(row.get('turn')), {}).get('complete')
+               and str(row.get('turn')) != str(current_key)]
+    shadow = bool(binding.get('shadow_seen'))
+    world = latest.get('world_session') or {}
+    world_status = str(world.get('status') or '')
+    observations = world.get('observations') or {}
+    reconcile = int(observations.get('reconcile_pending') or 0)
+    metrics = {
+        'frames': frames,
+        'bound_frames': bound,
+        'bound_ratio': round(bound_ratio, 4),
+        'bound_ratio_raw': round(raw_bound_ratio, 4),
+        'world_status': world_status,
+        'turns_total': total,
+        'turns_complete': complete,
+        'turn_complete_ratio': round(turn_ratio, 4),
+        'phase_coverage': round(phase_coverage, 4),
+        'skipped_phases': len(skipped),
+        'target_hints': int(binding.get('target_hints') or 0),
+        'reconcile_pending': reconcile,
+        'shadow_seen': shadow,
+        'observations': {key: observations.get(key)
+                         for key in ('facts', 'confirmed', 'fuzzy_cards',
+                                     'unknown_hand_cards')},
+    }
+    gates = {
+        'bound_ratio': bound_ratio >= float(limits['min_bound_ratio']),
+        'turn_complete': bool(total) and
+        turn_ratio >= float(limits['min_turn_ratio']),
+        'phase_coverage': phase_coverage >= 0.99,
+        'skipped_phases': len(skipped) <= int(limits['max_skipped']),
+        'reconcile_pending': reconcile <= int(limits['max_reconcile']),
+        'shadow_off': (not shadow) if limits['require_no_shadow'] else True,
+        'world_ready': (world_status in ('READY', 'PARTIAL'))
+        if limits['require_world_ready'] else True,
+    }
+    return {'metrics': metrics, 'gates': gates,
+            'passed': all(gates.values())}
+
+
+def load_session(session_dir):
+    session_dir = Path(session_dir)
+    path = session_dir / 'latest.json'
+    if not path.exists():
+        raise FileNotFoundError(f'缺少 {path}')
+    latest = json.loads(path.read_text(encoding='utf-8'))
+    return latest
+
+
+def evaluate_session(session_dir, *, thresholds=None):
+    return evaluate(load_session(session_dir), thresholds=thresholds)

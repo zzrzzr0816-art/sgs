@@ -217,13 +217,25 @@ class WorldSession:
         # 引擎驱动瞬时阶段：换人行动后，规则上必然经过 PREPARE/JUDGE/DRAW
         # （这些阶段在 2v2 客户端里瞬时结算、无可见横幅）。以引擎规则事实
         # 记录并标记 derived，后续用摸牌数/判定/技能结果交叉确认。
-        if head_actor is not None and phase:
+        if head_actor is not None:
+            previous_actor = getattr(self, '_engine_phase_actor', None)
+            if previous_actor is not None and previous_actor != head_actor:
+                # 换人行动 = 上一名角色的回合已结束：规则上其弃牌/结束阶段
+                # 一定发生过（弃牌是否发生取决于手牌，但阶段本身必然经过）。
+                self.engine_phase_info = {
+                    'previous': {'actor': previous_actor,
+                                 'phases': ['DISCARD', 'FINISH']}}
             if getattr(self, '_engine_phase_actor', None) != head_actor:
                 self._engine_phase_actor = head_actor
                 self._engine_phase_turn = turn
+                previous_info = {}
+                if isinstance(self.engine_phase_info, Mapping):
+                    previous_info = dict(self.engine_phase_info)
                 self.engine_phase_info = {
                     'actor': head_actor, 'turn': turn,
-                    'phases': ['PREPARE', 'JUDGE', 'DRAW']}
+                    'phases': ['PREPARE', 'JUDGE', 'DRAW'],
+                    **({'previous': previous_info['previous']}
+                       if previous_info.get('previous') else {})}
                 for derived_phase in ('PREPARE', 'JUDGE', 'DRAW'):
                     ledger.record(
                         'phase_start', actor_seat=head_actor,

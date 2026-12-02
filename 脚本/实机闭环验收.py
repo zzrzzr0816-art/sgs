@@ -1,0 +1,80 @@
+"""实机 2v2 闭环验收指标 CLI。
+
+用法：
+    python -X utf8 脚本/实机闭环验收.py                # 最新会话
+    python -X utf8 脚本/实机闭环验收.py --session 对局记录/实机识屏_xxx
+    python -X utf8 脚本/实机闭环验收.py --min-bound-ratio 0.8
+退出码 0 = 全部门槛通过。
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from sgs_core.state.live_acceptance import (DEFAULT_THRESHOLDS,
+                                            evaluate_session)
+
+SESSIONS = ROOT / '对局记录'
+
+
+def _latest_session():
+    dirs = [path for path in SESSIONS.iterdir()
+            if path.is_dir() and (path / 'latest.json').exists()]
+    if not dirs:
+        raise SystemExit('没有可用的实机会话（缺少 latest.json）')
+    return max(dirs, key=lambda path: path.stat().st_mtime)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--session', default=None)
+    parser.add_argument('--min-bound-ratio', type=float,
+                        default=DEFAULT_THRESHOLDS['min_bound_ratio'])
+    parser.add_argument('--min-turn-ratio', type=float,
+                        default=DEFAULT_THRESHOLDS['min_turn_ratio'])
+    parser.add_argument('--max-skipped', type=int,
+                        default=DEFAULT_THRESHOLDS['max_skipped'])
+    parser.add_argument('--max-reconcile', type=int,
+                        default=DEFAULT_THRESHOLDS['max_reconcile'])
+    parser.add_argument('--json', action='store_true')
+    args = parser.parse_args()
+    session = Path(args.session) if args.session else _latest_session()
+    thresholds = {'min_bound_ratio': args.min_bound_ratio,
+                  'min_turn_ratio': args.min_turn_ratio,
+                  'max_skipped': args.max_skipped,
+                  'max_reconcile': args.max_reconcile}
+    report = evaluate_session(session, thresholds=thresholds)
+    report['session'] = str(session)
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=1))
+    else:
+        print(f'会话: {session.name}')
+        metrics = report['metrics']
+        print(f"  世界绑定率: {metrics['bound_ratio']:.1%} "
+              f"({metrics['bound_frames']}/{metrics['frames']} 帧, "
+              f"状态 {metrics['world_status']})")
+        print(f"  回合完整性: {metrics['turns_complete']}/"
+              f"{metrics['turns_total']} "
+              f"({metrics['turn_complete_ratio']:.1%})，"
+              f"阶段覆盖 {metrics['phase_coverage']:.1%}")
+        print(f"  跳阶段证据: {metrics['skipped_phases']}，"
+              f"对账待办: {metrics['reconcile_pending']}")
+        print(f"  指向线目标提示: {metrics['target_hints']}，"
+              f"影子进程: {'有' if metrics['shadow_seen'] else '无'}")
+        print('  观测事实:', metrics['observations'])
+        failed = [name for name, ok in report['gates'].items() if not ok]
+        print('  门槛:', {name: ('PASS' if ok else 'FAIL')
+                          for name, ok in report['gates'].items()})
+        print('结果:', 'PASS' if report['passed'] else
+              'FAIL（' + '、'.join(failed) + '）')
+    return 0 if report['passed'] else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

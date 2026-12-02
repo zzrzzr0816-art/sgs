@@ -430,13 +430,17 @@ class ScreenWorker:
         shadow = os.environ.get('SGS_ENGINE', '0') not in ('0', '', None)
         engine_phases = ()
         engine_info = getattr(self.world_session, 'engine_phase_info', None)
+        engine_previous = ()
         if engine_info and (audit_actor is None
                             or engine_info.get('actor') == audit_actor):
             engine_phases = tuple(engine_info.get('phases') or ())
+            previous = engine_info.get('previous') or {}
+            engine_previous = tuple(previous.get('phases') or ())
         frame['engine_phase_info'] = engine_info
         self.binding_audit.observe(
             turn=timing.get('audit_turn'), phase=timing.get('current_phase'),
             actor=audit_actor, engine_phases=engine_phases,
+            engine_previous=engine_previous,
             world_bound=world is not None,
             constraints_ok=constraints.get('status') != 'CONFLICT',
             stage=frame.get('stage'),
@@ -445,6 +449,41 @@ class ScreenWorker:
             shadow=shadow,
             reason=(frame.get('world_session') or {}).get('reason') or '')
         frame['binding_audit'] = self.binding_audit.snapshot()
+
+    def _harvest_self_template(self, image, name):
+        """自己武将经 OCR 确认后，把 SELF 名牌条采集进模板库（失败回滚）。
+
+        只处理“已知名字”的 SELF 竖条；入库后立即用 PortraitReader 回读校验，
+        不一致就删除该模板，避免污染模板库造成误识别。
+        """
+        if not name:
+            return None
+        harvested = getattr(self, '_harvested_templates', None)
+        if harvested is None:
+            harvested = set()
+            self._harvested_templates = harvested
+        if name in harvested:
+            return None
+        harvested.add(name)
+        try:
+            from sgs_core.vision.portrait_names import (
+                _strips, append_template, extract_self_strip, remove_template)
+            if name in _strips():
+                return None
+            extracted = extract_self_strip(image)
+            if not extracted:
+                return None
+            append_template(name, extracted['strip'])
+            check = self.portrait_reader.read(image, ['SELF'])
+            found = (check.get('SELF') or {}).get('general_name')
+            if found != name:
+                remove_template(name)
+                return {'name': name, 'saved': False,
+                        'reason': f'回读={found!r}'}
+            return {'name': name, 'saved': True}
+        except Exception as error:
+            return {'name': name, 'saved': False,
+                    'reason': f'{type(error).__name__}: {error}'}
 
     def _self_general_ocr_async(self, image):
         """后台线程跑 SELF 名牌 OCR：识别慢时也绝不阻塞帧循环/心跳。"""
@@ -596,6 +635,7 @@ class ScreenWorker:
         self.self_name_tries = 0
         self._self_ocr_state = {'thread': None, 'result': None,
                                 'started_at': 0.0}
+        self._harvested_templates = set()
 
     def _maybe_reset_new_match(self, frame):
         """人机连续多局：画面上≥3个座位武将已确认且与已建世界武将全不相同 → 视为新对局。"""
@@ -1563,6 +1603,12 @@ class ScreenWorker:
                         self_general = ocr_general
                 if self_general:
                     frame['self_general'] = self_general
+                    if ((self_general.get('source') == 'SELF_NAME_OCR')
+                            and self_general.get('general_name')):
+                        harvest = self._harvest_self_template(
+                            image, self_general['general_name'])
+                        if harvest:
+                            frame['self_template_harvest'] = harvest
                     if not self.own_general and self_general.get('general_name'):
                         self.own_general = self_general['general_name']
                     self_update = {
