@@ -25,6 +25,18 @@ if str(ROOT) not in sys.path:
 POOL_FILE = ROOT / "规则资产" / "小程序武将池.json"
 
 
+def _summarize_skips(results):
+    summary = {}
+    for result in results:
+        for skip in result.get("skips") or []:
+            key = "%s|%s|%s" % (skip.get("skill"), skip.get("choice_kind"),
+                                skip.get("stage"))
+            entry = summary.setdefault(key, {"count": 0,
+                                             "reason": skip.get("reason")})
+            entry["count"] += 1
+    return summary
+
+
 def load_generals():
     data = json.loads(POOL_FILE.read_text(encoding="utf-8"))
     ids = [g["id"] for g in data["generals"]]
@@ -64,7 +76,7 @@ def run_one(args):
     started = time.perf_counter()
     result = {"seed": seed, "generals": lineup, "status": "OK", "steps": 0,
               "seconds": 0.0, "error": None, "traceback": None,
-              "step_context": None}
+              "step_context": None, "skips": [], "defects": 0}
     world = None
     try:
         world = GameWorld(lineup, seed=seed)
@@ -95,9 +107,20 @@ def run_one(args):
             else:
                 action = rng.choice(actions)
             try:
-                world.step(action)
+                outcome = world.step(action)
             except Exception:
                 raise
+            if isinstance(outcome, dict) and outcome.get("status") == "SKIPPED":
+                diagnostic = outcome.get("diagnostic") or {}
+                result["skips"].append({
+                    "kind": diagnostic.get("kind"),
+                    "skill": diagnostic.get("skill"),
+                    "choice_kind": diagnostic.get("choice_kind"),
+                    "stage": diagnostic.get("stage"),
+                    "reason": str(diagnostic.get("reason"))[:200],
+                })
+                if diagnostic.get("kind") == "ENGINE_DEFECT":
+                    result["defects"] += 1
             steps += 1
         result["steps"] = steps
         result["ended"] = bool(world.match_state.get("ended"))
@@ -180,7 +203,10 @@ def main(argv=None):
         "engine": "local-world-model-only",
         "matches": len(results), "elapsed_seconds": elapsed,
         "counts": {"OK": len(ok), "CRASH": len(crashes),
-                   "STUCK": len(stuck), "STEP_LIMIT": len(limits)},
+                   "STUCK": len(stuck), "STEP_LIMIT": len(limits),
+                   "SKIPS": sum(len(r.get("skips") or []) for r in results),
+                   "ENGINE_DEFECTS": sum(r.get("defects", 0) for r in results)},
+        "skip_summary": _summarize_skips(results),
         "crashes": [{"seed": r["seed"], "generals": r["generals"],
                      "error": r["error"], "traceback": r["traceback"],
                      "context": r["step_context"]} for r in crashes],

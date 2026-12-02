@@ -63,10 +63,11 @@ def check_tests():
               '测试/test_official_adjustments.py', '测试/test_new_models.py',
               '测试/test_local_match.py',
               '测试/test_engine_fuzz_regressions.py',
+              '测试/test_engine_never_crashes.py',
               '测试/test_standard_models.py']
     try:
         proc = subprocess.run([sys.executable, '-m', 'pytest', *suites, '-q'],
-                              cwd=str(ROOT), capture_output=True, timeout=600,
+                              cwd=str(ROOT), capture_output=True, timeout=1200,
                               text=True, encoding='utf-8', errors='ignore')
     except subprocess.TimeoutExpired:
         record('unit-tests', False, 'timeout')

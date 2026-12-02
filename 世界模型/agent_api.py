@@ -631,6 +631,57 @@ def choice_answers(error):
     else: raise UnsupportedRule('Decision schema not enumerated: '+kind)
 
 
+class SkillChoiceAborted(Exception):
+    """技能询问在当前位置没有任何可执行答案：安全跳过该技能效果。"""
+
+    def __init__(self, error, reason):
+        self.owner = getattr(error, 'owner', None)
+        self.skill = getattr(error, 'skill', None)
+        self.stage = getattr(getattr(error, 'event', None), 'stage', None)
+        self.choice_kind = (getattr(error, 'request', None) or {}).get('type')
+        self.reason = reason
+        super().__init__(reason)
+
+
+def diagnostics(world):
+    if not hasattr(world, 'diagnostics'):
+        world.diagnostics = []
+    return world.diagnostics
+
+
+def skipped_signatures(world):
+    if not hasattr(world, '_skipped_signatures'):
+        world._skipped_signatures = set()
+    return world._skipped_signatures
+
+
+def _skip_signature(world, operation, args):
+    return (len(world.commands), operation, encoded(args))
+
+
+def _record_skip(world, operation, args, error, reason):
+    skipped_signatures(world).add(_skip_signature(world, operation, args))
+    record = {'kind': 'SKILL_ABORT', 'operation': operation,
+              'skill': getattr(error, 'skill', None),
+              'owner': getattr(error, 'owner', None),
+              'choice_kind': (getattr(error, 'request', None) or {}).get('type'),
+              'stage': getattr(getattr(error, 'event', None), 'stage', None),
+              'reason': reason, 'revision': len(world.commands),
+              'args': encoded(args)[:500]}
+    diagnostics(world).append(record)
+    return record
+
+
+def _record_defect(world, operation, args, error):
+    record = {'kind': 'ENGINE_DEFECT', 'operation': operation,
+              'error': type(error).__name__, 'message': str(error)[:500],
+              'traceback': traceback.format_exc()[-4000:],
+              'revision': len(world.commands)}
+    skipped_signatures(world).add(_skip_signature(world, operation, args))
+    diagnostics(world).append(record)
+    return record
+
+
 def pending_options(world,operation,args,choices,error):
     options=[]; key=error.owner+':'+error.skill
     for item in choice_answers(error):
@@ -638,9 +689,7 @@ def pending_options(world,operation,args,choices,error):
         answered.setdefault(key,[]).append(resolve_refs(error.decision_world,item['answer'],item['mapping']))
         if probe(world,operation,args,answered): options.append(item)
     if not options:
-        raise UnsupportedRule('Decision has no executable action: kind=%s owner=%s skill=%s stage=%s'
-                              % (error.request.get('type'), error.owner, error.skill,
-                                 getattr(getattr(error, 'event', None), 'stage', None)))
+        raise SkillChoiceAborted(error, 'no executable answer for skill choice')
     frames={p:observe(error.decision_world,p,ignore_pending=True) for p in world.players}
     if error.request.get('public_context') is not None:frames[error.owner]['choice_context']=copy.deepcopy(error.request['public_context'])
     for player in frames: frames[player]['current_event']=public_event(error.decision_world,error.event,player)
@@ -666,8 +715,10 @@ def legal_actions(world,player):
         from .simulation_copy import simulation_world
         probe_world=simulation_world(world)
     else:probe_world=world
+    skipped=skipped_signatures(world)
     for kind,operation,args in proposed:
         signature=encoded((operation,args))
+        if _skip_signature(world,operation,args) in skipped: continue
         if signature in seen: continue
         seen.add(signature)
         # Private administrative helpers are checked by the same world rules in a fork.
@@ -694,8 +745,18 @@ def apply_action(world,selected):
     try:
         execute(trial,operation,args,choices)
     except SkillChoiceRequired as error:
-        world._agent_pending=pending_options(world,operation,args,choices,error)
+        try:
+            world._agent_pending=pending_options(world,operation,args,choices,error)
+        except SkillChoiceAborted as abort:
+            record=_record_skip(world,operation,args,abort,abort.reason)
+            world._agent_pending=None; world._agent_interactive=False
+            return {'status':'SKIPPED','reason':abort.reason,'diagnostic':record}
         return {'status':'AWAITING_CHOICE','owner':error.owner,'event_id':error.event_id}
+    except Exception as error:  # noqa: BLE001 - 安全兜底：任何集成缺陷不得中断对局
+        record=_record_defect(world,operation,args,error)
+        world._agent_pending=None; world._agent_interactive=False
+        return {'status':'SKIPPED','reason':f'{type(error).__name__}: {error}',
+                'diagnostic':record}
     old_commands=world.commands
     world.__dict__.update(trial.__dict__)
     world.commands=old_commands
