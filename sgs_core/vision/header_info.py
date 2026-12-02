@@ -12,7 +12,7 @@ import time
 
 import cv2
 
-DECK_REGION = (40, 40, 240, 112)
+DECK_REGION = (94, 64, 184, 100)
 SCALE = 3.0
 _CACHE = {'at': 0.0, 'value': None}
 

@@ -128,9 +128,10 @@ def _resolve_frame_capture(policy, sequence, recording=False):
     if policy == 'off':
         return None
     if policy == 'all':
-        return 'manual'
+        # 连续帧保存也降为每 5 帧一张：PNG 编码+写盘每帧要 20~40ms。
+        return 'manual' if sequence % 5 == 1 else None
     if policy == 'match':
-        return 'manual' if recording else None
+        return 'manual' if (recording and sequence % 5 == 1) else None
     sequence = int(sequence or 0)
     if sequence == 1 or sequence % PERIODIC_FRAME_INTERVAL == 0:
         return 'window'
@@ -484,7 +485,8 @@ class LiveRunner:
                 self._verify_effect(packet)
                 if packet['sequence'] % 5 == 0:
                     self._write_latest(packet)
-                self._write_heartbeat(packet)
+                if packet['sequence'] % 3 == 0 or self._last_stage == stage:
+                    self._write_heartbeat(packet)
                 self._maybe_click(packet)
                 self._consecutive_errors = 0
             except WindowCaptureError as error:

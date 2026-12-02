@@ -60,13 +60,18 @@ def ensure_size(win):
     return win
 
 
-def _detached(cmd):
+def _detached(cmd, env=None):
     flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(
         subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
     out = (ROOT / "临时文件" / "supervisor_child_out.txt").open("a", encoding="utf-8")
     err = (ROOT / "临时文件" / "supervisor_child_err.txt").open("a", encoding="utf-8")
+    run_env = None
+    if env:
+        import os as _os
+        run_env = dict(_os.environ)
+        run_env.update(env)
     return subprocess.Popen(cmd, cwd=str(ROOT), stdout=out, stderr=err,
-                            creationflags=flags)
+                            creationflags=flags, env=run_env)
 
 
 def _kill(proc):
@@ -133,7 +138,8 @@ def start_shadow(session):
     return _detached([sys.executable, "-X", "utf8", r"ltk引擎\shadow_match.py",
                       "--live", str(session), "--from-start",
                       "--max-seconds", "3600", "--hold-seconds", "0.2",
-                      "--out-dir", str(session)])
+                      "--out-dir", str(session)],
+                     env={"SGS_ALGORITHM": "1"})
 
 
 def _kill_node_engine():

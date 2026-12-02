@@ -30,6 +30,11 @@ def _engine():
     return _ENGINE
 
 
+def preload():
+    """提前加载 RapidOCR 引擎，避免首帧卡 1~2 秒。"""
+    return _engine() is not None
+
+
 def available() -> bool:
     return _engine() is not None
 

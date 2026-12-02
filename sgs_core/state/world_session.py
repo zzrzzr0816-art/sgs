@@ -17,7 +17,7 @@ Decisions are taken only from ``GameWorld.legal_actions``; the screen never
 supplies a "suggested action" that could be illegal.
 """
 from __future__ import annotations
-
+import os
 from collections import Counter
 from collections.abc import Mapping
 import json
@@ -145,6 +145,8 @@ class WorldSession:
         self._engine_phase_actor = None
         self._engine_phase_turn = None
         self.ignored_gaps = []
+        self._algorithm_agent = None
+        self._rebuilt_generals_key = None
         self._deck_offset = None
         self._last_deck_issue = None
         self._draw_offset_cards = []
@@ -537,6 +539,19 @@ class WorldSession:
             self.own_seat_number = own_seat
         if seat_numbers:
             self.apply_seat_numbers(seat_numbers)
+        # 主位可能是 1~4 任一“N号位”：世界玩家 id 与座位号同构（P{N}），
+        # 拿到座位号后必须把 own_seat 从默认 P3 校正过来，否则手牌/回合/
+        # 身份都会挂到错的世界玩家上（4号位主位时整局 WAITING_TURN）。
+        if (self.own_seat_number in (1, 2, 3, 4)
+                and self.own_seat != f'P{self.own_seat_number}'):
+            self.own_seat = f'P{self.own_seat_number}'
+            self.cycle = None
+            self.seen_order = []
+            self.world = None
+            self.seat_map = {}
+            self.signature = None
+            self._decision = None
+            self._decision_key = None
         self.unresolved = []
         self.mismatches = []
         self.retained = []
@@ -596,6 +611,29 @@ class WorldSession:
 
         self._align(snapshot, flow)
         self._reconcile(snapshot)
+        # 开局身份识别可能先错后对（例如把 SELF 的武将错配给另一座）。
+        # GameWorld 的武将是构建时固定的；只有“纯武将错配”时用当前确认的
+        # 身份重建世界（其它字段仍按画面事实重新对齐），避免整局卡 DESYNC。
+        general_mismatch = [row for row in self.mismatches
+                            if str(row.get('field')).endswith('.general')]
+        other_mismatch = [row for row in self.mismatches
+                          if not str(row.get('field')).endswith('.general')]
+        if general_mismatch and not other_mismatch:
+            key = tuple(sorted((seat, str(template))
+                               for seat, template in self.generals.items()))
+            if key != getattr(self, '_rebuilt_generals_key', None):
+                self._rebuilt_generals_key = key
+                self.world = None
+                self.seat_map = {}
+                self.signature = None
+                self._decision = None
+                self._decision_key = None
+                self._deck_offset = None
+                self._last_deck_issue = None
+                self.mismatches = []
+                if self._ensure_world():
+                    self._align(snapshot, flow)
+                    self._reconcile(snapshot)
         contradictions = [row for row in
                           (getattr(snapshot, 'card_constraints', None) or ())
                           if isinstance(row, dict)
@@ -1444,6 +1482,37 @@ class WorldSession:
                 hp.append((seat, value))
         return faces, tuple(hp)
 
+    def _choose_action(self, actor):
+        """选动作：默认 RealtimeSearch；SGS_ALGORITHM=1 时走 算法包.suggest 同源策略。
+
+        算法包只做决策、不改世界，返回值一定来自 GameWorld.legal_actions；
+        它内部再委托 决策引擎.play_policy 评分并做合法性回退。
+        """
+        actions = list(self.world.legal_actions(actor) or ())
+        if not actions:
+            raise ValueError('empty_legal_actions')
+        if os.environ.get('SGS_ALGORITHM') == '1':
+            agent = getattr(self, '_algorithm_agent', None)
+            if agent is None:
+                from 算法包 import build
+                agent = build(budget_ms=4000, record=False)
+                self._algorithm_agent = agent
+            action, report = agent.choose(self.world, actor, actions)
+            info = {
+                'source': 'ALGORITHM_PACKAGE',
+                'policy': report.get('policy'),
+                'base_source': report.get('source'),
+                'elapsed_ms': report.get('elapsed_ms'),
+                'fallback': bool(report.get('fallback')),
+                'chosen_type': report.get('chosen_type'),
+                'base': report.get('base'),
+            }
+            return action, {'candidate_count': report.get('candidate_count')
+                            or len(actions)}, info
+        from 决策引擎.realtime_search import RealtimeSearch
+        action, report = RealtimeSearch().choose(self.world, actor)
+        return action, report, {'source': 'REALTIME_SEARCH'}
+
     def decide(self, *, hand_complete=True, constraints=None):
         constraints = constraints if constraints is not None else self.constraints
         if self.identity_unresolved or self.status == 'IDENTITY_UNRESOLVED':
@@ -1530,8 +1599,7 @@ class WorldSession:
         if self._decision_key == key and self._decision is not None:
             return self._decision
         try:
-            from 决策引擎.realtime_search import RealtimeSearch
-            action, report = RealtimeSearch().choose(self.world, actor)
+            action, report, decision_info = self._choose_action(actor)
         except ValueError as error:
             result = {'status': 'NO_ACTION', 'revision': self.revision,
                       'reason': f'正式世界没有可用合法动作：{error}'}
@@ -1544,6 +1612,8 @@ class WorldSession:
                       'canonical_action': action, 'action_label': label,
                       'candidate_count': report['candidate_count'],
                       'source': 'GAME_WORLD_LEGAL_ACTIONS',
+                      'decision_source': decision_info.get('source'),
+                      'algorithm': decision_info,
                       'unknown_aspects': list(self.unknown_aspects),
                       'reason': '正式世界已给出合法动作，等待界面动作映射'}
         self._decision, self._decision_key = result, key

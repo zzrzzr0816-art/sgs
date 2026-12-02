@@ -748,10 +748,11 @@ def recognize_card_name_ocr(image, card):
         if crop.size == 0:
             return None
         texts = []
-        variants = [crop, cv2.rotate(crop, cv2.ROTATE_90_CLOCKWISE),
-                    cv2.rotate(crop, cv2.ROTATE_90_COUNTERCLOCKWISE)]
+        # 只跑两个方向、3x 放大：4 个方向 4x 放大单张要 2~3 秒，
+        # 会拖慢手牌补全（实机手牌是竖排，正立+顺时针即可覆盖）。
+        variants = [crop, cv2.rotate(crop, cv2.ROTATE_90_CLOCKWISE)]
         for sample in variants:
-            big = cv2.resize(sample, None, fx=4.0, fy=4.0,
+            big = cv2.resize(sample, None, fx=3.0, fy=3.0,
                              interpolation=cv2.INTER_CUBIC)
             for row in read_texts(big):
                 texts.append((str(row.get('text') or ''),

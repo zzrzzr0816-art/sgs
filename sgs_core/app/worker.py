@@ -453,6 +453,123 @@ class ScreenWorker:
             reason=(frame.get('world_session') or {}).get('reason') or '')
         frame['binding_audit'] = self.binding_audit.snapshot()
 
+    def _ocr_prompt_async(self, image, gray, regions):
+        """提示/按钮区域 OCR 放后台线程：这些区域每帧同步读要 200~500ms。
+
+        返回上一次完成的识别结果（最多滞后 1~2 帧）；首次先同步读一次做引导。
+        """
+        import threading
+        state = getattr(self, '_prompt_ocr_state', None)
+        if state is None:
+            state = {'thread': None, 'result': {}, 'at': 0.0}
+            self._prompt_ocr_state = state
+        thread = state.get('thread')
+        fresh = time.monotonic() - float(state.get('at') or 0.0)
+        if thread is not None and thread.is_alive():
+            return dict(state.get('result') or {})
+        if state.get('result') and fresh < 0.20:
+            return dict(state['result'])
+        if not state.get('result'):
+            # 引导帧：同步一次，保证第一帧就有提示
+            result = self._ocr_texts(image, gray, regions)
+            state['result'] = dict(result)
+            state['at'] = time.monotonic()
+            return result
+        img = image.copy()
+        gr = gray.copy()
+        regs = dict(regions)
+
+        def run():
+            try:
+                state['result'] = dict(self._ocr_texts(img, gr, regs))
+                state['at'] = time.monotonic()
+            except Exception:
+                pass
+
+        thread = threading.Thread(target=run, daemon=True)
+        state['thread'] = thread
+        thread.start()
+        return dict(state['result'])
+
+    def _deck_count_async(self, image):
+        """后台线程读牌堆数字：单次 OCR 约 0.2~0.6s，不能阻塞帧循环。"""
+        state = getattr(self, '_deck_ocr_state', None)
+        if state is None:
+            state = {'thread': None, 'result': None, 'started_at': 0.0}
+            self._deck_ocr_state = state
+        thread = state.get('thread')
+        if thread is not None and thread.is_alive():
+            return state.get('result')
+        if time.monotonic() - float(state.get('started_at') or 0.0) < 1.5:
+            return state.get('result')
+        state['started_at'] = time.monotonic()
+        snapshot = image.copy()
+
+        def run():
+            try:
+                from sgs_core.vision.header_info import read_deck_count
+                state['result'] = read_deck_count(snapshot, cache_seconds=0)
+            except Exception:
+                state['result'] = state.get('result')
+
+        thread = threading.Thread(target=run, daemon=True)
+        state['thread'] = thread
+        thread.start()
+        return state.get('result')
+
+    def _hand_ocr_async(self, image, cards):
+        """手牌牌名 OCR 兜底（后台线程、每帧最多补一张）。
+
+        模板/时序投票失败的单张牌逐个异步识别；结果在后续帧应用，
+        避免单张 0.5~2s 的 OCR 把帧率拖到 1fps。
+        """
+        state = getattr(self, '_hand_ocr_state', None)
+        if state is None:
+            state = {'thread': None, 'result': {}, 'attempted': {}}
+            self._hand_ocr_state = state
+        # 应用已完成的结果
+        for slot, name in list(state['result'].items()):
+            for card in cards:
+                key = (int(card.get('left') or 0) // 3,
+                       int(card.get('top') or 0) // 6)
+                if key == slot and card.get('status') != 'RECOGNIZED':
+                    card.update({'name': name, 'status': 'RECOGNIZED',
+                                 'identity_status': 'NAME_OCR',
+                                 'name_source': 'CARD_NAME_OCR'})
+            state['result'].pop(slot, None)
+        thread = state.get('thread')
+        if thread is not None and thread.is_alive():
+            return
+        now = time.monotonic()
+        target = None
+        for card in cards:
+            if card.get('status') == 'RECOGNIZED':
+                continue
+            key = (int(card.get('left') or 0) // 3,
+                   int(card.get('top') or 0) // 6)
+            last = float(state['attempted'].get(key) or 0.0)
+            if now - last < 1.5:
+                continue
+            state['attempted'][key] = now
+            target = (key, dict(card))
+            break
+        if target is None:
+            return
+        snapshot = image.copy()
+
+        def run():
+            try:
+                from sgs_core.common.cards import recognize_card_name_ocr
+                name = recognize_card_name_ocr(snapshot, target[1])
+            except Exception:
+                name = None
+            if name:
+                state['result'][target[0]] = name
+
+        thread = threading.Thread(target=run, daemon=True)
+        state['thread'] = thread
+        thread.start()
+
     def _portrait_name_ocr_async(self, image, roles):
         """对手竖排名牌 OCR 兜底（后台线程，避免拖慢帧循环）。
 
@@ -677,6 +794,12 @@ class ScreenWorker:
                                 'started_at': 0.0}
         self._harvested_templates = set()
         self._portrait_ocr_state = None
+        self._deck_ocr_state = {'thread': None, 'result': None,
+                                'started_at': 0.0}
+        self._hand_ocr_state = {'thread': None, 'result': {},
+                                'attempted': {}}
+        self._prompt_ocr_state = {'thread': None, 'result': {},
+                                  'at': 0.0}
 
     def _maybe_reset_new_match(self, frame):
         """人机连续多局：画面上≥3个座位武将已确认且与已建世界武将全不相同 → 视为新对局。"""
@@ -998,6 +1121,11 @@ class ScreenWorker:
                 except Exception:
                     pass
             cards=read_hand(image,PROFILE,expected_count=badge)
+            # 房间/大厅底部的大按钮有时会被模板匹配成“宽 80+ 的牌”：
+            # 手牌实际宽度约 28~60px、行高在 661 以下；不合几何的先丢弃。
+            cards=[card for card in cards
+                   if 28 <= int(card.get('visible_width') or 0) <= 62
+                   and int(card.get('top') or 0) >= 661]
             frame['equipped_previews']=[dict(card,zone='EQUIPPED_PREVIEW') for card in cards
                                        if is_equipped_preview(gray,card)]
             preview_positions={card['left'] for card in frame['equipped_previews']}
@@ -1030,18 +1158,11 @@ class ScreenWorker:
                                  'status': 'RECOGNIZED',
                                  'identity_status': 'TEMPORAL_VOTE',
                                  'temporal_vote': count})
-            # 模板/时序投票都失败的单张手牌：用 RapidOCR 读牌名兜底（唯一匹配才采信）。
-            for card in cards:
-                if card.get('status') == 'RECOGNIZED':
-                    continue
-                try:
-                    ocr_name = recognize_card_name_ocr(image, card)
-                except Exception:
-                    ocr_name = None
-                if ocr_name:
-                    card.update({'name': ocr_name, 'status': 'RECOGNIZED',
-                                 'identity_status': 'NAME_OCR',
-                                 'name_source': 'CARD_NAME_OCR'})
+            # 模板/时序投票都失败的单张手牌：后台 OCR 兜底（每帧最多一张）。
+            try:
+                self._hand_ocr_async(image, cards)
+            except Exception:
+                pass
             if cards:
                 combat=True;frame['hand']=cards
                 recognized = sum(1 for card in cards if card.get('status') == 'RECOGNIZED')
@@ -1125,22 +1246,40 @@ class ScreenWorker:
                     frame['hand_disabled_count'] = sum(
                         1 for card in cards if card.get('playable') is False)
         if combat and frame['stage']!='MULLIGAN':
-            regions={key:value for key,value in INTERFACE_REGIONS.items() if key!='own_seat'}
-            if (frame['stage'] in ('UNKNOWN','DEAD_SPECTATING','SELECT_TARGET',
-                                   'SELECT_CARD','PROMPT_PANEL','SKILL_PROMPT')
-                    or not frame['controls']):
-                # 战斗中不再反复读选将/大厅提示区，减少 OCR 区域数
-                skip_keys = set()
-                if frame['stage'] not in ('UNKNOWN', 'DEAD_SPECTATING'):
-                    skip_keys = {'general_hint', 'general_hint2'}
+            prompt_like = (
+                frame['stage'] in ('UNKNOWN', 'DEAD_SPECTATING', 'PLAY',
+                                   'SELECT_TARGET', 'SELECT_CARD',
+                                   'PROMPT_PANEL', 'SKILL_PROMPT',
+                                   'DISCARD_SELECTION')
+                or not frame['controls'])
+            if prompt_like and (frame['hand'] or frame['stage'] != 'UNKNOWN'):
+                # 战斗中的提示/响应窗口只需要读提示与按钮附近区域；
+                # 之前每帧读 20+ 个区域会把帧率压到 ~1fps。
+                interface_keys = ('prompt', 'left_button', 'right_button')
+                extra_keys = ('center_prompt', 'play_prompt',
+                              'play_left_button', 'play_right_button',
+                              'play_left_button_dark', 'play_right_button_dark',
+                              'death_prompt')
+                regions = {key: value for key, value in INTERFACE_REGIONS.items()
+                           if key in interface_keys}
                 regions.update({key: value for key, value in EXTRA_REGIONS.items()
-                                if key not in skip_keys})
+                                if key in extra_keys})
+            elif prompt_like:
+                regions={key:value for key,value in INTERFACE_REGIONS.items() if key!='own_seat'}
+                regions.update(EXTRA_REGIONS)
             else:
+                regions={key:value for key,value in INTERFACE_REGIONS.items() if key!='own_seat'}
                 regions['play_prompt']=EXTRA_REGIONS['play_prompt']
                 # 出牌/结束按钮是灰字，white_text 过滤会读不到；用灰度区域补读
                 regions['play_left_button']=EXTRA_REGIONS['play_left_button']
                 regions['play_right_button']=EXTRA_REGIONS['play_right_button']
-            texts=self._ocr_texts(image,gray,regions);frame['ocr']=texts;frame['prompt']=texts.get('prompt','')
+            if (os.environ.get('SGS_ASYNC_PROMPT') == '1'
+                    and frame['stage'] not in ('MULLIGAN',)):
+                texts=self._ocr_prompt_async(image,gray,regions)
+            else:
+                texts=self._ocr_texts(image,gray,regions)
+            frame['ocr']=texts;frame['prompt']=texts.get('prompt','')
+            frame['_ocr_fresh']=True
             # 提示文字读不到时，用 RapidOCR 只读“提示/对话框区域”（同步、小图，耗时可接受），
             # 这样“是否发动X/请打出X/展示一张”等关键提示不会因为本机 OCR 失败而 WAIT。
             if (os.environ.get('SGS_RAPID_PROMPT') == '1'
@@ -1251,13 +1390,14 @@ class ScreenWorker:
                                'SELECT_CARD','PROMPT_PANEL','SKILL_PROMPT',
                                'LOBBY')
                 or not frame['controls']):
-            if frame.get('ocr_combined'):
-                texts=frame['ocr_extra']
+            if frame.get('_ocr_fresh'):
+                texts=frame.get('ocr') or {}
             else:
                 if not frame.get('hand') and not frame.get('controls'):
                     # 大厅/结算等非战斗帧：只读必要区域，避免动画背景让 OCR 缓存
                     # 全部失效（每帧 3–6 秒延迟会导致点击被判过期）。
-                    minimal=('lobby_bar','room_start_btn','return_room_btn','play_prompt','mode_list','mode_list_bottom','room_title')
+                    minimal=('lobby_bar','room_start_btn','return_room_btn','play_prompt',
+                             'mode_list','mode_list_bottom','room_title','room_list')
                     regions={key:EXTRA_REGIONS[key] for key in minimal if key in EXTRA_REGIONS}
                     regions['prompt']=INTERFACE_REGIONS['prompt']
                 else:
@@ -1328,7 +1468,9 @@ class ScreenWorker:
                     if not any(c.get('id')=='leave_room' for c in frame['controls']):
                         frame['controls'].append({'id':'leave_room','label_zh':'返回模式选择',
                                                   'center':[20,62],'source':'ROOM_BACK_GUESS'})
-                required=4 if '2V2' in title else 5
+                # 只支持 2V2：未读到明确 5 人/八人标题时按 4 人房处理。
+                required = 5 if any(word in title for word in
+                                    ('五人', '八人', '身份', '军争')) else 4
                 # 就位人数 = “准备”字样数量 + 房主/自己（OCR 可能把 已/准 读成 己/淮）
                 filled=len(re.findall(r'[备俻]', room_list))
                 if re.search(r'房主|自己', room_list):
@@ -1926,8 +2068,8 @@ class ScreenWorker:
                 frame['target_hints']=[]
                 frame['target_hints_error']=f'{type(error).__name__}: {error}'
             try:
-                # 金色小数字用 RapidOCR 读（3x 放大），1.5s 缓存。
-                frame['deck_count']=read_deck_count(image)
+                # 金色小数字用 RapidOCR 读；后台线程 + 1.5s 节流，不阻塞帧循环。
+                frame['deck_count']=self._deck_count_async(image)
             except Exception:
                 frame['deck_count']=None
             # 操作窗口：引擎当前在等什么输入（选牌/响应/技能支付/目标/按钮）。
@@ -2298,4 +2440,11 @@ def main():
             print(json.dumps(result),flush=True)
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    os.environ.setdefault('SGS_ASYNC_PROMPT', '1')
+    try:
+        from sgs_core.vision.rapid_text import preload as preload_rapid
+        preload_rapid()
+    except Exception:
+        pass
+    main()
