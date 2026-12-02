@@ -49,6 +49,16 @@ CARD_ZONE = (95, 300, 340, 560)      # x1,y1,x2,y2（牌飞向目标前停在中
 PORTRAIT_ZONES = ((140, 60, 300, 290), (0, 260, 145, 490),
                   (290, 260, 431, 490), (290, 540, 431, 788))
 
+# 颜色无关的指向线检测：指向线在不同牌/皮下有红、粉、金、青、白等多种颜色，
+# 不能用色相作为特征。只利用“细长 + 亮/饱和高于周围”的通用属性：
+# TopHat 形态学提取比局部背景更亮/更饱和的细结构，再做直线拟合与端点布局过滤。
+AGNOSTIC_TOPHAT_GRAY = 14
+AGNOSTIC_TOPHAT_SAT = 28
+AGNOSTIC_MIN_LENGTH = 90.0
+AGNOSTIC_MAX_RESIDUAL = 8.0
+AGNOSTIC_MAX_THICKNESS = 12.0
+AGNOSTIC_MAX_GAP = 16
+
 # 头像描边（目标环）检测：四个座位头像的固定矩形（431x788 布局）。
 PORTRAIT_BOXES = {
     'TOP': (150, 70, 285, 285),
@@ -243,6 +253,8 @@ def _merge_lines(lines):
             if all(_dist(a, b) <= 12 for a, b in ends) or \
                     all(_dist(a, b) <= 12 for a, b in reverse):
                 duplicate = True
+                if line.get('agnostic'):
+                    kept['agnostic'] = True
                 break
         if not duplicate:
             merged.append(line)
@@ -257,6 +269,84 @@ def _confidence(line, *, max_residual):
     if line.get('hough'):
         score -= 0.05
     return round(max(0.0, min(1.0, score)), 3)
+
+
+def _agnostic_mask(image):
+    """颜色无关的“细亮/细饱和”结构掩膜：指向线不依赖色相。
+
+    TopHat 只保留比局部背景更亮（灰度）或更饱和（饱和度）的细结构；
+    灰蓝色底板、头像渐变、牌面大块色面都会被抑制。该掩膜同时覆盖
+    红/粉/金/青/白等任何颜色的指向线，供直线拟合使用。
+    """
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+    kernel = np.ones((5, 5), np.uint8)
+    gray_hat = cv2.morphologyEx(gray, cv2.MORPH_TOPHAT, kernel)
+    sat_hat = cv2.morphologyEx(hsv[:, :, 1], cv2.MORPH_TOPHAT, kernel)
+    mask = ((gray_hat >= AGNOSTIC_TOPHAT_GRAY)
+            | (sat_hat >= AGNOSTIC_TOPHAT_SAT)).astype(np.uint8) * 255
+    return cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+
+
+def _agnostic_contrast_ok(image, line, *, min_ratio=0.55,
+                          min_gray_delta=16, min_sat_delta=22):
+    """颜色无关对比度：线芯比两侧“更亮”或“更饱和”都算画上去的线。
+
+    仅靠灰度会把深色/同亮度的彩色指向线漏掉（例如深红、深紫、亮青），
+    所以这里同时比较饱和度差。不使用色相，颜色种类不影响判定。
+    """
+    if image is None or image.ndim != 3:
+        return True
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY).astype(int)
+    sat = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)[:, :, 1].astype(int)
+    x1, y1 = line['from']
+    x2, y2 = line['to']
+    length = max(1.0, _dist(line['from'], line['to']))
+    nx, ny = -(y2 - y1) / length, (x2 - x1) / length
+    height, width = gray.shape
+    hits = 0
+    samples = 18
+    for index in range(samples):
+        t = 0.12 + 0.76 * index / max(1, samples - 1)
+        x = int(round(x1 + (x2 - x1) * t))
+        y = int(round(y1 + (y2 - y1) * t))
+        gray_profile, sat_profile = [], []
+        for offset in (-4, -2, 0, 2, 4):
+            sx = int(round(x + nx * offset))
+            sy = int(round(y + ny * offset))
+            if 0 <= sx < width and 0 <= sy < height:
+                gray_profile.append(gray[sy, sx])
+                sat_profile.append(sat[sy, sx])
+        if len(gray_profile) < 5:
+            continue
+        gray_center = max(gray_profile[1:4])
+        gray_sides = (gray_profile[0] + gray_profile[-1]) / 2
+        sat_center = max(sat_profile[1:4])
+        sat_sides = (sat_profile[0] + sat_profile[-1]) / 2
+        if (gray_center - gray_sides >= min_gray_delta
+                or sat_center - sat_sides >= min_sat_delta):
+            hits += 1
+    return hits / samples >= min_ratio
+
+
+def _agnostic_lines(image):
+    """颜色无关路径：掩膜 → 连通域/霍夫直线 → 端点布局 + 对比度过滤。"""
+    mask = _agnostic_mask(image)
+    if int(mask.sum()) // 255 < MIN_AREA:
+        return []
+    lines = []
+    lines.extend(_component_lines(mask, min_diagonal=AGNOSTIC_MIN_LENGTH,
+                                  max_residual=AGNOSTIC_MAX_RESIDUAL,
+                                  max_thickness=AGNOSTIC_MAX_THICKNESS))
+    lines.extend(_hough_lines(mask, min_length=AGNOSTIC_MIN_LENGTH,
+                              max_residual=AGNOSTIC_MAX_RESIDUAL))
+    lines = _merge_lines(lines)
+    kept = [line for line in lines
+            if _endpoint_layout_ok(line)
+            and _agnostic_contrast_ok(image, line)]
+    for line in kept:
+        line['agnostic'] = True
+    return kept
 
 
 def read_target_lines(image, *, include_rings=True):
@@ -286,8 +376,17 @@ def read_target_signals(image, *, include_rings=True):
                                   max_residual=GOLD_MAX_RESIDUAL))
     lines.extend(_hough_lines(gold, min_length=GOLD_MIN_DIAGONAL,
                               max_residual=GOLD_MAX_RESIDUAL))
-    lines = _merge_lines(lines)
-    lines = [line for line in lines if _keep_line(image, line)]
+    color_lines = _merge_lines(lines)
+    color_lines = [line for line in color_lines if _keep_line(image, line)]
+    # 颜色无关路径：覆盖红/粉/金以外的所有指向线颜色。单独过滤后再合并，
+    # 避免与颜色路径的重复线段合并时丢失“颜色无关”标记。
+    lines = _merge_lines(color_lines + _agnostic_lines(image))
+    lines = [line for line in lines
+             if (_agnostic_contrast_ok(image, line) if line.get('agnostic')
+                 else _keep_line(image, line))]
+    lines = [line for line in lines
+             if (_agnostic_contrast_ok(image, line) if line.get('agnostic')
+                 else _keep_line(image, line))]
     for line in lines:
         line['kind'] = 'LINE'
         line['confidence'] = _confidence(line, max_residual=MAX_RESIDUAL)
