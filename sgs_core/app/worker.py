@@ -1775,6 +1775,9 @@ class ScreenWorker:
             except Exception as error:
                 frame['target_hints']=[]
                 frame['target_hints_error']=f'{type(error).__name__}: {error}'
+            # 牌堆余量为金色小数字，系统 OCR 读数不稳定；在数字模板
+            # 匹配完成前不接入对账（避免把误读当事实）。
+            frame['deck_count']=None
             # 操作窗口：引擎当前在等什么输入（选牌/响应/技能支付/目标/按钮）。
             # 纯函数、只读已确认字段；无证据时 kind=NONE，不猜。
             try:
@@ -1983,6 +1986,18 @@ class ScreenWorker:
             self._update_canonical(frame)
         except Exception as error:
             frame['canonical_error'] = f'{type(error).__name__}: {error}'
+        try:
+            world = self.world_session.world
+            if world is not None:
+                zones = {}
+                for zone_name, key in (('DRAW_PILE', ('DRAW_PILE', None, None)),
+                                       ('DISCARD_PILE', ('DISCARD_PILE', None, None))):
+                    pool = getattr(world, 'zones', {}).get(key)
+                    if pool is not None:
+                        zones[zone_name] = len(pool)
+                frame['world_zone_counts'] = zones
+        except Exception as error:
+            frame['world_zone_counts_error'] = f'{type(error).__name__}: {error}'
         try:
             frame['observations'] = self.world_session.observe_frame(frame)
         except Exception as error:

@@ -273,6 +273,42 @@ class WorldSession:
             elif count < tracked:
                 ledger.consume(seat, 'HAND', tracked - count,
                                note='hand_count decreased')
+        # 手牌数量对账：公开的手牌张数（屏幕）↔ 引擎手牌区数量。
+        world = self.world
+        if world is not None:
+            for role, row in board.items():
+                if not isinstance(row, Mapping):
+                    continue
+                world_player = self.seat_map.get(role)
+                seat = self._seat_number_of_world_player(world_player)
+                count = row.get('hand_count')
+                if seat is None or count is None or world_player is None:
+                    continue
+                try:
+                    engine_count = len(world.cards_in(world_player, '手牌'))
+                except Exception:
+                    continue
+                ledger.reconcile_zone(
+                    f'HAND{seat}', engine_count=engine_count,
+                    screen_count=int(count),
+                    evidence={'source': EVIDENCE_ZONE_COUNT,
+                              'role': role, 'seat': seat})
+            if frame.get('hand_complete'):
+                own_player = self.seat_map.get('SELF')
+                if own_player is not None:
+                    try:
+                        engine_own = len(world.cards_in(own_player, '手牌'))
+                    except Exception:
+                        engine_own = None
+                    screen_own = len([card for card in frame.get('hand') or ()
+                                      if isinstance(card, Mapping)
+                                      and card.get('name')])
+                    if engine_own is not None:
+                        ledger.reconcile_zone(
+                            'HAND_SELF', engine_count=engine_own,
+                            screen_count=screen_own,
+                            evidence={'source': EVIDENCE_ZONE_COUNT,
+                                      'role': 'SELF'})
         # 数量对账：屏幕数量 → 引擎区域数量。
         world = self.world
         zone_counts = frame.get('zone_counts')

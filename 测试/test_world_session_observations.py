@@ -89,3 +89,25 @@ def test_report_exposes_observation_summary():
     summary = report['observations']
     assert summary['facts'] >= 2
     assert summary['unknown_hand_cards'] == 9
+
+
+class _FakeWorld:
+    def __init__(self, counts):
+        self.counts = counts
+        self.zones = {}
+
+    def cards_in(self, pid, zone):
+        return list(range(self.counts.get(pid, 0)))
+
+
+def test_hand_counts_reconcile_against_engine_hands():
+    session = _session()
+    session.world = _FakeWorld({'P1': 1, 'P2': 3, 'P3': 4, 'P4': 5})
+    frame = _frame(hand=[{'name': '杀'}, {'name': '闪'}, {'name': '桃'}],
+                   hand_complete=True)
+    session.observe_frame(frame)
+    issues = {issue['zone']: issue
+              for issue in session.observations.reconcile_issues}
+    assert issues['HAND1']['delta'] == 1   # LEFT P1: screen 2, engine 1
+    assert issues['HAND4']['delta'] == -2  # TOP P4: screen 3, engine 5
+    assert issues['HAND_SELF']['delta'] == -1  # 屏 3 vs 引擎 4
