@@ -66,7 +66,8 @@ def inject(world, rng):
         return
     kind = rng.choice([
         "damage", "lose_hp", "draw", "recover", "judge", "discard",
-        "equip", "use_card",
+        "equip", "use_card", "strip_equipment", "empty_hand",
+        "low_hp", "add_marks",
     ])
     try:
         if kind == "damage":
@@ -107,6 +108,38 @@ def inject(world, rng):
                 targets = [rng.choice(alive)]
                 world.command("use_card", player=pid, uid=rng.choice(hand),
                               targets=targets)
+        elif kind == "strip_equipment":
+            pid = rng.choice(alive)
+            slots = list(world.players[pid].equipment_slots.values())
+            if slots:
+                world.command("move_cards", uids=[rng.choice(slots)],
+                              zone="DISCARD_PILE", owner=None)
+        elif kind == "empty_hand":
+            pid = rng.choice(alive)
+            hand = list(world.cards_in(pid, "手牌"))
+            if hand:
+                world.command("move_cards", uids=hand, zone="DISCARD_PILE",
+                              owner=None)
+        elif kind == "low_hp":
+            pid = rng.choice(alive)
+            if world.players[pid].hp > 1:
+                world.players[pid].hp = 1
+                world.command("draw", player=pid, count=1)
+            else:
+                world.command("lose_hp", target=pid, amount=1,
+                              source=rng.choice(alive))
+        elif kind == "add_marks":
+            pid = rng.choice(alive)
+            marks = ["权", "橘", "拥怀", "忍", "梦", "烈", "魂", "星", "义",
+                     "略", "储", "珠", "奇", "逆", "品", "冕", "博", "奕",
+                     "龙", "虎", "豹", "军", "功", "粮", "州", "贤", "兵",
+                     "乐", "怒", "暴", "道", "势", "威", "望", "名", "残"]
+            name = rng.choice(marks)
+            try:
+                world.players[pid].character.marks[name] = (
+                    world.players[pid].character.marks.get(name, 0) + 3)
+            except Exception:
+                pass
     except Exception:  # noqa: BLE001 - 扰动允许失败
         pass
 

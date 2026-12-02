@@ -585,8 +585,12 @@ def jiaozhao(rt, w, ctx, sid, effect):
             state.pop('name', None)
             state.pop('category', None)
             w.players[owner].character.skill_state[sid] = state
-            _skill_virtual_use(w, owner, sid, name, answer.get('targets') or [],
-                               category=category, subcards=[uid])
+            try:
+                _skill_virtual_use(w, owner, sid, name,
+                                   answer.get('targets') or [],
+                                   category=category, subcards=[uid])
+            except RuleError:
+                return
             return
         state['uid'] = None
         w.players[owner].character.skill_state[sid] = state

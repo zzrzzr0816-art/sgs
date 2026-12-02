@@ -732,8 +732,9 @@ class StandardRuntime:
             elif op=='REDIRECT_TO_CHOSEN_IN_OWNER_RANGE':
                 target=ctx['args'].get('target'); e=ctx['event']
                 if target not in w.players or not w.players[target].alive or target in (ctx['owner'],e.source):
-                    raise RuleError('Invalid redirected slash target')
-                if w.distance(ctx['owner'],target)>w.attack_range(ctx['owner']): raise RuleError('Redirected target outside owner range after cost')
+                    return
+                if w.distance(ctx['owner'],target)>w.attack_range(ctx['owner']):
+                    return
                 e.target=target
             elif op=='REDIRECT_TO_OWNER':
                 e=ctx['event']
