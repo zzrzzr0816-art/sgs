@@ -39,6 +39,8 @@ from sgs_core.common.card_inventory import build as build_card_inventory
 from sgs_core.state.situation import ROLE_PID, PHASE_ZH, SituationLog
 from sgs_core.state.binding_audit import BindingAudit
 from sgs_core.vision.target_line import read_target_lines
+from sgs_core.vision.target_line import read_target_signals
+from sgs_core.vision.target_line_temporal import TemporalTargetLineDetector
 try:  # constraint layer is optional: never let its absence break capture
     from sgs_core.state.world_constraints import evaluate as evaluate_constraints
     from sgs_core.state.world_constraints import compact as compact_constraints
@@ -139,6 +141,8 @@ class ScreenWorker:
         self.public_reader=PublicCardReader() if read_public_cards else None
         self.timeline=MatchTimeline()
         self.binding_audit=BindingAudit()
+        self.target_line_detector=TemporalTargetLineDetector(warmup=4)
+        self._target_detector_stage=None
         self.previous_stage=None
         self.own_seat=None
         self.own_general=None
@@ -1651,9 +1655,24 @@ class ScreenWorker:
             if skills:
                 skills = skills.remap(ROLE_PID)
             try:
-                frame['target_lines']=read_target_lines(image) if public_context else []
+                if public_context:
+                    # 高帧率时序检测：背景差分只保留瞬态指向线，抗 UI 直边；
+                    # 阶段切换时重置背景，避免把整屏变化当成指向线。
+                    stage_key = frame.get('stage')
+                    if self._target_detector_stage != stage_key:
+                        self.target_line_detector.reset()
+                        self._target_detector_stage = stage_key
+                    frame['target_lines'] = self.target_line_detector.detect(image)
+                    try:
+                        frame['target_rings'] = read_target_signals(image)['rings']
+                    except Exception:
+                        frame['target_rings'] = []
+                else:
+                    frame['target_lines'] = []
+                    frame['target_rings'] = []
             except Exception:
-                frame['target_lines']=[]
+                frame['target_lines'] = []
+                frame['target_rings'] = []
             # 指向线 → 目标提示事实（只证明“指向某个座位”，不猜使用者/牌名）。
             try:
                 from sgs_core.state.observations import target_line_observations

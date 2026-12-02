@@ -46,6 +46,7 @@ GOLD_MAX_THICKNESS = 8.0
 # 指向线一端应在“打出的牌”中心区域附近，另一端在头像区；用于排除文字条/
 # 卡框/血条等长直边。
 CARD_ZONE = (95, 300, 340, 560)      # x1,y1,x2,y2（牌飞向目标前停在中央）
+HAND_ZONE = (0, 620, 431, 788)       # 手牌区：指向线也可能从手牌出发
 PORTRAIT_ZONES = ((140, 60, 300, 290), (0, 260, 145, 490),
                   (290, 260, 431, 490), (290, 540, 431, 788))
 
@@ -112,22 +113,33 @@ def _in_zone(point, zone):
 
 
 def _endpoint_layout_ok(line):
-    """指向线的端点布局：一端在“打出的牌”区，另一端在头像区。
+    """指向线的端点布局：一端在头像区，另一端在“打出的牌/手牌”区。
 
     这条约束把卡框、血条、金色横条这类同样细长的 UI 直边排除掉；真实指向线
-    正是从中央的牌连到头像。
+    正是从中央的牌（或手牌）连到头像。两端都落在头像区的线是头像描边/人物
+    轮廓，不是指向线。
     """
     start, end = line['from'], line['to']
-    near = far = None
-    if _in_zone(start, CARD_ZONE) and not _in_zone(end, CARD_ZONE):
-        near, far = start, end
-    elif _in_zone(end, CARD_ZONE) and not _in_zone(start, CARD_ZONE):
-        near, far = end, start
-    elif _in_zone(start, CARD_ZONE) and _in_zone(end, CARD_ZONE):
+
+    def zone_of(point):
+        for index, zone in enumerate(PORTRAIT_ZONES):
+            if _in_zone(point, zone):
+                return ('PORTRAIT', index)
+        if _in_zone(point, CARD_ZONE):
+            return ('CARD', None)
+        if _in_zone(point, HAND_ZONE):
+            return ('HAND', None)
+        return (None, None)
+
+    start_zone, start_index = zone_of(start)
+    end_zone, end_index = zone_of(end)
+    if start_zone == 'PORTRAIT' and end_zone == 'PORTRAIT':
         return False
-    else:
-        return False
-    return any(_in_zone(far, zone) for zone in PORTRAIT_ZONES)
+    if start_zone == 'PORTRAIT':
+        return end_zone in ('CARD', 'HAND')
+    if end_zone == 'PORTRAIT':
+        return start_zone in ('CARD', 'HAND')
+    return False
 
 
 def _contrast_ok(image, line, *, min_ratio=0.55, min_delta=22):

@@ -22,6 +22,7 @@ import cv2
 
 from sgs_core.app.live_capture import WindowCaptureSession, list_windows
 from 屏幕桥接.target_line import read_target_signals
+from sgs_core.vision.target_line_temporal import TemporalTargetLineDetector
 
 PORTRAIT_CENTERS = {
     'TOP': (218, 180), 'LEFT': (70, 380), 'RIGHT': (360, 380),
@@ -44,6 +45,9 @@ def main():
     parser.add_argument('--fps', type=float, default=15.0)
     parser.add_argument('--title', default='三国杀')
     parser.add_argument('--out', default='输出报告/指向线样本')
+    parser.add_argument('--detector', choices=('temporal', 'static'),
+                        default='temporal',
+                        help='temporal=背景差分（默认，抗 UI 直边）；static=单帧')
     args = parser.parse_args()
 
     windows = [w for w in list_windows() if w.title == args.title]
@@ -53,6 +57,8 @@ def main():
     session = WindowCaptureSession.lock(windows[0].hwnd)
     out = ROOT / args.out
     out.mkdir(parents=True, exist_ok=True)
+    detector = (TemporalTargetLineDetector(warmup=4)
+                if args.detector == 'temporal' else None)
     interval = 1.0 / max(1.0, args.fps)
     deadline = time.perf_counter() + args.seconds
     frames = hits = 0
@@ -60,7 +66,11 @@ def main():
         started = time.perf_counter()
         frame = session.capture()
         image = frame.image
-        signals = read_target_signals(image)
+        if detector is not None:
+            lines = detector.detect(image)
+            signals = {'lines': lines, 'rings': []}
+        else:
+            signals = read_target_signals(image)
         frames += 1
         if signals['lines']:
             hits += 1
@@ -75,7 +85,10 @@ def main():
                 label = f"{start_seat[0]}->{end_seat[0]} {line.get('confidence')}"
                 cv2.putText(overlay, label, tuple(line['from']),
                             cv2.FONT_HERSHEY_SIMPLEX, 0.35, (0, 255, 0), 1)
-            cv2.imwrite(str(out / f'frame_{frames:04d}.png'), overlay)
+            target = out / f'frame_{frames:04d}.png'
+            ok, encoded = cv2.imencode('.png', overlay)
+            if ok:
+                encoded.tofile(str(target))
             print(f"[{frames}] 指向线 {len(signals['lines'])} 条 "
                   f"{(signals['lines'][0]['from'], signals['lines'][0]['to'])}")
         sleep = interval - (time.perf_counter() - started)
