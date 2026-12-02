@@ -167,6 +167,7 @@ EXTRA_REGIONS={
     'room_start_btn':{'rect':[100,690,330,740]},
     'lobby_bar':{'rect':[0,535,431,645]},
     'room_list':{'rect':[0,270,431,620]},
-    'mode_list':{'rect':[0,80,431,660]},
+    'mode_list':{'rect':[0,80,431,660],'white_text':True},
+    'mode_list_bottom':{'rect':[0,600,431,788],'white_text':True},
     'room_title':{'rect':[0,155,431,225]},
 }

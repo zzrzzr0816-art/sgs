@@ -1499,7 +1499,7 @@ class UiPilot:
             if not room:
                 # 最后一档：大厅固定布局（实测位置，随版本可能变，仅在 OCR 缺失时用）
                 room = {'id': 'open_friend_room_fixed', 'label_zh': '好友房',
-                        'center': [37, 630], 'source': 'LOBBY_FIXED'}
+                        'center': [52, 597], 'source': 'LOBBY_FIXED'}
             return click(room, '大厅：进入好友房', 'OPEN_ROOM', 'OPEN_ROOM', 1)
         if stage == 'HUMAN_ROOM':
             filled = frame.get('room_slots_filled')
@@ -1507,13 +1507,12 @@ class UiPilot:
             fill = controls.get('fill_room')
             start = controls.get('human_start') or next(
                 (c for c in frame['controls'] if '开始' in c.get('label_zh', '')), None)
-            # 有“开始游戏”按钮就直接开始（房间是否满由游戏判断）；
-            # 没有开始按钮才去一键填满，避免满员房间反复点“一键填满”。
-            if start:
-                return click(start, '房间已就绪，自动开始匹配', 'START_GAME', 'START_GAME', 1)
+            # 空位未满时先“一键填满”，否则“开始游戏”点了也不会开局。
             if fill and isinstance(filled, int) and filled < required:
                 return click(fill, f'房间空位未满（已就位 {filled}/{required}），先一键填满',
                              'FILL_ROOM', 'FILL_ROOM', 1)
+            if start:
+                return click(start, '房间已就绪，自动开始匹配', 'START_GAME', 'START_GAME', 1)
             return _wait('房间已就绪，但未找到开始按钮', ['control:human_start'])
         if stage == 'MATCH_RESULT':
             if 'return_room' in controls:

@@ -1233,7 +1233,8 @@ class ScreenWorker:
                     frame['requested_response']=['桃']
                     frame['rescue']=True
         if (frame['stage'] in ('UNKNOWN','DEAD_SPECTATING','SELECT_TARGET',
-                               'SELECT_CARD','PROMPT_PANEL','SKILL_PROMPT')
+                               'SELECT_CARD','PROMPT_PANEL','SKILL_PROMPT',
+                               'LOBBY')
                 or not frame['controls']):
             if frame.get('ocr_combined'):
                 texts=frame['ocr_extra']
@@ -1241,7 +1242,7 @@ class ScreenWorker:
                 if not frame.get('hand') and not frame.get('controls'):
                     # 大厅/结算等非战斗帧：只读必要区域，避免动画背景让 OCR 缓存
                     # 全部失效（每帧 3–6 秒延迟会导致点击被判过期）。
-                    minimal=('lobby_bar','room_start_btn','return_room_btn','play_prompt','mode_list','room_title')
+                    minimal=('lobby_bar','room_start_btn','return_room_btn','play_prompt','mode_list','mode_list_bottom','room_title')
                     regions={key:EXTRA_REGIONS[key] for key in minimal if key in EXTRA_REGIONS}
                     regions['prompt']=INTERFACE_REGIONS['prompt']
                 else:
@@ -1261,7 +1262,8 @@ class ScreenWorker:
                 frame['stage']='DEAD_SPECTATING';frame['stage_zh']='阵亡观战'
             elif '空空如也' in joined or '返回房间' in joined:
                 frame['stage']='MATCH_RESULT';frame['stage_zh']='对局结算'
-            mode_text=str(texts.get('mode_list') or '')
+            mode_text=' '.join(str(texts.get(key) or '') for key in
+                               ('mode_list','mode_list_bottom'))
             if any(word in mode_text for word in ('自建赛', '八人军争', '五人身份')):
                 frame['stage']='LOBBY_MODE';frame['stage_zh']='好友房模式选择'
                 if not any(c.get('id')=='mode_card_5p' for c in frame['controls']):
@@ -1269,14 +1271,15 @@ class ScreenWorker:
                                               'center':[215,525],'source':'MODE_CARD'})
                 if '2V2' in mode_text and not any(c.get('id')=='mode_card_2v2' for c in frame['controls']):
                     frame['controls'].append({'id':'mode_card_2v2','label_zh':'好友房2V2',
-                                              'center':[215,660],'source':'MODE_CARD'})
+                                              'center':[215,700],'source':'MODE_CARD'})
             lobby_text=str(texts.get('lobby_bar') or '')
-            if ('好友房' in lobby_text and '开始游戏' not in joined
+            room_hint=('好友房' in lobby_text or '好友房' in joined)
+            if (room_hint and '开始游戏' not in joined
                     and frame.get('stage') in ('UNKNOWN', 'HUMAN_ROOM')):
                 frame['stage']='LOBBY';frame['stage_zh']='游戏大厅'
                 if not any(c.get('id')=='open_friend_room' for c in frame['controls']):
                     frame['controls'].append({'id':'open_friend_room','label_zh':'好友房',
-                                              'center':[42,609],'source':'LOCAL_OCR_FALLBACK'})
+                                              'center':[52,597],'source':'LOBBY_TEXT_SCAN'})
             start_text=str(texts.get('room_start_btn') or '')
             death_text=str(texts.get('death_prompt') or '')
             death_screen=('您已阵亡' in death_text or '阵亡后退出游戏' in death_text)
@@ -1504,7 +1507,16 @@ class ScreenWorker:
             frame['draft']=self.draft_cache[1]
         else:
             self.draft_cache=None
+        nav_controls = {'open_friend_room', 'open_friend_room_text',
+                        'open_friend_room_fixed', 'mode_card_2v2',
+                        'mode_card_5p', 'human_start', 'return_room',
+                        'fill_room'}
         for control in frame['controls']:
+            if control.get('id') in nav_controls:
+                # 大厅/房间导航按钮在亮色背景上，不能用战斗控件的亮度阈值判定；
+                # OCR 已确认文字存在即视为可点击。
+                control['enabled'] = True
+                continue
             center = control.get('center')
             if not isinstance(center, (list, tuple)) or len(center) != 2:
                 continue
