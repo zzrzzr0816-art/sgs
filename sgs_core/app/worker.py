@@ -108,6 +108,15 @@ class ScreenWorker:
         self.stable=StableState(session_id=self.sync.match_id,ruleset_version=self.ruleset,own_seat='P3')
         self.events=StableEventAssembler(self.sync.match_id,own_seat='P3')
         self.world_session=WorldSession(self.sync.match_id,ruleset_version=self.ruleset,own_seat='P3')
+        # 世界镜像+决策放到后台线程：每帧全量对齐/搜索要 100~300ms，
+        # 不能阻塞截图-识别-点击主循环（帧率优先）。
+        self._ws_lock=threading.Lock()
+        self._ws_result_lock=threading.Lock()
+        self._ws_thread=None
+        self._ws_payload=None
+        self._ws_report=None
+        self._ws_decision=None
+        self._ws_error=None
         self.card_flow=CardFlowLedger()
         self.situation=SituationLog()
         # 高频摸牌动画检测线程送来的事件；每帧分析时取走，交给局面叙述。
@@ -979,8 +988,65 @@ class ScreenWorker:
                 status='CONFIRMED',method='SCREEN_READER',visible_fields=timing))
         return rows
 
+    def _world_session_loop(self):
+        while True:
+            with self._ws_lock:
+                payload=self._ws_payload
+                self._ws_payload=None
+            if payload is None:
+                time.sleep(0.004)
+                continue
+            try:
+                report=self.world_session.update(
+                    payload['snapshot'],payload['events'],
+                    own_seat=payload['own_seat'],flow=self.card_flow,
+                    constraints=payload['constraints'],
+                    seat_numbers=payload['seat_numbers'])
+                try:
+                    decision=self.world_session.decide(
+                        hand_complete=bool(payload.get('hand_complete')))
+                except Exception as error:
+                    decision={'status':'DECISION_ERROR',
+                              'reason':f'{type(error).__name__}: {error}'}
+                with self._ws_result_lock:
+                    self._ws_report=report
+                    self._ws_decision=decision
+            except Exception as error:
+                with self._ws_result_lock:
+                    self._ws_error=f'{type(error).__name__}: {error}'
+
+    def _ensure_world_thread(self):
+        if getattr(self,'_ws_thread',None) is not None and self._ws_thread.is_alive():
+            return
+        self._ws_thread=threading.Thread(target=self._world_session_loop,daemon=True)
+        self._ws_thread.start()
+
+    @staticmethod
+    def _snapshot_digest(snapshot, events):
+        """只对“已确认事实值/状态”做摘要；动画、计时文字变化不触发世界重建。"""
+        parts=[]
+        slots=getattr(snapshot,'slots',None) or {}
+        for seat in sorted(slots):
+            slot=slots[seat]
+            for name,fact in sorted((getattr(slot,'fields',None) or {}).items()):
+                parts.append((seat,name,str(getattr(fact,'status',None)),
+                              repr(getattr(fact,'value',None))))
+        for event in events or ():
+            parts.append(('event',event.rule_event_id,event.event_type))
+        try:
+            return hash(repr(parts))
+        except Exception:
+            return None
+
     def analyze(self,source,*,monotonic_ns=None,window_id=None):
         started=time.perf_counter()
+        self._live_async = bool(window_id)
+        _timing={}
+        _last=[started]
+        def mark(name):
+            now=time.perf_counter()
+            _timing[name]=round((now-_last[0])*1000,1)
+            _last[0]=now
         motion_draws=self.take_draw_events()
         if isinstance(source,(str,Path)):
             data=Path(source).read_bytes()
@@ -1027,6 +1093,7 @@ class ScreenWorker:
         self.template_backend.select(self.template_mode)
         match=self.template_backend.match
         frame=recognize(image,PROFILE,match=match);frame['controls']=controls_from_templates(gray,match)
+        mark('recognize')
         frame['template_backend']=self.template_backend.report()
         if any(control['id']=='return_room' for control in frame['controls']):
             frame['stage']='MATCH_RESULT';frame['stage_zh']='对局结算'
@@ -1059,6 +1126,7 @@ class ScreenWorker:
         # or result screen never becomes a hand because an image has dark edges.
         if frame['stage'] not in ('HUMAN_ROOM','MATCH_RESULT'):
             frame['board']=read_board(image)
+            mark('board')
             visible_seats=sum(row['relationship'] in ('ALLY','ENEMY')
                               for row in frame['board'].values())
             badge=frame['board']['SELF']['hand_count'] if visible_seats>=2 else None
@@ -1245,6 +1313,7 @@ class ScreenWorker:
                         1 for card in cards if card.get('playable') is True)
                     frame['hand_disabled_count'] = sum(
                         1 for card in cards if card.get('playable') is False)
+        mark('hand')
         if combat and frame['stage']!='MULLIGAN':
             prompt_like = (
                 frame['stage'] in ('UNKNOWN', 'DEAD_SPECTATING', 'PLAY',
@@ -1273,13 +1342,15 @@ class ScreenWorker:
                 # 出牌/结束按钮是灰字，white_text 过滤会读不到；用灰度区域补读
                 regions['play_left_button']=EXTRA_REGIONS['play_left_button']
                 regions['play_right_button']=EXTRA_REGIONS['play_right_button']
-            if (os.environ.get('SGS_ASYNC_PROMPT') == '1'
+            if ((getattr(self, '_live_async', False)
+                 or os.environ.get('SGS_ASYNC_PROMPT') == '1')
                     and frame['stage'] not in ('MULLIGAN',)):
                 texts=self._ocr_prompt_async(image,gray,regions)
             else:
                 texts=self._ocr_texts(image,gray,regions)
             frame['ocr']=texts;frame['prompt']=texts.get('prompt','')
             frame['_ocr_fresh']=True
+            mark('combat_ocr')
             # 提示文字读不到时，用 RapidOCR 只读“提示/对话框区域”（同步、小图，耗时可接受），
             # 这样“是否发动X/请打出X/展示一张”等关键提示不会因为本机 OCR 失败而 WAIT。
             if (os.environ.get('SGS_RAPID_PROMPT') == '1'
@@ -1305,6 +1376,7 @@ class ScreenWorker:
                 except Exception as error:
                     frame['rapid_region_error'] = f'{type(error).__name__}: {error}'
             frame['ocr_extra']=texts;frame['ocr_combined']=True
+            mark('ocr_ui')
             for key,point in [('left_button',[157,517]),('right_button',[272,517])]:
                 text=texts.get(key,'')
                 if text in ('出牌','结束','结束出牌','弃牌','确定','取消','不发动') and not any(c['label_zh']==text for c in frame['controls']):
@@ -1527,6 +1599,7 @@ class ScreenWorker:
                                              'source': 'PROMPT_TEXT'}
                 frame['stage']='SKILL_PROMPT';frame['stage_zh']='技能询问'
                 frame['stage_source']='SKILL_PROMPT_TEXT'
+            mark('stage_rules')
             if frame['stage']=='PLAY':
                 for key, point in [('play_left_button',[156,522]),('play_right_button',[273,522])]:
                     label=texts.get(key+'_dark') or texts.get(key)
@@ -1534,6 +1607,7 @@ class ScreenWorker:
                         if not any(control['label_zh']==label for control in frame['controls']):
                             ensure(key,label,point)
         # 按钮宽区域兜底：灰字/位置漂移时按 OCR 词框中心落点（不依赖固定坐标）
+        mark('ocr')
         needed_stages = ('PLAY', 'PROMPT_PANEL', 'SKILL_PROMPT', 'SELECT_TARGET',
                          'SELECT_CARD', 'DISCARD_SELECTION')
         have_labels = {c.get('label_zh') for c in frame['controls']}
@@ -1970,10 +2044,63 @@ class ScreenWorker:
                             seat_numbers[role]=label['seat']
                     if frame.get('own_seat'):
                         seat_numbers.setdefault('SELF',frame['own_seat'])
-                    frame['world_session']=self.world_session.update(
-                        stable_snapshot,events,own_seat=self.own_seat,
-                        flow=self.card_flow,constraints=constraint_report,
-                        seat_numbers=seat_numbers or None)
+                    if False:  # async world disabled: stale report causes DESYNC
+                        # 后台线程做全量镜像+决策；只有“已确认事实”变化才提交，
+                        # 并限制提交频率，避免后台线程 100% 占 CPU 拖慢识别。
+                        self._ensure_world_thread()
+                        try:
+                            digest=self._snapshot_digest(stable_snapshot,events)
+                            digest=(digest,repr(sorted(seat_numbers.items())))
+                        except Exception:
+                            digest=None
+                        now=time.monotonic()
+                        submit=(
+                            (digest is not None
+                             and digest!=getattr(self,'_ws_submitted_digest',None))
+                            or (digest is None
+                                and now-getattr(self,'_ws_submitted_at',0.0)>0.5))
+                        if submit and now-getattr(self,'_ws_submitted_at',0.0)>=0.12:
+                            self._ws_submitted_digest=digest
+                            self._ws_submitted_at=now
+                            with self._ws_lock:
+                                self._ws_payload={'snapshot':stable_snapshot,
+                                                  'events':events,
+                                                  'own_seat':self.own_seat,
+                                                  'constraints':constraint_report,
+                                                  'seat_numbers':seat_numbers or None,
+                                                  'hand_complete':frame.get('hand_complete')}
+                        with self._ws_result_lock:
+                            report=self._ws_report
+                            decision=self._ws_decision
+                        frame['world_session']=report if isinstance(report,dict) else {}
+                        frame['_ws_decision']=decision
+                        mark('world_submit')
+                    else:
+                        # 同步路径（测试/非 live）：关键事实没变化时复用上一份报告。
+                        try:
+                            digest=self._snapshot_digest(stable_snapshot,events)
+                            digest=(digest,repr(sorted(seat_numbers.items())))
+                        except Exception:
+                            digest=None
+                        now_ws=time.monotonic()
+                        too_soon=(getattr(self,'_ws_report',None) is not None
+                                  and now_ws-getattr(self,'_ws_at',0.0)<0.25)
+                        if too_soon:
+                            frame['world_session']=self._ws_report
+                            frame['world_session_reused']=True
+                        elif (digest is not None and digest==getattr(self,'_ws_digest',None)
+                                and getattr(self,'_ws_report',None) is not None):
+                            frame['world_session']=self._ws_report
+                            frame['world_session_reused']=True
+                        else:
+                            self._ws_digest=digest
+                            self._ws_at=now_ws
+                            self._ws_report=self.world_session.update(
+                                stable_snapshot,events,own_seat=self.own_seat,
+                                flow=self.card_flow,constraints=constraint_report,
+                                seat_numbers=seat_numbers or None)
+                            frame['world_session']=self._ws_report
+                        mark('world_update')
                 except Exception as error:
                     frame['world_session_error']=str(error)
             synced={}
@@ -2297,7 +2424,18 @@ class ScreenWorker:
         except Exception as error:
             frame['observations_error'] = f'{type(error).__name__}: {error}'
         try:
-            self._observe_binding_audit(frame)
+            # 绑定审计每帧都对完整世界做逐回合比对（约 50~150ms），
+            # 只用于验收诊断：live 时降到 0.35s 一次，其余帧复用上次快照。
+            now_audit=time.monotonic()
+            if (getattr(self,'_live_async',False)
+                    and now_audit-getattr(self,'_binding_audit_at',0.0)<2.0
+                    and getattr(self,'_binding_audit_snapshot',None) is not None):
+                frame['binding_audit']=self._binding_audit_snapshot
+            else:
+                self._binding_audit_at=now_audit
+                self._observe_binding_audit(frame)
+                self._binding_audit_snapshot=frame.get('binding_audit')
+            mark('binding_audit')
         except Exception as error:
             frame['binding_audit_error'] = f'{type(error).__name__}: {error}'
         frame['confirmed_material_uses']=self.pilot.confirmed_uses
@@ -2319,6 +2457,8 @@ class ScreenWorker:
                 observations.replace(self.output/f'observations.{index}.jsonl')
         except OSError:
             pass
+        mark('decide')
+        frame['analysis_timing']=_timing
         with observations.open('a',encoding='utf-8') as file:
             file.write(json.dumps(frame,ensure_ascii=False)+'\n')
         (self.output/'latest.json').write_text(json.dumps(frame,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
