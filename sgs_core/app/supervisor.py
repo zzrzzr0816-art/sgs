@@ -52,15 +52,11 @@ def find_game():
 
 
 def ensure_size(win):
-    try:
-        if win.client_size and tuple(win.client_size) != PROFILE:
-            from sgs_core.app.live_capture import resize_client
-            resize_client(win.hwnd, PROFILE[0], PROFILE[1])
-            time.sleep(1.2)
-            log(f"窗口尺寸 {win.client_size} -> {PROFILE}")
-            return find_game()
-    except Exception as error:
-        log(f"resize 失败: {error}")
+    """识别按 431x788 标定；窗口尺寸不同不再强行 resize（微信会限制尺寸），
+    由截图归一化 + 点击坐标缩放兼容任意客户区尺寸。"""
+    size = tuple(win.client_size or ())
+    if size and size != PROFILE:
+        log(f"窗口尺寸 {size}（将按 {PROFILE} 归一化识别、点击坐标反向缩放）")
     return win
 
 

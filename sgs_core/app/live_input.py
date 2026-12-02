@@ -229,6 +229,17 @@ def _occluded(hwnd, screen_x, screen_y):
 
 
 CLICK_BACKEND = os.environ.get('SGS_CLICK_BACKEND', 'message').lower()
+PROFILE_WIDTH, PROFILE_HEIGHT = 431, 788
+
+
+def _scale_to_window(window, x, y):
+    """识别坐标（431x788 标定空间）→ 实际客户区坐标。"""
+    width = int(getattr(window, 'client_width', PROFILE_WIDTH) or PROFILE_WIDTH)
+    height = int(getattr(window, 'client_height', PROFILE_HEIGHT) or PROFILE_HEIGHT)
+    if width == PROFILE_WIDTH and height == PROFILE_HEIGHT:
+        return int(x), int(y)
+    return (int(round(float(x) * width / PROFILE_WIDTH)),
+            int(round(float(y) * height / PROFILE_HEIGHT)))
 _RENDER_CHILD_CACHE = {}
 
 
@@ -266,8 +277,14 @@ def _click_message(window, x, y, *, verify_occlusion=False):
     hwnd = window.hwnd
     target = _render_child(hwnd)
     lparam = ((int(y) & 0xFFFF) << 16) | (int(x) & 0xFFFF)
+    WM_ACTIVATE, WM_SETFOCUS = 0x0006, 0x0007
     WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP = 0x0200, 0x0201, 0x0202
     MK_LBUTTON = 0x0001
+    # Chromium 在窗口未激活时可能忽略注入的鼠标消息；先发激活/聚焦消息
+    # （不改系统前景窗口、不移动光标），再投递点击。
+    user32.PostMessageW(target, WM_ACTIVATE, 1, 0)
+    user32.PostMessageW(target, WM_SETFOCUS, 0, 0)
+    time.sleep(0.10)
     user32.PostMessageW(target, WM_MOUSEMOVE, 0, lparam)
     time.sleep(0.02)
     user32.PostMessageW(target, WM_LBUTTONDOWN, MK_LBUTTON, lparam)
@@ -306,6 +323,9 @@ def click_client(window, x, y, *, dry_run=False, verify_occlusion=True,
             f'窗口客户区尺寸已变化：{width}x{height}，锁定值为 '
             f'{window.client_width}x{window.client_height}；请重新锁定')
     validate_point((width, height), x, y)
+    if (getattr(window, 'title', '') == '三国杀'
+            and (width, height) != (PROFILE_WIDTH, PROFILE_HEIGHT)):
+        x, y = _scale_to_window(window, x, y)
     if dry_run:
         screen_x, screen_y = client_to_screen(hwnd, x, y)
         return ClickReceipt(hwnd=hwnd, client_x=x, client_y=y,

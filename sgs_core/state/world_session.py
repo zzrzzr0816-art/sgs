@@ -847,6 +847,21 @@ class WorldSession:
         for role, pid in self.seat_map.items():
             slot = _slot(snapshot, role)
             player = world.players[pid]
+            # 画面已确认该角色阵亡时，姓名/血量可能被死亡横幅遮挡或复用旧值，
+            # 不能拿这些字段判 DESYNC；只核对 alive。
+            alive_fact = _fact(slot, 'alive')
+            hp_fact = _fact(slot, 'hp')
+            screen_dead = ((getattr(alive_fact, 'status', None) == 'CONFIRMED'
+                            and alive_fact.value is False)
+                           or (getattr(hp_fact, 'status', None) == 'CONFIRMED'
+                               and hp_fact.value == 0))
+            if screen_dead:
+                if (getattr(alive_fact, 'status', None) == 'CONFIRMED'
+                        and player.alive):
+                    self.mismatches.append({'field': f'{role}.alive',
+                                            'world': True, 'screen': False,
+                                            'frames': self._frames(slot, 'alive')})
+                continue
             for name, attribute in (('hp', 'hp'), ('max_hp', 'max_hp'),
                                     ('armor', 'armor'), ('alive', 'alive'),
                                     ('faction', 'team')):

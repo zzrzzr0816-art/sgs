@@ -299,6 +299,11 @@ class WindowCaptureSession:
                     image = crop
         if image.shape[:2] != (height, width):
             raise WindowCaptureError(f'截图尺寸不符：{image.shape[1]}x{image.shape[0]}')
+        # 识别模型/区域按 431x788 标定；窗口尺寸不同时把截图归一化，
+        # 点击坐标由 live_input 按实际客户区尺寸反向缩放。
+        if (width, height) != (431, 788) and image.size:
+            image = cv2.resize(image, (431, 788), interpolation=cv2.INTER_AREA)
+            width, height = 431, 788
         path = None
         if save_dir is not None:
             directory = Path(save_dir)
