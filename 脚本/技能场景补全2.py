@@ -81,7 +81,8 @@ class Ctx:
             self.rng.shuffle(self.lineup)
         if self.seed is None:
             self.seed = self.rng.randrange(1, 10 ** 9)
-        world = GameWorld(list(self.lineup), seed=self.seed)
+        world = GameWorld(list(self.lineup), seed=self.seed,
+                          card_rules=True)
         world.command("start_match")
         self.world = world
         self.gid = self.seat_of(world, self.template)
@@ -96,8 +97,10 @@ class Ctx:
                                template_id=self.template, skill_id=sid)
         except SkillChoiceRequired:
             raise
-        except Exception:
-            pass
+        except Exception as _exc:
+            import os
+            if os.environ.get("SGS_SCENARIO_DEBUG"):
+                print(f"  [ctx] {type(_exc).__name__}: {_exc}", flush=True)
 
     def _guard(self, fn):
         try:
@@ -149,16 +152,20 @@ class Ctx:
             self.world.command("start_turn", player=pid)
         except SkillChoiceRequired:
             raise
-        except Exception:
-            pass
+        except Exception as _exc:
+            import os
+            if os.environ.get("SGS_SCENARIO_DEBUG"):
+                print(f"  [ctx] {type(_exc).__name__}: {_exc}", flush=True)
 
     def phase(self, phase):
         try:
             self.world.command("start_phase", phase=phase)
         except SkillChoiceRequired:
             raise
-        except Exception:
-            pass
+        except Exception as _exc:
+            import os
+            if os.environ.get("SGS_SCENARIO_DEBUG"):
+                print(f"  [ctx] {type(_exc).__name__}: {_exc}", flush=True)
 
     def phases(self, names):
         for name in names:
@@ -181,8 +188,10 @@ class Ctx:
                               amount=amount, skill=skill)
         except SkillChoiceRequired:
             raise
-        except Exception:
-            pass
+        except Exception as _exc:
+            import os
+            if os.environ.get("SGS_SCENARIO_DEBUG"):
+                print(f"  [ctx] {type(_exc).__name__}: {_exc}", flush=True)
 
 
 # ---------------- 场景实现 ----------------
@@ -237,16 +246,22 @@ def sc_mou_sunshangxiang_xiaoji(c):
 
 def sc_wangrong_jianlin(c):
     w = c.make()
+    from 世界模型.core import Zone
     c.turn()
     c.phases(["PREPARE", "JUDGE", "DRAW", "PLAY"])
-    victim = c.others()[0]
-    slash = c.give(c.gid, name=("杀", "火杀", "雷杀"), count=1)
-    if slash:
-        try:
-            w.command("use_card", player=c.gid, uid=slash[0],
-                      targets=[victim])
-        except Exception:
-            pass
+    basic = None
+    for uid in list(w.cards_in_zones(c.gid, ["HAND"])):
+        if w.effective(uid, "category", c.gid) == "基本牌":
+            basic = uid
+            break
+    if basic is None:
+        cards = c.give(c.gid, count=2)
+        for uid in cards:
+            if w.effective(uid, "category", c.gid) == "基本牌":
+                basic = uid
+                break
+    if basic:
+        w.move_cards([basic], Zone.DISCARD_PILE, reason="use_cleanup")
     try:
         w.command("end_phase")
     except Exception:
@@ -383,13 +398,19 @@ def sc_pangdegong_yinshi(c):
 
 def sc_sufei_gaoyuan(c):
     w = c.make()
-    other = c.others()[0]
-    c.turn(other)
+    others = c.others()
+    slash_user = others[0]
+    mark_holder = others[1]
+    w.players[c.gid].character.skill_state["myriad.苏飞.skill_2"] = {
+        "target": mark_holder}
+    c.give(c.gid, count=2)
+    c.turn(slash_user)
     c.phase("PLAY")
-    slash = c.give(other, name=("杀", "火杀", "雷杀"), count=1)
+    slash = c.give(slash_user, name=("杀", "火杀", "雷杀"), count=1)
     if slash:
         try:
-            w.command("use_card", player=other, uid=slash[0], targets=[c.gid])
+            w.command("use_card", player=slash_user, uid=slash[0],
+                      targets=[c.gid])
         except Exception:
             pass
 
