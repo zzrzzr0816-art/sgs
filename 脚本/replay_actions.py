@@ -27,19 +27,27 @@ def fake_clicker(x, y, dry_run=True, **kwargs):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--frames', type=int, default=300)
+    parser.add_argument('--fixture-dir', default=None,
+                        help='固定回放帧目录（优先级高于最新会话抽样）')
     args = parser.parse_args()
-    base = ROOT / '对局记录'
-    dirs = sorted([p for p in base.iterdir() if p.is_dir()],
-                  key=lambda p: p.stat().st_mtime, reverse=True)[:5]
-    frames = []
-    for d in dirs:
-        fdir = d / 'frames'
-        if not fdir.exists():
-            continue
-        listed = sorted(fdir.glob('frame-*.png'))
-        step = max(1, len(listed) // max(1, args.frames // 5))
-        frames.extend(listed[::step][:max(1, args.frames // 5)])
-    frames = frames[:args.frames]
+    if args.fixture_dir:
+        fixture = Path(args.fixture_dir)
+        if not fixture.is_absolute():
+            fixture = ROOT / fixture
+        frames = sorted(fixture.glob('frame-*.png'))[:args.frames]
+    else:
+        base = ROOT / '对局记录'
+        dirs = sorted([p for p in base.iterdir() if p.is_dir()],
+                      key=lambda p: p.stat().st_mtime, reverse=True)[:5]
+        frames = []
+        for d in dirs:
+            fdir = d / 'frames'
+            if not fdir.exists():
+                continue
+            listed = sorted(fdir.glob('frame-*.png'))
+            step = max(1, len(listed) // max(1, args.frames // 5))
+            frames.extend(listed[::step][:max(1, args.frames // 5)])
+        frames = frames[:args.frames]
     if not frames:
         print('没有可回放的帧（对局记录里没有 frames）')
         return 1

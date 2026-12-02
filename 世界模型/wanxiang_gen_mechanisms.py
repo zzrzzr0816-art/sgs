@@ -356,12 +356,19 @@ def _tunan_use(w, owner, uid, sid, ctx):
                       candidates=candidates)
         if pick in candidates:
             targets = [pick]
+    if w.locate(uid)[:2] != ('HAND', owner):
+        w.move_cards([uid], Zone.HAND, owner, reason='tunan_hand',
+                     actor=owner, source_skill=sid)
     previous = getattr(w, '_active_skill_use_permission', None)
     w._active_skill_use_permission = {'owner': owner, 'uid': uid,
                                       'skill_id': sid,
+                                      'ignore_distance': True,
                                       'authorized_stage': 'SKILL_REQUEST'}
     try:
-        w.use_card(owner, uid, targets)
+        try:
+            w.use_card(owner, uid, targets)
+        except RuleError:
+            return
     finally:
         w._active_skill_use_permission = previous
 
@@ -403,10 +410,13 @@ def tunan(rt, w, ctx, sid, node):
         raise RuleError('图南 requires a legal slash target')
     previous = getattr(w, '_active_skill_use_permission', None)
     w._active_skill_use_permission = {'owner': target, 'skill_id': sid,
-                                      'name': '杀',
+                                      'name': '杀', 'ignore_distance': True,
                                       'authorized_stage': 'SKILL_REQUEST'}
     try:
-        w.use_card(target, virtual, [pick])
+        try:
+            w.use_card(target, virtual, [pick])
+        except RuleError:
+            return
     finally:
         w._active_skill_use_permission = previous
 

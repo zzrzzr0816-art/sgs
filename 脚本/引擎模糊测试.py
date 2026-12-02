@@ -107,11 +107,24 @@ def run_one(args):
     started = time.perf_counter()
     result = {"seed": seed, "generals": lineup, "status": "OK", "steps": 0,
               "seconds": 0.0, "error": None, "traceback": None,
-              "step_context": None, "skips": [], "defects": 0}
+              "step_context": None, "skips": [], "defects": 0,
+              "loop_signature": None}
     world = None
     try:
         world = GameWorld(lineup, seed=seed)
         steps = 0
+        last_state = None
+        repeat_count = 0
+
+        def state_signature():
+            players = tuple(sorted(
+                (pid, p.hp, p.alive, len(world.cards_in(pid, "手牌")))
+                for pid, p in world.players.items()))
+            return (len(world.commands), world.turn_state.get("actor"),
+                    (world.phase_state or {}).get("phase"), players,
+                    tuple(sorted(world.pending_ids())),
+                    sum(1 for w in world.response_windows if w.result is None))
+
         while not world.match_state.get("ended") and steps < max_steps:
             actor = choose_actor(world)
             if actor is None:
@@ -153,6 +166,16 @@ def run_one(args):
                 if diagnostic.get("kind") == "ENGINE_DEFECT":
                     result["defects"] += 1
             steps += 1
+            current = state_signature()
+            if current == last_state and current[0] == 0:
+                repeat_count += 1
+            else:
+                repeat_count = 0
+            last_state = current
+            if repeat_count >= 40:
+                result["status"] = "LOOP"
+                result["loop_signature"] = list(current[:3])
+                break
         result["steps"] = steps
         result["triggered_skills"] = sorted(
             set(getattr(world, "triggered_skills", set())))
@@ -227,6 +250,7 @@ def main(argv=None):
 
     elapsed = round(time.perf_counter() - started, 1)
     crashes = [r for r in results if r["status"] == "CRASH"]
+    loops = [r for r in results if r["status"] == "LOOP"]
     stuck = [r for r in results if r["status"].startswith("STUCK")]
     limits = [r for r in results if r["status"] == "STEP_LIMIT"]
     ok = [r for r in results if r["status"] == "OK"]
@@ -237,6 +261,7 @@ def main(argv=None):
         "matches": len(results), "elapsed_seconds": elapsed,
         "counts": {"OK": len(ok), "CRASH": len(crashes),
                    "STUCK": len(stuck), "STEP_LIMIT": len(limits),
+                   "LOOP": len(loops),
                    "SKIPS": sum(len(r.get("skips") or []) for r in results),
                    "ENGINE_DEFECTS": sum(r.get("defects", 0) for r in results)},
         "skip_summary": _summarize_skips(results),
@@ -255,8 +280,10 @@ def main(argv=None):
     out.write_text(json.dumps(summary, ensure_ascii=False, indent=1),
                    encoding="utf-8")
     coverage = _coverage_summary(results)
+    if loops:
+        print("检测到循环的种子：", [r["seed"] for r in loops][:10])
     print(f"\n完成：OK={len(ok)} CRASH={len(crashes)} STUCK={len(stuck)} "
-          f"STEP_LIMIT={len(limits)}  耗时={elapsed}s")
+          f"STEP_LIMIT={len(limits)} LOOP={len(loops)}  耗时={elapsed}s")
     print(f"技能触发覆盖：{coverage['triggered_skills']}/{coverage['known_skills']}"
           f"（{coverage['coverage_pct']}%），未触发 {coverage['missing_count']} 个")
     skips = sum(len(r.get("skips") or []) for r in results)

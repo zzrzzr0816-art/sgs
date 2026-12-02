@@ -64,6 +64,7 @@ def check_tests():
               '测试/test_local_match.py',
               '测试/test_engine_fuzz_regressions.py',
               '测试/test_engine_never_crashes.py',
+              '测试/test_engine_abort_regressions.py',
               '测试/test_standard_models.py']
     try:
         proc = subprocess.run([sys.executable, '-m', 'pytest', *suites, '-q'],
@@ -167,7 +168,8 @@ def check_replay(frames=180):
     """离线回放：识别→决策→dry-run 执行，必须 0 异常、执行 100% 成功。"""
     try:
         proc = subprocess.run([sys.executable, '-X', 'utf8',
-                               r'脚本/replay_actions.py', '--frames', str(frames)],
+                               r'脚本/replay_actions.py', '--frames', str(frames),
+                               '--fixture-dir', '测试数据/回放帧'],
                               cwd=str(ROOT), capture_output=True, timeout=900,
                               text=True, encoding='utf-8', errors='ignore')
     except subprocess.TimeoutExpired:

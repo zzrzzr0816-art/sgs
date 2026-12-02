@@ -308,7 +308,10 @@ def mizhao(rt, w, ctx, sid, node):
                                       'name': '杀', 'authorized_stage': 'SKILL_REQUEST',
                                       'declared_targets': [loser]}
     try:
-        w.use_card(winner, virtual, [loser])
+        try:
+            w.use_card(winner, virtual, [loser])
+        except RuleError:
+            return
     finally:
         w._active_skill_use_permission = previous
 

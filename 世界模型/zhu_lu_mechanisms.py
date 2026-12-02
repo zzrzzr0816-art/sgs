@@ -388,7 +388,7 @@ def _enshe_bonus(rt,w,ctx,sid,effect):
     if not bonus:return
     ranks=event.payload.get('ranks_by_player',{})
     if owner not in ranks:raise RuleError('Enshe owner is not a zhulu participant')
-    ranks[owner]+=bonus
+    ranks[owner]=min(13,ranks[owner]+bonus)
 
 def _enshe_prevent(rt,w,ctx,sid,effect):
     event=ctx['event'];owner=ctx['owner'];target=event.target

@@ -38,11 +38,36 @@ def available(w,owner,sid,program):
 
 def active_options(w,owner,program):
     if not program.get('field_virtual'):return None
-    return [{'cards':[uid],'reward':{'name':name,'targets':[target]}}
-        for uid in material_pool(w,owner,program['cards'])
-        for name in program['field_virtual']['outputs']
-        for target,p in w.players.items() if p.alive and
-        (target==owner if name=='酒' else target!=owner)]
+    rule=program['field_virtual'];outputs=rule['outputs']
+    wine_key=(owner,'wine','turn',w.turn_state['number'])
+    wine_ok=w.usage_counter.get(wine_key,0)<1
+    slash_limit=w._numeric_rule('slash_limit',1,owner)
+    slash_used=w.usage_counter.get((owner,'slash','phase',w.phase_state['number']),0)
+    slash_quota_ok=slash_limit is None or slash_used<slash_limit
+    slash_free=rule.get('own_material_quota_exempt')
+    slash_targets=[]
+    if slash_quota_ok or slash_free:
+        probe=w.virtual_card('杀',[])
+        slash_targets=[pid for pid,p in w.players.items()
+                       if pid!=owner and p.alive
+                       and w.distance(owner,pid)<=w.attack_range(owner)
+                       and w.target_allowed(owner,pid,probe)]
+    options=[]
+    for uid in material_pool(w,owner,program['cards']):
+        for name in outputs:
+            if name=='酒':
+                if wine_ok:
+                    options.append({'cards':[uid],'reward':{'name':name,'targets':[owner]}})
+            elif name in ('杀','火杀','雷杀'):
+                if not slash_quota_ok and not slash_free:
+                    continue
+                for target in slash_targets:
+                    options.append({'cards':[uid],'reward':{'name':name,'targets':[target]}})
+            else:
+                for target,p in w.players.items():
+                    if p.alive and target==owner:
+                        options.append({'cards':[uid],'reward':{'name':name,'targets':[target]}})
+    return options
 
 def discard_for_virtual(runtime,w,ctx,sid):
     owner=ctx['owner'];program=runtime.installed[(owner,sid)]['program'];rule=program['field_virtual']

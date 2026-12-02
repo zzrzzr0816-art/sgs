@@ -315,6 +315,11 @@ def guli_use(rt, w, ctx, sid, effect):
     candidates = _others(w, owner)
     if not cards or not candidates:
         return
+    slash_limit = w._numeric_rule('slash_limit', 1, owner)
+    slash_used = w.usage_counter.get(
+        (owner, 'slash', 'phase', w.phase_state['number']), 0)
+    if slash_limit is not None and slash_used >= slash_limit:
+        return
     target = _pick_player(w, ctx, sid, candidates)
     virtual = w.virtual_card('杀', cards)
     virtual.update(source_skill=sid, rank_verification='pending',
@@ -325,7 +330,10 @@ def guli_use(rt, w, ctx, sid, effect):
         'authorized_stage': 'SKILL_REQUEST',
         'ignore_limit': False, 'ignore_distance': True, 'ignore_armor': True}
     try:
-        use_id = w.use_card(owner, virtual, [target])
+        try:
+            use_id = w.use_card(owner, virtual, [target])
+        except RuleError:
+            return
     finally:
         w._active_skill_use_permission = previous
     _set_state(w, owner, sid, {'use': use_id, 'turn': w.turn_state['number']})

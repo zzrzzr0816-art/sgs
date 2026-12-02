@@ -170,14 +170,21 @@ def qinyin(rt, w, ctx, sid, effect):
 
 def yeyan_allocations(w, owner):
     others = [pid for pid in w.seat_order if w.players[pid].alive]
+    suits = {w.effective(uid, 'suit', owner)
+             for uid in w.cards_in(owner, '手牌')}
+    four_suits = len(suits) >= 4
     plans = []
     for distribution in itertools.product(range(4), repeat=len(others)):
         if sum(distribution) != 3:
             continue
         allocations = [{'target': pid, 'amount': amount}
                        for pid, amount in zip(others, distribution) if amount > 0]
-        if allocations:
-            plans.append({'allocations': allocations})
+        if not allocations:
+            continue
+        # 单目标分配超过 1 点需要弃四张不同花色手牌；不满足时该方案不可执行。
+        if any(part['amount'] > 1 for part in allocations) and not four_suits:
+            continue
+        plans.append({'allocations': allocations})
     return plans
 
 
