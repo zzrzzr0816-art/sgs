@@ -46,8 +46,10 @@ def plausible_answer(request):
         count = request.get("min") or request.get("max") or 1
         count = min(int(count), len(candidates))
         return {"cards": list(candidates[:count])} if candidates else None
-    if kind in ("activate_or_pass", "yes_no", "continue_judgment"):
-        return False
+    if kind == "activate_or_pass":
+        return {"activate": True}
+    if kind in ("yes_no", "continue_judgment"):
+        return True
     options = request.get("options") or request.get("candidates")
     return options[0] if options else False
 
@@ -87,6 +89,13 @@ class Ctx:
 
     def others(self):
         return [p for p in self.world.seat_order if p != self.gid]
+
+    def acquire(self, sid):
+        try:
+            self.world.command("acquire_skill", player=self.gid,
+                               template_id=self.template, skill_id=sid)
+        except Exception:
+            pass
 
     def give(self, pid, name=None, suit=None, color=None, count=1):
         world = self.world
@@ -235,6 +244,42 @@ def sc_guansuo_ziman(c):
     c.turn()
     c.phase("PLAY")
     c.damaged(c.gid, victim, 1)
+
+
+def sc_guansuo_ziman(c):
+    w = c.make()
+    c.acquire(c.sid)
+    victim = c.others()[0]
+    c.give(victim, count=2)
+    c.turn()
+    c.phase("PLAY")
+    c.damaged(c.gid, victim, 1)
+
+
+def sc_sp_xiaoji(c):
+    w = c.make()
+    c.acquire(c.sid)
+    c.give(c.gid, count=5)
+    if c.equip(c.gid):
+        for uid in list(w.players[c.gid].equipment_slots.values()):
+            w.move_cards([uid], __import__("世界模型.core", fromlist=["Zone"]).Zone.DISCARD_PILE,
+                         reason="discard")
+            break
+
+
+def sc_mou_xiaoji(c):
+    sc_sp_xiaoji(c)
+
+
+def sc_mou_zhugeliang_kongcheng(c):
+    w = c.make()
+    c.acquire(c.sid)
+    hand = list(w.cards_in_zones(c.gid, ["HAND"]))
+    if hand:
+        w.move_cards(hand, __import__("世界模型.core", fromlist=["Zone"]).Zone.DISCARD_PILE,
+                     reason="discard")
+    other = c.others()[0]
+    c.damaged(other, c.gid, 1)
 
 
 def sc_lifeng_shuliang(c):
@@ -443,14 +488,14 @@ SCENARIOS = {
     "boundary.界貂蝉.skill_2": sc_diaochan_lijian,
     "boundary.界甄姬.skill_2": sc_zhenji_qingguo,
     "limited.SP孙尚香.skill_2": sc_sp_sunshangxiang_fanxiang,
-    "limited.SP孙尚香.skill_3": sc_sp_sunshangxiang_xiaoji,
+    "limited.SP孙尚香.skill_3": sc_sp_xiaoji,
     "limited.周处.skill_3": sc_zhouju_zhangming,
     "limited.嵇康.skill_1": sc_jikang_jikai,
     "limited.王戎.skill_1": sc_wangrong_jianlin,
     "limited.阮籍.skill_2": sc_ruanji_qiongtu,
     "limited.谋夏侯渊.skill_2": sc_mou_xiahouyuan_zhengzi,
-    "limited.谋孙尚香.skill_3": sc_mou_sunshangxiang_xiaoji,
-    "limited.谋诸葛亮.skill_4": sc_wolong_kampo,
+    "limited.谋孙尚香.skill_3": sc_mou_xiaoji,
+    "limited.谋诸葛亮.skill_4": sc_mou_zhugeliang_kongcheng,
     "myriad.关索.skill_5": sc_guansuo_ziman,
     "myriad.庞德公.skill_2": sc_pangdegong_yinshi,
     "myriad.李丰.skill_2": sc_lifeng_shuliang,
@@ -465,15 +510,22 @@ SCENARIOS = {
 }
 
 
-def run_skill(gid, sid, rng, pool, attempts=20):
+def run_skill(gid, sid, rng, pool, attempts=12):
     scenario = SCENARIOS.get(sid)
     if scenario is None:
         return False
-    choices = {}
     others = [g for g in pool if g != gid]
-    lineup = [gid] + rng.sample(others, 3)
-    rng.shuffle(lineup)
-    seed = rng.randrange(1, 10 ** 9)
+    for trial in range(3):
+        lineup = [gid] + rng.sample(others, 3)
+        rng.shuffle(lineup)
+        seed = rng.randrange(1, 10 ** 9)
+        if _try_scenario(gid, sid, scenario, rng, pool, lineup, seed, attempts):
+            return True
+    return False
+
+
+def _try_scenario(gid, sid, scenario, rng, pool, lineup, seed, attempts):
+    choices = {}
     for attempt in range(attempts):
         ctx = Ctx(gid, rng, pool, lineup=list(lineup), seed=seed)
         ctx.sid = sid

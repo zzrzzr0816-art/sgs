@@ -2470,7 +2470,11 @@ class GameWorld(CardRulesMixin):
         disposable=getattr(self,'_disposable_search_branch',False)
         saved = None if disposable else copy.deepcopy({k: v for k, v in self.__dict__.items() if k != 'triggers'})
         saved_handlers=None if disposable else {stage:list(handlers) for stage,handlers in self.triggers.handlers.items()}
-        self._skill_choices=copy.deepcopy(skill_choices or {})
+        if skill_choices is not None:
+            self._skill_choices = copy.deepcopy(skill_choices)
+        else:
+            # 未显式提供时不覆盖已排队的技能选择（定向场景/测试可预先布置答案）
+            self._skill_choices = getattr(self, '_skill_choices', {})
         try:
             result = getattr(self, command_name)(**arguments)
         except Exception:
@@ -2478,7 +2482,8 @@ class GameWorld(CardRulesMixin):
                 self.__dict__.update(saved)
                 self.triggers.handlers=saved_handlers
             raise
-        self._skill_choices={}
+        if skill_choices is not None:
+            self._skill_choices={}
         recorded=copy.deepcopy(arguments)
         if skill_choices is not None: recorded['skill_choices']=copy.deepcopy(skill_choices)
         self.commands.append({'operation': command_name, 'arguments': recorded})
