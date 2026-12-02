@@ -12,6 +12,7 @@ of only showing an operator sentence.
 from __future__ import annotations
 
 import ctypes
+import os
 from ctypes import wintypes
 from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
@@ -227,7 +228,66 @@ def _occluded(hwnd, screen_x, screen_y):
     return root != hwnd
 
 
-def click_client(window, x, y, *, dry_run=False, verify_occlusion=True):
+CLICK_BACKEND = os.environ.get('SGS_CLICK_BACKEND', 'message').lower()
+_RENDER_CHILD_CACHE = {}
+
+
+def _render_child(hwnd):
+    """找到 Chromium 渲染子窗口；找不到就用顶层窗口。"""
+    cached = _RENDER_CHILD_CACHE.get(hwnd)
+    if cached and user32.IsWindow(cached):
+        return cached
+    found = []
+
+    @ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
+    def _collect(child, lparam):
+        cls = ctypes.create_unicode_buffer(256)
+        user32.GetClassNameW(child, cls, 256)
+        if cls.value == 'Chrome_RenderWidgetHostHWND':
+            found.append(int(child))
+            return False
+        return True
+
+    try:
+        user32.EnumChildWindows(hwnd, _collect, 0)
+    except Exception:
+        found = []
+    target = found[0] if found else hwnd
+    _RENDER_CHILD_CACHE[hwnd] = target
+    return target
+
+
+def _click_message(window, x, y, *, verify_occlusion=False):
+    """不移动鼠标：向 Chromium 渲染子窗口 PostMessage 鼠标消息。
+
+    微信小游戏是 Chromium 画布，直接给它 WM_MOUSEMOVE/WM_LBUTTONDOWN/UP
+    即可完成点击，且不会抢占/移动用户的鼠标指针。
+    """
+    hwnd = window.hwnd
+    target = _render_child(hwnd)
+    lparam = ((int(y) & 0xFFFF) << 16) | (int(x) & 0xFFFF)
+    WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP = 0x0200, 0x0201, 0x0202
+    MK_LBUTTON = 0x0001
+    user32.PostMessageW(target, WM_MOUSEMOVE, 0, lparam)
+    time.sleep(0.02)
+    user32.PostMessageW(target, WM_LBUTTONDOWN, MK_LBUTTON, lparam)
+    time.sleep(0.03)
+    user32.PostMessageW(target, WM_LBUTTONUP, 0, lparam)
+    screen_x, screen_y = x, y
+    try:
+        left, top, _, _ = _client_origin(hwnd)
+        screen_x, screen_y = left + int(x), top + int(y)
+    except Exception:
+        pass
+    return ClickReceipt(hwnd=hwnd, client_x=x, client_y=y,
+                        screen_x=screen_x, screen_y=screen_y,
+                        method='POST_MESSAGE', sent_at=_now(), dry_run=False,
+                        window_foreground=int(user32.GetForegroundWindow() or 0) == hwnd,
+                        note='已向渲染子窗口发送鼠标消息（不移动系统光标）')
+
+
+def click_client(window, x, y, *, dry_run=False, verify_occlusion=True,
+                 backend=None):
     """Send one left click at a client-relative point of the locked window."""
     if not isinstance(window, LockedWindow):
         raise ClickRefused(REASON_WINDOW, '需要先锁定目标窗口')
@@ -253,6 +313,9 @@ def click_client(window, x, y, *, dry_run=False, verify_occlusion=True):
                             method='DRY_RUN', sent_at=_now(), dry_run=True,
                             window_foreground=int(user32.GetForegroundWindow() or 0) == hwnd,
                             note='未发送输入')
+    selected_backend = (backend or CLICK_BACKEND or 'message').lower()
+    if selected_backend == 'message':
+        return _click_message(window, x, y, verify_occlusion=verify_occlusion)
     if not _activate(hwnd):
         raise ClickRefused(REASON_FOREGROUND, '无法将目标窗口置前；为避免误点，本次不发送点击')
     # Activation can move a window to another monitor or restore its placement.

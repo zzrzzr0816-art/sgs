@@ -1305,7 +1305,8 @@ class ScreenWorker:
                 room_list=str(texts.get('room_list') or '')
                 title=str(texts.get('room_title') or '')
                 wrong_mode=bool(title) and '2V2' not in title and any(
-                    word in title for word in ('身份', '军争', '自建'))
+                    word in title for word in ('身份', '军争', '自建',
+                                               '五人', '八人'))
                 frame['room_title_text']=title
                 frame['room_mode_wrong']=wrong_mode
                 if wrong_mode:
