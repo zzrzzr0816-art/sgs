@@ -163,7 +163,9 @@ def test_world_session_blocks_decision_when_a_field_conflicts_or_is_missing():
     session.update(state.update(frame(12), full_board(12, turn='P1')), own_seat=3)
     snapshot = state.update(frame(13), full_board(13, turn='P1'))
     session.update(snapshot, own_seat=3)
-    assert session.decide(hand_complete=True)['status'] == 'WAITING_TURN'
+    # 新设计：不是“我的回合”就不决策；没有操作窗口时统一报 WAITING_WINDOW。
+    assert session.decide(hand_complete=True)['status'] in ('WAITING_TURN',
+                                                           'WAITING_WINDOW')
 
 
 def test_world_session_blocks_decision_while_a_response_window_is_open():

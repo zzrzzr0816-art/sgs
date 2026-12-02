@@ -1513,6 +1513,106 @@ class WorldSession:
         action, report = RealtimeSearch().choose(self.world, actor)
         return action, report, {'source': 'REALTIME_SEARCH'}
 
+    # 用户设计：决策的前提不是“我的出牌/弃牌阶段”，而是“当前是否存在
+    # 我可以操作的窗口”。窗口可能出现在别人回合（响应/濒死/技能触发）。
+    WINDOW_LABELS = {
+        'PLAY_PHASE': '我的出牌阶段',
+        'DISCARD_PHASE': '我的弃牌阶段',
+        'RESPONSE': '响应窗口（别人回合内也可出现）',
+        'DYING': '濒死求桃窗口',
+        'TRIGGER': '技能触发窗口',
+        'SKILL': '技能发动窗口',
+        'DECISION': '引擎待决策窗口',
+    }
+
+    def _operation_window(self, observation=None):
+        """用正式世界判断“现在轮到我操作的窗口”，而不是只看阶段。
+
+        引擎知道每个时机谁有合法技能/牌可用；这里只取正式世界的待处理
+        窗口与合法动作，不构造任何动作。返回：
+            active / kind / label_zh / legal_count / skill_opportunities /
+            actor_turn / phase / turn_actor
+        """
+        world = self.world
+        own_pid = self.seat_map.get(self.own_seat)
+        result = {'active': False, 'kind': None, 'label_zh': '',
+                  'legal_count': 0, 'skill_opportunities': [],
+                  'actor_turn': False, 'phase': None, 'turn_actor': None,
+                  'pending_windows': [], 'action_types': [],
+                  'needs_hand': False}
+        if world is None or own_pid is None:
+            return result
+        try:
+            obs = observation if isinstance(observation, Mapping) else world.observe(own_pid)
+        except Exception:
+            obs = {}
+        try:
+            actions = list(world.legal_actions(own_pid) or ())
+        except Exception:
+            actions = []
+        result['legal_count'] = len(actions)
+        card_types = {'USE_CARD', 'PLAY_CARD', 'RESPOND', 'DISCARD',
+                      'REPOND', 'SELECT_CARD'}
+        types = sorted({str(a.get('type')) for a in actions
+                        if isinstance(a, Mapping)})
+        result['action_types'] = types
+        result['needs_hand'] = any(t in card_types for t in types) or any(
+            isinstance(a, Mapping) and (a.get('parameters') or {}).get('uid')
+            for a in actions)
+        # 引擎的待处理窗口（响应/濒死/决策）—— 别人回合里也可能属于我。
+        kinds = []
+        try:
+            for row in obs.get('response_windows') or ():
+                if isinstance(row, Mapping) and row.get('responder') == own_pid:
+                    kinds.append('RESPONSE')
+            dying = obs.get('dying')
+            if isinstance(dying, Mapping) and own_pid in (dying.get('responders') or ()):
+                kinds.append('DYING')
+            choice = obs.get('decision_window') or {}
+            if isinstance(choice, Mapping) and choice.get('owner') == own_pid:
+                kinds.append('TRIGGER')
+        except Exception:
+            pass
+        turn = (self.snapshot.context or {}).get('turn') if self.snapshot else {}
+        phase = (self.snapshot.context or {}).get('phase') if self.snapshot else {}
+        turn_actor = (self.seat_map.get((turn or {}).get('value'))
+                      if (turn or {}).get('status') == 'CONFIRMED' else None)
+        phase_value = ((phase or {}).get('value')
+                       if (phase or {}).get('status') == 'CONFIRMED' else None)
+        result['turn_actor'] = turn_actor
+        result['phase'] = phase_value
+        result['actor_turn'] = bool(turn_actor == own_pid)
+        if not kinds and result['actor_turn']:
+            if phase_value == 'PLAY':
+                kinds.append('PLAY_PHASE')
+            elif phase_value == 'DISCARD':
+                kinds.append('DISCARD_PHASE')
+        if kinds:
+            result['active'] = True
+            result['kind'] = kinds[0]
+            result['label_zh'] = self.WINDOW_LABELS.get(kinds[0], kinds[0])
+            result['pending_windows'] = kinds
+        # 合法动作里能看到的技能名（只做事后证据核对用，不命令递牌）。
+        skills = []
+        for action in actions:
+            if not isinstance(action, Mapping):
+                continue
+            if str(action.get('type')).upper() not in ('USE_SKILL', 'SKILL'):
+                continue
+            params = action.get('parameters') or {}
+            name = (params.get('skill') or params.get('skill_name')
+                    or params.get('name'))
+            if name:
+                skills.append(str(name))
+        result['skill_opportunities'] = sorted(set(skills))
+        # 没有待处理窗口但引擎给了合法动作：视为“引擎待决策窗口”。
+        if not result['active'] and actions and result['actor_turn']:
+            result['active'] = True
+            result['kind'] = 'DECISION'
+            result['label_zh'] = self.WINDOW_LABELS['DECISION']
+            result['pending_windows'] = ['DECISION']
+        return result
+
     def decide(self, *, hand_complete=True, constraints=None):
         constraints = constraints if constraints is not None else self.constraints
         if self.identity_unresolved or self.status == 'IDENTITY_UNRESOLVED':
@@ -1565,30 +1665,49 @@ class WorldSession:
                     'fields': list(blocking_gaps),
                     'ignored_fields': list(self.ignored_gaps[:8]),
                     'revision': self.revision}
-        context = getattr(snapshot, 'context', None) or {}
-        turn = context.get('turn') or {}
-        if turn.get('status') != 'CONFIRMED' or turn.get('value') != self.own_seat:
-            return {'status': 'WAITING_TURN', 'reason': '当前不是自己的行动回合',
-                    'revision': self.revision}
-        phase = context.get('phase') or {}
-        if phase.get('status') != 'CONFIRMED' or phase.get('value') not in PLAYABLE_PHASES:
-            return {'status': 'WAITING_PHASE', 'reason': '当前不是自己的出牌/弃牌阶段',
-                    'revision': self.revision}
-        window = context.get('window') or {}
-        if window.get('status') == 'CONFIRMED' and window.get('value') != 'PHASE_ACTIVE_WINDOW':
+        # 关键设计：操作的判据是“有没有属于我的操作窗口”，不是“是否我的
+        # 出牌/弃牌阶段”。技能/响应/濒死可能出现在别人回合内，窗口由正式
+        # 世界的待处理窗口 + 合法动作判定；识别层只提供窗口存在的证据。
+        window_info = self._operation_window()
+        self.operation_window = window_info
+        if not window_info.get('active'):
             return {'status': 'WAITING_WINDOW',
-                    'reason': '画面出现响应/濒死窗口：' + str(window.get('value')),
-                    'revision': self.revision}
-        if not hand_complete:
-            return {'status': 'HAND_INCOMPLETE', 'reason': '自己手牌尚未完整识别',
-                    'revision': self.revision}
-        own = _slot(snapshot, self.own_seat)
-        hand_fact = _fact(own, 'hand')
-        if (getattr(hand_fact, 'status', None) != 'CONFIRMED'
-                or self.masked_own_cards):
+                    'reason': '当前没有可操作的窗口：回合/阶段/响应/技能触发均未确认',
+                    'window': window_info, 'revision': self.revision}
+        context = getattr(snapshot, 'context', None) or {}
+        ctx_window = context.get('window') or {}
+        screen_window = (ctx_window.get('status') == 'CONFIRMED'
+                         and ctx_window.get('value') not in (None,
+                                                            'PHASE_ACTIVE_WINDOW'))
+        engine_pending = any(kind in window_info.get('pending_windows') or ()
+                             for kind in ('RESPONSE', 'DYING', 'TRIGGER', 'SKILL'))
+        if screen_window and not engine_pending:
+            # 画面显示响应/濒死/技能窗口，但引擎镜像还没重建出这个窗口：
+            # 只能等证据同步，不能拿当前阶段的合法动作去猜。
+            return {'status': 'WAITING_WINDOW',
+                    'reason': '画面显示操作窗口（' + str(ctx_window.get('value'))
+                              + '），但引擎镜像尚未重建该窗口',
+                    'window': window_info, 'revision': self.revision}
+        if engine_pending and not screen_window:
+            return {'status': 'WAITING_WINDOW',
+                    'reason': '引擎有待处理的响应/技能窗口，画面尚未确认',
+                    'window': window_info, 'revision': self.revision}
+        need_hand = bool(window_info.get('needs_hand'))
+        if need_hand and not hand_complete:
             return {'status': 'HAND_INCOMPLETE',
-                    'reason': f'有 {self.masked_own_cards} 张手牌未识别，不能当作已知牌模拟',
-                    'revision': self.revision}
+                    'reason': '窗口“' + str(window_info.get('label_zh'))
+                              + '”需要选手牌，但自己手牌尚未完整识别',
+                    'window': window_info, 'revision': self.revision}
+        if need_hand:
+            own = _slot(snapshot, self.own_seat)
+            hand_fact = _fact(own, 'hand')
+            if (getattr(hand_fact, 'status', None) != 'CONFIRMED'
+                    or self.masked_own_cards):
+                return {'status': 'HAND_INCOMPLETE',
+                        'reason': '窗口“' + str(window_info.get('label_zh'))
+                                  + f'”需要选牌，但有 {self.masked_own_cards} 张手牌未识别',
+                        'window': window_info, 'revision': self.revision}
+        phase = context.get('phase') or {}
         actor = self.seat_map.get(self.own_seat)
         if actor is None:
             return {'status': 'WAITING_SEAT', 'reason': '自己座位未映射到世界玩家',
@@ -1617,6 +1736,7 @@ class WorldSession:
                       'candidate_count': report['candidate_count'],
                       'source': 'GAME_WORLD_LEGAL_ACTIONS',
                       'decision_source': decision_info.get('source'),
+                      'window': window_info,
                       'algorithm': decision_info,
                       'unknown_aspects': list(self.unknown_aspects),
                       'reason': '正式世界已给出合法动作，等待界面动作映射'}
@@ -1624,6 +1744,37 @@ class WorldSession:
         return result
 
     # ---- reporting -------------------------------------------------------
+    def expected_activations(self, events=(), *, requested=()):
+        """L1 侧回答“此刻谁能发动什么”。
+
+        时机知识属于世界模型（技能 IR 的 timing），不属于识别层；识别只负责
+        提供“画面里出现了哪个技能名”的证据。这里把已确认事件 + 世界状态
+        （回合/阶段/存活/座位映射）交给时机推导，输出候选集合。
+        """
+        from sgs_core.state import timing_expect
+        templates = {}
+        for role, pid in (self.seat_map or {}).items():
+            template = (self.generals or {}).get(role)
+            if template:
+                templates[pid] = template
+        if not templates:
+            return []
+        alive = {}
+        for pid in templates:
+            player = (self.world.players.get(pid)
+                      if self.world is not None else None)
+            alive[pid] = bool(getattr(player, 'alive', True))
+        actor = None
+        phase = None
+        if self.world is not None:
+            actor = (getattr(self.world, 'turn_state', {}) or {}).get('actor')
+            phase = (getattr(self.world, 'phase_state', {}) or {}).get('phase')
+        return timing_expect.expected_skills(
+            {'actor': actor, 'phase': phase, 'alive': alive,
+             'requested': [str(name) for name in (requested or ()) if name],
+             'templates': templates},
+            events=events)
+
     def report(self):
         snapshot = self.snapshot
         decision = self._decision
