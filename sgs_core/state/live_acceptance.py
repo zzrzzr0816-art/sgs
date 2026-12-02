@@ -27,6 +27,7 @@ DEFAULT_THRESHOLDS = {
     'require_world_ready': True,
     'min_ready_ratio': 0.75,
     'max_desync_ratio': 0.10,
+    'min_target_ratio': 0.20,
 }
 
 
@@ -102,7 +103,9 @@ def evaluate(latest, *, thresholds=None):
         'shadow_seen': shadow,
         'observations': {key: observations.get(key)
                          for key in ('facts', 'confirmed', 'fuzzy_cards',
-                                     'unknown_hand_cards')},
+                                     'unknown_hand_cards',
+                                     'use_facts', 'skill_facts',
+                                     'targeted_facts')},
     }
     gates = {
         'bound_ratio': bound_ratio >= float(limits['min_bound_ratio']),
@@ -179,11 +182,6 @@ def evaluate_window(rows, *, window=120, thresholds=None):
             window_bound_ratio = bound_delta / frames_delta
     if window_bound_ratio is not None:
         metrics['window_bound_ratio'] = round(window_bound_ratio, 4)
-        gates['window_bound_ratio'] = window_bound_ratio >= float(
-            limits['min_bound_ratio'])
-    gates['window_ready'] = ready_ratio >= float(limits['min_ready_ratio'])
-    gates['desync_ratio'] = metrics['window_desync_ratio'] <= float(
-        limits['max_desync_ratio'])
     observations = metrics.get('observations') or {}
     metrics['use_facts'] = observations.get('use_facts')
     metrics['skill_facts'] = observations.get('skill_facts')
@@ -192,6 +190,30 @@ def evaluate_window(rows, *, window=120, thresholds=None):
         metrics.get('skill_facts') or 0)
     metrics['target_ratio'] = round(
         int(metrics.get('targeted_facts') or 0) / used, 4) if used else 0.0
+    statuses = [str((row.get('world_session') or {}).get('status') or '')
+                for row in rows]
+    desync_positions = [index for index, status in enumerate(statuses)
+                        if status == 'DESYNC']
+    metrics['desync_recovered'] = bool(desync_positions) and any(
+        status in ('READY', 'PARTIAL')
+        for status in statuses[desync_positions[-1] + 1:])
+    # 窗口门槛在指标齐备后统一计算。
+    # 绑定率门槛看“稳态（窗口）或累计”的较优者：会话中途启动时累计口径
+    # 会被开局身份/行动顺序暖机帧拉低，窗口 READY 比例才是稳定对局口径。
+    gates['bound_ratio'] = max(float(metrics.get('bound_ratio') or 0.0),
+                               ready_ratio) >= float(
+                                   limits['min_bound_ratio'])
+    gates['window_ready'] = ready_ratio >= float(limits['min_ready_ratio'])
+    gates['desync_ratio'] = metrics['window_desync_ratio'] <= float(
+        limits['max_desync_ratio'])
+    if window_bound_ratio is not None:
+        gates['window_bound_ratio'] = window_bound_ratio >= float(
+            limits['min_bound_ratio'])
+    if metrics['window_desync_frames']:
+        gates['desync_recovered'] = bool(metrics['desync_recovered'])
+    if used:
+        gates['target_ratio'] = metrics['target_ratio'] >= float(
+            limits['min_target_ratio'])
     report['gates'] = gates
     report['passed'] = all(gates.values())
     report['window'] = int(window)

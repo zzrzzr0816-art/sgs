@@ -435,6 +435,21 @@ class ObservationLedger:
         hint.promote(use.status, hint.confidence)
         return use
 
+    def link_target_to_fact(self, hint: 'ObservationFact',
+                            fact: 'ObservationFact') -> 'ObservationFact':
+        """把指向线目标提示合并到指定的用牌/技能事实（证据并入、状态升级）。"""
+        targets = list(fact.target_seats)
+        for seat in hint.target_seats:
+            if seat not in targets:
+                targets.append(seat)
+        fact.target_seats = tuple(targets)
+        for evidence in hint.evidence:
+            fact.add_evidence(evidence)
+        if hint.confidence >= 0.5:
+            fact.promote(CONFIRMED, hint.confidence)
+        hint.promote(fact.status, hint.confidence)
+        return fact
+
     def record_played_card(self, seat: int, card_name: str | None,
                            *, evidence: 'Evidence | None' = None,
                            skill: str | None = None,

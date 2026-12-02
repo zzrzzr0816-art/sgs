@@ -254,20 +254,21 @@ class WorldSession:
                                             'actor': head_actor,
                                             'turn': turn}, 0.7)],
                         status=FACT_CONFIRMED, confidence=0.7)
+        hint_facts = []
         for row in frame.get('target_hints') or ():
             if not isinstance(row, Mapping):
                 continue
             targets = tuple(row.get('target_seats') or ())
             if not targets:
                 continue
-            ledger.record(
+            hint_facts.append(ledger.record(
                 'target_hint', target_seats=targets, status=FACT_FUZZY,
                 confidence=float(row.get('confidence') or 0.4),
                 evidence=[Evidence(EVIDENCE_TARGET_LINE,
                                    {'hint': dict(row.get('fact_id') and
                                                  {'fact_id': row.get('fact_id')}
                                                  or {})},
-                                   float(row.get('confidence') or 0.4))])
+                                   float(row.get('confidence') or 0.4))]))
         board = frame.get('board') or {}
         # 公共日志里的“谁对谁用什么牌/技能” → use_card/skill 事实。
         own_pid = self.seat_map.get('SELF')
@@ -323,6 +324,24 @@ class WorldSession:
                         status=FACT_CONFIRMED, confidence=0.8,
                         evidence=[Evidence('SKILL_BANNER',
                                            {'role': banner.get('role')}, 0.8)])
+        # 指向线 ↔ 用牌/技能交叉验证：把“指向某座位”的提示并入最近的
+        # 已知使用者的用牌/技能事实；使用者未知或目标等于使用者时不合并。
+        if hint_facts:
+            known_use = [fact for fact in ledger.facts
+                         if fact.kind in ('use_card', 'skill')
+                         and fact.actor_seat is not None]
+            used = set()
+            for hint in hint_facts:
+                for fact in reversed(known_use):
+                    if id(fact) in used:
+                        continue
+                    if fact.target_seats:
+                        continue
+                    if hint.target_seats == (fact.actor_seat,):
+                        continue
+                    ledger.link_target_to_fact(hint, fact)
+                    used.add(id(fact))
+                    break
         # 濒死求桃：提示文本里出现“X生命危急，需要1个桃” → 目标角色事实。
         prompt = str(frame.get('prompt') or '')
         if '生命危急' in prompt and '桃' in prompt:
@@ -577,7 +596,10 @@ class WorldSession:
         if len(numbers) != 4 or len(set(numbers.values())) != 4:
             return False
         self.own_seat_number = own
-        self.cycle = sorted(numbers, key=lambda role: (numbers[role] - own) % 4)
+        ordered = sorted(numbers, key=lambda role: (numbers[role] - own) % 4)
+        # cycle 与 _track_order 使用同一表示：世界玩家 id（P1..P4），
+        # 而不是屏幕角色名；否则行动者检查会把刚建立的环清空。
+        self.cycle = [f'P{numbers[role]}' for role in ordered]
         return True
 
     def _track_order(self, snapshot):

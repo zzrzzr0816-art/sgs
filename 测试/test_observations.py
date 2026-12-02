@@ -169,3 +169,20 @@ def test_record_played_card_without_face_consumes_unknown():
     result = ledger.record_played_card(4, None)
     assert result['card'] is not None
     assert sum(card.count for card in ledger.fuzzy_in(4)) == 1
+
+def test_link_target_to_fact_merges_evidence_and_targets():
+    ledger = ObservationLedger()
+    use = ledger.record('use_card', actor_seat=2, card={'name': '杀'},
+                        status=FUZZY, confidence=0.5)
+    hint = ledger.record('target_hint', target_seats=(4,), status=FUZZY,
+                         confidence=0.7,
+                         evidence=[Evidence(EVIDENCE_TARGET_LINE,
+                                            {'from': [214, 430],
+                                             'to': [360, 375]}, 0.7)])
+    linked = ledger.link_target_to_fact(hint, use)
+    assert linked is use
+    assert use.target_seats == (4,)
+    assert use.status == CONFIRMED
+    assert hint.status == CONFIRMED
+    assert any(evidence.source == EVIDENCE_TARGET_LINE
+               for evidence in use.evidence)

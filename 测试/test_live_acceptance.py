@@ -119,3 +119,35 @@ def test_window_desync_ratio_gate():
     report = evaluate_window(rows, window=10)
     assert report['metrics']['window_desync_frames'] == 3
     assert report['gates']['desync_ratio'] is False
+
+def _window_rows(statuses, **binding):
+    rows = []
+    for index, status in enumerate(statuses):
+        rows.append({
+            'world_session': {'status': status,
+                              'observations': {'reconcile_pending': 0,
+                                               'use_facts': 2,
+                                               'skill_facts': 0,
+                                               'targeted_facts': 1}},
+            'binding_audit': {'frames': index + 1, 'bound_frames': index + 1},
+        })
+    rows[-1]['binding_audit'].update(_latest()['binding_audit'])
+    rows[-1]['binding_audit']['first_bound_frame'] = 0
+    rows[-1]['binding_audit']['frames'] = len(statuses)
+    rows[-1]['binding_audit']['bound_frames'] = len(statuses)
+    return rows
+
+
+def test_target_ratio_and_desync_recovery_gates():
+    report = evaluate_window(_window_rows(['READY', 'DESYNC', 'READY']),
+                             window=10)
+    assert report['metrics']['target_ratio'] == 0.5
+    assert report['gates']['target_ratio'] is True
+    assert report['metrics']['desync_recovered'] is True
+    assert report['gates']['desync_recovered'] is True
+
+
+def test_desync_without_recovery_fails():
+    report = evaluate_window(_window_rows(['READY', 'DESYNC']), window=10)
+    assert report['metrics']['desync_recovered'] is False
+    assert report['gates']['desync_recovered'] is False
