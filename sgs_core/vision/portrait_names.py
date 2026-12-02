@@ -423,6 +423,56 @@ class PortraitReader:
         return observations
 
 
+def extract_strip(image, role):
+    """从一帧里提取某座位名牌条（竖排文字）的 ink 图，用于扩充模板库。
+
+    只在明确知道该座位武将时调用（例如人工核对截图、或自己武将 OCR 已确认），
+    不猜名字；返回 {'strip': uint8, 'bar': (left,top,right,bottom)} 或 None。
+    """
+    if image is None or role not in STRIP_ORIGINS:
+        return None
+    x0, y0, x1, y1 = _roi_box(role, image.shape)
+    if x1 - x0 < 20 or y1 - y0 < 20:
+        return None
+    roi = image[y0:y1, x0:x1]
+    ink = _ink(roi)
+    candidates = _name_bar_candidates(roi)
+    best = None
+    for bar, spans in candidates:
+        count = len(spans or ())
+        if not 2 <= count <= 4:
+            continue
+        left, top, right, bottom = bar
+        width = max(0, right - left)
+        if width < 8 or bottom - top < 20:
+            continue
+        score = width * 10 + (bottom - top) - abs(left - (STRIP_ORIGINS[role][0] - x0))
+        if best is None or score > best[0]:
+            best = (score, bar)
+    if best is None:
+        return None
+    left, top, right, bottom = best[1]
+    strip = ink[max(0, top - 2):bottom + 2, max(0, left - 1):right + 1]
+    if strip.size == 0:
+        return None
+    return {'strip': strip, 'bar': tuple(best[1])}
+
+
+def append_template(name, strip, path=None):
+    """把一条名牌模板写入 portrait_name_strips.npz（同名覆盖），返回条数。"""
+    if not name or strip is None or getattr(strip, 'size', 0) == 0:
+        raise ValueError('empty name/strip')
+    path = Path(path) if path else PROFILE_DIR / 'portrait_name_strips.npz'
+    bank = {}
+    if path.exists():
+        with np.load(path, allow_pickle=False) as data:
+            bank = {key: data[key] for key in data.files}
+    bank[str(name)] = np.ascontiguousarray(strip.astype(np.uint8))
+    np.savez_compressed(path, **bank)
+    _strips.cache_clear()
+    return len(bank)
+
+
 def _self_bar(image):
     """自己名牌是一条青色竖条（H≈98、高饱和），会随布局上下移动。
 
