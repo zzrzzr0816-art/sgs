@@ -623,7 +623,11 @@ def jie_luoyi(rt, w, ctx, sid, node):
             taken.append(uid)
     if taken:
         w.move_cards(taken, Zone.HAND, owner, reason='luoyi_gain', actor=owner, source_skill=sid)
-    # “可改为获得”：本次不执行摸牌阶段的常规摸牌，未获得的牌按原顺序留在牌堆顶。
+    # 规则区分：亮出（置于桌面公开）后未获得的牌应置入弃牌堆，不能留在牌堆顶。
+    rest = [uid for uid in cards if uid not in taken]
+    if rest:
+        w.move_cards(rest, Zone.DISCARD_PILE, reason='luoyi_rest',
+                     actor=owner, source_skill=sid)
     ctx['event'].payload['phase_draw_replaced'] = True
     w.add_modifier(property='round_damage_bonus', value=1, player=owner,
                    expires='ROUND_END', source_skill=sid)

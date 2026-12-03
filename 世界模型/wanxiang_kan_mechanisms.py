@@ -871,8 +871,10 @@ def mingcha(rt, w, ctx, sid, effect):
         w.move_cards(taken, 'HAND', owner, reason='skill_gain',
                      actor=owner, source_skill=sid)
     rest = [uid for uid in cards if uid not in taken]
-    for uid in reversed(rest):
-        w.move_cards([uid], 'DRAW_PILE', top=True)
+    # 亮出规则：未获得的亮出牌置入弃牌堆（不能放回牌堆顶）。
+    if rest:
+        w.move_cards(rest, 'DISCARD_PILE', reason='mingcha_rest',
+                     actor=owner, source_skill=sid)
     ctx['event'].payload['phase_draw_replaced'] = True
     others = [pid for pid in _living(w) if pid != owner
               and w.cards_in_zones(pid, ['HAND', 'EQUIPMENT', 'JUDGE'])]
