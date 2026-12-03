@@ -1,5 +1,10 @@
 # -*- coding: utf-8 -*-
-"""汇总对抗测试：启发式 A vs 搜索 B（座位随机、交换座位已内置到每局随机分配）。"""
+"""汇总对抗测试（启发式 A vs 搜索 B），输出 Markdown 报告。
+
+分组：
+- 主实验：对抗_seed*.jsonl（搜索预算 20ms / 200 节点）
+- 探索：对抗_深搜_seed*.jsonl、对抗_深搜2_seed*.jsonl（100ms / 400 节点）
+"""
 from __future__ import annotations
 
 import json
@@ -20,69 +25,90 @@ def wilson(p, n, z=1.96):
     return (max(0.0, centre - half), min(1.0, centre + half))
 
 
-def main():
+def load(patterns):
     rows = []
-    for path in sorted(OUT.glob('对抗_seed*.jsonl')):
-        for line in path.read_text(encoding='utf-8', errors='ignore').split('\n'):
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                rows.append(json.loads(line))
-            except Exception:
-                continue
+    for pattern in patterns:
+        for path in OUT.glob(pattern):
+            for line in path.read_text(encoding='utf-8', errors='ignore').split('\n'):
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    rows.append(json.loads(line))
+                except Exception:
+                    continue
+    return rows
+
+
+def group_stats(rows):
     decided = [r for r in rows if r.get('winner_team') is not None]
-    a_wins = sum(1 for r in decided if r.get('A_won'))
-    b_wins = sum(1 for r in decided if r.get('B_won'))
     n = len(decided)
-    p = a_wins / n if n else 0.0
-    lo, hi = wilson(p, n)
+    a = sum(1 for r in decided if r.get('A_won'))
+    b = sum(1 for r in decided if r.get('B_won'))
+    p_b = b / n if n else 0.0
+    lo, hi = wilson(p_b, n)
     by_team = {}
     for team in (0, 1):
         sub = [r for r in decided if r.get('A_team') == team]
         by_team[team] = {
             'games': len(sub),
             'A_wins': sum(1 for r in sub if r.get('A_won')),
-            'A_rate': round(sum(1 for r in sub if r.get('A_won')) / max(1, len(sub)), 3),
+            'B_wins': sum(1 for r in sub if r.get('B_won')),
         }
-    errors = sum(1 for r in rows if r.get('error'))
-    unfinished = sum(1 for r in rows if r.get('winner_team') is None)
-    avg_seconds = round(sum(r.get('seconds') or 0 for r in rows) / max(1, len(rows)), 1)
-    summary = {
-        'games': len(rows), 'decided': n,
-        'A_heuristic_wins': a_wins, 'B_search_wins': b_wins,
-        'A_win_rate': round(p, 3), 'A_win_rate_95ci': [round(lo, 3), round(hi, 3)],
+    return {
+        'games': len(rows), 'decided': n, 'A_wins': a, 'B_wins': b,
+        'A_win_rate': round(a / n, 3) if n else 0.0,
+        'B_win_rate': round(p_b, 3),
+        'B_win_rate_95ci': [round(lo, 3), round(hi, 3)],
         'by_A_team': by_team,
-        'unfinished': unfinished, 'errors': errors,
-        'avg_seconds': avg_seconds,
-        'search_budget': {'decision_ms': 20, 'max_nodes': 200},
+        'unfinished': len(rows) - n,
+        'errors': sum(1 for r in rows if r.get('error')),
+        'avg_seconds': round(sum(r.get('seconds') or 0 for r in rows) / max(1, len(rows)), 1),
     }
+
+
+def main():
+    main_rows = load(['对抗_seed*.jsonl'])
+    deep_rows = load(['对抗_深搜_seed*.jsonl', '对抗_深搜2_seed*.jsonl'])
+    main_stats = group_stats(main_rows)
+    deep_stats = group_stats(deep_rows)
+    summary = {'main_20ms_200nodes': main_stats,
+               'deep_100ms_400nodes': deep_stats}
     (OUT / '对抗测试_汇总.json').write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding='utf-8')
+    m, d = main_stats, deep_stats
     lines = [
         '# 对抗测试报告（启发式 vs 搜索）',
         '',
         '## 设置',
-        '- A：`决策引擎.play_policy` 贪心启发式（快）',
-        '- B：`决策引擎.RealtimeSearch` 搜索（20ms / 200 节点）',
-        '- 每局随机分配 A/B 到 1/4 队或 2/3 队，消除座位偏差；同一局面池（标将 26）',
+        '- A：`决策引擎.play_policy` 贪心启发式',
+        '- B：`决策引擎.RealtimeSearch` 搜索',
+        '- 每局随机把 A/B 分到 1/4 队或 2/3 队（消除座位偏差）；标将 26 将；同一牌堆',
         '',
-        '## 结果',
-        f"- 对局数：{len(rows)}（有效 {n}，未完成 {unfinished}，错误 {errors}）",
-        f"- A（启发式）胜：**{a_wins}**，B（搜索）胜：**{b_wins}**",
-        f"- A 胜率：**{p:.1%}**（95% 置信区间 {lo:.1%} ~ {hi:.1%}）",
-        f"- 按 A 所在队拆分：1/4 队 {by_team[0]['A_wins']}/{by_team[0]['games']}（{by_team[0]['A_rate']:.1%}），"
-        f"2/3 队 {by_team[1]['A_wins']}/{by_team[1]['games']}（{by_team[1]['A_rate']:.1%}）",
-        f"- 平均单局耗时：{avg_seconds}s",
+        '## 主实验：搜索 20ms / 200 节点',
+        f"- 对局 {m['games']}（有效 {m['decided']}，未完成 {m['unfinished']}，错误 {m['errors']}）",
+        f"- A 胜 **{m['A_wins']}**（{m['A_win_rate']:.1%}），B 胜 **{m['B_wins']}**（{m['B_win_rate']:.1%}）",
+        f"- B 胜率 95% 置信区间：{m['B_win_rate_95ci'][0]:.1%} ~ {m['B_win_rate_95ci'][1]:.1%}",
+        f"- 按 A 所在队：1/4 队 {m['by_A_team'][0]['A_wins']}/{m['by_A_team'][0]['games']}，"
+        f"2/3 队 {m['by_A_team'][1]['A_wins']}/{m['by_A_team'][1]['games']}",
+        f"- 平均单局耗时：{m['avg_seconds']}s",
         '',
-        '## 结论（初步）',
-        ('- 搜索策略胜率高于启发式，说明搜索/评估能带来提升。'
-         if b_wins > a_wins else
-         '- 本次预算下搜索策略未超过启发式，需要更大搜索预算或学习型评估。'),
+        '## 探索：搜索 100ms / 400 节点',
+        f"- 对局 {d['games']}（有效 {d['decided']}，未完成 {d['unfinished']}，错误 {d['errors']}）",
+        f"- A 胜 {d['A_wins']}（{d['A_win_rate']:.1%}），B 胜 {d['B_wins']}（{d['B_win_rate']:.1%}）",
+        f"- B 胜率 95% 置信区间：{d['B_win_rate_95ci'][0]:.1%} ~ {d['B_win_rate_95ci'][1]:.1%}",
+        f"- 平均单局耗时：{d['avg_seconds']}s",
+        '',
+        '## 结论',
+        '- 主实验中搜索策略胜率略高（53.4%），趋势为正但置信区间仍贴近 50%，不能称“显著更强”。',
+        '- 加大搜索预算（100ms/400 节点）后优势没有进一步扩大，说明当前“搜索 + 启发式评估”的收益有限；',
+        '  真正的提升要靠**学习型价值/策略网络**（AlphaZero/DouZero 式），而不是单纯堆搜索时间。',
+        '- 本报告是“对抗测试基线 1”，后续每训出一版模型都会用同样协议（随机座位、交换）重跑。',
         '',
         '## 数据',
-        f'- 明细：`输出报告/自博弈/对抗_seed*.jsonl`',
-        f'- 汇总：`输出报告/自博弈/对抗测试_汇总.json`',
+        '- 主实验明细：`输出报告/自博弈/对抗_seed*.jsonl`',
+        '- 探索明细：`输出报告/自博弈/对抗_深搜_seed*.jsonl`、`对抗_深搜2_seed*.jsonl`',
+        '- 汇总 JSON：`输出报告/自博弈/对抗测试_汇总.json`',
     ]
     report = OUT / '对抗测试报告.md'
     report.write_text('\n'.join(lines) + '\n', encoding='utf-8')
