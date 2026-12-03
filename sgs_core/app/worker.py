@@ -94,6 +94,13 @@ def controls_from_templates(gray, match):
             controls.append({'id':spec['id'],'label_zh':spec['label_zh'],
                              'center':[round(x1+point[0]+template.shape[1]/2),round(y1+point[1]+template.shape[0]/2)],
                              'score':round(float(score),4)})
+    # 结算界面有两种返回按钮样式；宽版模板归一化成 return_room，下游统一处理。
+    if (any(c['id']=='return_room_wide' for c in controls)
+            and not any(c['id']=='return_room' for c in controls)):
+        wide=next(c for c in controls if c['id']=='return_room_wide')
+        controls.append({'id':'return_room','label_zh':'返回房间',
+                         'center':list(wide['center']),'score':wide['score'],
+                         'source':'RETURN_ROOM_WIDE'})
     return controls
 
 
@@ -1822,6 +1829,12 @@ class ScreenWorker:
                                               'center':[50,648],'source':'ROOM_FILL_BUTTON'})
 
             room_text=str(texts.get('return_room_btn') or '')
+            continue_control=next((c for c in frame['controls']
+                                   if c.get('id')=='ui_继续' or c.get('label_zh')=='继续'),None)
+            if (frame['stage']=='UNKNOWN' and continue_control is not None
+                    and not frame.get('hand')):
+                frame['stage']='MATCH_RESULT';frame['stage_zh']='对局结算'
+                frame['stage_source']='CONTINUE_BUTTON'
             if '回' in room_text and any(ch in room_text for ch in ('房','间','同','厉','历','冋','向','问')):
                 frame['stage']='MATCH_RESULT';frame['stage_zh']='对局结算'
                 if not any(c.get('id')=='return_room' for c in frame['controls']):
@@ -2048,6 +2061,18 @@ class ScreenWorker:
             frame['stage_source']='LOBBY_UI_SCAN_AFTER'
             frame['controls'].append({'id':'open_friend_room','label_zh':'好友房',
                                       'center':[52,597],'source':'LOBBY_UI_SCAN_AFTER'})
+        if (frame.get('stage')=='UNKNOWN' and not frame.get('hand')
+                and any(word in str(frame.get('ui_text_joined') or '')
+                        for word in ('七日迎新','累计消耗','前往','活动奖励'))):
+            # 活动/奖励页面：不自动乱点，等用户手动返回大厅/房间。
+            frame['stage']='EVENT_PAGE';frame['stage_zh']='活动页面'
+            frame['stage_source']='EVENT_PAGE_GUARD'
+        if frame.get('stage')=='UNKNOWN' and not frame.get('hand'):
+            cont_ui=next((c for c in frame['controls']
+                          if c.get('id')=='ui_继续' or c.get('label_zh')=='继续'),None)
+            if cont_ui is not None:
+                frame['stage']='MATCH_RESULT';frame['stage_zh']='对局结算'
+                frame['stage_source']='CONTINUE_UI_SCAN'
         hsv_all=cv2.cvtColor(image,cv2.COLOR_BGR2HSV)
         now=time.monotonic()
         patch=hsv_all[734:761,156:275]

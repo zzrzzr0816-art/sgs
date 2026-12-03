@@ -983,6 +983,13 @@ class UiPilot:
                     'hand_readable': _hand_readable(frame),
                     'requested': list(names), 'required': required,
                     'recognized': len(matches)}
+        if not names and not suggestion:
+            # 没读到“要求哪张牌”时，任何出牌/放弃都是猜：既不能拿任意手牌去响应，
+            # 也不能替玩家点取消。只等下一帧把提示读全。
+            plan = _wait(f'{prefix}：没有读到要求的牌名，禁止猜牌响应或放弃',
+                         ['response_names'])
+            plan['response_evidence'] = evidence
+            return plan
         if suggestion:
             # 转化响应（龙胆：杀当闪等）：按 AI 建议选“材料牌”，再按提示
             # 发动转化技，最后点确定完成响应。材料牌未确认时 WAIT，禁止取消。
@@ -1497,9 +1504,9 @@ class UiPilot:
                                     'source': 'UI_TEXT_SCAN'}
                             break
             if not room:
-                # 最后一档：大厅固定布局（实测位置，随版本可能变，仅在 OCR 缺失时用）
-                room = {'id': 'open_friend_room_fixed', 'label_zh': '好友房',
-                        'center': [52, 597], 'source': 'LOBBY_FIXED'}
+                # 硬约束：不猜坐标。大厅固定位置随版本可变，读不到就等下一帧。
+                return _wait('大厅：没有读到“好友房”按钮或文字，等待识别',
+                             ['control:open_friend_room'])
             return click(room, '大厅：进入好友房', 'OPEN_ROOM', 'OPEN_ROOM', 1)
         if stage == 'HUMAN_ROOM':
             # 只打 2V2：进错模式房间时先返回，不能为了开局去填 5 人房。
@@ -1509,8 +1516,13 @@ class UiPilot:
                     return click(leave, '房间不是 2V2 模式，返回模式选择',
                                  'LEAVE_ROOM', 'LEAVE_ROOM', 1)
                 return _wait('房间不是 2V2 模式，等待返回按钮', ['control:leave_room'])
+            if frame.get('room_mode_unknown'):
+                # 标题读不到就无法确认是 2V2：不填满、不开局，等识别。
+                return _wait('房间标题未识别，无法确认是 2V2，暂不开始',
+                             ['room_title'])
             filled = frame.get('room_slots_filled')
-            required = frame.get('room_slots_required') or 5
+            # 只打 2V2：未知时按 4 人房处理（旧默认 5 会把 2v2 房判成未满而反复填房）。
+            required = frame.get('room_slots_required') or 4
             fill = controls.get('fill_room')
             start = controls.get('human_start') or next(
                 (c for c in frame['controls'] if '开始' in c.get('label_zh', '')), None)
@@ -1522,6 +1534,11 @@ class UiPilot:
                 return click(start, '房间已就绪，自动开始匹配', 'START_GAME', 'START_GAME', 1)
             return _wait('房间已就绪，但未找到开始按钮', ['control:human_start'])
         if stage == 'MATCH_RESULT':
+            cont = next((c for c in frame.get('controls') or ()
+                         if c.get('id')=='ui_继续' or c.get('label_zh')=='继续'), None)
+            if cont is not None:
+                return click(cont, '对局结算/升段提示，点继续',
+                             'MATCH_RESULT', 'CONTINUE', 1)
             if 'return_room' in controls:
                 return click(controls['return_room'], '对局结束，返回房间',
                              'BACK_ROOM', 'BACK_ROOM', 1)
@@ -1544,15 +1561,7 @@ class UiPilot:
             if self.draft_slot is not None:
                 slot, template_id = self.draft_slot
                 confirm_control = labels.get('确定') or labels.get('确认') or confirm
-                if (not frame.get('selected_general')
-                        and time.monotonic() - float(getattr(self, 'draft_clicked_at', 0.0)) > 0.4):
-                    # 已点候选但没检测到金色选中：客户端可能仍需要一次“确定”，
-                    # 补点一次；不改变“无证据不猜”原则（位置来自已标定的确认区）。
-                    self.draft_confirm_fallback = True
-                    return click({'id': 'general_confirm', 'center': [215, 747]},
-                                 f"补点确定选将（候选 {str(template_id or slot).rsplit('/', 1)[-1]}）",
-                                 'SELECT_GENERAL', 'CONFIRM_GENERAL', 2,
-                                 slot=slot, template_id=template_id, calibrated=True)
+                # 硬约束：没有“已选中”证据就不补点确定（固定坐标属于猜）。
                 selected = next((c for c in draft.get('candidates', [])
                                  if c.get('slot') == slot and c.get('template_id') == template_id), None)
                 highlight = draft.get('selected_slot')
