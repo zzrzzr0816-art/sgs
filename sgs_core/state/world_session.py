@@ -539,19 +539,9 @@ class WorldSession:
             self.own_seat_number = own_seat
         if seat_numbers:
             self.apply_seat_numbers(seat_numbers)
-        # 主位可能是 1~4 任一“N号位”：世界玩家 id 与座位号同构（P{N}），
-        # 拿到座位号后必须把 own_seat 从默认 P3 校正过来，否则手牌/回合/
-        # 身份都会挂到错的世界玩家上（4号位主位时整局 WAITING_TURN）。
-        if (self.own_seat_number in (1, 2, 3, 4)
-                and self.own_seat != f'P{self.own_seat_number}'):
-            self.own_seat = f'P{self.own_seat_number}'
-            self.cycle = None
-            self.seen_order = []
-            self.world = None
-            self.seat_map = {}
-            self.signature = None
-            self._decision = None
-            self._decision_key = None
+        # own_seat 是“画面槽位”（SCREEN_PLAYERS 固定映射，SELF=P3），
+        # 不要改成 P{座位号}：座位号只决定 屏幕槽位→世界玩家 的映射（seat_map），
+        # 否则身份/手牌/回合会整体错位（曾导致 P3.hand_count DESYNC）。
         self.unresolved = []
         self.mismatches = []
         self.retained = []
@@ -696,7 +686,9 @@ class WorldSession:
         ordered = sorted(numbers, key=lambda role: (numbers[role] - own) % 4)
         # cycle 与 _track_order 使用同一表示：世界玩家 id（P1..P4），
         # 而不是屏幕角色名；否则行动者检查会把刚建立的环清空。
-        self.cycle = [f'P{numbers[role]}' for role in ordered]
+        # cycle 存“画面槽位”（SELF=P3 等固定映射）；座位号只用于 _build_seat_map
+        # 把画面槽位映射到绝对座位的世界玩家 P1..P4。
+        self.cycle = [SCREEN_ROLE_PID[role] for role in ordered if role in SCREEN_ROLE_PID]
         return True
 
     def _track_order(self, snapshot):
@@ -735,12 +727,18 @@ class WorldSession:
             self.cycle = cycle
 
     def _build_seat_map(self):
-        # The draft seat number is optional.  Distances and turn order only
-        # depend on the observed cycle, so anchoring the own seat at 1 keeps
-        # them exact even when the monitor starts in the middle of a match.
+        """画面槽位（SELF=P3 固定）→ 绝对座位世界玩家（P1..P4）映射。
+
+        cycle 是“从自己开始”的画面槽位行动顺序；自己的座位号决定 SELF 落在
+        哪个世界玩家上（主位 1~4 都成立）。未读到座位号时按 1 号位处理。
+        """
         base = int(self.own_seat_number or 1)
+        cycle = list(self.cycle or ())
+        if self.own_seat in cycle:
+            index = cycle.index(self.own_seat)
+            cycle = cycle[index:] + cycle[:index]
         return {role: f'P{(base - 1 + index) % 4 + 1}'
-                for index, role in enumerate(self.cycle)}
+                for index, role in enumerate(cycle)}
 
     def _ensure_world(self):
         if self.world is not None:

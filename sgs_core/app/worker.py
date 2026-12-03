@@ -1669,7 +1669,7 @@ class ScreenWorker:
                     # 大厅/结算等非战斗帧：只读必要区域，避免动画背景让 OCR 缓存
                     # 全部失效（每帧 3–6 秒延迟会导致点击被判过期）。
                     minimal=('lobby_bar','room_start_btn','mode_list',
-                             'mode_list_bottom','room_title')
+                             'mode_list_bottom','room_title','room_list')
                     regions={key:EXTRA_REGIONS[key] for key in minimal if key in EXTRA_REGIONS}
                     regions['prompt']=INTERFACE_REGIONS['prompt']
                 else:
@@ -1711,7 +1711,10 @@ class ScreenWorker:
                 if '无懈' in compact_now: req=['无懈可击']
                 if any(w in compact_now for w in ('濒死','求桃','生命危急','救援','需要桃','需要【桃】')):
                     req=['桃']; frame['rescue']=True
-                if req:
+                strong_hint=any(word in compact_now for word in
+                                ('请出','打出','使用','响应','是否发动','是否使用',
+                                 '无懈','濒死','求桃','需要桃','需要【桃】','决斗'))
+                if req and strong_hint:
                     frame['requested_response']=req
                     if frame['stage'] in ('UNKNOWN','PLAY'):
                         frame['stage']='PROMPT_PANEL';frame['stage_zh']='响应窗口'
@@ -1829,8 +1832,16 @@ class ScreenWorker:
                 if not any(c.get('id')=='return_room' for c in frame['controls']):
                     frame['controls'].append({'id':'return_room','label_zh':'返回房间',
                                               'center':[215,741],'source':'LOCAL_OCR_FALLBACK'})
-            elif '请选择你的武将' in joined or '请选择下方一名武将' in joined:
+            elif ('请选择你的武将' in joined or '请选择下方一名武将' in joined
+                  or '请选择你的武将' in str(getattr(self,'_ui_joined_cache',''))
+                  or ('我的武将' in str(getattr(self,'_ui_joined_cache',''))
+                      and '队友武将' in str(getattr(self,'_ui_joined_cache','')))):
                 frame['stage']='SELECT_GENERAL';frame['stage_zh']='请选择武将'
+                frame['stage_source']='GENERAL_SELECT_TEXT'
+                if not any(c.get('id')=='general_confirm' for c in frame['controls']):
+                    frame['controls'].append({'id':'general_confirm','label_zh':'确定',
+                                              'center':[215,747],
+                                              'source':'GENERAL_CONFIRM_FALLBACK'})
             elif '当前该你在选牌' in joined:
                 frame['stage']='CARD_PICK';frame['stage_zh']='请选择明牌'
             elif '五谷丰登' in texts.get('center_title',''):
@@ -2019,6 +2030,7 @@ class ScreenWorker:
             except Exception as error:
                 frame['ui_scan_error'] = f'{type(error).__name__}: {error}'
         mark('ui_scan')
+        self._ui_joined_cache=str(frame.get('ui_text_joined') or '')
         # UI 扫描是低频的：扫描跳过的帧复用上一次的文字结果，否则大厅/房间
         # 判定会在两次扫描之间丢证据（表现出“识别飘/卡 UNKNOWN”）。
         if frame.get('ui_texts'):
@@ -2064,6 +2076,12 @@ class ScreenWorker:
                         'open_friend_room_fixed', 'mode_card_2v2',
                         'mode_card_5p', 'human_start', 'return_room',
                         'fill_room', 'leave_room'}
+        clickable_when_ocr = {'play_left_button','play_right_button',
+                              'left_button','right_button','panel_confirm',
+                              'panel_cancel','general_confirm'}
+        for control in frame['controls']:
+            if control.get('id') in clickable_when_ocr:
+                control['enabled']=True
         for control in frame['controls']:
             if control.get('id') in nav_controls:
                 # 大厅/房间导航按钮在亮色背景上，不能用战斗控件的亮度阈值判定；
@@ -2704,12 +2722,20 @@ class ScreenWorker:
                     result=self._world_session_decide(frame)
             elif self.input_driven and 'world_session' in frame:
                 result=self._world_session_decide(frame)
-            if (isinstance(result,dict)
-                    and result.get('status')=='WAITING_WINDOW'
-                    and frame.get('window_evidence')):
-                probe=self._world_session_probe_decision(frame)
-                if isinstance(probe,dict) and probe.get('status')=='WORLD_ACTION':
-                    result=probe
+            if isinstance(result,dict) and frame.get('window_evidence'):
+                evidence=frame.get('window_evidence') or {}
+                kind=str(evidence.get('kind') or '')
+                current_kind=str((result.get('window') or {}).get('kind') or '')
+                needs_probe=(result.get('status')=='WAITING_WINDOW'
+                             or (kind in ('RESPONSE','SKILL','DYING')
+                                 and (result.get('status')!='WORLD_ACTION'
+                                      or current_kind in ('', 'PLAY_PHASE',
+                                                          'DISCARD_PHASE',
+                                                          'DECISION'))))
+                if needs_probe:
+                    probe=self._world_session_probe_decision(frame)
+                    if isinstance(probe,dict) and probe.get('status')=='WORLD_ACTION':
+                        result=probe
             skill_plan=None
             if result is not None and str(result.get('status') or '') in (
                     'WAITING_TURN','WAITING_PHASE','WAITING_WINDOW','WAITING_SEAT',
@@ -2926,7 +2952,26 @@ class ScreenWorker:
                    and isinstance(getattr(fact,'card',None),dict)
                    and (fact.card or {}).get('name')]
             if not facts:
-                return None
+                # 公共日志还没追上时：从提示文字里解析触发牌名（“万箭齐发对你
+                # 生效是否无懈/决斗对华雄生效”等），用一个存活对手做探测重放。
+                prompt=str(evidence.get('prompt') or '')
+                known=['万箭齐发','南蛮入侵','桃园结义','五谷丰登','决斗','火攻',
+                       '过河拆桥','顺手牵羊','借刀杀人','无中生有','杀','火杀','雷杀',
+                       '乐不思蜀','兵粮寸断','闪电']
+                card=next((name for name in known if name in prompt),None)
+                if not card:
+                    return None
+                own=session._own_world_player()
+                try:
+                    enemies=[pid for pid,player in session.world.players.items()
+                             if pid!=own and getattr(player,'alive',False)]
+                except Exception:
+                    enemies=[]
+                if not enemies:
+                    return None
+                actor=enemies[0]
+                targets=[] if card in ('万箭齐发','南蛮入侵','桃园结义','五谷丰登') else [own]
+                return session.decide_from_replayed_use(actor,card,targets)
             last=facts[-1]
             card_name=str(last.card.get('name'))
             targets=[f'P{seat}' for seat in last.target_seats or ()]

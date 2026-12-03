@@ -126,7 +126,8 @@ def test_seat_numbers_set_turn_cycle_immediately():
         {'SELF': 2, 'RIGHT': 3, 'TOP': 4, 'LEFT': 1})
     assert ok is True
     assert session.own_seat_number == 2
-    assert session.cycle == ['P2', 'P3', 'P4', 'P1']
+    # cycle 存画面槽位（SCREEN_PLAYERS 固定映射）：SELF=P3,RIGHT=P4,TOP=P1,LEFT=P2
+    assert session.cycle == ['P3', 'P4', 'P1', 'P2']
 
 
 def test_seat_numbers_reject_incomplete_or_duplicate():
@@ -167,7 +168,7 @@ def test_seat_numbers_fill_single_missing_role():
     ok = session.apply_seat_numbers(
         {'SELF': 1, 'TOP': 3, 'LEFT': 4})
     assert ok is True
-    assert session.cycle == ['P1', 'P2', 'P3', 'P4']
+    assert session.cycle == ['P3', 'P4', 'P1', 'P2']
     assert session.own_seat_number == 1
 
 def test_target_hint_links_to_settled_use_fact():
