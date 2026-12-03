@@ -1525,6 +1525,15 @@ class ScreenWorker:
             else:
                 texts=self._ocr_texts(image,gray,regions)
             frame['ocr']=texts;frame['prompt']=texts.get('prompt','')
+            if not frame.get('prompt'):
+                # 响应/技能提示常写在“出牌提示”区域，而不是通用 prompt 区域；
+                # 不回填就会把“请出1张杀/是否发动X”当成无提示 → 操作窗口丢证据。
+                for key in ('play_prompt','center_prompt','prompt'):
+                    value=str(texts.get(key) or '').strip()
+                    if value:
+                        frame['prompt']=value
+                        frame['prompt_source']='PLAY_PROMPT_REGION'
+                        break
             frame['_ocr_fresh']=True
             mark('combat_ocr')
             # 提示文字读不到时，用 RapidOCR 只读“提示/对话框区域”（同步、小图，耗时可接受），
@@ -1572,6 +1581,11 @@ class ScreenWorker:
                 # 敌方锦囊/技能生效前的无懈可击窗口
                 frame['requested_response']=['无懈可击']
                 frame['response_kind']='NULLIFICATION'
+            if (frame.get('requested_response')
+                    and frame.get('stage') in ('UNKNOWN', 'PLAY')):
+                frame['stage']='PROMPT_PANEL'
+                frame['stage_zh']='响应窗口'
+                frame['stage_source']='PROMPT_TEXT_RESPONSE'
 
             # 弃牌/选牌/换牌阶段不是响应窗口：清掉响应类判定（防止误发动龙胆等转化技）。
             if frame['stage'] in ('DISCARD_SELECTION', 'CARD_PICK', 'MULLIGAN'):
@@ -1668,7 +1682,30 @@ class ScreenWorker:
                     texts=self._ocr_texts(image,gray,regions)
                     self._fallback_ocr_texts=dict(texts)
                     self._fallback_ocr_at=now_fb
+            if not frame.get('prompt'):
+                for key in ('play_prompt','center_prompt','prompt'):
+                    value=str(texts.get(key) or '').strip()
+                    if value:
+                        frame['prompt']=value
+                        frame['prompt_source']='PLAY_PROMPT_REGION'
+                        break
             frame['ocr_extra']=texts;joined=''.join(texts.values())
+            # 非战斗帧（例如手牌没读出来/动画帧）也要从提示文字提取“响应窗口”
+            # 证据：否则“请出1张杀/决斗/濒死求桃”会被当成无提示。
+            compact_now=str(frame.get('prompt') or '').strip()
+            if compact_now:
+                req=[n for n in ('闪','杀','桃','酒','无懈可击') if n in compact_now]
+                if '南蛮入侵' in compact_now: req=['杀','火杀','雷杀']
+                elif '万箭齐发' in compact_now: req=['闪']
+                elif '决斗' in compact_now: req=['杀','火杀','雷杀']
+                if '无懈' in compact_now: req=['无懈可击']
+                if any(w in compact_now for w in ('濒死','求桃','生命危急','救援','需要桃','需要【桃】')):
+                    req=['桃']; frame['rescue']=True
+                if req:
+                    frame['requested_response']=req
+                    if frame['stage'] in ('UNKNOWN','PLAY'):
+                        frame['stage']='PROMPT_PANEL';frame['stage_zh']='响应窗口'
+                        frame['stage_source']='PROMPT_TEXT_RESPONSE_FALLBACK'
             def ensure(cid,label,center):
                 if not any(c['id']==cid for c in frame['controls']):
                     frame['controls'].append({'id':cid,'label_zh':label,'center':center,'source':'LOCAL_OCR_FALLBACK'})
@@ -1963,6 +2000,28 @@ class ScreenWorker:
             except Exception as error:
                 frame['ui_scan_error'] = f'{type(error).__name__}: {error}'
         mark('ui_scan')
+        # UI 扫描是低频的：扫描跳过的帧复用上一次的文字结果，否则大厅/房间
+        # 判定会在两次扫描之间丢证据（表现出“识别飘/卡 UNKNOWN”）。
+        if frame.get('ui_texts'):
+            self._ui_texts_cache=frame['ui_texts']
+        elif getattr(self,'_ui_texts_cache',None):
+            frame['ui_texts']=self._ui_texts_cache
+            frame['ui_text_joined']=' '.join(
+                str(item.get('text') or '') for item in self._ui_texts_cache)
+            frame['ui_text_source']=frame.get('ui_text_source') or 'CACHED'
+        # UI 扫描在阶段分类之后才跑：大厅的金色“好友房”本机 OCR 读不到，
+        # 但这里能读到排位/斗地主/活动场，于是在这里补一次大厅判定。
+        ui_joined=str(frame.get('ui_text_joined') or '')
+        ws_status_ui=getattr(self.world_session,'status',None)
+        if (frame.get('stage') in ('UNKNOWN','LOBBY')
+                and not frame.get('hand') and not frame['controls']
+                and ws_status_ui in (None,'UNBOUND','WAITING_IDENTITY')
+                and '开始游戏' not in ui_joined
+                and any(word in ui_joined for word in ('排位','斗地主','活动场','演武','身份场'))):
+            frame['stage']='LOBBY';frame['stage_zh']='游戏大厅'
+            frame['stage_source']='LOBBY_UI_SCAN_AFTER'
+            frame['controls'].append({'id':'open_friend_room','label_zh':'好友房',
+                                      'center':[52,597],'source':'LOBBY_UI_SCAN_AFTER'})
         hsv_all=cv2.cvtColor(image,cv2.COLOR_BGR2HSV)
         now=time.monotonic()
         patch=hsv_all[734:761,156:275]

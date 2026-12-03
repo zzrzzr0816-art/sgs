@@ -1525,6 +1525,27 @@ class WorldSession:
         'DECISION': '引擎待决策窗口',
     }
 
+    def _own_world_player(self):
+        """自己对应的世界玩家：兼容 seat_map 以世界玩家或屏幕角色为键。"""
+        own = self.own_seat
+        if own in self.seat_map:
+            return self.seat_map[own]
+        if 'SELF' in self.seat_map:
+            return self.seat_map['SELF']
+        if own in set(self.seat_map.values()):
+            return own
+        return None
+
+    def _world_player_for_slot(self, slot):
+        """屏幕/世界槽位 → 世界玩家（兼容两种 seat_map 方向）。"""
+        if not slot:
+            return None
+        if slot in self.seat_map:
+            return self.seat_map[slot]
+        if slot in set(self.seat_map.values()):
+            return slot
+        return None
+
     def _operation_window(self, observation=None):
         """用正式世界判断“现在轮到我操作的窗口”，而不是只看阶段。
 
@@ -1534,7 +1555,7 @@ class WorldSession:
             actor_turn / phase / turn_actor
         """
         world = self.world
-        own_pid = self.seat_map.get(self.own_seat)
+        own_pid = self._own_world_player()
         result = {'active': False, 'kind': None, 'label_zh': '',
                   'legal_count': 0, 'skill_opportunities': [],
                   'actor_turn': False, 'phase': None, 'turn_actor': None,
@@ -1575,7 +1596,7 @@ class WorldSession:
             pass
         turn = (self.snapshot.context or {}).get('turn') if self.snapshot else {}
         phase = (self.snapshot.context or {}).get('phase') if self.snapshot else {}
-        turn_actor = (self.seat_map.get((turn or {}).get('value'))
+        turn_actor = (self._world_player_for_slot((turn or {}).get('value'))
                       if (turn or {}).get('status') == 'CONFIRMED' else None)
         phase_value = ((phase or {}).get('value')
                        if (phase or {}).get('status') == 'CONFIRMED' else None)
@@ -1642,7 +1663,7 @@ class WorldSession:
         critical_gaps = list(getattr(snapshot, 'critical_gaps', None) or ())
         # 对手的隐藏信息（手牌数/装备未知等）不影响“我方合法动作”的判定，
         # 只影响对局推演精度；真正会阻塞决策的是自己的字段与回合/阶段/窗口。
-        own_pid = self.seat_map.get(self.own_seat)
+        own_pid = self._own_world_player()
         def _blocking_gap(gap):
             text = str(gap)
             if text in ('turn', 'phase', 'window'):
