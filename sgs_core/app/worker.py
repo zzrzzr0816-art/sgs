@@ -2051,6 +2051,14 @@ class ScreenWorker:
         # UI 扫描在阶段分类之后才跑：大厅的金色“好友房”本机 OCR 读不到，
         # 但这里能读到排位/斗地主/活动场，于是在这里补一次大厅判定。
         ui_joined=str(frame.get('ui_text_joined') or '')
+        # 活动/奖励页优先判为 EVENT_PAGE：活动文案里会出现“斗地主”“前往”等字样，
+        # 不能让它被大厅兜底规则误判成 LOBBY 后狂点“好友房”。
+        if (frame.get('stage') in ('UNKNOWN', 'LOBBY') and not frame.get('hand')
+                and any(word in ui_joined for word in
+                        ('七日迎新', '累计消耗', '宝盒', '活动奖励'))):
+            frame['stage']='EVENT_PAGE';frame['stage_zh']='活动页面'
+            frame['stage_source']='EVENT_PAGE_GUARD_UI'
+            frame['controls']=[]
         ws_status_ui=getattr(self.world_session,'status',None)
         if (frame.get('stage') in ('UNKNOWN','LOBBY')
                 and not frame.get('hand') and not frame['controls']
