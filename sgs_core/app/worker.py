@@ -1586,6 +1586,16 @@ class ScreenWorker:
                 frame['stage']='PROMPT_PANEL'
                 frame['stage_zh']='响应窗口'
                 frame['stage_source']='PROMPT_TEXT_RESPONSE'
+            if frame.get('requested_response') and 'window_evidence' not in frame:
+                frame['window_evidence']={
+                    'kind':'RESPONSE','label_zh':'响应窗口',
+                    'prompt':str(frame.get('prompt') or '')[:80],
+                    'expected':list(frame.get('requested_response') or ())}
+            elif ('是否发动' in str(frame.get('prompt') or '')
+                    or '是否使用' in str(frame.get('prompt') or '')) and 'window_evidence' not in frame:
+                frame['window_evidence']={
+                    'kind':'SKILL','label_zh':'技能询问窗口',
+                    'prompt':str(frame.get('prompt') or '')[:80],'expected':[]}
 
             # 弃牌/选牌/换牌阶段不是响应窗口：清掉响应类判定（防止误发动龙胆等转化技）。
             if frame['stage'] in ('DISCARD_SELECTION', 'CARD_PICK', 'MULLIGAN'):
@@ -1706,6 +1716,15 @@ class ScreenWorker:
                     if frame['stage'] in ('UNKNOWN','PLAY'):
                         frame['stage']='PROMPT_PANEL';frame['stage_zh']='响应窗口'
                         frame['stage_source']='PROMPT_TEXT_RESPONSE_FALLBACK'
+                    # 窗口证据（中文，供日志/模型对齐）：识别只给证据，不推断合法技能。
+                    frame['window_evidence']={
+                        'kind':'RESPONSE','label_zh':'响应窗口',
+                        'prompt':compact_now[:80],
+                        'expected':list(req)}
+                elif '是否发动' in compact_now or '是否使用' in compact_now:
+                    frame['window_evidence']={
+                        'kind':'SKILL','label_zh':'技能询问窗口',
+                        'prompt':compact_now[:80],'expected':[]}
             def ensure(cid,label,center):
                 if not any(c['id']==cid for c in frame['controls']):
                     frame['controls'].append({'id':cid,'label_zh':label,'center':center,'source':'LOCAL_OCR_FALLBACK'})
@@ -2685,6 +2704,12 @@ class ScreenWorker:
                     result=self._world_session_decide(frame)
             elif self.input_driven and 'world_session' in frame:
                 result=self._world_session_decide(frame)
+            if (isinstance(result,dict)
+                    and result.get('status')=='WAITING_WINDOW'
+                    and frame.get('window_evidence')):
+                probe=self._world_session_probe_decision(frame)
+                if isinstance(probe,dict) and probe.get('status')=='WORLD_ACTION':
+                    result=probe
             skill_plan=None
             if result is not None and str(result.get('status') or '') in (
                     'WAITING_TURN','WAITING_PHASE','WAITING_WINDOW','WAITING_SEAT',
@@ -2882,9 +2907,41 @@ class ScreenWorker:
                 hand_count=p.get('hand_count'))
         return observed
 
+    def _world_session_probe_decision(self, frame):
+        """屏幕有响应/技能窗口证据、但镜像缺少待处理窗口时：
+        用最近一条已确认的公开用牌做**探测世界**重放，让引擎给出窗口动作。
+        探测世界与正式镜像隔离，不会污染对局状态（避免 DESYNC）。
+        """
+        session=getattr(self,'world_session',None)
+        if session is None or getattr(session,'world',None) is None:
+            return None
+        evidence=frame.get('window_evidence') or {}
+        if not isinstance(evidence,dict):
+            return None
+        try:
+            ledger=session.observations
+            facts=[fact for fact in getattr(ledger,'facts',()) or ()
+                   if getattr(fact,'kind',None)=='use_card'
+                   and getattr(fact,'actor_seat',None) is not None
+                   and isinstance(getattr(fact,'card',None),dict)
+                   and (fact.card or {}).get('name')]
+            if not facts:
+                return None
+            last=facts[-1]
+            card_name=str(last.card.get('name'))
+            targets=[f'P{seat}' for seat in last.target_seats or ()]
+            return session.decide_from_replayed_use(
+                f'P{last.actor_seat}', card_name, targets)
+        except Exception as error:
+            return {'status':'PROBE_FAILED',
+                    'reason':f'{type(error).__name__}: {error}'}
+
     def _world_session_decide(self, frame):
         """Isolate one broken frame: a decision error must not kill the loop."""
         try:
+            # 识别层的窗口证据（中文提示/按钮）交给模型：模型负责“谁有合法技能”，
+            # 识别只负责证明“窗口出现了”。
+            self.world_session.window_evidence=frame.get('window_evidence')
             return self.world_session.decide(
                 hand_complete=bool(frame.get('hand_complete')))
         except Exception as error:

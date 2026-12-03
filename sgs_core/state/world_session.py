@@ -1546,7 +1546,7 @@ class WorldSession:
             return slot
         return None
 
-    def _operation_window(self, observation=None):
+    def _operation_window(self, observation=None, world=None):
         """用正式世界判断“现在轮到我操作的窗口”，而不是只看阶段。
 
         引擎知道每个时机谁有合法技能/牌可用；这里只取正式世界的待处理
@@ -1554,7 +1554,7 @@ class WorldSession:
             active / kind / label_zh / legal_count / skill_opportunities /
             actor_turn / phase / turn_actor
         """
-        world = self.world
+        world = world if world is not None else self.world
         own_pid = self._own_world_player()
         result = {'active': False, 'kind': None, 'label_zh': '',
                   'legal_count': 0, 'skill_opportunities': [],
@@ -1691,10 +1691,7 @@ class WorldSession:
         # 世界的待处理窗口 + 合法动作判定；识别层只提供窗口存在的证据。
         window_info = self._operation_window()
         self.operation_window = window_info
-        if not window_info.get('active'):
-            return {'status': 'WAITING_WINDOW',
-                    'reason': '当前没有可操作的窗口：回合/阶段/响应/技能触发均未确认',
-                    'window': window_info, 'revision': self.revision}
+        evidence = getattr(self, 'window_evidence', None)
         context = getattr(snapshot, 'context', None) or {}
         ctx_window = context.get('window') or {}
         screen_window = (ctx_window.get('status') == 'CONFIRMED'
@@ -1702,17 +1699,32 @@ class WorldSession:
                                                             'PHASE_ACTIVE_WINDOW'))
         engine_pending = any(kind in window_info.get('pending_windows') or ()
                              for kind in ('RESPONSE', 'DYING', 'TRIGGER', 'SKILL'))
+        hint = ''
+        if isinstance(evidence, Mapping):
+            hint = str(evidence.get('prompt') or '')
+            expected = '、'.join(str(x) for x in evidence.get('expected') or ())
+            if expected:
+                hint = (hint + '，需出：' + expected) if hint else ('需出：' + expected)
         if screen_window and not engine_pending:
             # 画面显示响应/濒死/技能窗口，但引擎镜像还没重建出这个窗口：
             # 只能等证据同步，不能拿当前阶段的合法动作去猜。
             return {'status': 'WAITING_WINDOW',
-                    'reason': '画面显示操作窗口（' + str(ctx_window.get('value'))
-                              + '），但引擎镜像尚未重建该窗口',
-                    'window': window_info, 'revision': self.revision}
+                    'reason': ('画面显示操作窗口（' + str(ctx_window.get('value'))
+                               + '），但引擎镜像尚未重建该窗口'
+                               + ('：' + hint if hint else '')),
+                    'window': window_info, 'evidence': evidence,
+                    'revision': self.revision}
+        if not window_info.get('active'):
+            return {'status': 'WAITING_WINDOW',
+                    'reason': ('当前没有可操作的窗口：回合/阶段/响应/技能触发均未确认'
+                               + ('；画面证据：' + hint if hint else '')),
+                    'window': window_info, 'evidence': evidence,
+                    'revision': self.revision}
         if engine_pending and not screen_window:
             return {'status': 'WAITING_WINDOW',
                     'reason': '引擎有待处理的响应/技能窗口，画面尚未确认',
-                    'window': window_info, 'revision': self.revision}
+                    'window': window_info, 'evidence': evidence,
+                    'revision': self.revision}
         need_hand = bool(window_info.get('needs_hand'))
         if need_hand and not hand_complete:
             return {'status': 'HAND_INCOMPLETE',
@@ -1758,11 +1770,144 @@ class WorldSession:
                       'source': 'GAME_WORLD_LEGAL_ACTIONS',
                       'decision_source': decision_info.get('source'),
                       'window': window_info,
+                      'window_evidence': evidence,
                       'algorithm': decision_info,
                       'unknown_aspects': list(self.unknown_aspects),
                       'reason': '正式世界已给出合法动作，等待界面动作映射'}
         self._decision, self._decision_key = result, key
         return result
+
+    def replay_public_use(self, actor_slot, card_name, target_slots=()):
+        """把画面已确认的“公开用牌”重放进镜像，让引擎进入待响应/触发窗口。
+
+        只接受公开牌名（不用来猜隐藏牌）：从牌堆/偏移池取一张同名牌放进
+        出牌者手牌后执行 use_card；失败则把牌放回原处并返回错误。
+        这是“识别证据 → 引擎窗口”的桥：识别只需要证明某人公开使用了什么牌。
+        """
+        return self._replay_on(self.world, actor_slot, card_name, target_slots)
+
+    def _replay_on(self, world, actor_slot, card_name, target_slots=(), *,
+                   assume_actor_phase=False):
+        actor = self._world_player_for_slot(actor_slot)
+        if world is None or actor is None or not card_name:
+            return {'ok': False, 'reason': '世界或出牌者未绑定'}
+        targets = [self._world_player_for_slot(slot) for slot in target_slots
+                   if self._world_player_for_slot(slot) is not None]
+        if assume_actor_phase:
+            world.turn_state['actor'] = actor
+            world.phase_state['phase'] = 'PLAY'
+        zones = world.zones
+        origin_zone = None
+        uid = None
+        for zone_name in (('DRAW_PILE', None, None), ('DRAW_OFFSET', None, None)):
+            for candidate in zones.get(zone_name) or ():
+                card = world.cards.get(candidate)
+                if getattr(card, 'printed_name', None) == card_name:
+                    uid, origin_zone = candidate, zone_name
+                    break
+            if uid:
+                break
+        if uid is None:
+            return {'ok': False, 'reason': f'牌堆里找不到公开牌 {card_name}'}
+        zones[origin_zone].remove(uid)
+        hand = zones.setdefault(('HAND', actor, None), [])
+        hand.append(uid)
+        try:
+            world.command('use_card', player=actor, uid=uid, targets=targets)
+        except Exception as error:
+            try:
+                hand.remove(uid)
+                zones[origin_zone].append(uid)
+            except Exception:
+                pass
+            return {'ok': False, 'reason': f'{type(error).__name__}: {error}'}
+        try:
+            observation = world.observe(self._own_world_player())
+            windows = [row for row in (observation.get('response_windows') or ())
+                       if isinstance(row, Mapping)]
+            legal = []
+            own_pid = self._own_world_player()
+            if own_pid:
+                legal = list(world.legal_actions(own_pid) or ())
+        except Exception:
+            windows, legal = [], []
+        return {'ok': True, 'applied_uid': uid, 'actor': actor,
+                'targets': targets, 'response_windows': windows,
+                'legal_count': len(legal),
+                'window': self._operation_window(),
+                'reason': '公开用牌已重放进镜像'}
+
+    def decide_from_replayed_use(self, actor_slot, card_name, target_slots=()):
+        """用“公开用牌”重放出的**探测世界**来决定响应/触发窗口的动作。
+
+        识别已确认某人公开使用了某张牌；在 world 的 deepcopy 上重放这张牌，
+        引擎会生成响应/触发窗口并给出合法动作。探测世界与正式镜像隔离，
+        决策不会污染镜像（不会造成 DESYNC），适合实机“证据 → 窗口决策”。
+        """
+        import copy
+        if self.world is None:
+            return {'status': self.status, 'reason': self.reason,
+                    'revision': self.revision}
+        try:
+            probe = copy.deepcopy(self.world)
+        except Exception as error:
+            return {'status': 'PROBE_FAILED',
+                    'reason': f'世界探测副本失败：{type(error).__name__}: {error}',
+                    'revision': self.revision}
+        replay = self._replay_on(probe, actor_slot, card_name, target_slots,
+                                 assume_actor_phase=True)
+        if not replay.get('ok'):
+            return {'status': 'WAITING_WINDOW',
+                    'reason': '公开用牌重放失败：' + str(replay.get('reason')),
+                    'replay': replay, 'revision': self.revision}
+        window_info = self._operation_window(world=probe)
+        self.operation_window = window_info
+        evidence = getattr(self, 'window_evidence', None)
+        own_pid = self._own_world_player()
+        if not window_info.get('active') or own_pid is None:
+            return {'status': 'WAITING_WINDOW',
+                    'reason': '重放公开用牌后，引擎没有给出属于我的操作窗口',
+                    'window': window_info, 'replay': replay,
+                    'evidence': evidence, 'revision': self.revision}
+        try:
+            actions = list(probe.legal_actions(own_pid) or ())
+            if not actions:
+                raise ValueError('empty_legal_actions')
+            if os.environ.get('SGS_ALGORITHM') == '1':
+                from 算法包 import build
+                agent = getattr(self, '_probe_algorithm_agent', None)
+                if agent is None:
+                    agent = build(budget_ms=4000, record=False)
+                    self._probe_algorithm_agent = agent
+                action, report = agent.decide(probe.observe(own_pid), actions)
+                decision_source = 'ALGORITHM_PACKAGE'
+            else:
+                from 决策引擎.realtime_search import RealtimeSearch
+                action, report = RealtimeSearch().choose(probe, own_pid)
+                decision_source = 'REALTIME_SEARCH'
+        except Exception as error:
+            return {'status': 'NO_ACTION',
+                    'reason': f'重放世界窗口动作失败：{type(error).__name__}: {error}',
+                    'window': window_info, 'replay': replay,
+                    'revision': self.revision}
+        card = probe.cards.get((action.get('parameters') or {}).get('uid'))
+        labels = {'END_PHASE': '结束阶段', 'PASS': '放弃', 'RESPOND': '响应',
+                  'USE_CARD': '出牌', 'USE_SKILL': '发动技能'}
+        label = (getattr(card, 'printed_name', None)
+                 or labels.get(action.get('type'), action.get('type')))
+        return {'status': 'WORLD_ACTION', 'revision': self.revision,
+                'actor': own_pid, 'canonical_action': action,
+                'action_label': label,
+                'candidate_count': len(actions),
+                'source': 'REPLAYED_PUBLIC_USE',
+                'decision_source': decision_source,
+                'window': window_info, 'window_evidence': evidence,
+                'probe': True,
+                'replay': {'actor': replay.get('actor'),
+                           'card': card_name,
+                           'targets': replay.get('targets'),
+                           'response_windows': len(replay.get('response_windows') or ())},
+                'reason': '公开用牌重放后引擎给出窗口动作（探测世界，不改镜像）'}
 
     # ---- reporting -------------------------------------------------------
     def expected_activations(self, events=(), *, requested=()):
