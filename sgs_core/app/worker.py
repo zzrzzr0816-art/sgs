@@ -25,7 +25,6 @@ from sgs_core.vision.recognition import recognize,load_profile
 from sgs_core.vision.local_ocr import recognize_regions,INTERFACE_REGIONS,EXTRA_REGIONS,preload as preload_ocr
 from sgs_core.common.state_sync import ScreenStateSync
 from sgs_core.common.turn_context import SCREEN_PLAYERS, read_turn_context
-from sgs_core.common.world_adapter import LiveRuleWorld
 from sgs_core.decision.ui_policy import UiPilot
 from sgs_core.common.template_backend import TemplateBackend
 from sgs_core.common.public_cards import PublicCardReader
@@ -147,7 +146,6 @@ class ScreenWorker:
         # the UI-intent pilot so in-match clicks can be exercised and verified.
         # Default off: an unready world must not silently drive input.
         self.ui_fallback=bool(ui_fallback)
-        self.rule_world=LiveRuleWorld(world_replay) if input_driven and not timing_only else None
         self.pilot=UiPilot(input_driven=input_driven);self.own_max_hp=None;self.ocr_cache={};self.frame_number=0
         self.event_log=None;self._world_state=None;self._event_row_cursor=0
         self.sync=ScreenStateSync('wechat-human-pilot-'+datetime.now().strftime('%Y%m%d_%H%M%S'),'P3')
@@ -956,6 +954,7 @@ class ScreenWorker:
         """新对局：清空全部识别/世界/日志状态，避免上一局武将残留导致身份冲突。"""
         self._identity_seat = {}
         self._hand_votes = {}
+        self._hand_slot_cache = {}
         self._skill_live_seen = set()
         try:
             self.skill_live_path.write_text('', encoding='utf-8')
@@ -1407,6 +1406,39 @@ class ScreenWorker:
                 self._hand_ocr_async(image, cards)
             except Exception:
                 pass
+            # 手牌槽像素缓存：模板/OCR 某帧抖动失败时，沿用同一槽位未变化牌面的
+            # 上次识别结果（响应窗口需要手牌完整，不能被单帧抖动卡住）。
+            try:
+                for card in cards:
+                    key=(int(card.get('left') or 0)//3, int(card.get('top') or 0)//6)
+                    digest=self._hand_crop_digest(gray, card)
+                    if card.get('status')=='RECOGNIZED' and card.get('name'):
+                        self._hand_slot_cache[key]=(digest, card.get('name'),
+                                                    card.get('suit'), card.get('rank'))
+                        continue
+                    cached=self._hand_slot_cache.get(key)
+                    if (cached and cached[0] is not None and digest == cached[0]
+                            and cached[1] and card.get('status')!='RECOGNIZED'):
+                        card.update({'name':cached[1],'suit':cached[2],'rank':cached[3],
+                                     'status':'RECOGNIZED','identity_status':'PIXEL_CACHE'})
+            except Exception:
+                pass
+            # 徽标漏读时：整排手牌全部识别且位置等距连续，就把“可见张数”当手牌数
+            # （2v2 手牌区所有牌都横向可见；等距可排除漏检/重叠的残片）。
+            try:
+                if (badge is None and cards
+                        and all(card.get('status') == 'RECOGNIZED' and card.get('name')
+                                for card in cards)):
+                    lefts=sorted(int(card.get('left') or 0) for card in cards)
+                    gaps=[lefts[i+1]-lefts[i] for i in range(len(lefts)-1)]
+                    contiguous=(len(gaps)==0
+                                or (min(gaps)>=25 and max(gaps)-min(gaps)<=8))
+                    if contiguous and lefts[0] <= 30:
+                        badge=len(cards);badge_source='CARDS_ROW_INFERRED'
+                        frame['own_hand_count_badge']=badge
+                        frame['own_hand_count_badge_source']=badge_source
+            except Exception:
+                pass
             if cards:
                 combat=True;frame['hand']=cards
                 recognized = sum(1 for card in cards if card.get('status') == 'RECOGNIZED')
@@ -1581,21 +1613,7 @@ class ScreenWorker:
                 # 敌方锦囊/技能生效前的无懈可击窗口
                 frame['requested_response']=['无懈可击']
                 frame['response_kind']='NULLIFICATION'
-            if (frame.get('requested_response')
-                    and frame.get('stage') in ('UNKNOWN', 'PLAY')):
-                frame['stage']='PROMPT_PANEL'
-                frame['stage_zh']='响应窗口'
-                frame['stage_source']='PROMPT_TEXT_RESPONSE'
-            if frame.get('requested_response') and 'window_evidence' not in frame:
-                frame['window_evidence']={
-                    'kind':'RESPONSE','label_zh':'响应窗口',
-                    'prompt':str(frame.get('prompt') or '')[:80],
-                    'expected':list(frame.get('requested_response') or ())}
-            elif ('是否发动' in str(frame.get('prompt') or '')
-                    or '是否使用' in str(frame.get('prompt') or '')) and 'window_evidence' not in frame:
-                frame['window_evidence']={
-                    'kind':'SKILL','label_zh':'技能询问窗口',
-                    'prompt':str(frame.get('prompt') or '')[:80],'expected':[]}
+            self._apply_window_evidence(frame)
 
             # 弃牌/选牌/换牌阶段不是响应窗口：清掉响应类判定（防止误发动龙胆等转化技）。
             if frame['stage'] in ('DISCARD_SELECTION', 'CARD_PICK', 'MULLIGAN'):
@@ -1668,8 +1686,8 @@ class ScreenWorker:
                 if not frame.get('hand') and not frame.get('controls'):
                     # 大厅/结算等非战斗帧：只读必要区域，避免动画背景让 OCR 缓存
                     # 全部失效（每帧 3–6 秒延迟会导致点击被判过期）。
-                    minimal=('lobby_bar','room_start_btn','mode_list',
-                             'mode_list_bottom','room_title','room_list')
+                    minimal=('lobby_bar','room_start_btn','return_room_btn','mode_list',
+                             'mode_list_bottom','room_title','room_list','death_prompt')
                     regions={key:EXTRA_REGIONS[key] for key in minimal if key in EXTRA_REGIONS}
                     regions['prompt']=INTERFACE_REGIONS['prompt']
                 else:
@@ -1702,40 +1720,17 @@ class ScreenWorker:
             frame['ocr_extra']=texts;joined=''.join(texts.values())
             # 非战斗帧（例如手牌没读出来/动画帧）也要从提示文字提取“响应窗口”
             # 证据：否则“请出1张杀/决斗/濒死求桃”会被当成无提示。
-            compact_now=str(frame.get('prompt') or '').strip()
-            if compact_now:
-                req=[n for n in ('闪','杀','桃','酒','无懈可击') if n in compact_now]
-                if '南蛮入侵' in compact_now: req=['杀','火杀','雷杀']
-                elif '万箭齐发' in compact_now: req=['闪']
-                elif '决斗' in compact_now: req=['杀','火杀','雷杀']
-                if '无懈' in compact_now: req=['无懈可击']
-                if any(w in compact_now for w in ('濒死','求桃','生命危急','救援','需要桃','需要【桃】')):
-                    req=['桃']; frame['rescue']=True
-                strong_hint=any(word in compact_now for word in
-                                ('请出','打出','使用','响应','是否发动','是否使用',
-                                 '无懈','濒死','求桃','需要桃','需要【桃】','决斗'))
-                if req and strong_hint:
-                    frame['requested_response']=req
-                    if frame['stage'] in ('UNKNOWN','PLAY'):
-                        frame['stage']='PROMPT_PANEL';frame['stage_zh']='响应窗口'
-                        frame['stage_source']='PROMPT_TEXT_RESPONSE_FALLBACK'
-                    # 窗口证据（中文，供日志/模型对齐）：识别只给证据，不推断合法技能。
-                    frame['window_evidence']={
-                        'kind':'RESPONSE','label_zh':'响应窗口',
-                        'prompt':compact_now[:80],
-                        'expected':list(req)}
-                elif '是否发动' in compact_now or '是否使用' in compact_now:
-                    frame['window_evidence']={
-                        'kind':'SKILL','label_zh':'技能询问窗口',
-                        'prompt':compact_now[:80],'expected':[]}
+            self._apply_window_evidence(frame)
             def ensure(cid,label,center):
                 if not any(c['id']==cid for c in frame['controls']):
                     frame['controls'].append({'id':cid,'label_zh':label,'center':center,'source':'LOCAL_OCR_FALLBACK'})
             death_text=str(texts.get('death_prompt') or '')
             rescue_text_now=str(joined)
-            genuinely_dead=(('您已阵亡' in death_text or '阵亡后退出游戏' in death_text)
+            death_hint=death_text or rescue_text_now
+            genuinely_dead=(any(word in death_hint for word in
+                                ('您已阵亡','阵亡后退出游戏','阵亡后可退出','按左上角退出按钮'))
                             and not any(word in rescue_text_now
-                                        for word in ('生命危急','需要桃','需要【桃】','求桃')))
+                                        for word in ('生命危急','需要桃','需要【桃】','求桃','濒死')))
             if genuinely_dead:
                 frame['stage']='DEAD_SPECTATING';frame['stage_zh']='阵亡观战'
             elif '空空如也' in joined or '返回房间' in joined:
@@ -2710,18 +2705,10 @@ class ScreenWorker:
             frame['plan']={'kind':'WAIT','reason_zh':'时机观察模式，仅显示已确认时机'}
             self.pilot.last_candidates=[]
             plan_source='TIMING_ONLY'
-        elif in_match and (self.rule_world is not None or self.input_driven):
-            result=None
-            if self.rule_world is not None:
-                try:
-                    result=self.rule_world.decide(frame)
-                except Exception as error:
-                    result={'status':'DECISION_ERROR',
-                            'reason':f'{type(error).__name__}: {error}'}
-                if result.get('status')=='UNBOUND' and self.world_session.world is not None:
-                    result=self._world_session_decide(frame)
-            elif self.input_driven and 'world_session' in frame:
-                result=self._world_session_decide(frame)
+        elif in_match and self.input_driven and 'world_session' in frame:
+            # 简化：删除旧的“回放世界”决策分支（长期 UNBOUND），
+            # 战斗内只保留一条决策源=正式世界镜像（+窗口缺失时的探测世界）。
+            result=self._world_session_decide(frame)
             if isinstance(result,dict) and frame.get('window_evidence'):
                 evidence=frame.get('window_evidence') or {}
                 kind=str(evidence.get('kind') or '')
@@ -2761,16 +2748,26 @@ class ScreenWorker:
                     frame['plan']=mapped
                     plan_source='WORLD_ACTION_UI'
                     self.pilot.last_candidates=[]
-                elif self._ui_fallback_allowed(result,stable_snapshot,
-                                               (frame.get('world_session') or {}).get('status')):
-                    frame['plan']=self._ui_fallback_plan(frame,result)
-                    plan_source='UI_FALLBACK'
                 else:
-                    frame['plan']={'kind':'WAIT',
-                                   'reason_zh':result.get('reason') or '世界模型等待同步'}
-                    if result.get('status')=='WORLD_ACTION':
-                        frame['plan']['reason_zh']='世界已给出合法动作，等待界面动作映射'
-                    self.pilot.last_candidates=[]
+                    _ws_state=str((frame.get('world_session') or {}).get('status') or '')
+                    _combat_stage=stage in ('PLAY','SELECT_TARGET','SELECT_CARD',
+                                            'DISCARD_SELECTION','PROMPT_PANEL',
+                                            'SKILL_PROMPT','CARD_PICK')
+                    # 战斗内优先模型；只有世界还没建好/失步时，才允许 UI 兜底把
+                    # 当前这一步走完（避免整局卡死）。世界 READY 时绝不由 UI 代打。
+                    _allow_ui=((not _combat_stage)
+                               or _ws_state not in ('READY','PARTIAL'))
+                    if (_allow_ui
+                            and self._ui_fallback_allowed(
+                                result,stable_snapshot,_ws_state)):
+                        frame['plan']=self._ui_fallback_plan(frame,result)
+                        plan_source='UI_FALLBACK'
+                    else:
+                        frame['plan']={'kind':'WAIT',
+                                       'reason_zh':result.get('reason') or '世界模型等待同步'}
+                        if result.get('status')=='WORLD_ACTION':
+                            frame['plan']['reason_zh']='世界已给出合法动作，等待界面动作映射'
+                        self.pilot.last_candidates=[]
         else:
             frame['plan']=self.pilot.plan(frame)
             plan_source='UI_PILOT'
@@ -2932,6 +2929,62 @@ class ScreenWorker:
                 armor=p.get('armor'),marks=p.get('marks'),
                 hand_count=p.get('hand_count'))
         return observed
+
+    @staticmethod
+    def _hand_crop_digest(gray, card):
+        """手牌槽像素摘要：同一槽位牌面没变化时复用上次识别结果。"""
+        import hashlib
+        try:
+            left=int(card.get('left') or 0); top=int(card.get('top') or 0)
+            width=int(card.get('visible_width') or 46)
+            crop=gray[top:top+100, left:left+width]
+            if crop.size==0:
+                return None
+            return hashlib.sha1(np.ascontiguousarray(crop//4).tobytes()).digest()
+        except Exception:
+            return None
+
+    def _apply_window_evidence(self, frame):
+        """统一窗口证据提取：提示文字 → 响应/技能窗口证据（识别只给证据）。
+
+        战斗分支与非战斗分支共用这一处，避免两套逻辑各写一半、互相漏判。
+        """
+        text=str(frame.get('prompt') or '').strip()
+        if not text:
+            return
+        req=[name for name in ('闪','杀','桃','酒','无懈可击') if name in text]
+        if '南蛮入侵' in text:
+            req=['杀','火杀','雷杀']
+        elif '万箭齐发' in text:
+            req=['闪']
+        elif '决斗' in text:
+            req=['杀','火杀','雷杀']
+        if '无懈' in text:
+            req=['无懈可击']
+        rescue=any(word in text for word in
+                   ('濒死','求桃','生命危急','救援','需要桃','需要【桃】'))
+        if rescue:
+            req=['桃']
+            frame['rescue']=True
+        strong=any(word in text for word in
+                   ('请出','打出','使用','响应','是否发动','是否使用',
+                    '无懈','濒死','求桃','需要桃','需要【桃】','决斗'))
+        if req and strong:
+            frame['requested_response']=req
+            if '无懈' in text:
+                frame['response_kind']='NULLIFICATION'
+            if frame.get('stage') in ('UNKNOWN','PLAY'):
+                frame['stage']='PROMPT_PANEL'
+                frame['stage_zh']='响应窗口'
+                frame['stage_source']='PROMPT_TEXT_RESPONSE'
+            frame['window_evidence']={
+                'kind':'RESPONSE','label_zh':'响应窗口',
+                'prompt':text[:80],'expected':list(req)}
+            return
+        if any(word in text for word in ('是否发动','是否使用','是否弃置','是否跳过')):
+            frame['window_evidence']={
+                'kind':'SKILL','label_zh':'技能询问窗口',
+                'prompt':text[:80],'expected':[]}
 
     def _world_session_probe_decision(self, frame):
         """屏幕有响应/技能窗口证据、但镜像缺少待处理窗口时：
