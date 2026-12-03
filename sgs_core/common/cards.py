@@ -165,9 +165,10 @@ def _detect_fan(gray, *, highlighted=(), expected_count=None):
     right_margin=sum(edge_band[:, offset:offset+span] for offset in (13, 14, 15))
     margin_edges=set(np.flatnonzero(np.mean(right_margin-left_margin>75, axis=0)>=.75)+10)
     full_edges=long_borders | margin_edges | {x for x,_ in highlighted}
+    counts=(expected_count,) if expected_count else tuple(range(1,13))
     for first in xs:
         if first>min(xs)+3:continue
-        for count in range(1,11):
+        for count in counts:
             steps=(0,) if count==1 else np.arange(20,80.5,.5)
             for step in steps:
                 positions=[first+index*step for index in range(count)]
@@ -688,7 +689,8 @@ def read_hand(gray, profile_path, *, expected_count=None):
             # Require independent visual evidence before preferring a single face.
             boxes=spaced
     raised=_raised_outlines(gray)
-    if raised and expected_count in (2,3,4,5,6) and len(boxes)!=expected_count:
+    if (isinstance(expected_count,int) and 1<=expected_count<=12
+            and len(boxes)!=expected_count):
         candidate=_detect_fan(geometry,highlighted=raised,expected_count=expected_count)
         if len(candidate)==expected_count:
             boxes=candidate

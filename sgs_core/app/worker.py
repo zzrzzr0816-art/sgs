@@ -1446,6 +1446,24 @@ class ScreenWorker:
                         frame['own_hand_count_badge_source']=badge_source
             except Exception:
                 pass
+            # 手牌整排“全可见”（相邻牌间距够大、没有重叠遮挡）时，
+            # 张数以可见牌数为准：徽标模板偶尔会把 4 读成 5、把 6 读成 5。
+            # 只有重叠布局（pitch 小）才保留徽标先验，交给 expected_count 补槽。
+            try:
+                if (isinstance(badge,int) and cards and len(cards)>=2
+                        and all(card.get('status')=='RECOGNIZED' and card.get('name')
+                                for card in cards)):
+                    lefts=sorted(int(card.get('left') or 0) for card in cards)
+                    gaps=[lefts[i+1]-lefts[i] for i in range(len(lefts)-1)]
+                    if (gaps and min(gaps)>=55 and max(gaps)-min(gaps)<=6
+                            and lefts[0]<=30 and badge!=len(cards)):
+                        badge=len(cards);badge_source='CARDS_ROW_AUTHORITATIVE'
+                        frame['own_hand_count_badge']=badge
+                        frame['own_hand_count_badge_source']=badge_source
+                        frame['hand_badge_overridden']={'old':frame.get('own_hand_count_badge'),
+                                                        'new':badge}
+            except Exception:
+                pass
             if cards:
                 combat=True;frame['hand']=cards
                 recognized = sum(1 for card in cards if card.get('status') == 'RECOGNIZED')
@@ -1479,7 +1497,7 @@ class ScreenWorker:
                     else:
                         model = {'count': len(cards), 'since': now_r, 'frames': 1}
                     self._hand_count_reconcile = model
-                    if (badge != len(cards) and model['frames'] >= 8
+                    if (len(cards) > badge and model['frames'] >= 8
                             and now_r - model['since'] >= 0.6
                             and all(c.get('status') == 'RECOGNIZED' for c in cards)):
                         frame['hand_count_reconciled'] = {'badge': badge,
@@ -1824,7 +1842,7 @@ class ScreenWorker:
                 frame['room_slots_filled']=filled
                 frame['room_slots_required']=required
                 # OCR 偶尔少数一人：缺 2 人以上才继续填，否则直接开。
-                if filled<required-1 and not any(c.get('id')=='fill_room' for c in frame['controls']):
+                if filled<required and not any(c.get('id')=='fill_room' for c in frame['controls']):
                     frame['controls'].append({'id':'fill_room','label_zh':'一键填满',
                                               'center':[50,648],'source':'ROOM_FILL_BUTTON'})
 
