@@ -1602,6 +1602,8 @@ class ScreenWorker:
                     frame['hand_disabled_count'] = sum(
                         1 for card in cards if card.get('playable') is False)
         mark('hand')
+        recent_combat = (time.monotonic()
+                         - getattr(self, '_last_combat_stage_at', 0.0)) < 2.5
         if combat and frame['stage']!='MULLIGAN':
             prompt_like = (
                 frame['stage'] in ('UNKNOWN', 'DEAD_SPECTATING', 'PLAY',
@@ -1621,6 +1623,19 @@ class ScreenWorker:
                            if key in interface_keys}
                 regions.update({key: value for key, value in EXTRA_REGIONS.items()
                                 if key in extra_keys})
+            elif prompt_like and recent_combat:
+                # 刚打完一手牌、画面切到 UNKNOWN 的过渡帧：只读提示/按钮小区域，
+                # 不再跑整屏大厅/房间 OCR（否则单帧 100~200ms，帧率掉到个位数）。
+                interface_keys = ('prompt',)
+                extra_keys = ('play_prompt', 'center_prompt',
+                              'play_left_button', 'play_right_button',
+                              'play_left_button_dark', 'play_right_button_dark',
+                              'death_prompt')
+                regions = {key: value for key, value in INTERFACE_REGIONS.items()
+                           if key in interface_keys}
+                regions.update({key: value for key, value in EXTRA_REGIONS.items()
+                                if key in extra_keys})
+                frame['fast_combat_ocr'] = True
             elif prompt_like:
                 regions={key:value for key,value in INTERFACE_REGIONS.items() if key!='own_seat'}
                 regions.update(EXTRA_REGIONS)
@@ -2034,8 +2049,10 @@ class ScreenWorker:
             'PLAY', 'SELECT_TARGET', 'SELECT_CARD', 'SKILL_PROMPT',
             'PROMPT_PANEL', 'DISCARD_SELECTION', 'CARD_PICK', 'MULLIGAN',
             'DEAD_SPECTATING')
+        recent_combat_ui = (time.monotonic()
+                            - getattr(self, '_last_combat_stage_at', 0.0)) < 2.5
         if (frame['stage'] not in ('HUMAN_ROOM', 'MATCH_RESULT', 'SELECT_GENERAL')
-                and not frame.get('hand')
+                and not frame.get('hand') and not recent_combat_ui
                 and (now_slow := time.monotonic()) - getattr(self, '_ui_scan_at', 0.0) > scan_interval):
             self._ui_scan_at = now_slow
             try:

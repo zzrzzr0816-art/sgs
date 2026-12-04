@@ -274,6 +274,7 @@ class LiveRunner:
         self.clicks = 0
         # 稳定性优先：关闭后台线程动作与 1 秒流水线（它们共享 worker 状态导致不稳定）
         self.fast_clicks = False
+        self.direct_click_steps = False
         self._recent_card_clicks = {}  # 同一张手牌 1.6s 内不重复点（防双击取消）
         self._pre_click_image = None  # 点击前截图，用于通用视觉反馈比对
         self._structured_running = False
@@ -287,6 +288,7 @@ class LiveRunner:
         self.single_requested = False
         self.manual = queue.Queue()
         self._latest = None
+        self.last_frame = None
         self._latest_lock = threading.RLock()
         self._stop = threading.Event()
         self._thread = None
@@ -436,10 +438,12 @@ class LiveRunner:
                                              window_id=self.window.label)
                 t_analyze = time.perf_counter()
                 frame = self.worker.last_frame
+                self.last_frame = frame
                 self._record_frame_stats(frame, result)
                 stage = frame.get('stage')
+                stage_changed = stage != self._last_stage
                 self._update_match_recording(stage)
-                if stage != self._last_stage:
+                if stage_changed:
                     if stage in ('HUMAN_ROOM', 'SELECT_GENERAL'):
                         # 新一局：上一局的摸牌窗口、基线和待处理事件全部作废。
                         self.draw_watch.reset()
@@ -487,7 +491,7 @@ class LiveRunner:
                 with self._latest_lock:
                     self._latest = packet
                 self._verify_effect(packet)
-                if packet['sequence'] % 3 == 0 or self._last_stage == stage:
+                if packet['sequence'] % 3 == 0 or stage_changed:
                     self._write_heartbeat(packet)
                 t_publish = time.perf_counter()
                 self._maybe_click(packet)
@@ -559,18 +563,19 @@ class LiveRunner:
             return False
 
     def _try_restore_window(self):
-        """游戏窗口被最小化/切走时自动还原并前置，避免主循环直接退出。"""
+        """窗口被最小化/切走时**不再自动抢前台**。
+
+        硬约束：任何会抢前台/影响用户操作的动作都必须先问用户。这里只记录事件并
+        返回 False，由主循环按退避重试；窗口恢复由用户手动完成。
+        """
         try:
             from .live_capture import user32
             hwnd = int(self.window.hwnd)
-            if not user32.IsWindow(hwnd):
-                return False
-            user32.ShowWindow(hwnd, 9)  # SW_RESTORE
-            user32.SetForegroundWindow(hwnd)
-            user32.BringWindowToTop(hwnd)
-            self._log({'kind': 'WINDOW_RESTORED', 'hwnd': hwnd,
-                       'reason': '捕获失败（最小化/尺寸），已尝试还原窗口'})
-            return True
+            alive = bool(user32.IsWindow(hwnd))
+            self._log({'kind': 'WINDOW_RESTORE_REQUIRED', 'hwnd': hwnd,
+                       'window_alive': alive,
+                       'reason': '捕获失败（最小化/尺寸），等待用户手动恢复窗口；不自动置前'})
+            return False
         except Exception as error:  # noqa: BLE001 - 恢复失败不阻断主循环
             self._log({'kind': 'WINDOW_RESTORE_FAILED',
                        'reason': f'{type(error).__name__}: {error}'})
@@ -745,10 +750,6 @@ class LiveRunner:
             return
         analysis = packet['analysis'] or {}
         self._last_analysis_frame = packet.get('frame') or analysis.get('frame') or {}
-        try:
-            self._log_hand_stats(self._last_analysis_frame)
-        except Exception:
-            pass
         try:
             self._log_hand_stats(self._last_analysis_frame)
         except Exception:
@@ -938,6 +939,10 @@ class LiveRunner:
             timeout = (CARD_SELECTED_TIMEOUT if expect == 'CARD_SELECTED'
                        else GENERAL_ENTERED_TIMEOUT if expect == 'GENERAL_ENTERED'
                        else DEFAULT_VERIFY_TIMEOUT)
+            # 快节奏模式：普通点击不傻等 3 秒验证；0.6 秒没变化就重新读屏再点。
+            if (bool(getattr(self, 'fast_clicks', False))
+                    and expect not in ('GENERAL_ENTERED', 'GENERAL_SELECTED')):
+                timeout = min(timeout, 0.6)
             self.pending_effect = {
                 'before': packet.get('frame') or {},
                 'before_frame_path': packet.get('frame_path'),
@@ -1772,6 +1777,67 @@ class LiveRunner:
         if identity not in self._ai_seen:
             self._ai_seen.add(identity)
             self._ai_seen_count += 1
+    def _direct_click_action(self, packet, action, kind):
+        """快节奏连点：点牌 -> 点目标 -> 点确定，不在中间等 UI 验证。"""
+        from sgs_core.decision.action_clicker import (
+            find_hand_card, find_confirm, role_for_seat, find_target_point)
+        frame = packet.get('frame') or {}
+        points = []
+        card = action.get('card') if isinstance(action.get('card'), dict) else None
+        card_center = action.get('card_center')
+        if card_center:
+            points.append((int(card_center[0]), int(card_center[1])))
+        elif card:
+            try:
+                _card, point, _ev = find_hand_card(frame, card)
+                points.append((int(point[0]), int(point[1])))
+            except Exception:
+                pass
+        elif isinstance(action.get('cards'), list) and action['cards']:
+            first = action['cards'][0]
+            center = first.get('center') if isinstance(first, dict) else None
+            if center:
+                points.append((int(center[0]), int(center[1])))
+        if kind == 'DISCARD':
+            for item in (action.get('cards') or []):
+                center = item.get('center') if isinstance(item, dict) else None
+                if center:
+                    points.append((int(center[0]), int(center[1])))
+            if not points:
+                names = [c.get('name') for c in (action.get('cards') or [])
+                         if isinstance(c, dict)]
+                for name in names:
+                    try:
+                        found, point, _ev = find_hand_card(frame, {'name': name})
+                        points.append((int(point[0]), int(point[1])))
+                    except Exception:
+                        pass
+        targets = action.get('targets') or []
+        for seat in targets:
+            try:
+                role, _row = role_for_seat(frame, int(seat))
+                point = find_target_point(frame, role)
+                points.append((int(point[0]), int(point[1])))
+            except Exception:
+                pass
+        # 确定按钮：优先识别，失败用面板固定位置
+        try:
+            control, point = find_confirm(frame)
+            points.append((int(point[0]), int(point[1])))
+        except Exception:
+            points.append((154, 522) if card else (215, 522))
+        if not points:
+            raise RuntimeError('no_direct_points')
+        last_receipt = None
+        for index, (x, y) in enumerate(points):
+            last_receipt = click_client(self.window, x, y)
+            self.clicks += 1
+            self.last_click = last_receipt.to_dict()
+            if index + 1 < len(points):
+                time.sleep(0.12 if index == 0 else 0.10)
+        self._log({'kind': 'DIRECT_CLICK_POINTS',
+                   'points': points, 'kind_action': kind})
+
     def _execute_structured(self, packet, plan, action):
         action_id = plan.get('action_id')
         # 唯一动作契约：无论来源（AI建议/贪心UI），执行前必须通过 ActionPlan 校验。
@@ -1811,6 +1877,14 @@ class LiveRunner:
                        'reason': reason, 'action_id': action_id,
                        'action': action, 'plan': plan})
             return
+        # 直接连点后若同一动作仍在画面里重复出现，1 秒内不重复点（避免把已选中的牌点掉）。
+        if bool(getattr(self, 'direct_click_steps', False)):
+            last_direct = getattr(self, '_last_direct_action', None)
+            if (last_direct and last_direct[0] == action_id
+                    and time.monotonic() - last_direct[1] < 1.0):
+                self._log({'kind': 'DIRECT_REPEAT_SKIP', 'action_id': action_id})
+                self.single_requested = False
+                return
         self._structured_action_count += 1
         self._current_command = self._canonical_command(action, plan)
         self._log({'kind': 'STRUCTURED_ACTION_START', 'action_id': action_id,
@@ -1893,6 +1967,22 @@ class LiveRunner:
                 _CARD_CLICKED_AT.clear()
             except Exception:
                 pass
+        if (bool(getattr(self, 'direct_click_steps', False))
+                and kind in ('USE_CARD', 'ACTIVATE_SKILL', 'DISCARD', 'RESPOND')):
+            try:
+                self._direct_click_action(packet, action, kind)
+                self.worker.pilot.input_sent()
+                self.single_requested = False
+                if action_id and hasattr(self, '_structured_cooldown'):
+                    self._structured_cooldown[action_id] = time.monotonic() + 1.0
+                self.last_click = getattr(self, 'last_click', None)
+                self._last_direct_action = (action_id, time.monotonic())
+                self._log({'kind': 'DIRECT_STEPS_DONE', 'action_id': action_id,
+                           'action': action})
+                return
+            except Exception as error:  # noqa: BLE001 - 直接连点失败则回退慢速验证
+                self._log({'kind': 'DIRECT_STEPS_FALLBACK',
+                           'error': f'{type(error).__name__}: {error}'})
         try:
             if kind == 'RESPOND' and action.get('as_card'):
                 result = self._execute_conversion_respond(action, next_frame)
@@ -1906,11 +1996,11 @@ class LiveRunner:
                     frame_provider=provider,
                     clicker=self._structured_clicker(),
                     dry_run=self.dry_run,
-                    poll_interval=(0.03 if fast_mode else 0.1),
-                    step_timeout=(0.8 if fast_mode else
+                    poll_interval=(0.02 if fast_mode else 0.1),
+                    step_timeout=(0.35 if fast_mode else
                                   getattr(self, 'structured_step_timeout',
                                           TARGET_STEP_TIMEOUT)),
-                    fast_budget=(0.9 if fast_mode else None),
+                    fast_budget=(0.65 if fast_mode else None),
                     fast_frame_provider=(self._quick_frame if fast_mode else None),
                     require_target_window=(not self.dry_run and
                                            type(getattr(self, 'worker', None)).__name__
