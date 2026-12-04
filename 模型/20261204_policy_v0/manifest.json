@@ -1,0 +1,75 @@
+{
+  "model": "policy_net_v0",
+  "created": "2026-12-04 15:21:21",
+  "action_types": [
+    "USE_CARD",
+    "ACTIVATE_SKILL",
+    "END_PLAY_PHASE",
+    "ADVANCE_PHASE",
+    "PASS",
+    "RESPOND",
+    "DISCARD",
+    "START_TURN",
+    "END_TURN",
+    "SELECT_CARD",
+    "USE_EQUIPMENT",
+    "USE_SKILL_CARD",
+    "USE_WEAPON_CARD",
+    "CONTINUE",
+    "RESCUE",
+    "REVEAL_CARD"
+  ],
+  "categories": [
+    "基本牌",
+    "锦囊牌",
+    "武器",
+    "防具",
+    "坐骑（+1）",
+    "坐骑（-1）",
+    "其他"
+  ],
+  "state_dim": 32,
+  "action_dim": 141,
+  "games": 57,
+  "decisions": 37052,
+  "train_decisions": 31494,
+  "val_decisions": 5558,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.199,
+      "top1": 0.9341,
+      "top3": 0.9797,
+      "samples": 5558
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.1563,
+      "top1": 0.937,
+      "top3": 0.9813,
+      "samples": 5558
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.1471,
+      "top1": 0.9392,
+      "top3": 0.9838,
+      "samples": 5558
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.1378,
+      "top1": 0.9422,
+      "top3": 0.9845,
+      "samples": 5558
+    }
+  ],
+  "final_val": {
+    "epoch": 4,
+    "train_loss": 0.1378,
+    "top1": 0.9422,
+    "top3": 0.9845,
+    "samples": 5558
+  },
+  "torch_version": "2.11.0+cpu"
+}
