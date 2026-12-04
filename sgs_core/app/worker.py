@@ -1446,22 +1446,55 @@ class ScreenWorker:
                         frame['own_hand_count_badge_source']=badge_source
             except Exception:
                 pass
-            # 手牌整排“全可见”（相邻牌间距够大、没有重叠遮挡）时，
-            # 张数以可见牌数为准：徽标模板偶尔会把 4 读成 5、把 6 读成 5。
-            # 只有重叠布局（pitch 小）才保留徽标先验，交给 expected_count 补槽。
+            # 手牌行几何自洽（从最左开始、间距规则）且连续 3 帧张数稳定时，
+            # 以“可见牌数”为准：实机徽标模板会偶发把 4 读成 5、6 读成 5。
+            # 全可见布局（pitch>=55）立即采信；重叠布局要求多帧稳定后采信。
             try:
+                stable_override=False
                 if (isinstance(badge,int) and cards and len(cards)>=2
                         and all(card.get('status')=='RECOGNIZED' and card.get('name')
                                 for card in cards)):
                     lefts=sorted(int(card.get('left') or 0) for card in cards)
                     gaps=[lefts[i+1]-lefts[i] for i in range(len(lefts)-1)]
-                    if (gaps and min(gaps)>=55 and max(gaps)-min(gaps)<=6
-                            and lefts[0]<=30 and badge!=len(cards)):
-                        badge=len(cards);badge_source='CARDS_ROW_AUTHORITATIVE'
-                        frame['own_hand_count_badge']=badge
-                        frame['own_hand_count_badge_source']=badge_source
-                        frame['hand_badge_overridden']={'old':frame.get('own_hand_count_badge'),
-                                                        'new':badge}
+                    regular=(bool(gaps) and lefts[0]<=20
+                             and 25<=min(gaps)<=110
+                             and max(gaps)-min(gaps)<=8)
+                    state=getattr(self,'_hand_row_stable',None)
+                    if regular and state and state.get('count')==len(cards):
+                        state['frames']+=1
+                    else:
+                        state={'count':len(cards),'frames':1}
+                    self._hand_row_stable=state
+                    if not regular:
+                        self._hand_row_stable=None
+                    if regular and badge!=len(cards):
+                        # 用牌流期望张数做第三方裁决：与可见张数一致才敢覆盖徽标；
+                        # 期望缺失时只信“全可见”布局；重叠布局没有期望就继续等。
+                        expected_cards=None
+                        try:
+                            expected_cards=self.card_flow.hand_view().get('hand_expected')
+                        except Exception:
+                            expected_cards=None
+                        agree=(isinstance(expected_cards,int)
+                               and expected_cards==len(cards))
+                        fully_visible=(min(gaps)>=55)
+                        if agree:
+                            stable_override=True
+                        elif isinstance(expected_cards,int) and expected_cards!=len(cards):
+                            # 全可见布局的物理证据优先于可能过期的牌流期望
+                            stable_override=fully_visible
+                        else:
+                            stable_override=(fully_visible or state['frames']>=6)
+                        if stable_override:
+                            old_badge=badge
+                            badge=len(cards);badge_source='CARDS_ROW_AUTHORITATIVE'
+                            frame['own_hand_count_badge']=badge
+                            frame['own_hand_count_badge_source']=badge_source
+                            frame['hand_badge_overridden']={'old':old_badge,'new':badge,
+                                                            'frames':state['frames'],
+                                                            'pitch':int(min(gaps))}
+                if not cards:
+                    self._hand_row_stable=None
             except Exception:
                 pass
             if cards:
