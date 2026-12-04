@@ -1,0 +1,158 @@
+{
+  "model": "value_net_v0",
+  "created": "2026-12-04 09:36:03",
+  "feature_spec": {
+    "version": "v1",
+    "scalars": [
+      "round",
+      "deck",
+      "discard",
+      "actor_team",
+      "t0_hp",
+      "t0_hand",
+      "t0_alive",
+      "t1_hp",
+      "t1_hand",
+      "t1_alive",
+      "action_count",
+      "pending",
+      "explored"
+    ],
+    "per_seat": [
+      "hp",
+      "hand",
+      "alive"
+    ],
+    "phases": [
+      "PLAY",
+      "DISCARD_SELECTION",
+      "PROMPT_PANEL",
+      "MULLIGAN",
+      "SELECT_GENERAL",
+      "UNKNOWN",
+      "OTHER"
+    ]
+  },
+  "train_samples": 475572,
+  "val_samples": 83925,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.5116,
+      "accuracy": 0.7443,
+      "logloss": 0.4944,
+      "brier": 0.1659,
+      "auc": 0.8348,
+      "samples": 83925
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.4897,
+      "accuracy": 0.7507,
+      "logloss": 0.4859,
+      "brier": 0.163,
+      "auc": 0.8403,
+      "samples": 83925
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.483,
+      "accuracy": 0.7516,
+      "logloss": 0.4814,
+      "brier": 0.1615,
+      "auc": 0.8439,
+      "samples": 83925
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.4774,
+      "accuracy": 0.7571,
+      "logloss": 0.4757,
+      "brier": 0.1594,
+      "auc": 0.8473,
+      "samples": 83925
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.4726,
+      "accuracy": 0.7576,
+      "logloss": 0.4727,
+      "brier": 0.1583,
+      "auc": 0.8508,
+      "samples": 83925
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.4681,
+      "accuracy": 0.76,
+      "logloss": 0.4682,
+      "brier": 0.1566,
+      "auc": 0.8543,
+      "samples": 83925
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.4635,
+      "accuracy": 0.7646,
+      "logloss": 0.4615,
+      "brier": 0.1542,
+      "auc": 0.8571,
+      "samples": 83925
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.4589,
+      "accuracy": 0.7662,
+      "logloss": 0.4578,
+      "brier": 0.1529,
+      "auc": 0.8593,
+      "samples": 83925
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.455,
+      "accuracy": 0.7682,
+      "logloss": 0.4537,
+      "brier": 0.1515,
+      "auc": 0.8619,
+      "samples": 83925
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.4509,
+      "accuracy": 0.7722,
+      "logloss": 0.4489,
+      "brier": 0.1496,
+      "auc": 0.8658,
+      "samples": 83925
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.4464,
+      "accuracy": 0.7711,
+      "logloss": 0.4471,
+      "brier": 0.1491,
+      "auc": 0.8673,
+      "samples": 83925
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.443,
+      "accuracy": 0.7689,
+      "logloss": 0.4518,
+      "brier": 0.1511,
+      "auc": 0.8694,
+      "samples": 83925
+    }
+  ],
+  "final_val": {
+    "epoch": 12,
+    "train_loss": 0.443,
+    "accuracy": 0.7689,
+    "logloss": 0.4518,
+    "brier": 0.1511,
+    "auc": 0.8694,
+    "samples": 83925
+  },
+  "torch_version": "2.11.0+cpu"
+}
