@@ -67,7 +67,7 @@ def features(decision):
         total(t1, hp) / 8.0,
         total(t1, hand) / 10.0,
         total(t1, alive) / 2.0,
-        min(20, sum((decision.get('action_types') or {}).values())) / 20.0,
+        min(20, float(decision.get('action_count') or sum((decision.get('action_types') or {}).values()))) / 20.0,
         1.0 if decision.get('pending') else 0.0,
         1.0 if decision.get('explored') else 0.0,
     ]

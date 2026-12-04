@@ -86,17 +86,25 @@ def choose_actor(world):
     return controller(world)
 
 
+SIMPLE_TYPES = ('ADVANCE_PHASE', 'START_TURN', 'END_TURN', 'CONTINUE')
+
+
 def pick_action(world, actor):
     actions = world.legal_actions(actor)
     if not actions:
-        return None
+        return None, 0
+    if len(actions) == 1:
+        return actions[0], 1
     if getattr(world, '_agent_pending', None):
-        return next((a for a in actions if a.get('type') in ('PASS', 'CHOOSE')), actions[0])
+        return next((a for a in actions if a.get('type') in ('PASS', 'CHOOSE')), actions[0]), len(actions)
+    # 只有阶段推进这类无选择空间的动作：直接走，不构造 observation/策略评分。
+    if all(str(a.get('type')) in SIMPLE_TYPES for a in actions):
+        return actions[0], len(actions)
     observation = world.observe(actor)
     chosen = play_policy.choose_action(observation, actions)
     if isinstance(chosen, tuple):
         chosen = chosen[0]
-    return chosen
+    return chosen, len(actions)
 
 
 def _is_trick(name):
@@ -184,9 +192,11 @@ def play_one(templates, seed, max_steps=4000, golden=None, decisions=False, expl
         actor = choose_actor(world)
         try:
             action = None
+            legal_count = 0
             if (actor and not getattr(world, '_agent_pending', None)
                     and explore > 0 and rng.random() < explore):
                 actions = world.legal_actions(actor)
+                legal_count = len(actions)
                 pool = [a for a in actions if str(a.get('type')) not in
                         ('END_PLAY_PHASE', 'PASS', 'ADVANCE_PHASE')]
                 if actions and (pool or True):
@@ -194,7 +204,7 @@ def play_one(templates, seed, max_steps=4000, golden=None, decisions=False, expl
                     explored_count += 1
                     last_explored = True
             if action is None and actor:
-                action = pick_action(world, actor)
+                action, legal_count = pick_action(world, actor)
                 last_explored = False
         except Exception as exc:  # noqa: BLE001
             error = f'choose:{type(exc).__name__}:{exc}'
@@ -202,7 +212,7 @@ def play_one(templates, seed, max_steps=4000, golden=None, decisions=False, expl
         if action is None:
             actor = next((p for p in world.seat_order if world.legal_actions(p)), None)
             try:
-                action = pick_action(world, actor) if actor else None
+                action, legal_count = pick_action(world, actor) if actor else (None, 0)
             except Exception as exc:  # noqa: BLE001
                 error = f'choose2:{type(exc).__name__}:{exc}'
                 break
@@ -279,9 +289,6 @@ def play_one(templates, seed, max_steps=4000, golden=None, decisions=False, expl
             else:
                 decision_rows_extra = {}
             types_counter = {}
-            for item in world.legal_actions(action.get('actor')) if action.get('actor') else ():
-                key = str(item.get('type') or '')
-                types_counter[key] = types_counter.get(key, 0) + 1
             decision_rows.append({
                 **decision_rows_extra,
                 'step': steps,
@@ -295,6 +302,7 @@ def play_one(templates, seed, max_steps=4000, golden=None, decisions=False, expl
                 'deck': len(world.zones[('DRAW_PILE', None, None)]),
                 'discard': len(world.zones[('DISCARD_PILE', None, None)]),
                 'action_types': types_counter,
+                'action_count': legal_count,
                 'chosen': {'type': action.get('type'),
                            'operation': operation},
                 'pending': bool(getattr(world, '_agent_pending', None)),
