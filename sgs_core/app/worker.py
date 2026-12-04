@@ -720,10 +720,23 @@ class ScreenWorker:
             for card in cards:
                 key = (int(card.get('left') or 0) // 3,
                        int(card.get('top') or 0) // 6)
-                if key == slot and card.get('status') != 'RECOGNIZED':
+                if key != slot:
+                    continue
+                if card.get('status') != 'RECOGNIZED':
                     card.update({'name': name, 'status': 'RECOGNIZED',
                                  'identity_status': 'NAME_OCR',
                                  'name_source': 'CARD_NAME_OCR'})
+                elif card.get('raised'):
+                    # 选中/抬起牌的牌面可能被高亮边框干扰，模板会把“杀”读成“雷杀”；
+                    # OCR 结果必须仍在该花色+点数的牌库候选里才允许覆盖。
+                    try:
+                        from sgs_core.common.cards import catalogue
+                        prior = catalogue().get((card.get('suit'), card.get('rank')), ())
+                    except Exception:
+                        prior = ()
+                    if (not prior or name in prior) and card.get('name') != name:
+                        card.update({'name': name, 'identity_status': 'NAME_OCR_RAISED',
+                                     'name_source': 'CARD_NAME_OCR'})
             state['result'].pop(slot, None)
         thread = state.get('thread')
         if thread is not None and thread.is_alive():
@@ -732,7 +745,16 @@ class ScreenWorker:
         target = None
         for card in cards:
             if card.get('status') == 'RECOGNIZED':
-                continue
+                # 抬起的选中牌：模板可能读错牌名，允许 OCR 复核一次
+                if not card.get('raised') or card.get('identity_status') == 'NAME_OCR_RAISED':
+                    continue
+                try:
+                    from sgs_core.common.cards import catalogue
+                    prior = catalogue().get((card.get('suit'), card.get('rank')), ())
+                except Exception:
+                    prior = ()
+                if len(prior) <= 1:
+                    continue
             key = (int(card.get('left') or 0) // 3,
                    int(card.get('top') or 0) // 6)
             last = float(state['attempted'].get(key) or 0.0)

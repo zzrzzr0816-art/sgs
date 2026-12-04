@@ -672,6 +672,42 @@ def is_equipped_preview(gray,card):
     return float(cv2.matchTemplate(region,template,cv2.TM_CCOEFF_NORMED).max())>=.86
 
 
+def _row_boxes_after_raised(gray, raised_x, max_count=6):
+    """选中牌抬起时：在它右侧独立拟合手牌行（不把抬起牌算进行）。"""
+    area=gray[637:766,10:360]
+    lines=cv2.HoughLinesP(cv2.Canny(area,60,140),1,np.pi/180,
+                          threshold=30,minLineLength=40,maxLineGap=10)
+    if lines is None:
+        return []
+    xs=sorted(set(int(round((x1+x2)/2))+10 for x1,y1,x2,y2 in lines[:,0]
+                  if abs(int(x1)-int(x2))<=4))
+    candidates=[x for x in xs if x>=raised_x+38]
+    if not candidates:
+        return []
+    best=None
+    for first in candidates[:8]:
+        for count in range(1,max_count+1):
+            if count==1:
+                steps=(0,)
+            else:
+                steps=np.arange(30,85,1.0)
+            for step in steps:
+                positions=[first+i*step for i in range(count)]
+                if positions[-1]>330:
+                    continue
+                distances=[min(abs(x-position) for x in xs) for position in positions]
+                if max(distances)>4:
+                    continue
+                score=count*5-sum(distances)
+                if best is None or score>best[0]:
+                    best=(score,positions)
+    if not best:
+        return []
+    top=660
+    return [{'left':round(position),'top':top,
+             'center':[round(position)+10,top+65]} for position in best[1]]
+
+
 def read_hand(gray, profile_path, *, expected_count=None):
     # Face reading uses chroma (especially red suits), plus glyph pixels below
     # the edge detector's search band. Cache the original observation area.
@@ -695,6 +731,17 @@ def read_hand(gray, profile_path, *, expected_count=None):
         if len(candidate)==expected_count:
             boxes=candidate
     boxes=_raised_hand_boxes(geometry,boxes,raised)
+    if (raised and isinstance(expected_count,int)
+            and len(boxes)<expected_count):
+        raised_x=min(x for x,_ in raised)
+        row_boxes=_row_boxes_after_raised(geometry,raised_x)
+        if row_boxes and len(row_boxes)+1<=(expected_count+1):
+            kept=[box for box in boxes if box.get('raised')][:1]
+            if not kept:
+                kept=[{'left':raised_x,'top':min(y for _,y in raised),
+                       'center':[raised_x+10,min(y for _,y in raised)+65],
+                       'raised':True}]
+            boxes=kept+row_boxes
     result=[]
     for index,box in enumerate(boxes):
         gap=boxes[index+1]['left']-box['left'] if index+1<len(boxes) else None
@@ -734,45 +781,82 @@ def card_name_catalog():
 
 
 def recognize_card_name_ocr(image, card):
-    """模板匹配失败的手牌：用 RapidOCR 读牌名（竖排/UI 字体），唯一匹配才返回。"""
+    """模板匹配失败的手牌：用 RapidOCR 读牌名（竖排/UI 字体），唯一匹配才返回。
+
+    改进：裁剪到可见宽度（至少 32px）；OCR 文本去掉点数前缀；允许 1 个字符
+    的 OCR 误差（借→偕、戟→载），并用“花色+点数”的牌库候选做约束。
+    """
     if image is None or not isinstance(card, dict):
         return None
     try:
-        import cv2
+        import cv2, difflib
         from sgs_core.vision.rapid_text import read_texts
     except Exception:
         return None
     left = int(card.get('left') or 0)
     top = int(card.get('top') or 0)
-    width = int(card.get('visible_width') or 48)
+    visible = int(card.get('visible_width') or card.get('width') or 40)
+    widths = []
+    for extra in (0, 2, 4, 6):
+        value = max(32, min(52, visible + extra))
+        if value not in widths:
+            widths.append(value)
+    texts = []
     try:
-        crop = image[max(0, top):top + 100, max(0, left):left + width + 18]
-        if crop.size == 0:
-            return None
-        texts = []
-        # 只跑两个方向、3x 放大：4 个方向 4x 放大单张要 2~3 秒，
-        # 会拖慢手牌补全（实机手牌是竖排，正立+顺时针即可覆盖）。
-        variants = [crop, cv2.rotate(crop, cv2.ROTATE_90_CLOCKWISE)]
-        for sample in variants:
-            big = cv2.resize(sample, None, fx=3.0, fy=3.0,
-                             interpolation=cv2.INTER_CUBIC)
-            for row in read_texts(big):
-                texts.append((str(row.get('text') or ''),
-                              float(row.get('score') or 0)))
+        for width in widths:
+            crop = image[max(0, top):top + 100, max(0, left):left + width]
+            if crop.size == 0:
+                continue
+            variants = [crop, cv2.rotate(crop, cv2.ROTATE_90_CLOCKWISE)]
+            for sample in variants:
+                for scale in (4.0, 5.0):
+                    big = cv2.resize(sample, None, fx=scale, fy=scale,
+                                     interpolation=cv2.INTER_CUBIC)
+                    for row in read_texts(big):
+                        texts.append((str(row.get('text') or ''),
+                                      float(row.get('score') or 0)))
     except Exception:
         return None
-    names = card_name_catalog()
+    # 候选先用“花色+点数”缩小，再退回全部牌名
+    candidates = None
+    try:
+        suit = card.get('suit'); rank = card.get('rank')
+        if suit is not None and rank is not None:
+            prior = catalogue().get((suit, rank), ())
+            if prior:
+                candidates = sorted(prior)
+    except Exception:
+        candidates = None
+    if candidates is None:
+        candidates = card_name_catalog()
+    names = candidates
+
+    def normalize(text):
+        compact = ''.join(ch for ch in text if ch.isalnum() or '一' <= ch <= '鿿')
+        # 去掉 OCR 带出的点数/花色前缀
+        while compact and (compact[0].isdigit() or compact[0] in 'AJQK'):
+            compact = compact[1:]
+        return compact
+
     best = None
     for text, score in texts:
-        compact = ''.join(text.split())
-        if not compact or score < 0.4:
+        compact = normalize(text)
+        if not compact or score < 0.35:
             continue
-        matches = [name for name in names
-                   if name == compact or (len(name) >= 2 and name in compact)]
-        if not matches:
-            continue
-        name = max(matches, key=len)
-        weight = score + 0.01 * len(name)
-        if best is None or weight > best[0]:
-            best = (weight, name, score)
+        for name in names:
+            if name == compact:
+                weight = 3.0 + score
+            elif len(name) >= 2 and name in compact:
+                weight = 2.0 + score + 0.01 * len(name)
+            else:
+                ratio = difflib.SequenceMatcher(None, name, compact).ratio()
+                if ratio < 0.45 or abs(len(name) - len(compact)) > 2:
+                    continue
+                # OCR 把“雷”读成“雪/需”很常见；长度一致优先，避免把“雷杀”读成“杀”
+                weight = (ratio + 0.5 * score
+                          - 0.35 * abs(len(name) - len(compact)))
+            if best is None or weight > best[0]:
+                best = (weight, name, score)
     return best[1] if best else None
+
+
