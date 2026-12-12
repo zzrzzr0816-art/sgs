@@ -9,6 +9,7 @@
     ltk_policy.py 状态读取、评分与决策
 """
 from __future__ import annotations
+import os
 
 # ---- 资源换算 ----
 HP_VALUE = 2.0            # 1 点体力 = 2 分
@@ -20,7 +21,7 @@ ELIMINATION_BONUS = 30.0  # 让对手减员 ≈ 15 点体力
 RESCUE_DISCOUNT = 0.6     # 对方有桃时的折扣
 
 # ---- 阈值 ----
-END_PLAY_THRESHOLD = 0.2  # 最高期望低于此值时结束出牌
+END_PLAY_THRESHOLD = float(os.environ.get('SGS_END_THRESHOLD', '0.2'))  # 最高期望低于此值时结束出牌
 AI_OVERRIDE_MIN = 0.8     # 覆盖引擎 AI 的最低期望
 AI_OVERRIDE_MARGIN = 0.4  # 覆盖引擎 AI 的最低领先幅度
 

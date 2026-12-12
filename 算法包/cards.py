@@ -25,6 +25,8 @@ class CardProfile:
     self_only: bool = False
     other: bool = False
     response_names: tuple = ()
+    response_for: str | None = None     # 本牌作为响应牌时的用途（闪/无懈/桃）
+    dying_response: bool = False        # 濒死时可用的响应牌
     alternating: bool = False           # 决斗类：双方轮流响应
     equip_slot: str | None = None
     attack_range: int | None = None
@@ -47,6 +49,19 @@ def _from_rule(rule: dict) -> CardProfile:
     target = rule.get('target') or {}
     delayed = rule.get('delayed') or {}
     response = rule.get('response') or {}
+    activation = rule.get('activation') or []
+    response_for = None
+    dying_response = False
+    for act in activation:
+        if not isinstance(act, dict):
+            continue
+        event = str(act.get('event') or '')
+        if event == 'RESPONSE_WINDOW_OPEN':
+            requested = str(act.get('requested') or '')
+            if requested:
+                response_for = requested
+        elif event == 'DYING_RESPONSE':
+            dying_response = True
     damage = 0
     gated = False
     draw = 0
@@ -109,6 +124,8 @@ def _from_rule(rule: dict) -> CardProfile:
         self_only=bool(target.get('self_only')),
         other=bool(target.get('other')),
         response_names=tuple(response.get('card_names') or ()),
+        response_for=response_for,
+        dying_response=dying_response,
         alternating=bool(response.get('alternating')),
         equip_slot=equip_slot,
         attack_range=rule.get('attack_range'),

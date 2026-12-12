@@ -25,6 +25,8 @@ from sgs_core.paths import PROFILE_DIR, PROJECT_ROOT  # noqa: E402
 
 import json
 import re
+import copy
+import hashlib
 from functools import lru_cache
 from pathlib import Path
 
@@ -148,8 +150,8 @@ def _read_distance(image, role):
     match = re.search(pattern, compact)
     if match:
         return int(match.group(1))
-    digits = re.findall(r'\d', compact)
-    return int(digits[-1]) if len(digits) == 1 else None
+    # 读不到“距离:N”就返回 None：不能拿画面里唯一一个数字当距离（那是猜）。
+    return None
 
 
 def _reference_shape():
@@ -166,10 +168,15 @@ def read_seat_labels(image):
     """
     if image is None or image.shape[:2] != _reference_shape():
         return {}
+    key = _labels_key(image)
+    if key is not None:
+        cached = _LABEL_CACHE.get(key)
+        if cached is not None:
+            return copy.deepcopy(cached)
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if image.ndim == 3 else image
     result = {}
     for role in ROLES:
-        digit, score, margin, reason = _match_seat(gray, role)
+        digit, score, margin, reason = _match_seat_cached(gray, role)
         row = {'seat': int(digit) if digit else None,
                'distance': None,
                'source': 'SEAT_LABEL' if digit else 'NONE',
@@ -179,9 +186,91 @@ def read_seat_labels(image):
         if not digit:
             row['reason'] = REASONS[2] if reason == 'LABEL_NOT_VISIBLE' else reason
         elif role != 'SELF':
-            row['distance'] = _read_distance(image, role)
+            row['distance'] = _read_distance_cached(image, role)
         result[role] = row
+    _remember(_LABEL_CACHE, key, result, _LABEL_CACHE_MAX)
     return result
+
+
+_LABEL_CACHE = {}
+_LABEL_CACHE_MAX = 32
+_DISTANCE_CACHE = {}
+_DISTANCE_CACHE_MAX = 64
+_GENERAL_CACHE = {}
+_GENERAL_CACHE_MAX = 16
+
+
+def _digest(crop):
+    if crop is None or getattr(crop, 'size', 0) == 0:
+        return None
+    return hashlib.sha256(np.ascontiguousarray(crop).tobytes()).digest()
+
+
+def _remember(cache, key, value, limit):
+    if key is None:
+        return
+    if len(cache) >= limit:
+        cache.pop(next(iter(cache)))
+    cache[key] = copy.deepcopy(value)
+
+
+def _labels_key(image):
+    """座位号/距离 只与这些固定小区域的像素有关：同像素可直接复用结果。
+
+    key 里带“座位号模板数量”：模板库热更新（换标定/补模板）后不会继续复用旧结果。
+    """
+    parts = [len(_seat_templates())]
+    for role in ROLES:
+        x1, y1, x2, y2 = _region(role)
+        if x2 - x1 < 20 or y2 - y1 < 8:
+            return None
+        parts.append(_digest(image[y1:y2, x1:x2]))
+        rect = (_config().get('distance_ocr_regions') or {}).get(role)
+        if role != 'SELF' and rect:
+            a, b, c, d = _clip_region(image, rect)
+            parts.append(_digest(image[b:d, a:c]))
+    if any(part is None for part in parts):
+        return None
+    return tuple(parts)
+
+
+def _read_distance_cached(image, role):
+    rect = (_config().get('distance_ocr_regions') or {}).get(role)
+    if not rect:
+        return None
+    x1, y1, x2, y2 = _clip_region(image, rect)
+    key = (role, _digest(image[y1:y2, x1:x2]))
+    if key[1] is not None:
+        cached = _DISTANCE_CACHE.get(key)
+        if cached is not None:
+            return cached
+    value = _read_distance(image, role)
+    if key[1] is not None:
+        if len(_DISTANCE_CACHE) >= _DISTANCE_CACHE_MAX:
+            _DISTANCE_CACHE.pop(next(iter(_DISTANCE_CACHE)))
+        _DISTANCE_CACHE[key] = value
+    return value
+
+
+def _match_seat_cached(gray, role):
+    x1, y1, x2, y2 = _region(role)
+    if x2 - x1 < 20 or y2 - y1 < 8:
+        return _match_seat(gray, role)
+    crop = gray[y1:y2, x1:x2]
+    digest = _digest(crop)
+    if digest is not None:
+        cached = _match_seat_cache.get((role, digest))
+        if cached is not None:
+            return cached
+    value = _match_seat(gray, role)
+    if digest is not None:
+        if len(_match_seat_cache) >= 64:
+            _match_seat_cache.pop(next(iter(_match_seat_cache)))
+        _match_seat_cache[(role, digest)] = value
+    return value
+
+
+_match_seat_cache = {}
 
 
 def read_own_seat(image):
@@ -373,10 +462,31 @@ def read_self_general_ocr(image, prefer='local'):
 
 
 def read_self_general(image):
-    """Read the SELF name strip: display name, base name, variant prefix, id."""
+    """Read the SELF name strip: display name, base name, variant prefix, id.
+
+    名称条模板匹配要遍历整套名牌条（实机 100ms+），但同一局的 SELF 名字不会变：
+    按名称条区域像素摘要缓存，像素没变就直接复用。
+    """
     if image is None or (image.ndim == 3 and image.shape[:2] != (788, 431)) or \
             (image.ndim == 2 and image.shape[:2] != (788, 431)):
         return None
+    roi = _self_name_roi(image)
+    # 名牌条会在运行中“采集入库”（append_template 会清 _strips 缓存），
+    # 所以把当前条数也放进 key：新增模板后不会继续复用旧的“未识别”结果。
+    key = (_digest(image[roi[1]:roi[3], roi[0]:roi[2]]), len(_name_strips()))
+    if key[0] is not None:
+        cached = _GENERAL_CACHE.get(key)
+        if cached is not None:
+            return copy.deepcopy(cached)
+    value = _read_self_general(image)
+    if key is not None:
+        if len(_GENERAL_CACHE) >= _GENERAL_CACHE_MAX:
+            _GENERAL_CACHE.pop(next(iter(_GENERAL_CACHE)))
+        _GENERAL_CACHE[key] = copy.deepcopy(value)
+    return value
+
+
+def _read_self_general(image):
     name, score, margin, location, roi = _match_base_name(image)
     x1, y1, _, _ = roi
     if not name:

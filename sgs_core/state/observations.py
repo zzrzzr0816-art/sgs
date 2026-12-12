@@ -138,13 +138,24 @@ class ObservationFact:
         return self
 
     def signature(self) -> str:
+        # 一局里事实会累积到几百条，而 record() 每条新事实都要和已有事实比签名。
+        # 直接 json.dumps+sha256 的话，扫描成本是 O(n) × ~8µs；这里用“签名输入”做缓存键：
+        # 输入没变就复用摘要，变了（例如 target_seats 被回填）自动重算。
+        state = (self.kind, self.actor_seat, tuple(self.target_seats or ()),
+                 (self.card or {}).get('name') if isinstance(self.card, dict) else None,
+                 self.skill)
+        cached = getattr(self, '_signature_memo', None)
+        if cached is not None and cached[0] == state:
+            return cached[1]
         payload = {
             'kind': self.kind, 'actor': self.actor_seat,
             'targets': list(self.target_seats),
             'card': (self.card or {}).get('name'),
             'skill': self.skill,
         }
-        return _digest(payload)
+        value = _digest(payload)
+        self._signature_memo = (state, value)
+        return value
 
     def promote(self, status: str, confidence: float | None = None):
         if status not in STATES:

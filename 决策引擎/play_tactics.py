@@ -248,6 +248,19 @@ class Tactics:
                                         'points': self.damage(None, pid, 'THUNDER', 3)[0]}
                                        for pid, p in self.obs['players'].items() if p['alive']]
                 row['unknowns'].extend(['JUDGMENT', 'REPLACEMENT', 'NULLIFICATION', 'FUTURE_PHASE_NOT_REALIZED'])
+            elif ops == {'DAMAGE'} and name in ('南蛮入侵', '万箭齐发', '决斗'):
+                # AOE/决斗：每个目标“未打出杀/闪”时各掉 1 点；按条件收益估，
+                # 对自己人记负分（南蛮/万箭会打到队友）。
+                requested = '闪' if name == '万箭齐发' else '杀'
+                victims = targets[:1] if name == '决斗' else targets
+                details = []
+                total = 0
+                for pid in victims:
+                    points = -self.relation(pid) * self.hp_value(pid, 1)
+                    total += points
+                    details.append({'target': pid, 'points': points, 'requested': requested})
+                replace(-cost + total, 'CONDITIONAL_AOE_DAMAGE', targets=details)
+                row['unknowns'].extend(['RESPONSE_OUTCOME', 'NULLIFICATION'])
             elif 'USE_SLASH' in ops:
                 holder, victim = targets
                 weapon = next((c for c in self.obs['players'][holder]['equipment'] if c['category'] == '武器'), None)

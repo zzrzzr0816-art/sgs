@@ -92,11 +92,12 @@ def features_from_world(world, actor_team, action_count=0, pending=False):
     return scalars + seat_values + phase_onehot
 
 
-def load_model():
-    manifest = json.loads((MODEL_DIR / 'manifest.json').read_text(encoding='utf-8'))
+def load_model(model_dir=None):
+    root = Path(model_dir) if model_dir else MODEL_DIR
+    manifest = json.loads((root / 'manifest.json').read_text(encoding='utf-8'))
     in_dim = 13 + 12 + len(PHASES)
     model = ValueNet(in_dim)
-    model.load_state_dict(torch.load(MODEL_DIR / 'value.pt', map_location='cpu'))
+    model.load_state_dict(torch.load(root / 'value.pt', map_location='cpu'))
     model.eval()
     return model
 
@@ -147,7 +148,8 @@ def value_action(world, actor, model, max_candidates=24):
         use = [a for a in candidates if a.get('type') != 'END_PLAY_PHASE']
         end = [a for a in candidates if a.get('type') == 'END_PLAY_PHASE']
         candidates = (use[:max_candidates - 1] + end) if end else use[:max_candidates]
-    best = None
+    end_score = None
+    best_non_end = None
     for action in candidates:
         try:
             fork_world = fork(world)
@@ -157,11 +159,19 @@ def value_action(world, actor, model, max_candidates=24):
             continue
         # actor_team 视角：team0 赢的概率；team1 要反过来
         score = value if actor_team == 0 else 1.0 - value
-        if best is None or score > best[0]:
-            best = (score, action)
-    if best is None:
+        if action.get('type') == 'END_PLAY_PHASE':
+            end_score = score if end_score is None else max(end_score, score)
+        elif best_non_end is None or score > best_non_end[0]:
+            best_non_end = (score, action)
+    # 一步前瞻的价值网络容易“过度保守”→ 总是结束出牌阶段。
+    # 只有结束出牌明显更优时才结束，否则必须使用一个非结束动作。
+    if best_non_end is not None and (end_score is None or end_score - best_non_end[0] < 0.03):
+        return best_non_end[1]
+    if best_non_end is not None:
+        return best_non_end[1]
+    if end_score is not None:
         return heuristic_action(world, actor)
-    return best[1]
+    return heuristic_action(world, actor)
 
 
 def play(world, policy_of_seat, model, max_steps=3000):
@@ -208,11 +218,12 @@ def main():
     ap.add_argument('--games', type=int, default=40)
     ap.add_argument('--seed0', type=int, default=400001)
     ap.add_argument('--out', type=Path, default=None)
+    ap.add_argument('--model-dir', type=Path, default=None)
     args = ap.parse_args()
     out = args.out or (ROOT / '输出报告' / '自博弈' /
                        f'对抗_价值_{time.strftime("%Y%m%d_%H%M%S")}.jsonl')
     out.parent.mkdir(parents=True, exist_ok=True)
-    model = load_model()
+    model = load_model(args.model_dir)
     pool = biao_templates()
     rows = []
     with out.open('w', encoding='utf-8') as f:

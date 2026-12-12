@@ -163,6 +163,22 @@ class ScreenWorker:
         # 世界镜像+决策放到后台线程：每帧全量对齐/搜索要 100~300ms，
         # 不能阻塞截图-识别-点击主循环（帧率优先）。
         self._ws_lock=threading.Lock()
+        # 预热重资源（字形模板 / OCR 引擎）：避免第一张难牌在实战中触发 5~10s 的初始化。
+        try:
+            def _warm_assets():
+                try:
+                    from sgs_core.common.cards import atlas, rank_atlas
+                    atlas(); rank_atlas()
+                except Exception:
+                    pass
+                try:
+                    from sgs_core.vision import rapid_text
+                    rapid_text.available()
+                except Exception:
+                    pass
+            threading.Thread(target=_warm_assets,daemon=True).start()
+        except Exception:
+            pass
         self._ws_result_lock=threading.Lock()
         self._ws_thread=None
         self._ws_payload=None
@@ -1203,7 +1219,9 @@ class ScreenWorker:
                     payload['snapshot'],payload['events'],
                     own_seat=payload['own_seat'],flow=self.card_flow,
                     constraints=payload['constraints'],
-                    seat_numbers=payload['seat_numbers'])
+                    seat_numbers=payload['seat_numbers'],
+                    hand_complete=payload.get('hand_complete',True),
+                    hand_count=payload.get('hand_count'))
                 try:
                     decision=self.world_session.decide(
                         hand_complete=bool(payload.get('hand_complete')))
@@ -1435,6 +1453,8 @@ class ScreenWorker:
                 self._hand_ocr_async(image, cards)
             except Exception:
                 pass
+            # 同步 OCR 若在实战中触发模型初始化会卡住 5~10 秒；手牌不完整时
+            # 交给安全取消/结束出牌（绝不耗计时器），不在主循环里同步跑 OCR。
             # 手牌槽像素缓存：模板/OCR 某帧抖动失败时，沿用同一槽位未变化牌面的
             # 上次识别结果（响应窗口需要手牌完整，不能被单帧抖动卡住）。
             try:
@@ -1512,6 +1532,13 @@ class ScreenWorker:
                             badge=len(cards);badge_source='CARDS_ROW_AUTHORITATIVE'
                             frame['own_hand_count_badge']=badge
                             frame['own_hand_count_badge_source']=badge_source
+                            # 同步修正 board 手牌数：世界镜像按 board 数补“未知手牌”，
+                            # 徽标读大时会永久多出一张 masked 牌，导致决策永远等手牌。
+                            try:
+                                frame.setdefault('board', {}).setdefault('SELF', {})[
+                                    'hand_count'] = badge
+                            except Exception:
+                                pass
                             frame['hand_badge_overridden']={'old':old_badge,'new':badge,
                                                             'frames':state['frames'],
                                                             'pitch':int(min(gaps))}
@@ -1604,6 +1631,15 @@ class ScreenWorker:
         mark('hand')
         recent_combat = (time.monotonic()
                          - getattr(self, '_last_combat_stage_at', 0.0)) < 2.5
+        try:
+            _ws_state = getattr(self.world_session, 'status', None)
+            # 只有“真正在局内”（世界 READY/PARTIAL/DESYNC 且有手牌或刚打完）才跳过整屏 UI 扫描；
+            # 选将/房间/大厅仍是 WAITING_IDENTITY/UNBOUND，必须走完整扫描才能识别“我的武将/确定”。
+            in_match_ctx = (recent_combat
+                            or (_ws_state in ('READY', 'PARTIAL', 'DESYNC')
+                                and bool(frame.get('hand'))))
+        except Exception:
+            in_match_ctx = recent_combat
         if combat and frame['stage']!='MULLIGAN':
             prompt_like = (
                 frame['stage'] in ('UNKNOWN', 'DEAD_SPECTATING', 'PLAY',
@@ -1623,8 +1659,8 @@ class ScreenWorker:
                            if key in interface_keys}
                 regions.update({key: value for key, value in EXTRA_REGIONS.items()
                                 if key in extra_keys})
-            elif prompt_like and recent_combat:
-                # 刚打完一手牌、画面切到 UNKNOWN 的过渡帧：只读提示/按钮小区域，
+            elif prompt_like and (recent_combat or in_match_ctx):
+                # 刚打完一手牌或者在局内、画面切到 UNKNOWN 的过渡帧：只读提示/按钮小区域，
                 # 不再跑整屏大厅/房间 OCR（否则单帧 100~200ms，帧率掉到个位数）。
                 interface_keys = ('prompt',)
                 extra_keys = ('play_prompt', 'center_prompt',
@@ -1652,6 +1688,23 @@ class ScreenWorker:
             else:
                 texts=self._ocr_texts(image,gray,regions)
             frame['ocr']=texts;frame['prompt']=texts.get('prompt','')
+            # 效果/历史浮层（如火攻展示牌面板）右上角有“收起”：不点掉会挡住出牌按钮，
+            # 画面会一直停在 UNKNOWN，看起来像“不操作”。
+            try:
+                _now_panel = time.monotonic()
+                if (frame.get('hand') and _now_panel - getattr(self, '_collapse_ocr_at', 0.0) > 0.4):
+                    self._collapse_ocr_at = _now_panel
+                    from sgs_core.vision.local_ocr import recognize_regions
+                    rows = recognize_regions(image, {'panel_collapse': {'rect': [360, 220, 431, 290]}})
+                    text = str((rows.get('panel_collapse') or {}).get('compact_text') or '')
+                    if '收起' in text:
+                        if not any(c.get('id') == 'collapse_panel' for c in frame['controls']):
+                            frame['controls'].append({
+                                'id': 'collapse_panel', 'label_zh': '收起',
+                                'center': [405, 252], 'source': 'COLLAPSE_OCR'})
+                        frame['panel_overlay'] = True
+            except Exception:
+                pass
             if not frame.get('prompt'):
                 # 响应/技能提示常写在“出牌提示”区域，而不是通用 prompt 区域；
                 # 不回填就会把“请出1张杀/是否发动X”当成无提示 → 操作窗口丢证据。
@@ -2201,6 +2254,10 @@ class ScreenWorker:
             if control.get('id') in clickable_when_ocr:
                 control['enabled']=True
         for control in frame['controls']:
+            if control.get('id') in clickable_when_ocr:
+                # OCR 已确认这些按钮文字存在，后续亮度阈值不能把它们改回不可用
+                # （灰色“结束出牌”曾被误判成 disabled，导致出牌阶段一直 WAIT）。
+                continue
             if control.get('id') in nav_controls:
                 # 大厅/房间导航按钮在亮色背景上，不能用战斗控件的亮度阈值判定；
                 # OCR 已确认文字存在即视为可点击。
@@ -2530,7 +2587,8 @@ class ScreenWorker:
                                                   'own_seat':self.own_seat,
                                                   'constraints':constraint_report,
                                                   'seat_numbers':seat_numbers or None,
-                                                  'hand_complete':frame.get('hand_complete')}
+                                                  'hand_complete':frame.get('hand_complete'),
+                                                  'hand_count':frame.get('own_hand_count_badge')}
                         with self._ws_result_lock:
                             report=self._ws_report
                             decision=self._ws_decision
@@ -2927,6 +2985,10 @@ class ScreenWorker:
                                'constraint_status':constraints.get('status')}
             elif constraints.get('status')=='CONFLICT':
                 frame['constraint_face_conflicts']=sorted(blocked)[:8]
+        try:
+            self._safety_window_action(frame)
+        except Exception:
+            pass
         history=self.pilot.history
         frame['match_timeline']=self.timeline.observe(frame,time.monotonic(),history[self.history_cursor:])
         self.history_cursor=len(history)
@@ -3156,6 +3218,60 @@ class ScreenWorker:
         except Exception as error:
             return {'status':'PROBE_FAILED',
                     'reason':f'{type(error).__name__}: {error}'}
+
+    def _safety_window_action(self, frame):
+        """操作窗口内没有可行动作时，立即点取消/放弃/结束出牌，绝不耗到超时。"""
+        stage = frame.get('stage')
+        if stage not in ('PLAY', 'SELECT_TARGET', 'SELECT_CARD',
+                         'PROMPT_PANEL', 'SKILL_PROMPT'):
+            self._safety_window_key = None
+            return False
+        plan = frame.get('plan') or {}
+        if plan.get('kind') == 'CLICK':
+            self._safety_window_key = None
+            return False
+        controls = [c for c in (frame.get('controls') or ())
+                    if isinstance(c, dict) and c.get('enabled') is not False]
+        by_label = {}
+        for control in controls:
+            by_label.setdefault(str(control.get('label_zh') or ''), control)
+        priority = ('取消', '放弃', '不发动', '放弃本次操作', '跳过')
+        target = None
+        for label in priority:
+            if label in by_label:
+                target = by_label[label]
+                break
+        if target is None and stage == 'PLAY':
+            for label in ('结束出牌', '结束', '弃牌'):
+                if label in by_label:
+                    target = by_label[label]
+                    break
+        if target is None:
+            self._safety_window_key = None
+            return False
+        center = target.get('center')
+        if not isinstance(center, (list, tuple)) or len(center) != 2:
+            return False
+        key = (stage, str(target.get('id') or target.get('label_zh')))
+        now = time.monotonic()
+        if getattr(self, '_safety_window_key', None) != key:
+            self._safety_window_key = key
+            self._safety_window_at = now
+            return False
+        if now - getattr(self, '_safety_window_at', now) < 0.3:
+            return False
+        frame['plan'] = {
+            'kind': 'CLICK', 'point': [int(center[0]), int(center[1])],
+            'reason_zh': '操作窗口内无法行动，立即取消/结束，绝不耗到超时',
+            'action_kind': 'SAFETY_CANCEL', 'step': 'SAFETY_CANCEL',
+            'action_id': 'SAFETY:' + key[1],
+            'object_id': 'control:' + key[1],
+            'expect': 'UNKNOWN',
+            'point_source': {'kind': 'CONTROL', 'control_id': key[1],
+                             'label_zh': target.get('label_zh')}}
+        frame['plan_source'] = 'SAFETY_CANCEL'
+        self._safety_window_key = None
+        return True
 
     def _world_session_decide(self, frame):
         """Isolate one broken frame: a decision error must not kill the loop."""

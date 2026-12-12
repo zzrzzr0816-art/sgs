@@ -17,8 +17,28 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from ltk引擎.client import LtkOracleClient, LtkError
+import os
+os.environ.setdefault('SGS_LOCAL_WINDOWS', '1')
+os.environ.setdefault('SGS_ALGO_PURE', '1')
+
 from 算法包.ltk_policy import Policy
 from 算法包.cards import profile_for
+
+
+class MirrorPolicy(Policy):
+    """纯镜像策略：禁用 Policy 内部的引擎 AI 覆盖（2/3 号位默认会调
+    client.suggest_action，那不是自博弈）。四个座位都只用本地决策逻辑。"""
+
+    def _ai(self, client, seat, command=None):
+        return None
+
+    def _play_hybrid(self, client, view, actions, legal=None):
+        active = self._active_skill_action(client, view, legal)
+        if active is not None:
+            return active
+        ours = self._play(view, actions)
+        return ours or self._cancel('PlayCard', 'mirror: no local play')
+
 
 TEAMS = {0: (1, 4), 1: (2, 3)}
 TEAM_OF = {1: 0, 4: 0, 2: 1, 3: 1}
@@ -190,7 +210,7 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     out = args.out or out_dir / f'标将_seed{args.seed0}_{int(time.time())}.jsonl'
     client = LtkOracleClient()
-    policy = Policy()
+    policy = MirrorPolicy()
     ltk_by_name = {str(g.get('name')): g.get('id')
                    for g in client.call('list_generals')['result'].get('generals') or ()}
     LTK_NAMES.clear()

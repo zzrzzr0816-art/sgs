@@ -275,6 +275,11 @@ class LiveRunner:
         # 稳定性优先：关闭后台线程动作与 1 秒流水线（它们共享 worker 状态导致不稳定）
         self.fast_clicks = False
         self.direct_click_steps = False
+        self._wd_key = None
+        self._wd_since = 0.0
+        self._wd_canceled = False
+        self.window_limit_s = 5.0
+        self.click_interval_s = 0.5
         self._recent_card_clicks = {}  # 同一张手牌 1.6s 内不重复点（防双击取消）
         self._pre_click_image = None  # 点击前截图，用于通用视觉反馈比对
         self._structured_running = False
@@ -519,7 +524,7 @@ class LiveRunner:
                                                 else 'CAPTURE_RESTORED' if restored
                                                 else 'CAPTURE'))
                 # 稳定性要求：窗口掉了/被最小化/尺寸变化都不退出，等待恢复。
-                time.sleep(1.0 if recovered else 3.0)
+                time.sleep(0.15 if recovered else 0.5)
                 continue
             except Exception as error:  # keep the operator informed, never guess
                 self._record_error('LOOP', f'{type(error).__name__}: {error}', fatal=False,
@@ -548,7 +553,7 @@ class LiveRunner:
             if target.client_size and tuple(target.client_size) != PROFILE_SIZE:
                 try:
                     resize_client(target.hwnd, PROFILE_SIZE[0], PROFILE_SIZE[1])
-                    time.sleep(1.0)
+                    time.sleep(0.3)
                 except Exception:
                     return False
             session = WindowCaptureSession.lock(target.hwnd)
@@ -754,7 +759,75 @@ class LiveRunner:
             self._log_hand_stats(self._last_analysis_frame)
         except Exception:
             pass
+        # 硬限制：单次操作窗口最长 5 秒；超时立即取消/结束，绝不把计时器耗光。
+        try:
+            _frame_wd = packet.get('frame') or {}
+            _stage_wd = str(_frame_wd.get('stage') or '')
+            _prompt_wd = str(_frame_wd.get('prompt') or '')[:16]
+            _layer = ''
+            try:
+                _layer = str(((packet.get('analysis') or {}).get('world_model') or {})
+                             .get('window', {}).get('kind') or '')
+            except Exception:
+                _layer = ''
+            _combat_wd = ('PLAY', 'SELECT_TARGET', 'SELECT_CARD',
+                          'DISCARD_SELECTION', 'PROMPT_PANEL', 'SKILL_PROMPT')
+            _wd_key = _stage_wd if _stage_wd in _combat_wd else None
+            _now_wd = time.monotonic()
+            if _wd_key != self._wd_key:
+                self._wd_key = _wd_key
+                self._wd_since = _now_wd
+                self._wd_canceled = False
+            if (_wd_key is not None and _wd_key != 'DISCARD_SELECTION'
+                    and not self._wd_canceled
+                    and _now_wd - self._wd_since >= 4.6):
+                _cancel = None
+                _labels = {}
+                for _control in (_frame_wd.get('controls') or ()):
+                    if not isinstance(_control, Mapping):
+                        continue
+                    _labels.setdefault(str(_control.get('label_zh') or ''), _control)
+                _wd_labels = (('取消', '放弃', '不发动', '放弃本次操作', '跳过')
+                              if _stage_wd == 'DISCARD_SELECTION'
+                              else ('取消', '放弃', '不发动', '放弃本次操作', '跳过',
+                                    '结束出牌', '结束', '弃牌'))
+                for _label in _wd_labels:
+                    if _label in _labels and _labels[_label].get('enabled') is not False:
+                        _cancel = _labels[_label]
+                        break
+                if _cancel is not None:
+                    _center = _cancel.get('center') or [154, 522]
+                    _receipt = click_client(self.window, int(_center[0]), int(_center[1]))
+                    self.clicks += 1
+                    self.last_click = _receipt.to_dict()
+                    self.last_click['verification'] = 'WATCHDOG_CANCEL'
+                    self._wd_canceled = True
+                    self.pending_effect = None
+                    self._log({'kind': 'WATCHDOG_CANCEL', 'stage': _stage_wd,
+                               'waited_s': round(_now_wd - self._wd_since, 2),
+                               'label': _cancel.get('label_zh'), 'point': _center})
+                    return
+        except Exception:
+            pass
         plan = analysis.get('plan') or {}
+        # 弃牌必须由模型决定牌面：不做任何“按顺序/按价值”的启发式兜底点击。
+        # 效果浮层“收起”优先点掉：否则它会挡住出牌按钮，表现为长时间无操作。
+        try:
+            _frame0 = packet.get('frame') or {}
+            for _control in (_frame0.get('controls') or ()):
+                if (isinstance(_control, Mapping)
+                        and str(_control.get('id') or '') == 'collapse_panel'):
+                    _point = _control.get('center') or [405, 252]
+                    _receipt = click_client(self.window, int(_point[0]), int(_point[1]))
+                    self.clicks += 1
+                    self.last_click = _receipt.to_dict()
+                    self.last_click['verification'] = 'COLLAPSE_PANEL'
+                    self._log({'kind': 'COLLAPSE_PANEL_CLICK', 'point': _point})
+                    return
+        except ClickRefused:
+            pass
+        except Exception:
+            pass
         if not analysis.get('ok'):
             self.single_requested = False
             return
@@ -940,9 +1013,9 @@ class LiveRunner:
                        else GENERAL_ENTERED_TIMEOUT if expect == 'GENERAL_ENTERED'
                        else DEFAULT_VERIFY_TIMEOUT)
             # 快节奏模式：普通点击不傻等 3 秒验证；0.6 秒没变化就重新读屏再点。
-            if (bool(getattr(self, 'fast_clicks', False))
-                    and expect not in ('GENERAL_ENTERED', 'GENERAL_SELECTED')):
-                timeout = min(timeout, 0.6)
+            if bool(getattr(self, 'fast_clicks', False)):
+                timeout = min(timeout, 1.0 if expect in (
+                    'GENERAL_ENTERED', 'GENERAL_SELECTED') else 0.6)
             self.pending_effect = {
                 'before': packet.get('frame') or {},
                 'before_frame_path': packet.get('frame_path'),
@@ -1783,6 +1856,18 @@ class LiveRunner:
             find_hand_card, find_confirm, role_for_seat, find_target_point)
         frame = packet.get('frame') or {}
         points = []
+        if kind == 'PROMPT_RESPONSE':
+            want = str(action.get('decision') or '').upper()
+            label = '确定' if want == 'CONFIRM' else '取消'
+            control = None
+            for item in (frame.get('controls') or ()):
+                if isinstance(item, dict) and item.get('label_zh') == label:
+                    control = item
+                    break
+            center = (control or {}).get('center') or ([154, 522] if label == '确定' else [274, 522])
+            points.append((int(center[0]), int(center[1])))
+            if control is not None:
+                raise RuntimeError('direct_prompt_response_handled') if False else None
         card = action.get('card') if isinstance(action.get('card'), dict) else None
         card_center = action.get('card_center')
         if card_center:
@@ -1792,7 +1877,14 @@ class LiveRunner:
                 _card, point, _ev = find_hand_card(frame, card)
                 points.append((int(point[0]), int(point[1])))
             except Exception:
-                pass
+                # 用最近一次完整手牌快照按牌名找中心，避免回退到慢速验证路径。
+                snap = getattr(self, '_last_complete_hand', None)
+                if snap and time.monotonic() - snap['at'] < 4.0:
+                    for name, suit, rank, center in snap['cards']:
+                        if (str(name) == str(card.get('name'))
+                                and len(center) == 2):
+                            points.append((int(center[0]), int(center[1])))
+                            break
         elif isinstance(action.get('cards'), list) and action['cards']:
             first = action['cards'][0]
             center = first.get('center') if isinstance(first, dict) else None
@@ -1826,6 +1918,13 @@ class LiveRunner:
             points.append((int(point[0]), int(point[1])))
         except Exception:
             points.append((154, 522) if card else (215, 522))
+        if kind == 'PROMPT_RESPONSE' and points:
+            receipt = click_client(self.window, points[0][0], points[0][1])
+            self.clicks += 1
+            self.last_click = receipt.to_dict()
+            self._log({'kind': 'DIRECT_CLICK_POINTS', 'points': points,
+                       'kind_action': kind})
+            return
         if not points:
             raise RuntimeError('no_direct_points')
         last_receipt = None
@@ -1834,9 +1933,14 @@ class LiveRunner:
             self.clicks += 1
             self.last_click = last_receipt.to_dict()
             if index + 1 < len(points):
-                time.sleep(0.12 if index == 0 else 0.10)
+                time.sleep(float(getattr(self, 'click_interval_s', 0.5)))
         self._log({'kind': 'DIRECT_CLICK_POINTS',
                    'points': points, 'kind_action': kind})
+        # 等下一帧确认反馈后再进行下一步（看不到变化就重试，而不是连点下一步）。
+        self.pending_effect = {
+            'before': frame, 'plan': {'kind': 'DIRECT', 'action_id': 'DIRECT'},
+            'at': time.monotonic(), 'expect': 'STAGE_CHANGED',
+            'timeout': 0.5, 'action_id': 'DIRECT'}
 
     def _execute_structured(self, packet, plan, action):
         action_id = plan.get('action_id')
@@ -1968,7 +2072,8 @@ class LiveRunner:
             except Exception:
                 pass
         if (bool(getattr(self, 'direct_click_steps', False))
-                and kind in ('USE_CARD', 'ACTIVATE_SKILL', 'DISCARD', 'RESPOND')):
+                and kind in ('USE_CARD', 'ACTIVATE_SKILL', 'USE_SKILL',
+                             'DISCARD', 'RESPOND', 'PROMPT_RESPONSE')):
             try:
                 self._direct_click_action(packet, action, kind)
                 self.worker.pilot.input_sent()

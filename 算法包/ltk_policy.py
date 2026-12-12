@@ -291,9 +291,50 @@ class View:
         return player.get('team') == self.team
 
 
+_SKILL_INDEX = {}
+_IR_SKILLS = {}
+
+
+def _skill_index(client):
+    if _SKILL_INDEX:
+        return _SKILL_INDEX
+    try:
+        generals = client.call('list_generals')['result'].get('generals') or []
+    except Exception:
+        return _SKILL_INDEX
+    for general in generals:
+        for skill in general.get('skills') or ():
+            if skill.get('id'):
+                _SKILL_INDEX[skill['id']] = {'name': skill.get('name'),
+                                             'general': general.get('name')}
+    return _SKILL_INDEX
+
+
+def _ir_skills(general_name):
+    if general_name in _IR_SKILLS:
+        return _IR_SKILLS[general_name]
+    from .triggers import runtime_skills
+    table = {}
+    for skill in runtime_skills(general_name):
+        table[skill.get('name')] = skill
+    _IR_SKILLS[general_name] = table
+    return table
+
+
+def _flatten_effects(ir):
+    if not isinstance(ir, dict):
+        return []
+    effects = list(ir.get('effects') or ())
+    for node in ir.get('listeners') or ():
+        if isinstance(node, dict):
+            effects.extend(node.get('effects') or ())
+    return effects
+
+
 class Policy:
     def __init__(self):
         self.last_reason = ''
+        self._skill_uses = {}
 
     # ---------- 入口 ----------
     def suggest(self, client, seat):
@@ -317,7 +358,7 @@ class Policy:
                 pure = self._play(view, actions)
                 if pure:
                     return pure
-            return self._play_hybrid(client, view, actions, la.get('data'))
+            return self._play_hybrid(client, view, actions, la)
         # 1/4 号位弃牌改用本地价值排序（可选，默认关闭）
         if (os.environ.get('SGS_DISCARD_LOCAL') == '1' and view.team == 0
                 and command == 'AskForUseActiveSkill'):
@@ -347,8 +388,11 @@ class Policy:
             return {'ok': False, 'error': 'no_assessed_choice'}
         return choice
 
-    def _play_hybrid(self, client, view, actions, data):
+    def _play_hybrid(self, client, view, actions, legal=None):
         """出牌阶段：引擎 AI 打底，本策略在“明确更优”时覆盖。"""
+        active = self._active_skill_action(client, view, legal)
+        if active is not None:
+            return active
         ours = self._play(view, actions)
         try:
             ai = client.call('suggest_action', seat=view.seat)['result']
@@ -430,6 +474,9 @@ class Policy:
         skill_name = ''
         if isinstance(data, list) and data:
             skill_name = str(data[0])
+        meta = _skill_index(client).get(skill_name) or {}
+        if meta.get('name'):
+            skill_name = meta['name']
         skills = runtime_skills((view.me or {}).get('general_name') or '')
         for skill in skills:
             if str(skill.get('name') or '') != skill_name:
@@ -479,6 +526,158 @@ class Policy:
         return None
 
     # ---------- 出牌 ----------
+    def _active_skill_action(self, client, view, legal):
+        """主动技：按 IR 的结构化费用/次数/效果算收益，不按技能名。"""
+        if os.environ.get('SGS_ACTIVE_SKILLS') == '0':
+            return None
+        try:
+            skills = ((legal or {}).get('ui_candidates') or {}).get('skills') or []
+            if not skills:
+                return None
+            meta = _skill_index(client)
+            general = (view.me or {}).get('general_name') or ''
+            ir_table = _ir_skills(general)
+            key_base = (view.current, view.phase)
+            from .hand_value import pick as hand_pick, card_value
+            from .config import HP_VALUE, ELIMINATION_BONUS
+            best = None
+            for skill_id in skills:
+                name = (meta.get(skill_id) or {}).get('name')
+                skill = ir_table.get(name)
+                if not skill:
+                    continue
+                ir = skill.get('executable_ir') or {}
+                uses = self._skill_uses.get((skill_id,) + key_base, 0)
+                limit = ir.get('limit')
+                if limit and str(ir.get('limit_scope') or '').upper() == 'PHASE' and uses >= int(limit):
+                    continue
+                budget = ir.get('round_budget')
+                if isinstance(budget, dict) and uses >= int(budget.get('maximum') or 5):
+                    continue
+                escalating = ir.get('escalating_discard')
+                offer = ir.get('hand_offer')
+                contest = ir.get('contest')
+                if escalating:
+                    cost_n = int(escalating.get('base') or 1) + int(escalating.get('increment') or 0) * uses
+                    damage = float(escalating.get('damage') or 1)
+                    mode = 'compare'
+                elif isinstance(offer, dict):
+                    cost_n, damage, mode = 1, 0.0, 'offer'
+                elif isinstance(contest, dict):
+                    cost_n, damage, mode = 1, 0.0, 'contest'
+                else:
+                    continue
+                hand = view.me.get('hand') or ()
+                if len(hand) < cost_n:
+                    continue
+                if mode == 'compare':
+                    cheap = sorted(hand, key=lambda c: card_value(view, c, 'cost'))
+                    pool = cheap[:max(cost_n, (len(cheap) + 1) // 2)]
+                    cost_cards = sorted(pool, key=lambda c: int(c.get('number') or 7))[:cost_n]
+                    our_sum = sum(int(c.get('number') or 7) for c in cost_cards)
+                    win_p = min(0.85, max(0.25, 0.5 + (7 - our_sum) / 13.0))
+                    targets, removal = [], 0.0
+                    for target in view.enemies:
+                        equipment = (view.players.get(target) or {}).get('equipment') or ()
+                        value = sum(card_value(view, c) for c in equipment) if equipment else 2.5
+                        if value > removal:
+                            removal, targets = value, [target]
+                    benefit = damage * win_p * HP_VALUE + removal
+                    if targets:
+                        target_hp = int((view.players.get(targets[0]) or {}).get('hp') or 0)
+                        if target_hp <= damage:
+                            benefit += 0.5 * ELIMINATION_BONUS * win_p
+                else:
+                    cost_cards = hand_pick(view, hand, cost_n, context='cost')
+                    benefit = 2.5
+                    targets = self._skill_targets(
+                        view, ir.get('target') or {}, _flatten_effects(ir),
+                        prefer_enemy=mode == 'contest')
+                if mode != 'compare' and targets:
+                    target_hp = int((view.players.get(targets[0]) or {}).get('hp') or 0)
+                    if target_hp <= 1:
+                        benefit = max(benefit, HP_VALUE + 0.5 * ELIMINATION_BONUS * 0.7)
+                cost_value = sum(card_value(view, c, 'cost') for c in cost_cards)
+                score = benefit - cost_value
+                if os.environ.get('SGS_DEBUG_ACTIVE') == '1':
+                    print('[active-skill]', name, 'mode', mode, 'cost_n', cost_n,
+                          'benefit', round(benefit, 2), 'cost', round(cost_value, 2),
+                          'score', round(score, 2), flush=True)
+                if score <= 0.3:
+                    continue
+                target_spec = ir.get('target') or {}
+                if target_spec.get('other') and not targets:
+                    continue
+                if best is None or score > best[0]:
+                    best = (score, skill_id, name, targets, cost_cards, key_base, uses)
+            if best is None:
+                return None
+            score, skill_id, name, targets, cost_cards, key_base, uses = best
+            self._skill_uses[(skill_id,) + key_base] = uses + 1
+            return {
+                'ok': True, 'command': 'PlayCard', 'kind': 'skill',
+                'skill': skill_id, 'cards': [_face(c) for c in cost_cards],
+                'cost_cards': [_face(c) for c in cost_cards],
+                'targets': [view.seat2pid.get(s) for s in targets if view.seat2pid.get(s)],
+                'score': round(score, 2),
+                'reason': f'主动技:{name} 收益{score:.1f}',
+            }
+        except Exception:
+            if os.environ.get('SGS_DEBUG_ACTIVE') == '1':
+                import traceback
+                traceback.print_exc()
+            return None
+
+
+    def _skill_targets(self, view, spec, effects, prefer_enemy=False):
+        from .cards import profile_for  # noqa: F401
+        text = ' '.join(str((e or {}).get('op') or '') for e in effects).upper()
+        support = any(token in text for token in ('RECOVER', 'HEAL', 'DRAW', 'GAIN')) and not prefer_enemy
+        pool = view.allies if support else view.enemies
+        pool = [s for s in pool if s != view.seat] if spec.get('other') else [view.seat]
+        if spec.get('requires_hand'):
+            pool = [s for s in pool if int((view.players.get(s) or {}).get('hand_count') or 0) > 0]
+        if not pool:
+            return []
+        if support:
+            pool.sort(key=lambda s: (int((view.players.get(s) or {}).get('hp') or 0), s))
+        else:
+            pool.sort(key=lambda s: (int((view.players.get(s) or {}).get('hp') or 9), s))
+        count = spec.get('max') or spec.get('count') or 1
+        try:
+            count = max(1, min(int(count), len(pool)))
+        except (TypeError, ValueError):
+            count = 1
+        return pool[:count]
+
+    def _skill_cost(self, view, ir):
+        count = 0
+        offer = ir.get('hand_offer')
+        if isinstance(offer, dict):
+            count = 1
+        escalating = ir.get('escalating_discard')
+        if isinstance(escalating, dict):
+            try:
+                count = max(count, int(escalating.get('base') or 1))
+            except (TypeError, ValueError):
+                count = max(count, 1)
+        if count <= 0:
+            return []
+        hand = [c for c in (view.me.get('hand') or ()) if isinstance(c, dict)]
+        def keep(card):
+            name = card.get('name') or ''
+            if name == '桃':
+                return 100
+            if name in ('闪',):
+                return 80
+            if name == '无懈可击':
+                return 70
+            if name == '杀':
+                return 40
+            return 20
+        hand.sort(key=keep)
+        return hand[:count]
+
     def _play(self, view, actions):
         best, best_score, best_reason = None, -1e9, ''
         for a in actions:
@@ -737,15 +936,16 @@ class Policy:
         hand = view.me.get('hand') or []
         if not hand:
             return None
-        keep = {'闪': 3.0, '桃': 4.0, '无懈可击': 2.5}
-        ranked = sorted(hand, key=lambda c: (keep.get(c.get('name'), 0.8), c.get('number') or 0))
+        from .hand_value import discard_plan as hand_discard_plan
+        ranked = hand_discard_plan(view, hand, 99)
         need = 1
         try:
             if isinstance(data, list) and data and isinstance(data[3], dict):
                 need = int(data[3].get('num') or 1)
         except Exception:
             need = 1
-        picked = ranked[:max(1, need)]
+        from .hand_value import discard_plan as hand_discard_plan
+        picked = hand_discard_plan(view, hand, max(1, need))
         cards = [_face(c) for c in picked]
         return {'ok': True, 'command': 'DiscardCard', 'kind': 'discard',
                 'cards': cards, 'count': len(cards), 'reason': f'弃{len(cards)}张最低价值牌'}
