@@ -100,3 +100,40 @@ def test_windows_have_chinese_labels_for_operator():
     session.world = _world(response_for='P3', actor_actions=[{'type': 'RESPOND'}])
     window = session._operation_window()
     assert any('\u4e00' <= ch <= '\u9fff' for ch in window['label_zh'])
+
+
+def _ready_session(turn='P1', phase='PLAY', window='RESPONSE_WINDOW'):
+    session = _session(turn=turn, phase=phase, window=window)
+    session.status = 'READY'
+    session.revision = 1
+    session.constraints = None
+    session.masked_own_cards = 0
+    session.identity_unresolved = False
+    session.snapshot.critical_gaps = []
+    return session
+
+
+def test_decision_carries_screen_window_evidence_when_engine_has_no_pending():
+    """识别到“决斗请出杀”但引擎镜像没重建窗口时：中文原因 + 证据，绝不猜动作。"""
+    session = _ready_session(turn='P1', window='RESPONSE_WINDOW')
+    session.world = _world(actor_actions=[])
+    session.window_evidence = {
+        'kind': 'RESPONSE', 'label_zh': '响应窗口',
+        'prompt': '许褚对你使用决斗，请出1张杀',
+        'expected': ['杀']}
+    result = session.decide(hand_complete=True)
+    assert result['status'] == 'WAITING_WINDOW'
+    assert '引擎镜像尚未重建' in result['reason']
+    assert '决斗' in result['reason'] or '需出' in result['reason']
+    assert result['evidence']['expected'] == ['杀']
+
+
+def test_decision_reason_includes_prompt_when_no_window_at_all():
+    session = _ready_session(turn='P1', phase='PLAY')
+    session.snapshot.context['window'] = {'status': 'CONFIRMED',
+                                          'value': 'PHASE_ACTIVE_WINDOW'}
+    session.world = _world(actor_actions=[])
+    session.window_evidence = None
+    result = session.decide(hand_complete=True)
+    assert result['status'] == 'WAITING_WINDOW'
+    assert '没有可操作的窗口' in result['reason']

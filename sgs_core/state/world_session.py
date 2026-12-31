@@ -131,6 +131,10 @@ class WorldSession:
         self.retained = []
         self.pending = []
         self.events_verified = []
+        # 手牌提示由 update() 每帧写入；reset() 必须给保守默认值，
+        # 否则任何未经 update() 就调用 _mirror_own_hand/_align 的路径会 AttributeError。
+        self._hand_complete_hint = False
+        self._hand_count_hint = None
         self.identity_evidence = {}
         self.identity_wait_frames = 0
         self.identity_unresolved = False
@@ -522,7 +526,8 @@ class WorldSession:
 
     # ---- per-frame update ----------------------------------------------
     def update(self, snapshot, events=(), own_seat=None, flow=None,
-               constraints=None, seat_numbers=None):
+               constraints=None, seat_numbers=None,
+               hand_complete=True, hand_count=None):
         """Advance the mirror by one stable snapshot.
 
         ``constraints`` is the optional ``screen-world-constraints/1.0`` report
@@ -535,6 +540,8 @@ class WorldSession:
         self.snapshot = snapshot
         self.flow = flow
         self.constraints = constraints
+        self._hand_complete_hint = bool(hand_complete)
+        self._hand_count_hint = hand_count if isinstance(hand_count, int) else None
         if own_seat in (1, 2, 3, 4):
             self.own_seat_number = own_seat
         if seat_numbers:
@@ -892,6 +899,10 @@ class WorldSession:
                 placed += 1
         self.masked_own_cards = 0
         own_count = self._confirmed(own_slot, 'hand_count')
+        if self._hand_count_hint is not None:
+            own_count = min(int(own_count), self._hand_count_hint) if own_count is not None else None
+        if own_count is None and self._hand_complete_hint and placed:
+            own_count = placed
         if f'{self.own_seat}.hand_count' not in blocked_fields:
             if own_count is not None and own_count > placed:
                 for _ in range(own_count - placed):
@@ -1137,6 +1148,11 @@ class WorldSession:
                      else self._confirmed(own_slot, 'hand'))
         count = (None if f'{self.own_seat}.hand_count' in blocked_fields
                  else self._confirmed(own_slot, 'hand_count'))
+        # 识别层行数证据优先：徽标读大时不再补 masked 牌（否则永久等手牌完整）。
+        if self._hand_count_hint is not None:
+            count = min(int(count), self._hand_count_hint) if count is not None else self._hand_count_hint
+        elif count is None and self._hand_complete_hint and confirmed is not None:
+            count = len(confirmed)
         own_aliases = self._seat_aliases(self.own_seat)
         hand_entries = {}
         for entry in self._ledger_entries(flow):

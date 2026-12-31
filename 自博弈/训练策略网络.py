@@ -86,10 +86,11 @@ def action_features(action, actor_team):
     return values + skill_bucket + card_bucket + target_features
 
 
-def load_dataset():
+def load_dataset(data_dir=None):
+    data_root = Path(data_dir) if data_dir else DATA_DIR
     decisions = []
     games = 0
-    for path in sorted(DATA_DIR.glob('策略数据_*.jsonl')):
+    for path in sorted(data_root.rglob('策略数据_*.jsonl')):
         for line in path.read_text(encoding='utf-8', errors='ignore').split('\n'):
             line = line.strip()
             if not line:
@@ -152,11 +153,21 @@ def evaluate(model, data):
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--data-dir', type=str, default=str(DATA_DIR))
+    ap.add_argument('--out-dir', type=str, default=str(MODEL_DIR))
+    ap.add_argument('--report', type=str, default='')
+    ap.add_argument('--init', type=str, default='')
+    ap.add_argument('--epochs', type=int, default=4)
+    ap.add_argument('--min-samples', type=int, default=500)
+    args = ap.parse_args()
+
     started = time.time()
-    data, games = load_dataset()
-    print('games', games, 'decisions', len(data))
-    if len(data) < 500:
-        raise SystemExit('数据太少（先跑策略数据采集）')
+    data, games = load_dataset(args.data_dir)
+    print('data', args.data_dir, 'games', games, 'decisions', len(data))
+    if len(data) < args.min_samples:
+        raise SystemExit(f'数据太少（{len(data)} < {args.min_samples}）')
     rng = np.random.RandomState(20261204)
     index = rng.permutation(len(data))
     split = int(len(data) * 0.85)
@@ -168,9 +179,14 @@ def main():
 
     torch.manual_seed(20261204)
     model = PolicyNet(state_dim, action_dim)
+    init_path = ''
+    if args.init:
+        init_path = str(Path(args.init) / 'policy.pt')
+        model.load_state_dict(torch.load(init_path, map_location='cpu'))
+        print('warm start from', init_path)
     optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
     loss_fn = nn.CrossEntropyLoss()
-    epochs = 4
+    epochs = args.epochs
     batch = 64
     history = []
     for epoch in range(epochs):
@@ -200,10 +216,12 @@ def main():
                         'train_loss': round(total_loss / len(train), 4), **metrics})
         print('epoch', epoch + 1, history[-1])
 
-    MODEL_DIR.mkdir(parents=True, exist_ok=True)
-    torch.save(model.state_dict(), MODEL_DIR / 'policy.pt')
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    torch.save(model.state_dict(), out_dir / 'policy.pt')
     manifest = {
         'model': 'policy_net_v0', 'created': time.strftime('%Y-%m-%d %H:%M:%S'),
+        'data_dir': str(args.data_dir), 'init': init_path,
         'action_types': ACTION_TYPES, 'categories': CATEGORIES,
         'state_dim': state_dim, 'action_dim': action_dim,
         'games': games, 'decisions': len(data),
@@ -211,11 +229,13 @@ def main():
         'history': history, 'final_val': history[-1],
         'torch_version': torch.__version__,
     }
-    (MODEL_DIR / 'manifest.json').write_text(
+    (out_dir / 'manifest.json').write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')
-    report = ROOT / '输出报告' / '策略网络_v0_报告.md'
-    lines = ['# 策略网络试点 v0 报告', '',
-             f'- 数据：{games} 局 / {len(data)} 个带候选动作的决策',
+    report = Path(args.report) if args.report else ROOT / '输出报告' / '策略网络_v0_报告.md'
+    report.parent.mkdir(parents=True, exist_ok=True)
+    lines = ['# 策略网络训练报告', '',
+             f'- 数据：{games} 局 / {len(data)} 个带候选动作的决策（`{args.data_dir}`）',
+             f'- 热启动：{init_path or "无（从零训练）"}',
              f'- 训练/验证：{len(train)} / {len(val)}',
              f'- 动作 top-1 模仿准确率：**{history[-1]["top1"]:.2%}**',
              f'- 动作 top-3 模仿准确率：**{history[-1]["top3"]:.2%}**',
@@ -224,7 +244,7 @@ def main():
         lines.append(f"- epoch {row['epoch']}: loss={row['train_loss']} "
                      f"top1={row['top1']:.2%} top3={row['top3']:.2%}")
     report.write_text('\n'.join(lines) + '\n', encoding='utf-8')
-    print('saved', MODEL_DIR, 'report', report,
+    print('saved', out_dir, 'report', report,
           'seconds', round(time.time() - started, 1))
 
 

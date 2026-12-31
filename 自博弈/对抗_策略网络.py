@@ -27,10 +27,11 @@ from 自博弈.对抗_价值网络 import (  # noqa: E402
 POOL_FILE = ROOT / '规则资产' / '小程序武将池.json'
 
 
-def load_policy():
-    manifest = json.loads((MODEL_DIR / 'manifest.json').read_text(encoding='utf-8'))
+def load_policy(model_dir=None):
+    root = Path(model_dir) if model_dir else MODEL_DIR
+    manifest = json.loads((root / 'manifest.json').read_text(encoding='utf-8'))
     model = PolicyNet(manifest['state_dim'], manifest['action_dim'])
-    model.load_state_dict(torch.load(MODEL_DIR / 'policy.pt', map_location='cpu'))
+    model.load_state_dict(torch.load(root / 'policy.pt', map_location='cpu'))
     model.eval()
     return model
 
@@ -143,11 +144,12 @@ def main():
     ap.add_argument('--games', type=int, default=24)
     ap.add_argument('--seed0', type=int, default=800001)
     ap.add_argument('--out', type=Path, default=None)
+    ap.add_argument('--model-dir', type=Path, default=None)
     args = ap.parse_args()
     out = args.out or (ROOT / '输出报告' / '自博弈' /
                        f'对抗_策略v0_{time.strftime("%Y%m%d_%H%M%S")}.jsonl')
     out.parent.mkdir(parents=True, exist_ok=True)
-    model = load_policy()
+    model = load_policy(args.model_dir)
     pool = biao_templates()
     rows = []
     with out.open('w', encoding='utf-8') as f:

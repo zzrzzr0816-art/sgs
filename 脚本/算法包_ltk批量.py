@@ -41,8 +41,10 @@ def to_apply(suggestion, command):
         return {'kind': 'play_card', 'card_id': suggestion['card'].get('id'),
                 'targets': suggestion.get('targets') or []}
     if kind == 'skill':
+        cards = suggestion.get('cost_cards') or suggestion.get('cards') or []
         return {'kind': 'use_skill', 'skill': suggestion.get('skill'),
-                'cards': [], 'targets': suggestion.get('targets') or []}
+                'cards': [c.get('id') for c in cards if c.get('id') is not None],
+                'targets': suggestion.get('targets') or []}
     if kind == 'discard':
         ids = [c.get('id') for c in suggestion.get('cards') or () if c.get('id') is not None]
         if command == 'AskForUseActiveSkill':

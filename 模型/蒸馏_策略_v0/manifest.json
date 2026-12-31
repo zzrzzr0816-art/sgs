@@ -1,0 +1,91 @@
+{
+  "model": "policy_net_v0",
+  "created": "2026-12-05 11:54:42",
+  "data_dir": "输出报告\\蒸馏",
+  "init": "",
+  "action_types": [
+    "USE_CARD",
+    "ACTIVATE_SKILL",
+    "END_PLAY_PHASE",
+    "ADVANCE_PHASE",
+    "PASS",
+    "RESPOND",
+    "DISCARD",
+    "START_TURN",
+    "END_TURN",
+    "SELECT_CARD",
+    "USE_EQUIPMENT",
+    "USE_SKILL_CARD",
+    "USE_WEAPON_CARD",
+    "CONTINUE",
+    "RESCUE",
+    "REVEAL_CARD"
+  ],
+  "categories": [
+    "基本牌",
+    "锦囊牌",
+    "武器",
+    "防具",
+    "坐骑（+1）",
+    "坐骑（-1）",
+    "其他"
+  ],
+  "state_dim": 32,
+  "action_dim": 141,
+  "games": 8,
+  "decisions": 354,
+  "train_decisions": 300,
+  "val_decisions": 54,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.9275,
+      "top1": 0.2778,
+      "top3": 0.7407,
+      "samples": 54
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.9169,
+      "top1": 0.2778,
+      "top3": 0.7407,
+      "samples": 54
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.9021,
+      "top1": 0.2778,
+      "top3": 0.7778,
+      "samples": 54
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.8807,
+      "top1": 0.3519,
+      "top3": 0.7963,
+      "samples": 54
+    },
+    {
+      "epoch": 5,
+      "train_loss": 1.8486,
+      "top1": 0.3704,
+      "top3": 0.8333,
+      "samples": 54
+    },
+    {
+      "epoch": 6,
+      "train_loss": 1.8038,
+      "top1": 0.3704,
+      "top3": 0.8148,
+      "samples": 54
+    }
+  ],
+  "final_val": {
+    "epoch": 6,
+    "train_loss": 1.8038,
+    "top1": 0.3704,
+    "top3": 0.8148,
+    "samples": 54
+  },
+  "torch_version": "2.11.0+cpu"
+}

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>三国杀 2V2 实机闭环 · 结构与自动打流程</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; padding: 24px 28px 60px; font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; background:#fbfbf9; color:#1f2328; }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  h2 { font-size: 15px; margin: 28px 0 10px; padding-left: 8px; border-left: 3px solid #4a7dff; }
+  .meta { color:#5b6470; font-size: 12.5px; line-height: 1.7; max-width: 980px; }
+  .card { background:#fff; border:1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; margin: 12px 0 18px; overflow-x:auto; }
+  .legend { font-size: 12.5px; color:#5b6470; }
+  .legend b { color:#b42318; }
+  code { background:#f3f4f6; padding:1px 4px; border-radius:4px; font-size:12px; }
+  .note { background:#fff8e6; border:1px solid #f2d98c; border-radius:8px; padding:10px 12px; font-size:12.5px; color:#5b4708; max-width: 980px; }
+</style>
+</head>
+<body>
+
+<h1>三国杀 2V2 实机闭环 · 项目结构与自动打流程</h1>
+<div class="meta">
+  生成时间：2026-12-03。依据：对 <code>sgs_core</code> 六个分层的只读审查（worker / live_runner / state / decision / vision / common）。
+  图例：<b>粗线框</b>为关键路径；⚠ 为审查确认的缺陷位置；虚线为未接线或已停用。
+  逐层的函数级细节见同目录 <code>项目结构图_20261203.md</code>。
+</div>
+
+<div class="note" style="margin-top:14px">
+  这个页面用 Mermaid 渲染，首次打开需要联网加载 <code>mermaid@10</code>（jsDelivr）。
+  若离线打开只剩代码块，请改用同目录的 <code>.md</code>（任何 Mermaid 编辑器都能渲染），
+  或在能联网的机器上打开本文件后按 <code>Ctrl+P</code> 存为 PDF。
+</div>
+
+<h2>1. 全链路总览（采集 → 识别 → 世界 → 决策 → 点击 → 验证）</h2>
+<div class="card">
+<pre class="mermaid">
+flowchart TD
+  subgraph P["进程与线程"]
+    SUPV["supervisor.py<br/>每2s巡检/重启"]
+    APP["live_app.py<br/>Tk GUI 主线程"]
+    RUN["live_runner.py<br/>live-screen-loop 线程"]
+    WATCH["live-draw-watch 线程<br/>10Hz 摸牌采样"]
+    WORKER["worker.py · ScreenWorker<br/>同进程对象"]
+    OCRTH["6 个 OCR 线程<br/>prompt/deck/hand/portrait/self/rapid"]
+  end
+
+  subgraph V["识别（vision）"]
+    REC["recognition 模板匹配<br/>stage / controls"]
+    BRD["board 血量/关系/手牌数"]
+    HAND["cards.read_hand<br/>扇形+Hough+面识别"]
+    OCR["local_ocr.recognize_regions<br/>WinRT OCR · 每次 asyncio.run ⚠"]
+    SL["seat_labels 座位号/距离"]
+    PN["portrait_names 竖排名牌"]
+    PS["portrait_status 状态/装备"]
+    SB["skill_buttons 技能条"]
+    TL["target_line 指向线"]
+    PC["public_cards 场上明牌"]
+    TC["turn_context 回合/阶段/窗口"]
+  end
+
+  subgraph S["状态与世界（state）"]
+    SF["stable_state 时序稳定"]
+    OBS["observations 事实台账<br/>CONFIRMED / FUZZY"]
+    CF["card_flow 实体牌台账 160张"]
+    WC["world_constraints 规则约束"]
+    WS["world_session 镜像 GameWorld<br/>_align / _reconcile"]
+  end
+
+  subgraph D["决策（decision）"]
+    DEC["decide()"]
+    ALG["算法包 SGS_ALGORITHM=1"]
+    RS["决策引擎 RealtimeSearch"]
+    MAP["ui_policy 世界动作→界面步骤"]
+    CON["ActionPlan 契约校验"]
+  end
+
+  subgraph X["执行"]
+    CLK["action_clicker 固定点击程序"]
+    INP["live_input PostMessage<br/>不抢前台"]
+    VER["效果验证 + 重试/封禁"]
+  end
+
+  SUPV --> APP --> RUN
+  APP --> WATCH
+  RUN -->|capture| WORKER
+  WORKER --> REC & BRD & HAND & OCR & TL & PC & TC
+  OCR --> SL & PN & PS & SB
+  WORKER --> SF --> OBS
+  WORKER --> CF
+  WORKER --> WC
+  OBS --> WS
+  CF --> WS
+  WC --> WS
+  WS --> DEC
+  DEC --> ALG & RS
+  ALG --> MAP
+  RS --> MAP
+  MAP --> CON --> CLK --> INP
+  INP --> VER
+  VER -->|下一帧| RUN
+  RUN -->|analyze| WORKER
+  WORKER -.->|analysis_timing / frame dict ⚠| DEC
+</pre>
+</div>
+
+<h2>2. 一帧的时序（自动打的实际闭环）</h2>
+<div class="card">
+<pre class="mermaid">
+sequenceDiagram
+  participant R as live_runner 循环线程
+  participant C as live_capture
+  participant W as worker.analyze
+  participant V as vision 各模块
+  participant S as world_session
+  participant A as 算法包或决策引擎
+  participant K as action_clicker
+  participant I as live_input
+  participant G as 游戏画面
+  R->>C: capture()
+  C-->>R: image + monotonic_ns
+  R->>W: analyze(image, window_id)
+  W->>V: 模板 / OCR / 棋盘 / 手牌 / 指向线
+  V-->>W: frame 字段
+  W->>S: update(stable, flow, constraints)
+  S-->>W: READY / PARTIAL / DESYNC
+  W->>S: decide()
+  S->>A: choose(world, actor, legal_actions)
+  A-->>S: canonical_action
+  S-->>R: plan = WORLD_ACTION
+  R->>K: plan_action_click(plan)
+  K->>I: PostMessage(点击)
+  I->>G: 画面变化
+  R->>C: 下一帧 capture（闭环）
+</pre>
+</div>
+
+<h2>3. 决策与点击细节（决定“怎么打出这一张牌”）</h2>
+<div class="card">
+<pre class="mermaid">
+flowchart TD
+  DEC["world_session.decide"] --> G1{"身份/失步/约束/字段缺口?"}
+  G1 -->|有| WAIT["WAIT 不点击"]
+  G1 -->|无| G2{"自己回合 且 出牌/弃牌阶段?"}
+  G2 -->|否| W2["WAITING_TURN / PHASE"]
+  G2 -->|是| G3{"响应窗口?"}
+  G3 -->|是| W3["WAITING_WINDOW（UI 兜底）"]
+  G3 -->|否| SIG["决策签名 + 缓存"]
+  SIG --> CHOOSE["_choose_action"]
+  CHOOSE --> LA["world.legal_actions"]
+  LA --> ALG{"SGS_ALGORITHM=1"}
+  ALG -->|是| APKG["算法包.choose"]
+  ALG -->|否| RS["RealtimeSearch.choose"]
+  APKG --> CA["canonical_action"]
+  RS --> CA
+  CA --> MAP["ui_policy._world_action_plan"]
+  MAP --> BR{"动作类型"}
+  BR -->|END_PHASE| E1["结束/结束出牌"]
+  BR -->|PASS| E2["取消/不发动"]
+  BR -->|USE_CARD / RESPOND| E3["按牌名匹配 RECOGNIZED 手牌"]
+  BR -->|DISCARD| E4["已选够→确定，否则选一张"]
+  E3 --> TGT{"目标关系 ENEMY/SELF 已确认?"}
+  TGT -->|否| W4["WAIT 禁止猜目标"]
+  TGT -->|是| CLICKP["_click_plan（点哪张牌/哪个目标/哪个按钮）"]
+  E1 --> CLICKP
+  E2 --> CLICKP
+  E4 --> CLICKP
+  CLICKP --> EXEC["_execute_structured"]
+  EXEC --> CON["ActionPlan 契约校验"]
+  CON --> CPC["action_clicker.plan_action_click"]
+  CPC --> P3["find_confirm<br/>✔ 无按钮则拒绝"]
+  P3 --> INP2["live_input.PostMessage"]
+  INP2 --> VF["下一帧验证效果"]
+  VF -->|成功| OK["计数+1"]
+  VF -->|失败| RT["重试≤2 → 封禁"]
+</pre>
+</div>
+
+<h2>4. 关键外部资产与产物</h2>
+<div class="card">
+<pre class="mermaid">
+flowchart LR
+  A1["屏幕桥接/profiles/wechat_431<br/>模板 / npz / profile.json"] --> V["vision 各模块"]
+  A2["世界模型：角色 JSON + 规则 IR + 牌库"] --> S["world_session / 算法包"]
+  A3["规则资产/cards.json"] --> V
+  A4["文档资料/技能清单.json"] --> V
+  R["live_runner"] --> O1["对局记录/会话/<br/>observations.jsonl · latest.json<br/>latest-runner.json · inputs.jsonl · frames/"]
+  T1["脚本/实机闭环验收.py"] --> O2["输出报告/"]
+  T2["脚本/healthcheck.py"] --> O2
+</pre>
+</div>
+
+<h2>5. 读图要点</h2>
+<ul class="meta" style="max-width:980px">
+  <li>自动打的主链只有一条：<code>capture → analyze → world_session.update → decide → plan → click → verify</code>，其余都是为这条链提供证据或兜底。</li>
+  <li>决定“能不能点”的三道闸门：世界状态（READY/PARTIAL）、动作契约（牌/目标/按钮是否已确认）、执行层（按钮是否存在、效果是否验证）。</li>
+  <li>帧率瓶颈在图 1 的 OCR 扇出：单帧 10+ 次 WinRT OCR，且分散在 6 个模块，没有串行门。</li>
+  <li>⚠ 的三处最危险：UNKNOWN 惯性、DESYNC 先写后判、fast-reuse 复用整帧。</li>
+</ul>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({ startOnLoad: true, theme: 'default',
+    flowchart: { htmlLabels: true, curve: 'basis' },
+    sequence: { useMaxWidth: true } });
+</script>
+</body>
+</html>

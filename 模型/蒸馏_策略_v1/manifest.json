@@ -1,0 +1,133 @@
+{
+  "model": "policy_net_v0",
+  "created": "2026-12-05 12:07:40",
+  "data_dir": "输出报告\\蒸馏",
+  "init": "",
+  "action_types": [
+    "USE_CARD",
+    "ACTIVATE_SKILL",
+    "END_PLAY_PHASE",
+    "ADVANCE_PHASE",
+    "PASS",
+    "RESPOND",
+    "DISCARD",
+    "START_TURN",
+    "END_TURN",
+    "SELECT_CARD",
+    "USE_EQUIPMENT",
+    "USE_SKILL_CARD",
+    "USE_WEAPON_CARD",
+    "CONTINUE",
+    "RESCUE",
+    "REVEAL_CARD"
+  ],
+  "categories": [
+    "基本牌",
+    "锦囊牌",
+    "武器",
+    "防具",
+    "坐骑（+1）",
+    "坐骑（-1）",
+    "其他"
+  ],
+  "state_dim": 32,
+  "action_dim": 141,
+  "games": 40,
+  "decisions": 2619,
+  "train_decisions": 2226,
+  "val_decisions": 393,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.5941,
+      "top1": 0.5115,
+      "top3": 0.8321,
+      "samples": 393
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.3719,
+      "top1": 0.5852,
+      "top3": 0.8626,
+      "samples": 393
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.1863,
+      "top1": 0.5903,
+      "top3": 0.8702,
+      "samples": 393
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.1367,
+      "top1": 0.6107,
+      "top3": 0.8753,
+      "samples": 393
+    },
+    {
+      "epoch": 5,
+      "train_loss": 1.1125,
+      "top1": 0.6107,
+      "top3": 0.8804,
+      "samples": 393
+    },
+    {
+      "epoch": 6,
+      "train_loss": 1.1023,
+      "top1": 0.6132,
+      "top3": 0.8804,
+      "samples": 393
+    },
+    {
+      "epoch": 7,
+      "train_loss": 1.0918,
+      "top1": 0.6183,
+      "top3": 0.8728,
+      "samples": 393
+    },
+    {
+      "epoch": 8,
+      "train_loss": 1.0887,
+      "top1": 0.6336,
+      "top3": 0.883,
+      "samples": 393
+    },
+    {
+      "epoch": 9,
+      "train_loss": 1.0753,
+      "top1": 0.626,
+      "top3": 0.883,
+      "samples": 393
+    },
+    {
+      "epoch": 10,
+      "train_loss": 1.0716,
+      "top1": 0.6285,
+      "top3": 0.8779,
+      "samples": 393
+    },
+    {
+      "epoch": 11,
+      "train_loss": 1.0619,
+      "top1": 0.6361,
+      "top3": 0.8855,
+      "samples": 393
+    },
+    {
+      "epoch": 12,
+      "train_loss": 1.0584,
+      "top1": 0.631,
+      "top3": 0.883,
+      "samples": 393
+    }
+  ],
+  "final_val": {
+    "epoch": 12,
+    "train_loss": 1.0584,
+    "top1": 0.631,
+    "top3": 0.883,
+    "samples": 393
+  },
+  "torch_version": "2.11.0+cpu"
+}

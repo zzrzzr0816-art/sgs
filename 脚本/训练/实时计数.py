@@ -23,21 +23,23 @@ def main():
     print('正在扫描历史数据……', flush=True)
     started = time.time()
     baseline_games = None
+    recent_times = []
     while True:
         now = time.time()
         new_games = 0
-        for path in DATA_DIR.glob('auto_*.jsonl'):
+        for path in DATA_DIR.rglob('auto_*.jsonl'):
             try:
                 size = path.stat().st_size
             except OSError:
                 continue
-            offset = offsets.get(path.name, 0)
+            key = str(path.relative_to(DATA_DIR))
+            offset = offsets.get(key, 0)
             if size <= offset:
                 continue
             with path.open('rb') as handle:
                 handle.seek(offset)
                 chunk = handle.read()
-            offsets[path.name] = offset + len(chunk)
+            offsets[key] = offset + len(chunk)
             for line in chunk.decode('utf-8', errors='ignore').split('\n'):
                 line = line.strip()
                 if not line:
@@ -48,6 +50,7 @@ def main():
                     continue
                 totals['games'] += 1
                 new_games += 1
+                recent_times.append(now)
                 winner = row.get('winner_team')
                 if winner is None:
                     totals['stalled'] += 1
@@ -61,8 +64,9 @@ def main():
                     totals['errors'] += 1
         if baseline_games is None:
             baseline_games = totals['games']
+        recent_times = [t for t in recent_times if now - t <= 60]
         elapsed = max(1.0, now - started)
-        rate = (totals['games'] - baseline_games) / elapsed * 3600
+        rate = len(recent_times) * 60
         lines = [
             '=' * 56,
             f' 自博弈实时计数  {time.strftime("%Y-%m-%d %H:%M:%S")}',
@@ -71,7 +75,7 @@ def main():
             f' 已决出        : {totals["decided"]}  '
             f'（1/4 队 {totals["team0"]} : {totals["team1"]} 2/3 队）',
             f' 僵局 / 错误   : {totals["stalled"]} / {totals["errors"]}',
-            f' 平均速度      : {rate:.0f} 局/小时',
+            f' 最近60秒      : {len(recent_times)} 局（约 {rate:.0f} 局/小时）',
             f' 本次运行已跑  : {elapsed / 60:.1f} 分钟',
             f' 数据目录      : {DATA_DIR}',
             '=' * 56,

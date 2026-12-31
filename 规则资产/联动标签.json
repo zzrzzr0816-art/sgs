@@ -1,0 +1,3630 @@
+{
+ "rules": [
+  [
+   "GIVE_CARD",
+   "NEED_CARD",
+   1.2,
+   "送牌/助摸，补上对方的消耗"
+  ],
+  [
+   "GIVE_CARD",
+   "NEED_EQUIP",
+   0.7,
+   "送牌腾出装备位"
+  ],
+  [
+   "DISCARD_ENEMY",
+   "NEED_EMPTY",
+   1.1,
+   "拆空对手手牌，配合打空手"
+  ],
+  [
+   "JUDGE_CTRL",
+   "JUDGE",
+   1.4,
+   "改判/控顶，接住对方的判定收益"
+  ],
+  [
+   "CHAIN",
+   "CHAIN",
+   1.2,
+   "横置叠加，属性伤害连锁"
+  ],
+  [
+   "HEAL",
+   "SELF_HURT",
+   1.0,
+   "卖血将配治疗，敢卖敢回"
+  ],
+  [
+   "PROTECT",
+   "FRAGILE",
+   0.9,
+   "护住三血无防的核心"
+  ],
+  [
+   "SKIP_ENEMY",
+   "FRAGILE",
+   0.6,
+   "控住对手，等于替脆皮挡一轮"
+  ],
+  [
+   "FLIP",
+   "NEED_EMPTY",
+   0.5,
+   "翻面压制，配合打无手牌目标"
+  ]
+ ],
+ "generals": {
+  "凌统": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "EQUIP_REL",
+    "NEED_CARD",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "DISCARD_ENEMY": "弃置他人牌",
+    "EQUIP_REL": "与装备相关",
+    "NEED_CARD": "消耗大且无摸牌",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "吴国太": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE",
+    "NEED_CARD",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "EQUIP_REL": "与装备相关",
+    "NEED_CARD": "消耗大且无摸牌",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "张春华": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "徐庶": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "FRAGILE",
+    "SELF_HURT"
+   ],
+   "why": {
+    "DISCARD_ENEMY": "弃置他人牌",
+    "SELF_HURT": "受伤后触发",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "徐盛": {
+   "tags": [
+    "NEED_CARD"
+   ],
+   "why": {
+    "NEED_CARD": "消耗大且无摸牌"
+   }
+  },
+  "曹植": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE",
+    "NEED_CARD"
+   ],
+   "why": {
+    "JUDGE": "有判定环节",
+    "NEED_CARD": "消耗大且无摸牌",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "陈宫": {
+   "tags": [
+    "EQUIP_REL",
+    "GIVE_CARD",
+    "NEED_EQUIP",
+    "PROTECT",
+    "SELF_HURT"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "PROTECT": "替别人挡伤害",
+    "EQUIP_REL": "与装备相关",
+    "SELF_HURT": "受伤后触发",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "马谡": {
+   "tags": [
+    "NEED_CARD",
+    "PROTECT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害",
+    "NEED_CARD": "消耗大且无摸牌"
+   }
+  },
+  "高顺": {
+   "tags": [
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围"
+   }
+  },
+  "公孙瓒": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "EQUIP_REL",
+    "NEED_CARD",
+    "NEED_EQUIP",
+    "NO_DIST"
+   ],
+   "why": {
+    "DISCARD_ENEMY": "弃置他人牌",
+    "NO_DIST": "无视距离/攻击范围",
+    "EQUIP_REL": "与装备相关",
+    "NEED_CARD": "消耗大且无摸牌",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "刘表": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "曹彰": {
+   "tags": [
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围"
+   }
+  },
+  "步练师": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "荀攸": {
+   "tags": [
+    "FRAGILE",
+    "SELF_HURT"
+   ],
+   "why": {
+    "SELF_HURT": "受伤后触发",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "钟会": {
+   "tags": [
+    "SELF_HURT"
+   ],
+   "why": {
+    "SELF_HURT": "受伤后触发"
+   }
+  },
+  "韩当": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "EQUIP_REL",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "DISCARD_ENEMY": "弃置他人牌",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "关平": {
+   "tags": [
+    "DISCARD_ENEMY"
+   ],
+   "why": {
+    "DISCARD_ENEMY": "弃置他人牌"
+   }
+  },
+  "刘封": {
+   "tags": [],
+   "why": {}
+  },
+  "曹冲": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE_CTRL",
+    "NEED_CARD",
+    "SELF_HURT"
+   ],
+   "why": {
+    "JUDGE_CTRL": "控顶/判定干预",
+    "SELF_HURT": "受伤后触发",
+    "NEED_CARD": "消耗大且无摸牌",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "李儒": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE_CTRL",
+    "NEED_CARD",
+    "NEED_EMPTY"
+   ],
+   "why": {
+    "JUDGE_CTRL": "控顶/判定干预",
+    "NEED_EMPTY": "对空手目标有收益",
+    "NEED_CARD": "消耗大且无摸牌",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "简雍": {
+   "tags": [
+    "FRAGILE",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "虞翻": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE",
+    "JUDGE_CTRL",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "JUDGE_CTRL": "控顶/判定干预",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "孙鲁班": {
+   "tags": [
+    "EQUIP_REL",
+    "GIVE_CARD",
+    "NEED_CARD",
+    "NEED_EQUIP",
+    "PROTECT",
+    "SELF_HURT"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "PROTECT": "替别人挡伤害",
+    "EQUIP_REL": "与装备相关",
+    "SELF_HURT": "受伤后触发",
+    "NEED_CARD": "消耗大且无摸牌",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "张松": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "朱桓": {
+   "tags": [
+    "EQUIP_REL",
+    "NEED_EQUIP",
+    "SKIP_ENEMY"
+   ],
+   "why": {
+    "SKIP_ENEMY": "令其跳过阶段",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "沮授": {
+   "tags": [
+    "FRAGILE",
+    "SELF_HURT"
+   ],
+   "why": {
+    "SELF_HURT": "受伤后触发",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "蔡夫人": {
+   "tags": [
+    "EQUIP_REL",
+    "GIVE_CARD",
+    "HEAL",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "HEAL": "能给别人回血",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "顾雍": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "全琮": {
+   "tags": [
+    "SELF_HURT"
+   ],
+   "why": {
+    "SELF_HURT": "受伤后触发"
+   }
+  },
+  "公孙渊": {
+   "tags": [],
+   "why": {}
+  },
+  "刘谌": {
+   "tags": [
+    "PROTECT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害"
+   }
+  },
+  "夏侯氏": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "曹休": {
+   "tags": [
+    "ADD_DAMAGE",
+    "EQUIP_REL",
+    "NEED_EQUIP",
+    "NO_DIST"
+   ],
+   "why": {
+    "ADD_DAMAGE": "伤害+1",
+    "NO_DIST": "无视距离/攻击范围",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "曹叡": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD",
+    "JUDGE",
+    "SELF_HURT"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "JUDGE": "有判定环节",
+    "SELF_HURT": "受伤后触发",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "郭图逢纪": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "钟繇": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD",
+    "JUDGE_CTRL"
+   ],
+   "why": {
+    "GIVE_CARD": "技能令队友摸牌",
+    "JUDGE_CTRL": "控顶/判定干预",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "关索": {
+   "tags": [
+    "NO_DIST",
+    "PROTECT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害",
+    "NO_DIST": "无视距离/攻击范围"
+   }
+  },
+  "刘琦": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "张星彩": {
+   "tags": [
+    "FRAGILE",
+    "MULTI_STRIKE",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "MULTI_STRIKE": "多刀/解除出杀次数",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "李丰": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "王元姬": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE",
+    "MULTI_STRIKE",
+    "NEED_EQUIP",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "MULTI_STRIKE": "多刀/解除出杀次数",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "诸葛恪": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE_CTRL"
+   ],
+   "why": {
+    "JUDGE_CTRL": "控顶/判定干预",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "邓芝": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "霍峻": {
+   "tags": [
+    "ADD_DAMAGE",
+    "NEED_CARD"
+   ],
+   "why": {
+    "ADD_DAMAGE": "伤害+1",
+    "NEED_CARD": "消耗大且无摸牌"
+   }
+  },
+  "鲍三娘": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "司马师": {
+   "tags": [
+    "JUDGE_CTRL"
+   ],
+   "why": {
+    "JUDGE_CTRL": "控顶/判定干预"
+   }
+  },
+  "孙乾": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "张恭": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE_CTRL"
+   ],
+   "why": {
+    "JUDGE_CTRL": "控顶/判定干预",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "星魏延": {
+   "tags": [
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围"
+   }
+  },
+  "曹纯": {
+   "tags": [
+    "ADD_DAMAGE",
+    "EQUIP_REL",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "ADD_DAMAGE": "伤害+1",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "杨阜": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE",
+    "NEED_EQUIP",
+    "SELF_HURT"
+   ],
+   "why": {
+    "EQUIP_REL": "与装备相关",
+    "SELF_HURT": "受伤后触发",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "步骘": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "EQUIP_REL",
+    "FRAGILE",
+    "GIVE_CARD",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "GIVE_CARD": "技能令队友摸牌",
+    "DISCARD_ENEMY": "弃置他人牌",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "赵襄": {
+   "tags": [],
+   "why": {}
+  },
+  "严畯": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "刘繇": {
+   "tags": [
+    "ADD_DAMAGE"
+   ],
+   "why": {
+    "ADD_DAMAGE": "伤害+1"
+   }
+  },
+  "徐荣": {
+   "tags": [
+    "ADD_DAMAGE",
+    "EQUIP_REL",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "ADD_DAMAGE": "伤害+1",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "曹昂": {
+   "tags": [
+    "EQUIP_REL",
+    "GIVE_CARD",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "杨修": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD",
+    "SELF_HURT"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "SELF_HURT": "受伤后触发",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "沙摩柯": {
+   "tags": [
+    "EQUIP_REL",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "糜竺": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "郭女王": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE",
+    "NEED_EQUIP",
+    "SELF_HURT"
+   ],
+   "why": {
+    "EQUIP_REL": "与装备相关",
+    "SELF_HURT": "受伤后触发",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "阮慧": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE_CTRL"
+   ],
+   "why": {
+    "JUDGE_CTRL": "控顶/判定干预",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "何太后": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "凌操": {
+   "tags": [
+    "EQUIP_REL",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "吴班": {
+   "tags": [
+    "ADD_DAMAGE",
+    "NO_DIST"
+   ],
+   "why": {
+    "ADD_DAMAGE": "伤害+1",
+    "NO_DIST": "无视距离/攻击范围"
+   }
+  },
+  "星甘宁": {
+   "tags": [
+    "MULTI_STRIKE",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "MULTI_STRIKE": "多刀/解除出杀次数"
+   }
+  },
+  "星黄忠": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "EQUIP_REL",
+    "NEED_EQUIP",
+    "NO_DIST",
+    "PROTECT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害",
+    "DISCARD_ENEMY": "弃置他人牌",
+    "NO_DIST": "无视距离/攻击范围",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "甘夫人": {
+   "tags": [
+    "HEAL"
+   ],
+   "why": {
+    "HEAL": "能给别人回血"
+   }
+  },
+  "祖茂": {
+   "tags": [],
+   "why": {}
+  },
+  "董允": {
+   "tags": [
+    "AOE",
+    "FRAGILE",
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "AOE": "额外目标/群伤",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "赵统赵广": {
+   "tags": [],
+   "why": {}
+  },
+  "马云騄": {
+   "tags": [
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围"
+   }
+  },
+  "孙寒华": {
+   "tags": [
+    "JUDGE",
+    "PROTECT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害",
+    "JUDGE": "有判定环节"
+   }
+  },
+  "庞德公": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "曹婴": {
+   "tags": [
+    "ADD_DAMAGE",
+    "EQUIP_REL",
+    "JUDGE_CTRL",
+    "NEED_EQUIP",
+    "SELF_HURT"
+   ],
+   "why": {
+    "ADD_DAMAGE": "伤害+1",
+    "JUDGE_CTRL": "控顶/判定干预",
+    "EQUIP_REL": "与装备相关",
+    "SELF_HURT": "受伤后触发",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "李傕": {
+   "tags": [],
+   "why": {}
+  },
+  "李通": {
+   "tags": [],
+   "why": {}
+  },
+  "毛玠": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "FRAGILE",
+    "JUDGE_CTRL"
+   ],
+   "why": {
+    "DISCARD_ENEMY": "弃置他人牌",
+    "JUDGE_CTRL": "控顶/判定干预",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "诸葛果": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "鲁芝": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "关银屏": {
+   "tags": [
+    "FRAGILE",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "孙鲁育": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "EQUIP_REL",
+    "NEED_CARD",
+    "NEED_EQUIP",
+    "PROTECT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害",
+    "DISCARD_ENEMY": "弃置他人牌",
+    "EQUIP_REL": "与装备相关",
+    "NEED_CARD": "消耗大且无摸牌",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "星周不疑": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能令队友摸牌",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "李典": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE_CTRL"
+   ],
+   "why": {
+    "JUDGE_CTRL": "控顶/判定干预",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "潘濬": {
+   "tags": [
+    "ADD_DAMAGE",
+    "FRAGILE",
+    "SELF_HURT"
+   ],
+   "why": {
+    "ADD_DAMAGE": "伤害+1",
+    "SELF_HURT": "受伤后触发",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "苏飞": {
+   "tags": [],
+   "why": {}
+  },
+  "董承": {
+   "tags": [],
+   "why": {}
+  },
+  "陈琳": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "陶谦": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "司马昭": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD",
+    "SELF_HURT"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "SELF_HURT": "受伤后触发",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "吕凯": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE_CTRL",
+    "NEED_CARD",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "JUDGE_CTRL": "控顶/判定干预",
+    "NEED_CARD": "消耗大且无摸牌",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "吕岱": {
+   "tags": [
+    "EQUIP_REL",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "周鲂": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "张济": {
+   "tags": [
+    "EQUIP_REL",
+    "JUDGE"
+   ],
+   "why": {
+    "JUDGE": "有判定环节",
+    "EQUIP_REL": "与装备相关"
+   }
+  },
+  "星徐晃": {
+   "tags": [
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\""
+   }
+  },
+  "朱灵": {
+   "tags": [
+    "EQUIP_REL",
+    "NEED_EQUIP",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "李遗": {
+   "tags": [
+    "EQUIP_REL",
+    "JUDGE_CTRL",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "JUDGE_CTRL": "控顶/判定干预",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "留赞": {
+   "tags": [],
+   "why": {}
+  },
+  "刘协": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "刘焉": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE",
+    "JUDGE",
+    "MULTI_STRIKE",
+    "NEED_EQUIP",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "MULTI_STRIKE": "多刀/解除出杀次数",
+    "JUDGE": "有判定环节",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "夏侯霸": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "JUDGE",
+    "MULTI_STRIKE",
+    "NO_DIST",
+    "SKIP_ENEMY"
+   ],
+   "why": {
+    "DISCARD_ENEMY": "弃置他人牌",
+    "SKIP_ENEMY": "令其跳过阶段",
+    "NO_DIST": "无视距离/攻击范围",
+    "MULTI_STRIKE": "多刀/解除出杀次数",
+    "JUDGE": "有判定环节"
+   }
+  },
+  "孙茹": {
+   "tags": [
+    "FRAGILE",
+    "SELF_HURT"
+   ],
+   "why": {
+    "SELF_HURT": "受伤后触发",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "审配": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "NEED_CARD",
+    "PROTECT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害",
+    "DISCARD_ENEMY": "弃置他人牌",
+    "NEED_CARD": "消耗大且无摸牌"
+   }
+  },
+  "张翼": {
+   "tags": [],
+   "why": {}
+  },
+  "戏志才": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "FRAGILE",
+    "JUDGE",
+    "SELF_HURT"
+   ],
+   "why": {
+    "DISCARD_ENEMY": "弃置他人牌",
+    "JUDGE": "有判定环节",
+    "SELF_HURT": "受伤后触发",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "阚泽": {
+   "tags": [
+    "GIVE_CARD",
+    "PROTECT"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "PROTECT": "替别人挡伤害"
+   }
+  },
+  "麹义": {
+   "tags": [
+    "ADD_DAMAGE"
+   ],
+   "why": {
+    "ADD_DAMAGE": "伤害+1"
+   }
+  },
+  "志曹操": {
+   "tags": [
+    "ADD_DAMAGE",
+    "HEAL",
+    "SELF_HURT"
+   ],
+   "why": {
+    "HEAL": "能给别人回血",
+    "ADD_DAMAGE": "伤害+1",
+    "SELF_HURT": "受伤后触发"
+   }
+  },
+  "志曹节": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD",
+    "JUDGE_CTRL"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "JUDGE_CTRL": "控顶/判定干预",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "志伏皇后": {
+   "tags": [
+    "PROTECT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害"
+   }
+  },
+  "志张角": {
+   "tags": [
+    "ADD_DAMAGE",
+    "EQUIP_REL",
+    "GIVE_CARD",
+    "JUDGE_CTRL",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "ADD_DAMAGE": "伤害+1",
+    "JUDGE_CTRL": "控顶/判定干预",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "志孙权": {
+   "tags": [
+    "EQUIP_REL",
+    "MULTI_STRIKE",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "MULTI_STRIKE": "多刀/解除出杀次数",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "志徐氏": {
+   "tags": [
+    "AOE",
+    "FRAGILE",
+    "MULTI_STRIKE",
+    "SELF_HURT"
+   ],
+   "why": {
+    "MULTI_STRIKE": "多刀/解除出杀次数",
+    "AOE": "额外目标/群伤",
+    "SELF_HURT": "受伤后触发",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "志朱士行": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE",
+    "GIVE_CARD",
+    "JUDGE_CTRL",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "JUDGE_CTRL": "控顶/判定干预",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "极大乔": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能令队友摸牌",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "极孔融": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "FRAGILE",
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "DISCARD_ENEMY": "弃置他人牌",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "极小乔": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "极张春华": {
+   "tags": [
+    "FRAGILE",
+    "SKIP_ENEMY"
+   ],
+   "why": {
+    "SKIP_ENEMY": "令其跳过阶段",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "极曹植": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE_CTRL"
+   ],
+   "why": {
+    "JUDGE_CTRL": "控顶/判定干预",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "极甄姬": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE_CTRL",
+    "SELF_HURT"
+   ],
+   "why": {
+    "JUDGE_CTRL": "控顶/判定干预",
+    "SELF_HURT": "受伤后触发",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "极蔡文姬": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "极貂蝉": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "FRAGILE",
+    "GIVE_CARD",
+    "MULTI_STRIKE",
+    "NO_DIST"
+   ],
+   "why": {
+    "GIVE_CARD": "技能令队友摸牌",
+    "DISCARD_ENEMY": "弃置他人牌",
+    "NO_DIST": "无视距离/攻击范围",
+    "MULTI_STRIKE": "多刀/解除出杀次数",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "极辛宪英": {
+   "tags": [
+    "HEAL"
+   ],
+   "why": {
+    "HEAL": "能给别人回血"
+   }
+  },
+  "极黄月英": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE",
+    "GIVE_CARD",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "极周瑜": {
+   "tags": [
+    "FRAGILE",
+    "NEED_CARD"
+   ],
+   "why": {
+    "NEED_CARD": "消耗大且无摸牌",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "极姜维": {
+   "tags": [
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围"
+   }
+  },
+  "极王异": {
+   "tags": [
+    "EQUIP_REL",
+    "GIVE_CARD",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "GIVE_CARD": "技能令队友摸牌",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "极荀彧": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE_CTRL",
+    "SKIP_ENEMY"
+   ],
+   "why": {
+    "SKIP_ENEMY": "令其跳过阶段",
+    "JUDGE_CTRL": "控顶/判定干预",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "极荀攸": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "极诸葛亮": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "极郭嘉": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "极陆逊": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "极鲁肃": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD",
+    "MULTI_STRIKE",
+    "NO_DIST"
+   ],
+   "why": {
+    "GIVE_CARD": "技能令队友摸牌",
+    "NO_DIST": "无视距离/攻击范围",
+    "MULTI_STRIKE": "多刀/解除出杀次数",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "极何太后": {
+   "tags": [
+    "FRAGILE",
+    "SKIP_ENEMY"
+   ],
+   "why": {
+    "SKIP_ENEMY": "令其跳过阶段",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "极刘备": {
+   "tags": [
+    "MULTI_STRIKE"
+   ],
+   "why": {
+    "MULTI_STRIKE": "多刀/解除出杀次数"
+   }
+  },
+  "极司马懿": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE_CTRL",
+    "SKIP_ENEMY"
+   ],
+   "why": {
+    "SKIP_ENEMY": "令其跳过阶段",
+    "JUDGE_CTRL": "控顶/判定干预",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "极孙权": {
+   "tags": [
+    "JUDGE_CTRL"
+   ],
+   "why": {
+    "JUDGE_CTRL": "控顶/判定干预"
+   }
+  },
+  "极曹丕": {
+   "tags": [
+    "GIVE_CARD",
+    "PROTECT"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "PROTECT": "替别人挡伤害"
+   }
+  },
+  "极曹操": {
+   "tags": [],
+   "why": {}
+  },
+  "极董卓": {
+   "tags": [
+    "MULTI_STRIKE"
+   ],
+   "why": {
+    "MULTI_STRIKE": "多刀/解除出杀次数"
+   }
+  },
+  "极袁绍": {
+   "tags": [
+    "PROTECT",
+    "SELF_HURT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害",
+    "SELF_HURT": "受伤后触发"
+   }
+  },
+  "极关羽": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "GIVE_CARD",
+    "NEED_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "DISCARD_ENEMY": "弃置他人牌",
+    "NEED_CARD": "消耗大且无摸牌"
+   }
+  },
+  "极典韦": {
+   "tags": [
+    "JUDGE",
+    "JUDGE_CTRL",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "JUDGE_CTRL": "控顶/判定干预",
+    "JUDGE": "有判定环节"
+   }
+  },
+  "极吕布": {
+   "tags": [
+    "MULTI_STRIKE",
+    "NEED_CARD"
+   ],
+   "why": {
+    "MULTI_STRIKE": "多刀/解除出杀次数",
+    "NEED_CARD": "消耗大且无摸牌"
+   }
+  },
+  "极太史慈": {
+   "tags": [
+    "AOE",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "AOE": "额外目标/群伤"
+   }
+  },
+  "极孙尚香": {
+   "tags": [
+    "ADD_DAMAGE",
+    "DISCARD_ENEMY",
+    "EQUIP_REL",
+    "NEED_CARD",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "DISCARD_ENEMY": "弃置他人牌",
+    "ADD_DAMAGE": "伤害+1",
+    "EQUIP_REL": "与装备相关",
+    "NEED_CARD": "消耗大且无摸牌",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "极孙策": {
+   "tags": [
+    "ADD_DAMAGE"
+   ],
+   "why": {
+    "ADD_DAMAGE": "伤害+1"
+   }
+  },
+  "极张飞": {
+   "tags": [
+    "ADD_DAMAGE",
+    "DISCARD_ENEMY",
+    "NEED_CARD"
+   ],
+   "why": {
+    "DISCARD_ENEMY": "弃置他人牌",
+    "ADD_DAMAGE": "伤害+1",
+    "NEED_CARD": "消耗大且无摸牌"
+   }
+  },
+  "极祝融": {
+   "tags": [
+    "ADD_DAMAGE"
+   ],
+   "why": {
+    "ADD_DAMAGE": "伤害+1"
+   }
+  },
+  "极许褚": {
+   "tags": [
+    "EQUIP_REL",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "极赵云": {
+   "tags": [
+    "JUDGE_CTRL",
+    "MULTI_STRIKE"
+   ],
+   "why": {
+    "JUDGE_CTRL": "控顶/判定干预",
+    "MULTI_STRIKE": "多刀/解除出杀次数"
+   }
+  },
+  "极马超": {
+   "tags": [
+    "EQUIP_REL",
+    "NEED_CARD",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "EQUIP_REL": "与装备相关",
+    "NEED_CARD": "消耗大且无摸牌",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "刘备": {
+   "tags": [
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\""
+   }
+  },
+  "孙权": {
+   "tags": [
+    "NEED_CARD"
+   ],
+   "why": {
+    "NEED_CARD": "消耗大且无摸牌"
+   }
+  },
+  "曹操": {
+   "tags": [],
+   "why": {}
+  },
+  "大乔": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "孙尚香": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "小乔": {
+   "tags": [
+    "FRAGILE",
+    "NEED_CARD"
+   ],
+   "why": {
+    "NEED_CARD": "消耗大且无摸牌",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "甄姬": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE"
+   ],
+   "why": {
+    "JUDGE": "有判定环节",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "黄月英": {
+   "tags": [
+    "FRAGILE",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "华佗": {
+   "tags": [
+    "HEAL",
+    "NEED_CARD"
+   ],
+   "why": {
+    "HEAL": "能给别人回血",
+    "NEED_CARD": "消耗大且无摸牌"
+   }
+  },
+  "华雄": {
+   "tags": [],
+   "why": {}
+  },
+  "吕布": {
+   "tags": [
+    "MULTI_STRIKE"
+   ],
+   "why": {
+    "MULTI_STRIKE": "多刀/解除出杀次数"
+   }
+  },
+  "袁术": {
+   "tags": [
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\""
+   }
+  },
+  "夏侯惇": {
+   "tags": [
+    "JUDGE",
+    "NEED_CARD",
+    "SELF_HURT"
+   ],
+   "why": {
+    "JUDGE": "有判定环节",
+    "SELF_HURT": "受伤后触发",
+    "NEED_CARD": "消耗大且无摸牌"
+   }
+  },
+  "甘宁": {
+   "tags": [],
+   "why": {}
+  },
+  "许褚": {
+   "tags": [
+    "ADD_DAMAGE",
+    "NEED_CARD"
+   ],
+   "why": {
+    "ADD_DAMAGE": "伤害+1",
+    "NEED_CARD": "消耗大且无摸牌"
+   }
+  },
+  "黄盖": {
+   "tags": [],
+   "why": {}
+  },
+  "关羽": {
+   "tags": [
+    "EQUIP_REL",
+    "NEED_EQUIP",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "张飞": {
+   "tags": [
+    "MULTI_STRIKE",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "MULTI_STRIKE": "多刀/解除出杀次数"
+   }
+  },
+  "赵云": {
+   "tags": [
+    "EQUIP_REL",
+    "NEED_EQUIP",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "马超": {
+   "tags": [
+    "JUDGE",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "JUDGE": "有判定环节"
+   }
+  },
+  "黄忠": {
+   "tags": [
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围"
+   }
+  },
+  "司马懿": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE",
+    "SELF_HURT"
+   ],
+   "why": {
+    "JUDGE": "有判定环节",
+    "SELF_HURT": "受伤后触发",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "吕蒙": {
+   "tags": [],
+   "why": {}
+  },
+  "周瑜": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "郭嘉": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD",
+    "JUDGE",
+    "JUDGE_CTRL",
+    "SELF_HURT"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "JUDGE_CTRL": "控顶/判定干预",
+    "JUDGE": "有判定环节",
+    "SELF_HURT": "受伤后触发",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "陆逊": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "界于禁": {
+   "tags": [
+    "EQUIP_REL",
+    "GIVE_CARD",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "界伊籍": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD",
+    "JUDGE_CTRL"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "JUDGE_CTRL": "控顶/判定干预",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "界徐盛": {
+   "tags": [
+    "ADD_DAMAGE",
+    "EQUIP_REL",
+    "NEED_CARD",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "ADD_DAMAGE": "伤害+1",
+    "EQUIP_REL": "与装备相关",
+    "NEED_CARD": "消耗大且无摸牌",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "界法正": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD",
+    "SELF_HURT"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "SELF_HURT": "受伤后触发",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "界关兴张苞": {
+   "tags": [
+    "MULTI_STRIKE",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "MULTI_STRIKE": "多刀/解除出杀次数"
+   }
+  },
+  "界刘表": {
+   "tags": [
+    "FRAGILE",
+    "MULTI_STRIKE",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "MULTI_STRIKE": "多刀/解除出杀次数",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "界廖化": {
+   "tags": [],
+   "why": {}
+  },
+  "界曹彰": {
+   "tags": [
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围"
+   }
+  },
+  "界步练师": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE",
+    "GIVE_CARD",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "GIVE_CARD": "技能令队友摸牌",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "界王异": {
+   "tags": [
+    "PROTECT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害"
+   }
+  },
+  "界钟会": {
+   "tags": [],
+   "why": {}
+  },
+  "界马岱": {
+   "tags": [
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围"
+   }
+  },
+  "界朱然": {
+   "tags": [],
+   "why": {}
+  },
+  "界李儒": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD",
+    "JUDGE_CTRL",
+    "NEED_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "JUDGE_CTRL": "控顶/判定干预",
+    "NEED_CARD": "消耗大且无摸牌",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "界简雍": {
+   "tags": [
+    "FRAGILE",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "界郭淮": {
+   "tags": [],
+   "why": {}
+  },
+  "界孙鲁班": {
+   "tags": [
+    "EQUIP_REL",
+    "NEED_CARD",
+    "NEED_EQUIP",
+    "PROTECT",
+    "SELF_HURT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害",
+    "EQUIP_REL": "与装备相关",
+    "SELF_HURT": "受伤后触发",
+    "NEED_CARD": "消耗大且无摸牌",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "界朱桓": {
+   "tags": [
+    "EQUIP_REL",
+    "NEED_EQUIP",
+    "SKIP_ENEMY"
+   ],
+   "why": {
+    "SKIP_ENEMY": "令其跳过阶段",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "界蔡夫人": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE",
+    "GIVE_CARD",
+    "JUDGE_CTRL",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "JUDGE_CTRL": "控顶/判定干预",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "界刘禅": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "NEED_CARD",
+    "PROTECT",
+    "SKIP_ENEMY"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害",
+    "DISCARD_ENEMY": "弃置他人牌",
+    "SKIP_ENEMY": "令其跳过阶段",
+    "NEED_CARD": "消耗大且无摸牌"
+   }
+  },
+  "界姜维": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "JUDGE_CTRL",
+    "NEED_EMPTY"
+   ],
+   "why": {
+    "DISCARD_ENEMY": "弃置他人牌",
+    "JUDGE_CTRL": "控顶/判定干预",
+    "NEED_EMPTY": "对空手目标有收益"
+   }
+  },
+  "界孙策": {
+   "tags": [
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能令队友摸牌"
+   }
+  },
+  "界左慈": {
+   "tags": [
+    "FRAGILE",
+    "SELF_HURT"
+   ],
+   "why": {
+    "SELF_HURT": "受伤后触发",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "界邓艾": {
+   "tags": [
+    "JUDGE",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "JUDGE": "有判定环节"
+   }
+  },
+  "界徐晃": {
+   "tags": [
+    "EQUIP_REL",
+    "NEED_EQUIP",
+    "NO_DIST",
+    "SKIP_ENEMY"
+   ],
+   "why": {
+    "SKIP_ENEMY": "令其跳过阶段",
+    "NO_DIST": "无视距离/攻击范围",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "界祝融": {
+   "tags": [
+    "PROTECT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害"
+   }
+  },
+  "界关羽": {
+   "tags": [
+    "ADD_DAMAGE",
+    "HEAL",
+    "NEED_CARD",
+    "NO_DIST"
+   ],
+   "why": {
+    "HEAL": "能给别人回血",
+    "ADD_DAMAGE": "伤害+1",
+    "NO_DIST": "无视距离/攻击范围",
+    "NEED_CARD": "消耗大且无摸牌"
+   }
+  },
+  "界刘备": {
+   "tags": [
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\""
+   }
+  },
+  "界吕布": {
+   "tags": [
+    "EQUIP_REL",
+    "MULTI_STRIKE",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "MULTI_STRIKE": "多刀/解除出杀次数",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "界周瑜": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "界夏侯惇": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "JUDGE",
+    "SELF_HURT"
+   ],
+   "why": {
+    "DISCARD_ENEMY": "弃置他人牌",
+    "JUDGE": "有判定环节",
+    "SELF_HURT": "受伤后触发"
+   }
+  },
+  "界孙尚香": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "界孙权": {
+   "tags": [],
+   "why": {}
+  },
+  "界小乔": {
+   "tags": [
+    "GIVE_CARD",
+    "JUDGE",
+    "PROTECT",
+    "SELF_HURT"
+   ],
+   "why": {
+    "GIVE_CARD": "技能令队友摸牌",
+    "PROTECT": "替别人挡伤害",
+    "JUDGE": "有判定环节",
+    "SELF_HURT": "受伤后触发"
+   }
+  },
+  "界张辽": {
+   "tags": [],
+   "why": {}
+  },
+  "界张飞": {
+   "tags": [
+    "ADD_DAMAGE",
+    "MULTI_STRIKE",
+    "NO_DIST"
+   ],
+   "why": {
+    "ADD_DAMAGE": "伤害+1",
+    "NO_DIST": "无视距离/攻击范围",
+    "MULTI_STRIKE": "多刀/解除出杀次数"
+   }
+  },
+  "界曹操": {
+   "tags": [
+    "SELF_HURT"
+   ],
+   "why": {
+    "SELF_HURT": "受伤后触发"
+   }
+  },
+  "界许褚": {
+   "tags": [
+    "ADD_DAMAGE",
+    "JUDGE_CTRL"
+   ],
+   "why": {
+    "ADD_DAMAGE": "伤害+1",
+    "JUDGE_CTRL": "控顶/判定干预"
+   }
+  },
+  "界诸葛亮": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE_CTRL",
+    "NEED_EMPTY"
+   ],
+   "why": {
+    "JUDGE_CTRL": "控顶/判定干预",
+    "NEED_EMPTY": "对空手目标有收益",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "界貂蝉": {
+   "tags": [
+    "FRAGILE",
+    "NEED_EMPTY"
+   ],
+   "why": {
+    "NEED_EMPTY": "对空手目标有收益",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "界赵云": {
+   "tags": [
+    "MULTI_STRIKE"
+   ],
+   "why": {
+    "MULTI_STRIKE": "多刀/解除出杀次数"
+   }
+  },
+  "界郭嘉": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE",
+    "SELF_HURT"
+   ],
+   "why": {
+    "JUDGE": "有判定环节",
+    "SELF_HURT": "受伤后触发",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "界陆逊": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "界马超": {
+   "tags": [
+    "JUDGE",
+    "NEED_CARD",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "JUDGE": "有判定环节",
+    "NEED_CARD": "消耗大且无摸牌"
+   }
+  },
+  "界黄忠": {
+   "tags": [
+    "ADD_DAMAGE"
+   ],
+   "why": {
+    "ADD_DAMAGE": "伤害+1"
+   }
+  },
+  "界黄月英": {
+   "tags": [
+    "FRAGILE",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "界黄盖": {
+   "tags": [
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围"
+   }
+  },
+  "界典韦": {
+   "tags": [
+    "NEED_CARD"
+   ],
+   "why": {
+    "NEED_CARD": "消耗大且无摸牌"
+   }
+  },
+  "界卧龙诸葛": {
+   "tags": [
+    "JUDGE_CTRL",
+    "PROTECT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害",
+    "JUDGE_CTRL": "控顶/判定干预"
+   }
+  },
+  "界庞德": {
+   "tags": [
+    "EQUIP_REL",
+    "NEED_CARD",
+    "NEED_EQUIP",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "EQUIP_REL": "与装备相关",
+    "NEED_CARD": "消耗大且无摸牌",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "界荀彧": {
+   "tags": [
+    "FRAGILE",
+    "SELF_HURT"
+   ],
+   "why": {
+    "SELF_HURT": "受伤后触发",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "界袁绍": {
+   "tags": [],
+   "why": {}
+  },
+  "界颜良文丑": {
+   "tags": [
+    "JUDGE_CTRL"
+   ],
+   "why": {
+    "JUDGE_CTRL": "控顶/判定干预"
+   }
+  },
+  "界夏侯渊": {
+   "tags": [
+    "JUDGE"
+   ],
+   "why": {
+    "JUDGE": "有判定环节"
+   }
+  },
+  "界张角": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE"
+   ],
+   "why": {
+    "JUDGE": "有判定环节",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "界甄姬": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE"
+   ],
+   "why": {
+    "JUDGE": "有判定环节",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "界魏延": {
+   "tags": [
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围"
+   }
+  },
+  "刘禅": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "NEED_CARD",
+    "PROTECT",
+    "SKIP_ENEMY"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害",
+    "DISCARD_ENEMY": "弃置他人牌",
+    "SKIP_ENEMY": "令其跳过阶段",
+    "NEED_CARD": "消耗大且无摸牌"
+   }
+  },
+  "孙策": {
+   "tags": [
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能令队友摸牌"
+   }
+  },
+  "张昭张纮": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "蔡文姬": {
+   "tags": [
+    "FRAGILE",
+    "SELF_HURT"
+   ],
+   "why": {
+    "SELF_HURT": "受伤后触发",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "孟获": {
+   "tags": [
+    "ADD_DAMAGE",
+    "JUDGE_CTRL",
+    "NEED_CARD",
+    "PROTECT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害",
+    "ADD_DAMAGE": "伤害+1",
+    "JUDGE_CTRL": "控顶/判定干预",
+    "NEED_CARD": "消耗大且无摸牌"
+   }
+  },
+  "贾诩": {
+   "tags": [
+    "HEAL",
+    "PROTECT"
+   ],
+   "why": {
+    "HEAL": "能给别人回血",
+    "PROTECT": "替别人挡伤害"
+   }
+  },
+  "鲁肃": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "卧龙诸葛": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "太史慈": {
+   "tags": [
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围"
+   }
+  },
+  "庞德": {
+   "tags": [
+    "NEED_CARD",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "NEED_CARD": "消耗大且无摸牌"
+   }
+  },
+  "庞统": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "荀彧": {
+   "tags": [
+    "FRAGILE",
+    "SELF_HURT"
+   ],
+   "why": {
+    "SELF_HURT": "受伤后触发",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "袁绍": {
+   "tags": [],
+   "why": {}
+  },
+  "颜良文丑": {
+   "tags": [
+    "JUDGE_CTRL"
+   ],
+   "why": {
+    "JUDGE_CTRL": "控顶/判定干预"
+   }
+  },
+  "神关羽": {
+   "tags": [
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围"
+   }
+  },
+  "神刘备": {
+   "tags": [
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围"
+   }
+  },
+  "神吕布": {
+   "tags": [
+    "EQUIP_REL",
+    "FLIP",
+    "MULTI_STRIKE",
+    "NEED_CARD",
+    "NEED_EQUIP",
+    "SELF_HURT"
+   ],
+   "why": {
+    "FLIP": "翻面控制对手",
+    "MULTI_STRIKE": "多刀/解除出杀次数",
+    "EQUIP_REL": "与装备相关",
+    "SELF_HURT": "受伤后触发",
+    "NEED_CARD": "消耗大且无摸牌",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "神吕蒙": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE_CTRL"
+   ],
+   "why": {
+    "JUDGE_CTRL": "控顶/判定干预",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "神周瑜": {
+   "tags": [
+    "NEED_CARD"
+   ],
+   "why": {
+    "NEED_CARD": "消耗大且无摸牌"
+   }
+  },
+  "神太史慈": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "EQUIP_REL",
+    "JUDGE",
+    "NEED_EQUIP",
+    "PROTECT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害",
+    "DISCARD_ENEMY": "弃置他人牌",
+    "JUDGE": "有判定环节",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "神孙策": {
+   "tags": [
+    "GIVE_CARD",
+    "PROTECT",
+    "SELF_HURT"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "PROTECT": "替别人挡伤害",
+    "SELF_HURT": "受伤后触发"
+   }
+  },
+  "神曹操": {
+   "tags": [
+    "FLIP",
+    "FRAGILE",
+    "NO_DIST",
+    "SELF_HURT"
+   ],
+   "why": {
+    "FLIP": "翻面控制对手",
+    "NO_DIST": "无视距离/攻击范围",
+    "SELF_HURT": "受伤后触发",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "神诸葛亮": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE",
+    "NEED_CARD"
+   ],
+   "why": {
+    "JUDGE": "有判定环节",
+    "NEED_CARD": "消耗大且无摸牌",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "神赵云": {
+   "tags": [
+    "ADD_DAMAGE",
+    "FRAGILE"
+   ],
+   "why": {
+    "ADD_DAMAGE": "伤害+1",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "神陆逊": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "EQUIP_REL",
+    "NEED_CARD",
+    "NEED_EQUIP",
+    "SELF_HURT"
+   ],
+   "why": {
+    "DISCARD_ENEMY": "弃置他人牌",
+    "EQUIP_REL": "与装备相关",
+    "SELF_HURT": "受伤后触发",
+    "NEED_CARD": "消耗大且无摸牌",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "严颜": {
+   "tags": [],
+   "why": {}
+  },
+  "孙亮": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "PROTECT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害",
+    "DISCARD_ENEMY": "弃置他人牌"
+   }
+  },
+  "王基": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "FRAGILE"
+   ],
+   "why": {
+    "DISCARD_ENEMY": "弃置他人牌",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "王平": {
+   "tags": [
+    "EQUIP_REL",
+    "GIVE_CARD",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "蒯越蒯良": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD",
+    "JUDGE_CTRL"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "JUDGE_CTRL": "控顶/判定干预",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "许攸": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE_CTRL",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "JUDGE_CTRL": "控顶/判定干预",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "陆绩": {
+   "tags": [
+    "PROTECT",
+    "SKIP_ENEMY"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害",
+    "SKIP_ENEMY": "令其跳过阶段"
+   }
+  },
+  "周妃": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "张绣": {
+   "tags": [
+    "EQUIP_REL",
+    "GIVE_CARD",
+    "JUDGE",
+    "NEED_EQUIP",
+    "NO_DIST"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "NO_DIST": "无视距离/攻击范围",
+    "JUDGE": "有判定环节",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "诸葛瞻": {
+   "tags": [
+    "JUDGE_CTRL",
+    "PROTECT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害",
+    "JUDGE_CTRL": "控顶/判定干预"
+   }
+  },
+  "郝昭": {
+   "tags": [],
+   "why": {}
+  },
+  "陆抗": {
+   "tags": [
+    "EQUIP_REL",
+    "NEED_EQUIP",
+    "NO_DIST",
+    "PROTECT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害",
+    "NO_DIST": "无视距离/攻击范围",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "陈到": {
+   "tags": [
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围"
+   }
+  },
+  "夏侯渊": {
+   "tags": [
+    "JUDGE"
+   ],
+   "why": {
+    "JUDGE": "有判定环节"
+   }
+  },
+  "张角": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE"
+   ],
+   "why": {
+    "JUDGE": "有判定环节",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "曹仁": {
+   "tags": [],
+   "why": {}
+  },
+  "魏延": {
+   "tags": [],
+   "why": {}
+  },
+  "SP关羽": {
+   "tags": [
+    "ADD_DAMAGE",
+    "EQUIP_REL",
+    "MULTI_STRIKE",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "ADD_DAMAGE": "伤害+1",
+    "MULTI_STRIKE": "多刀/解除出杀次数",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "SP太史慈": {
+   "tags": [
+    "DISCARD_ENEMY"
+   ],
+   "why": {
+    "DISCARD_ENEMY": "弃置他人牌"
+   }
+  },
+  "SP姜维": {
+   "tags": [
+    "DISCARD_ENEMY"
+   ],
+   "why": {
+    "DISCARD_ENEMY": "弃置他人牌"
+   }
+  },
+  "SP孙尚香": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE",
+    "GIVE_CARD",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "GIVE_CARD": "技能令队友摸牌",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "SP庞德": {
+   "tags": [
+    "NEED_CARD",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "NEED_CARD": "消耗大且无摸牌"
+   }
+  },
+  "SP徐庶": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "NEED_CARD"
+   ],
+   "why": {
+    "DISCARD_ENEMY": "弃置他人牌",
+    "NEED_CARD": "消耗大且无摸牌"
+   }
+  },
+  "SP曹仁": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "JUDGE_CTRL",
+    "NO_DIST"
+   ],
+   "why": {
+    "DISCARD_ENEMY": "弃置他人牌",
+    "NO_DIST": "无视距离/攻击范围",
+    "JUDGE_CTRL": "控顶/判定干预"
+   }
+  },
+  "SP蔡文姬": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "SP貂蝉": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "SP赵云": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "SP马超": {
+   "tags": [
+    "AOE"
+   ],
+   "why": {
+    "AOE": "额外目标/群伤"
+   }
+  },
+  "SP黄月英": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE",
+    "NEED_EQUIP",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "刘巴": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "卞夫人": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "FRAGILE"
+   ],
+   "why": {
+    "DISCARD_ENEMY": "弃置他人牌",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "吴景": {
+   "tags": [
+    "MULTI_STRIKE",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "MULTI_STRIKE": "多刀/解除出杀次数"
+   }
+  },
+  "周处": {
+   "tags": [
+    "EQUIP_REL",
+    "JUDGE_CTRL",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "JUDGE_CTRL": "控顶/判定干预",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "孔融": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "FRAGILE",
+    "GIVE_CARD",
+    "SELF_HURT",
+    "SKIP_ENEMY"
+   ],
+   "why": {
+    "GIVE_CARD": "技能令队友摸牌",
+    "DISCARD_ENEMY": "弃置他人牌",
+    "SKIP_ENEMY": "令其跳过阶段",
+    "SELF_HURT": "受伤后触发",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "孙翊": {
+   "tags": [],
+   "why": {}
+  },
+  "崔琰": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "FRAGILE",
+    "JUDGE",
+    "JUDGE_CTRL"
+   ],
+   "why": {
+    "DISCARD_ENEMY": "弃置他人牌",
+    "JUDGE_CTRL": "控顶/判定干预",
+    "JUDGE": "有判定环节",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "张昌蒲": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD",
+    "SELF_HURT"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "SELF_HURT": "受伤后触发",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "杜预": {
+   "tags": [
+    "EQUIP_REL",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "王粲": {
+   "tags": [
+    "GIVE_CARD",
+    "HEAL",
+    "JUDGE_CTRL"
+   ],
+   "why": {
+    "GIVE_CARD": "技能令队友摸牌",
+    "HEAL": "能给别人回血",
+    "JUDGE_CTRL": "控顶/判定干预"
+   }
+  },
+  "糜夫人": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "GIVE_CARD",
+    "PROTECT",
+    "SELF_HURT"
+   ],
+   "why": {
+    "GIVE_CARD": "技能令队友摸牌",
+    "PROTECT": "替别人挡伤害",
+    "DISCARD_ENEMY": "弃置他人牌",
+    "SELF_HURT": "受伤后触发"
+   }
+  },
+  "羊祜": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE"
+   ],
+   "why": {
+    "EQUIP_REL": "与装备相关",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "蒋钦": {
+   "tags": [
+    "NEED_CARD"
+   ],
+   "why": {
+    "NEED_CARD": "消耗大且无摸牌"
+   }
+  },
+  "蔡贞姬": {
+   "tags": [
+    "DISCARD_ENEMY",
+    "GIVE_CARD",
+    "NEED_CARD",
+    "PROTECT",
+    "SELF_HURT"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "PROTECT": "替别人挡伤害",
+    "DISCARD_ENEMY": "弃置他人牌",
+    "SELF_HURT": "受伤后触发",
+    "NEED_CARD": "消耗大且无摸牌"
+   }
+  },
+  "袁涣": {
+   "tags": [
+    "PROTECT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害"
+   }
+  },
+  "陈武董袭": {
+   "tags": [],
+   "why": {}
+  },
+  "陈震": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "骆统": {
+   "tags": [],
+   "why": {}
+  },
+  "高览": {
+   "tags": [
+    "MULTI_STRIKE",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "MULTI_STRIKE": "多刀/解除出杀次数"
+   }
+  },
+  "孙登": {
+   "tags": [],
+   "why": {}
+  },
+  "张让": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "徐氏": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD",
+    "JUDGE_CTRL"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "JUDGE_CTRL": "控顶/判定干预",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "李严": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD",
+    "JUDGE_CTRL"
+   ],
+   "why": {
+    "GIVE_CARD": "技能令队友摸牌",
+    "JUDGE_CTRL": "控顶/判定干预",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "秦宓": {
+   "tags": [
+    "JUDGE_CTRL",
+    "PROTECT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害",
+    "JUDGE_CTRL": "控顶/判定干预"
+   }
+  },
+  "蔡邕": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "薛综": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE",
+    "JUDGE",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "JUDGE": "有判定环节",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "郭皇后": {
+   "tags": [
+    "FRAGILE",
+    "SELF_HURT"
+   ],
+   "why": {
+    "SELF_HURT": "受伤后触发",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "黄皓": {
+   "tags": [
+    "GIVE_CARD",
+    "PROTECT",
+    "SELF_HURT"
+   ],
+   "why": {
+    "GIVE_CARD": "技能令队友摸牌",
+    "PROTECT": "替别人挡伤害",
+    "SELF_HURT": "受伤后触发"
+   }
+  },
+  "司马伷": {
+   "tags": [
+    "PROTECT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害"
+   }
+  },
+  "李昭焦伯": {
+   "tags": [
+    "DISCARD_ENEMY"
+   ],
+   "why": {
+    "DISCARD_ENEMY": "弃置他人牌"
+   }
+  },
+  "刘伶": {
+   "tags": [
+    "PROTECT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害"
+   }
+  },
+  "向秀": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE_CTRL"
+   ],
+   "why": {
+    "JUDGE_CTRL": "控顶/判定干预",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "山涛": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE",
+    "GIVE_CARD",
+    "MULTI_STRIKE",
+    "NEED_EQUIP",
+    "NO_DIST",
+    "SKIP_ENEMY"
+   ],
+   "why": {
+    "GIVE_CARD": "技能令队友摸牌",
+    "SKIP_ENEMY": "令其跳过阶段",
+    "NO_DIST": "无视距离/攻击范围",
+    "MULTI_STRIKE": "多刀/解除出杀次数",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "嵇康": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "王戎": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE_CTRL"
+   ],
+   "why": {
+    "JUDGE_CTRL": "控顶/判定干预",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "阮籍": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE",
+    "JUDGE_CTRL",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "JUDGE_CTRL": "控顶/判定干预",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "谋刘赪": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "谋华雄": {
+   "tags": [
+    "NO_DIST",
+    "SELF_HURT"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "SELF_HURT": "受伤后触发"
+   }
+  },
+  "谋吕布": {
+   "tags": [
+    "ADD_DAMAGE",
+    "MULTI_STRIKE"
+   ],
+   "why": {
+    "ADD_DAMAGE": "伤害+1",
+    "MULTI_STRIKE": "多刀/解除出杀次数"
+   }
+  },
+  "谋吕蒙": {
+   "tags": [
+    "NEED_CARD",
+    "NO_DIST"
+   ],
+   "why": {
+    "NO_DIST": "无视距离/攻击范围",
+    "NEED_CARD": "消耗大且无摸牌"
+   }
+  },
+  "谋周瑜": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "谋夏侯惇": {
+   "tags": [
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\""
+   }
+  },
+  "谋夏侯氏": {
+   "tags": [
+    "FRAGILE"
+   ],
+   "why": {
+    "FRAGILE": "三血无防"
+   }
+  },
+  "谋夏侯渊": {
+   "tags": [
+    "JUDGE"
+   ],
+   "why": {
+    "JUDGE": "有判定环节"
+   }
+  },
+  "谋孙尚香": {
+   "tags": [
+    "EQUIP_REL",
+    "GIVE_CARD",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "谋孙权": {
+   "tags": [
+    "EQUIP_REL",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "谋孟获": {
+   "tags": [
+    "PROTECT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害"
+   }
+  },
+  "谋张辽": {
+   "tags": [
+    "EQUIP_REL",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "谋张飞": {
+   "tags": [
+    "ADD_DAMAGE",
+    "EQUIP_REL",
+    "MULTI_STRIKE",
+    "NEED_EQUIP",
+    "NO_DIST"
+   ],
+   "why": {
+    "ADD_DAMAGE": "伤害+1",
+    "NO_DIST": "无视距离/攻击范围",
+    "MULTI_STRIKE": "多刀/解除出杀次数",
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备"
+   }
+  },
+  "谋徐晃": {
+   "tags": [
+    "GIVE_CARD",
+    "JUDGE",
+    "NO_DIST"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "NO_DIST": "无视距离/攻击范围",
+    "JUDGE": "有判定环节"
+   }
+  },
+  "谋甄姬": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD",
+    "MULTI_STRIKE"
+   ],
+   "why": {
+    "GIVE_CARD": "技能令队友摸牌",
+    "MULTI_STRIKE": "多刀/解除出杀次数",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "谋祝融": {
+   "tags": [
+    "GIVE_CARD",
+    "PROTECT"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "PROTECT": "替别人挡伤害"
+   }
+  },
+  "谋诸葛亮": {
+   "tags": [
+    "ADD_DAMAGE",
+    "JUDGE",
+    "JUDGE_CTRL",
+    "PROTECT",
+    "SELF_HURT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害",
+    "ADD_DAMAGE": "伤害+1",
+    "JUDGE_CTRL": "控顶/判定干预",
+    "JUDGE": "有判定环节",
+    "SELF_HURT": "受伤后触发"
+   }
+  },
+  "谋貂蝉": {
+   "tags": [
+    "FRAGILE",
+    "GIVE_CARD"
+   ],
+   "why": {
+    "GIVE_CARD": "技能令队友摸牌",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "谋赵云": {
+   "tags": [],
+   "why": {}
+  },
+  "谋郭嘉": {
+   "tags": [
+    "FRAGILE",
+    "JUDGE",
+    "SELF_HURT"
+   ],
+   "why": {
+    "JUDGE": "有判定环节",
+    "SELF_HURT": "受伤后触发",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "谋韩当": {
+   "tags": [],
+   "why": {}
+  },
+  "谋马超": {
+   "tags": [
+    "GIVE_CARD",
+    "NO_DIST"
+   ],
+   "why": {
+    "GIVE_CARD": "技能令队友摸牌",
+    "NO_DIST": "无视距离/攻击范围"
+   }
+  },
+  "谋高顺": {
+   "tags": [
+    "ADD_DAMAGE",
+    "MULTI_STRIKE",
+    "NO_DIST",
+    "PROTECT",
+    "SELF_HURT"
+   ],
+   "why": {
+    "PROTECT": "替别人挡伤害",
+    "ADD_DAMAGE": "伤害+1",
+    "NO_DIST": "无视距离/攻击范围",
+    "MULTI_STRIKE": "多刀/解除出杀次数",
+    "SELF_HURT": "受伤后触发"
+   }
+  },
+  "谋黄忠": {
+   "tags": [
+    "ADD_DAMAGE",
+    "JUDGE_CTRL"
+   ],
+   "why": {
+    "ADD_DAMAGE": "伤害+1",
+    "JUDGE_CTRL": "控顶/判定干预"
+   }
+  },
+  "谋黄月英": {
+   "tags": [
+    "EQUIP_REL",
+    "FRAGILE",
+    "NEED_EQUIP"
+   ],
+   "why": {
+    "EQUIP_REL": "与装备相关",
+    "NEED_EQUIP": "依赖装备但自己不上装备",
+    "FRAGILE": "三血无防"
+   }
+  },
+  "谋黄盖": {
+   "tags": [
+    "GIVE_CARD",
+    "NO_DIST"
+   ],
+   "why": {
+    "GIVE_CARD": "技能含\"交给/令其获得\"",
+    "NO_DIST": "无视距离/攻击范围"
+   }
+  }
+ }
+}

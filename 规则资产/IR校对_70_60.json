@@ -1,0 +1,1384 @@
+[
+ {
+  "id": "限定/谋/谋诸葛亮",
+  "name": "谋诸葛亮",
+  "hp": 3,
+  "skills": [
+   {
+    "name": "火计",
+    "trigger": [
+     "play_phase",
+     "damage_dealt",
+     "prepare"
+    ],
+    "cost": [],
+    "targets": [
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "damage",
+      "amount": 1
+     },
+     {
+      "type": "conversion",
+      "amount": 1
+     },
+     {
+      "type": "mark",
+      "amount": 1
+     },
+     {
+      "type": "hp_loss",
+      "amount": 1
+     }
+    ],
+    "frequency": "mission",
+    "duration": "instant"
+   },
+   {
+    "name": "看破",
+    "trigger": [
+     "prepare",
+     "use_card"
+    ],
+    "cost": [],
+    "targets": [
+     "self",
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "mark",
+      "amount": 2
+     },
+     {
+      "type": "control",
+      "amount": 1
+     },
+     {
+      "type": "draw",
+      "amount": 2
+     }
+    ],
+    "frequency": "once_round",
+    "duration": "turn"
+   },
+   {
+    "name": "观星",
+    "trigger": [
+     "prepare",
+     "play_phase",
+     "end_phase"
+    ],
+    "cost": [],
+    "targets": [
+     "self"
+    ],
+    "effects": [
+     {
+      "type": "top_control",
+      "amount": 7
+     },
+     {
+      "type": "gain_card",
+      "amount": 1
+     }
+    ],
+    "frequency": "once_turn",
+    "duration": "instant"
+   },
+   {
+    "name": "空城",
+    "trigger": [
+     "damaged"
+    ],
+    "cost": [],
+    "targets": [
+     "self"
+    ],
+    "effects": [
+     {
+      "type": "judge",
+      "amount": 1
+     },
+     {
+      "type": "damage_bonus",
+      "amount": -1
+     },
+     {
+      "type": "damage_bonus",
+      "amount": 1
+     },
+     {
+      "type": "mark",
+      "amount": 1
+     }
+    ],
+    "frequency": "passive",
+    "duration": "instant"
+   }
+  ]
+ },
+ {
+  "id": "志/立/志孙权",
+  "name": "志孙权",
+  "hp": 4,
+  "skills": [
+   {
+    "name": "承帆",
+    "trigger": [
+     "draw_phase",
+     "use_card"
+    ],
+    "cost": [],
+    "targets": [
+     "self"
+    ],
+    "effects": [
+     {
+      "type": "draw",
+      "amount": 1
+     },
+     {
+      "type": "gain_card",
+      "amount": 1
+     },
+     {
+      "type": "resource",
+      "amount": 1
+     }
+    ],
+    "frequency": "passive",
+    "duration": "instant"
+   },
+   {
+    "name": "镇舷",
+    "trigger": [
+     "play_phase"
+    ],
+    "cost": [
+     {
+      "type": "recast",
+      "amount": 1
+     }
+    ],
+    "targets": [
+     "self",
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "move_card",
+      "amount": 1
+     },
+     {
+      "type": "mark",
+      "amount": 1
+     }
+    ],
+    "frequency": "once_phase",
+    "duration": "instant"
+   },
+   {
+    "name": "犁海",
+    "trigger": [
+     "use_card",
+     "phase_end"
+    ],
+    "cost": [],
+    "targets": [
+     "self"
+    ],
+    "effects": [
+     {
+      "type": "mark",
+      "amount": 1
+     },
+     {
+      "type": "draw",
+      "amount": 1
+     },
+     {
+      "type": "phase",
+      "amount": 1
+     }
+    ],
+    "frequency": "passive",
+    "duration": "instant"
+   }
+  ]
+ },
+ {
+  "id": "志/悖/志曹操",
+  "name": "志曹操",
+  "hp": 4,
+  "skills": [
+   {
+    "name": "贰材",
+    "trigger": [
+     "use_card",
+     "damage_dealt"
+    ],
+    "cost": [],
+    "targets": [
+     "self",
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "heal",
+      "amount": 1
+     },
+     {
+      "type": "damage_bonus",
+      "amount": 1
+     },
+     {
+      "type": "mark",
+      "amount": 1
+     },
+     {
+      "type": "draw",
+      "amount": 2
+     }
+    ],
+    "frequency": "once_round",
+    "duration": "instant"
+   },
+   {
+    "name": "权时",
+    "trigger": [
+     "damaged"
+    ],
+    "cost": [],
+    "targets": [
+     "self",
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "gain_card",
+      "amount": 1
+     },
+     {
+      "type": "discard",
+      "amount": 1
+     },
+     {
+      "type": "gain_card",
+      "amount": 1
+     }
+    ],
+    "frequency": "once_turn",
+    "duration": "instant"
+   },
+   {
+    "name": "济时",
+    "trigger": [
+     "play_phase",
+     "dying"
+    ],
+    "cost": [
+     {
+      "type": "discard",
+      "amount": 1
+     }
+    ],
+    "targets": [
+     "self",
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "conversion",
+      "amount": 1
+     },
+     {
+      "type": "heal",
+      "amount": 1
+     },
+     {
+      "type": "hp_loss",
+      "amount": 1
+     }
+    ],
+    "frequency": "once_round",
+    "duration": "turn"
+   }
+  ]
+ },
+ {
+  "id": "极/才/极貂蝉",
+  "name": "极貂蝉",
+  "hp": 3,
+  "skills": [
+   {
+    "name": "箫韶",
+    "trigger": [
+     "play_phase",
+     "use_card"
+    ],
+    "cost": [],
+    "targets": [
+     "self",
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "discard",
+      "amount": 1
+     },
+     {
+      "type": "conversion",
+      "amount": 1
+     },
+     {
+      "type": "resource",
+      "amount": 1
+     },
+     {
+      "type": "multi_target",
+      "amount": 1
+     },
+     {
+      "type": "draw",
+      "amount": 1
+     },
+     {
+      "type": "control",
+      "amount": 1
+     },
+     {
+      "type": "mark",
+      "amount": 1
+     }
+    ],
+    "frequency": "once_phase",
+    "duration": "turn"
+   },
+   {
+    "name": "献觞",
+    "trigger": [
+     "play_phase"
+    ],
+    "cost": [
+     {
+      "type": "discard",
+      "amount": 1
+     }
+    ],
+    "targets": [
+     "self",
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "draw",
+      "amount": 1
+     },
+     {
+      "type": "conversion",
+      "amount": 1
+     },
+     {
+      "type": "damage_bonus",
+      "amount": 1
+     }
+    ],
+    "frequency": "active",
+    "duration": "turn"
+   },
+   {
+    "name": "嫩妍",
+    "trigger": [
+     "end_phase"
+    ],
+    "cost": [],
+    "targets": [
+     "self"
+    ],
+    "effects": [
+     {
+      "type": "draw",
+      "amount": 1
+     }
+    ],
+    "frequency": "passive",
+    "duration": "instant"
+   }
+  ]
+ },
+ {
+  "id": "极/武/极孙尚香",
+  "name": "极孙尚香",
+  "hp": 4,
+  "skills": [
+   {
+    "name": "枭捷",
+    "trigger": [
+     "play_phase"
+    ],
+    "cost": [
+     {
+      "type": "discard",
+      "amount": 1
+     }
+    ],
+    "targets": [
+     "self",
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "conversion",
+      "amount": 1
+     },
+     {
+      "type": "damage_bonus",
+      "amount": 1
+     },
+     {
+      "type": "resource",
+      "amount": 1
+     },
+     {
+      "type": "mark",
+      "amount": 1
+     }
+    ],
+    "frequency": "active",
+    "duration": "turn"
+   },
+   {
+    "name": "骄豪",
+    "trigger": [
+     "play_phase"
+    ],
+    "cost": [],
+    "targets": [
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "discard",
+      "amount": 1
+     },
+     {
+      "type": "gain_card",
+      "amount": 1
+     }
+    ],
+    "frequency": "once_phase",
+    "duration": "instant"
+   }
+  ]
+ },
+ {
+  "id": "志/憾/志张角",
+  "name": "志张角",
+  "hp": 4,
+  "skills": [
+   {
+    "name": "众信",
+    "trigger": [
+     "use_card"
+    ],
+    "cost": [],
+    "targets": [
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "move_card",
+      "amount": 1
+     },
+     {
+      "type": "steal",
+      "amount": 1
+     },
+     {
+      "type": "gain_card",
+      "amount": 1
+     },
+     {
+      "type": "damage_bonus",
+      "amount": 1
+     },
+     {
+      "type": "mark",
+      "amount": 1
+     }
+    ],
+    "frequency": "once_turn",
+    "duration": "turn"
+   },
+   {
+    "name": "天启",
+    "trigger": [
+     "play_phase"
+    ],
+    "cost": [],
+    "targets": [
+     "self",
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "mark",
+      "amount": 1
+     },
+     {
+      "type": "draw",
+      "amount": 1
+     }
+    ],
+    "frequency": "once_phase",
+    "duration": "until_damage"
+   }
+  ]
+ },
+ {
+  "id": "万象/兑/司马师",
+  "name": "司马师",
+  "hp": 4,
+  "skills": [
+   {
+    "name": "景略",
+    "trigger": [
+     "play_phase",
+     "use_card",
+     "end_phase"
+    ],
+    "cost": [],
+    "targets": [
+     "self",
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "mark",
+      "amount": 1
+     },
+     {
+      "type": "control",
+      "amount": 1
+     },
+     {
+      "type": "gain_card",
+      "amount": 1
+     }
+    ],
+    "frequency": "once_phase",
+    "duration": "turn"
+   },
+   {
+    "name": "败移",
+    "trigger": [
+     "play_phase"
+    ],
+    "cost": [],
+    "targets": [
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "seat_swap",
+      "amount": 1
+     }
+    ],
+    "frequency": "limited",
+    "duration": "instant"
+   }
+  ]
+ },
+ {
+  "id": "极/智/极陆逊",
+  "name": "极陆逊",
+  "hp": 3,
+  "skills": [
+   {
+    "name": "谦谋",
+    "trigger": [
+     "game_start",
+     "play_phase"
+    ],
+    "cost": [
+     {
+      "type": "discard",
+      "amount": 2
+     }
+    ],
+    "targets": [
+     "self"
+    ],
+    "effects": [
+     {
+      "type": "resource",
+      "amount": 6
+     },
+     {
+      "type": "draw",
+      "amount": 2
+     }
+    ],
+    "frequency": "active",
+    "duration": "instant"
+   },
+   {
+    "name": "帷幄",
+    "trigger": [
+     "play_phase"
+    ],
+    "cost": [],
+    "targets": [
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "damage",
+      "amount": 1
+     },
+     {
+      "type": "discard",
+      "amount": 1
+     },
+     {
+      "type": "resource",
+      "amount": 2
+     }
+    ],
+    "frequency": "once_phase",
+    "duration": "instant"
+   }
+  ]
+ },
+ {
+  "id": "补充/极马云騄",
+  "name": "极马云騄",
+  "hp": 4,
+  "skills": [
+   {
+    "name": "狩敌",
+    "trigger": [
+     "play_phase",
+     "use_card"
+    ],
+    "cost": [],
+    "targets": [
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "conversion",
+      "amount": 1
+     },
+     {
+      "type": "resource",
+      "amount": 1
+     },
+     {
+      "type": "multi_target",
+      "amount": 1
+     },
+     {
+      "type": "draw",
+      "amount": 1
+     }
+    ],
+    "frequency": "once_turn",
+    "duration": "turn"
+   },
+   {
+    "name": "骋烈",
+    "trigger": [
+     "targeted"
+    ],
+    "cost": [],
+    "targets": [
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "resource",
+      "amount": 1
+     },
+     {
+      "type": "discard",
+      "amount": 1
+     }
+    ],
+    "frequency": "passive",
+    "duration": "instant"
+   }
+  ]
+ },
+ {
+  "id": "极/武/极孙策",
+  "name": "极孙策",
+  "hp": 4,
+  "skills": [
+   {
+    "name": "讨逆",
+    "trigger": [
+     "play_phase"
+    ],
+    "cost": [
+     {
+      "type": "hp_loss",
+      "amount": 1
+     }
+    ],
+    "targets": [
+     "self",
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "draw",
+      "amount": 1
+     },
+     {
+      "type": "mark",
+      "amount": 1
+     },
+     {
+      "type": "resource",
+      "amount": 1
+     }
+    ],
+    "frequency": "active",
+    "duration": "turn"
+   },
+   {
+    "name": "鼎业",
+    "trigger": [
+     "end_phase"
+    ],
+    "cost": [],
+    "targets": [
+     "self"
+    ],
+    "effects": [
+     {
+      "type": "heal",
+      "amount": 1
+     }
+    ],
+    "frequency": "passive",
+    "duration": "instant"
+   },
+   {
+    "name": "平江",
+    "trigger": [
+     "play_phase"
+    ],
+    "cost": [
+     {
+      "type": "mark",
+      "amount": 1
+     }
+    ],
+    "targets": [
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "conversion",
+      "amount": 1
+     },
+     {
+      "type": "damage_bonus",
+      "amount": 1
+     },
+     {
+      "type": "control",
+      "amount": 1
+     },
+     {
+      "type": "mark",
+      "amount": 1
+     }
+    ],
+    "frequency": "once_turn",
+    "duration": "turn"
+   }
+  ]
+ },
+ {
+  "id": "限定/谋/谋甄姬",
+  "name": "谋甄姬",
+  "hp": 3,
+  "skills": [
+   {
+    "name": "洛神",
+    "trigger": [
+     "prepare"
+    ],
+    "cost": [],
+    "targets": [
+     "self",
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "gain_card",
+      "amount": 1
+     },
+     {
+      "type": "resource",
+      "amount": 1
+     },
+     {
+      "type": "discard",
+      "amount": 1
+     }
+    ],
+    "frequency": "active",
+    "duration": "turn"
+   },
+   {
+    "name": "倾国",
+    "trigger": [
+     "use_card",
+     "prepare"
+    ],
+    "cost": [],
+    "targets": [
+     "self",
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "conversion",
+      "amount": 1
+     },
+     {
+      "type": "control",
+      "amount": 1
+     }
+    ],
+    "frequency": "active",
+    "duration": "turn"
+   }
+  ]
+ },
+ {
+  "id": "万象/坤/星黄忠",
+  "name": "星黄忠",
+  "hp": 4,
+  "skills": [
+   {
+    "name": "势敌",
+    "trigger": [
+     "damaged"
+    ],
+    "cost": [],
+    "targets": [
+     "self"
+    ],
+    "effects": [
+     {
+      "type": "resource",
+      "amount": 1
+     },
+     {
+      "type": "control",
+      "amount": 1
+     },
+     {
+      "type": "defense",
+      "amount": 1
+     },
+     {
+      "type": "draw",
+      "amount": 1
+     }
+    ],
+    "frequency": "passive",
+    "duration": "turn"
+   },
+   {
+    "name": "义释",
+    "trigger": [
+     "damage_dealt"
+    ],
+    "cost": [
+     {
+      "type": "damage_bonus",
+      "amount": -1
+     }
+    ],
+    "targets": [
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "gain_card",
+      "amount": 1
+     },
+     {
+      "type": "discard",
+      "amount": 1
+     },
+     {
+      "type": "draw",
+      "amount": 1
+     }
+    ],
+    "frequency": "per_damage",
+    "duration": "instant"
+   },
+   {
+    "name": "骑射",
+    "trigger": [
+     "play_phase"
+    ],
+    "cost": [],
+    "targets": [
+     "self"
+    ],
+    "effects": [
+     {
+      "type": "conversion",
+      "amount": 1
+     },
+     {
+      "type": "resource",
+      "amount": 1
+     }
+    ],
+    "frequency": "active",
+    "duration": "instant"
+   }
+  ]
+ },
+ {
+  "id": "补充/谋小乔",
+  "name": "谋小乔",
+  "hp": 3,
+  "skills": [
+   {
+    "name": "红颜",
+    "trigger": [
+     "judge_result"
+    ],
+    "cost": [],
+    "targets": [
+     "self",
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "conversion",
+      "amount": 1
+     },
+     {
+      "type": "judge",
+      "amount": 1
+     }
+    ],
+    "frequency": "passive",
+    "duration": "instant"
+   },
+   {
+    "name": "天香",
+    "trigger": [
+     "prepare",
+     "damaged"
+    ],
+    "cost": [
+     {
+      "type": "discard",
+      "amount": 1
+     }
+    ],
+    "targets": [
+     "self",
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "mark",
+      "amount": 1
+     },
+     {
+      "type": "draw",
+      "amount": 2
+     },
+     {
+      "type": "protect",
+      "amount": 1
+     },
+     {
+      "type": "damage",
+      "amount": 1
+     },
+     {
+      "type": "gain_card",
+      "amount": 2
+     }
+    ],
+    "frequency": "active",
+    "duration": "instant"
+   }
+  ]
+ },
+ {
+  "id": "极/武/极赵云",
+  "name": "极赵云",
+  "hp": 4,
+  "skills": [
+   {
+    "name": "龙翊",
+    "trigger": [
+     "use_card"
+    ],
+    "cost": [],
+    "targets": [
+     "self",
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "top_control",
+      "amount": 1
+     },
+     {
+      "type": "gain_card",
+      "amount": 1
+     }
+    ],
+    "frequency": "active",
+    "duration": "instant"
+   },
+   {
+    "name": "踏澜",
+    "trigger": [
+     "use_card"
+    ],
+    "cost": [],
+    "targets": [
+     "self"
+    ],
+    "effects": [
+     {
+      "type": "resource",
+      "amount": 1
+     },
+     {
+      "type": "control",
+      "amount": 1
+     }
+    ],
+    "frequency": "passive",
+    "duration": "turn"
+   },
+   {
+    "name": "绝涯",
+    "trigger": [
+     "dying"
+    ],
+    "cost": [],
+    "targets": [
+     "self",
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "top_control",
+      "amount": 1
+     },
+     {
+      "type": "heal",
+      "amount": 1
+     },
+     {
+      "type": "gain_card",
+      "amount": 1
+     },
+     {
+      "type": "phase",
+      "amount": 1
+     }
+    ],
+    "frequency": "limited",
+    "duration": "instant"
+   }
+  ]
+ },
+ {
+  "id": "限定/杰/张让",
+  "name": "张让",
+  "hp": 3,
+  "skills": [
+   {
+    "name": "滔乱",
+    "trigger": [
+     "play_phase"
+    ],
+    "cost": [],
+    "targets": [
+     "self",
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "conversion",
+      "amount": 1
+     },
+     {
+      "type": "gain_card",
+      "amount": 1
+     },
+     {
+      "type": "hp_loss",
+      "amount": 1
+     },
+     {
+      "type": "mark",
+      "amount": 1
+     }
+    ],
+    "frequency": "active",
+    "duration": "turn"
+   }
+  ]
+ },
+ {
+  "id": "极/智/极荀攸",
+  "name": "极荀攸",
+  "hp": 3,
+  "skills": [
+   {
+    "name": "帷谟",
+    "trigger": [
+     "game_start",
+     "play_phase"
+    ],
+    "cost": [],
+    "targets": [
+     "self"
+    ],
+    "effects": [
+     {
+      "type": "draw",
+      "amount": 3
+     },
+     {
+      "type": "mark",
+      "amount": 1
+     },
+     {
+      "type": "draw",
+      "amount": 1
+     },
+     {
+      "type": "gain_card",
+      "amount": 1
+     }
+    ],
+    "frequency": "once_turn",
+    "duration": "instant"
+   },
+   {
+    "name": "览策",
+    "trigger": [
+     "play_phase"
+    ],
+    "cost": [],
+    "targets": [
+     "self",
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "mark",
+      "amount": 2
+     },
+     {
+      "type": "conversion",
+      "amount": 1
+     }
+    ],
+    "frequency": "once_phase",
+    "duration": "instant"
+   }
+  ]
+ },
+ {
+  "id": "极/武/极典韦",
+  "name": "极典韦",
+  "hp": 4,
+  "skills": [
+   {
+    "name": "亢勇",
+    "trigger": [
+     "play_phase",
+     "damaged"
+    ],
+    "cost": [
+     {
+      "type": "hp_loss",
+      "amount": 1
+     }
+    ],
+    "targets": [
+     "self",
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "top_control",
+      "amount": 1
+     },
+     {
+      "type": "gain_card",
+      "amount": 1
+     },
+     {
+      "type": "control",
+      "amount": 1
+     },
+     {
+      "type": "resource",
+      "amount": 1
+     }
+    ],
+    "frequency": "active",
+    "duration": "turn"
+   },
+   {
+    "name": "勍躯",
+    "trigger": [
+     "dying"
+    ],
+    "cost": [],
+    "targets": [
+     "self"
+    ],
+    "effects": [
+     {
+      "type": "judge",
+      "amount": 1
+     },
+     {
+      "type": "heal",
+      "amount": 1
+     }
+    ],
+    "frequency": "once_turn",
+    "duration": "instant"
+   }
+  ]
+ },
+ {
+  "id": "极/权/极何太后",
+  "name": "极何太后",
+  "hp": 3,
+  "skills": [
+   {
+    "name": "覆胤",
+    "trigger": [
+     "game_start",
+     "draw_phase"
+    ],
+    "cost": [],
+    "targets": [
+     "self",
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "mark",
+      "amount": 1
+     },
+     {
+      "type": "phase",
+      "amount": 1
+     },
+     {
+      "type": "draw",
+      "amount": 3
+     },
+     {
+      "type": "move_card",
+      "amount": 1
+     }
+    ],
+    "frequency": "active",
+    "duration": "instant"
+   },
+   {
+    "name": "强忌",
+    "trigger": [
+     "use_card"
+    ],
+    "cost": [],
+    "targets": [
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "damage",
+      "amount": 1
+     }
+    ],
+    "frequency": "once_turn",
+    "duration": "instant"
+   }
+  ]
+ },
+ {
+  "id": "限定/谋/谋黄忠",
+  "name": "谋黄忠",
+  "hp": 4,
+  "skills": [
+   {
+    "name": "烈弓",
+    "trigger": [
+     "use_card",
+     "targeted",
+     "play_phase"
+    ],
+    "cost": [],
+    "targets": [
+     "self",
+     "other"
+    ],
+    "effects": [
+     {
+      "type": "mark",
+      "amount": 1
+     },
+     {
+      "type": "top_control",
+      "amount": 1
+     },
+     {
+      "type": "damage_bonus",
+      "amount": 1
+     },
+     {
+      "type": "control",
+      "amount": 1
+     },
+     {
+      "type": "conversion",
+      "amount": 1
+     },
+     {
+      "type": "resource",
+      "amount": 1
+     },
+     {
+      "type": "draw",
+      "amount": 1
+     }
+    ],
+    "frequency": "once_phase",
+    "duration": "instant"
+   }
+  ]
+ }
+]

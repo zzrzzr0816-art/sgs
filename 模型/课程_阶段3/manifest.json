@@ -1,0 +1,142 @@
+{
+  "model": "value_net_v0",
+  "created": "2026-12-05 02:50:13",
+  "data_dir": "D:\\sgs\\输出报告\\课程\\阶段3",
+  "init": "D:\\sgs\\模型\\课程_阶段2\\value.pt",
+  "feature_spec": {
+    "version": "v1",
+    "scalars": [
+      "round",
+      "deck",
+      "discard",
+      "actor_team",
+      "t0_hp",
+      "t0_hand",
+      "t0_alive",
+      "t1_hp",
+      "t1_hand",
+      "t1_alive",
+      "action_count",
+      "pending",
+      "explored"
+    ],
+    "per_seat": [
+      "hp",
+      "hand",
+      "alive"
+    ],
+    "phases": [
+      "PLAY",
+      "DISCARD_SELECTION",
+      "PROMPT_PANEL",
+      "MULLIGAN",
+      "SELECT_GENERAL",
+      "UNKNOWN",
+      "OTHER"
+    ]
+  },
+  "train_samples": 44051,
+  "val_samples": 7774,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.5321,
+      "accuracy": 0.7164,
+      "logloss": 0.5183,
+      "brier": 0.1766,
+      "auc": 0.8113,
+      "samples": 7774
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.5234,
+      "accuracy": 0.7189,
+      "logloss": 0.5125,
+      "brier": 0.1746,
+      "auc": 0.8133,
+      "samples": 7774
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.5193,
+      "accuracy": 0.7189,
+      "logloss": 0.5141,
+      "brier": 0.1755,
+      "auc": 0.8143,
+      "samples": 7774
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.5182,
+      "accuracy": 0.7174,
+      "logloss": 0.51,
+      "brier": 0.1737,
+      "auc": 0.8148,
+      "samples": 7774
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.518,
+      "accuracy": 0.7209,
+      "logloss": 0.5083,
+      "brier": 0.1732,
+      "auc": 0.816,
+      "samples": 7774
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.5152,
+      "accuracy": 0.7122,
+      "logloss": 0.5169,
+      "brier": 0.1769,
+      "auc": 0.8168,
+      "samples": 7774
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.515,
+      "accuracy": 0.721,
+      "logloss": 0.5053,
+      "brier": 0.1719,
+      "auc": 0.8175,
+      "samples": 7774
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.5128,
+      "accuracy": 0.7243,
+      "logloss": 0.505,
+      "brier": 0.172,
+      "auc": 0.8185,
+      "samples": 7774
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.5121,
+      "accuracy": 0.7158,
+      "logloss": 0.51,
+      "brier": 0.1742,
+      "auc": 0.8184,
+      "samples": 7774
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.5121,
+      "accuracy": 0.7175,
+      "logloss": 0.5096,
+      "brier": 0.1741,
+      "auc": 0.8192,
+      "samples": 7774
+    }
+  ],
+  "final_val": {
+    "epoch": 10,
+    "train_loss": 0.5121,
+    "accuracy": 0.7175,
+    "logloss": 0.5096,
+    "brier": 0.1741,
+    "auc": 0.8192,
+    "samples": 7774
+  },
+  "torch_version": "2.11.0+cpu"
+}

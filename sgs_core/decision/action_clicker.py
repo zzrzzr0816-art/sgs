@@ -285,6 +285,36 @@ def find_target_point(frame: Mapping, role: str) -> tuple[int, int]:
                              {'role': role})
 
 
+def _hint_matches_confirmed_card(frame: Mapping, spec: Mapping, point, tol: int = 18) -> bool:
+    """计划期坐标是否仍能对应当前画面里「同名且已确认」的手牌。
+
+    快速路径在 `find_hand_card` 失败时会退回到计划期坐标；如果没有这道复核，
+    牌已经打出/移走时就会点到别的牌。这里只认 status=RECOGNIZED 且同名、
+    且中心距离在容差内的牌。
+    """
+    want = str(spec.get('name') or '')
+    if not want:
+        return False
+    for card in frame.get('hand') or ():
+        if not isinstance(card, Mapping):
+            continue
+        if card.get('status') != 'RECOGNIZED':
+            continue
+        if str(card.get('name') or '') != want:
+            continue
+        center = card.get('center') or ()
+        if len(center) != 2:
+            continue
+        try:
+            dx = abs(int(center[0]) - int(point[0]))
+            dy = abs(int(center[1]) - int(point[1]))
+        except (TypeError, ValueError):
+            continue
+        if dx <= tol and dy <= tol:
+            return True
+    return False
+
+
 def find_control(frame: Mapping, labels) -> tuple[dict, tuple[int, int]]:
     wanted = tuple(labels)
     for control in frame.get('controls') or ():
@@ -1035,6 +1065,10 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
                 if not isinstance(hint, (list, tuple)) or len(hint) != 2:
                     raise
                 cpoint = (int(hint[0]), int(hint[1]))
+                # 计划期的坐标必须在当前画面仍能对上同名已确认手牌，否则就是过期坐标。
+                if not _hint_matches_confirmed_card(fresh(), spec, cpoint):
+                    raise ActionClickRefused(
+                        'CARD_NOT_IN_HAND', '计划期的费用牌位在当前画面已不可确认')
             click_point(cpoint, 'SELECT_COST_CARD')
             time.sleep(0.15)
     else:
@@ -1045,6 +1079,10 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
             if not isinstance(hint, (list, tuple)) or len(hint) != 2:
                 raise
             card_point = (int(hint[0]), int(hint[1]))
+            # 快速路径同样要复核：计划期坐标必须仍对得上同名已确认手牌。
+            if not _hint_matches_confirmed_card(fresh(), card_spec, card_point):
+                raise ActionClickRefused(
+                    'CARD_NOT_IN_HAND', '计划期的牌位在当前画面已不可确认')
         _want_name = str(card_spec.get('name') or '')
         _already = any(isinstance(c, Mapping) and c.get('selected')
                        and str(c.get('name') or '') == _want_name
@@ -1090,7 +1128,8 @@ def _execute_fast_card(fresh, action, clicker, *, budget, receipts, results):
         except ActionClickRefused:
             confirm_point = None
     if confirm_point is None:
-        confirm_point = (156, 518)
+        # 没读到确定按钮就绝不点固定坐标：硬约束是“不猜坐标”。
+        raise ActionClickRefused('CONFIRM_MISSING', '画面没有可用的确定按钮，拒绝点击')
     click_point(confirm_point, 'CONFIRM')
 
     def _confirm_effect(f):

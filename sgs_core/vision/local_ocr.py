@@ -31,6 +31,9 @@ def _region_digest(crop):
     return hashlib.sha256(np.ascontiguousarray(crop).tobytes()).digest()
 
 
+# 缓存 key = (区域名, 原始 rect, 预处理后像素摘要)。
+# 预处理（white_text / game_log / dark_text / 放大）已经包含在摘要里，所以同一块区域
+# 被不同预处理读多少次都不会串号；反过来，只要预处理后的像素一样，OCR 结果必然一样。
 def _cache_get(key, digest):
     with _RESULT_CACHE_LOCK:
         row=_RESULT_CACHE.get((key,digest))

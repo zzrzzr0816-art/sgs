@@ -1,4 +1,6 @@
 """Locate visible card faces outside the player's hand from a full client frame."""
+import hashlib
+import os
 from collections import OrderedDict
 
 import cv2
@@ -6,17 +8,38 @@ import numpy as np
 
 from .cards import _read_face_column, reading_gray, suit_bank
 
+# 角点扫描（两次 boxFilter + dilate + 峰值排序）实机 100ms+，但结果只取决于画面像素。
+# 默认**关闭**：只有 SGS_PUBLIC_CARDS_CACHE=1 时才用“粗粒度像素摘要”复用上一次角点，
+# 避免动画导致的逐帧重扫。开关存在的原因是它属于“会改变识别输入”的一类优化，
+# 必须先经过实机验证（见 文档资料/实机闭环交接.md §6）。
+CORNER_CACHE_ENABLED = os.environ.get('SGS_PUBLIC_CARDS_CACHE') == '1'
+
+
+def _coarse_digest(gray):
+    """粗粒度摘要：1/4 下采样 + 量化，动画抖动不会使它变化，牌出现/消失会。
+
+    用 1/4 而不是 1/8 是为了“只露出一条边的牌”也能改变摘要：6px 宽的亮边在 1/4 下采样后
+    仍会明显抬高对应块的均值。代价只是一次 ~21k 像素的哈希（<0.5ms），远低于重扫的 100ms+。
+    """
+    if gray is None or getattr(gray, 'size', 0) == 0:
+        return None
+    small = cv2.resize(gray, None, fx=0.25, fy=0.25,
+                       interpolation=cv2.INTER_AREA)
+    return hashlib.sha256((small // 24).tobytes()).digest()
+
 
 class PublicCardReader:
     def __init__(self):
         self._faces = OrderedDict()
         self._bank = None
         self._last = None
+        self._corners = {}
 
     def reset(self):
         self._faces.clear()
         self._bank = None
         self._last = None
+        self._corners.clear()
 
     def read(self, image, gray, hand, profile):
         # Opaque hand faces are also visible on screen, but already have their
@@ -30,7 +53,7 @@ class PublicCardReader:
             self._bank = suit_bank(profile)
         clean = reading_gray(image)
         cards = []
-        for x, y, corner_score in _card_corners(gray):
+        for x, y, corner_score in self._corner_list(gray):
             if y>=640 and x<306:
                 continue
             if any(abs(left-x)<=13 and abs(top-y)<=18 for left,top in hand_slots):
@@ -68,6 +91,22 @@ class PublicCardReader:
         cards = _unique_faces(cards)
         self._last = (image, hand_slots, cards)
         return cards
+
+    def _corner_list(self, gray):
+        """角点候选；开关打开时按粗粒度像素摘要复用上一次结果。"""
+        if not CORNER_CACHE_ENABLED:
+            return _card_corners(gray)
+        key = _coarse_digest(gray)
+        if key is not None:
+            cached = self._corners.get(key)
+            if cached is not None:
+                return cached
+        corners = _card_corners(gray)
+        if key is not None:
+            if len(self._corners) >= 16:
+                self._corners.pop(next(iter(self._corners)))
+            self._corners[key] = corners
+        return corners
 
 
 def _face_cost(card):

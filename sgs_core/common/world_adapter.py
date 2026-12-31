@@ -99,10 +99,24 @@ class LiveRuleWorld:
         windows=[w for w in observation['response_windows'] if w['responder']==actor]
         choice=observation.get('decision_window') or {}
         if responder:
-            requested=set(view.get('requested_cards') or ())
-            if self.seat_map.get(responder)!=actor or not requested.intersection(
-                    w['requested_response'] for w in windows):
-                return '实机响应与世界响应窗口不一致'
+            requested = {str(name) for name in (view.get('requested_cards') or ()) if name}
+            world_requests = set()
+            for w in windows:
+                value = w.get('requested_response')
+                # 世界层的 requested_response 是**单个字符串**；不能用
+                # set.intersection(字符串)（会被按字符拆开）。
+                if isinstance(value, str):
+                    world_requests.add(value)
+                else:
+                    world_requests.update(str(item) for item in (value or ()))
+            if self.seat_map.get(responder) != actor:
+                return '实机响应者与世界响应者不一致'
+            if not windows:
+                # 镜像世界不建模响应窗口（状态快照，不是事件重放），这里必须如实说明，
+                # 不能伪装成“画面与世界不一致”。
+                return '世界镜像没有响应窗口（未建模），无法用世界校验响应'
+            if not (requested & world_requests):
+                return '实机响应请求与世界响应窗口不一致'
         elif windows or choice.get('owner')==actor or observation.get('dying'):
             return '世界有待处理窗口，当前画面尚未确认'
         elif (actual!='P3' or phase not in ('PLAY','DISCARD')

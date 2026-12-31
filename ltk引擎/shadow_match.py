@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import threading
@@ -2945,7 +2946,11 @@ class LiveShadow:
             return
         self.ai_suggest_seen.add(key)
         try:
-            res = self.client.call("suggest_action", seat=eng)["result"]
+            if os.environ.get("SGS_ALGORITHM") == "1":
+                from 算法包 import suggest as algorithm_suggest
+                res = algorithm_suggest(self.client, eng)
+            else:
+                res = self.client.call("suggest_action", seat=eng)["result"]
         except LtkError as exc:
             self.stats["ai_suggest_error"] += 1
             self._err(f"suggest_action failed: {exc}")

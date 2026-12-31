@@ -30,18 +30,19 @@ class Counter:
 
     def scan_once(self):
         now = time.time()
-        for path in DATA_DIR.glob('auto_*.jsonl'):
+        for path in DATA_DIR.rglob('auto_*.jsonl'):
             try:
                 size = path.stat().st_size
             except OSError:
                 continue
-            offset = self.offsets.get(path.name, 0)
+            key = str(path.relative_to(DATA_DIR))
+            offset = self.offsets.get(key, 0)
             if size <= offset:
                 continue
             with path.open('rb') as handle:
                 handle.seek(offset)
                 chunk = handle.read()
-            self.offsets[path.name] = offset + len(chunk)
+            self.offsets[key] = offset + len(chunk)
             for line in chunk.decode('utf-8', errors='ignore').split('\n'):
                 line = line.strip()
                 if not line:

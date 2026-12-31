@@ -83,11 +83,12 @@ def features(decision):
     return scalars + seat_values + phase_onehot
 
 
-def load_dataset():
+def load_dataset(data_dir=None, max_games=0):
+    data_root = Path(data_dir) if data_dir else DATA_DIR
     xs = []
     ys = []
     games = 0
-    for path in sorted(DATA_DIR.glob('auto_*.jsonl')):
+    for path in sorted(data_root.rglob('auto_*.jsonl')):
         for line in path.read_text(encoding='utf-8', errors='ignore').split('\n'):
             line = line.strip()
             if not line:
@@ -105,6 +106,10 @@ def load_dataset():
             for decision in decisions:
                 xs.append(features(decision))
                 ys.append(label)
+            if max_games and games >= max_games:
+                break
+        if max_games and games >= max_games:
+            break
     X = np.asarray(xs, dtype=np.float32)
     y = np.asarray(ys, dtype=np.float32).reshape(-1, 1)
     return X, y, games
@@ -153,12 +158,24 @@ def evaluate(model, X, y):
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--data-dir', type=str, default=str(DATA_DIR))
+    ap.add_argument('--init', type=str, default='', help='从上一阶段模型热启动（目录内 value.pt）')
+    ap.add_argument('--out-dir', type=str, default=str(MODEL_DIR))
+    ap.add_argument('--report', type=str, default='')
+    ap.add_argument('--epochs', type=int, default=12)
+    ap.add_argument('--max-games', type=int, default=0)
+    ap.add_argument('--min-samples', type=int, default=1000)
+    args = ap.parse_args()
+
     started = time.time()
-    X, y, games = load_dataset()
-    print('games', games, 'samples', len(X), 'features', X.shape[1])
-    if len(X) < 1000:
-        raise SystemExit('样本太少，先继续采集自博弈数据')
-    # 按对局分组切分需要 game id，这里按样本哈希近似；先保存行号切分
+    model_dir = Path(args.out_dir)
+    X, y, games = load_dataset(args.data_dir, args.max_games)
+    print('data', args.data_dir, 'games', games, 'samples', len(X), 'features', X.shape[1])
+    if len(X) < args.min_samples:
+        raise SystemExit(f'样本太少（{len(X)} < {args.min_samples}），先继续采集')
+    # 按样本随机切分；跨阶段继承时仅用于本阶段验证
     rng = np.random.RandomState(20261204)
     idx = rng.permutation(len(X))
     split = int(len(X) * 0.85)
@@ -168,10 +185,16 @@ def main():
 
     torch.manual_seed(20261204)
     model = ValueNet(X.shape[1])
+    init_path = ''
+    if args.init:
+        init_path = str(Path(args.init) / 'value.pt')
+        state = torch.load(init_path, map_location='cpu')
+        model.load_state_dict(state)
+        print('warm start from', init_path)
     optimizer = torch.optim.Adam(model.parameters(), lr=1e-3, weight_decay=1e-5)
     loss_fn = nn.BCEWithLogitsLoss()
     batch = 1024
-    epochs = 12
+    epochs = args.epochs
     n = len(X_train)
     history = []
     for epoch in range(epochs):
@@ -192,19 +215,22 @@ def main():
                         'train_loss': round(total_loss / n, 4), **val})
         print('epoch', epoch + 1, history[-1])
 
-    MODEL_DIR.mkdir(parents=True, exist_ok=True)
-    torch.save(model.state_dict(), MODEL_DIR / 'value.pt')
+    model_dir.mkdir(parents=True, exist_ok=True)
+    torch.save(model.state_dict(), model_dir / 'value.pt')
     manifest = {
         'model': 'value_net_v0', 'created': time.strftime('%Y-%m-%d %H:%M:%S'),
+        'data_dir': str(args.data_dir), 'init': init_path,
         'feature_spec': FEATURE_SPEC, 'train_samples': int(len(X_train)),
         'val_samples': int(len(X_val)), 'history': history,
         'final_val': history[-1], 'torch_version': torch.__version__,
     }
-    (MODEL_DIR / 'manifest.json').write_text(
+    (model_dir / 'manifest.json').write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')
-    report = ROOT / '输出报告' / '价值网络_v0_报告.md'
-    lines = ['# 价值网络 v0 报告', '',
-             f'- 数据：{games} 局 / {len(X)} 个决策样本',
+    report = Path(args.report) if args.report else ROOT / '输出报告' / '价值网络_v0_报告.md'
+    report.parent.mkdir(parents=True, exist_ok=True)
+    lines = ['# 价值网络训练报告', '',
+             f'- 数据：{games} 局 / {len(X)} 个决策样本（`{args.data_dir}`）',
+             f'- 热启动：{init_path or "无（从零训练）"}',
              f'- 特征：{X.shape[1]} 维（局面：血量/手牌/存活/牌堆/弃牌/阶段等）',
              f'- 训练/验证：{len(X_train)} / {len(X_val)}',
              f'- 验证准确率：**{history[-1]["accuracy"]:.2%}**',
@@ -214,13 +240,11 @@ def main():
     for row in history:
         lines.append(f"- epoch {row['epoch']}: loss={row['train_loss']} "
                      f"acc={row['accuracy']:.2%} auc={row['auc']:.4f}")
-    lines += ['', '## 结论', '',
-              '价值网络 v0 已能区分局面优劣；下一步把它接入策略做 A/B。']
     report.write_text('\n'.join(lines) + '\n', encoding='utf-8')
-    (ROOT / '输出报告' / '价值网络_v0_指标.json').write_text(
-        json.dumps({'final': history[-1], 'history': history}, ensure_ascii=False,
-                   indent=2), encoding='utf-8')
-    print('saved', MODEL_DIR, 'report', report,
+    (report.parent / (report.stem + '_指标.json')).write_text(
+        json.dumps({'final': history[-1], 'history': history, 'data_dir': str(args.data_dir),
+                    'init': init_path}, ensure_ascii=False, indent=2), encoding='utf-8')
+    print('saved', model_dir, 'report', report,
           'seconds', round(time.time() - started, 1))
 
 

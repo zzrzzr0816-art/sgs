@@ -8,11 +8,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from 算法包.ltk_policy import Policy, View  # noqa: E402
 
 
-def make_state(hand=None, enemy_hp=None, enemy_hand=4, generals=None):
+def make_state(hand=None, enemy_hp=None, enemy_hand=4, generals=None, me_hp=None):
     enemy_hp = enemy_hp or {2: 2, 3: 4}
     generals = generals or {}
     players = [
-        {'seat': 1, 'player_id': 1, 'team': 0, 'hp': 4, 'max_hp': 4, 'alive': True,
+        {'seat': 1, 'player_id': 1, 'team': 0, 'hp': (me_hp or {}).get(1, 4), 'max_hp': 4, 'alive': True,
          'hand': hand or [], 'hand_count': len(hand or []), 'equipment': [], 'judge': [],
          'general_name': generals.get(1, '')},
         {'seat': 2, 'player_id': 2, 'team': 1, 'hp': enemy_hp[2], 'max_hp': 4, 'alive': True,
@@ -189,6 +189,17 @@ def test_no_kill_on_dying_ally():
     state['players'][3]['hp'] = 1          # 队友 4 号位 1 血
     out = Policy()._play(View(state, 1), [legal(hand[0], targets=[4])])
     assert out['kind'] == 'cancel', out
+
+
+def test_discard_keeps_shenzhaoyun_heart_at_one_hp():
+    from 算法包.hand_value import card_value, order
+    view = View(make_state(hand=[card(50, '杀', suit=2), card(51, '杀', suit=1),
+                                 card(60, '桃', suit=2)],
+                           generals={1: '神赵云'}, me_hp={1: 1}), 1)
+    heart, spade, peach = view.me['hand']
+    assert card_value(view, heart) > card_value(view, spade)
+    assert card_value(view, peach) > card_value(view, spade)
+    assert order(view, view.me['hand'])[0]['id'] == spade['id']
 
 
 def test_draft_seat_roles():

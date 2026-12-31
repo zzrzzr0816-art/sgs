@@ -173,9 +173,33 @@ def winner_team_of(world):
     return None
 
 
-def play_one(templates, seed, max_steps=4000, golden=None, decisions=False, explore=0.0, record_actions=False):
+def restrict_deck(world, allowed):
+    """把 160 张牌堆裁成课程子集；allowed 可以是名单或 {牌名: 张数}。"""
+    pile = world.zones[('DRAW_PILE', None, None)]
+    if isinstance(allowed, dict):
+        limits = dict(allowed)
+        used = Counter()
+        keep = []
+        for uid in pile:
+            name = world.cards[uid].printed_name
+            if name in limits and used[name] < limits[name]:
+                keep.append(uid)
+                used[name] += 1
+    else:
+        names = set(allowed or ())
+        keep = [uid for uid in pile if world.cards[uid].printed_name in names]
+    keep_set = set(keep)
+    world.zones[('DRAW_PILE', None, None)] = keep
+    for uid in [uid for uid in world.cards if uid not in keep_set]:
+        world.cards.pop(uid, None)
+
+
+def play_one(templates, seed, max_steps=4000, golden=None, decisions=False, explore=0.0,
+             record_actions=False, model_root=None, deck_names=None, stage=None, record_v2=False):
     started = time.perf_counter()
-    world = GameWorld(templates, seed=seed)
+    world = GameWorld(templates, seed=seed, model_root=model_root)
+    if deck_names is not None:
+        restrict_deck(world, deck_names)
     starting_choices = {p + ':' + sid: [False] * 100 for p, sid in world.standard_runtime.installed}
     world.command('start_match', skill_choices=starting_choices)
     deck_ok, deck_diff = (None, {})
@@ -220,6 +244,17 @@ def play_one(templates, seed, max_steps=4000, golden=None, decisions=False, expl
             error = 'no_legal_actions'
             break
         pre_candidates = None
+        v2_vector = None
+        if record_v2 and action.get('actor'):
+            try:
+                from 自博弈.观测v2 import state_vector
+                v2_vector = state_vector(
+                    world.observe(action['actor']),
+                    TEAM_OF.get(action.get('actor'), 0),
+                    legal_count,
+                    bool(getattr(world, '_agent_pending', None)))
+            except Exception:
+                v2_vector = None
         if record_actions and action.get('actor'):
             try:
                 pre_candidates = world.legal_actions(action.get('actor'))
@@ -233,7 +268,10 @@ def play_one(templates, seed, max_steps=4000, golden=None, decisions=False, expl
         steps += 1
         operation = str(action.get('operation') or '')
         operations.append((operation, action.get('actor')))
-        if decisions:
+        # 阶段推进/唯一动作这类决策不参与训练（没有任何选择空间），不再逐条落盘，
+        # 省下大量 JSON/写盘开销，训练数据只保留真正有选择的决策。
+        if decisions and (record_actions or legal_count > 1
+                          or str(action.get('type')) not in SIMPLE_TYPES):
             if record_actions and pre_candidates is not None:
                 try:
                     from 世界模型.card_models import rule_for
@@ -289,7 +327,9 @@ def play_one(templates, seed, max_steps=4000, golden=None, decisions=False, expl
             else:
                 decision_rows_extra = {}
             types_counter = {}
+            decision_extra = {'features_v2': v2_vector} if v2_vector is not None else {}
             decision_rows.append({
+                **decision_extra,
                 **decision_rows_extra,
                 'step': steps,
                 'round': int((world.turn_state or {}).get('round') or 0),
@@ -328,6 +368,23 @@ def play_one(templates, seed, max_steps=4000, golden=None, decisions=False, expl
         'rounds': int((world.turn_state or {}).get('round') or 0),
     }
     row['explore_rate'] = round(explored_count / max(1, steps), 4)
+    if stage is not None:
+        row['stage'] = stage
+    if deck_names is not None:
+        row['deck_names'] = list(deck_names)
+    card_counts = Counter()
+    for event in getattr(world, 'events', ()) or ():
+        et = str(getattr(event, 'event_type', '') or '')
+        if et == 'CARD_USE':
+            name = (getattr(event, 'payload', {}) or {}).get('name')
+        elif et == 'CARD_RESPONSE':
+            card = getattr(event, 'card', None)
+            name = getattr(world.cards.get(card), 'printed_name', None) if card else None
+        else:
+            name = None
+        if name:
+            card_counts[name] += 1
+    row['card_counts'] = dict(card_counts)
     if decisions:
         row['decisions'] = decision_rows
     try:
@@ -359,19 +416,41 @@ def main():
     ap.add_argument('--decisions', action='store_true', help='记录逐决策样本')
     ap.add_argument('--explore', type=float, default=0.0, help='ε 探索概率（0~1）')
     ap.add_argument('--actions', action='store_true', help='记录逐决策候选动作与所选')
+    ap.add_argument('--features-v2', action='store_true', help='记录技能/手牌构成/装备/判定的 v2 特征')
     ap.add_argument('--pool', nargs='+', default=None,
                     help='训练池前缀，如 标 / 一将 界限 神话 万象；默认 标')
+    ap.add_argument('--stage', type=int, default=0,
+                    help='分阶段课程：1-5；指定后自动用课程武将/牌堆，输出到 输出报告/课程/阶段N')
     args = ap.parse_args()
-    out_dir = ROOT / '输出报告' / '自博弈'
+
+    stage = args.stage or None
+    model_root = None
+    deck_names = None
+    if stage:
+        from 自博弈.课程 import stage_config, deck_counter, ensure_blank_models
+        config = stage_config(stage)
+        if config['generals'] == 'blank':
+            model_root, pool = ensure_blank_models()
+        else:
+            all_generals = json.loads(POOL_FILE.read_text(encoding='utf-8-sig'))['generals']
+            pool = [g['id'] for g in all_generals if g.get('prefix') == '标']
+        deck_names = config['deck']
+        golden = deck_counter(stage)
+        out_dir = ROOT / '输出报告' / '课程' / f'阶段{stage}'
+    else:
+        out_dir = ROOT / '输出报告' / '自博弈'
     out_dir.mkdir(parents=True, exist_ok=True)
-    out = args.out or out_dir / f'GameWorld_标将_{int(time.time())}.jsonl'
+    default_name = (f'auto_{int(time.time())}_阶段{stage}_{args.seed0}.jsonl' if stage
+                    else f'GameWorld_标将_{int(time.time())}.jsonl')
+    out = args.out or out_dir / default_name
     if args.templates:
         pool = list(args.templates)
-    else:
+    elif not stage:
         prefixes = args.pool or ['标']
         all_generals = json.loads(POOL_FILE.read_text(encoding='utf-8-sig'))['generals']
         pool = [g['id'] for g in all_generals if g.get('prefix') in prefixes]
-    golden = golden_name_counts()
+    if not stage:
+        golden = golden_name_counts()
     rows = []
     started = time.perf_counter()
     with out.open('w', encoding='utf-8') as f:
@@ -379,10 +458,15 @@ def main():
             seed = args.seed0 + i
             try:
                 templates = list(args.templates) if args.templates else random.Random(seed).sample(pool, 4)
-                row = play_one(templates, seed, args.max_steps, golden, args.decisions, args.explore, args.actions)
+                row = play_one(templates, seed, args.max_steps, golden, args.decisions,
+                               args.explore, args.actions, model_root=model_root,
+                               deck_names=deck_names, stage=stage,
+                               record_v2=args.features_v2)
             except Exception as exc:  # noqa: BLE001
                 row = {'seed': seed, 'error': f'{type(exc).__name__}: {exc}',
                        'traceback': traceback.format_exc(limit=4)}
+                if stage:
+                    row['stage'] = stage
             rows.append(row)
             f.write(json.dumps(row, ensure_ascii=False) + '\n')
             f.flush()
@@ -392,6 +476,7 @@ def main():
                       file=sys.stderr, flush=True)
     decided = [r for r in rows if r.get('winner_team') is not None]
     summary = {
+        'stage': stage,
         'games': len(rows), 'decided': len(decided),
         'team0_wins': sum(1 for r in decided if r['winner_team'] == 0),
         'team1_wins': sum(1 for r in decided if r['winner_team'] == 1),

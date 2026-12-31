@@ -80,7 +80,7 @@ class AIConfig:
                 reasoning_timeout_seconds=float(os.environ.get('SGS_AI_REASONING_TIMEOUT','120')),
                 reasoning_max_tokens=int(os.environ.get('SGS_AI_REASONING_MAX_TOKENS','32768')),
                 reasoning_protocol=os.environ.get('SGS_AI_REASONING_PROTOCOL','auto'),realtime_actions=True,
-                action_budget_seconds=7,realtime_reasoning=False,compact_decisions=True,review_counterattacks=False,
+                action_budget_seconds=7,realtime_reasoning=False,compact_decisions=True,lean_decisions=os.environ.get('SGS_AI_LEAN','0').strip().lower() in {'1','true','yes'},review_counterattacks=False,
                 knowledge_augmented=os.environ.get('SGS_AI_KNOWLEDGE','0').strip().lower() in {'1','true','yes'})
         except ValueError:raise AIError('invalid_reasoning_configuration') from None
         if config.reasoning_effort not in {'low','high','max'} or not 0<config.reasoning_timeout_seconds<=600 or not 1024<=config.reasoning_max_tokens<=65536 or config.reasoning_protocol not in {'auto','deepseek','reasoning_effort'}:
